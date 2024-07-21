@@ -1,0 +1,19 @@
+{
+  "roles": {
+    "Admin": {
+      "permissions": [
+        "create_user",
+        "delete_user",
+        "update_user",
+        "view_user",
+        "access_admin_endpoint"
+      ]
+    },
+    "User": {
+      "permissions": [
+        "view_user",
+        "update_self"
+      ]
+    }
+  }
+}
