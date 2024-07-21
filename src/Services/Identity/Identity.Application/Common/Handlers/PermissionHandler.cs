@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.Extensions.Configuration;
 using Newtonsoft.Json;
+using Promentum.Shared.Settings;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -48,22 +49,15 @@ namespace Identity.Application.Common.Handlers
 			var roles = await _userManager.GetRolesAsync(user);
 			var permissions = new List<string>();
 
-			// Path to your roles_policies.json file
-			string jsonFilePath = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "roles_policies.json");
-
-			// Read JSON file content
-			string jsonContent = File.ReadAllText(jsonFilePath);
-
-			// Deserialize JSON to RolesPolicies object
-			RolesPolicies rolesPolicies = JsonConvert.DeserializeObject<RolesPolicies>(jsonContent);
+			var rolesPolicies = RolesPolicies.GetRoles();
 
 			//var rolePermissions = _configuration.GetSection("Roles").Get<Dictionary<string, List<string>>>();
 
 			foreach (var role in roles)
 			{
-				if (rolesPolicies.Roles.ContainsKey(role))
+				if (rolesPolicies.ContainsKey(role))
 				{
-					permissions.AddRange(rolesPolicies.Roles[role].Permissions);
+					permissions.AddRange(rolesPolicies[role].Permissions);
 				}
 			}
 

@@ -58,7 +58,7 @@ namespace Identity.Infrastructure.Services
 
 				if (jwt != null && jwt.RefreshToken != null)
 				{
-					AddOrUpdateRefreshTokenAsync(user.Id, jwt.RefreshToken);
+					await AddOrUpdateRefreshTokenAsync(user.Id, jwt.RefreshToken);
 				}
 				return new GenericResponse<LoginResult>()
 				{
@@ -117,7 +117,7 @@ namespace Identity.Infrastructure.Services
 				var jwt = await _jwtHandlerService.GetTokenAsync(user);
 				if (jwt != null && jwt.RefreshToken != null)
 				{
-					AddOrUpdateRefreshTokenAsync(user.Id, jwt.RefreshToken);
+					await AddOrUpdateRefreshTokenAsync(user.Id, jwt.RefreshToken);
 				}
 				return new GenericResponse<LoginResult>()
 				{
@@ -153,7 +153,7 @@ namespace Identity.Infrastructure.Services
 				throw new ApiException("User not found");
 			}
 
-			var existingRefreshToken = await _context.RefreshTokens.FirstAsync(x => x.Token == request.RefreshToken && x.Revoked == null);
+			var existingRefreshToken = await _context.RefreshTokens.FirstOrDefaultAsync(x => x.Token == request.RefreshToken && x.Revoked != null);
 			if (existingRefreshToken != null)
 			{
 				if (string.IsNullOrEmpty(existingRefreshToken.Token))
@@ -174,7 +174,7 @@ namespace Identity.Infrastructure.Services
 				var jwtResult = await _jwtHandlerService.Refresh(user, request.AccessToken);
 				if (jwtResult != null && jwtResult.RefreshToken != null)
 				{
-					AddOrUpdateRefreshTokenAsync(user.Id, jwtResult.RefreshToken);
+					await AddOrUpdateRefreshTokenAsync(user.Id, jwtResult.RefreshToken);
 				}
 				return new GenericResponse<LoginResult>()
 				{
@@ -311,9 +311,9 @@ namespace Identity.Infrastructure.Services
 		//	throw new NotImplementedException();
 		//}
 
-		private async void AddOrUpdateRefreshTokenAsync(Guid userId, RefreshToken refreshToken)
+		private async Task<bool> AddOrUpdateRefreshTokenAsync(Guid userId, RefreshToken refreshToken)
 		{
-			var validUserRefreshToken = await _context.RefreshTokens.FirstAsync(x => x.UserId == userId && x.Revoked == null);
+			var validUserRefreshToken = await _context.RefreshTokens.FirstOrDefaultAsync(x => x.UserId == userId && x.Revoked == null);
 
 			if (validUserRefreshToken == null)
 			{
@@ -328,7 +328,7 @@ namespace Identity.Infrastructure.Services
 			}
 			else
 			{
-				if(validUserRefreshToken.Expires > DateTime.UtcNow)
+				if (validUserRefreshToken.Expires > DateTime.UtcNow)
 				{
 					validUserRefreshToken.Token = refreshToken.TokenString;
 					validUserRefreshToken.Expires = refreshToken.ExpireAt;
@@ -346,23 +346,16 @@ namespace Identity.Infrastructure.Services
 						Revoked = null
 					});
 				}
-				
-				_context.Entry(RefreshToken).State = EntityState.Modified;
+				_context.Entry(validUserRefreshToken).State = EntityState.Modified;
 			}
-			await _context.SaveChangesAsync();
+			return await _context.SaveChangesAsync() > 0 ? true : false;
 		}
 		private IEnumerable<string> GetApplicationRoles()
 		{
-			var jsonFilePath = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "roles_policies.json");
+			var rolesPolicies = RolesPolicies.GetRoles();
 
-			if (!File.Exists(jsonFilePath))
-				throw new FileNotFoundException("Roles policies file not found.");
-
-			var jsonContent = File.ReadAllText(jsonFilePath);
-			var rolesPolicies = JsonConvert.DeserializeObject<RolesPolicies>(jsonContent);
-
-			return rolesPolicies?.Roles != null
-				? rolesPolicies.Roles.Select(x => x.Key).ToList()
+			return rolesPolicies != null
+				? rolesPolicies.Select(x => x.Key).ToList()
 				: Enumerable.Empty<string>();
 		}
 

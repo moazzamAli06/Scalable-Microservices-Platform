@@ -5,6 +5,7 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.Tokens;
 using Newtonsoft.Json;
+using Promentum.Shared.Settings;
 using System;
 using System.Collections.Generic;
 using System.IdentityModel.Tokens.Jwt;
@@ -134,16 +135,10 @@ namespace Identity.Infrastructure.Services
 
 		public IEnumerable<string> GetPermissionsForRole(string role)
 		{
-			var jsonFilePath = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "roles_policies.json");
+			var rolesPolicies = RolesPolicies.GetRoles();
 
-			if (!File.Exists(jsonFilePath))
-				throw new FileNotFoundException("Roles policies file not found.");
-
-			var jsonContent = File.ReadAllText(jsonFilePath);
-			var rolesPolicies = JsonConvert.DeserializeObject<RolesPolicies>(jsonContent);
-
-			return rolesPolicies?.Roles.ContainsKey(role) == true
-				? rolesPolicies.Roles[role].Permissions
+			return rolesPolicies?.ContainsKey(role) == true
+				? rolesPolicies[role].Permissions
 				: Enumerable.Empty<string>();
 		}
 

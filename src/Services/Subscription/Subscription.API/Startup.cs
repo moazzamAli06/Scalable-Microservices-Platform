@@ -1,0 +1,116 @@
+﻿using Microsoft.OpenApi.Models;
+using Subscription.Infrastructure.Extensions;
+using Promentum.Shared.Extensions;
+using Microsoft.AspNetCore.Mvc;
+using Subscription.API.Filters;
+namespace Subscription.API
+{
+	public class Startup
+	{
+		public IWebHostEnvironment Environment { get; }
+		public IConfiguration Configuration { get; }
+
+		public Startup(IWebHostEnvironment environment, IConfiguration configuration)
+		{
+			Environment = environment;
+			Configuration = configuration;
+		}
+
+		public void ConfigureServices(IServiceCollection services)
+		{
+			// Register MVC services
+			services.AddControllers();
+			// Configuring and registering appSettings.json
+			services.RegisterAppSettings(Configuration);
+			// Configuring database
+			services.ConfigureDatabase(Configuration);
+
+			// Configuring Authentication
+			services.ConfigureAuthentication(Configuration);
+
+			// Configuring Authorization
+
+			services.ConfigureAuthorization(Configuration);
+
+			// Configuring CORS policies
+			//services.ConfigureCorsPolicy(Configuration, PolicyNames.AllowAll);
+
+			// Seeding data
+			//services.CheckAndSeedData(Program.IsStartedWithMain);
+
+			// Configuring API version
+			services.ConfigureVersion(ApiVersion.Default, true);
+
+			// Configuring Auto mapper
+			//services.ConfigureAutoMapper(AppDomain.CurrentDomain.GetAssemblies().GetType());
+
+			// Configuring MediatR
+			//services.AddAndConfigureMediatR();
+
+
+			// Configuring services
+			services.ConfigureService();
+
+			// Configuring Services
+			//services.ConfigureGrpc(Configuration);
+
+			// Configuring HTTP context
+			services.AddHttpContextAccessor();
+
+			//services.AddGrpc();
+			// Configuring Cache
+			//services.ConfigureCacheLayer(Environment, Configuration);
+
+			services.AddSwaggerGen(c =>
+			{
+				c.SwaggerDoc("v1", new OpenApiInfo { Title = "Subscription Backend.API", Version = "v1" });
+			});
+
+			//// Adding Exception filter
+			services.AddControllersWithViews(options =>
+				options.Filters.Add<ApiExceptionFilterAttribute>());
+		}
+
+		public void Configure(IApplicationBuilder app)
+		{
+			// Using CORS policy
+			//app.UseCors(PolicyNames.AllowAll);
+			app.UseCors("AllowAll");
+
+
+			// Request logging
+			app.ConfigureRequestLogging();
+
+			//using (var scope = app.ApplicationServices.CreateScope())
+			//{
+			//	var seeder = scope.ServiceProvider.GetRequiredService<SeedData>();
+			//	seeder.AddClients().GetAwaiter().GetResult();
+			//	seeder.AddScopes().GetAwaiter().GetResult();
+			//}
+
+			if (Environment.IsDevelopment())
+			{
+				app.UseDeveloperExceptionPage();
+				//app.UseDatabaseErrorPage();
+				app.UseSwagger();
+				app.UseSwaggerUI(c => c.SwaggerEndpoint("/swagger/v1/swagger.json", "Subscription Backend.API v1"));
+			}
+
+			app.UseStaticFiles();
+
+			// Using routing
+			app.UseRouting();
+
+			// Using Authentication and Authorization
+			app.UseAuthentication();
+			app.UseAuthorization();
+			// Using Custom logging middleware
+			app.ConfigureCustomExceptionMiddleware();
+			app.UseEndpoints(endpoints =>
+			{
+				//endpoints.MapGrpcService<UserService>();
+				endpoints.MapDefaultControllerRoute();
+			});
+		}
+	}
+}
