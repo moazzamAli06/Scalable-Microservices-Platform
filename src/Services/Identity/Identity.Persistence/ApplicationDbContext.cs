@@ -40,13 +40,6 @@ namespace Identity.Persistence
 				.WithMany(r => r.UserRoles)
 				.HasForeignKey(ur => ur.RoleId);
 
-			builder.Entity<ApplicationRole>().HasData(
-				 new ApplicationRole {Id = new Guid("fc41fad7-6f48-4dbb-b976-489337f2d54c"), Name = "Promentum", NormalizedName = "PROMENTUM" },
-		   new ApplicationRole { Id = new Guid("f16eb0fc-b6eb-4649-826d-63b6f8c0762c"), Name = "Admin", NormalizedName = "ADMIN" },
-		   new ApplicationRole { Id = new Guid("9f966209-33e7-4f7b-9abe-3fa46cf3c57a"), Name = "User", NormalizedName = "USER" });
-
-			// Apply OpenIddict models
-			builder.UseOpenIddict<Guid>();
 		}
 	}
 }

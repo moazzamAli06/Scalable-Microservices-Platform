@@ -37,15 +37,25 @@ Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Promentum.Shared", "src\Sha
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Subscription", "Subscription", "{D29A11FD-2518-450B-A087-0D20727005CE}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Subscription.API", "src\Services\Subscription\Subscription.API\Subscription.API.csproj", "{7380E69C-5210-4E15-8BBA-DC7123CF064A}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Subscription.API", "src\Services\Subscription\Subscription.API\Subscription.API.csproj", "{7380E69C-5210-4E15-8BBA-DC7123CF064A}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Subscription.Domain", "src\Services\Subscription\Subscription.Domain\Subscription.Domain.csproj", "{ADE93E26-277C-4F94-95E2-FBE29869AC44}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Subscription.Domain", "src\Services\Subscription\Subscription.Domain\Subscription.Domain.csproj", "{ADE93E26-277C-4F94-95E2-FBE29869AC44}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Subscription.Persistence", "src\Services\Subscription\Subscription.Persistence\Subscription.Persistence.csproj", "{9EF75419-15E9-421C-B75D-8D429BE2A975}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Subscription.Persistence", "src\Services\Subscription\Subscription.Persistence\Subscription.Persistence.csproj", "{9EF75419-15E9-421C-B75D-8D429BE2A975}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Subscription.Application", "src\Services\Subscription\Subscription.Application\Subscription.Application.csproj", "{70C0B24C-4A68-4628-BF9B-032FA33E3007}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Subscription.Application", "src\Services\Subscription\Subscription.Application\Subscription.Application.csproj", "{70C0B24C-4A68-4628-BF9B-032FA33E3007}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Subscription.Infrastructure", "src\Services\Subscription\Subscription.Infrastructure\Subscription.Infrastructure.csproj", "{F5D943D0-D274-43AA-A921-C695D64ACEC3}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Subscription.Infrastructure", "src\Services\Subscription\Subscription.Infrastructure\Subscription.Infrastructure.csproj", "{F5D943D0-D274-43AA-A921-C695D64ACEC3}"
+EndProject
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Identity.Test", "src\Services\Identity\Identity.Test\Identity.Test.csproj", "{7AA43A4E-3C4B-4B5B-BDE0-0755BC029874}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "EventBus", "EventBus", "{070AFD6A-CFDC-4F38-A30F-6D05CED763EC}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "IntegrationEventLogEF", "src\BuildingBlocks\EventBus\IntegrationEventLogEF\IntegrationEventLogEF\IntegrationEventLogEF.csproj", "{6511C742-6231-4BD7-90DF-8FCBA917AFAA}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "EventBus", "src\BuildingBlocks\EventBus\EventBus\EventBus.csproj", "{9F2D204B-C3B0-4636-AEF5-A1403CB34F58}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "EventBusRabbitMQ", "src\BuildingBlocks\EventBus\EventBusRabbitMQ\EventBusRabbitMQ.csproj", "{891B5E0E-D271-498B-87E9-235543CF2469}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
@@ -107,6 +117,22 @@ Global
 		{F5D943D0-D274-43AA-A921-C695D64ACEC3}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{F5D943D0-D274-43AA-A921-C695D64ACEC3}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{F5D943D0-D274-43AA-A921-C695D64ACEC3}.Release|Any CPU.Build.0 = Release|Any CPU
+		{7AA43A4E-3C4B-4B5B-BDE0-0755BC029874}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{7AA43A4E-3C4B-4B5B-BDE0-0755BC029874}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{7AA43A4E-3C4B-4B5B-BDE0-0755BC029874}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{7AA43A4E-3C4B-4B5B-BDE0-0755BC029874}.Release|Any CPU.Build.0 = Release|Any CPU
+		{6511C742-6231-4BD7-90DF-8FCBA917AFAA}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{6511C742-6231-4BD7-90DF-8FCBA917AFAA}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{6511C742-6231-4BD7-90DF-8FCBA917AFAA}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{6511C742-6231-4BD7-90DF-8FCBA917AFAA}.Release|Any CPU.Build.0 = Release|Any CPU
+		{9F2D204B-C3B0-4636-AEF5-A1403CB34F58}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{9F2D204B-C3B0-4636-AEF5-A1403CB34F58}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{9F2D204B-C3B0-4636-AEF5-A1403CB34F58}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{9F2D204B-C3B0-4636-AEF5-A1403CB34F58}.Release|Any CPU.Build.0 = Release|Any CPU
+		{891B5E0E-D271-498B-87E9-235543CF2469}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{891B5E0E-D271-498B-87E9-235543CF2469}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{891B5E0E-D271-498B-87E9-235543CF2469}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{891B5E0E-D271-498B-87E9-235543CF2469}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
@@ -131,6 +157,11 @@ Global
 		{9EF75419-15E9-421C-B75D-8D429BE2A975} = {D29A11FD-2518-450B-A087-0D20727005CE}
 		{70C0B24C-4A68-4628-BF9B-032FA33E3007} = {D29A11FD-2518-450B-A087-0D20727005CE}
 		{F5D943D0-D274-43AA-A921-C695D64ACEC3} = {D29A11FD-2518-450B-A087-0D20727005CE}
+		{7AA43A4E-3C4B-4B5B-BDE0-0755BC029874} = {EE39DBE1-2351-41DF-B133-3CFF2ED86EDC}
+		{070AFD6A-CFDC-4F38-A30F-6D05CED763EC} = {B9133E3E-8F94-4667-B5EA-68A5976095B8}
+		{6511C742-6231-4BD7-90DF-8FCBA917AFAA} = {070AFD6A-CFDC-4F38-A30F-6D05CED763EC}
+		{9F2D204B-C3B0-4636-AEF5-A1403CB34F58} = {070AFD6A-CFDC-4F38-A30F-6D05CED763EC}
+		{891B5E0E-D271-498B-87E9-235543CF2469} = {070AFD6A-CFDC-4F38-A30F-6D05CED763EC}
 	EndGlobalSection
 	GlobalSection(ExtensibilityGlobals) = postSolution
 		SolutionGuid = {2754D20C-FC86-4240-894A-D2F34DF6D18A}

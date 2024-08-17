@@ -6,7 +6,7 @@ using Microsoft.AspNetCore.Mvc;
 namespace Identity.API.Controllers
 {
 	[Route("api/[controller]")]
-	[Authorize(Roles ="Admin")]
+	[Authorize(Policy = "Resource.download_free")]
 	[ApiController]
 	public class ValuesController : ControllerBase
 	{

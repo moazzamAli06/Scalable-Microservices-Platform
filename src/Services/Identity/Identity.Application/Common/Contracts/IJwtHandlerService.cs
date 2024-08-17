@@ -1,0 +1,18 @@
+﻿using Identity.Application.Common.Models;
+using Identity.Domain.Entities;
+using Newtonsoft.Json.Linq;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+
+namespace Identity.Application.Common.Contracts
+{
+	public interface IJwtHandlerService
+	{
+		Task<JwtAuthResult> GetTokenAsync(ApplicationUser user);
+		IEnumerable<string> GetPermissionsForRole(string role);
+		Task<JwtAuthResult> Refresh(ApplicationUser user, string accessToken);
+	}
+}

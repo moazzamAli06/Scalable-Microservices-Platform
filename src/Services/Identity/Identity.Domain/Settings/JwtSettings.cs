@@ -9,7 +9,7 @@ namespace Identity.Domain.Settings
 	public class JwtSettings
 	{
 		public string Issuer { get; set; }
-		public string Audience { get; set; }
+		public List<string> Audience { get; set; }
 		public string SecurityKey { get; set; }
 		public int AccessTokenExpiryMinutes { get; set; }
 		public int RefreshTokenExpiryDays { get; set; }

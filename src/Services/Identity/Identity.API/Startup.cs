@@ -1,10 +1,14 @@
-﻿using Identity.API.Filters;
+﻿using EventBus.Abstractions;
+using HealthChecks.UI.Client;
+using Identity.API.Filters;
 using Identity.Application.Common.Handlers;
 using Identity.Infrastructure.Extensions;
+using Identity.Infrastructure.IntegrationEvents.Events;
 using Identity.Infrastructure.Services;
 using Identity.Persistence.Seeds;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.CookiePolicy;
+using Microsoft.AspNetCore.Diagnostics.HealthChecks;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.OpenApi.Models;
 using Promentum.Shared.Extensions;
@@ -43,7 +47,7 @@ namespace Identity.API
 			//services.ConfigureCorsPolicy(Configuration, PolicyNames.AllowAll);
 
 			// Seeding data
-			//services.CheckAndSeedData(Program.IsStartedWithMain);
+			services.CheckAndSeedData(Program.IsStartedWithMain);
 
 			// Configuring API version
 			services.ConfigureVersion(ApiVersion.Default, true);
@@ -51,9 +55,15 @@ namespace Identity.API
 			// Configuring Auto mapper
 			services.ConfigureAutoMapper(AppDomain.CurrentDomain.GetAssemblies().GetType());
 
+			services.AddEventBus(Configuration);
+            // Configuring Integration Services
+            services.AddIntegrationServices(Configuration);
+
 			// Configuring MediatR
 			//services.AddAndConfigureMediatR();
 			
+			// Configuring Health check
+			services.ConfigureHealthCheckService(Configuration);
 			
 			// Configuring services
 			services.ConfigureService();
@@ -70,23 +80,9 @@ namespace Identity.API
 
 			services.AddSwaggerGen(c =>
 			{
-				c.AddSecurityDefinition("oauth2", new OpenApiSecurityScheme
-				{
-					Type = SecuritySchemeType.OAuth2,
-					Flows = new OpenApiOAuthFlows
-					{
-						AuthorizationCode = new OpenApiOAuthFlow
-						{
-							AuthorizationUrl = new Uri("https://localhost:44315/connect/authorize"),
-							TokenUrl = new Uri("https://localhost:44315/connect/token"),
-							Scopes = new Dictionary<string, string>
-				{
-					{ "api1", "resource server scope" }
-				}
-						},
-					}
-				});
-				c.SwaggerDoc("v1", new OpenApiInfo { Title = "Identity Backend.API", Version = "v1" });
+				c.SwaggerDoc("v1", new OpenApiInfo { Title = "Promentum - Auth HTTP API", Version = "v1" ,
+                    Description = "The centralized Microservice HTTP API. This is a Data-Driven/CRUD microservice"
+                });
 			});
 
 			// Adding Exception filter
@@ -104,13 +100,6 @@ namespace Identity.API
 			// Request logging
 			app.ConfigureRequestLogging();
 
-			using (var scope = app.ApplicationServices.CreateScope())
-			{
-				var seeder = scope.ServiceProvider.GetRequiredService<SeedData>();
-				seeder.AddClients().GetAwaiter().GetResult();
-				seeder.AddScopes().GetAwaiter().GetResult();
-			}
-
 			if (Environment.IsDevelopment())
 			{
 				app.UseDeveloperExceptionPage();
@@ -119,7 +108,7 @@ namespace Identity.API
 				app.UseSwaggerUI(c => c.SwaggerEndpoint("/swagger/v1/swagger.json", "IdentityBackend.API v1"));
 			}
 
-			app.UseStaticFiles();
+            app.UseStaticFiles();
 
 			// Using routing
 			app.UseRouting();
@@ -129,11 +118,19 @@ namespace Identity.API
 			app.UseAuthorization();
 			// Using Custom logging middleware
 			app.ConfigureCustomExceptionMiddleware();
-			app.UseEndpoints(endpoints =>
+
+          
+
+            app.UseEndpoints(endpoints =>
 			{
-				//endpoints.MapGrpcService<UserService>();
-				endpoints.MapDefaultControllerRoute();
+                endpoints.MapHealthChecks("/hc", new HealthCheckOptions()
+                {
+                    Predicate = _ => true,
+                    ResponseWriter = UIResponseWriter.WriteHealthCheckUIResponse
+                });
+                //endpoints.MapGrpcService<UserService>();
+                endpoints.MapDefaultControllerRoute();
 			});
 		}
-	}
+    }
 }

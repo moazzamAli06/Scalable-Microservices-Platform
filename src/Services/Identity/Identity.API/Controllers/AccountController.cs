@@ -101,8 +101,8 @@ namespace Identity.API.Controllers
 				return StatusCode(500, $"{ex.Message}");
 			}
 		}
-		[HttpPost("confirm-email")]
-		public async Task<IActionResult> ConfirmEmail([FromBody] ConfirmEmailModel model)
+		[HttpGet("confirm-email")]
+		public async Task<IActionResult> ConfirmEmail([FromQuery] ConfirmEmailModel model)
 		{
 			if (model == null) return BadRequest("Invalid model");
 			try
@@ -152,20 +152,6 @@ namespace Identity.API.Controllers
 
 				return StatusCode(500, $"{ex.Message}");
 			}
-		}
-
-		[HttpGet("testAdmin")]
-		[Authorize(Policy = "create_userPolicy")]
-		public IActionResult testAdmin()
-		{
-			return Ok("Admin access granted");
-		}
-
-		[HttpGet("testSimpleUser")]
-		[Authorize(Policy = "view_userPolicy")]
-		public IActionResult testSimpleUser()
-		{
-			return Ok("simple user access granted");
 		}
 	}
 }

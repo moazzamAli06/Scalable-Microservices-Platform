@@ -3,6 +3,10 @@ using Subscription.Infrastructure.Extensions;
 using Promentum.Shared.Extensions;
 using Microsoft.AspNetCore.Mvc;
 using Subscription.API.Filters;
+using Subscription.Persistence.Seeds;
+using EventBus.Abstractions;
+using Subscription.Infrastructure.IntegrationEvents.Events;
+using Subscription.Infrastructure.IntegrationEvents.EventHandling;
 namespace Subscription.API
 {
 	public class Startup
@@ -35,8 +39,11 @@ namespace Subscription.API
 			// Configuring CORS policies
 			//services.ConfigureCorsPolicy(Configuration, PolicyNames.AllowAll);
 
+			services.AddEventBus(Configuration);
+
+			services.AddIntegrationServices(Configuration);
 			// Seeding data
-			//services.CheckAndSeedData(Program.IsStartedWithMain);
+			services.CheckAndSeedData(Program.IsStartedWithMain);
 
 			// Configuring API version
 			services.ConfigureVersion(ApiVersion.Default, true);
@@ -111,6 +118,15 @@ namespace Subscription.API
 				//endpoints.MapGrpcService<UserService>();
 				endpoints.MapDefaultControllerRoute();
 			});
-		}
-	}
+			ConfigureEventBus(app);
+
+        }
+
+        private void ConfigureEventBus(IApplicationBuilder app)
+        {
+            var eventBus = app.ApplicationServices.GetRequiredService<IEventBus>();
+
+            eventBus.Subscribe<IdentityUserOnboardedIntegrationEvent, IdentityUserOnboardedIntegrationEventHandler>();
+        }
+    }
 }

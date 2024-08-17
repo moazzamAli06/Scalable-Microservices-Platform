@@ -22,13 +22,13 @@ namespace Subscription.Infrastructure.Extensions
 			{
 				options.TokenValidationParameters = new TokenValidationParameters
 				{
-					ValidateIssuer = false,
+					ValidateIssuer = true,
 					ValidateLifetime = true,
 					ValidIssuer = configuration["JwtSettings:Issuer"],
 					ValidateIssuerSigningKey = true,
 					IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(configuration["JwtSettings:SecurityKey"]!)),
-					ValidAudience = configuration["JwtSettings:Audience"],
-					ValidateAudience = true,
+					//ValidAudiences = configuration.GetSection("JwtSettings:Audience").Get<string[]>(),
+					ValidateAudience = false,
 					ClockSkew = TimeSpan.FromMinutes(1)
 				};
 			});

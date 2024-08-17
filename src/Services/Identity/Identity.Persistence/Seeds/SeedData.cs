@@ -1,182 +1,134 @@
-﻿using Microsoft.AspNetCore.Identity;
+﻿using Identity.Domain.Entities;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
-using OpenIddict.Abstractions;
-using OpenIddict.Core;
+using Microsoft.Extensions.Options;
 using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
-using static OpenIddict.Abstractions.OpenIddictConstants;
 
 namespace Identity.Persistence.Seeds
 {
-	public class SeedData
+	public static class SeedData
 	{
-		//public static async Task Initialize(IServiceProvider serviceProvider)
-		//{
-		//using (var scope = serviceProvider.CreateScope())
-		//{
-		//	var context = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
-		//	var userManager = scope.ServiceProvider.GetRequiredService<UserManager<IdentityUser>>();
+        public static void CheckAndSeedData(this IServiceCollection services, bool isStartedWithMain = false)
+        {
+            if (!isStartedWithMain)
+            {
+                return;
+            }
 
-		//	context.Database.EnsureCreated();
+            var serviceProvider = services.BuildServiceProvider();
 
-		//	//var user = new IdentityUser("admin");
-		//	//await userManager.CreateAsync(user, "Password123!");
+            using (var scope = serviceProvider.GetRequiredService<IServiceScopeFactory>().CreateScope())
+            {
+                // Migrating application db context and seeding configuration data
+                var applicationDbContext = scope.ServiceProvider.GetService<ApplicationDbContext>();
+                applicationDbContext?.Database.Migrate();
+                var userManager = scope.ServiceProvider.GetService<UserManager<ApplicationUser>>();
+                var roleManager = scope.ServiceProvider.GetService<RoleManager<ApplicationRole>>();
+                SeedApplicationData(userManager, roleManager).GetAwaiter().GetResult();
+            }
 
-		//	var manager = scope.ServiceProvider.GetRequiredService<IOpenIddictApplicationManager>();
+        }
 
-		//	var client = await manager.FindByClientIdAsync("spa-client");
-		//	if (client == null)
-		//	{
-		//		await manager.CreateAsync(new OpenIddictApplicationDescriptor
-		//		{
-		//			ClientId = "spa-client",
-		//			DisplayName = "SPA Client",
-		//			RedirectUris = { new Uri("https://localhost:4200/signin-oidc") },
-		//			PostLogoutRedirectUris = { new Uri("https://localhost:5002/signout-callback-oidc") },
-		//			Permissions =
-		//		{
-		//			OpenIddictConstants.Permissions.Endpoints.Authorization,
-		//			OpenIddictConstants.Permissions.Endpoints.Token,
-		//			OpenIddictConstants.Permissions.GrantTypes.AuthorizationCode,
-		//			OpenIddictConstants.Permissions.GrantTypes.RefreshToken,
-		//			OpenIddictConstants.Permissions.Scopes.Profile,
-		//			OpenIddictConstants.Permissions.Scopes.Email
-		//		}
-		//		});
-		//	}
-		//}
+        private static async Task SeedApplicationData(UserManager<ApplicationUser> userManager, RoleManager<ApplicationRole> roleManager)
+        {
+            // Seeding Roles
+            if (!await roleManager.RoleExistsAsync(UserRoles.SuperAdmin))
+            {
+                await roleManager.CreateAsync(new ApplicationRole()
+                {
+                    Name = UserRoles.SuperAdmin
+                });
+            }
+            if (!await roleManager.RoleExistsAsync(UserRoles.GlobalAdmin))
+            {
+                await roleManager.CreateAsync(new ApplicationRole()
+                {
+                    Name = UserRoles.GlobalAdmin
+                });
+            }
 
-		private readonly IServiceProvider _serviceProvider;
+            if (!await roleManager.RoleExistsAsync(UserRoles.EntrepreneurFree))
+            {
+                await roleManager.CreateAsync(new ApplicationRole()
+                {
+                    Name = UserRoles.EntrepreneurFree
+                });
+            }
 
-		public SeedData(IServiceProvider serviceProvider)
-		{
-			_serviceProvider = serviceProvider;
-		}
+            if (!await roleManager.RoleExistsAsync(UserRoles.EntrepreneurEssential))
+            {
+                await roleManager.CreateAsync(new ApplicationRole()
+                {
+                    Name = UserRoles.EntrepreneurEssential
+                });
+            }
 
-		public async Task AddScopes()
-		{
+            if (!await roleManager.RoleExistsAsync(UserRoles.EntrepreneurAdvanced))
+            {
+                await roleManager.CreateAsync(new ApplicationRole()
+                {
+                    Name = UserRoles.EntrepreneurAdvanced
+                });
+            }
 
-			await using var scope = _serviceProvider.CreateAsyncScope();
-			var manager = scope.ServiceProvider.GetRequiredService<IOpenIddictScopeManager>();
-			var apiScope = await manager.FindByNameAsync("api1");
+            if (!await roleManager.RoleExistsAsync(UserRoles.EntrepreneurExtensive))
+            {
+                await roleManager.CreateAsync(new ApplicationRole()
+                {
+                    Name = UserRoles.EntrepreneurExtensive
+                });
+            }
 
-			if (apiScope != null)
-			{
-				await manager.DeleteAsync(apiScope);
-			}
+            if (!await roleManager.RoleExistsAsync(UserRoles.Investor))
+            {
+                await roleManager.CreateAsync(new ApplicationRole()
+                {
+                    Name = UserRoles.Investor
+                });
+            }
 
-			await manager.CreateAsync(new OpenIddictScopeDescriptor
-			{
-				DisplayName = "Api scope",
-				Name = "api1",
-				Resources =
-			{
-			   "resource_server_1"
-			}
-			});
-		}
+            if (!await roleManager.RoleExistsAsync(UserRoles.Advisor))
+            {
+                await roleManager.CreateAsync(new ApplicationRole()
+                {
+                    Name = UserRoles.Advisor
+                });
+            }
 
-		public async Task AddClients()
-		{
+            if (!await roleManager.RoleExistsAsync(UserRoles.BusinessPartner))
+            {
+                await roleManager.CreateAsync(new ApplicationRole()
+                {
+                    Name = UserRoles.BusinessPartner
+                });
+            }
+            // Seeding super admin
+            var result = await userManager.FindByNameAsync("promentum@yopmail.com");
+            if (result == null)
+            {
+                var superAdmin = new ApplicationUser()
+                {
+                    Id = Guid.NewGuid(),
+                    UserName = "promentum",
+                    Name = "promentum",
+                    Email = "promentum@yopmail.com",
+                    LockoutEnabled = false,
+                    PhoneNumber = "12345678",
+                    EmailConfirmed = true,
+                    CreateAt = DateTime.UtcNow,
+                    ModifiedAt  = DateTime.UtcNow,
+                    IsActive = true
+                };
 
-			await using var scope = _serviceProvider.CreateAsyncScope();
-			var context = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+                var isUserCreated = await userManager.CreateAsync(superAdmin, "Pa$$w0rd");
+                await userManager.AddToRoleAsync(superAdmin, UserRoles.SuperAdmin);
+            }
+        }
 
-			await context.Database.EnsureCreatedAsync();
-
-			var manager = scope.ServiceProvider.GetRequiredService<IOpenIddictApplicationManager>();
-			var client = await manager.FindByClientIdAsync("web-client");
-
-			if (client != null)
-			{
-				await manager.DeleteAsync(client);
-			}
-
-			client = await manager.FindByClientIdAsync("oidc-debugger");
-
-			if (client != null)
-			{
-				await manager.DeleteAsync(client);
-			}
-
-			await manager.CreateAsync(new OpenIddictApplicationDescriptor
-			{
-				ClientId = "web-client",
-				ClientSecret = "901564A5-E7FE-42CB-B10D-61EF6A8F3654",
-				ConsentType = ConsentTypes.Explicit,
-				DisplayName = "SPA client application",
-				//ClientType = OpenIddictConstants.ClientTypes.Confidential,
-				RedirectUris =
-			{
-			   new Uri("https://localhost:44315/swagger/oauth2-redirect.html")
-			},
-				PostLogoutRedirectUris =
-			{
-			   new Uri("https://localhost:4200/resources")
-			},
-				Permissions =
-			{
-				Permissions.Endpoints.Authorization,
-				Permissions.Endpoints.Logout,
-				Permissions.Endpoints.Token,
-				Permissions.GrantTypes.AuthorizationCode,
-				Permissions.ResponseTypes.Code,
-				Permissions.Scopes.Email,
-				Permissions.Scopes.Profile,
-				Permissions.Scopes.Roles,
-				Permissions.Endpoints.Token,
-				Permissions.Endpoints.Introspection,
-				Permissions.Endpoints.Revocation,
-				Permissions.GrantTypes.ClientCredentials,
-				Permissions.GrantTypes.RefreshToken,
-				$"{Permissions.Prefixes.Scope}api1"
-			},
-				//Requirements =
-				//{
-				//	Requirements.Features.ProofKeyForCodeExchange
-				//}
-			});
-
-
-			await manager.CreateAsync(new OpenIddictApplicationDescriptor
-			{
-				ClientId = "oidc-debugger",
-				ClientSecret = "901564A5-E7FE-42CB-B10D-61EF6A8F3654",
-				ConsentType = ConsentTypes.Explicit,
-				DisplayName = "Postman client application",
-				RedirectUris =
-		 {
-			new Uri("https://oidcdebugger.com/debug")
-		 },
-				PostLogoutRedirectUris =
-		 {
-			new Uri("https://oauth.pstmn.io/v1/callback")
-		 },
-				Permissions =
-		 {
-			Permissions.Endpoints.Authorization,
-			Permissions.Endpoints.Logout,
-			Permissions.Endpoints.Token,
-			Permissions.GrantTypes.AuthorizationCode,
-			Permissions.ResponseTypes.Code,
-			Permissions.Scopes.Email,
-			Permissions.Scopes.Profile,
-			Permissions.Scopes.Roles,
-			Permissions.Endpoints.Token,
-			Permissions.Endpoints.Introspection,
-			Permissions.Endpoints.Revocation,
-			Permissions.GrantTypes.ClientCredentials,
-			Permissions.GrantTypes.RefreshToken,
-			$"{Permissions.Prefixes.Scope}api1"
-		 },
-				//Requirements =
-				//{
-				//	Requirements.Features.ProofKeyForCodeExchange
-				//}
-			});
-		}
-	}
+    }
 }

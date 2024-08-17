@@ -1,13 +1,16 @@
-﻿using Identity.Application.Common.Models;
+﻿using Identity.Application.Common.Contracts;
+using Identity.Application.Common.Models;
 using Identity.Domain.Entities;
 using Identity.Domain.Settings;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.Tokens;
 using Newtonsoft.Json;
 using Promentum.Shared.Settings;
 using System;
 using System.Collections.Generic;
+using System.Collections.Immutable;
 using System.IdentityModel.Tokens.Jwt;
 using System.Linq;
 using System.Security.Claims;
@@ -18,7 +21,7 @@ using System.Threading.Tasks;
 
 namespace Identity.Infrastructure.Services
 {
-	public class JwtHandlerService
+	public class JwtHandlerService:IJwtHandlerService
 	{
 		private readonly JwtSettings _jwtSettings;
 		private readonly UserManager<ApplicationUser> _userManager;
@@ -35,8 +38,8 @@ namespace Identity.Infrastructure.Services
 		{
 			var claims = await GetClaimsAsync(user);
 			var jwt = new JwtSecurityToken(
-				issuer: _jwtSettings.Issuer,
-				audience: _jwtSettings.Audience,
+			issuer: _jwtSettings.Issuer,
+				//audience: _jwtSettings.Audience.ToImmutableArray(),
 				expires: DateTime.UtcNow.AddMinutes(_jwtSettings.AccessTokenExpiryMinutes),
 				claims: claims,
 				signingCredentials: GetSigningCredentials());
@@ -119,13 +122,13 @@ namespace Identity.Infrastructure.Services
 				new TokenValidationParameters
 				{
 					RequireExpirationTime = true,
-					ValidateIssuer = false,
+					ValidateIssuer = true,
 					ValidateLifetime = true,
 					ValidIssuer = _jwtSettings.Issuer,
 					ValidateIssuerSigningKey = true,
 					IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(_jwtSettings.SecurityKey)),
-					ValidAudience = _jwtSettings.Audience,
-					ValidateAudience = true,
+					//ValidAudiences = _jwtSettings.Audience,
+					ValidateAudience = false,
 					ClockSkew = TimeSpan.FromMinutes(1)
 				},
 				out var validatedToken);
@@ -135,11 +138,25 @@ namespace Identity.Infrastructure.Services
 
 		public IEnumerable<string> GetPermissionsForRole(string role)
 		{
-			var rolesPolicies = RolesPolicies.GetRoles();
+			//var rolesPolicies = RolesPolicies.GetRoles();
+			List<string> roles = new List<string>();
+			var rolesPolicies = Permission.GetRoles().Where(x => x.Key == role).Select(x=>x.Value);
 
-			return rolesPolicies?.ContainsKey(role) == true
-				? rolesPolicies[role].Permissions
-				: Enumerable.Empty<string>();
+			foreach(var item in rolesPolicies)
+			{
+				foreach(var innerItem in item)
+				{
+					foreach(var action in innerItem.Value)
+					{
+                        roles.Add($"{innerItem.Key}.{action}");
+                    }
+                }
+			}
+			//return rolesPolicies?.ContainsKey(role) == true
+			//	? rolesPolicies[role].Permissions
+			//	: Enumerable.Empty<string>();
+
+			return roles;
 		}
 
 		private SigningCredentials GetSigningCredentials()
@@ -156,28 +173,5 @@ namespace Identity.Infrastructure.Services
 			randomNumberGenerator.GetBytes(randomNumber);
 			return Convert.ToBase64String(randomNumber);
 		}
-	}
-
-	public class JwtAuthResult
-	{
-		[JsonPropertyName("accessToken")]
-		public string AccessToken { get; set; } = string.Empty;
-
-		[JsonPropertyName("refreshToken")]
-		public RefreshToken RefreshToken { get; set; } = new();
-	}
-
-	public class RefreshToken
-	{
-		[JsonPropertyName("username")]
-		public string UserName { get; set; } = string.Empty;
-
-		[JsonPropertyName("tokenString")]
-		public string TokenString { get; set; } = string.Empty;
-		[JsonPropertyName("createdAt")]
-		public DateTime CreatedAt { get; set; }
-
-		[JsonPropertyName("expireAt")]
-		public DateTime ExpireAt { get; set; }
 	}
 }

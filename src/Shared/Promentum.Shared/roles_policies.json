@@ -1,19 +1,306 @@
 {
-  "roles": {
-    "Admin": {
-      "permissions": [
-        "create_user",
-        "delete_user",
-        "update_user",
-        "view_user",
-        "access_admin_endpoint"
+  "UserLevelPermissions": {
+    "Roles": {
+      "Promentum": {
+        "Resource": [],
+        "Network": [],
+        "Profile": [],
+        "Dashboard": [],
+        "Admin": [
+          "view_analytics",
+          "view_users",
+          "upgrade_users",
+          "downgrade_users",
+          "approve_business_partner",
+          "reject_business_partner",
+          "approve_business_advisors",
+          "reject_business_advisors",
+          "approve_request",
+          "reject_request",
+          "view_invoices",
+          "view_resources",
+          "publish_resources",
+          "unpublish_resources",
+          "create_resource",
+          "save_resource",
+          "assign_advisors"
+        ]
+      },
+      "BusinessPartner": {
+        "Resource": [
+          "create",
+          "publish",
+          "update",
+          "unpublish",
+          "view_free",
+          "download_free",
+          "preview_free"
+        ],
+        "Network": [
+          "connect",
+          "chat",
+          "remove"
+        ],
+        "Profile": [
+          "view",
+          "edit",
+          "add_business_company",
+          "edit_business_company",
+          "is_business_partner"
+        ],
+        "Dashboard": [
+          "view_business_partner_dashboard",
+          "request_business_contact"
+        ],
+        "Settings": [
+          "view_contact_page"
+        ]
+      },
+      "Entrepreneur-free": {
+        "Resource": [
+          "view_free",
+          "download_free",
+          "preview_free",
+          "follow_business_partner"
+        ],
+        "Network": [
+          "view_full_profile",
+          "connect",
+          "chat",
+          "remove"
+        ],
+        "Profile": [
+          "view",
+          "edit",
+          "add_business_company",
+          "edit_business_company"
+        ],
+        "Dashboard": [
+          "view_user_dashboard"
+        ],
+        "Settings": [
+          "view_contact_page"
+        ]
+      },
+      "Entrepreneur-Essential": {
+        "Resource": [
+          "view_free",
+          "view_premium",
+          "download_free",
+          "download_premium",
+          "preview_free",
+          "preview_premium",
+          "follow_business_partner"
+        ],
+        "Network": [
+          "view_full_profile",
+          "connect",
+          "chat",
+          "remove"
+        ],
+        "Profile": [
+          "view",
+          "edit",
+          "add_business_company",
+          "edit_business_company"
+        ],
+        "Dashboard": [
+          "view_user_dashboard"
+        ],
+        "Settings": [
+          "view_contact_page",
+          "view_billing_page",
+          "change_payment_method",
+          "view_invoices",
+          "view_billing_history"
+        ]
+      },
+      "Entrepreneur-Advanced": {
+        "Resource": [
+          "view_free",
+          "view_premium",
+          "download_free",
+          "download_premium",
+          "preview_free",
+          "preview_premium",
+          "follow_business_partner"
+        ],
+        "Network": [
+          "view_full_profile",
+          "connect",
+          "chat",
+          "remove"
+        ],
+        "Profile": [
+          "view",
+          "edit",
+          "add_business_company",
+          "edit_business_company"
+        ],
+        "Dashboard": [
+          "view_user_dashboard"
+        ],
+        "Settings": [
+          "view_contact_page",
+          "view_billing_page",
+          "change_payment_method",
+          "view_invoices",
+          "view_billing_history"
+        ]
+      },
+      "Entrepreneur-Extensive": {
+        "Resource": [
+          "view_free",
+          "view_premium",
+          "download_free",
+          "download_premium",
+          "preview_free",
+          "preview_premium",
+          "follow_business_partner"
+        ],
+        "Network": [
+          "view_full_profile",
+          "connect",
+          "chat",
+          "remove"
+        ],
+        "Profile": [
+          "view",
+          "edit",
+          "add_business_company",
+          "edit_business_company"
+        ],
+        "Dashboard": [
+          "view_user_dashboard"
+        ],
+        "Settings": [
+          "view_contact_page",
+          "view_billing_page",
+          "change_payment_method",
+          "view_invoices",
+          "view_billing_history"
+        ]
+      },
+      "Investor": {
+        "Resource": [
+          "view_free",
+          "download_free",
+          "preview_free",
+          "follow_business_partner"
+        ],
+        "Network": [
+          "connect",
+          "chat",
+          "remove",
+          "view_full_profile"
+        ],
+        "Profile": [
+          "view",
+          "edit",
+          "edit_business_company"
+        ],
+        "Dashboard": [
+          "view"
+        ],
+        "Settings": [
+          "view_contact_page"
+        ]
+      },
+      "Advisor": {
+        "Resource": [
+          "view_free",
+          "preview_free",
+          "follow_business_partner"
+        ],
+        "Network": [
+          "view_full_profile"
+        ],
+        "Profile": [
+          "view"
+        ],
+        "Dashboard": [
+          "view"
+        ]
+      }
+    }
+  },
+  "ApplicationLevelPermissions": [
+    {
+      "Module": "Resource",
+      "Permissions": [
+        "create",
+        "publish",
+        "update",
+        "unpublish",
+        "view_free",
+        "view_premium",
+        "download_free",
+        "download_premium",
+        "preview_free",
+        "preview_premium",
+        "follow_business_partner"
       ]
     },
-    "User": {
-      "permissions": [
-        "view_user",
-        "update_self"
+    {
+      "Module": "Network",
+      "Permissions": [
+        "view_full_profile",
+        "connect",
+        "chat",
+        "remove"
+      ]
+    },
+    {
+      "Module": "Profile",
+      "Permissions": [
+        "view",
+        "edit",
+        "add_business_company",
+        "add_holding_company",
+        "edit_business_company",
+        "edit_holding_company",
+        "is_business_partner"
+      ]
+    },
+    {
+      "Module": "Dashboard",
+      "Permissions": [
+        "view_user_dashboard",
+        "view_business_partner_dashboard",
+        "request_business_contact"
+      ]
+    },
+    {
+      "Module": "Admin",
+      "Permissions": [
+        "view_analytics",
+        "view_users",
+        "upgrade_users",
+        "downgrade_users",
+        "approve_business_partner",
+        "reject_business_partner",
+        "approve_business_advisors",
+        "reject_business_advisors",
+        "approve_request",
+        "reject_request",
+        "view_invoices",
+        "view_resources",
+        "publish_resources",
+        "unpublish_resources",
+        "create_resource",
+        "save_resource",
+        "assign_advisors"
+      ]
+    },
+    {
+      "Module": "Settings",
+      "Permissions": [
+        "view_contact_page",
+        "view_billing_page",
+        "change_payment_method",
+        "view_invoices",
+        "view_billing_history"
       ]
     }
-  }
+  ]
 }

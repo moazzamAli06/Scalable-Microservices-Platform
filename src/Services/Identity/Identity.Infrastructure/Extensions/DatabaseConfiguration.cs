@@ -1,5 +1,6 @@
 ﻿using Identity.Persistence;
 using Identity.Persistence.Seeds;
+using IntegrationEventLogEF;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -20,9 +21,20 @@ namespace Identity.Infrastructure.Extensions
 
 			// Configuring identity Db context
 			services.AddDbContext<ApplicationDbContext>(options =>
-				options.UseNpgsql(connectionString, sql => sql.MigrationsAssembly(typeof(ApplicationDbContext).Assembly.FullName)).UseOpenIddict<Guid>()
+				options.UseNpgsql(connectionString, sql => sql.MigrationsAssembly(typeof(ApplicationDbContext).Assembly.FullName))
 				);
-			return services;
+
+            services.AddDbContext<IntegrationEventLogContext>(options => {
+                options.UseNpgsql(connectionString, // Ensure this matches your configuration
+                    npgsqlOptionsAction: sqlOptions => {
+                        sqlOptions.MigrationsAssembly(typeof(ApplicationDbContext).Assembly.FullName); // Ensure this is the correct assembly
+                        sqlOptions.EnableRetryOnFailure(
+                            maxRetryCount: 15,
+                            maxRetryDelay: TimeSpan.FromSeconds(30),
+                            errorCodesToAdd: null); // Connection resiliency
+                    });
+            });
+            return services;
 		}
 	}
 }

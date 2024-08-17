@@ -1,10 +1,14 @@
 ﻿using AutoMapper;
+using Identity.Application.Common;
 using Identity.Application.Common.Contracts;
 using Identity.Application.Common.Handlers;
 using Identity.Application.Common.Models;
 using Identity.Application.Common.Models.Response;
 using Identity.Domain.Entities;
+using Identity.Infrastructure.IntegrationEvents;
+using Identity.Infrastructure.IntegrationEvents.Events;
 using Identity.Persistence;
+using Identity.Persistence.Seeds;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.WebUtilities;
@@ -13,11 +17,14 @@ using Microsoft.Extensions.Configuration.UserSecrets;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.Tokens;
+using Microsoft.VisualBasic;
 using Newtonsoft.Json;
+using Polly;
 using Promentum.Shared.Common.Exceptions;
 using Promentum.Shared.Settings;
 using System;
 using System.Collections.Generic;
+using System.Diagnostics.Eventing.Reader;
 using System.Linq;
 using System.Security.Claims;
 using System.Text;
@@ -30,15 +37,16 @@ namespace Identity.Infrastructure.Services
 		private readonly IMapper _mapper;
 		private readonly ApplicationDbContext _context;
 		private readonly ILogger<UserService> _logger;
-		private readonly JwtHandlerService _jwtHandlerService;
+		private readonly IJwtHandlerService _jwtHandlerService;
 		private readonly UserManager<ApplicationUser> _userManager;
 		private readonly ApplicationUrlSettings _applicationUrlSettings;
+        private readonly IIdentityIntegrationEventService _identityIntegrationEventService;
 
-		public UserService(
+        public UserService(
 			IMapper mapper,
 			ApplicationDbContext applicationDbContext,
 			ILogger<UserService> logger,
-			JwtHandlerService jwtHandlerService, UserManager<ApplicationUser> userManager, IOptions<ApplicationUrlSettings> applicationUrlSettings)
+			IJwtHandlerService jwtHandlerService, UserManager<ApplicationUser> userManager, IOptions<ApplicationUrlSettings> applicationUrlSettings, IIdentityIntegrationEventService identityIntegrationEventService)
 		{
 			_mapper = mapper;
 			_context = applicationDbContext;
@@ -46,6 +54,7 @@ namespace Identity.Infrastructure.Services
 			_jwtHandlerService = jwtHandlerService;
 			_userManager = userManager;
 			_applicationUrlSettings = applicationUrlSettings.Value;
+			_identityIntegrationEventService = identityIntegrationEventService;
 		}
 		public async Task<GenericResponse<LoginResult>> Login(string email, string password)
 		{
@@ -68,6 +77,7 @@ namespace Identity.Infrastructure.Services
 						RefreshToken = jwt.RefreshToken.TokenString
 					},
 					Succeeded = true,
+					StatusCode = StatusCodes.Status200OK,
 					Message = "Login successful",
 				};
 			}
@@ -80,21 +90,18 @@ namespace Identity.Infrastructure.Services
 
 		public async Task<GenericResponse<LoginResult>> Register(RegisterModel request)
 		{
-			try
+            try
 			{
-				var user = new ApplicationUser
+                //using var transaction = await _context.Database.BeginTransactionAsync();
+
+                var user = new ApplicationUser
 				{
 					UserName = request.Email,
 					Email = request.Email,
-					FirstName = request.Username,
-					LastName = string.Empty,
+					Name = request.Name,
 					IsActive = true,
-					City = string.Empty,
-					Country = string.Empty,
-					DateOfBirth = null,
-					CreatedDateTime = DateTime.UtcNow,
-					Latitude = 0,
-					Longitude = 0,
+					CreateAt = DateTime.UtcNow,
+					ModifiedAt = DateTime.UtcNow,
 					PhoneNumber = string.Empty
 				};
 				var userExists = await _userManager.FindByEmailAsync(request.Email);
@@ -105,16 +112,31 @@ namespace Identity.Infrastructure.Services
 				}
 				var result = await _userManager.CreateAsync(user, request.Password);
 				if (!result.Succeeded)
-					throw new ApiException(result.Errors.Select(x => x.Description).ToList().ToString());
+				{
+                    //await transaction.RollbackAsync();
+                    throw new ApiException(result.Errors.Select(x => x.Description).ToList().ToString());
+				}
 
-				await _userManager.AddToRoleAsync(user, request.Role);
+				//var role = UserRoles.GetUserRoleBasedOnSelectedPlan(request.Plan);
 
-				var permissions = _jwtHandlerService.GetPermissionsForRole(GetApplicationRoles().First(x => x == "User"));
+                result = await _userManager.AddToRoleAsync(user, request.Plan);
+                //if (!result.Succeeded)
+                    //await transaction.RollbackAsync();
+
+                var permissions = _jwtHandlerService.GetPermissionsForRole(request.Plan);
 				foreach (var permission in permissions)
 				{
-					await _userManager.AddClaimAsync(user, new Claim("permission", permission));
+					await _userManager.AddClaimAsync(user, new Claim(nameof(Constant.Permission), permission));
 				}
-				var jwt = await _jwtHandlerService.GetTokenAsync(user);
+
+				var userOnboardEvent = new IdentityUserOnboardedIntegrationEvent(user.Id.ToString(), user.Email, request.Plan);
+
+				await _identityIntegrationEventService.SaveEventAndIdentityContextChangesAsync(userOnboardEvent);
+
+				await _identityIntegrationEventService.PublishThroughEventBusAsync(userOnboardEvent);
+                //await transaction.CommitAsync();
+
+                var jwt = await _jwtHandlerService.GetTokenAsync(user);
 				if (jwt != null && jwt.RefreshToken != null)
 				{
 					await AddOrUpdateRefreshTokenAsync(user.Id, jwt.RefreshToken);
@@ -127,12 +149,14 @@ namespace Identity.Infrastructure.Services
 						RefreshToken = jwt.RefreshToken.TokenString
 					},
 					Succeeded = true,
+					StatusCode = StatusCodes.Status200OK,
 					Message = "User registered successful",
 				};
 			}
 			catch (Exception)
 			{
-				throw;
+               
+                throw;
 			}
 		}
 		public async Task<GenericResponse<LoginResult>> RefreshToken(RefreshTokenRequest request)
@@ -184,6 +208,7 @@ namespace Identity.Infrastructure.Services
 						RefreshToken = jwtResult.RefreshToken.TokenString
 					},
 					Succeeded = true,
+					StatusCode = StatusCodes.Status200OK,
 					Message = "User token generated",
 				};
 			}
@@ -210,7 +235,7 @@ namespace Identity.Infrastructure.Services
 				//  Note: Implement email service first 
 				//sendService.SendMail(input.Email, "Reset Password | Innovus", $"Please reset your password by <a href='{HtmlEncoder.Default.Encode(callbackUrl)}'>clicking here</a>.");
 
-				return new GenericResponse<string>("Request sent to verify Email address");
+				return new GenericResponse<string>("Request sent to verify Email address") { StatusCode = StatusCodes.Status200OK , Succeeded = true};
 			}
 			catch (Exception)
 			{
@@ -230,7 +255,7 @@ namespace Identity.Infrastructure.Services
 				if (!result.Succeeded)
 					throw new ApiException(result.Errors.Select(x => x.Description).ToList().ToString());
 
-				return new GenericResponse<string>("Email confirmed successfully");
+				return new GenericResponse<string>("Email confirmed successfully") { StatusCode = StatusCodes.Status200OK, Succeeded = true };
 			}
 			catch (Exception)
 			{
@@ -261,7 +286,7 @@ namespace Identity.Infrastructure.Services
 
 				//  Note: Implement email service first 
 				//sendService.SendMail(input.Email, "Reset Password | Innovus", $"Please reset your password by <a href='{HtmlEncoder.Default.Encode(callbackUrl)}'>clicking here</a>.");
-				return new GenericResponse<string>("Email sent");
+				return new GenericResponse<string>("Email sent") { StatusCode = StatusCodes.Status200OK, Succeeded = true };
 			}
 			catch (Exception ex)
 			{
@@ -295,24 +320,37 @@ namespace Identity.Infrastructure.Services
 		{
 			throw new NotImplementedException();
 		}
-
-		//public Task<bool> IsUserAllowedToLogin(string userName)
-		//{
-		//	throw new NotImplementedException();
-		//}
-
-		//public Task<string> ResendConfirmationEmail(string userEmail)
-		//{
-		//	throw new NotImplementedException();
-		//}
-
-		//public Task<GenericResponse<string>> ResendResetPasswordEmail(string userEmail)
-		//{
-		//	throw new NotImplementedException();
-		//}
-
-		private async Task<bool> AddOrUpdateRefreshTokenAsync(Guid userId, RefreshToken refreshToken)
+        public async Task<bool> IsUserExist(string email)
 		{
+			var user = await _userManager.FindByEmailAsync(email);
+			if (user != null)
+			{
+				return true;
+
+			}
+			else
+				return false;
+
+		}
+        //public Task<bool> IsUserAllowedToLogin(string userName)
+        //{
+        //	throw new NotImplementedException();
+        //}
+
+        //public Task<string> ResendConfirmationEmail(string userEmail)
+        //{
+        //	throw new NotImplementedException();
+        //}
+
+        //public Task<GenericResponse<string>> ResendResetPasswordEmail(string userEmail)
+        //{
+        //	throw new NotImplementedException();
+        //}
+
+        private async Task<bool> AddOrUpdateRefreshTokenAsync(Guid userId, RefreshToken refreshToken)
+		{
+			if (userId == Guid.Empty)
+				return false;
 			var validUserRefreshToken = await _context.RefreshTokens.FirstOrDefaultAsync(x => x.UserId == userId && x.Revoked == null);
 
 			if (validUserRefreshToken == null)
@@ -352,13 +390,18 @@ namespace Identity.Infrastructure.Services
 		}
 		private IEnumerable<string> GetApplicationRoles()
 		{
-			var rolesPolicies = RolesPolicies.GetRoles();
+			var rolesPolicies = Permission.GetRoles();
 
-			return rolesPolicies != null
-				? rolesPolicies.Select(x => x.Key).ToList()
-				: Enumerable.Empty<string>();
-		}
+            return rolesPolicies != null
+            	? rolesPolicies.Select(x => x.Key).ToList()
+            	: Enumerable.Empty<string>();
+            //var rolesPolicies = RolesPolicies.GetRoles();
+
+            //return rolesPolicies != null
+            //	? rolesPolicies.Select(x => x.Key).ToList()
+            //	: Enumerable.Empty<string>();
+        }
 
 
-	}
+    }
 }

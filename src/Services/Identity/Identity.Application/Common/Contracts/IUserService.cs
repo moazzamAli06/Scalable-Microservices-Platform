@@ -14,7 +14,8 @@ namespace Identity.Application.Common.Contracts
 	{
 		Task<GenericResponse<LoginResult>> Login(string email, string password);
 		Task<GenericResponse<LoginResult>> Register(RegisterModel request);
-		Task<GenericResponse<LoginResult>> RefreshToken(RefreshTokenRequest request);
+        Task<bool> IsUserExist(string email);
+        Task<GenericResponse<LoginResult>> RefreshToken(RefreshTokenRequest request);
 		Task<GenericResponse<string>> ForgotPassword(string userEmail);
 		Task<GenericResponse<string>> ResetPassword(string userEmail, string code, string password);
 		Task<GenericResponse<string>> GenerateConfirmEmail(string email);

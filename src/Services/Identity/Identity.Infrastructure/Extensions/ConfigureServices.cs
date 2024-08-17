@@ -25,10 +25,7 @@ namespace Identity.Infrastructure.Extensions
 			//Need to take a look
 			//services.AddHostedService<UserDeletionWorkerService>();
 			services.AddScoped<IUserService, UserService>();
-			services.AddScoped<JwtHandlerService>();
-		
-			services.AddScoped<IAuthorization, AuthorizationService>();
-			services.AddTransient<SeedData>();
+			services.AddScoped<IJwtHandlerService,JwtHandlerService>();
 			return services;
 		}
 	}

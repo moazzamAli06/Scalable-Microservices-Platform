@@ -35,17 +35,12 @@ namespace Subscription.Infrastructure.Extensions
 					//options.AddPolicy("CreateUserPolicy", policy => policy.RequireClaim("permission", "create_user"));
 					//options.AddPolicy("DeleteUserPolicy", policy => policy.RequireClaim("permission", "delete_user"));
 					//options.AddPolicy("UpdateUserPolicy", policy => policy.RequireClaim("permission", "update_user"));
-					//options.AddPolicy("ViewUserPolicy", policy => policy.RequireClaim("permission", "view_user"));
-					//options.AddPolicy("AccessAdminEndpointPolicy", policy => policy.RequireClaim("permission", "access_admin_endpoint"));
 					foreach (var permission in role.Value.Permissions)
 					{
 						options.AddPolicy($"{permission}Policy", policy =>
 						{
-							policy.RequireRole(role.Key);
-							foreach (var permission in role.Value.Permissions)
-							{
-								policy.RequireClaim("permission", permission);
-							}
+							//policy.RequireRole(role.Key);
+							policy.RequireClaim("permission", permission);
 						});
 					}
 
