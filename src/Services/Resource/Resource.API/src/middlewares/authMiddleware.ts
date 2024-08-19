@@ -11,22 +11,22 @@ export interface CustomRequest extends Request {
 
 // Middleware to authenticate the user
 const authMiddleware = async (req: CustomRequest, res: Response, next: NextFunction): Promise<void> => {
-    //try {
-    //    const token = ('Authorization')?.replace('Bearer ', '');
-    //    if (!token) return res.status(401).send('Access denied. No token provided.');
+    try {
+       const token = ('Authorization')?.replace('Bearer ', '');
+       if (!token) return res.status(401).send('Access denied. No token provided.');
 
-    //    const decoded = jwt.verify(token, 'your_jwt_secret_or_public_key');
-    //    const response = await axios.get('http://your-auth-service/api/validate', {
-    //        headers: { Authorization: `Bearer ${token}` }
-    //    });
+       const decoded = jwt.verify(token, 'your_jwt_secret_or_public_key');
+       const response = await axios.get('http://your-auth-service/api/validate', {
+           headers: { Authorization: `Bearer ${token}` }
+       });
 
-    //    req.user = decoded;
-    //    req.userRoles = response.data.roles;
+       req.user = decoded;
+       req.userRoles = response.data.roles;
 
-    //    next();
-    //} catch (err) {
-    //    res.status(400).send('Invalid token.');
-    //}
+       next();
+    } catch (err) {
+       res.status(400).send('Invalid token.');
+    }
 };
 
 // Middleware to authorize based on required roles
