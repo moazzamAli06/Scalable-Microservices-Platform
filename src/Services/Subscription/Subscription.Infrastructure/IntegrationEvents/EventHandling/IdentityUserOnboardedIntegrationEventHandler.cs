@@ -58,7 +58,7 @@ namespace Subscription.Infrastructure.IntegrationEvents.EventHandling
                         await _context.SaveChangesAsync();
                     }
                     await transation.CommitAsync();
-                    _logger.LogInformation("User onboarding eventual consistency complete succesfully.");
+                    _logger.LogInformation("User onboard eventual consistency complete.");
                 }
                 catch (Exception ex)
                 {

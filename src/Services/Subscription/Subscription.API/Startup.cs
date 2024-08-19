@@ -7,6 +7,8 @@ using Subscription.Persistence.Seeds;
 using EventBus.Abstractions;
 using Subscription.Infrastructure.IntegrationEvents.Events;
 using Subscription.Infrastructure.IntegrationEvents.EventHandling;
+using Microsoft.AspNetCore.Diagnostics.HealthChecks;
+using HealthChecks.UI.Client;
 namespace Subscription.API
 {
 	public class Startup
@@ -48,15 +50,17 @@ namespace Subscription.API
 			// Configuring API version
 			services.ConfigureVersion(ApiVersion.Default, true);
 
-			// Configuring Auto mapper
-			//services.ConfigureAutoMapper(AppDomain.CurrentDomain.GetAssemblies().GetType());
+            // Configuring Auto mapper
+            //services.ConfigureAutoMapper(AppDomain.CurrentDomain.GetAssemblies().GetType());
 
-			// Configuring MediatR
-			//services.AddAndConfigureMediatR();
+            // Configuring MediatR
+            //services.AddAndConfigureMediatR();
 
+            // Configuring Health check
+            services.ConfigureHealthCheckService(Configuration);
 
-			// Configuring services
-			services.ConfigureService();
+            // Configuring services
+            services.ConfigureService();
 
 			// Configuring Services
 			//services.ConfigureGrpc(Configuration);
@@ -115,8 +119,13 @@ namespace Subscription.API
 			app.ConfigureCustomExceptionMiddleware();
 			app.UseEndpoints(endpoints =>
 			{
-				//endpoints.MapGrpcService<UserService>();
-				endpoints.MapDefaultControllerRoute();
+                endpoints.MapHealthChecks("/hc", new HealthCheckOptions()
+                {
+                    Predicate = _ => true,
+                    ResponseWriter = UIResponseWriter.WriteHealthCheckUIResponse
+                });
+                //endpoints.MapGrpcService<UserService>();
+                endpoints.MapDefaultControllerRoute();
 			});
 			ConfigureEventBus(app);
 

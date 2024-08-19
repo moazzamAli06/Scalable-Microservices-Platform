@@ -20,11 +20,11 @@ namespace Identity.Infrastructure.IntegrationEvents
         public IdentityIntegrationEventService(
       ILogger<IdentityIntegrationEventService> logger,
       IEventBus eventBus,
-      ApplicationDbContext catalogContext,
+      ApplicationDbContext context,
       Func<DbConnection, IIntegrationEventLogService> integrationEventLogServiceFactory)
         {
             _logger = logger ?? throw new ArgumentNullException(nameof(logger));
-            _context = catalogContext ?? throw new ArgumentNullException(nameof(catalogContext));
+            _context = context ?? throw new ArgumentNullException(nameof(context));
             _integrationEventLogServiceFactory = integrationEventLogServiceFactory ?? throw new ArgumentNullException(nameof(integrationEventLogServiceFactory));
             _eventBus = eventBus ?? throw new ArgumentNullException(nameof(eventBus));
             _eventLogService = _integrationEventLogServiceFactory(_context.Database.GetDbConnection());
@@ -49,13 +49,13 @@ namespace Identity.Infrastructure.IntegrationEvents
 
         public async Task SaveEventAndIdentityContextChangesAsync(IntegrationEvent evt)
         {
-            _logger.LogInformation("----- CatalogIntegrationEventService - Saving changes and integrationEvent: {IntegrationEventId}", evt.Id);
+            _logger.LogInformation("----- Identity User IntegrationEventService - Saving changes and integrationEvent: {IntegrationEventId}", evt.Id);
 
             //Use of an EF Core resiliency strategy when using multiple DbContexts within an explicit BeginTransaction():
             //See: https://docs.microsoft.com/en-us/ef/core/miscellaneous/connection-resiliency            
             await ResilientTransaction.New(_context).ExecuteAsync(async () =>
             {
-                // Achieving atomicity between original catalog database operation and the IntegrationEventLog thanks to a local transaction
+                // Achieving atomicity between original identity database operation and the IntegrationEventLog thanks to a local transaction
                 await _context.SaveChangesAsync();
                 await _eventLogService.SaveEventAsync(evt, _context.Database.CurrentTransaction);
             });

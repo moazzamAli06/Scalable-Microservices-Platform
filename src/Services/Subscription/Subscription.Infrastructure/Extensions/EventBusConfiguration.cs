@@ -17,7 +17,7 @@ namespace Subscription.Infrastructure.Extensions
         public static IServiceCollection AddEventBus(this IServiceCollection services, IConfiguration configuration)
         {
             services.AddSingleton<IEventBus, BuildingBlocks.EventBusRabbitMQ.EventBusRabbitMQ>(sp => {
-                var subscriptionClientName = configuration["SubscriptionClientName"];
+                var queueName = configuration["QueueName"];
                 var rabbitMQPersistentConnection = sp.GetRequiredService<BuildingBlocks.EventBusRabbitMQ.IRabbitMQPersistentConnection>();
                 var logger = sp.GetRequiredService<ILogger<BuildingBlocks.EventBusRabbitMQ.EventBusRabbitMQ>>();
                 var eventBusSubcriptionsManager = sp.GetRequiredService<IEventBusSubscriptionsManager>();
@@ -28,7 +28,7 @@ namespace Subscription.Infrastructure.Extensions
                     retryCount = int.Parse(configuration["EventBusRetryCount"]);
                 }
 
-                return new BuildingBlocks.EventBusRabbitMQ.EventBusRabbitMQ(rabbitMQPersistentConnection, logger, sp, eventBusSubcriptionsManager, subscriptionClientName, retryCount);
+                return new BuildingBlocks.EventBusRabbitMQ.EventBusRabbitMQ(rabbitMQPersistentConnection, logger, sp, eventBusSubcriptionsManager, queueName, retryCount);
             });
 
             services.AddSingleton<IEventBusSubscriptionsManager, InMemoryEventBusSubscriptionsManager>();
