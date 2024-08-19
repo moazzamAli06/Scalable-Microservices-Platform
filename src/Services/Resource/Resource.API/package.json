@@ -1,38 +1,45 @@
 {
   "name": "resource.api",
   "version": "0.0.0",
-  "private": true,
-  "scripts": {
-    "start": "node app"
-  },
   "description": "Resource.API",
+  "main": "server.js",
   "author": {
     "name": ""
   },
-  "dependencies": {
-    "amqplib": "^0.10.4",
-    "body-parser": "^1.15.0",
-    "class-transformer": "^0.5.1",
-    "class-validator": "^0.14.1",
-    "cookie-parser": "^1.4.0",
-    "debug": "^2.2.0",
-    "express": "^4.19.2",
-    "jsonwebtoken": "^9.0.2",
-    "mongoose": "^8.5.3",
-    "morgan": "^1.7.0",
-    "passport": "^0.7.0",
-    "passport-jwt": "^4.0.1",
-    "pug": "^2.0.0-beta6",
-    "serilog": "^0.0.7",
-    "serve-favicon": "^2.3.0",
-    "swagger-jsdoc": "^6.2.8",
-    "swagger-ui-express": "^5.0.1",
-    "winston": "^3.14.2",
-    "winston-daily-rotate-file": "^5.0.0"
+  "scripts": {
+    "start": "node ./dist/server.js",
+    "build": "tsc --build",
+    "clean": "tsc --build --clean"
   },
   "devDependencies": {
+    "@types/node": "^14.14.7",
+    "@typescript-eslint/eslint-plugin": "^5.33.0",
+    "@typescript-eslint/parser": "^5.33.0",
     "eslint": "^8.21.0",
-    "nodemon": "^3.1.4"
+    "typescript": "^4.5.2"
   },
-  "eslintConfig": {}
+  "eslintConfig": {
+    "parser": "@typescript-eslint/parser",
+    "parserOptions": {
+      "ecmaVersion": "latest",
+      "sourceType": "module"
+    },
+    "plugins": [
+      "@typescript-eslint"
+    ]
+  },
+  "dependencies": {
+    "amqplib": "^0.10.4",
+    "axios": "^1.7.4",
+    "body-parser": "^1.20.2",
+    "cors": "^2.8.5",
+    "express": "^4.19.2",
+    "express-validator": "^7.2.0",
+    "helmet": "^7.1.0",
+    "jsonwebtoken": "^9.0.2",
+    "mongoose": "^8.5.3",
+    "swagger-jsdoc": "^6.2.8",
+    "swagger-ui-express": "^5.0.1",
+    "winston-daily-rotate-file": "^5.0.0"
+  }
 }

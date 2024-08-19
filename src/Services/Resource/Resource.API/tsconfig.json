@@ -1,0 +1,18 @@
+{
+  "compilerOptions": {
+    "module": "commonjs",
+    "target": "es6",
+    "lib": [ "es6" ],
+    "outDir": "./dist",
+    "esModuleInterop": true, // Enable interoperation between CommonJS and ES Modules
+    //"allowSyntheticDefaultImports": true, // Allow default imports from modules with no default export
+    //"skipLibCheck": true,
+    "forceConsistentCasingInFileNames": true
+  },
+  "include": [
+    "src/**/*.ts"
+  ],
+  "exclude": [
+    "node_modules"
+  ]
+}

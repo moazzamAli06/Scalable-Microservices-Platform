@@ -51,15 +51,19 @@ Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Identity.Test", "src\Servic
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "EventBus", "EventBus", "{070AFD6A-CFDC-4F38-A30F-6D05CED763EC}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "IntegrationEventLogEF", "src\BuildingBlocks\EventBus\IntegrationEventLogEF\IntegrationEventLogEF\IntegrationEventLogEF.csproj", "{6511C742-6231-4BD7-90DF-8FCBA917AFAA}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "IntegrationEventLogEF", "src\BuildingBlocks\EventBus\IntegrationEventLogEF\IntegrationEventLogEF\IntegrationEventLogEF.csproj", "{6511C742-6231-4BD7-90DF-8FCBA917AFAA}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "EventBus", "src\BuildingBlocks\EventBus\EventBus\EventBus.csproj", "{9F2D204B-C3B0-4636-AEF5-A1403CB34F58}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "EventBus", "src\BuildingBlocks\EventBus\EventBus\EventBus.csproj", "{9F2D204B-C3B0-4636-AEF5-A1403CB34F58}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "EventBusRabbitMQ", "src\BuildingBlocks\EventBus\EventBusRabbitMQ\EventBusRabbitMQ.csproj", "{891B5E0E-D271-498B-87E9-235543CF2469}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "EventBusRabbitMQ", "src\BuildingBlocks\EventBus\EventBusRabbitMQ\EventBusRabbitMQ.csproj", "{891B5E0E-D271-498B-87E9-235543CF2469}"
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Resource", "Resource", "{57B1AA40-9D82-4A9D-9D64-471A11F867AD}"
 EndProject
-Project("{9092AA53-FB77-4645-B42D-1CCCA6BD08BD}") = "Resource.API", "src\Services\Resource\Resource.API\Resource.API.njsproj", "{99D6804A-FB2F-4BCA-BA41-A7DE63E616DA}"
+Project("{9092AA53-FB77-4645-B42D-1CCCA6BD08BD}") = "Resource.API", "src\Services\Resource\Resource.API\Resource.API.njsproj", "{96899D39-05BD-47DF-96A0-5D763CA4638C}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Network", "Network", "{5C5E202F-9343-40F9-94C9-4E79ACABC50C}"
+EndProject
+Project("{9092AA53-FB77-4645-B42D-1CCCA6BD08BD}") = "NodejsWebApp1", "src\Services\Network\NodejsWebApp1\NodejsWebApp1.njsproj", "{942B6804-4520-4805-AF55-CC989A2DC36A}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
@@ -137,10 +141,14 @@ Global
 		{891B5E0E-D271-498B-87E9-235543CF2469}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{891B5E0E-D271-498B-87E9-235543CF2469}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{891B5E0E-D271-498B-87E9-235543CF2469}.Release|Any CPU.Build.0 = Release|Any CPU
-		{99D6804A-FB2F-4BCA-BA41-A7DE63E616DA}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
-		{99D6804A-FB2F-4BCA-BA41-A7DE63E616DA}.Debug|Any CPU.Build.0 = Debug|Any CPU
-		{99D6804A-FB2F-4BCA-BA41-A7DE63E616DA}.Release|Any CPU.ActiveCfg = Release|Any CPU
-		{99D6804A-FB2F-4BCA-BA41-A7DE63E616DA}.Release|Any CPU.Build.0 = Release|Any CPU
+		{96899D39-05BD-47DF-96A0-5D763CA4638C}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{96899D39-05BD-47DF-96A0-5D763CA4638C}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{96899D39-05BD-47DF-96A0-5D763CA4638C}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{96899D39-05BD-47DF-96A0-5D763CA4638C}.Release|Any CPU.Build.0 = Release|Any CPU
+		{942B6804-4520-4805-AF55-CC989A2DC36A}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{942B6804-4520-4805-AF55-CC989A2DC36A}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{942B6804-4520-4805-AF55-CC989A2DC36A}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{942B6804-4520-4805-AF55-CC989A2DC36A}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
@@ -171,7 +179,9 @@ Global
 		{9F2D204B-C3B0-4636-AEF5-A1403CB34F58} = {070AFD6A-CFDC-4F38-A30F-6D05CED763EC}
 		{891B5E0E-D271-498B-87E9-235543CF2469} = {070AFD6A-CFDC-4F38-A30F-6D05CED763EC}
 		{57B1AA40-9D82-4A9D-9D64-471A11F867AD} = {982E2292-9973-4075-82CA-1CC28D8A7971}
-		{99D6804A-FB2F-4BCA-BA41-A7DE63E616DA} = {57B1AA40-9D82-4A9D-9D64-471A11F867AD}
+		{96899D39-05BD-47DF-96A0-5D763CA4638C} = {57B1AA40-9D82-4A9D-9D64-471A11F867AD}
+		{5C5E202F-9343-40F9-94C9-4E79ACABC50C} = {982E2292-9973-4075-82CA-1CC28D8A7971}
+		{942B6804-4520-4805-AF55-CC989A2DC36A} = {5C5E202F-9343-40F9-94C9-4E79ACABC50C}
 	EndGlobalSection
 	GlobalSection(ExtensibilityGlobals) = postSolution
 		SolutionGuid = {2754D20C-FC86-4240-894A-D2F34DF6D18A}
