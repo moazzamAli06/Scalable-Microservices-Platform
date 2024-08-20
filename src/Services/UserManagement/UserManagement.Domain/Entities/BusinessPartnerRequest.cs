@@ -13,6 +13,7 @@ namespace UserManagement.Domain.Entities
         [Key]
         public Guid Id { get; set; }
         public Guid UserId { get; set; }
+        public DateTimeOffset? CreatedOn { get; set; }
         public RequestStatus Status { get; set; }
         [ForeignKey(nameof(UserId))]
         public virtual User User { get; set; }

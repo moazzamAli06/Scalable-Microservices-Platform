@@ -1,0 +1,19 @@
+﻿using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+using UserManagement.Application.Common.Dtos.Response;
+using UserManagement.Application.Common.Dtos;
+
+namespace UserManagement.Application.Common.Contracts
+{
+    public interface IUserGroupService
+    {
+        Task<PagedResponse<UserGroupDto>> GetUserGroupsAsync(int pageNumber, int pageSize);
+        Task<ApiResponse<UserGroupDto>> GetUserGroupByIdAsync(int id);
+        Task<ApiResponse<UserGroupDto>> CreateUserGroupAsync(UserGroupDto userGroupDto);
+        Task<ApiResponse<UserGroupDto>> UpdateUserGroupAsync(UserGroupDto userGroupDto);
+        Task<ApiResponse<bool>> DeleteUserGroupAsync(int id);
+    }
+}

@@ -18,10 +18,16 @@ namespace UserManagement.Domain.Entities
         public string City { get; set; }
         public string Country { get; set; }
         public string WebsiteUrl { get; set; }
-        public int CompanyType { get; set; }
+        public CompanyType CompanyType { get; set; }
         [ForeignKey(nameof(UserId))]
         public virtual User User { get; set; }
         public virtual ICollection<CompanyExperty> CompanyExperties { get; set; }
         public virtual ICollection<CompanyService> CompanyServices { get; set; }
+    }
+
+    public enum CompanyType
+    {
+        Holding,
+        Business
     }
 }
