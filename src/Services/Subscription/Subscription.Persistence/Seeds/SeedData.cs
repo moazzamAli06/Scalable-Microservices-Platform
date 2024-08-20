@@ -67,8 +67,9 @@ namespace Subscription.Persistence.Seeds
             }
             catch (Exception ex)
             {
-                throw;
                 await transaction.RollbackAsync();
+                throw;
+               
             }
         }
     }

@@ -1,0 +1,23 @@
+﻿using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+
+namespace UserManagement.Domain.Entities
+{
+    public class User:BaseEntity
+    {
+        public string Email { get; set; }
+        public string PhoneNumber { get; set; }
+        public string SocialMediaUrl { get; set; }
+        public string ImageUrl { get; set; }
+        public bool IsBusinessPartner { get; set; }
+        public Guid AdvisorId { get; set; }
+        public bool IsActive { get; set; }
+        public virtual ICollection<UserGroup> UserGroups { get; set; }
+        public virtual ICollection<Company> Companies { get; set; }
+        public virtual ICollection<UserInterest> UserInterests { get; set; }
+        public virtual ICollection<BusinessPartnerRequest> BusinessPartnerRequests { get; set; }
+    }
+}
