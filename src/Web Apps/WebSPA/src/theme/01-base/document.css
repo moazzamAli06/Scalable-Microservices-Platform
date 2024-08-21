@@ -1,0 +1,19 @@
+html,
+body {
+  @apply h-full;
+}
+
+button,
+a {
+  transition: all 0.3s ease-in-out;
+}
+
+body {
+  @apply bg-grayLight;
+  @apply text-dark;
+}
+
+body.dark {
+  @apply bg-grayDark;
+  @apply text-light;
+}

@@ -1,0 +1,9 @@
+a.link {
+  @apply font-semibold;
+  @apply text-primary dark:text-light;
+}
+
+a.link:hover {
+  @apply underline;
+  @apply text-primary;
+}

@@ -1,0 +1,50 @@
+{
+  "login": {
+    "title": "You're not logged in!"
+  },
+  "signup": {
+    "title": "Sign up",
+    "description": {
+      "content": "You are signing up for ESSENTIAL plan for DKK 2.500",
+      "button": "Change plan",
+      "buttonUrl": "https://www.essential.com"
+    },
+    "form": {
+      "name": "Name",
+      "company": "Company name (Optional)",
+      "email": "Email",
+      "password": "Password",
+      "passwordHelp": "Should be at least 8 characters long containing at least 1 capital, 1 number and 1 special character !@#$%%",
+      "confirmPassword": "Confirm password",
+      "terms": "I accept the <a href=\"https://www.essential.com/terms\" class=\"underline text-primary font-bold\" target=\"_blank\">terms and conditions</a>",
+      "submit": "Sign up",
+      "errors": {
+        "name": {
+          "required": "This field is mandatory",
+          "maxLength": "Maximum allowed length is 50 characters"
+        },
+        "company": {
+          "maxLength": "Maximum allowed length is 50 characters"
+        },
+        "email": {
+          "required": "This field is missing",
+          "invalid": "Please enter correct email address"
+        },
+        "password": {
+          "required": "This field is missing",
+          "maxLength": "Maximum allowed length is 20 characters",
+          "passwordStrength": "The password must contain at least 8 characters including 1 capital letter and 1 special character @#$%%^!"
+        },
+        "confirmPassword": {
+          "required": "This field is missing",
+          "missmatch": "The passwords do not match"
+        },
+        "terms": {
+          "required": "You must accept the terms and conditions."
+        }
+      }
+    },
+    "alreadyHaveAccount": "Already have an account?",
+    "signin": "Sign in"
+  }
+}
