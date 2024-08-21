@@ -63,19 +63,29 @@ Project("{9092AA53-FB77-4645-B42D-1CCCA6BD08BD}") = "Resource.API", "src\Service
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Network", "Network", "{5C5E202F-9343-40F9-94C9-4E79ACABC50C}"
 EndProject
-Project("{9092AA53-FB77-4645-B42D-1CCCA6BD08BD}") = "NodejsWebApp1", "src\Services\Network\NodejsWebApp1\NodejsWebApp1.njsproj", "{942B6804-4520-4805-AF55-CC989A2DC36A}"
-EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "UserManagement", "UserManagement", "{19FE4B89-C654-41F7-B779-78A445C26B0A}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "UserManagement.Domain", "src\Services\UserManagement\UserManagement.Domain\UserManagement.Domain.csproj", "{9FFC4532-BA05-470B-84C4-5104181891BE}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "UserManagement.Domain", "src\Services\UserManagement\UserManagement.Domain\UserManagement.Domain.csproj", "{9FFC4532-BA05-470B-84C4-5104181891BE}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "UserManagement.Persistence", "src\Services\UserManagement\UserManagement.Persistence\UserManagement.Persistence.csproj", "{270A1E17-B02D-47B1-AE4A-E38413716F31}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "UserManagement.Persistence", "src\Services\UserManagement\UserManagement.Persistence\UserManagement.Persistence.csproj", "{270A1E17-B02D-47B1-AE4A-E38413716F31}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "UserManagement.Application", "src\Services\UserManagement\UserManagement.Application\UserManagement.Application.csproj", "{7F15310E-B339-4700-B18B-1FD48251A711}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "UserManagement.Application", "src\Services\UserManagement\UserManagement.Application\UserManagement.Application.csproj", "{7F15310E-B339-4700-B18B-1FD48251A711}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "UserManagement.Infrastructure", "src\Services\UserManagement\UserManagement.Infrastructure\UserManagement.Infrastructure.csproj", "{12C50DCC-729F-4B4A-8F80-2BE31B2E08B1}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "UserManagement.Infrastructure", "src\Services\UserManagement\UserManagement.Infrastructure\UserManagement.Infrastructure.csproj", "{12C50DCC-729F-4B4A-8F80-2BE31B2E08B1}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "UserManagement.API", "src\Services\UserManagement\UserManagement.API\UserManagement.API.csproj", "{F9CDE19E-8B18-4013-B93A-DE2229CC081D}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "UserManagement.API", "src\Services\UserManagement\UserManagement.API\UserManagement.API.csproj", "{F9CDE19E-8B18-4013-B93A-DE2229CC081D}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Notification", "Notification", "{6F615974-6736-4FC3-8D14-F73270D77014}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Notification.API", "src\Services\Notification\Notification.API\Notification.API.csproj", "{36F6B7B0-9733-40CB-B367-D7392AC11348}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Notification.Infrastructure", "src\Services\Notification\Notification.Infrastructure\Notification.Infrastructure.csproj", "{776318E5-86EE-4A94-8111-4B1EEF294135}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Notification.Domain", "src\Services\Notification\Notification.Domain\Notification.Domain.csproj", "{78C7D169-F11E-4C6D-BA2A-CBE3667DCA74}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Notification.Persistence", "src\Services\Notification\Notification.Persistence\Notification.Persistence.csproj", "{7CDD3E0C-60CD-4B3E-86E5-F8F1FCC195C2}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Notification.Application", "src\Services\Notification\Notification.Application\Notification.Application.csproj", "{4D9F05EB-D2DC-47DC-BB5E-C9D6E07BA33B}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
@@ -157,10 +167,6 @@ Global
 		{96899D39-05BD-47DF-96A0-5D763CA4638C}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{96899D39-05BD-47DF-96A0-5D763CA4638C}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{96899D39-05BD-47DF-96A0-5D763CA4638C}.Release|Any CPU.Build.0 = Release|Any CPU
-		{942B6804-4520-4805-AF55-CC989A2DC36A}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
-		{942B6804-4520-4805-AF55-CC989A2DC36A}.Debug|Any CPU.Build.0 = Debug|Any CPU
-		{942B6804-4520-4805-AF55-CC989A2DC36A}.Release|Any CPU.ActiveCfg = Release|Any CPU
-		{942B6804-4520-4805-AF55-CC989A2DC36A}.Release|Any CPU.Build.0 = Release|Any CPU
 		{9FFC4532-BA05-470B-84C4-5104181891BE}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
 		{9FFC4532-BA05-470B-84C4-5104181891BE}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{9FFC4532-BA05-470B-84C4-5104181891BE}.Release|Any CPU.ActiveCfg = Release|Any CPU
@@ -181,6 +187,26 @@ Global
 		{F9CDE19E-8B18-4013-B93A-DE2229CC081D}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{F9CDE19E-8B18-4013-B93A-DE2229CC081D}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{F9CDE19E-8B18-4013-B93A-DE2229CC081D}.Release|Any CPU.Build.0 = Release|Any CPU
+		{36F6B7B0-9733-40CB-B367-D7392AC11348}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{36F6B7B0-9733-40CB-B367-D7392AC11348}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{36F6B7B0-9733-40CB-B367-D7392AC11348}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{36F6B7B0-9733-40CB-B367-D7392AC11348}.Release|Any CPU.Build.0 = Release|Any CPU
+		{776318E5-86EE-4A94-8111-4B1EEF294135}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{776318E5-86EE-4A94-8111-4B1EEF294135}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{776318E5-86EE-4A94-8111-4B1EEF294135}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{776318E5-86EE-4A94-8111-4B1EEF294135}.Release|Any CPU.Build.0 = Release|Any CPU
+		{78C7D169-F11E-4C6D-BA2A-CBE3667DCA74}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{78C7D169-F11E-4C6D-BA2A-CBE3667DCA74}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{78C7D169-F11E-4C6D-BA2A-CBE3667DCA74}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{78C7D169-F11E-4C6D-BA2A-CBE3667DCA74}.Release|Any CPU.Build.0 = Release|Any CPU
+		{7CDD3E0C-60CD-4B3E-86E5-F8F1FCC195C2}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{7CDD3E0C-60CD-4B3E-86E5-F8F1FCC195C2}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{7CDD3E0C-60CD-4B3E-86E5-F8F1FCC195C2}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{7CDD3E0C-60CD-4B3E-86E5-F8F1FCC195C2}.Release|Any CPU.Build.0 = Release|Any CPU
+		{4D9F05EB-D2DC-47DC-BB5E-C9D6E07BA33B}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{4D9F05EB-D2DC-47DC-BB5E-C9D6E07BA33B}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{4D9F05EB-D2DC-47DC-BB5E-C9D6E07BA33B}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{4D9F05EB-D2DC-47DC-BB5E-C9D6E07BA33B}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
@@ -213,13 +239,18 @@ Global
 		{57B1AA40-9D82-4A9D-9D64-471A11F867AD} = {982E2292-9973-4075-82CA-1CC28D8A7971}
 		{96899D39-05BD-47DF-96A0-5D763CA4638C} = {57B1AA40-9D82-4A9D-9D64-471A11F867AD}
 		{5C5E202F-9343-40F9-94C9-4E79ACABC50C} = {982E2292-9973-4075-82CA-1CC28D8A7971}
-		{942B6804-4520-4805-AF55-CC989A2DC36A} = {5C5E202F-9343-40F9-94C9-4E79ACABC50C}
 		{19FE4B89-C654-41F7-B779-78A445C26B0A} = {982E2292-9973-4075-82CA-1CC28D8A7971}
 		{9FFC4532-BA05-470B-84C4-5104181891BE} = {19FE4B89-C654-41F7-B779-78A445C26B0A}
 		{270A1E17-B02D-47B1-AE4A-E38413716F31} = {19FE4B89-C654-41F7-B779-78A445C26B0A}
 		{7F15310E-B339-4700-B18B-1FD48251A711} = {19FE4B89-C654-41F7-B779-78A445C26B0A}
 		{12C50DCC-729F-4B4A-8F80-2BE31B2E08B1} = {19FE4B89-C654-41F7-B779-78A445C26B0A}
 		{F9CDE19E-8B18-4013-B93A-DE2229CC081D} = {19FE4B89-C654-41F7-B779-78A445C26B0A}
+		{6F615974-6736-4FC3-8D14-F73270D77014} = {982E2292-9973-4075-82CA-1CC28D8A7971}
+		{36F6B7B0-9733-40CB-B367-D7392AC11348} = {6F615974-6736-4FC3-8D14-F73270D77014}
+		{776318E5-86EE-4A94-8111-4B1EEF294135} = {6F615974-6736-4FC3-8D14-F73270D77014}
+		{78C7D169-F11E-4C6D-BA2A-CBE3667DCA74} = {6F615974-6736-4FC3-8D14-F73270D77014}
+		{7CDD3E0C-60CD-4B3E-86E5-F8F1FCC195C2} = {6F615974-6736-4FC3-8D14-F73270D77014}
+		{4D9F05EB-D2DC-47DC-BB5E-C9D6E07BA33B} = {6F615974-6736-4FC3-8D14-F73270D77014}
 	EndGlobalSection
 	GlobalSection(ExtensibilityGlobals) = postSolution
 		SolutionGuid = {2754D20C-FC86-4240-894A-D2F34DF6D18A}
