@@ -1,27 +1,104 @@
-# WebSPA
+<p align="center">
+  <img src="https://api.iconify.design/logos:angular-icon.svg" alt="Angular brand" width="100" height="100"/>
+</p>
 
-This project was generated with [Angular CLI](https://github.com/angular/angular-cli) version 16.0.0.
+<h1 align="center">Promentum WebApp</h1>
 
-## Development server
+<br>
 
-Run `ng serve` for a dev server. Navigate to `http://localhost:4200/`. The application will automatically reload if you change any of the source files.
+<br>
 
-## Code scaffolding
+<p align='center'>
+  <strong>English</strong> |
+  <strong>Danish</strong>
+</p>
 
-Run `ng generate component component-name` to generate a new component. You can also use `ng generate directive|pipe|service|class|guard|interface|enum|module`.
+<!-- This opinionated Angular starter focuses on the latest Angular features and best practices. It offers essential features for flexibility and scalability, minimizing unnecessary overhead. The codebase is lightweight yet robust, allowing developers to choose their preferred technologies like UI component libraries, state management, server-side rendering, etc. Its flexible boilerplate enables easy customization and adaptation to unique project requirements. -->
 
-## Build
+## ⚗️ Features
 
-Run `ng build` to build the project. The build artifacts will be stored in the `dist/` directory.
+- [Angular 16](https://angular.io/docs)
+- [NPM](https://npm.io/), [esbuild](https://esbuild.github.io/)
+- [Standalone components](https://angular.io/guide/standalone-components)
+- [Signals](https://angular.io/guide/signals)
+- [Lazy loading](https://angular.io/guide/lazy-loading-ngmodules)
+- [PWA](https://angular.io/guide/service-worker-getting-started)
+- [I18n](https://ngneat.github.io/transloco/)
+- [TailwindCSS](https://tailwindcss.com/)
+- Lightweight, fast, and built using state-of-the-art technology.
 
-## Running unit tests
+## ✅ Ready-to-use
 
-Run `ng test` to execute the unit tests via [Karma](https://karma-runner.github.io).
+### UI Frameworks
 
-## Running end-to-end tests
+- [TailwindCSS](https://tailwindcss.com/)
 
-Run `ng e2e` to execute the end-to-end tests via a platform of your choice. To use this command, you need to first add a package that implements end-to-end testing capabilities.
+### Icons
 
-## Further help
+- [Iconify](https://iconify.design) - use icons from any icon sets [🔍Icônes](https://icones.netlify.app/).
+- [@iconify/tailwind](https://docs.iconify.design/usage/css/tailwind/) - Pure CSS icons.
 
-To get more help on the Angular CLI use `ng help` or go check out the [Angular CLI Overview and Command Reference](https://angular.io/cli) page.
+### Add-ons
+
+- <https://github.com/ngneat/transloco>
+- <https://github.com/tailwindlabs/tailwindcss>
+  - <https://github.com/tailwindlabs/tailwindcss-aspect-ratio>
+  - <https://github.com/tailwindlabs/tailwindcss-forms>
+  - <https://github.com/tailwindlabs/tailwindcss-typography>
+  - <https://github.com/tailwindlabs/prettier-plugin-tailwindcss>
+- <https://github.com/iconify/iconify>
+  - <https://github.com/iconify/iconify/tree/main/plugins/tailwind>
+
+## ⚙ Prerequisites
+
+- Node.js ([^16.14.0 || ^18.10.0](https://angular.io/guide/versions)): <https://nodejs.org/en/>
+- NPM: <https://npm.io/>
+- Docker (optional): <https://www.docker.com/>
+
+## 🏹 Start development
+
+### Install dependencies
+
+```sh
+npm install 
+```
+
+### Run project
+
+```sh
+npm dev
+```
+
+---
+
+## 🐳 Docker
+
+Create an image of the project.
+
+```sh
+docker buildx build -t WebSPA:latest .
+```
+
+Run the image of the project.
+
+```sh
+docker run --rm -p 8080:80 -d WebSPA:latest
+```
+
+## 🧙‍♂️ Commands
+
+| Command         | Description                                              | npm                     | yarn                 | npm                 |
+| --------------- | -------------------------------------------------------- | ----------------------- | -------------------- | -------------------- |
+| `dev`           | Starts the development server                            | `npm run dev`           | `yarn dev`           | `npm dev`           |
+| `dev:host`      | Starts the development server with a custom host         | `npm run dev`           | `yarn dev`           | `npm dev`           |
+| `build`         | Builds the production code                               | `npm run build`         | `yarn build`         | `npm build`         |
+| `watch`         | Builds the production code and watches for changes       | `npm run watch`         | `yarn watch`         | `npm watch`         |
+| `test`          | Runs the unit tests                                      | `npm run test`          | `yarn test`          | `npm test`          |
+| `test:e2e`      | Open Cypress                                             | `npm run test`          | `yarn test`          | `npm test`          |
+| `test:headless` | Runs the unit tests in headless mode                     | `npm run test:headless` | `yarn test:headless` | `npm test:headless` |
+| `lint`          | Runs the linter                                          | `npm run lint`          | `yarn lint`          | `npm lint`          |
+| `lint:fix`      | Runs the linter and fixes any linting errors             | `npm run lint:fix`      | `yarn lint:fix`      | `npm lint:fix`      |
+| `lint:staged`   | Runs the linter on staged files                          | `npm run lint:staged`   | `yarn lint:staged`   | `npm lint:staged`   |
+| `stylelint`     | Runs the style linter                                    | `npm run stylelint`     | `yarn stylelint`     | `npm stylelint`     |
+| `stylelint:fix` | Runs the style linter and fixes any style linting errors | `npm run stylelint:fix` | `yarn stylelint:fix` | `npm stylelint:fix` |
+| `format`        | Formats the code with prettier                           | `npm run format`        | `yarn format`        | `npm format`        |
