@@ -67,7 +67,7 @@ namespace Identity.Infrastructure.Services
 
 				if (jwt != null && jwt.RefreshToken != null)
 				{
-					await AddOrUpdateRefreshTokenAsync(user.Id, jwt.RefreshToken);
+					var resutl = await AddOrUpdateRefreshTokenAsync(user.Id, jwt.RefreshToken);
 				}
 				return new GenericResponse<LoginResult>()
 				{
@@ -166,19 +166,9 @@ namespace Identity.Infrastructure.Services
 				throw new ApiException("Refresh token is required");
 			}
 
-			if (string.IsNullOrEmpty(request.UserName))
-			{
-				throw new ApiException("User not found");
-			}
-
-			var user = await _userManager.FindByNameAsync(request.UserName);
-			if (user == null)
-			{
-				throw new ApiException("User not found");
-			}
-
 			var existingRefreshToken = await _context.RefreshTokens.FirstOrDefaultAsync(x => x.Token == request.RefreshToken && x.Revoked != null);
-			if (existingRefreshToken != null)
+           
+            if (existingRefreshToken != null)
 			{
 				if (string.IsNullOrEmpty(existingRefreshToken.Token))
 				{
@@ -193,12 +183,14 @@ namespace Identity.Infrastructure.Services
 					throw new ApiException("Invalid refresh token");
 				}
 			}
+			
 			try
 			{
-				var jwtResult = await _jwtHandlerService.Refresh(user, request.AccessToken);
+				var validToken = await _context.RefreshTokens.FirstAsync(x => x.Token == request.RefreshToken && x.Revoked == null);
+				var jwtResult = await _jwtHandlerService.Refresh(validToken.UserId.ToString(), request.AccessToken);
 				if (jwtResult != null && jwtResult.RefreshToken != null)
 				{
-					await AddOrUpdateRefreshTokenAsync(user.Id, jwtResult.RefreshToken);
+					await AddOrUpdateRefreshTokenAsync(validToken.UserId, jwtResult.RefreshToken);
 				}
 				return new GenericResponse<LoginResult>()
 				{

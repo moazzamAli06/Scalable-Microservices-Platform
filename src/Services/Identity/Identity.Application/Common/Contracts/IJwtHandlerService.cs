@@ -13,6 +13,6 @@ namespace Identity.Application.Common.Contracts
 	{
 		Task<JwtAuthResult> GetTokenAsync(ApplicationUser user);
 		IEnumerable<string> GetPermissionsForRole(string role);
-		Task<JwtAuthResult> Refresh(ApplicationUser user, string accessToken);
+		Task<JwtAuthResult> Refresh(string userId, string accessToken);
 	}
 }

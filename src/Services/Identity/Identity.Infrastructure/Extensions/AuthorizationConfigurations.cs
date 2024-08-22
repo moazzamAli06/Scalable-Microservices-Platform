@@ -35,7 +35,8 @@ namespace Identity.Infrastructure.Extensions
 					}
 
 				}
-			});
+                services.AddSingleton(root);
+            });
 
 			return services;
 		}

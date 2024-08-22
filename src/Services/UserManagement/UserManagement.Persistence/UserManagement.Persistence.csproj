@@ -27,6 +27,8 @@
 
   <ItemGroup>
     <Folder Include="Data\" />
+    <Folder Include="Data\IntegrationMigrations\" />
+    <Folder Include="Data\Migrations\Application\" />
   </ItemGroup>
 
 </Project>

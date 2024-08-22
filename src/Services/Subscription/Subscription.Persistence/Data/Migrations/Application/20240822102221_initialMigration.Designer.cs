@@ -12,7 +12,7 @@ using Subscription.Persistence;
 namespace Subscription.Persistence.Data.Migrations.Application
 {
     [DbContext(typeof(SubscriptionDbContext))]
-    [Migration("20240721204314_initialMigration")]
+    [Migration("20240822102221_initialMigration")]
     partial class initialMigration
     {
         /// <inheritdoc />
@@ -20,7 +20,7 @@ namespace Subscription.Persistence.Data.Migrations.Application
         {
 #pragma warning disable 612, 618
             modelBuilder
-                .HasAnnotation("ProductVersion", "8.0.7")
+                .HasAnnotation("ProductVersion", "8.0.8")
                 .HasAnnotation("Relational:MaxIdentifierLength", 63);
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);

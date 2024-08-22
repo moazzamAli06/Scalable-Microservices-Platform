@@ -7,6 +7,7 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.Tokens;
 using Newtonsoft.Json;
+using Org.BouncyCastle.Bcpg.OpenPgp;
 using Promentum.Shared.Settings;
 using System;
 using System.Collections.Generic;
@@ -87,7 +88,7 @@ namespace Identity.Infrastructure.Services
 			return claims;
 		}
 
-		public async Task<JwtAuthResult> Refresh(ApplicationUser user, string accessToken)
+		public async Task<JwtAuthResult> Refresh(string userId, string accessToken)
 		{
 			var (principal, jwtToken) = DecodeJwtToken(accessToken);
 			if (jwtToken == null || !jwtToken.Header.Alg.Equals(SecurityAlgorithms.HmacSha256Signature, StringComparison.OrdinalIgnoreCase))
@@ -98,9 +99,9 @@ namespace Identity.Infrastructure.Services
 			var tokenExp = DateTimeOffset.FromUnixTimeSeconds(
 				Convert.ToInt32(principal.Claims.Single(x => x.Type == JwtRegisteredClaimNames.Exp).Value))
 				.DateTime;
-
-			var userName = principal.Identity?.Name;
-			if (principal.Claims.Single(x => x.Type == ClaimTypes.Name).Value != userName || tokenExp < DateTime.UtcNow)
+			var user = await _userManager.FindByIdAsync(userId);
+            //var userName = principal.Identity?.Name;
+            if (principal.Claims.Single(x => x.Type == ClaimTypes.Name).Value != user.Email || tokenExp < DateTime.UtcNow)
 			{
 				throw new SecurityTokenException("Invalid token");
 			}

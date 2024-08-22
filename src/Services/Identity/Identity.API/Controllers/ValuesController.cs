@@ -6,17 +6,24 @@ using Microsoft.AspNetCore.Mvc;
 namespace Identity.API.Controllers
 {
 	[Route("api/[controller]")]
-	[Authorize(Policy = "Resource.download_free")]
+	
 	[ApiController]
 	public class ValuesController : ControllerBase
 	{
 		// GET: api/<ValuesController>
-		[HttpGet]
-		public IEnumerable<string> Get()
+		[HttpGet("Get-Entrepreneur-free")]
+        [Authorize(Policy = "Resource.download_free")]
+        public IEnumerable<string> Get()
 		{
 			return new string[] { "value1", "value2" };
 		}
 
-		
-	}
+        [HttpGet("Get-Entrepreneur-Advanced")]
+        [Authorize(Policy = "Resource.download_premium")]
+        public IEnumerable<string> GetPremium()
+        {
+            return new string[] { "download_premium1", "download_premium2" };
+        }
+
+    }
 }

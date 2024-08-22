@@ -14,6 +14,9 @@ using System.Text;
 using Microsoft.IdentityModel.Tokens;
 using Identity.Infrastructure.Services;
 using Identity.Application.Common.Contracts;
+using System.Net;
+using YamlDotNet.Core.Tokens;
+using Promentum.Shared.Common.Exceptions;
 
 namespace Identity.API.Controllers
 {
@@ -62,16 +65,28 @@ namespace Identity.API.Controllers
 		}
 
 		[HttpPost("refresh-token")]
-		[Authorize]
 		public async Task<IActionResult> RefreshToken([FromBody] RefreshTokenRequest request)
 		{
 			if (request == null)
 				return BadRequest();
 			try
 			{
-				var accessToken = await HttpContext.GetTokenAsync("Bearer", "access_token");
-				request.AccessToken = !string.IsNullOrEmpty(accessToken) ? accessToken : string.Empty;
-				request.UserName = User.Identity?.Name;
+				string accessToken = string.Empty;
+
+                var authorization = Request.Headers["Authorization"].ToString() ?? string.Empty;
+
+                // If no authorization header found, nothing to process further 
+                if (string.IsNullOrEmpty(authorization))
+                {
+                    throw new ApiException("access token not found");
+                }
+
+                if (authorization.StartsWith("Bearer ", StringComparison.OrdinalIgnoreCase))
+                {
+                    accessToken = authorization.Substring("Bearer ".Length).Trim();
+                }
+
+                request.AccessToken = !string.IsNullOrEmpty(accessToken) ? accessToken : string.Empty;
 				var response = await _userService.RefreshToken(request);
 				return Ok(response);
 			}

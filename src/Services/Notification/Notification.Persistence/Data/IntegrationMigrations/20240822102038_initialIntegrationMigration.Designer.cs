@@ -9,10 +9,10 @@ using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
 
 #nullable disable
 
-namespace UserManagement.Persistence.Data.IntegrationMigrations
+namespace Notification.Persistence.Data.IntegrationMigrations
 {
     [DbContext(typeof(IntegrationEventLogContext))]
-    [Migration("20240820090714_initialIntegrationMigration")]
+    [Migration("20240822102038_initialIntegrationMigration")]
     partial class initialIntegrationMigration
     {
         /// <inheritdoc />

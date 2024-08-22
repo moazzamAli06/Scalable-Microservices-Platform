@@ -12,7 +12,7 @@ using UserManagement.Persistence;
 namespace UserManagement.Persistence.Data.Migrations.Application
 {
     [DbContext(typeof(UserManagementDbContext))]
-    [Migration("20240820090626_initialMigration")]
+    [Migration("20240822102401_initialMigration")]
     partial class initialMigration
     {
         /// <inheritdoc />
@@ -30,6 +30,9 @@ namespace UserManagement.Persistence.Data.Migrations.Application
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uuid");
+
+                    b.Property<DateTimeOffset?>("CreatedOn")
+                        .HasColumnType("timestamp with time zone");
 
                     b.Property<int>("Status")
                         .HasColumnType("integer");
@@ -188,7 +191,6 @@ namespace UserManagement.Persistence.Data.Migrations.Application
                         .HasColumnType("uuid");
 
                     b.Property<string>("ImageUrl")
-                        .IsRequired()
                         .HasColumnType("text");
 
                     b.Property<bool>("IsActive")

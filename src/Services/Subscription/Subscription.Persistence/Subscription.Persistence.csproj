@@ -27,6 +27,7 @@
   </ItemGroup>
 
   <ItemGroup>
+    <Folder Include="Data\IntegrationMigrations\" />
     <Folder Include="Data\Migrations\Application\" />
   </ItemGroup>
 
