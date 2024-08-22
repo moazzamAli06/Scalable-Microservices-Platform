@@ -8,6 +8,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 using Microsoft.Extensions.Logging;
+using Notification.Infrastructure.IntegrationEvents.EventHandling;
 
 namespace Notification.Infrastructure.Extensions
 {
@@ -31,6 +32,7 @@ namespace Notification.Infrastructure.Extensions
             });
 
             services.AddSingleton<IEventBusSubscriptionsManager, InMemoryEventBusSubscriptionsManager>();
+            services.AddTransient<IdentityUserOnboardedIntegrationEventHandler>();
             //services.AddTransient<OrderStatusChangedToAwaitingValidationIntegrationEventHandler>();
             //services.AddTransient<OrderStatusChangedToPaidIntegrationEventHandler>();
 

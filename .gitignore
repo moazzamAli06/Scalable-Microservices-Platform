@@ -362,4 +362,4 @@ MigrationBackup/
 
 # Fody - auto-generated XML schema
 FodyWeavers.xsd
-/src/Services/Resource/Resource.API/dist/integrationEvents/rabbitMqEventBus.js
+/src/Services/Resource/Resource.API/dist

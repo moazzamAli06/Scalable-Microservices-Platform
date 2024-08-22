@@ -10,11 +10,11 @@ namespace UserManagement.Application.Common.Dtos
     {
         public int Id { get; set; }
         public string Email { get; set; }
-        public string PhoneNumber { get; set; }
-        public string SocialMediaUrl { get; set; }
-        public string ImageUrl { get; set; }
+        public string? PhoneNumber { get; set; }
+        public string? SocialMediaUrl { get; set; }
+        public string? ImageUrl { get; set; }
         public bool IsBusinessPartner { get; set; }
-        public Guid AdvisorId { get; set; }
+        public Guid? AdvisorId { get; set; }
         public bool IsActive { get; set; }
         public Guid? CreatedBy { get; set; }
         public DateTimeOffset? CreatedOn { get; set; }
@@ -27,14 +27,14 @@ namespace UserManagement.Application.Common.Dtos
         public int Id { get; set; }
         public Guid UserId { get; set; }
         public string Name { get; set; }
-        public string ImageUrl { get; set; }
-        public int Position { get; set; }
-        public string Address { get; set; }
-        public string Zipcode { get; set; }
-        public string City { get; set; }
-        public string Country { get; set; }
-        public string WebsiteUrl { get; set; }
-        public CompanyType CompanyType { get; set; }
+        public string? ImageUrl { get; set; }
+        public int? Position { get; set; }
+        public string? Address { get; set; }
+        public string? Zipcode { get; set; }
+        public string? City { get; set; }
+        public string? Country { get; set; }
+        public string? WebsiteUrl { get; set; }
+        public CompanyType? CompanyType { get; set; }
         public Guid? CreatedBy { get; set; }
         public DateTimeOffset? CreatedOn { get; set; }
         public Guid? ModifiedBy { get; set; }
