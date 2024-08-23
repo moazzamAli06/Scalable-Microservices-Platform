@@ -1,8 +1,8 @@
-<div class="container flex flex-col items-center justify-center h-full">
-  <p class="mb-12 text-5xl text-center">{{ 'login.title' | translate }}</p>
+<div class="container flex h-full flex-col items-center justify-center">
+  <p class="mb-12 text-center text-5xl">{{ 'auth.login.title' | translate }}</p>
   <button
     data-cy="login-button"
-    class="inline-block h-12 px-6 py-3 font-semibold bg-primary hover:bg-opacity-80 text-white rounded-lg"
+    class="inline-block h-12 rounded-lg bg-primary px-6 py-3 font-semibold text-white hover:bg-opacity-80"
     (click)="login()"
   >
     Login

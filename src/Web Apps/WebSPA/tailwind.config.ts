@@ -14,19 +14,13 @@ export default {
   content: ['./src/**/*.{html,ts}', './projects/**/*.{html,ts}'],
   darkMode: 'class',
   theme: {
-    screens: {
-      sm: '480px',
-      md: '768px',
-      lg: '976px',
-      xl: '1440px',
-    },
     fontFamily: {
       display: ['Poppins', 'sans-serif'],
       body: ['Poppins', 'sans-serif'],
     },
     container: {
       center: true,
-      padding: '1.5rem',
+      padding: '1rem',
     },
     extend: {
       colors: {
