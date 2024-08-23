@@ -7,15 +7,17 @@ interface EventHandler {
 
 class RabbitMqEventBus extends EventBus {
     private connection!: Connection;
+    private readonly RABBITMQ_URL: string;
     private channel!: Channel;
     private handlers: { [event: string]: EventHandler[] } = {};
 
     constructor() {
         super();
+        this.RABBITMQ_URL = process.env.RABBITMQ_URL || 'amqp://guest:guest@localhost:5672';
     }
 
     async connect(): Promise<void> {
-        this.connection = await amqp.connect('amqp://guest:guest@localhost');
+        this.connection = await amqp.connect(this.RABBITMQ_URL);
         this.channel = await this.connection.createChannel();
     }
 
@@ -25,7 +27,7 @@ class RabbitMqEventBus extends EventBus {
         }
         this.handlers[event].push(handler);
 
-        const queue = 'resource_onboardUser'; // event;
+        const queue = process.env.QueueName || 'Resource_Queue'; // event;
         const BROKER_NAME = 'promentum_event_bus';
 
         await this.channel.assertExchange(BROKER_NAME, 'direct', { durable: true });

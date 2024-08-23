@@ -7,6 +7,8 @@ using Notification.API.Filters;
 using Notification.Infrastructure.Extensions;
 using Notification.Infrastructure.IntegrationEvents.EventHandling;
 using Notification.Infrastructure.IntegrationEvents.Events;
+using Notification.Infrastructure.Services;
+using Notification.Persistence.Seeds;
 using Promentum.Shared.Extensions;
 
 namespace Notification.API
@@ -39,13 +41,14 @@ namespace Notification.API
             services.ConfigureAuthorization(Configuration);
 
             // Configuring CORS policies
-            //services.ConfigureCorsPolicy(Configuration, PolicyNames.AllowAll);
+            services.ConfigureCorsPolicy(Configuration, "AllowAll");
 
             services.AddEventBus(Configuration);
 
             services.AddIntegrationServices(Configuration);
+            
             // Seeding data
-            //services.CheckAndSeedData(Program.IsStartedWithMain);
+            services.CheckAndSeedData(Program.IsStartedWithMain);
 
             // Configuring API version
             services.ConfigureVersion(ApiVersion.Default, true);
@@ -67,6 +70,9 @@ namespace Notification.API
 
             // Configuring HTTP context
             services.AddHttpContextAccessor();
+
+            // Configuring SignalR
+            //services.AddSignalR(Configuration);
 
             //services.AddGrpc();
             // Configuring Cache
@@ -104,7 +110,7 @@ namespace Notification.API
                 app.UseDeveloperExceptionPage();
                 //app.UseDatabaseErrorPage();
                 app.UseSwagger();
-                app.UseSwaggerUI(c => c.SwaggerEndpoint("/swagger/v1/swagger.json", "Subscription Backend.API v1"));
+                app.UseSwaggerUI(c => c.SwaggerEndpoint("/swagger/v1/swagger.json", "Notification Backend.API v1"));
             }
 
             app.UseStaticFiles();
@@ -126,6 +132,7 @@ namespace Notification.API
                 });
                 //endpoints.MapGrpcService<UserService>();
                 endpoints.MapDefaultControllerRoute();
+                //endpoints.MapHub<NotificationHub>("/notificationHub");
             });
             ConfigureEventBus(app);
 

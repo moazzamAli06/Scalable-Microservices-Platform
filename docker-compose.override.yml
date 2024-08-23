@@ -1,14 +1,219 @@
-version: '3.4'
+# version: '3.4'
 
 services:
-  identity.api:
+
+  postgredata:
+    restart: unless-stopped
+    hostname: postgres
     environment:
-      - ASPNETCORE_ENVIRONMENT=Development
-      - ASPNETCORE_HTTP_PORTS=8080
-      - ASPNETCORE_HTTPS_PORTS=8081
+      - POSTGRES_USER=postgres
+      - POSTGRES_PASSWORD=postgres
     ports:
-      - "8080"
-      - "8081"
+      - "5432:5432"
     volumes:
-      - ${APPDATA}/Microsoft/UserSecrets:/home/app/.microsoft/usersecrets:ro
-      - ${APPDATA}/ASP.NET/Https:/home/app/.aspnet/https:ro
+      - Promentum-postgredb:/var/lib/postgresql/data
+
+  pgadmin:
+    image: dpage/pgadmin4
+    depends_on:
+      - postgredata
+    ports:
+      - "5555:80"
+    environment:
+      PGADMIN_DEFAULT_EMAIL: pgadmin4@pgadmin.org
+      PGADMIN_DEFAULT_PASSWORD: admin
+    restart: unless-stopped
+
+  # identity-api:
+  #   environment:
+  #       - ASPNETCORE_ENVIRONMENT=Development
+  #       - ASPNETCORE_URLS=https://+;http://+
+  #       - ASPNETCORE_HTTPS_PORT=6001
+  #       - ASPNETCORE_Kestrel__Certificates__Default__Password=P@ssw0rd
+  #       - ASPNETCORE_Kestrel__Certificates__Default__Path=/app/certs/Identity.api.pfx
+  #       - ConnectionString=${PROMENTUM_IDENTITY_DB:-Host=postgres; Database=Promentum.IdentityDb; Username=postgres; Password=postgres}
+  #       - EventBusConnection=rabbitmq 
+  #       - EventBusPort=5672 # Use the RabbitMQ service name
+  #       - EventBusUserName=guest
+  #       - EventBusPassword=guest
+  #       - EventBusRetryCount=5
+  #       - QueueName=Identity_Queue
+  #       # - MicroservicesUrl__ClientApplication=https://localhost:4200
+  #       # - MicroservicesUrl__IdentityServer=https://identity-api
+  #       # - MicroservicesUrl__CompanyBackendApiServer=https://company-api
+  #       # - MailSettings__DisplayName=PROMENTUM Administration 
+  #       # - MailSettings__EmailFrom=alva@PROMENTUM.com 
+  #       # - MailSettings__SmtpUser=alva@PROMENTUM.com 
+  #       # - MailSettings__SmtpPassword=P@$$w0rd0606 
+  #       # - MailSettings__SmtpHost=smtp.outlook.com
+  #       # - MailSettings__SmtpPort=587
+  #       # - MicroservicesUrl__UserBackendApiServer=https://user-api
+  #   ports:
+  #       - "6001:443"
+  #       - "6101:80"
+  #   volumes:
+  #       - ${USERPROFILE}/.aspnet/https:/app/certs
+  #       - ./src/Services/Identity/Identity.API/Certificate:/app/certs
+  #       - ${APPDATA}/Microsoft/UserSecrets:/root/.microsoft/usersecrets:ro
+  #       - keys:/root/.aspnet/DataProtection-Keys
+
+  # userManagement-api:
+  #   environment:
+  #       - ASPNETCORE_ENVIRONMENT=Development
+  #       - ASPNETCORE_URLS=https://+;http://+
+  #       - ASPNETCORE_HTTPS_PORT=6002
+  #       - ASPNETCORE_Kestrel__Certificates__Default__Password=P@ssw0rd
+  #       - ASPNETCORE_Kestrel__Certificates__Default__Path=/app/certs/UserManagement.api.pfx
+  #       - ConnectionString=${PROMENTUM_IDENTITY_DB:-Host=postgres; Database=Promentum.UserManagementDb; Username=postgres; Password=postgres}
+  #       - EventBusConnection=rabbitmq 
+  #       - EventBusPort=5672 # Use the RabbitMQ service name
+  #       - EventBusUserName=guest
+  #       - EventBusPassword=guest
+  #       - EventBusRetryCount=5
+  #       - QueueName=UserManagement_Queue
+  #       # - MicroservicesUrl__ClientApplication=https://localhost:4200
+  #       # - MicroservicesUrl__IdentityServer=https://identity-api
+  #       # - MicroservicesUrl__CompanyBackendApiServer=https://company-api
+  #       # - MailSettings__DisplayName=PROMENTUM Administration 
+  #       # - MailSettings__EmailFrom=alva@PROMENTUM.com 
+  #       # - MailSettings__SmtpUser=alva@PROMENTUM.com 
+  #       # - MailSettings__SmtpPassword=P@$$w0rd0606 
+  #       # - MailSettings__SmtpHost=smtp.outlook.com
+  #       # - MailSettings__SmtpPort=587
+  #       # - MicroservicesUrl__UserBackendApiServer=https://user-api
+  #   ports:
+  #       - "6002:443"
+  #       - "6102:80"
+  #   volumes:
+  #       - ${USERPROFILE}/.aspnet/https:/app/certs
+  #       - ./src/Services/Identity/Identity.API/Certificate:/app/certs
+  #       - ${APPDATA}/Microsoft/UserSecrets:/root/.microsoft/usersecrets:ro
+  #       - keys:/root/.aspnet/DataProtection-Keys
+    
+  # subscription-api:
+  #   environment:
+  #       - ASPNETCORE_ENVIRONMENT=Development
+  #       - ASPNETCORE_URLS=https://+;http://+
+  #       - ASPNETCORE_HTTPS_PORT=6003
+  #       - ASPNETCORE_Kestrel__Certificates__Default__Password=P@ssw0rd
+  #       - ASPNETCORE_Kestrel__Certificates__Default__Path=/app/certs/Subscription.api.pfx
+  #       - ConnectionString=${PROMENTUM_IDENTITY_DB:-Host=postgres; Database=Promentum.UserManagementDb; Username=postgres; Password=postgres}
+  #       - EventBusConnection=rabbitmq 
+  #       - EventBusPort=5672 # Use the RabbitMQ service name
+  #       - EventBusUserName=guest
+  #       - EventBusPassword=guest
+  #       - EventBusRetryCount=5
+  #       - QueueName=Subscription_Queue
+  #       # - MicroservicesUrl__ClientApplication=https://localhost:4200
+  #       # - MicroservicesUrl__IdentityServer=https://identity-api
+  #       # - MicroservicesUrl__CompanyBackendApiServer=https://company-api
+  #       # - MailSettings__DisplayName=PROMENTUM Administration 
+  #       # - MailSettings__EmailFrom=alva@PROMENTUM.com 
+  #       # - MailSettings__SmtpUser=alva@PROMENTUM.com 
+  #       # - MailSettings__SmtpPassword=P@$$w0rd0606 
+  #       # - MailSettings__SmtpHost=smtp.outlook.com
+  #       # - MailSettings__SmtpPort=587
+  #       # - MicroservicesUrl__UserBackendApiServer=https://user-api
+  #   ports:
+  #       - "6003:443"
+  #       - "6103:80"
+  #   volumes:
+  #       - ${USERPROFILE}/.aspnet/https:/app/certs
+  #       - ./src/Services/Identity/Identity.API/Certificate:/app/certs
+  #       - ${APPDATA}/Microsoft/UserSecrets:/root/.microsoft/usersecrets:ro
+  #       - keys:/root/.aspnet/DataProtection-Keys
+
+  # network-api:
+  #   environment:
+  #       - ASPNETCORE_ENVIRONMENT=Development
+  #       - ASPNETCORE_URLS=https://+;http://+
+  #       - ASPNETCORE_HTTPS_PORT=6004
+  #       - ASPNETCORE_Kestrel__Certificates__Default__Password=P@ssw0rd
+  #       - ASPNETCORE_Kestrel__Certificates__Default__Path=/app/certs/Network.api.pfx
+  #       - ConnectionString=${PROMENTUM_IDENTITY_DB:-Host=postgres; Database=Promentum.NetworkDb; Username=postgres; Password=postgres}
+  #       - EventBusConnection=rabbitmq 
+  #       - EventBusPort=5672 # Use the RabbitMQ service name
+  #       - EventBusUserName=guest
+  #       - EventBusPassword=guest
+  #       - EventBusRetryCount=5
+  #       - QueueName=Network_Queue
+  #       # - MicroservicesUrl__ClientApplication=https://localhost:4200
+  #       # - MicroservicesUrl__IdentityServer=https://identity-api
+  #       # - MicroservicesUrl__CompanyBackendApiServer=https://company-api
+  #       # - MailSettings__DisplayName=PROMENTUM Administration 
+  #       # - MailSettings__EmailFrom=alva@PROMENTUM.com 
+  #       # - MailSettings__SmtpUser=alva@PROMENTUM.com 
+  #       # - MailSettings__SmtpPassword=P@$$w0rd0606 
+  #       # - MailSettings__SmtpHost=smtp.outlook.com
+  #       # - MailSettings__SmtpPort=587
+  #       # - MicroservicesUrl__UserBackendApiServer=https://user-api
+  #   ports:
+  #       - "6004:443"
+  #       - "6104:80"
+  #   volumes:
+  #       - ${USERPROFILE}/.aspnet/https:/app/certs
+  #       - ./src/Services/Identity/Identity.API/Certificate:/app/certs
+  #       - ${APPDATA}/Microsoft/UserSecrets:/root/.microsoft/usersecrets:ro
+  #       - keys:/root/.aspnet/DataProtection-Keys
+
+  resource-api:
+    environment:
+        - ASPNETCORE_ENVIRONMENT=Development
+        - ASPNETCORE_URLS=https://+;http://+
+        - Certificate_Path=/app/certs/Resource.api.pfx
+        - HTTP_PORT=6105
+        - HTTPS_PORT=6005
+        - MONGODB_URL=mongodb://mongodb:27017/Promentum-ResourceDb
+        - RABBITMQ_URL=amqp://guest:guest@rabbitmq:5672
+        - EventBusConnection=rabbitmq 
+        - EventBusPort=5672 # Use the RabbitMQ service name
+        - EventBusUserName=guest
+        - EventBusPassword=guest
+        - EventBusRetryCount=5
+        - QueueName=Resource_Queue
+    ports:
+        - "6005:443"
+        - "6105:80"
+    volumes:
+        - ./src/Services/Resource/Resource.API/Certificate:/app/certs
+        - ${APPDATA}/Microsoft/UserSecrets:/root/.microsoft/usersecrets:ro
+        - keys:/root/.aspnet/DataProtection-Keys
+
+  notificaiton-api:
+    environment:
+        - ASPNETCORE_ENVIRONMENT=Development
+        - ASPNETCORE_URLS=https://+;http://+
+        - ASPNETCORE_HTTPS_PORT=6006
+        # - ASPNETCORE_Kestrel__Certificates__Default__Password=P@ssw0rd
+        # - ASPNETCORE_Kestrel__Certificates__Default__Path=/app/certs/identity.local.pfx
+        - ConnectionString=${PROMENTUM_IDENTITY_DB:-Host=postgres; Database=Promentum.NotificationDb; Username=postgres; Password=postgres}
+        - EventBusConnection=rabbitmq 
+        - EventBusPort=5672 # Use the RabbitMQ service name
+        - EventBusUserName=guest
+        - EventBusPassword=guest
+        - EventBusRetryCount=5
+        - QueueName=Notification_Queue
+        # - MicroservicesUrl__ClientApplication=https://localhost:4200
+        # - MicroservicesUrl__IdentityServer=https://identity-api
+        # - MicroservicesUrl__CompanyBackendApiServer=https://company-api
+        # - MailSettings__DisplayName=PROMENTUM Administration 
+        # - MailSettings__EmailFrom=alva@PROMENTUM.com 
+        # - MailSettings__SmtpUser=alva@PROMENTUM.com 
+        # - MailSettings__SmtpPassword=P@$$w0rd0606 
+        # - MailSettings__SmtpHost=smtp.outlook.com
+        # - MailSettings__SmtpPort=587
+        # - MicroservicesUrl__UserBackendApiServer=https://user-api
+    ports:
+        - "6006:443"
+        - "6106:80"
+    volumes:
+        - ${USERPROFILE}/.aspnet/https:/app/certs
+        - ./src/Services/Identity/Identity.API/Certificate:/app/certs
+        - ${APPDATA}/Microsoft/UserSecrets:/root/.microsoft/usersecrets:ro
+        - keys:/root/.aspnet/DataProtection-Keys
+
+volumes:
+  keys:
+  Promentum-postgredb:
+    driver: local
+  dbdata6:

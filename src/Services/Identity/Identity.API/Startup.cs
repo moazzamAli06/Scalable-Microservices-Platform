@@ -44,7 +44,7 @@ namespace Identity.API
 			services.ConfigureAuthorization(Configuration);
 			
 			// Configuring CORS policies
-			//services.ConfigureCorsPolicy(Configuration, PolicyNames.AllowAll);
+			services.ConfigureCorsPolicy(Configuration, "AllowAll");
 
 			// Seeding data
 			services.CheckAndSeedData(Program.IsStartedWithMain);

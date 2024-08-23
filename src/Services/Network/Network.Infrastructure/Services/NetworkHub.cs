@@ -1,0 +1,27 @@
+﻿using Microsoft.AspNetCore.SignalR;
+using Promentum.SignalR;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+
+namespace Network.Infrastructure.Services
+{
+    public class NetworkHub : BaseHub
+    {
+        public NetworkHub(IUserConnectionManager userConnectionManager)
+            : base(userConnectionManager)
+        {
+        }
+
+        public async Task SendMessageToUser(string userId, string message)
+        {
+            var connections = _userConnectionManager.GetUserConnections(userId);
+            foreach (var connection in connections)
+            {
+                await Clients.Client(connection).SendAsync("ReceiveMessage", message);
+            }
+        }
+    }
+}

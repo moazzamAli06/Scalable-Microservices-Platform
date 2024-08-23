@@ -1,0 +1,24 @@
+dotnet user-secrets -p  "D:\Promentum-ServicesAndWebApps\src\Services\Identity\Identity.API\Identity.API.csproj" set "Kestrel:Certificates:Development:Password" "P@ssw0rd"
+
+
+dotnet user-secrets -p  "D:\Promentum-ServicesAndWebApps\src\Services\UserManagement\UserManagement.API\UserManagement.API.csproj" set "Kestrel:Certificates:Development:Password" "P@ssw0rd"
+
+dotnet user-secrets -p  "D:\Promentum-ServicesAndWebApps\src\Services\Network\Network.API\Network.API.csproj" set "Kestrel:Certificates:Development:Password" "P@ssw0rd"
+
+dotnet user-secrets -p  "D:\Promentum-ServicesAndWebApps\src\Services\Notification\Notification.API\Notification.API.csproj" set "Kestrel:Certificates:Development:Password" "P@ssw0rd"
+
+dotnet user-secrets -p  "D:\Promentum-ServicesAndWebApps\src\Services\Subscription\Subscription.API\Subscription.API.csproj" set "Kestrel:Certificates:Development:Password" "P@ssw0rd"
+
+dotnet user-secrets -p  "D:\Promentum-ServicesAndWebApps\src\Services\Resource\Resource.API\Resource.API.njsproj" set "Kestrel:Certificates:Development:Password" "P@ssw0rd"
+
+dotnet dev-certs https --trust
+
+dotnet dev-certs https --clean
+
+ dotnet dev-certs https -ep $env:USERPROFILE\AppData\Roaming\ASP.NET\Https\Identity.api.pfx -p P@ssw0rd
+ dotnet dev-certs https -ep $env:USERPROFILE\AppData\Roaming\ASP.NET\Https\UserManagement.api.pfx -p P@ssw0rd
+
+dotnet dev-certs https -ep $env:USERPROFILE\AppData\Roaming\ASP.NET\Https\Network.api.pfx -p P@ssw0rd
+dotnet dev-certs https -ep $env:USERPROFILE\AppData\Roaming\ASP.NET\Https\Notification.api.pfx -p P@ssw0rd
+dotnet dev-certs https -ep $env:USERPROFILE\AppData\Roaming\ASP.NET\Https\Subscription.api.pfx -p P@ssw0rd
+dotnet dev-certs https -ep $env:USERPROFILE\AppData\Roaming\ASP.NET\Https\Resource.api.pfx -p P@ssw0rd

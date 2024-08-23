@@ -77,15 +77,27 @@ Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "UserManagement.API", "src\S
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Notification", "Notification", "{6F615974-6736-4FC3-8D14-F73270D77014}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Notification.API", "src\Services\Notification\Notification.API\Notification.API.csproj", "{36F6B7B0-9733-40CB-B367-D7392AC11348}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Notification.API", "src\Services\Notification\Notification.API\Notification.API.csproj", "{36F6B7B0-9733-40CB-B367-D7392AC11348}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Notification.Infrastructure", "src\Services\Notification\Notification.Infrastructure\Notification.Infrastructure.csproj", "{776318E5-86EE-4A94-8111-4B1EEF294135}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Notification.Infrastructure", "src\Services\Notification\Notification.Infrastructure\Notification.Infrastructure.csproj", "{776318E5-86EE-4A94-8111-4B1EEF294135}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Notification.Domain", "src\Services\Notification\Notification.Domain\Notification.Domain.csproj", "{78C7D169-F11E-4C6D-BA2A-CBE3667DCA74}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Notification.Domain", "src\Services\Notification\Notification.Domain\Notification.Domain.csproj", "{78C7D169-F11E-4C6D-BA2A-CBE3667DCA74}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Notification.Persistence", "src\Services\Notification\Notification.Persistence\Notification.Persistence.csproj", "{7CDD3E0C-60CD-4B3E-86E5-F8F1FCC195C2}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Notification.Persistence", "src\Services\Notification\Notification.Persistence\Notification.Persistence.csproj", "{7CDD3E0C-60CD-4B3E-86E5-F8F1FCC195C2}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Notification.Application", "src\Services\Notification\Notification.Application\Notification.Application.csproj", "{4D9F05EB-D2DC-47DC-BB5E-C9D6E07BA33B}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Notification.Application", "src\Services\Notification\Notification.Application\Notification.Application.csproj", "{4D9F05EB-D2DC-47DC-BB5E-C9D6E07BA33B}"
+EndProject
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Promentum.SignalR", "src\Shared\Promentum.SignalR\Promentum.SignalR.csproj", "{4BAE37A4-80B7-48AF-9053-AFE3D6958291}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Network.Domain", "src\Services\Network\Network.Domain\Network.Domain.csproj", "{251D18FF-BDF3-4B72-AD74-8255F8FB64D7}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Network.Persistence", "src\Services\Network\Network.Persistence\Network.Persistence.csproj", "{D347C1C2-1420-4204-9DD9-26025CA22AA5}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Network.Application", "src\Services\Network\Network.Application\Network.Application.csproj", "{79B3124C-7FC4-4402-8AC2-0736073C3DEB}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Network.Infrastructure", "src\Services\Network\Network.Infrastructure\Network.Infrastructure.csproj", "{6E47C99F-013F-4C20-9690-A3AA7ECEDD90}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Network.API", "src\Services\Network\Network.API\Network.API.csproj", "{F7C14603-D2F6-469A-9602-0DD22DD9DB6C}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
@@ -207,6 +219,30 @@ Global
 		{4D9F05EB-D2DC-47DC-BB5E-C9D6E07BA33B}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{4D9F05EB-D2DC-47DC-BB5E-C9D6E07BA33B}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{4D9F05EB-D2DC-47DC-BB5E-C9D6E07BA33B}.Release|Any CPU.Build.0 = Release|Any CPU
+		{4BAE37A4-80B7-48AF-9053-AFE3D6958291}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{4BAE37A4-80B7-48AF-9053-AFE3D6958291}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{4BAE37A4-80B7-48AF-9053-AFE3D6958291}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{4BAE37A4-80B7-48AF-9053-AFE3D6958291}.Release|Any CPU.Build.0 = Release|Any CPU
+		{251D18FF-BDF3-4B72-AD74-8255F8FB64D7}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{251D18FF-BDF3-4B72-AD74-8255F8FB64D7}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{251D18FF-BDF3-4B72-AD74-8255F8FB64D7}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{251D18FF-BDF3-4B72-AD74-8255F8FB64D7}.Release|Any CPU.Build.0 = Release|Any CPU
+		{D347C1C2-1420-4204-9DD9-26025CA22AA5}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{D347C1C2-1420-4204-9DD9-26025CA22AA5}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{D347C1C2-1420-4204-9DD9-26025CA22AA5}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{D347C1C2-1420-4204-9DD9-26025CA22AA5}.Release|Any CPU.Build.0 = Release|Any CPU
+		{79B3124C-7FC4-4402-8AC2-0736073C3DEB}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{79B3124C-7FC4-4402-8AC2-0736073C3DEB}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{79B3124C-7FC4-4402-8AC2-0736073C3DEB}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{79B3124C-7FC4-4402-8AC2-0736073C3DEB}.Release|Any CPU.Build.0 = Release|Any CPU
+		{6E47C99F-013F-4C20-9690-A3AA7ECEDD90}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{6E47C99F-013F-4C20-9690-A3AA7ECEDD90}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{6E47C99F-013F-4C20-9690-A3AA7ECEDD90}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{6E47C99F-013F-4C20-9690-A3AA7ECEDD90}.Release|Any CPU.Build.0 = Release|Any CPU
+		{F7C14603-D2F6-469A-9602-0DD22DD9DB6C}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{F7C14603-D2F6-469A-9602-0DD22DD9DB6C}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{F7C14603-D2F6-469A-9602-0DD22DD9DB6C}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{F7C14603-D2F6-469A-9602-0DD22DD9DB6C}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
@@ -251,6 +287,12 @@ Global
 		{78C7D169-F11E-4C6D-BA2A-CBE3667DCA74} = {6F615974-6736-4FC3-8D14-F73270D77014}
 		{7CDD3E0C-60CD-4B3E-86E5-F8F1FCC195C2} = {6F615974-6736-4FC3-8D14-F73270D77014}
 		{4D9F05EB-D2DC-47DC-BB5E-C9D6E07BA33B} = {6F615974-6736-4FC3-8D14-F73270D77014}
+		{4BAE37A4-80B7-48AF-9053-AFE3D6958291} = {7E0D0C72-F05D-4F50-AE7A-A211FE5E07C0}
+		{251D18FF-BDF3-4B72-AD74-8255F8FB64D7} = {5C5E202F-9343-40F9-94C9-4E79ACABC50C}
+		{D347C1C2-1420-4204-9DD9-26025CA22AA5} = {5C5E202F-9343-40F9-94C9-4E79ACABC50C}
+		{79B3124C-7FC4-4402-8AC2-0736073C3DEB} = {5C5E202F-9343-40F9-94C9-4E79ACABC50C}
+		{6E47C99F-013F-4C20-9690-A3AA7ECEDD90} = {5C5E202F-9343-40F9-94C9-4E79ACABC50C}
+		{F7C14603-D2F6-469A-9602-0DD22DD9DB6C} = {5C5E202F-9343-40F9-94C9-4E79ACABC50C}
 	EndGlobalSection
 	GlobalSection(ExtensibilityGlobals) = postSolution
 		SolutionGuid = {2754D20C-FC86-4240-894A-D2F34DF6D18A}

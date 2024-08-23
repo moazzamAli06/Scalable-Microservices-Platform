@@ -1,4 +1,7 @@
 import express, { Application } from 'express';
+import fs from 'fs';
+import http from 'http';
+import https from 'https';
 import bodyParser from 'body-parser';
 import cors from 'cors';
 import helmet from 'helmet';
@@ -22,12 +25,21 @@ import downloadRoutes from './routes/downloadHistoryRouter';
 
 import { EventBusConfig } from './config/eventBusConfig';
 import EventBusFactory from './integrationEvents/eventBusFactory';
+
 import EventBus from './integrationEvents/eventBus';
 import IdentityUserOnboardedIntegrationEventHandler from './integrationEvents/handlers/IdentityUserOnboardedIntegrationEventHandler';
 
 
 const app: Application = express();
-const PORT = process.env.PORT || 3000;
+// Environment variables for ports
+const HTTP_PORT: number = parseInt(process.env.HTTP_PORT || '6105', 10);
+const HTTPS_PORT: number = parseInt(process.env.HTTPS_PORT || '6005', 10);
+
+// HTTPS options configuration
+const options: https.ServerOptions = {
+  pfx: fs.readFileSync(process.env.Certificate_Path || './Certificate/Resource.api.pfx'),
+  passphrase: 'P@ssw0rd', // Replace with your actual passphrase
+};
 //app.use(authMiddleware); // Apply auth middleware globally or to specific routes
 
 // Middleware
@@ -83,10 +95,17 @@ const startServer = async () => {
         // Connect to MongoDB
         await connectDB();
 
-        // Start the server after successful DB connection
-        const port = process.env.PORT || 3000;
-        app.listen(port, () => {
-            logger.info(`Server is running on port ${port}`); // Log server start
+        // Creating HTTP and HTTPS servers
+        const Http_server = http.createServer(app);
+        const Https_Server = https.createServer(options, app);
+        // Starting HTTPS server
+        Https_Server.listen(HTTPS_PORT, () => {
+            console.log(`HTTPS Server is running on port ${HTTPS_PORT}`);
+        });
+
+        // Starting HTTP server
+        Http_server.listen(HTTP_PORT, () => {
+            console.log(`HTTP Server is running on port ${HTTP_PORT}`);
         });
     } catch (err) {
         logger.error('Failed to start server:', err); // Log any errors during server start

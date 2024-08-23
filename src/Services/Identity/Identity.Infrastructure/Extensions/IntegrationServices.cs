@@ -31,6 +31,7 @@ namespace Identity.Infrastructure.Extensions
                 var factory = new ConnectionFactory()
                 {
                     HostName = configuration["EventBusConnection"],
+                    Port = int.Parse(configuration["EventBusPort"]),
                     DispatchConsumersAsync = true
                 };
 

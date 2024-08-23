@@ -1,4 +1,5 @@
-﻿using Microsoft.EntityFrameworkCore;
+﻿using IntegrationEventLogEF;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using System;
 using System.Collections.Generic;
@@ -24,7 +25,8 @@ namespace UserManagement.Persistence.Seeds
                 // Migrating application db context and seeding configuration data
                 var applicationDbContext = scope.ServiceProvider.GetService<UserManagementDbContext>();
                 applicationDbContext?.Database.Migrate();
-
+                var integrationEventLogDbContext = scope.ServiceProvider.GetService<IntegrationEventLogContext>();
+                integrationEventLogDbContext?.Database.Migrate();
                 SeedApplicationData(applicationDbContext).GetAwaiter().GetResult();
 
             }

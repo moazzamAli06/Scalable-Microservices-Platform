@@ -13,6 +13,9 @@ var __importDefault = (this && this.__importDefault) || function (mod) {
 };
 Object.defineProperty(exports, "__esModule", { value: true });
 const express_1 = __importDefault(require("express"));
+const fs_1 = __importDefault(require("fs"));
+const http_1 = __importDefault(require("http"));
+const https_1 = __importDefault(require("https"));
 const body_parser_1 = __importDefault(require("body-parser"));
 const cors_1 = __importDefault(require("cors"));
 const helmet_1 = __importDefault(require("helmet"));
@@ -32,7 +35,14 @@ const downloadHistoryRouter_1 = __importDefault(require("./routes/downloadHistor
 const eventBusFactory_1 = __importDefault(require("./integrationEvents/eventBusFactory"));
 const IdentityUserOnboardedIntegrationEventHandler_1 = __importDefault(require("./integrationEvents/handlers/IdentityUserOnboardedIntegrationEventHandler"));
 const app = (0, express_1.default)();
-const PORT = process.env.PORT || 3000;
+// Environment variables for ports
+const HTTP_PORT = parseInt(process.env.HTTP_PORT || '6105', 10);
+const HTTPS_PORT = parseInt(process.env.HTTPS_PORT || '6005', 10);
+// HTTPS options configuration
+const options = {
+    pfx: fs_1.default.readFileSync(process.env.Certificate_Path || './Certificate/Resource.api.pfx'),
+    passphrase: 'P@ssw0rd', // Replace with your actual passphrase
+};
 //app.use(authMiddleware); // Apply auth middleware globally or to specific routes
 // Middleware
 app.use(body_parser_1.default.json());
@@ -80,10 +90,16 @@ const startServer = () => __awaiter(void 0, void 0, void 0, function* () {
     try {
         // Connect to MongoDB
         yield (0, dbContext_1.default)();
-        // Start the server after successful DB connection
-        const port = process.env.PORT || 3000;
-        app.listen(port, () => {
-            logger_1.default.info(`Server is running on port ${port}`); // Log server start
+        // Creating HTTP and HTTPS servers
+        const Http_server = http_1.default.createServer(app);
+        const Https_Server = https_1.default.createServer(options, app);
+        // Starting HTTPS server
+        Https_Server.listen(HTTPS_PORT, () => {
+            console.log(`HTTPS Server is running on port ${HTTPS_PORT}`);
+        });
+        // Starting HTTP server
+        Http_server.listen(HTTP_PORT, () => {
+            console.log(`HTTP Server is running on port ${HTTP_PORT}`);
         });
     }
     catch (err) {

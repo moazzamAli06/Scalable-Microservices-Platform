@@ -38,10 +38,10 @@ namespace Subscription.API
 
 			services.ConfigureAuthorization(Configuration);
 
-			// Configuring CORS policies
-			//services.ConfigureCorsPolicy(Configuration, PolicyNames.AllowAll);
+            // Configuring CORS policies
+            services.ConfigureCorsPolicy(Configuration, "AllowAll");
 
-			services.AddEventBus(Configuration);
+            services.AddEventBus(Configuration);
 
 			services.AddIntegrationServices(Configuration);
 			// Seeding data
