@@ -87,6 +87,13 @@
               "browserTarget": "WebSPA:build:development"
             }
           },
+          "options": {
+            "ssl": true,
+            "sslKey": "./Certificate/key.pem",
+            "sslCert": "./Certificate/certificate.pem",
+            "port": 4200,
+            "host": "localhost"
+          },
           "defaultConfiguration": "development"
         },
         "extract-i18n": {

@@ -70,7 +70,7 @@ namespace BuildingBlocks.EventBusRabbitMQ
             using var channel = _persistentConnection.CreateModel();
             _logger.LogTrace("Declaring RabbitMQ exchange to publish event: {EventId}", @event.Id);
 
-            channel.ExchangeDeclare(exchange: BROKER_NAME, type: "direct");
+            channel.ExchangeDeclare(exchange: BROKER_NAME, type: "direct", durable:true);
 
             var body = JsonSerializer.SerializeToUtf8Bytes(@event, @event.GetType(), new JsonSerializerOptions
             {
@@ -185,24 +185,41 @@ namespace BuildingBlocks.EventBusRabbitMQ
             var eventName = eventArgs.RoutingKey;
             var message = Encoding.UTF8.GetString(eventArgs.Body.Span);
 
+            var retryPolicy = Policy
+                .Handle<Exception>()
+                .WaitAndRetryAsync(
+                    _retryCount,
+                    retryAttempt => TimeSpan.FromSeconds(Math.Pow(2, retryAttempt)),
+                    (exception, timeSpan, retryCount, context) =>
+                    {
+                        _logger.LogWarning(exception, "Retry {RetryCount} of {EventName} processing failed. Waiting {TimeSpan} before next retry.", retryCount, eventName, timeSpan);
+                    });
+
+            var isProcessedSuccessfully = false;
+
             try
             {
-                if (message.ToLowerInvariant().Contains("throw-fake-exception"))
+                await retryPolicy.ExecuteAsync(async () =>
                 {
-                    throw new InvalidOperationException($"Fake exception requested: \"{message}\"");
-                }
+                    if (message.ToLowerInvariant().Contains("throw-fake-exception"))
+                    {
+                        throw new InvalidOperationException($"Fake exception requested: \"{message}\"");
+                    }
 
-                await ProcessEvent(eventName, message);
+                    await ProcessEvent(eventName, message);
+                    isProcessedSuccessfully = true;
+                });
             }
             catch (Exception ex)
             {
-                _logger.LogWarning(ex, "----- ERROR Processing message \"{Message}\"", message);
+                _logger.LogError(ex, "Failed to process message \"{Message}\" after {RetryCount} retries.", message, _retryCount);
             }
 
-            // Even on exception we take the message off the queue.
-            // in a REAL WORLD app this should be handled with a Dead Letter Exchange (DLX). 
-            // For more information see: https://www.rabbitmq.com/dlx.html
-            _consumerChannel.BasicAck(eventArgs.DeliveryTag, multiple: false);
+            // Acknowledge the message only if it was processed successfully
+            if (isProcessedSuccessfully)
+            {
+                _consumerChannel.BasicAck(eventArgs.DeliveryTag, multiple: false);
+            }
         }
 
         private IModel CreateConsumerChannel()
@@ -217,7 +234,7 @@ namespace BuildingBlocks.EventBusRabbitMQ
             var channel = _persistentConnection.CreateModel();
 
             channel.ExchangeDeclare(exchange: BROKER_NAME,
-                                    type: "direct");
+                                    type: "direct", durable: true);
 
             channel.QueueDeclare(queue: _queueName,
                                     durable: true,

@@ -9,7 +9,6 @@ namespace Identity.Application.Common.Models
 {
 	public class RegisterModel
 	{
-		public string? Username { get; set; }
 		public string? Name { get; set; }
 		[Required]
 		public string Email { get; set; }

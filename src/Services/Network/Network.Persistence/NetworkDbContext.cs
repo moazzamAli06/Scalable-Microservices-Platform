@@ -1,0 +1,54 @@
+﻿using Microsoft.EntityFrameworkCore;
+using Network.Domain.Entities;
+using Npgsql.EntityFrameworkCore.PostgreSQL.Infrastructure.Internal;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+
+namespace Network.Persistence
+{
+    public class NetworkDbContext : DbContext
+    {
+        public NetworkDbContext(DbContextOptions<NetworkDbContext> options)
+       : base(options)
+        {
+        }
+
+        public DbSet<User> Users { get; set; }
+        public DbSet<Connect> Connects { get; set; }
+        public DbSet<Message> Messages { get; set; }
+
+        protected override void OnModelCreating(ModelBuilder modelBuilder)
+        {
+            modelBuilder.Entity<Connect>()
+                .HasKey(us => new { us.UserId, us.ConnecetedUserId });
+
+            modelBuilder.Entity<Connect>()
+                .HasOne(us => us.User)
+                .WithMany(u => u.ConnectedUsers)
+                .HasForeignKey(us => us.UserId);
+
+            modelBuilder.Entity<Connect>()
+                .HasOne(us => us.User)
+                .WithMany(p => p.ConnectedUsers)
+                .HasForeignKey(us => us.ConnecetedUserId);
+
+            modelBuilder.Entity<Message>()
+              .HasKey(us => new { us.SenderId, us.ReceiverId });
+
+            modelBuilder.Entity<Message>()
+                .HasOne(us => us.SenderUser)
+                .WithMany(u => u.SentMessages)
+                .HasForeignKey(us => us.SenderId);
+
+            modelBuilder.Entity<Message>()
+                .HasOne(us => us.ReceiverUser)
+                .WithMany(p => p.ReceivedMessages)
+                .HasForeignKey(us => us.ReceiverId);
+
+            base.OnModelCreating(modelBuilder);
+        }
+    }
+}

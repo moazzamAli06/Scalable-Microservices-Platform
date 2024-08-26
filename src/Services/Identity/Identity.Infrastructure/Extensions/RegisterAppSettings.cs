@@ -4,6 +4,7 @@ using Identity.Infrastructure.Services;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Promentum.Shared.Settings;
+using Serilog;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -25,7 +26,7 @@ namespace Identity.Infrastructure.Extensions
 			//serviceCollection.Configure<AzureStorageSettings>(configuration.GetSection("AzureStorageAccount"));
 			//serviceCollection.Configure<GrpcServerUrlSettings>(configuration.GetSection("GrpcServerUrl"));
 			//Log.Information("Grpc server urls:{@GrpcServerUrl}", configuration.GetSection("GrpcServerUrl")["UserBackendApiServer"]);
-			//Log.Information("Grpc server urls:{@MicroservicesUrl}", configuration.GetSection("MicroservicesUrl")["ClientApplication"]);
+			Log.Information("Event bus:{@EventBusConnection} ", configuration.GetSection("EventBusConnection"));
 			return serviceCollection;
 		}
 	}

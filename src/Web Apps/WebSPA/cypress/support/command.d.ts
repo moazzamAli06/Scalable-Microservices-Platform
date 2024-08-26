@@ -3,11 +3,15 @@
 declare namespace Cypress {
   interface Chainable {
     /**
-     * Custom command to type a few random words into input elements
-     * @param count=3
-     * @example cy.get('input').typeRandomWords()
+     * Custom command to log in a user
+     * @example cy.login()
      */
     login(): Chainable<AUTWindow>;
+
+    /**
+     * Custom command to set authentication session
+     * @example cy.setAuthSession()
+     */
     setAuthSession(): Chainable<void>;
   }
 }

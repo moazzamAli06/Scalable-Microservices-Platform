@@ -5,20 +5,30 @@ var __importDefault = (this && this.__importDefault) || function (mod) {
 Object.defineProperty(exports, "__esModule", { value: true });
 const swagger_jsdoc_1 = __importDefault(require("swagger-jsdoc"));
 const swagger_ui_express_1 = __importDefault(require("swagger-ui-express"));
+const HTTP_PORT = parseInt(process.env.HTTP_PORT || '6105', 10);
+const HTTPS_PORT = parseInt(process.env.HTTPS_PORT || '6005', 10);
+// Set the host from environment or use default
+const host = process.env.HOST || 'localhost';
 // Swagger definition
 const swaggerDefinition = {
     openapi: '3.0.0',
     info: {
-        title: 'My API',
+        title: 'Resource API',
         version: '1.0.0',
-        description: 'API documentation for my application',
+        description: 'API documentation for application resources',
     },
     servers: [
         {
-            url: 'http://localhost:3000',
+            url: `https://${host}:${HTTPS_PORT}`,
+            description: 'Resource Api'
         },
+        {
+            url: `http://${host}:${HTTP_PORT}`,
+            description: 'Resource Api'
+        }
     ],
 };
+console.log(`https://${host}:${HTTPS_PORT}`);
 // Options for the swagger docs
 const options = {
     swaggerDefinition,
@@ -28,6 +38,6 @@ const options = {
 const swaggerSpec = (0, swagger_jsdoc_1.default)(options);
 // Serve swagger docs
 const swaggerDocs = (app) => {
-    app.use('/api-docs', swagger_ui_express_1.default.serve, swagger_ui_express_1.default.setup(swaggerSpec));
+    app.use('/swagger/index.html', swagger_ui_express_1.default.serve, swagger_ui_express_1.default.setup(swaggerSpec));
 };
 exports.default = swaggerDocs;

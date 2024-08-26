@@ -1,0 +1,41 @@
+﻿using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+
+namespace Notification.Application.Common.Dtos
+{
+    public record UserDto
+    {
+        public Guid Id { get; set; }
+        public string Email { get; set; }
+        public string? PhoneNumber { get; set; }
+        public string? SocialMediaUrl { get; set; }
+        public string? ImageUrl { get; set; }
+        public bool IsBusinessPartner { get; set; }
+        public Guid? AdvisorId { get; set; }
+        public bool IsActive { get; set; }
+        public Guid? CreatedBy { get; set; }
+        public DateTimeOffset? CreatedOn { get; set; }
+        public Guid? ModifiedBy { get; set; }
+        public DateTimeOffset? ModifiedOn { get; set; }
+        public bool IsDeleted { get; set; } = false;
+    }
+
+    public record NotificationDto
+    {
+        public Guid Id { get; set; }
+        public Guid UserId { get; set; }
+        public string Title { get; set; }
+        public string Details { get; set; }
+        public bool IsRead { get; set; }
+        public int Type { get; set; }
+        public bool IsActive { get; set; }
+        public Guid? CreatedBy { get; set; }
+        public DateTimeOffset? CreatedOn { get; set; }
+        public Guid? ModifiedBy { get; set; }
+        public DateTimeOffset? ModifiedOn { get; set; }
+        public bool IsDeleted { get; set; } = false;
+    }
+}

@@ -45,7 +45,7 @@ namespace UserManagement.Infrastructure.Services
             }
         }
 
-        public async Task<ApiResponse<UserGroupDto>> GetUserGroupByIdAsync(int id)
+        public async Task<ApiResponse<UserGroupDto>> GetUserGroupByIdAsync(Guid id)
         {
             try
             {
@@ -119,7 +119,7 @@ namespace UserManagement.Infrastructure.Services
             }
         }
 
-        public async Task<ApiResponse<bool>> DeleteUserGroupAsync(int id)
+        public async Task<ApiResponse<bool>> DeleteUserGroupAsync(Guid id)
         {
             try
             {

@@ -48,7 +48,7 @@ namespace UserManagement.API.Controllers
         }
 
         [HttpPut("{id}")]
-        public async Task<IActionResult> UpdateCompany(int id, [FromBody] CompanyDto companyDto)
+        public async Task<IActionResult> UpdateCompany(Guid id, [FromBody] CompanyDto companyDto)
         {
             if (id != companyDto.Id)
             {

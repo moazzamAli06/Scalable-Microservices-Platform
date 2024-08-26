@@ -8,13 +8,13 @@ namespace UserManagement.Application.Common.Dtos
 {
     public record UserDto
     {
-        public int Id { get; set; }
+        public Guid Id { get; set; }
         public string Email { get; set; }
-        public string PhoneNumber { get; set; }
-        public string SocialMediaUrl { get; set; }
-        public string ImageUrl { get; set; }
+        public string? PhoneNumber { get; set; }
+        public string? SocialMediaUrl { get; set; }
+        public string? ImageUrl { get; set; }
         public bool IsBusinessPartner { get; set; }
-        public Guid AdvisorId { get; set; }
+        public Guid? AdvisorId { get; set; }
         public bool IsActive { get; set; }
         public Guid? CreatedBy { get; set; }
         public DateTimeOffset? CreatedOn { get; set; }
@@ -24,17 +24,17 @@ namespace UserManagement.Application.Common.Dtos
     }
     public record CompanyDto
     {
-        public int Id { get; set; }
+        public Guid Id { get; set; }
         public Guid UserId { get; set; }
         public string Name { get; set; }
-        public string ImageUrl { get; set; }
-        public int Position { get; set; }
-        public string Address { get; set; }
-        public string Zipcode { get; set; }
-        public string City { get; set; }
-        public string Country { get; set; }
-        public string WebsiteUrl { get; set; }
-        public CompanyType CompanyType { get; set; }
+        public string? ImageUrl { get; set; }
+        public int? Position { get; set; }
+        public string? Address { get; set; }
+        public string? Zipcode { get; set; }
+        public string? City { get; set; }
+        public string? Country { get; set; }
+        public string? WebsiteUrl { get; set; }
+        public CompanyType? CompanyType { get; set; }
         public Guid? CreatedBy { get; set; }
         public DateTimeOffset? CreatedOn { get; set; }
         public Guid? ModifiedBy { get; set; }
@@ -48,30 +48,30 @@ namespace UserManagement.Application.Common.Dtos
     }
     public record CompanyServiceDto
     {
-        public int Id { get; set; }
-        public int CompanyId { get; set; }
-        public int ServiceId { get; set; }
+        public Guid Id { get; set; }
+        public Guid CompanyId { get; set; }
+        public Guid ServiceId { get; set; }
     }
 
     public record CompanyExpertyDto
     {
-        public int Id { get; set; }
-        public int CompanyId { get; set; }
-        public int ExpertyId { get; set; }
+        public Guid Id { get; set; }
+        public Guid CompanyId { get; set; }
+        public Guid ExpertyId { get; set; }
     }
 
     public record UserGroupDto
     {
-        public int Id { get; set; }
-        public int UserId { get; set; }
-        public int GroupId { get; set; }
+        public Guid Id { get; set; }
+        public Guid UserId { get; set; }
+        public Guid GroupId { get; set; }
     }
 
     public record UserInterestDto
     {
-        public int Id { get; set; }
-        public int UserId { get; set; }
-        public int InterestId { get; set; }
+        public Guid Id { get; set; }
+        public Guid UserId { get; set; }
+        public Guid InterestId { get; set; }
     }
 
     public record InterestDto
@@ -110,8 +110,8 @@ namespace UserManagement.Application.Common.Dtos
     public record BusinessPartnerRequestDto
     {
         public Guid Id { get; set; }
-        public int UserId { get; set; }
-        public int CompanyId { get; set; }
+        public Guid UserId { get; set; }
+        public Guid CompanyId { get; set; }
         public string Status { get; set; }
         public DateTimeOffset? CreatedOn { get; set; }
     }

@@ -48,7 +48,7 @@ namespace UserManagement.API.Controllers
         }
 
         [HttpPut("{id}")]
-        public async Task<IActionResult> UpdateUser(int id, [FromBody] UserDto userDto)
+        public async Task<IActionResult> UpdateUser(Guid id, [FromBody] UserDto userDto)
         {
             if (id != userDto.Id)
             {
