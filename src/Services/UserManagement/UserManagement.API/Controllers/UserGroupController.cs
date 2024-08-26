@@ -26,7 +26,7 @@ namespace UserManagement.API.Controllers
         }
 
         [HttpGet("{id}")]
-        public async Task<IActionResult> GetUserGroupById(int id)
+        public async Task<IActionResult> GetUserGroupById(Guid id)
         {
             _logger.LogInformation($"API call: GetUserGroupById with ID {id}");
             var result = await _userGroupService.GetUserGroupByIdAsync(id);
@@ -42,7 +42,7 @@ namespace UserManagement.API.Controllers
         }
 
         [HttpPut("{id}")]
-        public async Task<IActionResult> UpdateUserGroup(int id, [FromBody] UserGroupDto userGroupDto)
+        public async Task<IActionResult> UpdateUserGroup(Guid id, [FromBody] UserGroupDto userGroupDto)
         {
             if (id != userGroupDto.Id)
             {
@@ -55,7 +55,7 @@ namespace UserManagement.API.Controllers
         }
 
         [HttpDelete("{id}")]
-        public async Task<IActionResult> DeleteUserGroup(int id)
+        public async Task<IActionResult> DeleteUserGroup(Guid id)
         {
             _logger.LogInformation($"API call: DeleteUserGroup with ID {id}");
             var result = await _userGroupService.DeleteUserGroupAsync(id);

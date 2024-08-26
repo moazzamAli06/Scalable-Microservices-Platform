@@ -17,10 +17,23 @@ namespace Notification.Infrastructure.Extensions
     {
         public static IServiceCollection AddSignalR(this IServiceCollection services, IConfiguration configuration)
         {
-            services.AddSignalR()
-            .AddStackExchangeRedis("connectionString", options =>
+            // Retrieve the Redis connection string from the configuration
+            var redisConnectionString = configuration.GetSection("RedisConnection").Value ?? "localhost:6379";
+
+            // Validate that the Redis connection string is provided
+            if (string.IsNullOrEmpty(redisConnectionString))
             {
-                options.Configuration.ChannelPrefix = RedisChannel.Literal("MyApp");
+                throw new InvalidOperationException("Redis connection string is not configured properly.");
+            }
+
+            // Register IConnectionMultiplexer as a singleton
+            services.AddSingleton<IConnectionMultiplexer>(ConnectionMultiplexer.Connect(redisConnectionString));
+
+            services.AddSignalR()
+            .AddStackExchangeRedis(redisConnectionString, options =>
+            {
+                options.Configuration.ChannelPrefix = RedisChannel.Literal("Promentum");
+                options.Configuration.AbortOnConnectFail = false; // Optional: Prevent the app from crashing if Redis is unavailable
             });
 
             services.AddSingleton<IUserConnectionManager, RedisUserConnectionManager>();

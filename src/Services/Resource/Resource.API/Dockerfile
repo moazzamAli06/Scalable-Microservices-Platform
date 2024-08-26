@@ -2,7 +2,7 @@
 #For more information, please see https://aka.ms/containercompat
 
 # FROM mcr.microsoft.com/dotnet/framework/aspnet:4.8-windowsservercore-ltsc2019
-FROM node:lts-alpine
+#FROM node:lts-alpine
 #ARG source
 #
 #EXPOSE 80
@@ -11,17 +11,34 @@ FROM node:lts-alpine
 #WORKDIR /inetpub/wwwroot
 #COPY ${source:-obj/Docker/publish} .
 
+# Use the Node.js LTS Alpine image as the base
+FROM node:lts-alpine
 
+# Expose ports 80 and 443 for the application
 EXPOSE 80
 EXPOSE 443
 
+# Set the working directory
 WORKDIR /app
+
+# Copy package.json and lock files to the working directory
 COPY ["src/Services/Resource/Resource.API/package.json", "src/Services/Resource/Resource.API/package-lock.json*", "src/Services/Resource/Resource.API/npm-shrinkwrap.json*", "./"]
 
-RUN npm install --production --silent && mv node_modules ../
+# Install dependencies (including dev dependencies for TypeScript)
+RUN npm install --silent
+
+# Copy the rest of your application source code to the working directory
 COPY src/Services/Resource/Resource.API/ .
 
+# Compile TypeScript to JavaScript
+RUN npm run build
 
+# Change ownership of the app directory to the node user
 RUN chown -R node /app
+
+# Switch to a non-root user
 USER node
-CMD ["npm", "start"]
+
+# Start the application using the compiled JavaScript files
+CMD ["node", "dist/server.js"]
+

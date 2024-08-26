@@ -32,12 +32,12 @@ import IdentityUserOnboardedIntegrationEventHandler from './integrationEvents/ha
 
 const app: Application = express();
 // Environment variables for ports
-const HTTP_PORT: number = parseInt(process.env.HTTP_PORT || '6105', 10);
-const HTTPS_PORT: number = parseInt(process.env.HTTPS_PORT || '6005', 10);
+const HTTP_PORT: number = parseInt('80', 10);
+const HTTPS_PORT: number = parseInt('443', 10);
 
 // HTTPS options configuration
 const options: https.ServerOptions = {
-  pfx: fs.readFileSync(process.env.Certificate_Path || './Certificate/Resource.api.pfx'),
+    pfx: fs.readFileSync(process.env.Certificate_Path || './Certificate/localhost.cert.pfx'),
   passphrase: 'P@ssw0rd', // Replace with your actual passphrase
 };
 //app.use(authMiddleware); // Apply auth middleware globally or to specific routes

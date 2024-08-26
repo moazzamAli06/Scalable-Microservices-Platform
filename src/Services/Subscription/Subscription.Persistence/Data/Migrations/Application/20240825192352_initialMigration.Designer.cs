@@ -12,7 +12,7 @@ using Subscription.Persistence;
 namespace Subscription.Persistence.Data.Migrations.Application
 {
     [DbContext(typeof(SubscriptionDbContext))]
-    [Migration("20240822102221_initialMigration")]
+    [Migration("20240825192352_initialMigration")]
     partial class initialMigration
     {
         /// <inheritdoc />

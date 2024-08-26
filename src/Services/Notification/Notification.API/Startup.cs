@@ -72,7 +72,7 @@ namespace Notification.API
             services.AddHttpContextAccessor();
 
             // Configuring SignalR
-            //services.AddSignalR(Configuration);
+            services.AddSignalR(Configuration);
 
             //services.AddGrpc();
             // Configuring Cache
@@ -130,9 +130,9 @@ namespace Notification.API
                     Predicate = _ => true,
                     ResponseWriter = UIResponseWriter.WriteHealthCheckUIResponse
                 });
-                //endpoints.MapGrpcService<UserService>();
+
                 endpoints.MapDefaultControllerRoute();
-                //endpoints.MapHub<NotificationHub>("/notificationHub");
+                endpoints.MapHub<NotificationHub>("/notificationHub");
             });
             ConfigureEventBus(app);
 

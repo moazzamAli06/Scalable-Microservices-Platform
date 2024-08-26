@@ -11,9 +11,9 @@ namespace UserManagement.Application.Common.Contracts
     public interface IUserGroupService
     {
         Task<PagedResponse<UserGroupDto>> GetUserGroupsAsync(int pageNumber, int pageSize);
-        Task<ApiResponse<UserGroupDto>> GetUserGroupByIdAsync(int id);
+        Task<ApiResponse<UserGroupDto>> GetUserGroupByIdAsync(Guid id);
         Task<ApiResponse<UserGroupDto>> CreateUserGroupAsync(UserGroupDto userGroupDto);
         Task<ApiResponse<UserGroupDto>> UpdateUserGroupAsync(UserGroupDto userGroupDto);
-        Task<ApiResponse<bool>> DeleteUserGroupAsync(int id);
+        Task<ApiResponse<bool>> DeleteUserGroupAsync(Guid id);
     }
 }

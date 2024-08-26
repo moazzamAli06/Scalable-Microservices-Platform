@@ -4,7 +4,8 @@ import { Express } from 'express';
 
 const HTTP_PORT: number = parseInt(process.env.HTTP_PORT || '6105', 10);
 const HTTPS_PORT: number = parseInt(process.env.HTTPS_PORT || '6005', 10);
-
+// Set the host from environment or use default
+const host = process.env.HOST || 'localhost';
 // Swagger definition
 const swaggerDefinition = {
     openapi: '3.0.0',
@@ -15,11 +16,16 @@ const swaggerDefinition = {
     },
     servers: [
         {
-            url: 'http://localhost:'+ HTTP_PORT,
+            url: `https://${host}:${HTTPS_PORT}`,
+            description: 'Resource Api'
         },
+        {
+            url: `http://${host}:${HTTP_PORT}`,
+            description: 'Resource Api'
+        }
     ],
 };
-
+console.log(`https://${host}:${HTTPS_PORT}`);
 // Options for the swagger docs
 const options: Options = {
     swaggerDefinition,

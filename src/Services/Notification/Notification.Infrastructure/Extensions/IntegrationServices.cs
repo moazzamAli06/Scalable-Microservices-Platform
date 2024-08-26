@@ -28,25 +28,25 @@ namespace Notification.Infrastructure.Extensions
 
                 var factory = new ConnectionFactory()
                 {
-                    HostName = configuration["EventBusConnection"],
-                    Port = int.Parse(configuration["EventBusPort"]),
+                    HostName = configuration.GetSection("EventBusConnection").Value,
+                    Port = int.Parse(configuration.GetSection("EventBusPort").Value),
                     DispatchConsumersAsync = true
                 };
 
-                if (!string.IsNullOrEmpty(configuration["EventBusUserName"]))
+                if (!string.IsNullOrEmpty(configuration.GetSection("EventBusUserName").Value))
                 {
-                    factory.UserName = configuration["EventBusUserName"];
+                    factory.UserName = configuration.GetSection("EventBusUserName").Value;
                 }
 
-                if (!string.IsNullOrEmpty(configuration["EventBusPassword"]))
+                if (!string.IsNullOrEmpty(configuration.GetSection("EventBusPassword").Value))
                 {
-                    factory.Password = configuration["EventBusPassword"];
+                    factory.Password = configuration.GetSection("EventBusPassword").Value;
                 }
 
                 var retryCount = 5;
-                if (!string.IsNullOrEmpty(configuration["EventBusRetryCount"]))
+                if (!string.IsNullOrEmpty(configuration.GetSection("EventBusRetryCount").Value))
                 {
-                    retryCount = int.Parse(configuration["EventBusRetryCount"]);
+                    retryCount = int.Parse(configuration.GetSection("EventBusRetryCount").Value);
                 }
 
                 return new DefaultRabbitMQPersistentConnection(factory, logger, retryCount);

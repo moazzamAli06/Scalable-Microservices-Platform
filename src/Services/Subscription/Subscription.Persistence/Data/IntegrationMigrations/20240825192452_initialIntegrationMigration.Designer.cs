@@ -12,7 +12,7 @@ using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
 namespace Subscription.Persistence.Data.IntegrationMigrations
 {
     [DbContext(typeof(IntegrationEventLogContext))]
-    [Migration("20240822102244_initialIntegrationMigration")]
+    [Migration("20240825192452_initialIntegrationMigration")]
     partial class initialIntegrationMigration
     {
         /// <inheritdoc />
