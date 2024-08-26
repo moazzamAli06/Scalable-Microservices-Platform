@@ -10,15 +10,15 @@ namespace UserManagement.Domain.Entities
     public class Company:BaseEntity
     {
         public Guid UserId { get; set; }
-        public string Name { get; set; }
-        public string ImageUrl { get; set; }
-        public int Position { get; set; }
-        public string Address { get; set; }
-        public string Zipcode { get; set; }
-        public string City { get; set; }
-        public string Country { get; set; }
-        public string WebsiteUrl { get; set; }
-        public CompanyType CompanyType { get; set; }
+        public string? Name { get; set; }
+        public string? ImageUrl { get; set; }
+        public int? Position { get; set; }
+        public string? Address { get; set; }
+        public string? Zipcode { get; set; }
+        public string? City { get; set; }
+        public string? Country { get; set; }
+        public string? WebsiteUrl { get; set; }
+        public CompanyType? CompanyType { get; set; }
         [ForeignKey(nameof(UserId))]
         public virtual User User { get; set; }
         public virtual ICollection<CompanyExperty> CompanyExperties { get; set; }

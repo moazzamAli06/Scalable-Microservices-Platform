@@ -21,9 +21,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <Reference Include="EventBus">
-      <HintPath>..\..\EventBus\bin\Debug\net8.0\EventBus.dll</HintPath>
-    </Reference>
+    <ProjectReference Include="..\..\EventBus\EventBus.csproj" />
   </ItemGroup>
 
 </Project>

@@ -51,18 +51,15 @@ namespace UserManagement.Persistence.Data.Migrations.Application
                         .HasColumnType("uuid");
 
                     b.Property<string>("Address")
-                        .IsRequired()
                         .HasColumnType("text");
 
                     b.Property<string>("City")
-                        .IsRequired()
                         .HasColumnType("text");
 
-                    b.Property<int>("CompanyType")
+                    b.Property<int?>("CompanyType")
                         .HasColumnType("integer");
 
                     b.Property<string>("Country")
-                        .IsRequired()
                         .HasColumnType("text");
 
                     b.Property<Guid?>("CreatedBy")
@@ -72,7 +69,6 @@ namespace UserManagement.Persistence.Data.Migrations.Application
                         .HasColumnType("timestamp with time zone");
 
                     b.Property<string>("ImageUrl")
-                        .IsRequired()
                         .HasColumnType("text");
 
                     b.Property<bool>("IsDeleted")
@@ -85,21 +81,18 @@ namespace UserManagement.Persistence.Data.Migrations.Application
                         .HasColumnType("timestamp with time zone");
 
                     b.Property<string>("Name")
-                        .IsRequired()
                         .HasColumnType("text");
 
-                    b.Property<int>("Position")
+                    b.Property<int?>("Position")
                         .HasColumnType("integer");
 
                     b.Property<Guid>("UserId")
                         .HasColumnType("uuid");
 
                     b.Property<string>("WebsiteUrl")
-                        .IsRequired()
                         .HasColumnType("text");
 
                     b.Property<string>("Zipcode")
-                        .IsRequired()
                         .HasColumnType("text");
 
                     b.HasKey("Id");
@@ -232,7 +225,7 @@ namespace UserManagement.Persistence.Data.Migrations.Application
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uuid");
 
-                    b.Property<Guid>("AdvisorId")
+                    b.Property<Guid?>("AdvisorId")
                         .HasColumnType("uuid");
 
                     b.Property<Guid?>("CreatedBy")
@@ -246,7 +239,6 @@ namespace UserManagement.Persistence.Data.Migrations.Application
                         .HasColumnType("text");
 
                     b.Property<string>("ImageUrl")
-                        .IsRequired()
                         .HasColumnType("text");
 
                     b.Property<bool>("IsActive")
@@ -265,11 +257,9 @@ namespace UserManagement.Persistence.Data.Migrations.Application
                         .HasColumnType("timestamp with time zone");
 
                     b.Property<string>("PhoneNumber")
-                        .IsRequired()
                         .HasColumnType("text");
 
                     b.Property<string>("SocialMediaUrl")
-                        .IsRequired()
                         .HasColumnType("text");
 
                     b.HasKey("Id");

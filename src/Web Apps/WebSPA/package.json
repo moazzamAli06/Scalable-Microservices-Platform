@@ -34,7 +34,6 @@
   },
   "devDependencies": {
     "@angular-devkit/build-angular": "^16.2.1",
-    
     "@angular/cli": "~16.2.12",
     "@angular/compiler-cli": "^16.2.12",
     "@angular/localize": "16.2.12",

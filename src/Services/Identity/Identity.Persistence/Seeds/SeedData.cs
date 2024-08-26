@@ -1,4 +1,5 @@
 ﻿using Identity.Domain.Entities;
+using IntegrationEventLogEF;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
@@ -27,6 +28,8 @@ namespace Identity.Persistence.Seeds
                 // Migrating application db context and seeding configuration data
                 var applicationDbContext = scope.ServiceProvider.GetService<ApplicationDbContext>();
                 applicationDbContext?.Database.Migrate();
+                var integrationEventLogDbContext = scope.ServiceProvider.GetService<IntegrationEventLogContext>();
+                integrationEventLogDbContext?.Database.Migrate();
                 var userManager = scope.ServiceProvider.GetService<UserManager<ApplicationUser>>();
                 var roleManager = scope.ServiceProvider.GetService<RoleManager<ApplicationRole>>();
                 SeedApplicationData(userManager, roleManager).GetAwaiter().GetResult();

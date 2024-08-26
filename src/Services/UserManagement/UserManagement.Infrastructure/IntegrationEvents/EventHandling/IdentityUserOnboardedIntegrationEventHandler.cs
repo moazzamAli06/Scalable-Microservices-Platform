@@ -30,30 +30,52 @@ namespace UserManagement.Infrastructure.IntegrationEvents.EventHandling
         {
             using (LogContext.PushProperty("IntegrationEventContext", $"{@event.Id}-{AppDomain.CurrentDomain}"))
             {
-                using var transation = await _context.Database.BeginTransactionAsync();
+                using var transaction = await _context.Database.BeginTransactionAsync();
 
                 _logger.LogInformation("----- Handling integration event: {IntegrationEventId} at {AppName} - ({@IntegrationEvent})", @event.Id, AppDomain.CurrentDomain, @event);
                 try
                 {
-                    await _context.Users.AddAsync(new Domain.Entities.User
+                    // Add new user
+                    var newUser = new Domain.Entities.User
                     {
                         Id = new Guid(@event.UserId),
                         Email = @event.Email,
                         CreatedOn = DateTimeOffset.UtcNow,
                         CreatedBy = new Guid(@event.UserId),
                         ModifiedOn = DateTimeOffset.UtcNow
-                    });
-
+                    };
+                    await _context.Users.AddAsync(newUser);
                     await _context.SaveChangesAsync();
 
-                    await transation.CommitAsync();
+                    // Retrieve the group once and store it in a variable
+                    var group = await _context.Groups
+                        .Where(x => x.Name == @event.SubscriptionPlan)
+                        .FirstOrDefaultAsync();
+
+                    if (group != null)
+                    {
+                        // Add user to the group
+                        var userGroup = new UserGroup
+                        {
+                            GroupId = group.Id,
+                            UserId = new Guid(@event.UserId)
+                        };
+                        await _context.UserGroups.AddAsync(userGroup);
+                        await _context.SaveChangesAsync();
+                    }
+
+                    // Commit the transaction
+                    await transaction.CommitAsync();
                     _logger.LogInformation("User onboard eventual consistency complete.");
                 }
                 catch (Exception ex)
                 {
-                    await transation.RollbackAsync();
+                    // Rollback the transaction
+                    await transaction.RollbackAsync();
+                    _logger.LogError(ex, "An error occurred while onboarding the user.");
                     throw;
                 }
+
 
             }
         }

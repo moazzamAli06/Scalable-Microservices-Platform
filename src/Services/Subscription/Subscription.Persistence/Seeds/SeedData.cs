@@ -1,4 +1,5 @@
-﻿using Microsoft.EntityFrameworkCore;
+﻿using IntegrationEventLogEF;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Subscription.Domain.Entities;
 using System;
@@ -25,6 +26,8 @@ namespace Subscription.Persistence.Seeds
                 // Migrating application db context and seeding configuration data
                 var applicationDbContext = scope.ServiceProvider.GetService<SubscriptionDbContext>();
                 applicationDbContext?.Database.Migrate();
+                var integrationEventLogDbContext = scope.ServiceProvider.GetService<IntegrationEventLogContext>();
+                integrationEventLogDbContext?.Database.Migrate();
                 var rolesAndPermissions = Promentum.Shared.Settings.Permission.GetRoles();
                 if (rolesAndPermissions.Any())
                 {
