@@ -1,5 +1,44 @@
 {
-  "login": {
-    "title": "Lets Login Danish"
+  "auth": {
+    "login": {
+      "title": "Du er ikke logget ind!"
+    },
+    "signup": {
+      "title": "Tilmeld dig",
+      "description": {
+        "content": "Du tilmelder dig ESSENTIAL-planen for DKK 2.500",
+        "button": "Skift plan",
+        "buttonUrl": "https://www.essential.com"
+      },
+      "form": {
+        "name": "Navn",
+        "company": "Firmanavn (Valgfrit)",
+        "email": "E-mail",
+        "password": "Adgangskode",
+        "passwordHelp": "Skal være mindst 8 tegn langt og indeholde mindst 1 stort bogstav, 1 tal og 1 specialtegn !@#$%%",
+        "confirmPassword": "Bekræft adgangskode",
+        "terms": "Jeg accepterer <a href=\"https://www.essential.com/terms\" class=\"underline text-primary font-bold\" target=\"_blank\">vilkår og betingelser</a>",
+        "submit": "Tilmeld",
+        "errors": {
+          "required": "Dette felt mangler",
+          "maxLength": "Maksimal tilladt længde er 50 tegn",
+          "invalid": "Indtast venligst en korrekt e-mailadresse",
+          "passwordMaxLength": "Maksimal tilladt længde er 20 tegn",
+          "passwordStrength": "Adgangskoden skal indeholde mindst 8 tegn, herunder 1 stort bogstav og 1 specialtegn @#$%%^!",
+          "missmatch": "Adgangskoderne stemmer ikke overens",
+          "termsRequired": "Du skal acceptere vilkår og betingelser."
+        }
+      },
+      "alreadyHaveAccount": "Har du allerede en konto?",
+      "signin": "Log ind"
+    },
+    "interests": {
+      "title": "Del dine interesser med os!",
+      "description": "Hjælp os med at tilpasse det indhold (ressourcer), du vil se.",
+      "form": {
+        "skip": "Spring over",
+        "submit": "Kom i gang"
+      }
+    }
   }
 }

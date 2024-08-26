@@ -9,19 +9,30 @@ import {
   ValidatorFn,
   Validators,
 } from '@angular/forms';
+import { Router, RouterModule } from '@angular/router';
+import { ButtonComponent } from '@lib/components/shared/button/button.component';
 import { TranslateModule } from '@ngx-translate/core';
 import { HeaderComponent } from '../header/header.component';
+import { PageTitleComponent } from '../page-title/page-title.component';
 
 @Component({
   standalone: true,
-  imports: [CommonModule, TranslateModule, HeaderComponent, ReactiveFormsModule],
+  imports: [
+    CommonModule,
+    TranslateModule,
+    HeaderComponent,
+    ReactiveFormsModule,
+    RouterModule,
+    PageTitleComponent,
+    ButtonComponent,
+  ],
   templateUrl: './register.component.html',
 })
 export class RegisterComponent {
   signupForm: FormGroup;
   hidePassword = true; // Control the visibility of the password
   hideConfirmPassword = true; // Control the visibility of the confirm password
-  constructor(private _fb: FormBuilder) {
+  constructor(private _fb: FormBuilder, private _router: Router) {
     this.signupForm = this._fb.group(
       {
         name: ['', [Validators.required, Validators.maxLength(50)]],
@@ -73,5 +84,6 @@ export class RegisterComponent {
       return;
     }
     console.log('Form Submitted', this.signupForm.value);
+    this._router.navigate(['/auth/interests']);
   }
 }
