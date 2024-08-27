@@ -5,10 +5,11 @@ var __importDefault = (this && this.__importDefault) || function (mod) {
 Object.defineProperty(exports, "__esModule", { value: true });
 const swagger_jsdoc_1 = __importDefault(require("swagger-jsdoc"));
 const swagger_ui_express_1 = __importDefault(require("swagger-ui-express"));
-const HTTP_PORT = parseInt(process.env.HTTP_PORT || '6105', 10);
-const HTTPS_PORT = parseInt(process.env.HTTPS_PORT || '6005', 10);
+const config_1 = __importDefault(require("./config"));
+const HTTP_PORT = parseInt(config_1.default.HTTP_PORT.toString(), 10);
+const HTTPS_PORT = parseInt(config_1.default.HTTPS_PORT.toString(), 10);
 // Set the host from environment or use default
-const host = process.env.HOST || 'localhost';
+const host = config_1.default.HOST;
 // Swagger definition
 const swaggerDefinition = {
     openapi: '3.0.0',

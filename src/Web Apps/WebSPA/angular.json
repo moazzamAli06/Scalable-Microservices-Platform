@@ -37,7 +37,7 @@
             "assets": ["src/favicon.ico", "src/assets"],
             "styles": ["src/theme/styles.css"],
             "scripts": [],
-            "outputHashing": "all"
+            "outputHashing": "all",
           },
           "configurations": {
             "production": {
@@ -86,13 +86,6 @@
             "development": {
               "browserTarget": "WebSPA:build:development"
             }
-          },
-          "options": {
-            "ssl": true,
-            "sslKey": "./Certificate/key.pem",
-            "sslCert": "./Certificate/certificate.pem",
-            "port": 4200,
-            "host": "localhost"
           },
           "defaultConfiguration": "development"
         },

@@ -5,6 +5,7 @@
   "scripts": {
     "ng": "ng",
     "dev": "ng serve --hmr",
+    "start:dev": "ng serve --configuration=development --ssl --ssl-key ./Certificate/key.pem --ssl-cert ./Certificate/certificate.pem",
     "dev:host": "ng serve --host 0.0.0.0 --disable-host-check",
     "build": "ng build",
     "watch": "ng build --watch --configuration development",

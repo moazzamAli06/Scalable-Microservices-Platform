@@ -1,11 +1,12 @@
 import swaggerJsdoc, { Options } from 'swagger-jsdoc';
 import swaggerUi from 'swagger-ui-express';
 import { Express } from 'express';
+import config from './config';
 
-const HTTP_PORT: number = parseInt(process.env.HTTP_PORT || '6105', 10);
-const HTTPS_PORT: number = parseInt(process.env.HTTPS_PORT || '6005', 10);
+const HTTP_PORT: number = parseInt(config.HTTP_PORT.toString(), 10);
+const HTTPS_PORT: number = parseInt(config.HTTPS_PORT.toString(), 10);
 // Set the host from environment or use default
-const host = process.env.HOST || 'localhost';
+const host = config.HOST;
 // Swagger definition
 const swaggerDefinition = {
     openapi: '3.0.0',
