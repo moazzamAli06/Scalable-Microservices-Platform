@@ -22,3 +22,7 @@ dotnet dev-certs https -ep $env:USERPROFILE\AppData\Roaming\ASP.NET\Https\Networ
 dotnet dev-certs https -ep $env:USERPROFILE\AppData\Roaming\ASP.NET\Https\Notification.api.pfx -p P@ssw0rd
 dotnet dev-certs https -ep $env:USERPROFILE\AppData\Roaming\ASP.NET\Https\Subscription.api.pfx -p P@ssw0rd
 dotnet dev-certs https -ep $env:USERPROFILE\AppData\Roaming\ASP.NET\Https\Resource.api.pfx -p P@ssw0rd
+
+
+
+openssl req -x509 -nodes -days 365 -newkey rsa:2048 -keyout key.pem -out certificate.pem

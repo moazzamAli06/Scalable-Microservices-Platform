@@ -1,4 +1,5 @@
 import express, { Application } from 'express';
+import config from './config/config';
 import fs from 'fs';
 import http from 'http';
 import https from 'https';
@@ -35,9 +36,10 @@ const app: Application = express();
 const HTTP_PORT: number = parseInt('80', 10);
 const HTTPS_PORT: number = parseInt('443', 10);
 
+console.log(config.Certificate_Path)
 // HTTPS options configuration
 const options: https.ServerOptions = {
-    pfx: fs.readFileSync(process.env.Certificate_Path || './Certificate/localhost.cert.pfx'),
+    pfx: fs.readFileSync(config.Certificate_Path),
   passphrase: 'P@ssw0rd', // Replace with your actual passphrase
 };
 //app.use(authMiddleware); // Apply auth middleware globally or to specific routes
@@ -70,7 +72,7 @@ app.use(errorHandler);
 // Event Bus configuration
 const eventBusType: 'rabbitmq' = process.env.EVENT_BUS_TYPE as 'rabbitmq' || 'rabbitmq';
 const eventBusConfig: EventBusConfig = {
-    connectionString: process.env.SERVICE_BUS_CONNECTION_STRING
+    connectionString: config.EventBusConnection
 };
 
 async function configureEventBus() {

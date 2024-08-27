@@ -13,8 +13,10 @@ var __importDefault = (this && this.__importDefault) || function (mod) {
 };
 Object.defineProperty(exports, "__esModule", { value: true });
 const mongoose_1 = __importDefault(require("mongoose"));
+const config_1 = __importDefault(require("./config"));
 // Replace with your MongoDB connection string
-const mongoUri = process.env.MONGODB_URL || 'mongodb://localhost:27017/Promentum-ResourceDb';
+const mongoUri = config_1.default.MONGODB_URL;
+console.log(mongoUri);
 const connectDB = () => __awaiter(void 0, void 0, void 0, function* () {
     try {
         yield mongoose_1.default.connect(mongoUri);

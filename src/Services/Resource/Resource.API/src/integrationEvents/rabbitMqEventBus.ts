@@ -1,5 +1,6 @@
 import amqp, { Connection, Channel, ConsumeMessage } from 'amqplib';
 import EventBus from '../integrationEvents/eventBus'; // Ensure this is the correct path for your base class
+import config from '../config/config';
 
 interface EventHandler {
     handle(message: any): Promise<void>;
@@ -13,7 +14,7 @@ class RabbitMqEventBus extends EventBus {
 
     constructor() {
         super();
-        this.RABBITMQ_URL = process.env.RABBITMQ_URL || 'amqp://guest:guest@localhost:5672';
+        this.RABBITMQ_URL = config.RABBITMQ_URL;
     }
 
     async connect(): Promise<void> {
@@ -27,7 +28,7 @@ class RabbitMqEventBus extends EventBus {
         }
         this.handlers[event].push(handler);
 
-        const queue = process.env.QueueName || 'Resource_Queue'; // event;
+        const queue = config.QueueName; // event;
         const BROKER_NAME = 'promentum_event_bus';
 
         await this.channel.assertExchange(BROKER_NAME, 'direct', { durable: true });

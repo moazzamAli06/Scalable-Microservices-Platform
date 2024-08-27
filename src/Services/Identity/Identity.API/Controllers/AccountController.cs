@@ -96,33 +96,33 @@ namespace Identity.API.Controllers
 				return StatusCode(500, $"{ex.Message}");
 			}
 		}
-		[HttpPost("request-confirm-email")]
-		[Authorize]
-		public async Task<IActionResult> RequestConfimrEmail()
-		{
-			var email = HttpContext.Request.Form["email"];
-			if (string.IsNullOrEmpty(email))
-			{
-				return BadRequest(new { error = "Invalid request" });
-			}
-			try
-			{
-				var response = await _userService.GenerateConfirmEmail(email);
-				return Ok(response);
-			}
-			catch (Exception ex)
-			{
+		//[HttpPost("request-confirm-email")]
+		//[Authorize]
+		//public async Task<IActionResult> RequestConfimrEmail()
+		//{
+		//	var email = HttpContext.Request.Form["email"];
+		//	if (string.IsNullOrEmpty(email))
+		//	{
+		//		return BadRequest(new { error = "Invalid request" });
+		//	}
+		//	try
+		//	{
+		//		var response = await _userService.GenerateConfirmEmail(email);
+		//		return Ok(response);
+		//	}
+		//	catch (Exception ex)
+		//	{
 
-				return StatusCode(500, $"{ex.Message}");
-			}
-		}
+		//		return StatusCode(500, $"{ex.Message}");
+		//	}
+		//}
 		[HttpGet("confirm-email")]
 		public async Task<IActionResult> ConfirmEmail([FromQuery] ConfirmEmailModel model)
 		{
 			if (model == null) return BadRequest("Invalid model");
 			try
 			{
-				var response = _userService.ConfirmEmail(model.UserId, model.Code);
+				var response = await _userService.ConfirmEmail(model.UserId, model.Code);
 				return Ok(response);
 			}
 			catch (Exception ex)

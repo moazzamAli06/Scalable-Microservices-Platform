@@ -55,6 +55,13 @@ RUN npm run build -- --configuration production
 # Stage 2: Serve the Angular application
 FROM nginx:alpine
 
+# Copy SSL certificates (if you have pre-generated certificates)
+COPY ["src/Web Apps/WebSPA/Certificate/key.pem", "/etc/nginx/ssl/key.pem"]
+COPY ["src/Web Apps/WebSPA/Certificate/certificate.pem", "/etc/nginx/ssl/certificate.pem"]
+
+# Nginx configuration for HTTPS
+COPY ["src/Web Apps/WebSPA/nginx.conf", "/etc/nginx/nginx.conf"]
+
 # Copy the built Angular application from the previous stage
 COPY --from=build /app/dist/WebSPA /usr/share/nginx/html
 

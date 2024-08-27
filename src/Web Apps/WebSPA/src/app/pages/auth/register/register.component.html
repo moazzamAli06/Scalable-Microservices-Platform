@@ -1,15 +1,12 @@
-<article class="pb-10">
+<main class="pb-10">
   <app-auth-header></app-auth-header>
   <div class="container flex max-w-[500px] flex-col items-center justify-center text-center">
-    <h1 class="mb-5 text-4xl font-bold text-primary">
-      {{ 'signup.title' | translate }}
-    </h1>
-    <p class="text-lg font-medium md:px-14">
-      {{ 'signup.description.content' | translate }}
-      <a href="{{ 'signup.description.buttonUrl' | translate }}" class="text-primary underline">{{
-        'signup.description.button' | translate
+    <app-auth-page-title [title]="'auth.signup.title' | translate">
+      {{ 'auth.signup.description.content' | translate }}
+      <a href="{{ 'auth.signup.description.buttonUrl' | translate }}" class="text-primary underline">{{
+        'auth.signup.description.button' | translate
       }}</a>
-    </p>
+    </app-auth-page-title>
     <form class="mt-8 flex w-full flex-col gap-4 text-left" [formGroup]="signupForm" (ngSubmit)="onSubmit()">
       <div class="form-control relative">
         <input
@@ -18,13 +15,18 @@
           id="name"
           formControlName="name"
           placeholder=""
-          class="dark:border-gray-600 dark:focus:border-blue-500 focus:border-blue-600 peer block w-full appearance-none rounded-lg border-0 bg-white px-5 pb-3 pt-7 text-dark focus:outline-none focus:ring-0 dark:text-dark sm:text-sm sm:leading-6 md:text-base"
+          [ngClass]="
+            signupForm.get('name')?.invalid && signupForm.get('name')?.touched
+              ? 'border-red-500 focus:border-red-500'
+              : 'border-transparent'
+          "
+          class="peer block w-full appearance-none rounded-lg bg-white px-5 pb-3 pt-7 text-dark focus:border-transparent focus:outline-none focus:ring-0 sm:text-sm sm:leading-6 md:text-base"
         />
         <label
           for="name"
           [ngClass]="signupForm.get('name')?.value ? 'text-secondary' : 'text-grayDark'"
           class="dark:text-gray-400 absolute left-[20px] top-5 z-10 origin-[0] -translate-y-4 scale-75 transform cursor-text duration-300 peer-placeholder-shown:translate-y-0 peer-placeholder-shown:scale-100 peer-focus:-translate-y-4 peer-focus:scale-75 peer-focus:text-secondary peer-focus:dark:text-secondary sm:text-sm sm:leading-6 md:text-base rtl:peer-focus:left-auto rtl:peer-focus:translate-x-1/4"
-          >{{ 'signup.form.name' | translate }}</label
+          >{{ 'auth.signup.form.name' | translate }}</label
         >
         <div
           class="text-base text-red-800 dark:text-red-400"
@@ -32,10 +34,10 @@
           *ngIf="signupForm.get('name')?.invalid && signupForm.get('name')?.touched"
         >
           <small class="font-medium" *ngIf="signupForm.get('name')?.errors?.['required']">{{
-            'signup.form.errors.name.required' | translate
+            'auth.signup.form.errors.required' | translate
           }}</small>
           <small class="font-medium" *ngIf="signupForm.get('name')?.errors?.['maxlength']">{{
-            'signup.form.errors.name.maxLength' | translate
+            'auth.signup.form.errors.maxLength' | translate
           }}</small>
         </div>
       </div>
@@ -45,14 +47,14 @@
           name="company"
           id="company"
           formControlName="company"
-          class="dark:border-gray-600 dark:focus:border-blue-500 focus:border-blue-600 peer block w-full appearance-none rounded-lg border-0 bg-white px-5 pb-3 pt-7 text-dark focus:outline-none focus:ring-0 dark:text-dark sm:text-sm sm:leading-6 md:text-base"
+          class="focus:border-blue-600 peer block w-full appearance-none rounded-lg border-0 bg-white px-5 pb-3 pt-7 text-dark focus:outline-none focus:ring-0 sm:text-sm sm:leading-6 md:text-base"
           placeholder=""
         />
         <label
           for="company"
           [ngClass]="signupForm.get('company')?.value ? 'text-secondary' : 'text-grayDark'"
           class="dark:text-gray-400 absolute left-[20px] top-5 z-10 origin-[0] -translate-y-4 scale-75 transform cursor-text duration-300 peer-placeholder-shown:translate-y-0 peer-placeholder-shown:scale-100 peer-focus:-translate-y-4 peer-focus:scale-75 peer-focus:text-secondary peer-focus:dark:text-secondary sm:text-sm sm:leading-6 md:text-base rtl:peer-focus:left-auto rtl:peer-focus:translate-x-1/4"
-          >{{ 'signup.form.company' | translate }}</label
+          >{{ 'auth.signup.form.company' | translate }}</label
         >
         <div
           class="text-base text-red-800 dark:text-red-400"
@@ -60,14 +62,19 @@
           *ngIf="signupForm.get('company')?.invalid && signupForm.get('company')?.touched"
         >
           <small class="font-medium" *ngIf="signupForm.get('company')?.errors?.['maxlength']">{{
-            'signup.form.errors.company.maxLength' | translate
+            'auth.signup.form.errors.maxLength' | translate
           }}</small>
         </div>
       </div>
       <div class="form-control relative">
         <input
           type="email"
-          class="dark:border-gray-600 dark:focus:border-blue-500 focus:border-blue-600 peer block w-full appearance-none rounded-lg border-0 bg-white px-5 pb-3 pt-7 text-dark focus:outline-none focus:ring-0 dark:text-dark sm:text-sm sm:leading-6 md:text-base"
+          [ngClass]="
+            signupForm.get('email')?.invalid && signupForm.get('email')?.touched
+              ? 'border-red-500 focus:border-red-500'
+              : 'border-transparent'
+          "
+          class="peer block w-full appearance-none rounded-lg bg-white px-5 pb-3 pt-7 text-dark focus:border-transparent focus:outline-none focus:ring-0 sm:text-sm sm:leading-6 md:text-base"
           name="email"
           id="email"
           formControlName="email"
@@ -77,17 +84,17 @@
           for="email"
           [ngClass]="signupForm.get('email')?.value ? 'text-secondary' : 'text-grayDark'"
           class="dark:text-gray-400 absolute left-[20px] top-5 z-10 origin-[0] -translate-y-4 scale-75 transform cursor-text duration-300 peer-placeholder-shown:translate-y-0 peer-placeholder-shown:scale-100 peer-focus:-translate-y-4 peer-focus:scale-75 peer-focus:text-secondary peer-focus:dark:text-secondary sm:text-sm sm:leading-6 md:text-base rtl:peer-focus:left-auto rtl:peer-focus:translate-x-1/4"
-          >{{ 'signup.form.email' | translate }}</label
+          >{{ 'auth.signup.form.email' | translate }}</label
         >
         <div
           class="text-base text-red-800 dark:text-red-400"
           *ngIf="signupForm.get('email')?.invalid && signupForm.get('email')?.touched"
         >
           <small class="font-medium" *ngIf="signupForm.get('email')?.errors?.['required']">{{
-            'signup.form.errors.email.required' | translate
+            'auth.signup.form.errors.required' | translate
           }}</small>
           <small class="font-medium" *ngIf="signupForm.get('email')?.errors?.['email']">{{
-            'signup.form.errors.email.invalid' | translate
+            'auth.signup.form.errors.invalid' | translate
           }}</small>
         </div>
       </div>
@@ -95,7 +102,12 @@
         <div class="relative">
           <input
             [type]="hidePassword ? 'password' : 'text'"
-            class="dark:border-gray-600 dark:focus:border-blue-500 focus:border-blue-600 peer block w-full appearance-none rounded-lg border-0 bg-white px-5 pb-3 pt-7 text-dark focus:outline-none focus:ring-0 dark:text-dark sm:text-sm sm:leading-6 md:text-base"
+            [ngClass]="
+              signupForm.get('password')?.invalid && signupForm.get('password')?.touched
+                ? 'border-red-500 focus:border-red-500'
+                : 'border-transparent'
+            "
+            class="peer block w-full appearance-none rounded-lg bg-white px-5 pb-3 pt-7 text-dark focus:border-transparent focus:outline-none focus:ring-0 sm:text-sm sm:leading-6 md:text-base"
             name="password"
             id="password"
             formControlName="password"
@@ -105,31 +117,28 @@
             for="password"
             [ngClass]="signupForm.get('password')?.value ? 'text-secondary' : 'text-grayDark'"
             class="dark:text-gray-400 absolute left-[20px] top-5 z-10 origin-[0] -translate-y-4 scale-75 transform cursor-text duration-300 peer-placeholder-shown:translate-y-0 peer-placeholder-shown:scale-100 peer-focus:-translate-y-4 peer-focus:scale-75 peer-focus:text-secondary peer-focus:dark:text-secondary sm:text-sm sm:leading-6 md:text-base rtl:peer-focus:left-auto rtl:peer-focus:translate-x-1/4"
-            >{{ 'signup.form.password' | translate }}</label
+            >{{ 'auth.signup.form.password' | translate }}</label
           >
           <div class="absolute inset-y-0 right-5 flex items-center">
             <button type="button" (click)="togglePasswordVisibility()">
               <span class="text-xl text-grayDark">
-                <ng-container *ngIf="hidePassword; then hide; else show"></ng-container>
-                <ng-template #hide>
-                  <svg xmlns="http://www.w3.org/2000/svg" width="25.346" height="20.277" viewBox="0 0 25.346 20.277">
-                    <path
-                      id="eye-slash"
-                      d="M1.531.2a.951.951,0,1,0-1.172,1.5L23.8,20.069a.951.951,0,0,0,1.172-1.5L20.81,15.309a15.779,15.779,0,0,0,3.164-4.689,1.259,1.259,0,0,0,0-.974,15.771,15.771,0,0,0-3.683-5.192,11.126,11.126,0,0,0-7.624-3.192,10.816,10.816,0,0,0-6.7,2.408Zm7.3,5.719a5.7,5.7,0,0,1,8.851,6.938l-1.529-1.2a3.8,3.8,0,0,0-3.319-5.323.336.336,0,0,0-.293.463,2.571,2.571,0,0,1,.131.8,2.523,2.523,0,0,1-.261,1.121l-3.576-2.8Zm5.936,9.521a5.7,5.7,0,0,1-7.8-5.3,5.9,5.9,0,0,1,.055-.8L3.286,6.39A14.982,14.982,0,0,0,1.361,9.646a1.259,1.259,0,0,0,0,.974,15.771,15.771,0,0,0,3.683,5.192A11.126,11.126,0,0,0,12.668,19a10.41,10.41,0,0,0,5-1.287Z"
-                      transform="translate(0.006 0.006)"
-                      fill="#626365"
-                    />
-                  </svg>
-                </ng-template>
-
-                <ng-template #show>
-                  <svg xmlns="http://www.w3.org/2000/svg" width="25.346" height="20.277" viewBox="0 0 576 512">
-                    <!--! Font Awesome Free 6.4.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2023 Fonticons, Inc. -->
-                    <path
-                      d="M288 32c-80.8 0-145.5 36.8-192.6 80.6C48.6 156 17.3 208 2.5 243.7c-3.3 7.9-3.3 16.7 0 24.6C17.3 304 48.6 356 95.4 399.4C142.5 443.2 207.2 480 288 480s145.5-36.8 192.6-80.6c46.8-43.5 78.1-95.4 93-131.1c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C433.5 68.8 368.8 32 288 32zM144 256a144 144 0 1 1 288 0 144 144 0 1 1 -288 0zm144-64c0 35.3-28.7 64-64 64c-7.1 0-13.9-1.2-20.3-3.3c-5.5-1.8-11.9 1.6-11.7 7.4c.3 6.9 1.3 13.8 3.2 20.7c13.7 51.2 66.4 81.6 117.6 67.9s81.6-66.4 67.9-117.6c-11.1-41.5-47.8-69.4-88.6-71.1c-5.8-.2-9.2 6.1-7.4 11.7c2.1 6.4 3.3 13.2 3.3 20.3z"
-                    />
-                  </svg>
-                </ng-template>
+                @if (hidePassword) {
+                <svg xmlns="http://www.w3.org/2000/svg" width="25.346" height="20.277" viewBox="0 0 25.346 20.277">
+                  <path
+                    id="eye-slash"
+                    d="M1.531.2a.951.951,0,1,0-1.172,1.5L23.8,20.069a.951.951,0,0,0,1.172-1.5L20.81,15.309a15.779,15.779,0,0,0,3.164-4.689,1.259,1.259,0,0,0,0-.974,15.771,15.771,0,0,0-3.683-5.192,11.126,11.126,0,0,0-7.624-3.192,10.816,10.816,0,0,0-6.7,2.408Zm7.3,5.719a5.7,5.7,0,0,1,8.851,6.938l-1.529-1.2a3.8,3.8,0,0,0-3.319-5.323.336.336,0,0,0-.293.463,2.571,2.571,0,0,1,.131.8,2.523,2.523,0,0,1-.261,1.121l-3.576-2.8Zm5.936,9.521a5.7,5.7,0,0,1-7.8-5.3,5.9,5.9,0,0,1,.055-.8L3.286,6.39A14.982,14.982,0,0,0,1.361,9.646a1.259,1.259,0,0,0,0,.974,15.771,15.771,0,0,0,3.683,5.192A11.126,11.126,0,0,0,12.668,19a10.41,10.41,0,0,0,5-1.287Z"
+                    transform="translate(0.006 0.006)"
+                    fill="#626365"
+                  />
+                </svg>
+                } @else{
+                <svg xmlns="http://www.w3.org/2000/svg" width="25.346" height="20.277" viewBox="0 0 576 512">
+                  <!--! Font Awesome Free 6.4.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2023 Fonticons, Inc. -->
+                  <path
+                    d="M288 32c-80.8 0-145.5 36.8-192.6 80.6C48.6 156 17.3 208 2.5 243.7c-3.3 7.9-3.3 16.7 0 24.6C17.3 304 48.6 356 95.4 399.4C142.5 443.2 207.2 480 288 480s145.5-36.8 192.6-80.6c46.8-43.5 78.1-95.4 93-131.1c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C433.5 68.8 368.8 32 288 32zM144 256a144 144 0 1 1 288 0 144 144 0 1 1 -288 0zm144-64c0 35.3-28.7 64-64 64c-7.1 0-13.9-1.2-20.3-3.3c-5.5-1.8-11.9 1.6-11.7 7.4c.3 6.9 1.3 13.8 3.2 20.7c13.7 51.2 66.4 81.6 117.6 67.9s81.6-66.4 67.9-117.6c-11.1-41.5-47.8-69.4-88.6-71.1c-5.8-.2-9.2 6.1-7.4 11.7c2.1 6.4 3.3 13.2 3.3 20.3z"
+                  />
+                </svg>
+                }
               </span>
             </button>
           </div>
@@ -139,22 +148,27 @@
           *ngIf="signupForm.get('password')?.invalid && signupForm.get('password')?.touched"
         >
           <small class="font-medium" *ngIf="signupForm.get('password')?.errors?.['required']">{{
-            'signup.form.errors.password.required' | translate
+            'auth.signup.form.errors.required' | translate
           }}</small>
           <small class="font-medium" *ngIf="signupForm.get('password')?.errors?.['passwordStrength']">
-            {{ 'signup.form.errors.password.passwordStrength' | translate }}
+            {{ 'auth.signup.form.errors.passwordStrength' | translate }}
           </small>
           <small class="font-medium" *ngIf="signupForm.get('password')?.errors?.['maxlength']">
-            {{ 'signup.form.errors.password.maxLength' | translate }}
+            {{ 'auth.signup.form.errors.passwordMaxLength' | translate }}
           </small>
         </div>
-        <small class="mt-2 text-xs text-grayDark">{{ 'signup.form.passwordHelp' | translate }}</small>
+        <small class="mt-2 text-xs text-grayDark">{{ 'auth.signup.form.passwordHelp' | translate }}</small>
       </div>
       <div class="confirm-password-input">
         <div class="relative">
           <input
             [type]="hideConfirmPassword ? 'password' : 'text'"
-            class="dark:border-gray-600 dark:focus:border-blue-500 focus:border-blue-600 peer block w-full appearance-none rounded-lg border-0 bg-white px-5 pb-3 pt-7 text-dark focus:outline-none focus:ring-0 dark:text-dark sm:text-sm sm:leading-6 md:text-base"
+            [ngClass]="
+              signupForm.get('confirmPassword')?.invalid && signupForm.get('confirmPassword')?.touched
+                ? 'border-red-500 focus:border-red-500'
+                : 'border-transparent'
+            "
+            class="peer block w-full appearance-none rounded-lg bg-white px-5 pb-3 pt-7 text-dark focus:border-transparent focus:outline-none focus:ring-0 sm:text-sm sm:leading-6 md:text-base"
             id="confirmPassword"
             name="confirmPassword"
             formControlName="confirmPassword"
@@ -164,31 +178,28 @@
             for="confirmPassword"
             [ngClass]="signupForm.get('confirmPassword')?.value ? 'text-secondary' : 'text-grayDark'"
             class="dark:text-gray-400 absolute left-[20px] top-5 z-10 origin-[0] -translate-y-4 scale-75 transform cursor-text duration-300 peer-placeholder-shown:translate-y-0 peer-placeholder-shown:scale-100 peer-focus:-translate-y-4 peer-focus:scale-75 peer-focus:text-secondary peer-focus:dark:text-secondary sm:text-sm sm:leading-6 md:text-base rtl:peer-focus:left-auto rtl:peer-focus:translate-x-1/4"
-            >{{ 'signup.form.confirmPassword' | translate }}</label
+            >{{ 'auth.signup.form.confirmPassword' | translate }}</label
           >
           <div class="absolute inset-y-0 right-5 flex items-center">
             <button type="button" (click)="toggleConfirmPasswordVisibility()">
               <span class="text-xl text-grayDark">
-                <ng-container *ngIf="hideConfirmPassword; then hide; else show"></ng-container>
-                <ng-template #hide>
-                  <svg xmlns="http://www.w3.org/2000/svg" width="25.346" height="20.277" viewBox="0 0 25.346 20.277">
-                    <path
-                      id="eye-slash"
-                      d="M1.531.2a.951.951,0,1,0-1.172,1.5L23.8,20.069a.951.951,0,0,0,1.172-1.5L20.81,15.309a15.779,15.779,0,0,0,3.164-4.689,1.259,1.259,0,0,0,0-.974,15.771,15.771,0,0,0-3.683-5.192,11.126,11.126,0,0,0-7.624-3.192,10.816,10.816,0,0,0-6.7,2.408Zm7.3,5.719a5.7,5.7,0,0,1,8.851,6.938l-1.529-1.2a3.8,3.8,0,0,0-3.319-5.323.336.336,0,0,0-.293.463,2.571,2.571,0,0,1,.131.8,2.523,2.523,0,0,1-.261,1.121l-3.576-2.8Zm5.936,9.521a5.7,5.7,0,0,1-7.8-5.3,5.9,5.9,0,0,1,.055-.8L3.286,6.39A14.982,14.982,0,0,0,1.361,9.646a1.259,1.259,0,0,0,0,.974,15.771,15.771,0,0,0,3.683,5.192A11.126,11.126,0,0,0,12.668,19a10.41,10.41,0,0,0,5-1.287Z"
-                      transform="translate(0.006 0.006)"
-                      fill="#626365"
-                    />
-                  </svg>
-                </ng-template>
-
-                <ng-template #show>
-                  <svg xmlns="http://www.w3.org/2000/svg" width="25.346" height="20.277" viewBox="0 0 576 512">
-                    <!--! Font Awesome Free 6.4.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2023 Fonticons, Inc. -->
-                    <path
-                      d="M288 32c-80.8 0-145.5 36.8-192.6 80.6C48.6 156 17.3 208 2.5 243.7c-3.3 7.9-3.3 16.7 0 24.6C17.3 304 48.6 356 95.4 399.4C142.5 443.2 207.2 480 288 480s145.5-36.8 192.6-80.6c46.8-43.5 78.1-95.4 93-131.1c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C433.5 68.8 368.8 32 288 32zM144 256a144 144 0 1 1 288 0 144 144 0 1 1 -288 0zm144-64c0 35.3-28.7 64-64 64c-7.1 0-13.9-1.2-20.3-3.3c-5.5-1.8-11.9 1.6-11.7 7.4c.3 6.9 1.3 13.8 3.2 20.7c13.7 51.2 66.4 81.6 117.6 67.9s81.6-66.4 67.9-117.6c-11.1-41.5-47.8-69.4-88.6-71.1c-5.8-.2-9.2 6.1-7.4 11.7c2.1 6.4 3.3 13.2 3.3 20.3z"
-                    />
-                  </svg>
-                </ng-template>
+                @if (hideConfirmPassword) {
+                <svg xmlns="http://www.w3.org/2000/svg" width="25.346" height="20.277" viewBox="0 0 25.346 20.277">
+                  <path
+                    id="eye-slash"
+                    d="M1.531.2a.951.951,0,1,0-1.172,1.5L23.8,20.069a.951.951,0,0,0,1.172-1.5L20.81,15.309a15.779,15.779,0,0,0,3.164-4.689,1.259,1.259,0,0,0,0-.974,15.771,15.771,0,0,0-3.683-5.192,11.126,11.126,0,0,0-7.624-3.192,10.816,10.816,0,0,0-6.7,2.408Zm7.3,5.719a5.7,5.7,0,0,1,8.851,6.938l-1.529-1.2a3.8,3.8,0,0,0-3.319-5.323.336.336,0,0,0-.293.463,2.571,2.571,0,0,1,.131.8,2.523,2.523,0,0,1-.261,1.121l-3.576-2.8Zm5.936,9.521a5.7,5.7,0,0,1-7.8-5.3,5.9,5.9,0,0,1,.055-.8L3.286,6.39A14.982,14.982,0,0,0,1.361,9.646a1.259,1.259,0,0,0,0,.974,15.771,15.771,0,0,0,3.683,5.192A11.126,11.126,0,0,0,12.668,19a10.41,10.41,0,0,0,5-1.287Z"
+                    transform="translate(0.006 0.006)"
+                    fill="#626365"
+                  />
+                </svg>
+                } @else{
+                <svg xmlns="http://www.w3.org/2000/svg" width="25.346" height="20.277" viewBox="0 0 576 512">
+                  <!--! Font Awesome Free 6.4.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2023 Fonticons, Inc. -->
+                  <path
+                    d="M288 32c-80.8 0-145.5 36.8-192.6 80.6C48.6 156 17.3 208 2.5 243.7c-3.3 7.9-3.3 16.7 0 24.6C17.3 304 48.6 356 95.4 399.4C142.5 443.2 207.2 480 288 480s145.5-36.8 192.6-80.6c46.8-43.5 78.1-95.4 93-131.1c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C433.5 68.8 368.8 32 288 32zM144 256a144 144 0 1 1 288 0 144 144 0 1 1 -288 0zm144-64c0 35.3-28.7 64-64 64c-7.1 0-13.9-1.2-20.3-3.3c-5.5-1.8-11.9 1.6-11.7 7.4c.3 6.9 1.3 13.8 3.2 20.7c13.7 51.2 66.4 81.6 117.6 67.9s81.6-66.4 67.9-117.6c-11.1-41.5-47.8-69.4-88.6-71.1c-5.8-.2-9.2 6.1-7.4 11.7c2.1 6.4 3.3 13.2 3.3 20.3z"
+                  />
+                </svg>
+                }
               </span>
             </button>
           </div>
@@ -198,7 +209,7 @@
           *ngIf="signupForm.get('confirmPassword')?.invalid && signupForm.get('confirmPassword')?.touched"
         >
           <small class="block font-medium" *ngIf="signupForm.get('confirmPassword')?.errors?.['required']">{{
-            'signup.form.errors.confirmPassword.required' | translate
+            'auth.signup.form.errors.required' | translate
           }}</small>
         </div>
         <small
@@ -208,7 +219,7 @@
             signupForm.get('confirmPassword')?.touched &&
             signupForm.get('password')?.value
           "
-          >{{ 'signup.form.errors.confirmPassword.missmatch' | translate }}</small
+          >{{ 'auth.signup.form.errors.missmatch' | translate }}</small
         >
       </div>
       <div class="term-condition">
@@ -223,29 +234,32 @@
         <label
           for="link-checkbox"
           class="text-gray-900 dark:text-gray-300 ms-2 text-sm font-medium"
-          [innerHTML]="'signup.form.terms' | translate"
+          [innerHTML]="'auth.signup.form.terms' | translate"
         ></label>
         <div
           class="text-base text-red-800 dark:text-red-400"
           *ngIf="signupForm.get('terms')?.invalid && signupForm.get('terms')?.touched"
         >
           <small class="font-medium" *ngIf="signupForm.get('terms')?.errors?.['required']">{{
-            'signup.form.errors.terms.required' | translate
+            'auth.signup.form.errors.termsRequired' | translate
           }}</small>
         </div>
       </div>
-      <button
-        data-cy="signup-button"
-        type="submit"
-        class="btn inline-block w-full rounded-lg border-0 bg-primary px-6 py-4 font-semibold text-white hover:bg-opacity-80"
-      >
-        <!-- [disabled]="signupForm.invalid" -->
-        {{ 'signup.title' | translate }}
-      </button>
+      <app-button
+        [text]="'auth.signup.title' | translate"
+        [type]="'submit'"
+        [dataCy]="'signup-button'"
+        [class]="'w-full'"
+      />
     </form>
     <p class="mt-4 text-lg font-medium">
-      {{ 'signup.alreadyHaveAccount' | translate }}
-      <a href="auth/login" class="font-bold text-primary underline">{{ 'signup.signin' | translate }}</a>
+      {{ 'auth.signup.alreadyHaveAccount' | translate }}
+      <app-button
+        [text]="'auth.signup.signin' | translate"
+        [type]="'link'"
+        [class]="'font-bold text-primary underline'"
+        [url]="'auth/login'"
+      />
     </p>
   </div>
-</article>
+</main>

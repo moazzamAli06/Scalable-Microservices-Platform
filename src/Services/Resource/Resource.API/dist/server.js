@@ -13,6 +13,7 @@ var __importDefault = (this && this.__importDefault) || function (mod) {
 };
 Object.defineProperty(exports, "__esModule", { value: true });
 const express_1 = __importDefault(require("express"));
+const config_1 = __importDefault(require("./config/config"));
 const fs_1 = __importDefault(require("fs"));
 const http_1 = __importDefault(require("http"));
 const https_1 = __importDefault(require("https"));
@@ -36,11 +37,12 @@ const eventBusFactory_1 = __importDefault(require("./integrationEvents/eventBusF
 const IdentityUserOnboardedIntegrationEventHandler_1 = __importDefault(require("./integrationEvents/handlers/IdentityUserOnboardedIntegrationEventHandler"));
 const app = (0, express_1.default)();
 // Environment variables for ports
-const HTTP_PORT = parseInt(process.env.HTTP_PORT || '6105', 10);
-const HTTPS_PORT = parseInt(process.env.HTTPS_PORT || '6005', 10);
+const HTTP_PORT = parseInt('80', 10);
+const HTTPS_PORT = parseInt('443', 10);
+console.log(config_1.default.Certificate_Path);
 // HTTPS options configuration
 const options = {
-    pfx: fs_1.default.readFileSync(process.env.Certificate_Path || './Certificate/Resource.api.pfx'),
+    pfx: fs_1.default.readFileSync(config_1.default.Certificate_Path),
     passphrase: 'P@ssw0rd', // Replace with your actual passphrase
 };
 //app.use(authMiddleware); // Apply auth middleware globally or to specific routes
@@ -66,7 +68,7 @@ app.use(errorHandler_1.default);
 // Event Bus configuration
 const eventBusType = process.env.EVENT_BUS_TYPE || 'rabbitmq';
 const eventBusConfig = {
-    connectionString: process.env.SERVICE_BUS_CONNECTION_STRING
+    connectionString: config_1.default.EventBusConnection
 };
 function configureEventBus() {
     return __awaiter(this, void 0, void 0, function* () {

@@ -7,7 +7,6 @@
       "i18n": {
         "sourceLocale": "en",
         "locales": {
-          "en": "assets/i18n/en.json",
           "da": "assets/i18n/da.json"
         }
       },
@@ -37,7 +36,8 @@
             "tsConfig": "tsconfig.app.json",
             "assets": ["src/favicon.ico", "src/assets"],
             "styles": ["src/theme/styles.css"],
-            "scripts": []
+            "scripts": [],
+            "outputHashing": "all",
           },
           "configurations": {
             "production": {
@@ -59,9 +59,11 @@
               "buildOptimizer": false,
               "optimization": false,
               "vendorChunk": true,
+              "outputHashing": "media",
               "extractLicenses": false,
               "sourceMap": true,
               "namedChunks": true,
+              "aot": false,
               "fileReplacements": [
                 {
                   "replace": "src/environments/environment.ts",
@@ -74,6 +76,9 @@
         },
         "serve": {
           "builder": "@angular-devkit/build-angular:dev-server",
+          "options": {
+            "liveReload": true
+          },
           "configurations": {
             "production": {
               "browserTarget": "WebSPA:build:production"
@@ -81,13 +86,6 @@
             "development": {
               "browserTarget": "WebSPA:build:development"
             }
-          },
-          "options": {
-            "ssl": true,
-            "sslKey": "./Certificate/key.pem",
-            "sslCert": "./Certificate/certificate.pem",
-            "port": 4200,
-            "host": "localhost"
           },
           "defaultConfiguration": "development"
         },
