@@ -1,11 +1,87 @@
-<div class="container flex h-full flex-col items-center justify-center">
-  <p class="mb-12 text-center text-5xl">{{ 'auth.login.title' | translate }}</p>
-  <button
-    data-cy="login-button"
-    class="inline-block h-12 rounded-lg bg-primary px-6 py-3 font-semibold text-white hover:bg-opacity-80"
-    (click)="login()"
-  >
-    Login
-  </button>
-  <a href="/auth/signup" class="text-primary hover:underline">Sign up</a>
-</div>
+<main>
+  <app-auth-header></app-auth-header>
+  <div class="container flex max-w-[500px] flex-col items-center justify-center pt-10 text-center">
+    <app-auth-page-title [title]="'auth.login.title' | translate" [titleClass]="'md:text-4xl'">
+      {{ 'auth.login.description.content' | translate }}
+    </app-auth-page-title>
+    <form class="mt-8 flex w-full flex-col gap-4 text-left" [formGroup]="loginForm" (ngSubmit)="onSubmit()">
+      <app-input
+        [name]="'email'"
+        formControlName="email"
+        [label]="'auth.signup.form.email' | translate"
+        [type]="'text'"
+      ></app-input>
+      <div class="password-input">
+        <app-input
+          [name]="'password'"
+          formControlName="password"
+          [label]="'auth.signup.form.password' | translate"
+          [type]="hidePassword ? 'password' : 'text'"
+        >
+          <div class="absolute inset-y-0 right-5 flex items-center">
+            <button type="button" (click)="togglePasswordVisibility()">
+              <span class="text-xl text-grayDark">
+                @if (hidePassword) {
+                <svg xmlns="http://www.w3.org/2000/svg" width="25.346" height="20.277" viewBox="0 0 25.346 20.277">
+                  <path
+                    id="eye-slash"
+                    d="M1.531.2a.951.951,0,1,0-1.172,1.5L23.8,20.069a.951.951,0,0,0,1.172-1.5L20.81,15.309a15.779,15.779,0,0,0,3.164-4.689,1.259,1.259,0,0,0,0-.974,15.771,15.771,0,0,0-3.683-5.192,11.126,11.126,0,0,0-7.624-3.192,10.816,10.816,0,0,0-6.7,2.408Zm7.3,5.719a5.7,5.7,0,0,1,8.851,6.938l-1.529-1.2a3.8,3.8,0,0,0-3.319-5.323.336.336,0,0,0-.293.463,2.571,2.571,0,0,1,.131.8,2.523,2.523,0,0,1-.261,1.121l-3.576-2.8Zm5.936,9.521a5.7,5.7,0,0,1-7.8-5.3,5.9,5.9,0,0,1,.055-.8L3.286,6.39A14.982,14.982,0,0,0,1.361,9.646a1.259,1.259,0,0,0,0,.974,15.771,15.771,0,0,0,3.683,5.192A11.126,11.126,0,0,0,12.668,19a10.41,10.41,0,0,0,5-1.287Z"
+                    transform="translate(0.006 0.006)"
+                    fill="#626365"
+                  />
+                </svg>
+                } @else{
+                <svg xmlns="http://www.w3.org/2000/svg" width="25.346" height="20.277" viewBox="0 0 576 512">
+                  <!--! Font Awesome Free 6.4.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2023 Fonticons, Inc. -->
+                  <path
+                    d="M288 32c-80.8 0-145.5 36.8-192.6 80.6C48.6 156 17.3 208 2.5 243.7c-3.3 7.9-3.3 16.7 0 24.6C17.3 304 48.6 356 95.4 399.4C142.5 443.2 207.2 480 288 480s145.5-36.8 192.6-80.6c46.8-43.5 78.1-95.4 93-131.1c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C433.5 68.8 368.8 32 288 32zM144 256a144 144 0 1 1 288 0 144 144 0 1 1 -288 0zm144-64c0 35.3-28.7 64-64 64c-7.1 0-13.9-1.2-20.3-3.3c-5.5-1.8-11.9 1.6-11.7 7.4c.3 6.9 1.3 13.8 3.2 20.7c13.7 51.2 66.4 81.6 117.6 67.9s81.6-66.4 67.9-117.6c-11.1-41.5-47.8-69.4-88.6-71.1c-5.8-.2-9.2 6.1-7.4 11.7c2.1 6.4 3.3 13.2 3.3 20.3z"
+                  />
+                </svg>
+                }
+              </span>
+            </button>
+          </div>
+        </app-input>
+      </div>
+      <div class="term-condition">
+        <input
+          id="link-checkbox"
+          type="checkbox"
+          value="1"
+          formControlName="remember"
+          name="remember"
+          class="border-gray-300 dark:focus:ring-blue-600 dark:ring-offset-gray-800 dark:bg-gray-700 dark:border-gray-600 h-4 w-4 rounded text-primary focus:ring-0 focus:ring-primary"
+        />
+        <label
+          for="link-checkbox"
+          class="text-gray-900 dark:text-gray-300 ms-2 text-sm font-medium"
+          [innerHTML]="'auth.login.remember' | translate"
+        ></label>
+      </div>
+      <app-button
+        [text]="'auth.login.submit' | translate"
+        [type]="'submit'"
+        [dataCy]="'signup-button'"
+        [class]="'w-full  font-semibold'"
+      />
+    </form>
+    <p class="mt-6 text-center text-lg font-medium">
+      <app-button
+        [text]="'auth.login.forgetPassword' | translate"
+        [type]="'link'"
+        [class]="'font-normal text-primary underline'"
+        [url]="'auth/forget-password'"
+      />
+    </p>
+    <hr class="my-8 w-96 border-t-neutral-300" />
+    <p class="text-lg font-medium">
+      {{ 'auth.login.newHere' | translate }}
+      <app-button
+        [text]="'auth.login.signup' | translate"
+        [type]="'link'"
+        [class]="'font-semibold text-primary underline'"
+        [url]="'auth/signup'"
+      />
+    </p>
+  </div>
+</main>

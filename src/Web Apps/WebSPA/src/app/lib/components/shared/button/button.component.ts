@@ -18,9 +18,9 @@ export class ButtonComponent {
   @Input() click?: () => void;
 
   // Default classes for the button
-  btnClass = 'btn rounded-lg border-0 bg-primary py-4 font-semibold text-white hover:bg-opacity-80';
+  btnClass = 'btn rounded-lg border-0 bg-primary py-4 text-white hover:bg-opacity-80';
 
-  linkClass = 'btn font-semibold text-primary hover:text-opacity-80 hover:bg-opacity-80';
+  linkClass = 'btn text-primary hover:text-opacity-80 hover:bg-opacity-80';
 
   get btnClasses(): string {
     // Combine default classes with any additional classes passed as input
