@@ -14,5 +14,18 @@
     <ProjectReference Include="..\..\..\Shared\Promentum.Shared\Promentum.Shared.csproj" />
     <ProjectReference Include="..\Identity.Persistence\Identity.Persistence.csproj" />
   </ItemGroup>
-
+  <ItemGroup>
+    <None Update="Common\EmailTemplates\RegisterCompanyEmailToStakeHolderTemplate.txt">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+    <None Update="Common\EmailTemplates\SetNewPasswordTemplate.txt">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+    <None Update="Common\EmailTemplates\ForgotPasswordTemplate.txt">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+    <None Update="Common\EmailTemplates\RegistrationTemplate.txt">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+  </ItemGroup>
 </Project>
