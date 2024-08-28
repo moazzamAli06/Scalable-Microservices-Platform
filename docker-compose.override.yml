@@ -29,6 +29,7 @@ services:
       - HTTP_PORT=6105
       - HTTPS_PORT=6005
       - HOST=localhost
+      - CHOKIDAR_USEPOLLING=true  # Enable polling for file changes
       #- IdentityApiUrl=https://identity-api
       #- CompanyApiUrl=https://company-api
       #- UserApiUrl=https://user-api
@@ -39,7 +40,10 @@ services:
       - ./src/Web Apps/WebSPA/Certificate:/app/certs
       - ${APPDATA}/Microsoft/UserSecrets:/root/.microsoft/usersecrets:ro
       - keys:/root/.aspnet/DataProtection-Keys
-
+      - ./src/Web Apps/WebSPA:/app  # Mount local directory to the container
+      - nm_web:/app/node_modules/ # Bind mount to avoid overwriting node_modules
+   # command: ng serve --host 0.0.0.0 --poll 2000 
+ 
 
   identity-api:
     environment:
@@ -185,6 +189,7 @@ services:
 
 volumes:
   keys:
+  nm_web:
   Promentum-postgredb:
     driver: local
   dbdata6:
