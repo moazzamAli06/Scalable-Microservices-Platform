@@ -17,7 +17,24 @@
         "content": "We’ll send a verification code to this email address if it matches an existing account."
       },
       "submit": "Submit",
-      "backToLogin": "Back"
+      "backToLogin": "Back",
+      "mailSent": {
+        "title": "Email sent successfully!",
+        "description": "Please click on the link sent at your email",
+        "notReceived": "Haven’t received the email?",
+        "resend": "Resend email"
+      },
+      "resetPassword": {
+        "title": "Reset password",
+        "description": {
+          "content": "Please enter your new password below!"
+        },
+        "button": "Reset"
+      },
+      "passwordChanged": {
+        "title": "Password changed successfully!",
+        "button": "Login"
+      }
     },
     "signup": {
       "title": "Sign up",

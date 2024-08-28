@@ -1,10 +1,11 @@
 /* eslint-disable @typescript-eslint/no-empty-function */
 import { CommonModule } from '@angular/common';
 import { Component } from '@angular/core';
-import { FormBuilder, FormGroup, ReactiveFormsModule, ValidationErrors, ValidatorFn, Validators } from '@angular/forms';
+import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterModule } from '@angular/router';
 import { ButtonComponent } from '@lib/components/shared/button/button.component';
 import { InputComponent } from '@lib/components/shared/input/input.component';
+import { formValidations } from '@lib/utils';
 import { TranslateModule } from '@ngx-translate/core';
 import { HeaderComponent } from '../header/header.component';
 import { PageTitleComponent } from '../page-title/page-title.component';
@@ -34,26 +35,12 @@ export class RegisterComponent {
         name: ['', [Validators.required, Validators.maxLength(50)]],
         company: ['', [Validators.maxLength(50)]],
         email: ['', [Validators.required, Validators.email]],
-        password: ['', [Validators.required, Validators.maxLength(20), this.passwordValidator()]],
+        password: ['', [Validators.required, Validators.maxLength(20), formValidations.passwordValidator()]],
         confirmPassword: ['', Validators.required],
         terms: [false, Validators.requiredTrue],
       },
-      { validators: this.passwordMatchValidator },
+      { validators: formValidations.passwordMatchValidator },
     );
-  }
-
-  passwordValidator(): ValidatorFn {
-    return (control): ValidationErrors | null => {
-      if (!control.value) return null;
-
-      const isValid =
-        /[A-Z]/.test(control.value) &&
-        /[0-9]/.test(control.value) &&
-        /[!@#$%^&*(),.?":{}|<>]/.test(control.value) &&
-        control.value.length >= 8;
-
-      return isValid ? null : { passwordStrength: true };
-    };
   }
 
   togglePasswordVisibility(): void {
@@ -62,11 +49,6 @@ export class RegisterComponent {
 
   toggleConfirmPasswordVisibility(): void {
     this.hideConfirmPassword = !this.hideConfirmPassword;
-  }
-
-  // Custom validator to check if password and confirm password match
-  passwordMatchValidator(form: FormGroup): { missmatch: true } | null {
-    return form.get('password')?.value === form.get('confirmPassword')?.value ? null : { missmatch: true };
   }
 
   onSubmit(): void {
