@@ -7,7 +7,7 @@ First, you need to generate a private key. You can use the following command to 
 bash
 Copy code
 
-openssl genrsa -out key.pem 2048
+openssl genrsa -out my-private-key.pem 2048
 
 This command will generate a file named my-private-key.pem in your current directory.
 
@@ -17,7 +17,7 @@ Next, create a Certificate Signing Request (CSR) using the private key you just 
 bash
 Copy code
 
-openssl req -new -key key.pem -out csr.pem
+openssl req -new -key my-private-key.pem -out my-csr.pem
 
 You'll be prompted to enter information such as:
 
@@ -36,7 +36,7 @@ Use the CSR and the private key to generate a self-signed certificate. The follo
 bash
 Copy code
 
-openssl x509 -req -in csr.pem -signkey key.pem -out certificate.pem -days 365
+openssl x509 -req -in my-csr.pem -signkey my-private-key.pem -out my-certificate.pem -days 365
 
 This will generate a file named my-certificate.pem in your current directory, which is the self-signed certificate.
 
@@ -46,7 +46,7 @@ You can verify the details of the generated certificate using the following comm
 bash
 Copy code
 
-openssl x509 -in certificate.pem -text -noout
+openssl x509 -in my-certificate.pem -text -noout
 
 This command will display the contents of the certificate, including the issuer, subject, validity period, and more.
 
@@ -56,7 +56,7 @@ If you need the certificate in PKCS#12 format (e.g., for importing into some bro
 bash
 Copy code
 
-openssl pkcs12 -export -out certificate.p12 -inkey key.pem -in certificate.pem
+openssl pkcs12 -export -out my-certificate.p12 -inkey my-private-key.pem -in my-certificate.pem
 
 You will be prompted to set a password to protect the PKCS#12 file.
 
