@@ -51,13 +51,6 @@ services:
     restart: on-failure
     networks:
       - promentum-network
-      
-  redisinsight:
-    image: redislabs/redisinsight:latest
-    ports:
-      - "8001:8001"   # RedisInsight UI port
-    networks:
-      - promentum-network
 
   web-spa:
     image: ${DOCKER_REGISTRY:-promentum-hub}/webspa:${TAG:-latest}
