@@ -112,7 +112,7 @@ RUN npm install -g @angular/cli
 COPY ["src/Web Apps/WebSPA/package.json", "src/Web Apps/WebSPA/package-lock.json*", "src/Web Apps/WebSPA/npm-shrinkwrap.json*", "./"]
 
 # Install dependencies
-RUN npm install --no-cache
+RUN npm install
 
 # Copy the Angular workspace configuration files
 COPY ["src/Web Apps/WebSPA/angular.json", "src/Web Apps/WebSPA/tsconfig.json", "src/Web Apps/WebSPA/tsconfig.app.json", "./"]
