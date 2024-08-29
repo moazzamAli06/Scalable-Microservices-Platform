@@ -131,9 +131,8 @@ namespace Identity.API.Controllers
 			}
 		}
 		[HttpPost("forgot-password")]
-		public async Task<IActionResult> ForgotPassword()
+		public async Task<IActionResult> ForgotPassword([FromForm]string email)
 		{
-			var email = HttpContext.Request.Form["email"];
 			if (string.IsNullOrEmpty(email))
 			{
 				return BadRequest(new { error = "Invalid request" });
