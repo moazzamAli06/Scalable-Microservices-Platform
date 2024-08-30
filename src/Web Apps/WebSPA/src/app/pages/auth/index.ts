@@ -16,4 +16,9 @@ export const routes: Routes = [
     title: 'Interests',
     loadComponent: async () => (await import('./interests/interests.component')).InterestsComponent,
   },
+  {
+    path: 'forget-password',
+    title: 'Forget Password',
+    loadComponent: async () => (await import('./forgot-password/forgot-password.component')).ForgotPasswordComponent,
+  },
 ];

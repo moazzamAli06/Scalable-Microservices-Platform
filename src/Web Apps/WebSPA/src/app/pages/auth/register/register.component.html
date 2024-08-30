@@ -1,124 +1,42 @@
 <main class="pb-10">
   <app-auth-header></app-auth-header>
   <div class="container flex max-w-[500px] flex-col items-center justify-center text-center">
-    <app-auth-page-title [title]="'auth.signup.title' | translate">
+    <app-auth-page-title
+      [title]="'auth.signup.title' | translate"
+      [contentClass]="'md:px-14'"
+      [titleClass]="'md:text-4xl'"
+    >
       {{ 'auth.signup.description.content' | translate }}
       <a href="{{ 'auth.signup.description.buttonUrl' | translate }}" class="text-primary underline">{{
         'auth.signup.description.button' | translate
       }}</a>
     </app-auth-page-title>
     <form class="mt-8 flex w-full flex-col gap-4 text-left" [formGroup]="signupForm" (ngSubmit)="onSubmit()">
-      <div class="form-control relative">
-        <input
-          type="text"
-          name="name"
-          id="name"
-          formControlName="name"
-          placeholder=""
-          [ngClass]="
-            signupForm.get('name')?.invalid && signupForm.get('name')?.touched
-              ? 'border-red-500 focus:border-red-500'
-              : 'border-transparent'
-          "
-          class="peer block w-full appearance-none rounded-lg bg-white px-5 pb-3 pt-7 text-dark focus:border-transparent focus:outline-none focus:ring-0 sm:text-sm sm:leading-6 md:text-base"
-        />
-        <label
-          for="name"
-          [ngClass]="signupForm.get('name')?.value ? 'text-secondary' : 'text-grayDark'"
-          class="dark:text-gray-400 absolute left-[20px] top-5 z-10 origin-[0] -translate-y-4 scale-75 transform cursor-text duration-300 peer-placeholder-shown:translate-y-0 peer-placeholder-shown:scale-100 peer-focus:-translate-y-4 peer-focus:scale-75 peer-focus:text-secondary peer-focus:dark:text-secondary sm:text-sm sm:leading-6 md:text-base rtl:peer-focus:left-auto rtl:peer-focus:translate-x-1/4"
-          >{{ 'auth.signup.form.name' | translate }}</label
-        >
-        <div
-          class="text-base text-red-800 dark:text-red-400"
-          role="alert"
-          *ngIf="signupForm.get('name')?.invalid && signupForm.get('name')?.touched"
-        >
-          <small class="font-medium" *ngIf="signupForm.get('name')?.errors?.['required']">{{
-            'auth.signup.form.errors.required' | translate
-          }}</small>
-          <small class="font-medium" *ngIf="signupForm.get('name')?.errors?.['maxlength']">{{
-            'auth.signup.form.errors.maxLength' | translate
-          }}</small>
-        </div>
-      </div>
-      <div class="form-control relative">
-        <input
-          type="text"
-          name="company"
-          id="company"
-          formControlName="company"
-          class="focus:border-blue-600 peer block w-full appearance-none rounded-lg border-0 bg-white px-5 pb-3 pt-7 text-dark focus:outline-none focus:ring-0 sm:text-sm sm:leading-6 md:text-base"
-          placeholder=""
-        />
-        <label
-          for="company"
-          [ngClass]="signupForm.get('company')?.value ? 'text-secondary' : 'text-grayDark'"
-          class="dark:text-gray-400 absolute left-[20px] top-5 z-10 origin-[0] -translate-y-4 scale-75 transform cursor-text duration-300 peer-placeholder-shown:translate-y-0 peer-placeholder-shown:scale-100 peer-focus:-translate-y-4 peer-focus:scale-75 peer-focus:text-secondary peer-focus:dark:text-secondary sm:text-sm sm:leading-6 md:text-base rtl:peer-focus:left-auto rtl:peer-focus:translate-x-1/4"
-          >{{ 'auth.signup.form.company' | translate }}</label
-        >
-        <div
-          class="text-base text-red-800 dark:text-red-400"
-          role="alert"
-          *ngIf="signupForm.get('company')?.invalid && signupForm.get('company')?.touched"
-        >
-          <small class="font-medium" *ngIf="signupForm.get('company')?.errors?.['maxlength']">{{
-            'auth.signup.form.errors.maxLength' | translate
-          }}</small>
-        </div>
-      </div>
-      <div class="form-control relative">
-        <input
-          type="email"
-          [ngClass]="
-            signupForm.get('email')?.invalid && signupForm.get('email')?.touched
-              ? 'border-red-500 focus:border-red-500'
-              : 'border-transparent'
-          "
-          class="peer block w-full appearance-none rounded-lg bg-white px-5 pb-3 pt-7 text-dark focus:border-transparent focus:outline-none focus:ring-0 sm:text-sm sm:leading-6 md:text-base"
-          name="email"
-          id="email"
-          formControlName="email"
-          placeholder=""
-        />
-        <label
-          for="email"
-          [ngClass]="signupForm.get('email')?.value ? 'text-secondary' : 'text-grayDark'"
-          class="dark:text-gray-400 absolute left-[20px] top-5 z-10 origin-[0] -translate-y-4 scale-75 transform cursor-text duration-300 peer-placeholder-shown:translate-y-0 peer-placeholder-shown:scale-100 peer-focus:-translate-y-4 peer-focus:scale-75 peer-focus:text-secondary peer-focus:dark:text-secondary sm:text-sm sm:leading-6 md:text-base rtl:peer-focus:left-auto rtl:peer-focus:translate-x-1/4"
-          >{{ 'auth.signup.form.email' | translate }}</label
-        >
-        <div
-          class="text-base text-red-800 dark:text-red-400"
-          *ngIf="signupForm.get('email')?.invalid && signupForm.get('email')?.touched"
-        >
-          <small class="font-medium" *ngIf="signupForm.get('email')?.errors?.['required']">{{
-            'auth.signup.form.errors.required' | translate
-          }}</small>
-          <small class="font-medium" *ngIf="signupForm.get('email')?.errors?.['email']">{{
-            'auth.signup.form.errors.invalid' | translate
-          }}</small>
-        </div>
-      </div>
+      <app-input
+        [name]="'name'"
+        formControlName="name"
+        [label]="'auth.signup.form.name' | translate"
+        [type]="'text'"
+      ></app-input>
+      <app-input
+        [name]="'company'"
+        formControlName="company"
+        [label]="'auth.signup.form.company' | translate"
+        [type]="'text'"
+      ></app-input>
+      <app-input
+        [name]="'email'"
+        formControlName="email"
+        [label]="'auth.signup.form.email' | translate"
+        [type]="'text'"
+      ></app-input>
       <div class="password-input">
-        <div class="relative">
-          <input
-            [type]="hidePassword ? 'password' : 'text'"
-            [ngClass]="
-              signupForm.get('password')?.invalid && signupForm.get('password')?.touched
-                ? 'border-red-500 focus:border-red-500'
-                : 'border-transparent'
-            "
-            class="peer block w-full appearance-none rounded-lg bg-white px-5 pb-3 pt-7 text-dark focus:border-transparent focus:outline-none focus:ring-0 sm:text-sm sm:leading-6 md:text-base"
-            name="password"
-            id="password"
-            formControlName="password"
-            placeholder=""
-          />
-          <label
-            for="password"
-            [ngClass]="signupForm.get('password')?.value ? 'text-secondary' : 'text-grayDark'"
-            class="dark:text-gray-400 absolute left-[20px] top-5 z-10 origin-[0] -translate-y-4 scale-75 transform cursor-text duration-300 peer-placeholder-shown:translate-y-0 peer-placeholder-shown:scale-100 peer-focus:-translate-y-4 peer-focus:scale-75 peer-focus:text-secondary peer-focus:dark:text-secondary sm:text-sm sm:leading-6 md:text-base rtl:peer-focus:left-auto rtl:peer-focus:translate-x-1/4"
-            >{{ 'auth.signup.form.password' | translate }}</label
-          >
+        <app-input
+          [name]="'password'"
+          formControlName="password"
+          [label]="'auth.signup.form.password' | translate"
+          [type]="hidePassword ? 'password' : 'text'"
+        >
           <div class="absolute inset-y-0 right-5 flex items-center">
             <button type="button" (click)="togglePasswordVisibility()">
               <span class="text-xl text-grayDark">
@@ -142,44 +60,16 @@
               </span>
             </button>
           </div>
-        </div>
-        <div
-          class="text-base text-red-800 dark:text-red-400"
-          *ngIf="signupForm.get('password')?.invalid && signupForm.get('password')?.touched"
-        >
-          <small class="font-medium" *ngIf="signupForm.get('password')?.errors?.['required']">{{
-            'auth.signup.form.errors.required' | translate
-          }}</small>
-          <small class="font-medium" *ngIf="signupForm.get('password')?.errors?.['passwordStrength']">
-            {{ 'auth.signup.form.errors.passwordStrength' | translate }}
-          </small>
-          <small class="font-medium" *ngIf="signupForm.get('password')?.errors?.['maxlength']">
-            {{ 'auth.signup.form.errors.passwordMaxLength' | translate }}
-          </small>
-        </div>
+        </app-input>
         <small class="mt-2 text-xs text-grayDark">{{ 'auth.signup.form.passwordHelp' | translate }}</small>
       </div>
       <div class="confirm-password-input">
-        <div class="relative">
-          <input
-            [type]="hideConfirmPassword ? 'password' : 'text'"
-            [ngClass]="
-              signupForm.get('confirmPassword')?.invalid && signupForm.get('confirmPassword')?.touched
-                ? 'border-red-500 focus:border-red-500'
-                : 'border-transparent'
-            "
-            class="peer block w-full appearance-none rounded-lg bg-white px-5 pb-3 pt-7 text-dark focus:border-transparent focus:outline-none focus:ring-0 sm:text-sm sm:leading-6 md:text-base"
-            id="confirmPassword"
-            name="confirmPassword"
-            formControlName="confirmPassword"
-            placeholder=""
-          />
-          <label
-            for="confirmPassword"
-            [ngClass]="signupForm.get('confirmPassword')?.value ? 'text-secondary' : 'text-grayDark'"
-            class="dark:text-gray-400 absolute left-[20px] top-5 z-10 origin-[0] -translate-y-4 scale-75 transform cursor-text duration-300 peer-placeholder-shown:translate-y-0 peer-placeholder-shown:scale-100 peer-focus:-translate-y-4 peer-focus:scale-75 peer-focus:text-secondary peer-focus:dark:text-secondary sm:text-sm sm:leading-6 md:text-base rtl:peer-focus:left-auto rtl:peer-focus:translate-x-1/4"
-            >{{ 'auth.signup.form.confirmPassword' | translate }}</label
-          >
+        <app-input
+          [name]="'confirmPassword'"
+          formControlName="confirmPassword"
+          [label]="'auth.signup.form.confirmPassword' | translate"
+          [type]="hideConfirmPassword ? 'password' : 'text'"
+        >
           <div class="absolute inset-y-0 right-5 flex items-center">
             <button type="button" (click)="toggleConfirmPasswordVisibility()">
               <span class="text-xl text-grayDark">
@@ -203,24 +93,12 @@
               </span>
             </button>
           </div>
+        </app-input>
+        <div class="text-base text-red-800 dark:text-red-400">
+          <small *ngIf="signupForm?.hasError('missmatch')">
+            {{ 'auth.formErrors.missmatch' | translate }}
+          </small>
         </div>
-        <div
-          class="text-base text-red-800 dark:text-red-400"
-          *ngIf="signupForm.get('confirmPassword')?.invalid && signupForm.get('confirmPassword')?.touched"
-        >
-          <small class="block font-medium" *ngIf="signupForm.get('confirmPassword')?.errors?.['required']">{{
-            'auth.signup.form.errors.required' | translate
-          }}</small>
-        </div>
-        <small
-          class="block font-medium text-red-800 dark:text-red-400"
-          *ngIf="
-            signupForm.hasError('missmatch') &&
-            signupForm.get('confirmPassword')?.touched &&
-            signupForm.get('password')?.value
-          "
-          >{{ 'auth.signup.form.errors.missmatch' | translate }}</small
-        >
       </div>
       <div class="term-condition">
         <input
@@ -241,7 +119,7 @@
           *ngIf="signupForm.get('terms')?.invalid && signupForm.get('terms')?.touched"
         >
           <small class="font-medium" *ngIf="signupForm.get('terms')?.errors?.['required']">{{
-            'auth.signup.form.errors.termsRequired' | translate
+            'auth.formErrors.termsRequired' | translate
           }}</small>
         </div>
       </div>
@@ -249,7 +127,7 @@
         [text]="'auth.signup.title' | translate"
         [type]="'submit'"
         [dataCy]="'signup-button'"
-        [class]="'w-full'"
+        [class]="'w-full font-semibold btn-primary'"
       />
     </form>
     <p class="mt-4 text-lg font-medium">
