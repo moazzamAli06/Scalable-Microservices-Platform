@@ -9,7 +9,7 @@ services:
       - POSTGRES_USER=postgres
       - POSTGRES_PASSWORD=postgres
     ports:
-      - "5432:5432"
+      - "5433:5432"
     volumes:
       - Promentum-postgredb:/var/lib/postgresql/data
 
@@ -29,6 +29,7 @@ services:
       - HTTP_PORT=6105
       - HTTPS_PORT=6005
       - HOST=localhost
+      - CHOKIDAR_USEPOLLING=true  # Enable polling for file changes
       #- IdentityApiUrl=https://identity-api
       #- CompanyApiUrl=https://company-api
       #- UserApiUrl=https://user-api
@@ -37,9 +38,12 @@ services:
       - "4201:80"
     volumes:
       - ./src/Web Apps/WebSPA/Certificate:/app/certs
-      - ${APPDATA}/Microsoft/UserSecrets:/root/.microsoft/usersecrets:ro
+      #- ${APPDATA}/Microsoft/UserSecrets:/root/.microsoft/usersecrets:ro
       - keys:/root/.aspnet/DataProtection-Keys
-
+      - ./src/Web Apps/WebSPA:/app  # Mount local directory to the container
+      - nm_web:/app/node_modules/ # Bind mount to avoid overwriting node_modules
+   # command: ng serve --host 0.0.0.0 --poll 2000 
+ 
 
   identity-api:
     environment:
@@ -60,7 +64,7 @@ services:
         - "6101:80"
     volumes:
         - ./src/Services/Identity/Identity.API/Certificate:/app/certs
-        - ${APPDATA}/Microsoft/UserSecrets:/root/.microsoft/usersecrets:ro
+        #- ${APPDATA}/Microsoft/UserSecrets:/root/.microsoft/usersecrets:ro
         - keys:/root/.aspnet/DataProtection-Keys
 
   userManagement-api:
@@ -82,7 +86,7 @@ services:
         - "6102:80"
     volumes:
         - ./src/Services/UserManagement/UserManagement.API/Certificate:/app/certs
-        - ${APPDATA}/Microsoft/UserSecrets:/root/.microsoft/usersecrets:ro
+        #- ${APPDATA}/Microsoft/UserSecrets:/root/.microsoft/usersecrets:ro
         - keys:/root/.aspnet/DataProtection-Keys
     
   subscription-api:
@@ -104,7 +108,7 @@ services:
         - "6103:80"
     volumes:
         - ./src/Services/Subscription/Subscription.API/Certificate:/app/certs
-        - ${APPDATA}/Microsoft/UserSecrets:/root/.microsoft/usersecrets:ro
+        #- ${APPDATA}/Microsoft/UserSecrets:/root/.microsoft/usersecrets:ro
         - keys:/root/.aspnet/DataProtection-Keys
 
   network-api:
@@ -127,7 +131,7 @@ services:
         - "6104:80"
     volumes:
         - ./src/Services/Network/Network.API/Certificate:/app/certs
-        - ${APPDATA}/Microsoft/UserSecrets:/root/.microsoft/usersecrets:ro
+        #- ${APPDATA}/Microsoft/UserSecrets:/root/.microsoft/usersecrets:ro
         - keys:/root/.aspnet/DataProtection-Keys
 
   notificaiton-api:
@@ -156,7 +160,7 @@ services:
         - "6106:80"
     volumes:
         - ./src/Services/Notification/Notification.API/Certificate:/app/certs
-        - ${APPDATA}/Microsoft/UserSecrets:/root/.microsoft/usersecrets:ro
+        #- ${APPDATA}/Microsoft/UserSecrets:/root/.microsoft/usersecrets:ro
         - keys:/root/.aspnet/DataProtection-Keys
         
   resource-api:
@@ -180,11 +184,12 @@ services:
         - "6105:80"
     volumes:
         - ./src/Services/Resource/Resource.API/Certificate:/app/certs
-        - ${APPDATA}/Microsoft/UserSecrets:/root/.microsoft/usersecrets:ro
+        #- ${APPDATA}/Microsoft/UserSecrets:/root/.microsoft/usersecrets:ro
         - keys:/root/.aspnet/DataProtection-Keys
 
 volumes:
   keys:
+  nm_web:
   Promentum-postgredb:
     driver: local
   dbdata6:
