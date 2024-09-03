@@ -111,8 +111,16 @@ namespace Network.API
             {
                 app.UseDeveloperExceptionPage();
                 //app.UseDatabaseErrorPage();
-                app.UseSwagger();
-                app.UseSwaggerUI(c => c.SwaggerEndpoint("/swagger/v1/swagger.json", "Network Backend.API v1"));
+                app.UseSwagger(c =>
+                {
+                    // Serve the Swagger JSON at the desired path
+                    c.RouteTemplate = "api/swagger/{documentName}/swagger.json";
+                });
+                app.UseSwaggerUI(c =>
+                {
+                    c.RoutePrefix = "api/swagger";
+                    c.SwaggerEndpoint("/net/swagger/v1/swagger.json", "Network Backend.API v1");
+                });
             }
 
             app.UseStaticFiles();

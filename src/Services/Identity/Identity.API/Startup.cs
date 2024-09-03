@@ -15,114 +15,125 @@ using Promentum.Shared.Extensions;
 
 namespace Identity.API
 {
-	public class Startup
-	{
-		public IWebHostEnvironment Environment { get; }
-		public IConfiguration Configuration { get; }
+    public class Startup
+    {
+        public IWebHostEnvironment Environment { get; }
+        public IConfiguration Configuration { get; }
 
-		public Startup(IWebHostEnvironment environment, IConfiguration configuration)
-		{
-			Environment = environment;
-			Configuration = configuration;
-		}
+        public Startup(IWebHostEnvironment environment, IConfiguration configuration)
+        {
+            Environment = environment;
+            Configuration = configuration;
+        }
 
-		public void ConfigureServices(IServiceCollection services)
-		{
-			// Configuring and registering appSettings.json
-			services.RegisterAppSettings(Configuration);
-			// Configuring database
-			services.ConfigureDatabase(Configuration);
+        public void ConfigureServices(IServiceCollection services)
+        {
+            // Configuring and registering appSettings.json
+            services.RegisterAppSettings(Configuration);
+            // Configuring database
+            services.ConfigureDatabase(Configuration);
 
-			// Configuring Identity server
-			services.ConfigureIdentityServer(Environment, Configuration);
+            // Configuring Identity server
+            services.ConfigureIdentityServer(Environment, Configuration);
 
-			// Configuring Authentication
-			services.ConfigureAuthentication(Configuration);
+            // Configuring Authentication
+            services.ConfigureAuthentication(Configuration);
 
-			// Configuring Authorization
-			
-			services.ConfigureAuthorization(Configuration);
-			
-			// Configuring CORS policies
-			services.ConfigureCorsPolicy(Configuration, "AllowAll");
+            // Configuring Authorization
 
-			// Seeding data
-			services.CheckAndSeedData(Program.IsStartedWithMain);
+            services.ConfigureAuthorization(Configuration);
 
-			// Configuring API version
-			services.ConfigureVersion(ApiVersion.Default, true);
+            // Configuring CORS policies
+            services.ConfigureCorsPolicy(Configuration, "AllowAll");
 
-			// Configuring Auto mapper
-			services.ConfigureAutoMapper(AppDomain.CurrentDomain.GetAssemblies().GetType());
+            // Seeding data
+            services.CheckAndSeedData(Program.IsStartedWithMain);
 
-			services.AddEventBus(Configuration);
+            // Configuring API version
+            services.ConfigureVersion(ApiVersion.Default, true);
+
+            // Configuring Auto mapper
+            services.ConfigureAutoMapper(AppDomain.CurrentDomain.GetAssemblies().GetType());
+
+            services.AddEventBus(Configuration);
             // Configuring Integration Services
             services.AddIntegrationServices(Configuration);
 
-			// Configuring MediatR
-			//services.AddAndConfigureMediatR();
-			
-			// Configuring Health check
-			services.ConfigureHealthCheckService(Configuration);
-			
-			// Configuring services
-			services.ConfigureService();
+            // Configuring MediatR
+            //services.AddAndConfigureMediatR();
 
-			// Configuring Services
-			//services.ConfigureGrpc(Configuration);
+            // Configuring Health check
+            services.ConfigureHealthCheckService(Configuration);
 
-			// Configuring HTTP context
-			services.AddHttpContextAccessor();
+            // Configuring services
+            services.ConfigureService();
 
-			//services.AddGrpc();
-			// Configuring Cache
-			//services.ConfigureCacheLayer(Environment, Configuration);
+            // Configuring Services
+            //services.ConfigureGrpc(Configuration);
 
-			services.AddSwaggerGen(c =>
-			{
-				c.SwaggerDoc("v1", new OpenApiInfo { Title = "Promentum - Auth HTTP API", Version = "v1" ,
+            // Configuring HTTP context
+            services.AddHttpContextAccessor();
+
+            //services.AddGrpc();
+            // Configuring Cache
+            //services.ConfigureCacheLayer(Environment, Configuration);
+
+            services.AddSwaggerGen(c =>
+            {
+                c.SwaggerDoc("v1", new OpenApiInfo
+                {
+                    Title = "Promentum - Auth HTTP API",
+                    Version = "v1",
                     Description = "The centralized Microservice HTTP API. This is a Data-Driven/CRUD microservice"
                 });
-			});
+            });
 
-			// Adding Exception filter
-			services.AddControllersWithViews(options =>
-				options.Filters.Add<ApiExceptionFilterAttribute>());
-		}
+            // Adding Exception filter
+            services.AddControllersWithViews(options =>
+                options.Filters.Add<ApiExceptionFilterAttribute>());
+        }
 
-		public void Configure(IApplicationBuilder app)
-		{
-			// Using CORS policy
-			//app.UseCors(PolicyNames.AllowAll);
-			app.UseCors("AllowAll");
-			
+        public void Configure(IApplicationBuilder app)
+        {
+            // Using CORS policy
+            //app.UseCors(PolicyNames.AllowAll);
+            app.UseCors("AllowAll");
 
-			// Request logging
-			app.ConfigureRequestLogging();
 
-			if (Environment.IsDevelopment())
-			{
-				app.UseDeveloperExceptionPage();
-				app.UseDatabaseErrorPage();
-				app.UseSwagger();
-				app.UseSwaggerUI(c => c.SwaggerEndpoint("/swagger/v1/swagger.json", "IdentityBackend.API v1"));
-			}
+            // Request logging
+            app.ConfigureRequestLogging();
+
+            if (Environment.IsDevelopment())
+            {
+                app.UseDeveloperExceptionPage();
+                app.UseDatabaseErrorPage();
+                app.UseSwagger(c =>
+                {
+                    // Serve the Swagger JSON at the desired path
+                    c.RouteTemplate = "api/swagger/{documentName}/swagger.json";
+                });
+                app.UseSwaggerUI(c =>
+                {
+                    c.RoutePrefix = "api/swagger";
+                    c.SwaggerEndpoint("/auth/swagger/v1/swagger.json", "IdentityBackend.API v1");
+                 });
+            }
 
             app.UseStaticFiles();
 
-			// Using routing
-			app.UseRouting();
+            // Using routing
+            app.UseRouting();
 
-			// Using Authentication and Authorization
-			app.UseAuthentication();
-			app.UseAuthorization();
-			// Using Custom logging middleware
-			app.ConfigureCustomExceptionMiddleware();
+            // Using Authentication and Authorization
+            app.UseAuthentication();
+            app.UseAuthorization();
+            // Using Custom logging middleware
+            app.ConfigureCustomExceptionMiddleware();
 
-          
+
 
             app.UseEndpoints(endpoints =>
-			{
+            {
                 endpoints.MapHealthChecks("/hc", new HealthCheckOptions()
                 {
                     Predicate = _ => true,
@@ -130,7 +141,7 @@ namespace Identity.API
                 });
                 //endpoints.MapGrpcService<UserService>();
                 endpoints.MapDefaultControllerRoute();
-			});
-		}
+            });
+        }
     }
 }
