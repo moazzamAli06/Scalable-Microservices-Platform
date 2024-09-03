@@ -1,4 +1,5 @@
 <app-layout-horizontal *ngIf="isAuthenticated$ | async; else notAuthorized">
+  <app-alert *ngIf="alertMessage" [message]="alertMessage" [type]="alertType"></app-alert>
   <router-outlet></router-outlet>
 </app-layout-horizontal>
 
