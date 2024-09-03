@@ -23,7 +23,7 @@ services:
 
   web-spa:
     environment:
-      - ASPNETCORE_ENVIRONMENT=development
+      - ASPNETCORE_ENVIRONMENT=production
       - ASPNETCORE_URLS=https://+;http://+
       - Certificate_Path=/app/certs/localhost.cert.pfx
       - HTTP_PORT=6105
@@ -42,7 +42,7 @@ services:
 
   identity-api:
     environment:
-        - ASPNETCORE_ENVIRONMENT=Development
+        - ASPNETCORE_ENVIRONMENT=production
         - ASPNETCORE_URLS=https://+;http://+
         - ASPNETCORE_HTTPS_PORT=6001
         - ASPNETCORE_Kestrel__Certificates__Default__Password=P@ssw0rd
@@ -64,7 +64,7 @@ services:
 
   userManagement-api:
     environment:
-        - ASPNETCORE_ENVIRONMENT=Development
+        - ASPNETCORE_ENVIRONMENT=production
         - ASPNETCORE_URLS=https://+;http://+
         - ASPNETCORE_HTTPS_PORT=6002
         - ASPNETCORE_Kestrel__Certificates__Default__Password=P@ssw0rd
@@ -86,7 +86,7 @@ services:
     
   subscription-api:
     environment:
-        - ASPNETCORE_ENVIRONMENT=Development
+        - ASPNETCORE_ENVIRONMENT=production
         - ASPNETCORE_URLS=https://+;http://+
         - ASPNETCORE_HTTPS_PORT=6003
         - ASPNETCORE_Kestrel__Certificates__Default__Password=P@ssw0rd
@@ -108,7 +108,7 @@ services:
 
   network-api:
     environment:
-        - ASPNETCORE_ENVIRONMENT=Development
+        - ASPNETCORE_ENVIRONMENT=production
         - ASPNETCORE_URLS=https://+;http://+
         - ASPNETCORE_HTTPS_PORT=6004
         - ASPNETCORE_Kestrel__Certificates__Default__Password=P@ssw0rd
@@ -131,7 +131,7 @@ services:
 
   notificaiton-api:
     environment:
-        - ASPNETCORE_ENVIRONMENT=Development
+        - ASPNETCORE_ENVIRONMENT=production
         - ASPNETCORE_URLS=https://+;http://+
         - ASPNETCORE_HTTPS_PORT=6006
         - ASPNETCORE_Kestrel__Certificates__Default__Password=P@ssw0rd
@@ -160,7 +160,7 @@ services:
         
   resource-api:
     environment:
-        - ASPNETCORE_ENVIRONMENT=Development
+        - ASPNETCORE_ENVIRONMENT=production
         - ASPNETCORE_URLS=https://+;http://+
         - Certificate_Path=/app/certs/localhost.cert.pfx
         - HTTP_PORT=6105
