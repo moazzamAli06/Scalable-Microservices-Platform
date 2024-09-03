@@ -89,15 +89,22 @@ Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Notification.Application", 
 EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Promentum.SignalR", "src\Shared\Promentum.SignalR\Promentum.SignalR.csproj", "{4BAE37A4-80B7-48AF-9053-AFE3D6958291}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Network.Domain", "src\Services\Network\Network.Domain\Network.Domain.csproj", "{251D18FF-BDF3-4B72-AD74-8255F8FB64D7}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Network.Domain", "src\Services\Network\Network.Domain\Network.Domain.csproj", "{251D18FF-BDF3-4B72-AD74-8255F8FB64D7}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Network.Persistence", "src\Services\Network\Network.Persistence\Network.Persistence.csproj", "{D347C1C2-1420-4204-9DD9-26025CA22AA5}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Network.Persistence", "src\Services\Network\Network.Persistence\Network.Persistence.csproj", "{D347C1C2-1420-4204-9DD9-26025CA22AA5}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Network.Application", "src\Services\Network\Network.Application\Network.Application.csproj", "{79B3124C-7FC4-4402-8AC2-0736073C3DEB}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Network.Application", "src\Services\Network\Network.Application\Network.Application.csproj", "{79B3124C-7FC4-4402-8AC2-0736073C3DEB}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Network.Infrastructure", "src\Services\Network\Network.Infrastructure\Network.Infrastructure.csproj", "{6E47C99F-013F-4C20-9690-A3AA7ECEDD90}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Network.Infrastructure", "src\Services\Network\Network.Infrastructure\Network.Infrastructure.csproj", "{6E47C99F-013F-4C20-9690-A3AA7ECEDD90}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Network.API", "src\Services\Network\Network.API\Network.API.csproj", "{F7C14603-D2F6-469A-9602-0DD22DD9DB6C}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Network.API", "src\Services\Network\Network.API\Network.API.csproj", "{F7C14603-D2F6-469A-9602-0DD22DD9DB6C}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Envoy", "Envoy", "{98D5A1BE-8B40-4DC4-8940-F5A9E3C39FEB}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "config", "config", "{D99F27E0-C3E7-4E74-8A8F-24126780D88F}"
+	ProjectSection(SolutionItems) = preProject
+		src\ApiGateways\Envoy\config\envoy.yaml = src\ApiGateways\Envoy\config\envoy.yaml
+	EndProjectSection
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
@@ -293,6 +300,8 @@ Global
 		{79B3124C-7FC4-4402-8AC2-0736073C3DEB} = {5C5E202F-9343-40F9-94C9-4E79ACABC50C}
 		{6E47C99F-013F-4C20-9690-A3AA7ECEDD90} = {5C5E202F-9343-40F9-94C9-4E79ACABC50C}
 		{F7C14603-D2F6-469A-9602-0DD22DD9DB6C} = {5C5E202F-9343-40F9-94C9-4E79ACABC50C}
+		{98D5A1BE-8B40-4DC4-8940-F5A9E3C39FEB} = {CBD0DF44-A98F-45FF-9394-4137F83D7598}
+		{D99F27E0-C3E7-4E74-8A8F-24126780D88F} = {98D5A1BE-8B40-4DC4-8940-F5A9E3C39FEB}
 	EndGlobalSection
 	GlobalSection(ExtensibilityGlobals) = postSolution
 		SolutionGuid = {2754D20C-FC86-4240-894A-D2F34DF6D18A}

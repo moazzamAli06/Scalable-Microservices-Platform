@@ -103,8 +103,16 @@ namespace UserManagement.API
             {
                 app.UseDeveloperExceptionPage();
                 //app.UseDatabaseErrorPage();
-                app.UseSwagger();
-                app.UseSwaggerUI(c => c.SwaggerEndpoint("/swagger/v1/swagger.json", "UserManagement Backend.API v1"));
+                app.UseSwagger(c =>
+                {
+                    // Serve the Swagger JSON at the desired path
+                    c.RouteTemplate = "api/swagger/{documentName}/swagger.json";
+                });
+                app.UseSwaggerUI(c =>
+                {
+                    c.RoutePrefix = "api/swagger";
+                    c.SwaggerEndpoint("/us/swagger/v1/swagger.json", "UserManagement Backend.API v1");
+                });
             }
 
             app.UseStaticFiles();
