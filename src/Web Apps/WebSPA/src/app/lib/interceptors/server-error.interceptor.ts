@@ -1,3 +1,4 @@
+/* eslint-disable indent */
 import { HttpErrorResponse, HttpInterceptorFn, HttpStatusCode } from '@angular/common/http';
 import { inject } from '@angular/core';
 import { Router } from '@angular/router';
@@ -19,12 +20,26 @@ export const serverErrorInterceptor: HttpInterceptorFn = (request, next) => {
 
   return next(request).pipe(
     catchError((error: HttpErrorResponse) => {
-      if ([HttpStatusCode.Unauthorized, HttpStatusCode.Forbidden].includes(error.status)) {
-        authService.logout();
-        router.navigateByUrl('/auth/login');
+      switch (error.status) {
+        case HttpStatusCode.Unauthorized:
+        case HttpStatusCode.Forbidden:
+          authService.logout();
+          router.navigateByUrl('/auth/login');
+          break;
+        case HttpStatusCode.NotFound:
+          // Handle 404 errors
+          router.navigateByUrl('/not-found');
+          break;
+        case HttpStatusCode.InternalServerError:
+          // Handle 500 errors
+          console.error('Internal Server Error:', error.message);
+          break;
+        default:
+          console.error(`Unhandled Error: ${error.message}`);
+          break;
       }
 
       return throwError(() => error);
-    })
+    }),
   );
 };

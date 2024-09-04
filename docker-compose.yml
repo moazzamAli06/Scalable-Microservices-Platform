@@ -56,7 +56,7 @@ services:
     image:  envoyproxy/envoy:v1.31-latest
     networks:
       - promentum-network
-
+      
   web-spa:
     image: ${DOCKER_REGISTRY:-promentum-hub}/webspa:${TAG:-latest}
     build:

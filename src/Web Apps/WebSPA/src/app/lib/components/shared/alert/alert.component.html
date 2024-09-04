@@ -1,0 +1,53 @@
+@if (message) {
+<div
+  class="mt-4 flex w-full transform items-center rounded-lg border-l-4 p-2"
+  [ngClass]="{
+    'bg-green-100 border-green-500 text-green-700': type === 'success',
+    'border-red-500 bg-red-100 text-red-700': type === 'error',
+    'bg-yellow-100 border-yellow-500 text-yellow-700': type === 'warning'
+  }"
+>
+  @if (type === 'success') {
+  <svg
+    class="text-green-500 h-5 w-5"
+    fill="none"
+    stroke="currentColor"
+    viewBox="0 0 24 24"
+    xmlns="http://www.w3.org/2000/svg"
+  >
+    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
+  </svg>
+  } @else if (type === 'error') {
+  <svg
+    stroke="currentColor"
+    viewBox="0 0 24 24"
+    fill="none"
+    class="mr-2 h-5 w-5 flex-shrink-0 text-red-600"
+    xmlns="http://www.w3.org/2000/svg"
+  >
+    <path
+      d="M13 16h-1v-4h1m0-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
+      stroke-width="2"
+      stroke-linejoin="round"
+      stroke-linecap="round"
+    ></path>
+  </svg>
+  } @else if (type === 'warning') {
+  <svg
+    class="text-yellow-500 h-5 w-5"
+    fill="none"
+    stroke="currentColor"
+    viewBox="0 0 24 24"
+    xmlns="http://www.w3.org/2000/svg"
+  >
+    <path
+      stroke-linecap="round"
+      stroke-linejoin="round"
+      stroke-width="2"
+      d="M13 16h-1v-4h1m0-4h-1m-1 8h2m1-4H9m0 0h2m0-4h1m0 0h-1M5 20h14"
+    />
+  </svg>
+  }
+  <span class="ml-3">{{ message }}</span>
+</div>
+}

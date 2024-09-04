@@ -17,7 +17,7 @@ function getItem<T extends StorageObjectType>(item: T, options?: StorageOptions)
 function setItem<T extends StorageObjectType>(
   itemName: T,
   data: StorageObjectData<T>['data'],
-  options?: StorageOptions
+  options?: StorageOptions,
 ): void {
   if (data === null || data === undefined) {
     return;
