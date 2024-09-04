@@ -19,11 +19,11 @@ export class AuthService {
   }
 
   register(userData: User): Observable<AuthResponse> {
-    return this.http.post<AuthResponse>(`${environment.API_BASE_URL}/api/Account/register`, userData);
+    return this.http.post<AuthResponse>(`${environment.API_BASE_URL}/auth/Account/register`, userData);
   }
 
   login(user: Login): Observable<AuthResponse> {
-    return this.http.post<AuthResponse>(`${environment.API_BASE_URL}/api/Account/login`, user);
+    return this.http.post<AuthResponse>(`${environment.API_BASE_URL}/auth/Account/login`, user);
   }
 
   logout(): void {
