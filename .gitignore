@@ -382,3 +382,6 @@ src/Services/Resource/Resource.API/Certificate/key.pem
 src/Services/Subscription/Subscription.API/Certificate/localhost.cert.pfx
 src/Services/UserManagement/UserManagement.API/Certificate/localhost.cert.pfx
 src/Web Apps/WebSPA/Certificate/key.pem
+/src/Services/Identity/Identity.API/Certificate/localhost.cert.pfx
+/src/Services/Notification/Notification.API/Certificate/localhost.cert.pfx
+/src/Services/UserManagement/UserManagement.API/Certificate/localhost.cert.pfx
