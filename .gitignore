@@ -385,3 +385,5 @@ src/Web Apps/WebSPA/Certificate/key.pem
 /src/Services/Identity/Identity.API/Certificate/localhost.cert.pfx
 /src/Services/Notification/Notification.API/Certificate/localhost.cert.pfx
 /src/Services/UserManagement/UserManagement.API/Certificate/localhost.cert.pfx
+/src/Services/Network/Network.API/Certificate/localhost.cert.pfx
+/src/Services/Subscription/Subscription.API/Certificate/localhost.cert.pfx
