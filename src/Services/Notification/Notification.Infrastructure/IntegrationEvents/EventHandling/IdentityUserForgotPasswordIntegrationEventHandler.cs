@@ -11,7 +11,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 using Promentum.Shared.Common.Contract;
-using Identity.Infrastructure.IntegrationEvents.Events;
+using Notification.Infrastructure.IntegrationEvents.Events;
 
 namespace Notification.Infrastructure.IntegrationEvents.EventHandling
 {
