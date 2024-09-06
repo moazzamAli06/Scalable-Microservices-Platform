@@ -38,18 +38,18 @@ namespace UserManagement.API.Controllers
         {
             _logger.LogInformation("API call: CreateUserGroup");
             var result = await _userGroupService.CreateUserGroupAsync(userGroupDto);
-            return CreatedAtAction(nameof(GetUserGroupById), new { id = result.Data.Id }, result);
+            return CreatedAtAction(nameof(userGroupDto), result);
         }
 
-        [HttpPut("{id}")]
-        public async Task<IActionResult> UpdateUserGroup(Guid id, [FromBody] UserGroupDto userGroupDto)
+        [HttpPut("{userId}")]
+        public async Task<IActionResult> UpdateUserGroup(Guid userId, [FromBody] UserGroupDto userGroupDto)
         {
-            if (id != userGroupDto.Id)
+            if (userId != userGroupDto.UserId)
             {
-                return BadRequest("ID mismatch");
+                return BadRequest("UserID mismatch");
             }
 
-            _logger.LogInformation($"API call: UpdateUserGroup with ID {id}");
+            _logger.LogInformation($"API call: UpdateUserGroup with userID {userId}");
             var result = await _userGroupService.UpdateUserGroupAsync(userGroupDto);
             return result.Success ? Ok(result) : NotFound(result.Message);
         }

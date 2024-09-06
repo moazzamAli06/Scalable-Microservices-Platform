@@ -94,11 +94,11 @@ namespace UserManagement.Infrastructure.Services
         {
             try
             {
-                _logger.LogInformation($"Updating user group with ID {userGroupDto.Id}");
-                var userGroup = await _context.UserGroups.FindAsync(userGroupDto.Id);
+                _logger.LogInformation($"Updating user group with userID {userGroupDto.UserId} and groupId {userGroupDto.GroupId}");
+                var userGroup = await _context.UserGroups.FirstOrDefaultAsync(x => x.UserId == userGroupDto.UserId && x.GroupId == userGroupDto.GroupId);
                 if (userGroup == null)
                 {
-                    _logger.LogWarning($"User group with ID {userGroupDto.Id} not found");
+                    _logger.LogWarning($"User group with userID {userGroupDto.UserId} and groupId {userGroupDto.GroupId}");
                     throw new ApiException("User group not found", 404);
                 }
 
@@ -114,7 +114,7 @@ namespace UserManagement.Infrastructure.Services
             }
             catch (Exception ex)
             {
-                _logger.LogError($"Error occurred while updating user group with ID {userGroupDto.Id}: {ex.Message}");
+                _logger.LogError($"Error occurred while updating user group with userID {userGroupDto.UserId} and groupId {userGroupDto.GroupId}");
                 throw new ApiException("Error updating user group", 500);
             }
         }

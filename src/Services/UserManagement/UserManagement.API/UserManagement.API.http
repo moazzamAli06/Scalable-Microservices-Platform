@@ -1,4 +1,4 @@
-@UserManagement.API_HostAddress = http://localhost:6002
+@UserManagement.API_HostAddress = https://localhost:6002
 
 GET {{UserManagement.API_HostAddress}}/
 Accept: application/json
