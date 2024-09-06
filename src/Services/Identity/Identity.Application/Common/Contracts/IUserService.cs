@@ -18,7 +18,7 @@ namespace Identity.Application.Common.Contracts
         Task<GenericResponse<LoginResult>> RefreshToken(RefreshTokenRequest request);
 		Task<GenericResponse<string>> ForgotPassword(string userEmail);
 		Task<GenericResponse<string>> ResetPassword(string userEmail, string code, string password);
-		Task<string> GenerateConfirmEmail(string email);
+		Task<string> GenerateConfirmEmail(string email, EmailTemplateType type);
 
         Task<GenericResponse<string>> ConfirmEmail(string userId, string verificationCode);
 		//Task<string> ResendConfirmationEmail(string userEmail);

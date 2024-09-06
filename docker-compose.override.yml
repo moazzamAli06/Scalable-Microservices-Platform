@@ -133,7 +133,7 @@ services:
       - EventBusPassword=guest
       - EventBusRetryCount=5
       - QueueName=Network_Queue
-      - RedisConnection=redis://hostname:6379
+      - RedisConnection=redis:6379
     ports:
       - "6004:443"
       - "6104:80"
