@@ -1,20 +1,16 @@
 .btn {
   @apply w-full md:w-auto;
-  @apply border border-transparent rounded-lg outline-none;
+  @apply rounded-lg border border-transparent outline-none;
   @apply relative inline-flex items-center justify-center;
-  @apply select-none cursor-pointer;
+  @apply cursor-pointer select-none;
 }
 
 .btn:disabled {
-  @apply opacity-80 cursor-not-allowed;
+  @apply cursor-not-allowed opacity-80;
 }
 
 .btn:not(:disabled):hover {
   @apply bg-opacity-80;
-}
-
-.btn:not(:disabled):focus {
-  @apply ring-2 ring-gray ring-offset-2 dark:ring-gray;
 }
 
 .btn-fit {
@@ -26,5 +22,16 @@
 }
 
 .btn-primary {
-  @apply bg-primary text-white;
+  @apply btn rounded-lg border-0 bg-primary py-4 text-white hover:bg-opacity-80;
+}
+
+.btn-outline {
+  @apply w-full md:w-auto;
+  @apply relative inline-flex items-center justify-center;
+  @apply cursor-pointer select-none;
+  @apply bg-transparent text-primary outline-2 outline-primary hover:bg-primary hover:text-white;
+}
+
+.link-primary {
+  @apply btn text-primary hover:bg-opacity-80 hover:text-opacity-80;
 }

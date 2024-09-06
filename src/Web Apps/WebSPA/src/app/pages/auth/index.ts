@@ -1,4 +1,5 @@
 import { Routes } from '@angular/router';
+import { interestGaurd } from '@lib/guards';
 
 export const routes: Routes = [
   {
@@ -15,5 +16,11 @@ export const routes: Routes = [
     path: 'interests',
     title: 'Interests',
     loadComponent: async () => (await import('./interests/interests.component')).InterestsComponent,
+    canMatch: [interestGaurd],
+  },
+  {
+    path: 'forget-password',
+    title: 'Forget Password',
+    loadComponent: async () => (await import('./forgot-password/forgot-password.component')).ForgotPasswordComponent,
   },
 ];

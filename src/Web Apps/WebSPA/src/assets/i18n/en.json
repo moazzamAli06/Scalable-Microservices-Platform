@@ -1,15 +1,49 @@
 {
   "auth": {
     "login": {
-      "title": "You're not logged in!"
+      "title": "Sign in",
+      "description": {
+        "content": "Sign in by entering your email and password"
+      },
+      "submit": "Sign in",
+      "newHere": "New here?",
+      "signup": "Sign up",
+      "forgetPassword": "Forgot password?",
+      "remember": "Remember me"
+    },
+    "forgotPassword": {
+      "title": "Forgot password?",
+      "description": {
+        "content": "We’ll send a verification code to this email address if it matches an existing account."
+      },
+      "submit": "Submit",
+      "backToLogin": "Back",
+      "mailSent": {
+        "title": "Email sent successfully!",
+        "description": "Please click on the link sent at your email",
+        "notReceived": "Haven’t received the email?",
+        "resend": "Resend email"
+      },
+      "resetPassword": {
+        "title": "Reset password",
+        "description": {
+          "content": "Please enter your new password below!"
+        },
+        "button": "Reset"
+      },
+      "passwordChanged": {
+        "title": "Password changed successfully!",
+        "button": "Login"
+      }
     },
     "signup": {
       "title": "Sign up",
       "description": {
-        "content": "You are signing up for ESSENTIAL plan for DKK 2.500",
+        "content": "You are signing up for {{plan}} plan for DKK {{price}}",
         "button": "Change plan",
         "buttonUrl": "https://www.essential.com"
       },
+      "planError": "Plan is not valid",
       "form": {
         "name": "Name",
         "company": "Company name (Optional)",
@@ -18,19 +52,19 @@
         "passwordHelp": "Should be at least 8 characters long containing at least 1 capital, 1 number and 1 special character !@#$%%",
         "confirmPassword": "Confirm password",
         "terms": "I accept the <a href=\"https://www.essential.com/terms\" class=\"underline text-primary font-bold\" target=\"_blank\">terms and conditions</a>",
-        "submit": "Sign up",
-        "errors": {
-          "required": "This field is missing",
-          "maxLength": "Maximum allowed length is 50 characters",
-          "invalid": "Please enter correct email address",
-          "passwordMaxLength": "Maximum allowed length is 20 characters",
-          "passwordStrength": "The password must contain at least 8 characters including 1 capital letter and 1 special character @#$%%^!",
-          "missmatch": "The passwords do not match",
-          "termsRequired": "You must accept the terms and conditions."
-        }
+        "submit": "Sign up"
       },
       "alreadyHaveAccount": "Already have an account?",
       "signin": "Sign in"
+    },
+    "formErrors": {
+      "required": "This field is missing",
+      "maxLength": "Maximum allowed length is 50 characters",
+      "invalid": "Please enter correct email address",
+      "passwordMaxLength": "Maximum allowed length is 20 characters",
+      "passwordStrength": "The password must contain at least 8 characters including 1 capital letter and 1 special character @#$%%^!",
+      "missmatch": "The passwords do not match",
+      "termsRequired": "You must accept the terms and conditions."
     },
     "interests": {
       "title": "Share your interests with us!",

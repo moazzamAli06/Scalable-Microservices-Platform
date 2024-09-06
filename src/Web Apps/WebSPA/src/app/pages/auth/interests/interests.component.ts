@@ -1,8 +1,10 @@
 import { CommonModule } from '@angular/common';
 import { Component } from '@angular/core';
 import { FormArray, FormBuilder, FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
+import { Router } from '@angular/router';
 import { ButtonComponent } from '@lib/components/shared/button/button.component';
 import { Interest } from '@lib/interfaces';
+import { AuthService } from '@lib/services';
 import { TranslateModule } from '@ngx-translate/core';
 import { HeaderComponent } from '../header/header.component';
 import { PageTitleComponent } from '../page-title/page-title.component';
@@ -38,7 +40,7 @@ export class InterestsComponent {
 
   interestsForm: FormGroup;
 
-  constructor(private fb: FormBuilder) {
+  constructor(private fb: FormBuilder, private _authService: AuthService, private _router: Router) {
     this.interestsForm = this.fb.group({
       selectedInterests: this.fb.array([]),
     });

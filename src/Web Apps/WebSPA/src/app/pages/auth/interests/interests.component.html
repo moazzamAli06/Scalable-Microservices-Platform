@@ -43,14 +43,14 @@
           [text]="'auth.interests.form.submit' | translate"
           [disabled]="!selectedInterests.length"
           [type]="'submit'"
-          [class]="'md:w-1/3 text-lg w-full'"
+          [class]="'md:w-1/3 text-lg btn btn-primary font-semibold'"
         />
       </form>
       <app-button
         [text]="'auth.interests.form.skip' | translate"
-        [type]="'link'"
-        [class]="'text-lg inline-block mt-4 focus:ring-0'"
-        [url]="'#'"
+        [type]="'button'"
+        [class]="'text-lg inline-block mt-4 focus:ring-0 link-primary font-semibold'"
+        [click]="onSkip"
       />
     </section>
   </div>

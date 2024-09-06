@@ -26,7 +26,7 @@ const swaggerDefinition = {
         }
     ],
 };
-console.log(`https://${host}:${HTTPS_PORT}`);
+//console.log(`https://${host}:${HTTPS_PORT}`);
 // Options for the swagger docs
 const options: Options = {
     swaggerDefinition,
@@ -38,7 +38,7 @@ const swaggerSpec = swaggerJsdoc(options);
 
 // Serve swagger docs
 const swaggerDocs = (app: Express): void => {
-    app.use('/swagger/index.html', swaggerUi.serve, swaggerUi.setup(swaggerSpec));
+    app.use('/api/swagger/index.html', swaggerUi.serve, swaggerUi.setup(swaggerSpec));
 };
 
 export default swaggerDocs;
