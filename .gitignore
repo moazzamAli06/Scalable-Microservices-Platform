@@ -391,3 +391,5 @@ src/Web Apps/WebSPA/Certificate/key.pem
 /src/ApiGateways/Envoy/certs/key.pem
 /src/ApiGateways/Envoy/certs/https.crt
 /src/Web Apps/WebSPA/Certificate/key.pem
+/src/Services/Resource/Resource.API/Certificate
+/src/Services/Resource/Resource.API/Certificate/localhost.cert.pfx
