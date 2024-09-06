@@ -13,6 +13,23 @@ namespace UserManagement.Application.Common.Mapping
     {
         public AutoMapperProfile()
         {
+            CreateMap<UserManagement.Domain.Entities.User, UserDto>()
+                .ForMember(des => des.Id, opt => opt.MapFrom(src => src.Id))
+                .ForMember(des => des.Email, opt => opt.MapFrom(src => src.Email))
+                .ForMember(des => des.PhoneNumber, opt => opt.MapFrom(src => src.PhoneNumber))
+                .ForMember(des => des.SocialMediaUrl, opt => opt.MapFrom(src => src.SocialMediaUrl))
+                .ForMember(des => des.ImageUrl, opt => opt.MapFrom(src => src.ImageUrl))
+                .ForMember(des => des.IsBusinessPartner, opt => opt.MapFrom(src => src.IsBusinessPartner))
+                .ForMember(des => des.AdvisorId, opt => opt.MapFrom(src => src.AdvisorId))
+                .ForMember(des => des.IsActive, opt => opt.MapFrom(src => src.IsActive))
+                .ForMember(des => des.CreatedBy, opt => opt.MapFrom(src => src.CreatedBy))
+                .ForMember(des => des.CreatedOn, opt => opt.MapFrom(src => src.CreatedOn))
+                .ForMember(des => des.ModifiedBy, opt => opt.MapFrom(src => src.ModifiedBy))
+                .ForMember(des => des.ModifiedOn, opt => opt.MapFrom(src => src.ModifiedOn))
+                .ForMember(des => des.IsDeleted, opt => opt.MapFrom(src => src.IsDeleted))
+                .ReverseMap();
+
+
             CreateMap<UserManagement.Domain.Entities.Interest, InterestDto>()
                 .ForMember(des => des.Id, opt => opt.MapFrom(src => src.Id))
                 .ForMember(des => des.Title, opt => opt.MapFrom(src => src.Title))
