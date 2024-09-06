@@ -387,3 +387,5 @@ src/Web Apps/WebSPA/Certificate/key.pem
 /src/Services/UserManagement/UserManagement.API/Certificate/localhost.cert.pfx
 /src/Services/Network/Network.API/Certificate/localhost.cert.pfx
 /src/Services/Subscription/Subscription.API/Certificate/localhost.cert.pfx
+/src/ApiGateways/Envoy/certs/cert.pem
+/src/ApiGateways/Envoy/certs/key.pem
