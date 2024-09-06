@@ -45,8 +45,8 @@
     "windowsAuthentication": false,
     "anonymousAuthentication": true,
     "iisExpress": {
-      "applicationUrl": "http://localhost:6002",
-      //"sslPort": 6102
+      "applicationUrl": "https://localhost:6002",
+      "sslPort": 6002
     }
   }
 }

@@ -6,6 +6,8 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using UserManagement.Application.Common.Contracts;
+using UserManagement.Infrastructure.Services;
 
 namespace UserManagement.Infrastructure.Extensions
 {
@@ -13,15 +15,23 @@ namespace UserManagement.Infrastructure.Extensions
 	{
 		public static IServiceCollection ConfigureService(this IServiceCollection services)
 		{
-			//services.AddScoped<IMailManagerService, SmtpService>();
-			//services.AddScoped<IUserService, UserService>();
-			//services.AddScoped<ICacheManagerService, CacheManagerService>();
-			//services.AddScoped<IStorageManagerService, StorageManagerService>();
+			services.AddScoped<IInterestService, InterestService>();
+            services.AddScoped<IUserService, UserService>();
+            services.AddScoped<IGroupService, GroupService>();
+            services.AddScoped<IExpertyService, ExpertyService>();
+            services.AddScoped<ICompanyService, CompanyService>();
+            services.AddScoped<IServiceService, ServiceService>();
+            services.AddScoped<IUserGroupService, UserGroupService>();
+            services.AddScoped<IBusinessPartnerRequestService, BusinessPartnerRequestService>();
+            //services.AddScoped<IMailManagerService, SmtpService>();
+            //services.AddScoped<IUserService, UserService>();
+            //services.AddScoped<ICacheManagerService, CacheManagerService>();
+            //services.AddScoped<IStorageManagerService, StorageManagerService>();
 
-			//Need to take a look
-			//services.AddHostedService<UserDeletionWorkerService>();
-		
-			return services;
+            //Need to take a look
+            //services.AddHostedService<UserDeletionWorkerService>();
+
+            return services;
 		}
 	}
 }

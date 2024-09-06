@@ -107,16 +107,8 @@ namespace Identity.API
             {
                 app.UseDeveloperExceptionPage();
                 app.UseDatabaseErrorPage();
-                app.UseSwagger(c =>
-                {
-                    // Serve the Swagger JSON at the desired path
-                    c.RouteTemplate = "api/swagger/{documentName}/swagger.json";
-                });
-                app.UseSwaggerUI(c =>
-                {
-                    c.RoutePrefix = "api/swagger";
-                    c.SwaggerEndpoint("/auth/swagger/v1/swagger.json", "IdentityBackend.API v1");
-                 });
+                app.UseSwagger();
+                app.UseSwaggerUI(c => c.SwaggerEndpoint("/swagger/v1/swagger.json", "IdentityBackend.API v1"));
             }
 
             app.UseStaticFiles();

@@ -48,28 +48,24 @@ namespace UserManagement.Application.Common.Dtos
     }
     public record CompanyServiceDto
     {
-        public Guid Id { get; set; }
         public Guid CompanyId { get; set; }
         public Guid ServiceId { get; set; }
     }
 
     public record CompanyExpertyDto
     {
-        public Guid Id { get; set; }
         public Guid CompanyId { get; set; }
         public Guid ExpertyId { get; set; }
     }
 
     public record UserGroupDto
     {
-        public Guid Id { get; set; }
         public Guid UserId { get; set; }
         public Guid GroupId { get; set; }
     }
 
     public record UserInterestDto
     {
-        public Guid Id { get; set; }
         public Guid UserId { get; set; }
         public Guid InterestId { get; set; }
     }
@@ -102,7 +98,7 @@ namespace UserManagement.Application.Common.Dtos
     public record GroupDto
     {
         public Guid Id { get; set; }
-        public string Title { get; set; }
+        public string Name { get; set; }
         public bool IsActive { get; set; } = false;
         public bool IsDeleted { get; set; } = false;
     }
@@ -111,7 +107,6 @@ namespace UserManagement.Application.Common.Dtos
     {
         public Guid Id { get; set; }
         public Guid UserId { get; set; }
-        public Guid CompanyId { get; set; }
         public string Status { get; set; }
         public DateTimeOffset? CreatedOn { get; set; }
     }

@@ -26,7 +26,7 @@ namespace UserManagement.API.Controllers
         }
 
         [HttpGet("{id}")]
-        public async Task<IActionResult> GetInterestById(int id)
+        public async Task<IActionResult> GetInterestById(Guid id)
         {
             _logger.LogInformation($"API call: GetInterestById with ID {id}");
             var result = await _interestService.GetInterestByIdAsync(id);
@@ -55,7 +55,7 @@ namespace UserManagement.API.Controllers
         }
 
         [HttpDelete("{id}")]
-        public async Task<IActionResult> DeleteInterest(int id)
+        public async Task<IActionResult> DeleteInterest(Guid id)
         {
             _logger.LogInformation($"API call: DeleteInterest with ID {id}");
             var result = await _interestService.DeleteInterestAsync(id);
