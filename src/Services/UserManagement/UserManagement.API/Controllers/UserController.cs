@@ -26,26 +26,26 @@ namespace UserManagement.API.Controllers
         }
 
         [HttpGet("{id}")]
-        public async Task<IActionResult> GetUser(int id)
+        public async Task<IActionResult> GetUser(Guid id)
         {
             _logger.LogInformation($"API call: GetUser with ID {id}");
             var result = await _userService.GetUserByIdAsync(id);
             return result.Success ? Ok(result) : NotFound(result.Message);
         }
 
-        [HttpPost]
-        public async Task<IActionResult> CreateUser([FromBody] UserDto userDto)
-        {
-            if (!ModelState.IsValid)
-            {
-                _logger.LogWarning("API call: CreateUser with invalid model state");
-                return BadRequest(ModelState);
-            }
+        //[HttpPost]
+        //public async Task<IActionResult> CreateUser([FromBody] UserDto userDto)
+        //{
+        //    if (!ModelState.IsValid)
+        //    {
+        //        _logger.LogWarning("API call: CreateUser with invalid model state");
+        //        return BadRequest(ModelState);
+        //    }
 
-            _logger.LogInformation("API call: CreateUser");
-            var result = await _userService.CreateUserAsync(userDto);
-            return CreatedAtAction(nameof(GetUser), new { id = result.Data.Id }, result);
-        }
+        //    _logger.LogInformation("API call: CreateUser");
+        //    var result = await _userService.CreateUserAsync(userDto);
+        //    return CreatedAtAction(nameof(GetUser), new { id = result.Data.Id }, result);
+        //}
 
         [HttpPut("{id}")]
         public async Task<IActionResult> UpdateUser(Guid id, [FromBody] UserDto userDto)
@@ -67,12 +67,12 @@ namespace UserManagement.API.Controllers
             return result.Success ? Ok(result) : NotFound(result.Message);
         }
 
-        [HttpDelete("{id}")]
-        public async Task<IActionResult> DeleteUser(int id)
-        {
-            _logger.LogInformation($"API call: DeleteUser with ID {id}");
-            var result = await _userService.DeleteUserAsync(id);
-            return result.Success ? Ok(result) : NotFound(result.Message);
-        }
+        //[HttpDelete("{id}")]
+        //public async Task<IActionResult> DeleteUser(Guid id)
+        //{
+        //    _logger.LogInformation($"API call: DeleteUser with ID {id}");
+        //    var result = await _userService.DeleteUserAsync(id);
+        //    return result.Success ? Ok(result) : NotFound(result.Message);
+        //}
     }
 }

@@ -11,9 +11,9 @@ namespace UserManagement.Application.Common.Contracts
     public interface IInterestService
     {
         Task<PagedResponse<InterestDto>> GetInterestsAsync(int pageNumber, int pageSize);
-        Task<ApiResponse<InterestDto>> GetInterestByIdAsync(int id);
+        Task<ApiResponse<InterestDto>> GetInterestByIdAsync(Guid id);
         Task<ApiResponse<InterestDto>> CreateInterestAsync(InterestDto interestDto);
         Task<ApiResponse<InterestDto>> UpdateInterestAsync(InterestDto interestDto);
-        Task<ApiResponse<bool>> DeleteInterestAsync(int id);
+        Task<ApiResponse<bool>> DeleteInterestAsync(Guid id);
     }
 }

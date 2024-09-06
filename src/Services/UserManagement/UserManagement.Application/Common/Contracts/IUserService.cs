@@ -11,9 +11,9 @@ namespace UserManagement.Application.Common.Contracts
     public interface IUserService
     {
         Task<PagedResponse<UserDto>> GetUsersAsync(int pageNumber, int pageSize);
-        Task<ApiResponse<UserDto>> GetUserByIdAsync(int id);
+        Task<ApiResponse<UserDto>> GetUserByIdAsync(Guid id);
         Task<ApiResponse<UserDto>> CreateUserAsync(UserDto userDto);
         Task<ApiResponse<UserDto>> UpdateUserAsync(UserDto userDto);
-        Task<ApiResponse<bool>> DeleteUserAsync(int id);
+        Task<ApiResponse<bool>> DeleteUserAsync(Guid id);
     }
 }

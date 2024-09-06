@@ -56,6 +56,7 @@
     <Folder Include="src\routes\" />
   </ItemGroup>
   <ItemGroup>
+    <TypeScriptCompile Include="src\config\config.ts" />
     <TypeScriptCompile Include="src\config\dbContext.ts" />
     <TypeScriptCompile Include="src\config\eventBusConfig.ts" />
     <TypeScriptCompile Include="src\config\logger.ts" />

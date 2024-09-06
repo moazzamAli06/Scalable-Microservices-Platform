@@ -38,7 +38,7 @@ const swaggerSpec = swaggerJsdoc(options);
 
 // Serve swagger docs
 const swaggerDocs = (app: Express): void => {
-    app.use('/api/swagger/index.html', swaggerUi.serve, swaggerUi.setup(swaggerSpec));
+    app.use('/swagger/index.html', swaggerUi.serve, swaggerUi.setup(swaggerSpec));
 };
 
 export default swaggerDocs;
