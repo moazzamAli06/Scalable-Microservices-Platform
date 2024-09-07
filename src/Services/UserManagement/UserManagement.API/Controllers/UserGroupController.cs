@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
 using UserManagement.Application.Common.Contracts;
 using UserManagement.Application.Common.Dtos;
 
@@ -6,6 +7,7 @@ namespace UserManagement.API.Controllers
 {
     [ApiController]
     [Route("api/[controller]")]
+    [Authorize]
     public class UserGroupController : ControllerBase
     {
         private readonly IUserGroupService _userGroupService;
