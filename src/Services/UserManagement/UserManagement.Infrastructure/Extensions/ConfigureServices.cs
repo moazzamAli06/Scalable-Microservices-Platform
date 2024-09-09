@@ -22,6 +22,7 @@ namespace UserManagement.Infrastructure.Extensions
             services.AddScoped<ICompanyService, CompanyService>();
             services.AddScoped<IServiceService, ServiceService>();
             services.AddScoped<IUserGroupService, UserGroupService>();
+            services.AddScoped<IUserInterestService, UserInterestService>();
             services.AddScoped<IBusinessPartnerRequestService, BusinessPartnerRequestService>();
             //services.AddScoped<IMailManagerService, SmtpService>();
             //services.AddScoped<IUserService, UserService>();

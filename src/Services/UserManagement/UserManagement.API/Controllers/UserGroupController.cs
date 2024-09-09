@@ -35,6 +35,13 @@ namespace UserManagement.API.Controllers
             return result.Success ? Ok(result) : NotFound(result.Message);
         }
 
+        [HttpGet("user/{userId}")]
+        public async Task<IActionResult> GetUserGroupById(string userId)
+        {
+            _logger.LogInformation($"API call: GetUserGroupById with userID {userId}");
+            var result = await _userGroupService.GetUserGroupByUserIdAsync(new Guid(userId));
+            return result.Success ? Ok(result) : NotFound(result.Message);
+        }
         [HttpPost]
         public async Task<IActionResult> CreateUserGroup([FromBody] UserGroupDto userGroupDto)
         {
@@ -56,11 +63,15 @@ namespace UserManagement.API.Controllers
             return result.Success ? Ok(result) : NotFound(result.Message);
         }
 
-        [HttpDelete("{id}")]
-        public async Task<IActionResult> DeleteUserGroup(Guid id)
+        [HttpDelete("{userId}")]
+        public async Task<IActionResult> DeleteUserGroup(Guid userId, [FromBody] UserGroupDto userGroupDto)
         {
-            _logger.LogInformation($"API call: DeleteUserGroup with ID {id}");
-            var result = await _userGroupService.DeleteUserGroupAsync(id);
+            if (userId != userGroupDto.UserId)
+            {
+                return BadRequest("UserID mismatch");
+            }
+            _logger.LogInformation($"API call: DeleteUserGroup with userID {userId}");
+            var result = await _userGroupService.DeleteUserGroupAsync(userId, userGroupDto.GroupId);
             return result.Success ? Ok(result) : NotFound(result.Message);
         }
     }
