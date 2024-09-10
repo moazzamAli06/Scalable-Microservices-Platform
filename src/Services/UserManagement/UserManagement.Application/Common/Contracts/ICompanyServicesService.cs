@@ -10,6 +10,7 @@ namespace UserManagement.Application.Common.Contracts
         Task<ApiResponse<IEnumerable<CompanyServiceDto>>> GetCompanyServiceByUserIdAsync(Guid companyId);
         Task<ApiResponse<CompanyServiceDto>> CreateCompanyServiceAsync(CompanyServiceDto companyServiceDto);
         Task<ApiResponse<CompanyServiceDto>> UpdateCompanyServiceAsync(CompanyServiceDto companyServiceDto);
+        Task<ApiResponse<List<CompanyServiceDto>>> UpdateCompanyServicesAsync(Guid companyId, List<Guid> serviceIds);
         Task<ApiResponse<bool>> DeleteCompanyServiceAsync(Guid companyId, Guid serviceId);
     }
 }

@@ -7,6 +7,7 @@ using Promentum.Shared.Common.Exceptions;
 using UserManagement.Application.Common.Contracts;
 using UserManagement.Application.Common.Dtos;
 using UserManagement.Application.Common.Dtos.Response;
+using UserManagement.Domain.Entities;
 using UserManagement.Persistence;
 
 namespace UserManagement.Infrastructure.Services;
@@ -139,7 +140,52 @@ public class CompanyServicesService : ICompanyServicesService
             throw new ApiException("Error updating company service", 500);
         }
     }
+    public async Task<ApiResponse<List<CompanyServiceDto>>> UpdateCompanyServicesAsync(Guid companyId, List<Guid> serviceIds)
+    {
+        try
+        {
+            if (!serviceIds.Any())
+            {
+                _logger.LogWarning($"No Company services found with companyId {companyId}");
+                throw new ApiException("No Company services found", 404);
+            }
 
+            _logger.LogInformation($"Updating Company servicess for companyId {companyId} with serviceIds {string.Join(", ", serviceIds)}");
+
+            // Fetch all Company services matching the companyId and serviceIds
+            var companyServices = await _context.CompanyServices
+                .Where(x => x.CompanyId == companyId && !serviceIds.Contains(x.ServiceId))
+                .ToListAsync();
+
+            if (companyServices.Any())
+            {
+                _context.CompanyServices.RemoveRange(companyServices);
+            }
+            // Update each interest
+            foreach (var item in serviceIds)
+            {
+                if (!_context.CompanyServices.Any(x => x.ServiceId == item))
+                {
+                    _context.CompanyServices.Add(new UserManagement.Domain.Entities.CompanyService { CompanyId = companyId, ServiceId = item });
+                }
+            }
+
+            await _context.SaveChangesAsync();
+
+            // Map updated interests to DTOs
+            var updatedCompanyServiceDtos = _mapper.Map<List<CompanyServiceDto>>(await _context.CompanyServices.Where(x => x.CompanyId == companyId).ToListAsync());
+            return new ApiResponse<List<CompanyServiceDto>>(true, "Company services updated successfully", updatedCompanyServiceDtos);
+        }
+        catch (ApiException ex)
+        {
+            throw ex; // Already handled
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError($"Error occurred while updating user interests for companyId {companyId} with serviceIds {string.Join(", ", serviceIds)}");
+            throw new ApiException("Error updating user interests", 500);
+        }
+    }
     public async Task<ApiResponse<bool>> DeleteCompanyServiceAsync(Guid companyId, Guid serviceId)
     {
         try

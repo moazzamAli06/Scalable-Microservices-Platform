@@ -2,6 +2,7 @@
 using Microsoft.AspNetCore.Mvc;
 using UserManagement.Application.Common.Contracts;
 using UserManagement.Application.Common.Dtos;
+using UserManagement.Infrastructure.Services;
 
 namespace UserManagement.API.Controllers
 {
@@ -27,8 +28,8 @@ namespace UserManagement.API.Controllers
             return Ok(result);
         }
 
-        [HttpGet("{ServiceId}")]
-        public async Task<IActionResult> GetCompanyServicesById(Guid ServiceId)
+        [HttpGet("company/{ServiceId}/services")]
+        public async Task<IActionResult> GetCompanyServiceById(Guid ServiceId)
         {
             _logger.LogInformation($"API call: GetCompanyServicesById with serviceID {ServiceId}");
             var result = await _companyServicesService.GetCompanyServiceByIdAsync(ServiceId);
@@ -62,7 +63,18 @@ namespace UserManagement.API.Controllers
             var result = await _companyServicesService.UpdateCompanyServiceAsync(companyServiceDto);
             return result.Success ? Ok(result) : NotFound(result.Message);
         }
+        [HttpPut("company/{companyId}/userinterests")]
+        public async Task<IActionResult> UpdateUserInterest(Guid companyId, [FromBody] List<Guid> interestIds)
+        {
+            if (companyId == Guid.Empty)
+            {
+                return BadRequest("CompanyId mismatch");
+            }
 
+            _logger.LogInformation($"API call: UpdateCompanyService with companyId {companyId}");
+            var result = await _companyServicesService.UpdateCompanyServicesAsync(companyId, interestIds);
+            return result.Success ? Ok(result) : NotFound(result.Message);
+        }
         [HttpDelete("{companyId}")]
         public async Task<IActionResult> DeleteCompanyServices(Guid companyId, [FromBody] CompanyServiceDto companyServiceDto)
         {

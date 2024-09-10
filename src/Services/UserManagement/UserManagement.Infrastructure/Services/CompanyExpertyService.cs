@@ -151,16 +151,61 @@ namespace UserManagement.Infrastructure.Services
                 throw new ApiException("Error updating company experty", 500);
             }
         }
-
-        public async Task<ApiResponse<bool>> DeleteCompanyExpertyAsync(Guid userId, Guid groupId)
+        public async Task<ApiResponse<List<CompanyExpertyDto>>> UpdateCompanyExpertiesAsync(Guid companyId, List<Guid> expertyIds)
         {
             try
             {
-                _logger.LogInformation($"Deleting company experty with companyId {userId} and expertyId {groupId}");
-                var companyExperty = await _context.CompanyExperties.FirstOrDefaultAsync(x => x.CompanyId == userId && x.ExpertyId == groupId);
+                if (!expertyIds.Any())
+                {
+                    _logger.LogWarning($"No company experty found with companyId {companyId}");
+                    throw new ApiException("No company experty found", 404);
+                }
+
+                _logger.LogInformation($"Updating company experty for companyId {companyId} with expertyIds {string.Join(", ", expertyIds)}");
+
+                // Fetch all company experty matching the userId and expertyIds
+                var companyExperties = await _context.CompanyExperties
+                    .Where(x => x.CompanyId == companyId && !expertyIds.Contains(x.ExpertyId))
+                    .ToListAsync();
+
+                if (companyExperties.Any())
+                {
+                    _context.CompanyExperties.RemoveRange(companyExperties);
+                }
+                // Update each interest
+                foreach (var item in expertyIds)
+                {
+                    if (!_context.CompanyExperties.Any(x => x.ExpertyId == item))
+                    {
+                        _context.CompanyExperties.Add(new CompanyExperty { CompanyId = companyId, ExpertyId = item });
+                    }
+                }
+
+                await _context.SaveChangesAsync();
+
+                // Map updated interests to DTOs
+                var updatedcompanyExpertyDtos = _mapper.Map<List<CompanyExpertyDto>>(await _context.CompanyExperties.Where(x => x.CompanyId == companyId).ToListAsync());
+                return new ApiResponse<List<CompanyExpertyDto>>(true, "Company experty updated successfully", updatedcompanyExpertyDtos);
+            }
+            catch (ApiException ex)
+            {
+                throw ex; // Already handled
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError($"Error occurred while updating  for companyId {companyId} with expertyIds {string.Join(", ", expertyIds)}");
+                throw new ApiException("Error updating company experty", 500);
+            }
+        }
+        public async Task<ApiResponse<bool>> DeleteCompanyExpertyAsync(Guid userId, Guid expertyId)
+        {
+            try
+            {
+                _logger.LogInformation($"Deleting company experty with companyId {userId} and expertyId {expertyId}");
+                var companyExperty = await _context.CompanyExperties.FirstOrDefaultAsync(x => x.CompanyId == userId && x.ExpertyId == expertyId);
                 if (companyExperty == null)
                 {
-                    _logger.LogWarning($"Company experty with userID {userId} and groupId {groupId} not found");
+                    _logger.LogWarning($"Company experty with userID {userId} and expertyId {expertyId} not found");
                     throw new ApiException("Company experty not found", 404);
                 }
 
@@ -175,7 +220,7 @@ namespace UserManagement.Infrastructure.Services
             }
             catch (Exception ex)
             {
-                _logger.LogError($"Error occurred while deleting company experty with userID {userId} and groupId {groupId}: {ex.Message}");
+                _logger.LogError($"Error occurred while deleting company experty with userID {userId} and expertyId {expertyId}: {ex.Message}");
                 throw new ApiException("Error deleting company experty", 500);
             }
         }

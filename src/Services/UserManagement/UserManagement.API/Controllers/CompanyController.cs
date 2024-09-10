@@ -22,17 +22,27 @@ namespace UserManagement.API.Controllers
         [HttpGet]
         public async Task<IActionResult> GetCompanies(int pageNumber = 1, int pageSize = 10)
         {
-            _logger.LogInformation("API call: GetCompanies");
+            _logger.LogInformation("API call: GetCompanies with pageNumber: {PageNumber}, pageSize: {PageSize}", pageNumber, pageSize);
+
             var result = await _companyService.GetCompaniesAsync(pageNumber, pageSize);
+
             return Ok(result);
         }
 
-        [HttpGet("{id}")]
-        public async Task<IActionResult> GetCompany(int id)
+        [HttpGet("{id:guid}")]
+        public async Task<IActionResult> GetCompany(Guid id)
         {
-            _logger.LogInformation($"API call: GetCompany with ID {id}");
+            _logger.LogInformation("API call: GetCompany with ID: {CompanyId}", id);
+
             var result = await _companyService.GetCompanyByIdAsync(id);
-            return result.Success ? Ok(result) : NotFound(result.Message);
+
+            if (!result.Success)
+            {
+                _logger.LogWarning("GetCompany failed for ID: {CompanyId}, Reason: {Reason}", id, result.Message);
+                return NotFound(result.Message);
+            }
+
+            return Ok(result);
         }
 
         [HttpPost]
@@ -40,42 +50,65 @@ namespace UserManagement.API.Controllers
         {
             if (!ModelState.IsValid)
             {
-                _logger.LogWarning("API call: CreateCompany with invalid model state");
+                _logger.LogWarning("API call: CreateCompany failed due to invalid model state");
                 return BadRequest(ModelState);
             }
 
-            _logger.LogInformation("API call: CreateCompany");
+            _logger.LogInformation("API call: CreateCompany with Name: {CompanyName}", companyDto.Name);
+
             var result = await _companyService.CreateCompanyAsync(companyDto);
+
+            if (!result.Success)
+            {
+                _logger.LogWarning("CreateCompany failed for Name: {CompanyName}, Reason: {Reason}", companyDto.Name, result.Message);
+                return BadRequest(result.Message);
+            }
+
             return CreatedAtAction(nameof(GetCompany), new { id = result.Data.Id }, result);
         }
 
-        [HttpPut("{id}")]
+        [HttpPut("{id:guid}")]
         public async Task<IActionResult> UpdateCompany(Guid id, [FromBody] CompanyDto companyDto)
         {
             if (id != companyDto.Id)
             {
-                _logger.LogWarning("API call: UpdateCompany with mismatched ID");
+                _logger.LogWarning("API call: UpdateCompany failed due to ID mismatch. Route ID: {RouteId}, DTO ID: {DtoId}", id, companyDto.Id);
                 return BadRequest("Company ID mismatch");
             }
 
             if (!ModelState.IsValid)
             {
-                _logger.LogWarning("API call: UpdateCompany with invalid model state");
+                _logger.LogWarning("API call: UpdateCompany failed due to invalid model state");
                 return BadRequest(ModelState);
             }
 
-            _logger.LogInformation($"API call: UpdateCompany with ID {id}");
+            _logger.LogInformation("API call: UpdateCompany with ID: {CompanyId}", id);
+
             var result = await _companyService.UpdateCompanyAsync(companyDto);
-            return result.Success ? Ok(result) : NotFound(result.Message);
+
+            if (!result.Success)
+            {
+                _logger.LogWarning("UpdateCompany failed for ID: {CompanyId}, Reason: {Reason}", id, result.Message);
+                return NotFound(result.Message);
+            }
+
+            return Ok(result);
         }
 
-        [HttpDelete("{id}")]
-        public async Task<IActionResult> DeleteCompany(int id)
+        [HttpDelete("{id:guid}")]
+        public async Task<IActionResult> DeleteCompany(Guid id)
         {
-            _logger.LogInformation($"API call: DeleteCompany with ID {id}");
+            _logger.LogInformation("API call: DeleteCompany with ID: {CompanyId}", id);
+
             var result = await _companyService.DeleteCompanyAsync(id);
-            return result.Success ? Ok(result) : NotFound(result.Message);
+
+            if (!result.Success)
+            {
+                _logger.LogWarning("DeleteCompany failed for ID: {CompanyId}, Reason: {Reason}", id, result.Message);
+                return NotFound(result.Message);
+            }
+
+            return Ok(result);
         }
     }
-
 }
