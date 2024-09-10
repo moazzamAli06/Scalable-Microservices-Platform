@@ -46,7 +46,7 @@ namespace UserManagement.API.Controllers
         [HttpPost]
         public async Task<IActionResult> CreateService([FromBody] ServiceDto serviceDto)
         {
-            _logger.LogInformation("API call: CreateService with Name: {ServiceName}", serviceDto.Name);
+            _logger.LogInformation("API call: CreateService with Name: {ServiceName}", serviceDto.Title);
 
             var result = await _serviceService.CreateServiceAsync(serviceDto);
             return CreatedAtAction(nameof(GetServiceById), new { id = result.Data.Id }, result);
