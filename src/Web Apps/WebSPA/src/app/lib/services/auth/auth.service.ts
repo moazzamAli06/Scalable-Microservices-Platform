@@ -27,8 +27,11 @@ export class AuthService {
     return this.http.get<InterestResponse>(`${environment.API_BASE_URL}/us/Interest?pageNumber=1&pageSize=100`);
   }
 
-  saveUserInterests(): Observable<Interest[]> {
-    return this.http.get<InterestResponse>(`${environment.API_BASE_URL}/us/Interest?pageNumber=1&pageSize=100`);
+  saveUserInterests(userId: string, userInterests: string[]): Observable<InterestResponse> {
+    return this.http.put<InterestResponse>(
+      `${environment.API_BASE_URL}/us/UserInterest${userId}/interests`,
+      userInterests,
+    );
   }
 
   login(user: Login): Observable<AuthResponse> {

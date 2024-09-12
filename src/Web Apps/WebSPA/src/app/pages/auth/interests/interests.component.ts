@@ -77,6 +77,11 @@ export class InterestsComponent {
   }
 
   onSubmit(): void {
+    this._authService.saveUserInterests(this.userId, this.selectedInterestIds).subscribe(response => {
+      if (response) {
+        this._router.navigate(['/']);
+      }
+    });
     console.log(this.interestsForm.value);
     // Perform saving logic here
   }
