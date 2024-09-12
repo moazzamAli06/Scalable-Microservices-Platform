@@ -17,7 +17,8 @@ import { PageTitleComponent } from '../page-title/page-title.component';
   styleUrls: ['./interests.component.css'],
 })
 export class InterestsComponent {
-  interests: Interest[] = [
+  interests: Interest[] = [];
+  /* interests: Interest[] = [
     { id: 1, title: 'Software Development', image: 'https://picsum.photos/170' },
     { id: 2, title: 'AI and Machine Learning', image: 'https://picsum.photos/170' },
     { id: 3, title: 'Data Science', image: 'https://picsum.photos/170' },
@@ -35,14 +36,24 @@ export class InterestsComponent {
     { id: 15, title: 'Finance Apps', image: 'https://picsum.photos/170' },
     { id: 16, title: 'Pharmaceuticals and Supplements', image: 'https://picsum.photos/170' },
   ];
-
-  selectedInterestIds: Set<number> = new Set<number>();
+ */
+  selectedInterestIds: Set<string> = new Set<string>();
 
   interestsForm: FormGroup;
 
   constructor(private fb: FormBuilder, private _authService: AuthService, private _router: Router) {
     this.interestsForm = this.fb.group({
       selectedInterests: this.fb.array([]),
+    });
+  }
+
+  ngOnInit(): void {
+    this._authService.getInterests().subscribe(response => {
+      if (response.data.length > 0) {
+        this.interests = response.data.map(interest => {
+          return { ...interest, imageUrl: 'https://picsum.photos/170' };
+        });
+      }
     });
   }
 
