@@ -45,7 +45,7 @@ namespace UserManagement.Infrastructure.Services
             }
         }
 
-        public async Task<ApiResponse<CompanyDto>> GetCompanyByIdAsync(int id)
+        public async Task<ApiResponse<CompanyDto>> GetCompanyByIdAsync(Guid id)
         {
             try
             {
@@ -119,7 +119,7 @@ namespace UserManagement.Infrastructure.Services
             }
         }
 
-        public async Task<ApiResponse<bool>> DeleteCompanyAsync(int id)
+        public async Task<ApiResponse<bool>> DeleteCompanyAsync(Guid id)
         {
             try
             {

@@ -13,6 +13,7 @@ namespace UserManagement.Application.Common.Dtos
         public string? PhoneNumber { get; set; }
         public string? SocialMediaUrl { get; set; }
         public string? ImageUrl { get; set; }
+        public Visibility ProfileVisibility { get; set; } = Visibility.Anyone;
         public bool IsBusinessPartner { get; set; }
         public Guid? AdvisorId { get; set; }
         public bool IsActive { get; set; }
@@ -40,6 +41,12 @@ namespace UserManagement.Application.Common.Dtos
         public Guid? ModifiedBy { get; set; }
         public DateTimeOffset? ModifiedOn { get; set; }
         public bool IsDeleted { get; set; } = false;
+    }
+    public enum Visibility
+    {
+        OnlyMe,
+        OnlyConnects,
+        Anyone
     }
     public enum CompanyType
     {
