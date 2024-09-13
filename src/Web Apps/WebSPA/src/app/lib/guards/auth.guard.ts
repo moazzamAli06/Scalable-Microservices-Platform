@@ -65,5 +65,5 @@ export const interestGaurd: CanMatchFn = (_: Route, __: UrlSegment[]) => {
 
   return storage.getItem('appSession')
     ? true // Allow access to the route
-    : true; // router.createUrlTree(['/auth/login']); // Redirect to login if not authenticated
+    : router.createUrlTree(['/auth/login']); // Redirect to login if not authenticated
 };

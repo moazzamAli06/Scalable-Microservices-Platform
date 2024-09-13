@@ -29,7 +29,7 @@ export class AuthService {
 
   saveUserInterests(userId: string, userInterests: string[]): Observable<InterestResponse> {
     return this.http.put<InterestResponse>(
-      `${environment.API_BASE_URL}/us/UserInterest${userId}/interests`,
+      `${environment.API_BASE_URL}/us/UserInterest/${userId}/interests`,
       userInterests,
     );
   }

@@ -8,6 +8,7 @@ import { AuthService } from '@lib/services';
 import { TranslateModule } from '@ngx-translate/core';
 import { HeaderComponent } from '../header/header.component';
 import { PageTitleComponent } from '../page-title/page-title.component';
+import { storage } from '@lib/utils';
 
 @Component({
   selector: 'app-interests',
@@ -77,16 +78,18 @@ export class InterestsComponent {
   }
 
   onSubmit(): void {
-    this._authService.saveUserInterests(this.userId, this.selectedInterestIds).subscribe(response => {
+    const decodedToken = storage.decodeToken(storage.getItem('appSession')?.accessToken as string);
+    const sid = decodedToken['http://schemas.xmlsoap.org/ws/2005/05/identity/claims/sid'];
+    this._authService.saveUserInterests(sid, Array.from(this.selectedInterestIds)).subscribe(response => {
       if (response) {
+        this._authService.isAuthenticated$.next(true);
         this._router.navigate(['/']);
       }
     });
-    console.log(this.interestsForm.value);
-    // Perform saving logic here
   }
 
   onSkip(): void {
-    console.log('Skipped');
+    this._authService.isAuthenticated$.next(true);
+    this._router.navigate(['/']);
   }
 }

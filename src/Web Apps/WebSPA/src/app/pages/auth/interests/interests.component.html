@@ -50,7 +50,7 @@
         [text]="'auth.interests.form.skip' | translate"
         [type]="'button'"
         [class]="'text-lg inline-block mt-4 focus:ring-0 link-primary font-semibold'"
-        [click]="onSkip"
+        (click)="onSkip()"
       />
     </section>
   </div>

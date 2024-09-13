@@ -1,4 +1,5 @@
 import { StorageObjectData, StorageObjectType } from './storage.types';
+import { jwtDecode } from 'jwt-decode';
 
 type StorageOptions = {
   api?: 'LocalStorage' | 'SessionStorage';
@@ -37,9 +38,19 @@ function clear(options?: StorageOptions): void {
   api.clear();
 }
 
+function decodeToken(token: string): any {
+  try {
+    return jwtDecode(token);
+  } catch (error) {
+    console.error('Invalid token:', error);
+    return null;
+  }
+}
+
 export const storage = {
   getItem,
   setItem,
   removeItem,
   clear,
+  decodeToken,
 };
