@@ -19,25 +19,6 @@ import { storage } from '@lib/utils';
 })
 export class InterestsComponent {
   interests: Interest[] = [];
-  /* interests: Interest[] = [
-    { id: 1, title: 'Software Development', image: 'https://picsum.photos/170' },
-    { id: 2, title: 'AI and Machine Learning', image: 'https://picsum.photos/170' },
-    { id: 3, title: 'Data Science', image: 'https://picsum.photos/170' },
-    { id: 4, title: 'Cybersecurity', image: 'https://picsum.photos/170' },
-    { id: 5, title: 'Web Development', image: 'https://picsum.photos/170' },
-    { id: 6, title: 'Mobile Development', image: 'https://picsum.photos/170' },
-    { id: 7, title: 'Game Development', image: 'https://picsum.photos/170' },
-    { id: 8, title: 'UI/UX Design', image: 'https://picsum.photos/170' },
-    { id: 9, title: 'Backend Development', image: 'https://picsum.photos/170' },
-    { id: 10, title: 'DevOps', image: 'https://picsum.photos/170' },
-    { id: 11, title: 'Cloud Computing', image: 'https://picsum.photos/170' },
-    { id: 12, title: 'Databases', image: 'https://picsum.photos/170' },
-    { id: 13, title: 'Health and Fitness Apps', image: 'https://picsum.photos/170' },
-    { id: 14, title: 'Education Apps', image: 'https://picsum.photos/170' },
-    { id: 15, title: 'Finance Apps', image: 'https://picsum.photos/170' },
-    { id: 16, title: 'Pharmaceuticals and Supplements', image: 'https://picsum.photos/170' },
-  ];
- */
   selectedInterestIds: Set<string> = new Set<string>();
 
   interestsForm: FormGroup;
