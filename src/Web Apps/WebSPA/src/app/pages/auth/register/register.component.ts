@@ -11,7 +11,6 @@ import { TranslateModule } from '@ngx-translate/core';
 import { PlanType, User } from '../../../lib/interfaces/user.interface';
 import { HeaderComponent } from '../header/header.component';
 import { PageTitleComponent } from '../page-title/page-title.component';
-
 @Component({
   standalone: true,
   imports: [
