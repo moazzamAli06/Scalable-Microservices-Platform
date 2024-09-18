@@ -1,0 +1,70 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: identity-deployment
+  labels:
+    app: identity
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: identity
+  template:
+    metadata:
+      labels:
+        app: identity
+    spec:
+      containers:
+      - name: identity
+        image: moazzamali06/identityapi:latest
+        ports:
+        - containerPort: 443
+        - containerPort: 80
+        env:
+        - name: ASPNETCORE_ENVIRONMENT
+          value: "Development"
+        - name: ASPNETCORE_URLS
+          value: "https://+;http://+"
+        - name: ASPNETCORE_HTTPS_PORT
+          value: "6001"
+        - name: ASPNETCORE_Kestrel__Certificates__Default__Password
+          value: "P@ssw0rd"
+        - name: ASPNETCORE_Kestrel__Certificates__Default__Path
+          value: "/app/certs/localhost.cert.pfx"
+        - name: ConnectionString
+          value: Host=postgres;Database=Promentum.IdentityDb;Username=postgres;Password=postgres
+        - name: EventBusConnection
+          value: "rabbitmq"
+        - name: EventBusPort
+          value: "5672"
+        - name: EventBusUserName
+          value: "guest"
+        - name: EventBusPassword
+          value: "guest"
+        - name: EventBusRetryCount
+          value: "5"
+        - name: QueueName
+          value: "Identity_Queue"
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: identity-service
+  labels:
+    app: identity
+spec:
+  selector:
+    app: identity
+  ports:
+  - protocol: TCP
+    port: 443
+    targetPort: 443
+    nodePort: 32001  # NodePort for HTTPS
+    name: https
+  - protocol: TCP
+    port: 80
+    targetPort: 80
+    nodePort: 32000  # NodePort for HTTP
+    name: http
+  type: NodePort
+
