@@ -29,6 +29,7 @@ import EventBusFactory from './integrationEvents/eventBusFactory';
 
 import EventBus from './integrationEvents/eventBus';
 import IdentityUserOnboardedIntegrationEventHandler from './integrationEvents/handlers/IdentityUserOnboardedIntegrationEventHandler';
+import AddOrUpdateInterestIntegrationEventHandler from './integrationEvents/handlers/AddOrUpdateInterestIntegrationEventHandler';
 
 
 const app: Application = express();
@@ -80,6 +81,7 @@ async function configureEventBus() {
         const eventBus: EventBus = EventBusFactory.create(eventBusType, eventBusConfig);
         await eventBus.connect();
         await eventBus.subscribe('IdentityUserOnboardedIntegrationEvent', IdentityUserOnboardedIntegrationEventHandler);
+        await eventBus.subscribe('AddOrUpdateInterestIntegrationEvent', AddOrUpdateInterestIntegrationEventHandler);
 
         console.log('Event Bus configured and subscriptions set up');
     } catch (error) {

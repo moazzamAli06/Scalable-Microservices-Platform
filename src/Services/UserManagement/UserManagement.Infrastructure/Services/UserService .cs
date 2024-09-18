@@ -122,6 +122,45 @@ namespace UserManagement.Infrastructure.Services
                 throw new ApiException("Error updating user", 500);
             }
         }
+        public async Task<ApiResponse<bool>> UpdateSensitiveProfileFieldVisbility(Guid userId, SensitiveProfileFields sensitiveProfileFields, bool status)
+        {
+            try
+            {
+                _logger.LogInformation($"Updating user email visibility with userId {userId}");
+                var user = await _context.Users.FindAsync(userId);
+                if (user == null)
+                {
+                    _logger.LogWarning($"User with userID {userId} not found");
+                    throw new ApiException("User not found", 404);
+                }
+
+                switch (sensitiveProfileFields)
+                {
+                    case SensitiveProfileFields.Email:
+                        user.IsEmailVisible = status;
+                        break;
+                    case SensitiveProfileFields.PhoneNumber:
+                        user.IsPhoneNumberVisible = status;
+                        break;
+                    case SensitiveProfileFields.SocailMediaUrl:
+                        user.IsSocialMediaUrlVisible = status; 
+                        break;
+                }
+
+                await _context.SaveChangesAsync();
+
+                return new ApiResponse<bool>(true, $"Profile field {sensitiveProfileFields} visibility updated", true);
+            }
+            catch (ApiException ex)
+            {
+                throw ex; // Already handled
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError($"Error occurred while updating user profile field {sensitiveProfileFields} visibility with userID {userId}: {ex.Message}");
+                throw new ApiException("Error visibility updated user profile field", 500);
+            }
+        }
         public async Task<ApiResponse<bool>> DeleteUserAsync(Guid id)
         {
             try

@@ -15,6 +15,9 @@ namespace UserManagement.Domain.Entities
         public Visibility ProfileVisibility { get; set; } = Visibility.Anyone;
         public bool IsBusinessPartner { get; set; }
         public Guid? AdvisorId { get; set; }
+        public bool IsEmailVisible { get; set; } = false;
+        public bool IsPhoneNumberVisible { get; set; } = false;
+        public bool IsSocialMediaUrlVisible { get; set; } = false;
         public bool IsActive { get; set; }
         public virtual ICollection<UserGroup> UserGroups { get; set; }
         public virtual ICollection<Company> Companies { get; set; }
