@@ -20,14 +20,16 @@ spec:
         ports:
         - containerPort: 5432
         env:
+        - name: POSTGRES_DB
+          value: Promentum.IdentityDb
         - name: POSTGRES_USER
-          value: postgres 
+          value: postgres
           # valueFrom:
           #   secrectKeyRef:
           #     name: postgres-user
           #     key: postgres-user
         - name: POSTGRES_PASSWORD
-          value: postgres 
+          value: postgres
           # valueFrom:
           #   secrectKeyRef:
           #     name: postgres-secret
@@ -39,7 +41,7 @@ metadata:
   name: postgres-service
 spec:
   selector:
-    app.kubernetes.io/name: postgres
+    app: postgres
   ports:
     - protocol: TCP
       port: 5432

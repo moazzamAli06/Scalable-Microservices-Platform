@@ -28,7 +28,7 @@ spec:
           #     name: rabbitmq-secrets
           #     key: rabbitmq-username
         - name: RABBITMQ_DEFAULT_PASS
-        value: guest
+          value: guest
           # valueFrom:
           #   secretKeyRef:
           #     name: rabbitmq-secrets

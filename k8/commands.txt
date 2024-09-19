@@ -1,0 +1,8 @@
+kubectl port-forward svc/postgres-service 15432:5432
+
+psql -h localhost -p 15432 -U postgres -d Promentum.IdentityDb
+
+On Windows
+
+netstat -ano | findstr :5432
+
