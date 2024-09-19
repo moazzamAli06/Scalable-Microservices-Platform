@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component } from '@angular/core';
+import { Component, Input } from '@angular/core';
 import { FormArray, FormBuilder, FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { ButtonComponent } from '@lib/components/shared/button/button.component';
 import { Interest } from '@lib/interfaces';
@@ -15,6 +15,9 @@ import { PageTitleComponent } from '../page-title/page-title.component';
   styleUrls: ['./interests.component.css'],
 })
 export class InterestsComponent {
+  
+  @Input() title: boolean = true;
+  @Input() action: boolean = true;
   interests: Interest[] = [
     { id: 1, title: 'Software Development', image: 'https://picsum.photos/170' },
     { id: 2, title: 'AI and Machine Learning', image: 'https://picsum.photos/170' },

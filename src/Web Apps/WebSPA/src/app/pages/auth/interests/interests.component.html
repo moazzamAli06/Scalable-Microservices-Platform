@@ -1,7 +1,7 @@
 <main>
-  <app-auth-header></app-auth-header>
+  <app-auth-header *ngIf="title"></app-auth-header>
   <div class="container flex flex-col items-center justify-center text-center">
-    <app-auth-page-title [title]="'auth.interests.title' | translate">
+    <app-auth-page-title *ngIf="title" [title]="'auth.interests.title' | translate">
       {{ 'auth.interests.description' | translate }}
     </app-auth-page-title>
     <section class="interests-container py-16">
@@ -40,6 +40,7 @@
         </div>
 
         <app-button
+          *ngIf="action"
           [text]="'auth.interests.form.submit' | translate"
           [disabled]="!selectedInterests.length"
           [type]="'submit'"
@@ -47,6 +48,7 @@
         />
       </form>
       <app-button
+        *ngIf="action"
         [text]="'auth.interests.form.skip' | translate"
         [type]="'link'"
         [class]="'text-lg inline-block mt-4 focus:ring-0 link-primary font-semibold'"
