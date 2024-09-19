@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
 using UserManagement.Application.Common.Contracts;
 using UserManagement.Application.Common.Dtos;
 
@@ -6,6 +7,7 @@ namespace UserManagement.API.Controllers
 {
     [ApiController]
     [Route("api/[controller]")]
+    [Authorize]
     public class UserGroupController : ControllerBase
     {
         private readonly IUserGroupService _userGroupService;
@@ -33,32 +35,43 @@ namespace UserManagement.API.Controllers
             return result.Success ? Ok(result) : NotFound(result.Message);
         }
 
+        [HttpGet("user/{userId}")]
+        public async Task<IActionResult> GetUserGroupById(string userId)
+        {
+            _logger.LogInformation($"API call: GetUserGroupById with userID {userId}");
+            var result = await _userGroupService.GetUserGroupByUserIdAsync(new Guid(userId));
+            return result.Success ? Ok(result) : NotFound(result.Message);
+        }
         [HttpPost]
         public async Task<IActionResult> CreateUserGroup([FromBody] UserGroupDto userGroupDto)
         {
             _logger.LogInformation("API call: CreateUserGroup");
             var result = await _userGroupService.CreateUserGroupAsync(userGroupDto);
-            return CreatedAtAction(nameof(GetUserGroupById), new { id = result.Data.Id }, result);
+            return CreatedAtAction(nameof(userGroupDto), result);
         }
 
-        [HttpPut("{id}")]
-        public async Task<IActionResult> UpdateUserGroup(Guid id, [FromBody] UserGroupDto userGroupDto)
+        [HttpPut("{userId}")]
+        public async Task<IActionResult> UpdateUserGroup(Guid userId, [FromBody] UserGroupDto userGroupDto)
         {
-            if (id != userGroupDto.Id)
+            if (userId != userGroupDto.UserId)
             {
-                return BadRequest("ID mismatch");
+                return BadRequest("UserID mismatch");
             }
 
-            _logger.LogInformation($"API call: UpdateUserGroup with ID {id}");
+            _logger.LogInformation($"API call: UpdateUserGroup with userID {userId}");
             var result = await _userGroupService.UpdateUserGroupAsync(userGroupDto);
             return result.Success ? Ok(result) : NotFound(result.Message);
         }
 
-        [HttpDelete("{id}")]
-        public async Task<IActionResult> DeleteUserGroup(Guid id)
+        [HttpDelete("{userId}")]
+        public async Task<IActionResult> DeleteUserGroup(Guid userId, [FromBody] UserGroupDto userGroupDto)
         {
-            _logger.LogInformation($"API call: DeleteUserGroup with ID {id}");
-            var result = await _userGroupService.DeleteUserGroupAsync(id);
+            if (userId != userGroupDto.UserId)
+            {
+                return BadRequest("UserID mismatch");
+            }
+            _logger.LogInformation($"API call: DeleteUserGroup with userID {userId}");
+            var result = await _userGroupService.DeleteUserGroupAsync(userId, userGroupDto.GroupId);
             return result.Success ? Ok(result) : NotFound(result.Message);
         }
     }

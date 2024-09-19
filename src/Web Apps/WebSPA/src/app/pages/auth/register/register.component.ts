@@ -2,14 +2,15 @@
 import { CommonModule } from '@angular/common';
 import { Component } from '@angular/core';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
-import { Router, RouterModule } from '@angular/router';
+import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import { ButtonComponent } from '@lib/components/shared/button/button.component';
 import { InputComponent } from '@lib/components/shared/input/input.component';
-import { formValidations } from '@lib/utils';
+import { AuthService } from '@lib/services';
+import { formValidations, storage } from '@lib/utils';
 import { TranslateModule } from '@ngx-translate/core';
+import { PlanType, User } from '../../../lib/interfaces/user.interface';
 import { HeaderComponent } from '../header/header.component';
 import { PageTitleComponent } from '../page-title/page-title.component';
-
 @Component({
   standalone: true,
   imports: [
@@ -28,8 +29,15 @@ export class RegisterComponent {
   signupForm: FormGroup;
   hidePassword = true;
   hideConfirmPassword = true;
+  plan = '';
+  isValidPlan = true;
 
-  constructor(private _fb: FormBuilder, private _router: Router) {
+  constructor(
+    private _fb: FormBuilder,
+    private _router: Router,
+    private _activatedRoute: ActivatedRoute,
+    private _authService: AuthService,
+  ) {
     this.signupForm = this._fb.group(
       {
         name: ['', [Validators.required, Validators.maxLength(50)]],
@@ -41,6 +49,9 @@ export class RegisterComponent {
       },
       { validators: formValidations.passwordMatchValidator },
     );
+    this._activatedRoute.queryParams.subscribe(params => {
+      this.plan = params['plan'];
+    });
   }
 
   togglePasswordVisibility(): void {
@@ -56,7 +67,36 @@ export class RegisterComponent {
       this.signupForm.markAllAsTouched();
       return;
     }
-    console.log('Form Submitted', this.signupForm.value);
-    this._router.navigate(['/auth/interests']);
+    if (
+      ![
+        'BusinessPartner',
+        'Promentum',
+        'Entrepreneur-free',
+        'Entrepreneur-Essential',
+        'Entrepreneur-Advanced',
+        'Entrepreneur-Extensive',
+        'Investor',
+        'Advisor',
+      ].includes(this.plan)
+    ) {
+      this.isValidPlan = false;
+      return;
+    }
+    const User: User = {
+      name: this.signupForm.value.name,
+      email: this.signupForm.value.email,
+      password: this.signupForm.value.password,
+      plan: this.plan as PlanType,
+    };
+    this._authService.register(User).subscribe(response => {
+      if (response.succeeded) {
+        storage.setItem('appSession', {
+          accessToken: response?.data.accessToken,
+          refreshToken: response?.data.refreshToken,
+        });
+        // this._authService.isAuthenticated$.next(true);
+        this._router.navigate(['/auth/interests']);
+      }
+    });
   }
 }

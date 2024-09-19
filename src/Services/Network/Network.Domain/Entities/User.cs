@@ -14,5 +14,7 @@ namespace Network.Domain.Entities
         public virtual ICollection<Connect> ConnectedUsers { get; set; }
         public virtual ICollection<Message> SentMessages { get; set; }
         public virtual ICollection<Message> ReceivedMessages { get; set; }
+        public virtual ICollection<InvitationRequest> SentInvitationRequests { get; set; }
+        public virtual ICollection<InvitationRequest> ReceivedInvitationRequests { get; set; }
     }
 }

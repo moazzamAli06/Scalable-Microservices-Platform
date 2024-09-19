@@ -1,6 +1,8 @@
 ﻿using AutoMapper;
+using Microsoft.AspNetCore.Http;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
+using Promentum.Shared.Common.Contract;
 using Promentum.Shared.Common.Exceptions;
 using System;
 using System.Collections.Generic;
@@ -18,14 +20,16 @@ namespace UserManagement.Infrastructure.Services
     public class UserService : IUserService
     {
         private readonly UserManagementDbContext _context;
+        private readonly IStorageManagerService _storageManagerService;
         private readonly IMapper _mapper;
         private readonly ILogger<UserService> _logger;
 
-        public UserService(UserManagementDbContext context, IMapper mapper, ILogger<UserService> logger)
+        public UserService(UserManagementDbContext context, IStorageManagerService storageManagerService, IMapper mapper, ILogger<UserService> logger)
         {
             _context = context;
             _mapper = mapper;
             _logger = logger;
+            _storageManagerService = storageManagerService;
         }
 
         public async Task<PagedResponse<UserDto>> GetUsersAsync(int pageNumber, int pageSize)
@@ -45,7 +49,7 @@ namespace UserManagement.Infrastructure.Services
             }
         }
 
-        public async Task<ApiResponse<UserDto>> GetUserByIdAsync(int id)
+        public async Task<ApiResponse<UserDto>> GetUserByIdAsync(Guid id)
         {
             try
             {
@@ -118,8 +122,7 @@ namespace UserManagement.Infrastructure.Services
                 throw new ApiException("Error updating user", 500);
             }
         }
-
-        public async Task<ApiResponse<bool>> DeleteUserAsync(int id)
+        public async Task<ApiResponse<bool>> DeleteUserAsync(Guid id)
         {
             try
             {
@@ -146,5 +149,49 @@ namespace UserManagement.Infrastructure.Services
                 throw new ApiException("Error deleting user", 500);
             }
         }
+
+        public async Task<ApiResponse<string>> UpdateProfileImage(Guid userId, IFormFile? image)
+        {
+            _logger.LogInformation($"Going to upload image for userId = {userId}");
+
+            try
+            {
+                string uploadedImageUrl = await _storageManagerService.UploadImageAndGetUrl(image);
+
+                var entity = await _context.Users.FirstOrDefaultAsync(x => x.Id == userId);
+
+                if (entity == null)
+                {
+                    _logger.LogWarning($"User with ID {userId} not found");
+                    throw new ApiException("User not found", 404);
+                }
+
+                entity.ImageUrl = uploadedImageUrl;
+                await _context.SaveChangesAsync();
+
+                return new ApiResponse<string>(true, "profile image updated",uploadedImageUrl);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "An error occurred while updating the profile image");
+                throw new ApiException("An error occurred while updating the profile image", 500);
+            }
+
+            
+        }
+        public async Task<bool> RemoveImage(Guid userId)
+        {
+            _logger.LogInformation($"Going to delelte image for company");
+            var entity = await _context.Users.FirstAsync(x => x.Id == userId);
+
+            if (entity != null)
+            {
+                entity.ImageUrl = await _storageManagerService.DeleteImage(entity.ImageUrl) == true ? string.Empty : entity.ImageUrl;
+
+                return await _context.SaveChangesAsync() > 0 ? true : false;
+            }
+            return false;
+        }
+
     }
 }

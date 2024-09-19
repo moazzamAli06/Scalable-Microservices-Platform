@@ -1,7 +1,8 @@
 import { HttpClient, provideHttpClient, withInterceptors } from '@angular/common/http';
 import { ApplicationConfig, importProvidersFrom } from '@angular/core';
 import { provideRouter, withComponentInputBinding } from '@angular/router';
-import { jwtInterceptor, serverErrorInterceptor } from '@lib/interceptors';
+import { HttpInterceptorService, jwtInterceptor, serverErrorInterceptor } from '@lib/interceptors';
+import { ErrorHandlerService } from '@lib/services/error-handler/error-handler.service';
 import { TranslateLoader, TranslateModule } from '@ngx-translate/core';
 import { TranslateHttpLoader } from '@ngx-translate/http-loader';
 import { routes } from './app.routes';
@@ -21,8 +22,9 @@ export const appConfig: ApplicationConfig = {
           useFactory: httpLoaderFactory,
           deps: [HttpClient],
         },
-      })
+      }),
     ),
-    provideHttpClient(withInterceptors([serverErrorInterceptor, jwtInterceptor])),
+    provideHttpClient(withInterceptors([serverErrorInterceptor, jwtInterceptor, HttpInterceptorService])),
+    ErrorHandlerService,
   ],
 };

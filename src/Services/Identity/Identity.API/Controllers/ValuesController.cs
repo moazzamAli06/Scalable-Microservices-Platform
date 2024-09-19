@@ -12,7 +12,7 @@ namespace Identity.API.Controllers
 	{
 		// GET: api/<ValuesController>
 		[HttpGet("Get-Entrepreneur-free")]
-        [Authorize(Policy = "Resource.download_free")]
+        //[Authorize(Policy = "Resource.download_free")]
         public IEnumerable<string> Get()
 		{
 			return new string[] { "value1", "value2" };

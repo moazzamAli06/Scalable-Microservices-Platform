@@ -45,7 +45,7 @@ namespace UserManagement.Infrastructure.Services
             }
         }
 
-        public async Task<ApiResponse<InterestDto>> GetInterestByIdAsync(int id)
+        public async Task<ApiResponse<InterestDto>> GetInterestByIdAsync(Guid id)
         {
             try
             {
@@ -119,7 +119,7 @@ namespace UserManagement.Infrastructure.Services
             }
         }
 
-        public async Task<ApiResponse<bool>> DeleteInterestAsync(int id)
+        public async Task<ApiResponse<bool>> DeleteInterestAsync(Guid id)
         {
             try
             {

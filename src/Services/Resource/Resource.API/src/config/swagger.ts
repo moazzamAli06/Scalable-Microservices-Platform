@@ -26,7 +26,7 @@ const swaggerDefinition = {
         }
     ],
 };
-console.log(`https://${host}:${HTTPS_PORT}`);
+//console.log(`https://${host}:${HTTPS_PORT}`);
 // Options for the swagger docs
 const options: Options = {
     swaggerDefinition,

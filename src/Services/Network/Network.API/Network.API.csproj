@@ -23,8 +23,4 @@
     <ProjectReference Include="..\Network.Infrastructure\Network.Infrastructure.csproj" />
   </ItemGroup>
 
-  <ItemGroup>
-    <Folder Include="Controllers\" />
-  </ItemGroup>
-
 </Project>

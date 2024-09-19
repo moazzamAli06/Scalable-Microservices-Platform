@@ -1,4 +1,6 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
+using Promentum.Shared.Common.Contract;
 using UserManagement.Application.Common.Contracts;
 using UserManagement.Application.Common.Dtos;
 
@@ -6,6 +8,7 @@ namespace UserManagement.API.Controllers
 {
     [ApiController]
     [Route("api/[controller]")]
+    [Authorize]
     public class UserController : ControllerBase
     {
         private readonly IUserService _userService;
@@ -26,26 +29,26 @@ namespace UserManagement.API.Controllers
         }
 
         [HttpGet("{id}")]
-        public async Task<IActionResult> GetUser(int id)
+        public async Task<IActionResult> GetUser(Guid id)
         {
             _logger.LogInformation($"API call: GetUser with ID {id}");
             var result = await _userService.GetUserByIdAsync(id);
             return result.Success ? Ok(result) : NotFound(result.Message);
         }
 
-        [HttpPost]
-        public async Task<IActionResult> CreateUser([FromBody] UserDto userDto)
-        {
-            if (!ModelState.IsValid)
-            {
-                _logger.LogWarning("API call: CreateUser with invalid model state");
-                return BadRequest(ModelState);
-            }
+        //[HttpPost]
+        //public async Task<IActionResult> CreateUser([FromBody] UserDto userDto)
+        //{
+        //    if (!ModelState.IsValid)
+        //    {
+        //        _logger.LogWarning("API call: CreateUser with invalid model state");
+        //        return BadRequest(ModelState);
+        //    }
 
-            _logger.LogInformation("API call: CreateUser");
-            var result = await _userService.CreateUserAsync(userDto);
-            return CreatedAtAction(nameof(GetUser), new { id = result.Data.Id }, result);
-        }
+        //    _logger.LogInformation("API call: CreateUser");
+        //    var result = await _userService.CreateUserAsync(userDto);
+        //    return CreatedAtAction(nameof(GetUser), new { id = result.Data.Id }, result);
+        //}
 
         [HttpPut("{id}")]
         public async Task<IActionResult> UpdateUser(Guid id, [FromBody] UserDto userDto)
@@ -67,12 +70,52 @@ namespace UserManagement.API.Controllers
             return result.Success ? Ok(result) : NotFound(result.Message);
         }
 
-        [HttpDelete("{id}")]
-        public async Task<IActionResult> DeleteUser(int id)
+        //[HttpDelete("{id}")]
+        //public async Task<IActionResult> DeleteUser(Guid id)
+        //{
+        //    _logger.LogInformation($"API call: DeleteUser with ID {id}");
+        //    var result = await _userService.DeleteUserAsync(id);
+        //    return result.Success ? Ok(result) : NotFound(result.Message);
+        //}
+
+        [HttpPost("updateProfileImage/{userId}")]
+        public async Task<IActionResult> UpdateProfileImage(Guid userId, IFormFile? image)
         {
-            _logger.LogInformation($"API call: DeleteUser with ID {id}");
-            var result = await _userService.DeleteUserAsync(id);
+            if (image == null || image.Length == 0)
+            {
+                return BadRequest("No image uploaded");
+            }
+
+            _logger.LogInformation($"Going to upload image for userId = {userId}");
+
+            var result = await _userService.UpdateProfileImage(userId, image);
+
             return result.Success ? Ok(result) : NotFound(result.Message);
+        }
+
+        [HttpDelete("removeImage/{userId}")]
+        public async Task<IActionResult> RemoveImage(Guid userId)
+        {
+            _logger.LogInformation($"Going to delete image for userId = {userId}");
+
+            try
+            {
+                bool result = await _userService.RemoveImage(userId);
+                if (result)
+                {
+                    
+                    return Ok("Image removed successfully");
+                }
+                else
+                {
+                    return NotFound("Image not found");
+                }
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "An error occurred while removing the profile image");
+                return StatusCode(StatusCodes.Status500InternalServerError, "An error occurred while removing the profile image");
+            }
         }
     }
 }
