@@ -34,8 +34,6 @@ export class EditProfileComponent {
       return;
     }
     console.log('Form Submitted', this.profileForm.value);
-    this._authService.login();
-
     this._router.navigate([this.returnUrl ?? '/']);
   }
 }
