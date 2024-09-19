@@ -49,6 +49,30 @@ namespace Network.Persistence.Data.Migrations.Application
                     b.ToTable("Connects");
                 });
 
+            modelBuilder.Entity("Network.Domain.Entities.InvitationRequest", b =>
+                {
+                    b.Property<Guid>("SenderId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("ReceiverId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid");
+
+                    b.Property<bool>("IsAccepted")
+                        .HasColumnType("boolean");
+
+                    b.Property<DateTime>("RequestDate")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("SenderId", "ReceiverId");
+
+                    b.HasIndex("ReceiverId");
+
+                    b.ToTable("InvitationRequests");
+                });
+
             modelBuilder.Entity("Network.Domain.Entities.Message", b =>
                 {
                     b.Property<Guid>("SenderId")
@@ -126,6 +150,25 @@ namespace Network.Persistence.Data.Migrations.Application
                     b.Navigation("User");
                 });
 
+            modelBuilder.Entity("Network.Domain.Entities.InvitationRequest", b =>
+                {
+                    b.HasOne("Network.Domain.Entities.User", "Receiver")
+                        .WithMany("ReceivedInvitationRequests")
+                        .HasForeignKey("ReceiverId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Network.Domain.Entities.User", "Sender")
+                        .WithMany("SentInvitationRequests")
+                        .HasForeignKey("SenderId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Receiver");
+
+                    b.Navigation("Sender");
+                });
+
             modelBuilder.Entity("Network.Domain.Entities.Message", b =>
                 {
                     b.HasOne("Network.Domain.Entities.User", "ReceiverUser")
@@ -149,7 +192,11 @@ namespace Network.Persistence.Data.Migrations.Application
                 {
                     b.Navigation("ConnectedUsers");
 
+                    b.Navigation("ReceivedInvitationRequests");
+
                     b.Navigation("ReceivedMessages");
+
+                    b.Navigation("SentInvitationRequests");
 
                     b.Navigation("SentMessages");
                 });

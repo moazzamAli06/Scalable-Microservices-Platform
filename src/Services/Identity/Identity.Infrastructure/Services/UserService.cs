@@ -41,9 +41,9 @@ namespace Identity.Infrastructure.Services
 		private readonly IJwtHandlerService _jwtHandlerService;
 		private readonly UserManager<ApplicationUser> _userManager;
 		private readonly ApplicationUrlSettings _applicationUrlSettings;
-        private readonly IIdentityIntegrationEventService _identityIntegrationEventService;
+		private readonly IIdentityIntegrationEventService _identityIntegrationEventService;
 
-        public UserService(
+		public UserService(
 			IMapper mapper,
 			ApplicationDbContext applicationDbContext,
 			ILogger<UserService> logger,
@@ -91,11 +91,11 @@ namespace Identity.Infrastructure.Services
 
 		public async Task<GenericResponse<LoginResult>> Register(RegisterModel request)
 		{
-            try
+			try
 			{
-                using var transaction = await _context.Database.BeginTransactionAsync();
+				using var transaction = await _context.Database.BeginTransactionAsync();
 
-                var user = new ApplicationUser
+				var user = new ApplicationUser
 				{
 					UserName = request.Email,
 					Email = request.Email,
@@ -114,13 +114,13 @@ namespace Identity.Infrastructure.Services
 				var result = await _userManager.CreateAsync(user, request.Password);
 				if (!result.Succeeded)
 				{
-                    await transaction.RollbackAsync();
-                    throw new ApiException(result.Errors.Select(x => x.Description).ToList().ToString());
+					await transaction.RollbackAsync();
+					throw new ApiException(result.Errors.Select(x => x.Description).ToList().ToString());
 				}
 
 				//var role = UserRoles.GetUserRoleBasedOnSelectedPlan(request.Plan);
 
-                result = await _userManager.AddToRoleAsync(user, request.Plan);
+				result = await _userManager.AddToRoleAsync(user, request.Plan);
 				if (!result.Succeeded)
 					await transaction.RollbackAsync();
 
@@ -135,24 +135,24 @@ namespace Identity.Infrastructure.Services
 				await _identityIntegrationEventService.SaveEventAndIdentityContextChangesAsync(userOnboardEvent);
 
 				await _identityIntegrationEventService.PublishThroughEventBusAsync(userOnboardEvent);
-               
-				var emailContent = await GenerateConfirmEmail(user.Email);
+
+				var emailContent = await GenerateConfirmEmail(user.Email, EmailTemplateType.OnBoardGreetings);
 
 				var welcomeGreetingEvent = new IdentityUserWelcomeGreetingIntegrationEvent(user.Id.ToString(), user.Email, emailContent);
 
-                await _identityIntegrationEventService.SaveEventAndIdentityContextChangesAsync(welcomeGreetingEvent);
+				await _identityIntegrationEventService.SaveEventAndIdentityContextChangesAsync(welcomeGreetingEvent);
 
-                await _identityIntegrationEventService.PublishThroughEventBusAsync(welcomeGreetingEvent);
-                
+				await _identityIntegrationEventService.PublishThroughEventBusAsync(welcomeGreetingEvent);
+
 				//await transaction.CommitAsync();
-                
+
 				var jwt = await _jwtHandlerService.GetTokenAsync(user);
-				
+
 				if (jwt != null && jwt.RefreshToken != null)
 				{
 					await AddOrUpdateRefreshTokenAsync(user.Id, jwt.RefreshToken);
 				}
-				
+
 				return new GenericResponse<LoginResult>()
 				{
 					Data = new LoginResult
@@ -167,8 +167,8 @@ namespace Identity.Infrastructure.Services
 			}
 			catch (Exception ex)
 			{
-               
-                throw;
+
+				throw;
 			}
 		}
 		public async Task<GenericResponse<LoginResult>> RefreshToken(RefreshTokenRequest request)
@@ -179,8 +179,8 @@ namespace Identity.Infrastructure.Services
 			}
 
 			var existingRefreshToken = await _context.RefreshTokens.FirstOrDefaultAsync(x => x.Token == request.RefreshToken && x.Revoked != null);
-           
-            if (existingRefreshToken != null)
+
+			if (existingRefreshToken != null)
 			{
 				if (string.IsNullOrEmpty(existingRefreshToken.Token))
 				{
@@ -195,7 +195,7 @@ namespace Identity.Infrastructure.Services
 					throw new ApiException("Invalid refresh token");
 				}
 			}
-			
+
 			try
 			{
 				var validToken = await _context.RefreshTokens.FirstAsync(x => x.Token == request.RefreshToken && x.Revoked == null);
@@ -221,7 +221,7 @@ namespace Identity.Infrastructure.Services
 				throw new ApiException(ex.Message);
 			}
 		}
-		public async Task<string> GenerateConfirmEmail(string email)
+		public async Task<string> GenerateConfirmEmail(string email, EmailTemplateType type)
 		{
 			try
 			{
@@ -231,12 +231,10 @@ namespace Identity.Infrastructure.Services
 
 				var code = await _userManager.GenerateEmailConfirmationTokenAsync(user);
 
-				code = WebEncoders.Base64UrlEncode(Encoding.UTF8.GetBytes(code));
+				//code = WebEncoders.Base64UrlEncode(Encoding.UTF8.GetBytes(code));
 
-                var returnUrl = new Uri($"{_applicationUrlSettings.ClientApplication}{AngularClientConstants.EmailConfirmedReturnUrl}");
+				var emailTemplate = await GenerateEmail(user, code, _applicationUrlSettings.ClientApplication, type);
 
-                var emailTemplate = await GenerateRegistrationEmail(user, _applicationUrlSettings.ClientApplication, returnUrl.AbsoluteUri);
-   
 				return emailTemplate.ToString();
 			}
 			catch (Exception)
@@ -282,11 +280,14 @@ namespace Identity.Infrastructure.Services
 				var code = await _userManager.GeneratePasswordResetTokenAsync(user);
 				code = WebEncoders.Base64UrlEncode(Encoding.UTF8.GetBytes(code));
 
-				/// Note: Update the following url according to client application
-				//var callbackUrl = $"{_applicationUrlSettings.ClientApplication}/Account/ResetPassword?code={code}&userid={user.Id}";
+				var emailTemplate = await GenerateEmail(user, code, _applicationUrlSettings.ClientApplication, EmailTemplateType.ForgotPassword);
 
-				//  Note: Implement email service first 
-				//sendService.SendMail(input.Email, "Reset Password | Innovus", $"Please reset your password by <a href='{HtmlEncoder.Default.Encode(callbackUrl)}'>clicking here</a>.");
+				var forgotPasswordEvent = new IdentityUserForgotPasswordIntegrationEvent(user.Id.ToString(), user.Email, emailTemplate);
+
+				await _identityIntegrationEventService.SaveEventAndIdentityContextChangesAsync(forgotPasswordEvent);
+
+				await _identityIntegrationEventService.PublishThroughEventBusAsync(forgotPasswordEvent);
+
 				return new GenericResponse<string>("Email sent") { StatusCode = StatusCodes.Status200OK, Succeeded = true };
 			}
 			catch (Exception ex)
@@ -321,7 +322,7 @@ namespace Identity.Infrastructure.Services
 		{
 			throw new NotImplementedException();
 		}
-        public async Task<bool> IsUserExist(string email)
+		public async Task<bool> IsUserExist(string email)
 		{
 			var user = await _userManager.FindByEmailAsync(email);
 			if (user != null)
@@ -333,23 +334,23 @@ namespace Identity.Infrastructure.Services
 				return false;
 
 		}
-        //public Task<bool> IsUserAllowedToLogin(string userName)
-        //{
-        //	throw new NotImplementedException();
-        //}
+		//public Task<bool> IsUserAllowedToLogin(string userName)
+		//{
+		//	throw new NotImplementedException();
+		//}
 
-        //public Task<string> ResendConfirmationEmail(string userEmail)
-        //{
-        //	throw new NotImplementedException();
-        //}
+		//public Task<string> ResendConfirmationEmail(string userEmail)
+		//{
+		//	throw new NotImplementedException();
+		//}
 
-        //public Task<GenericResponse<string>> ResendResetPasswordEmail(string userEmail)
-        //{
-        //	throw new NotImplementedException();
-        //}
+		//public Task<GenericResponse<string>> ResendResetPasswordEmail(string userEmail)
+		//{
+		//	throw new NotImplementedException();
+		//}
 
-        #region private methods
-        private async Task<bool> AddOrUpdateRefreshTokenAsync(Guid userId, RefreshToken refreshToken)
+		#region private methods
+		private async Task<bool> AddOrUpdateRefreshTokenAsync(Guid userId, RefreshToken refreshToken)
 		{
 			if (userId == Guid.Empty)
 				return false;
@@ -394,47 +395,79 @@ namespace Identity.Infrastructure.Services
 		{
 			var rolesPolicies = Permission.GetRoles();
 
-            return rolesPolicies != null
-            	? rolesPolicies.Select(x => x.Key).ToList()
-            	: Enumerable.Empty<string>();
-            //var rolesPolicies = RolesPolicies.GetRoles();
+			return rolesPolicies != null
+				? rolesPolicies.Select(x => x.Key).ToList()
+				: Enumerable.Empty<string>();
+			//var rolesPolicies = RolesPolicies.GetRoles();
 
-            //return rolesPolicies != null
-            //	? rolesPolicies.Select(x => x.Key).ToList()
-            //	: Enumerable.Empty<string>();
-        }
+			//return rolesPolicies != null
+			//	? rolesPolicies.Select(x => x.Key).ToList()
+			//	: Enumerable.Empty<string>();
+		}
 
-        private async Task<string> GenerateRegistrationEmail(ApplicationUser user, string origin, string returnUrl)
-        {
-            try
-            {
-                // Generating Uri
-                var code = await _userManager.GenerateEmailConfirmationTokenAsync(user);
-                //code = WebEncoders.Base64UrlEncode(Encoding.UTF8.GetBytes(code));
-                var route = "account/confirmEmail";
-                var enpointUri = new Uri(string.Concat($"{origin}/", route));
-                var verificationUri = QueryHelpers.AddQueryString(enpointUri.ToString(), "userId", user.Id.ToString());
-                verificationUri = QueryHelpers.AddQueryString(verificationUri, "code", code);
-                verificationUri = QueryHelpers.AddQueryString(verificationUri, "returnUrl", returnUrl);
-                using var sr = new StreamReader($"{Path.GetDirectoryName(Assembly.GetEntryAssembly()?.Location)}//Common//EmailTemplates//RegistrationTemplate.txt");
-                //using var sr = new StreamReader($"\\app\\Common\\EmailTemplates\\RegistrationTemplate.txt");
-                string emailTemplate = sr.ReadToEnd();
+		private async Task<string> GenerateEmail(ApplicationUser user, string code, string origin, EmailTemplateType tempalteType)
+		{
+			try
+			{
+				string emailTemplate = string.Empty;
 
-                // Updating Template
-                emailTemplate = emailTemplate.Replace("{{Name}}", user.Name);
-                emailTemplate = emailTemplate.Replace("{{registrationConfirmationUrl}}", verificationUri);
+				switch (tempalteType)
+				{
+					case EmailTemplateType.OnBoardGreetings:
+						using (var sr = new StreamReader($"{Path.GetDirectoryName(Assembly.GetEntryAssembly()?.Location)}//Common//EmailTemplates//RegistrationTemplate.txt"))
+						{
+							var returnUrl = new Uri($"{_applicationUrlSettings.ClientApplication}{AngularClientConstants.EmailConfirmedReturnUrl}");
+							string route = "account/confirmEmail";
+							var enpointUri = new Uri(string.Concat($"{origin}/", route));
+							var verificationUri = QueryHelpers.AddQueryString(enpointUri.ToString(), "userId", user.Id.ToString());
+							verificationUri = QueryHelpers.AddQueryString(verificationUri, "code", code);
+							verificationUri = QueryHelpers.AddQueryString(verificationUri, "returnUrl", returnUrl.AbsoluteUri);
+							emailTemplate = sr.ReadToEnd();
+							emailTemplate = emailTemplate.Replace("{{Name}}", user.Name);
+							emailTemplate = emailTemplate.Replace("{{registrationConfirmationUrl}}", verificationUri);
+						}
+
+						break;
+					case EmailTemplateType.VerifyEmailAddress:
+						using (var sr = new StreamReader($"{Path.GetDirectoryName(Assembly.GetEntryAssembly()?.Location)}//Common//EmailTemplates//RegistrationTemplate.txt"))
+						{
+							var returnUrl = new Uri($"{_applicationUrlSettings.ClientApplication}{AngularClientConstants.EmailConfirmedReturnUrl}");
+							string route = "account/confirmEmail";
+							var enpointUri = new Uri(string.Concat($"{origin}/", route));
+							var verificationUri = QueryHelpers.AddQueryString(enpointUri.ToString(), "userId", user.Id.ToString());
+							verificationUri = QueryHelpers.AddQueryString(verificationUri, "code", code);
+							verificationUri = QueryHelpers.AddQueryString(verificationUri, "returnUrl", returnUrl.AbsoluteUri);
+							emailTemplate = sr.ReadToEnd();
+							emailTemplate = emailTemplate.Replace("{{Name}}", user.Name);
+							emailTemplate = emailTemplate.Replace("{{registrationConfirmationUrl}}", verificationUri);
+						}
+						break;
+					case EmailTemplateType.ForgotPassword:
+						using (var sr = new StreamReader($"{Path.GetDirectoryName(Assembly.GetEntryAssembly()?.Location)}//Common//EmailTemplates//ForgotPasswordTemplate.txt"))
+						{
+							var returnUrl = new Uri($"{_applicationUrlSettings.ClientApplication}{AngularClientConstants.ResetPasswordUrl}");
+							var resetPasswordUri = QueryHelpers.AddQueryString(returnUrl.ToString(), "userEmail", user.Email);
+							resetPasswordUri = QueryHelpers.AddQueryString(resetPasswordUri, "userCode", code);
+							emailTemplate = sr.ReadToEnd();
+
+							// Updating Template
+							emailTemplate = emailTemplate.Replace("{{resetPasswordUrl}}", resetPasswordUri);
+						}
+						break;
+				}
+				// Updating Template
+
+				return emailTemplate;
+			}
+			catch (Exception ex)
+			{
+				_logger.LogError("Something went wrong during the generation of email", ex);
+				throw;
+			}
+		}
 
 
-                return emailTemplate;
-            }
-            catch (Exception ex)
-            {
-                _logger.LogError("Something went wrong during the generation of email", ex);
-                throw;
-            }
-        }
+		#endregion
 
-        #endregion
-
-    }
+	}
 }

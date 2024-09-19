@@ -2,8 +2,8 @@ import { AppTheme } from '@lib/services/theme';
 
 type StorageObjectMap = {
   appSession: {
-    user: string;
-    token: string;
+    accessToken: string;
+    refreshToken: string;
   };
   appTheme: AppTheme;
 };

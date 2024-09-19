@@ -12,8 +12,9 @@ namespace UserManagement.Application.Common.Contracts
     {
         Task<PagedResponse<UserGroupDto>> GetUserGroupsAsync(int pageNumber, int pageSize);
         Task<ApiResponse<UserGroupDto>> GetUserGroupByIdAsync(Guid id);
+        Task<ApiResponse<IEnumerable<UserGroupDto>>> GetUserGroupByUserIdAsync(Guid userId);
         Task<ApiResponse<UserGroupDto>> CreateUserGroupAsync(UserGroupDto userGroupDto);
         Task<ApiResponse<UserGroupDto>> UpdateUserGroupAsync(UserGroupDto userGroupDto);
-        Task<ApiResponse<bool>> DeleteUserGroupAsync(Guid id);
+        Task<ApiResponse<bool>> DeleteUserGroupAsync(Guid userId, Guid groupId);
     }
 }

@@ -39,10 +39,11 @@
     "signup": {
       "title": "Sign up",
       "description": {
-        "content": "You are signing up for ESSENTIAL plan for DKK 2.500",
+        "content": "You are signing up for {{plan}} plan for DKK {{price}}",
         "button": "Change plan",
         "buttonUrl": "https://www.essential.com"
       },
+      "planError": "Plan is not valid",
       "form": {
         "name": "Name",
         "company": "Company name (Optional)",

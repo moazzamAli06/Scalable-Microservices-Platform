@@ -9,6 +9,7 @@ using UserManagement.Infrastructure.IntegrationEvents.Events;
 using UserManagement.Infrastructure.IntegrationEvents.EventHandling;
 using Microsoft.AspNetCore.Diagnostics.HealthChecks;
 using HealthChecks.UI.Client;
+using UserManagement.Application.Common.Mapping;
 namespace UserManagement.API
 {
     public class Startup
@@ -51,7 +52,7 @@ namespace UserManagement.API
             services.ConfigureVersion(ApiVersion.Default, true);
 
             // Configuring Auto mapper
-            //services.ConfigureAutoMapper(AppDomain.CurrentDomain.GetAssemblies().GetType());
+            services.ConfigureAutoMapper(typeof(AutoMapperProfile));
 
             // Configuring MediatR
             //services.AddAndConfigureMediatR();
@@ -91,13 +92,6 @@ namespace UserManagement.API
 
             // Request logging
             app.ConfigureRequestLogging();
-
-            //using (var scope = app.ApplicationServices.CreateScope())
-            //{
-            //	var seeder = scope.ServiceProvider.GetRequiredService<SeedData>();
-            //	seeder.AddClients().GetAwaiter().GetResult();
-            //	seeder.AddScopes().GetAwaiter().GetResult();
-            //}
 
             if (Environment.IsDevelopment())
             {

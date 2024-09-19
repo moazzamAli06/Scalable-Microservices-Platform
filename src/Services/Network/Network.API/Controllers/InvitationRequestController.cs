@@ -1,0 +1,123 @@
+﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
+using Network.Application.Common.Contracts;
+using Network.Application.Common.Dtos;
+using System;
+using System.Threading.Tasks;
+using Microsoft.Extensions.Logging;
+
+namespace Network.API.Controllers
+{
+    [ApiController]
+    [Route("api/[controller]")]
+    [Authorize]
+    public class InvitationRequestController : ControllerBase
+    {
+        private readonly IInvitationRequestService _invitationRequestService;
+        private readonly ILogger<InvitationRequestController> _logger;
+
+        public InvitationRequestController(IInvitationRequestService invitationRequestService, ILogger<InvitationRequestController> logger)
+        {
+            _invitationRequestService = invitationRequestService;
+            _logger = logger;
+        }
+
+        [HttpGet("user/{userId:guid}")]
+        public async Task<IActionResult> GetAllInvitationRequestsByUserId(Guid userId)
+        {
+            _logger.LogInformation("API call: GetAllInvitationRequestsByUserId with userId: {UserId}", userId);
+
+            var result = await _invitationRequestService.GetAllInvitationRequestsByUserIdAsync(userId);
+
+            if (!result.Success)
+            {
+                _logger.LogWarning("GetAllInvitationRequestsByUserId failed for userId: {UserId}, Reason: {Reason}", userId, result.Message);
+                return NotFound(result.Message);
+            }
+
+            return Ok(result);
+        }
+
+        [HttpGet("{id:guid}")]
+        public async Task<IActionResult> GetInvitationRequestById(Guid id)
+        {
+            _logger.LogInformation("API call: GetInvitationRequestById with ID: {Id}", id);
+
+            var result = await _invitationRequestService.GetInvitationRequestByIdAsync(id);
+
+            if (result == null)
+            {
+                _logger.LogWarning("GetInvitationRequestById failed for ID: {Id}, Invitation request not found", id);
+                return NotFound("Invitation request not found");
+            }
+
+            return Ok(result);
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> CreateInvitationRequest([FromBody] InvitationRequestDto invitationRequestDto)
+        {
+            if (!ModelState.IsValid)
+            {
+                _logger.LogWarning("API call: CreateInvitationRequest failed due to invalid model state");
+                return BadRequest(ModelState);
+            }
+
+            _logger.LogInformation("API call: CreateInvitationRequest");
+
+            var result = await _invitationRequestService.CreateInvitationRequestAsync(invitationRequestDto);
+
+            if (!result.Success)
+            {
+                _logger.LogWarning("CreateInvitationRequest failed, Reason: {Reason}", result.Message);
+                return BadRequest(result.Message);
+            }
+
+            return Ok(result);
+        }
+
+        [HttpPut("{id:guid}")]
+        public async Task<IActionResult> UpdateInvitationRequest(Guid id, [FromBody] InvitationRequestDto invitationRequestDto)
+        {
+            if (id != invitationRequestDto.Id)
+            {
+                _logger.LogWarning("API call: UpdateInvitationRequest failed due to ID mismatch. Route ID: {RouteId}, DTO ID: {DtoId}", id, invitationRequestDto.Id);
+                return BadRequest("Invitation request ID mismatch");
+            }
+
+            if (!ModelState.IsValid)
+            {
+                _logger.LogWarning("API call: UpdateInvitationRequest failed due to invalid model state");
+                return BadRequest(ModelState);
+            }
+
+            _logger.LogInformation("API call: UpdateInvitationRequest with ID: {InvitationRequestId}", id);
+
+            var result = await _invitationRequestService.UpdateInvitationRequestAsync(invitationRequestDto);
+
+            if (!result.Success)
+            {
+                _logger.LogWarning("UpdateInvitationRequest failed for ID: {InvitationRequestId}, Reason: {Reason}", id, result.Message);
+                return NotFound(result.Message);
+            }
+
+            return Ok(result);
+        }
+
+        [HttpDelete("{id:guid}")]
+        public async Task<IActionResult> DeleteInvitationRequest(Guid id)
+        {
+            _logger.LogInformation("API call: DeleteInvitationRequest with ID: {InvitationRequestId}", id);
+
+            var result = await _invitationRequestService.DeleteInvitationRequestAsync(id);
+
+            if (!result.Success)
+            {
+                _logger.LogWarning("DeleteInvitationRequest failed for ID: {InvitationRequestId}, Reason: {Reason}", id, result.Message);
+                return NotFound(result.Message);
+            }
+
+            return Ok(result);
+        }
+    }
+}

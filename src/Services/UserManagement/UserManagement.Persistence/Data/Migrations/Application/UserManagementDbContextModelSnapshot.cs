@@ -259,6 +259,9 @@ namespace UserManagement.Persistence.Data.Migrations.Application
                     b.Property<string>("PhoneNumber")
                         .HasColumnType("text");
 
+                    b.Property<int>("ProfileVisibility")
+                        .HasColumnType("integer");
+
                     b.Property<string>("SocialMediaUrl")
                         .HasColumnType("text");
 

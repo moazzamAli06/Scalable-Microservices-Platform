@@ -102,9 +102,9 @@ namespace Subscription.API
 			if (Environment.IsDevelopment())
 			{
 				app.UseDeveloperExceptionPage();
-				//app.UseDatabaseErrorPage();
-				app.UseSwagger();
-				app.UseSwaggerUI(c => c.SwaggerEndpoint("/swagger/v1/swagger.json", "Subscription Backend.API v1"));
+                //app.UseDatabaseErrorPage();
+                app.UseSwagger();
+                app.UseSwaggerUI(c => c.SwaggerEndpoint("/swagger/v1/swagger.json", "Subscription.API v1"));
 			}
 
 			app.UseStaticFiles();

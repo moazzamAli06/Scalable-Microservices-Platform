@@ -1,6 +1,7 @@
 import { inject } from '@angular/core';
 import { CanMatchFn, Route, Router, UrlSegment } from '@angular/router';
 import { AuthService } from '@lib/services';
+import { storage } from '@lib/utils';
 
 type AuthGuardOptions = {
   requiresAuthentication: boolean;
@@ -58,3 +59,11 @@ export const authGuard =
         })
       : router.createUrlTree(['/']);
   };
+
+export const interestGaurd: CanMatchFn = (_: Route, __: UrlSegment[]) => {
+  const router = inject(Router);
+
+  return storage.getItem('appSession')
+    ? true // Allow access to the route
+    : router.createUrlTree(['/auth/login']); // Redirect to login if not authenticated
+};

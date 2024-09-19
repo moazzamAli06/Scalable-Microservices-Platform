@@ -1,4 +1,3 @@
-# version: '3.8'
 
 services:
   postgredata:
@@ -52,6 +51,12 @@ services:
     networks:
       - promentum-network
 
+  # Web api gateway
+  webapigw:
+    image:  envoyproxy/envoy:v1.31-latest
+    networks:
+      - promentum-network
+      
   web-spa:
     image: ${DOCKER_REGISTRY:-promentum-hub}/webspa:${TAG:-latest}
     build:
@@ -124,7 +129,7 @@ services:
     networks:
       - promentum-network
 
-  notificaiton-api:
+  notification-api:
     image: ${DOCKER_REGISTRY:-promentum-hub}/notificationapi:${TAG:-latest}
     build:
       context: .

@@ -12,7 +12,7 @@
             (click)="toggleSelection(interest)"
             class="relative max-w-40 cursor-pointer"
           >
-            <img [src]="interest.image" [alt]="interest.title" class="mb-5 h-40 rounded-full object-cover" />
+            <img [src]="interest.imageUrl" [alt]="interest.title" class="mb-5 h-40 rounded-full object-cover" />
             <div
               class="absolute inset-0 flex h-40 items-center justify-center rounded-full bg-black bg-opacity-50"
               *ngIf="isSelected(interest)"
@@ -50,9 +50,9 @@
       <app-button
         *ngIf="action"
         [text]="'auth.interests.form.skip' | translate"
-        [type]="'link'"
+        [type]="'button'"
         [class]="'text-lg inline-block mt-4 focus:ring-0 link-primary font-semibold'"
-        [url]="'#'"
+        (click)="onSkip()"
       />
     </section>
   </div>
