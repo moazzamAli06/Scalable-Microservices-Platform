@@ -6,3 +6,9 @@ On Windows
 
 netstat -ano | findstr :5432
 
+echo -n 'postgres' | openssl base64
+
+
+kubectl delete pod identity-deployment-785c6dfc4b-w29wr --grace-period=0 --force
+
+kubectl get node -o wide
