@@ -37,12 +37,6 @@ const app: Application = express();
 const HTTP_PORT: number = parseInt('80', 10);
 const HTTPS_PORT: number = parseInt('443', 10);
 
-console.log(config.Certificate_Path)
-// HTTPS options configuration
-const options: https.ServerOptions = {
-    pfx: fs.readFileSync(config.Certificate_Path),
-  passphrase: 'P@ssw0rd', // Replace with your actual passphrase
-};
 //app.use(authMiddleware); // Apply auth middleware globally or to specific routes
 
 // Middleware
@@ -101,12 +95,21 @@ const startServer = async () => {
 
         // Creating HTTP and HTTPS servers
         const Http_server = http.createServer(app);
-        const Https_Server = https.createServer(options, app);
-        // Starting HTTPS server
-        Https_Server.listen(HTTPS_PORT, () => {
-            console.log(`HTTPS Server is running on port ${HTTPS_PORT}`);
-        });
-
+        
+        if(config.ENVIRONMENT == "Production"){
+            console.log(config.Certificate_Path)
+            
+            const options: https.ServerOptions = {
+                pfx: fs.readFileSync(config.Certificate_Path),
+              passphrase: 'P@ssw0rd', // Replace with your actual passphrase
+            };
+            const Https_Server = https.createServer(options, app);
+            // Starting HTTPS server
+            Https_Server.listen(HTTPS_PORT, () => {
+                console.log(`HTTPS Server is running on port ${HTTPS_PORT}`);
+            });
+        }
+        
         // Starting HTTP server
         Http_server.listen(HTTP_PORT, () => {
             console.log(`HTTP Server is running on port ${HTTP_PORT}`);

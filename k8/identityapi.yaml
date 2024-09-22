@@ -13,18 +13,27 @@ spec:
     metadata:
       labels:
         app: identity
+        app.kubernetes.io/name: identity
     spec:
       containers:
       - name: identity
-        image: moazzamali06/identityapi:latest
+        image: moazzamali06/identityapi:v1.0
+        imagePullPolicy: Always
         ports:
         # - containerPort: 443
-        - containerPort: 6101
+        - containerPort: 80
+        # resources:
+        #   requests:
+        #     cpu: 100m
+        #     memory: 100Mi
+        #   Limits:
+        #     cpu: 200m
+        #     memory: 200Mi
         env:
         - name: ASPNETCORE_ENVIRONMENT
           value: "Development"
         - name: ASPNETCORE_URLS
-          value: "http://+"
+          value: "http://+:80"
         # - name: ASPNETCORE_HTTPS_PORT
         #   value: "6001"
         # - name: ASPNETCORE_Kestrel__Certificates__Default__Password
@@ -39,7 +48,7 @@ spec:
           #value: Host=db-postgresql-fra1-15218-do-user-17314231-0.e.db.ondigitalocean.com;Port=25060;Database=PromentumIdentityDb;Username=doadmin;Password=AVNS_fvmnIq8SEFNaB7d2JqV
           #value: "Server=postgres-service;Port=5432;Database=Promentum.IdentityDb;User Id=postgres;Password=postgres;"
         - name: EventBusConnection
-          value: "rabbitmq"
+          value: "rabbitmq-service"
         - name: EventBusPort
           value: "5672"
         - name: EventBusUserName
@@ -68,7 +77,7 @@ metadata:
     app: identity
 spec:
   selector:
-    app: identity
+    app.kubernetes.io/name: identity
   ports:
   # - protocol: TCP
   #   port: 443
@@ -76,9 +85,9 @@ spec:
   #   nodePort: 32001  # NodePort for HTTPS
   #   name: https
   - protocol: TCP
-    port: 6101
-    targetPort: 6101
-    nodePort: 30100  # NodePort for HTTP
+    port: 8080
+    targetPort: 80
+    nodePort: 30080  # NodePort for HTTP
     name: http
   type: NodePort
 

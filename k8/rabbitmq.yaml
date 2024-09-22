@@ -38,7 +38,8 @@ spec:
           mountPath: /var/lib/rabbitmq
       volumes:
       - name: rabbitmq-data
-        emptyDir: {} # Or you can configure a persistent volume below
+        persistentVolumeClaim:
+          claimName: rabbitmq-pvc
 ---
 apiVersion: v1
 kind: Service
@@ -56,5 +57,16 @@ spec:
     targetPort: 15672
     protocol: TCP
     name: management
-  selector:
-    app: rabbitmq
+
+---
+
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: rabbitmq-pvc
+spec:
+  accessModes:
+  - ReadWriteOnce
+  resources:
+    requests:
+      storage: 1Gi  # Adjust based on storage requirements

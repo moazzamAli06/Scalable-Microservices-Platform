@@ -59,88 +59,85 @@ services:
       
   web-spa:
     image: ${DOCKER_REGISTRY:-promentum-hub}/webspa:${TAG:-latest}
-    build:
-        context: .
-        dockerfile: src/Web Apps/WebSPA/Dockerfile
     depends_on:
       - postgredata
       - rabbitmq
     networks:
       - promentum-network
 
-  identity-api:
-    image: ${DOCKER_REGISTRY:-promentum-hub}/identityapi:${TAG:-latest}
-    build:
-      context: .
-      dockerfile: src/Services/Identity/Identity.API/Dockerfile
-    restart: on-failure
-    depends_on:
-      - postgredata
-      - rabbitmq
-    networks:
-      - promentum-network
+  # identity-api:
+  #   image: ${DOCKER_REGISTRY:-promentum-hub}/identityapi:${TAG:-latest}
+  #   build:
+  #     context: .
+  #     dockerfile: src/Services/Identity/Identity.API/Dockerfile
+  #   restart: on-failure
+  #   depends_on:
+  #     - postgredata
+  #     - rabbitmq
+  #   networks:
+  #     - promentum-network
 
-  userManagement-api:
-    image: ${DOCKER_REGISTRY:-promentum-hub}/usermanagementapi:${TAG:-latest}
-    build:
-      context: .
-      dockerfile: src/Services/UserManagement/UserManagement.API/Dockerfile
-    restart: on-failure
-    depends_on:
-      - postgredata
-      - rabbitmq
-    networks:
-      - promentum-network
+  # userManagement-api:
+  #   image: ${DOCKER_REGISTRY:-promentum-hub}/usermanagementapi:${TAG:-latest}
+  #   build:
+  #     context: .
+  #     dockerfile: src/Services/UserManagement/UserManagement.API/Dockerfile
+  #   restart: on-failure
+  #   depends_on:
+  #     - postgredata
+  #     - rabbitmq
+  #   networks:
+  #     - promentum-network
   
-  subscription-api:
-    image: ${DOCKER_REGISTRY:-promentum-hub}/subscriptionapi:${TAG:-latest}
-    build:
-      context: .
-      dockerfile: src/Services/Subscription/Subscription.API/Dockerfile
-    restart: on-failure
-    depends_on:
-      - postgredata
-      - rabbitmq
-    networks:
-      - promentum-network
+  # subscription-api:
+  #   image: ${DOCKER_REGISTRY:-promentum-hub}/subscriptionapi:${TAG:-latest}
+  #   build:
+  #     context: .
+  #     dockerfile: src/Services/Subscription/Subscription.API/Dockerfile
+  #   restart: on-failure
+  #   depends_on:
+  #     - postgredata
+  #     - rabbitmq
+  #   networks:
+  #     - promentum-network
 
-  network-api:
-    image: ${DOCKER_REGISTRY:-promentum-hub}/networkapi:${TAG:-latest}
-    build:
-      context: .
-      dockerfile: src/Services/Network/Network.API/Dockerfile
-    restart: on-failure
-    depends_on:
-      - postgredata
-      - rabbitmq
-      - redis
-    networks:
-      - promentum-network
+  # network-api:
+  #   image: ${DOCKER_REGISTRY:-promentum-hub}/networkapi:${TAG:-latest}
+  #   build:
+  #     context: .
+  #     dockerfile: src/Services/Network/Network.API/Dockerfile
+  #   restart: on-failure
+  #   depends_on:
+  #     - postgredata
+  #     - rabbitmq
+  #     - redis
+  #   networks:
+  #     - promentum-network
 
-  resource-api:
-    image: ${DOCKER_REGISTRY:-promentum-hub}/resourceapi:${TAG:-latest}
-    build:
-      context: .
-      dockerfile: src/Services/Resource/Resource.API/Dockerfile
-    restart: on-failure
-    depends_on:
-      - mongodb
-      - rabbitmq
-    networks:
-      - promentum-network
+  # resource-api:
+  #   image: ${DOCKER_REGISTRY:-promentum-hub}/resourceapi:${TAG:-latest}
+  #   build:
+  #     context: .
+  #     dockerfile: src/Services/Resource/Resource.API/Dockerfile
+  #   restart: on-failure
+  #   depends_on:
+  #     - mongodb
+  #     - rabbitmq
+  #   networks:
+  #     - promentum-network
 
-  notification-api:
-    image: ${DOCKER_REGISTRY:-promentum-hub}/notificationapi:${TAG:-latest}
-    build:
-      context: .
-      dockerfile: src/Services/Notification/Notification.API/Dockerfile
-    restart: on-failure
-    depends_on:
-      - postgredata
-      - rabbitmq
-      - redis
-    networks:
-      - promentum-network
+  # notification-api:
+  #   image: ${DOCKER_REGISTRY:-promentum-hub}/notificationapi:${TAG:-latest}
+  #   build:
+  #     context: .
+  #     dockerfile: src/Services/Notification/Notification.API/Dockerfile
+  #   restart: on-failure
+  #   depends_on:
+  #     - postgredata
+  #     - rabbitmq
+  #     - redis
+  #   networks:
+  #     - promentum-network
 
 networks:
   promentum-network:

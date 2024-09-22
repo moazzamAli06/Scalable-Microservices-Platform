@@ -1,3 +1,14 @@
+docker image build -t moazzamali06/webspa:v1.0 .
+docker run -d -p 4201:80 moazzamali06/spa:v1.0
+
+
+docker tag 8b4f9a118999 moazzamali06/webspa:v1.1
+docker push moazzamali06/webspa:v1.1
+
+docker compose -f docker-compose.yml -f docker-compose.production.yml up
+
+docker compose -f docker-compose.yml -f docker-compose.production.yml down
+
 kubectl port-forward svc/postgres-service 15432:5432
 
 psql -h localhost -p 15432 -U postgres -d Promentum.IdentityDb
@@ -12,3 +23,5 @@ echo -n 'postgres' | openssl base64
 kubectl delete pod identity-deployment-785c6dfc4b-w29wr --grace-period=0 --force
 
 kubectl get node -o wide
+
+

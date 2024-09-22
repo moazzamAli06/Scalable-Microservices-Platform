@@ -1,0 +1,48 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: webapigw
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: webapigw
+  template:
+    metadata:
+      labels:
+        app: webapigw
+    spec:
+      containers:
+      - name: webapigw
+        image: envoyproxy/envoy:v1.18.3
+        ports:
+        #- containerPort: 9901
+        #- containerPort: 5001
+        - containerPort: 5101
+      volumes:
+      - name: config-volume
+        hostPath:
+          path: ./src/ApiGateways/Envoy/config
+      - name: certs-volume
+        hostPath:
+          path: ./src/ApiGateways/Envoy/Certs/https.crt
+      - name: key-volume
+        hostPath:
+          path: ./src/ApiGateways/Envoy/Certs/key.pem
+
+---
+
+apiVersion: v1
+kind: Service
+metadata:
+  name: webapigw
+spec:
+  selector:
+    app: webapigw
+  ports:
+  # - port: 9901
+  #   targetPort: 9901
+  # - port: 5001
+  #   targetPort: 5001
+  - port: 5101
+    targetPort: 5101
