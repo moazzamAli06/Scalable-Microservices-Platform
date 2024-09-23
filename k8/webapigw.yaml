@@ -2,6 +2,8 @@ apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: webapigw
+  labels:
+    app: webapigw
 spec:
   replicas: 1
   selector:
@@ -14,35 +16,32 @@ spec:
     spec:
       containers:
       - name: webapigw
-        image: envoyproxy/envoy:v1.18.3
+        image: moazzamali06/webapigw:v1.4  # Replace with your custom image
         ports:
-        #- containerPort: 9901
-        #- containerPort: 5001
-        - containerPort: 5101
-      volumes:
-      - name: config-volume
-        hostPath:
-          path: ./src/ApiGateways/Envoy/config
-      - name: certs-volume
-        hostPath:
-          path: ./src/ApiGateways/Envoy/Certs/https.crt
-      - name: key-volume
-        hostPath:
-          path: ./src/ApiGateways/Envoy/Certs/key.pem
+        - containerPort: 80  # Listener port
+        - containerPort: 9901
+       
 
 ---
 
 apiVersion: v1
 kind: Service
 metadata:
-  name: webapigw
+  name: webapigw-service
+  labels:
+    app: webapigw
 spec:
+  type: NodePort  # or NodePort depending on your use case
+  ports:
+  - port: 80
+    targetPort: 80
+    protocol: TCP
+    nodePort: 30000
+    name: http
+  - port: 9901
+    targetPort: 9901
+    protocol: TCP
+    nodePort: 30001
+    name: admin
   selector:
     app: webapigw
-  ports:
-  # - port: 9901
-  #   targetPort: 9901
-  # - port: 5001
-  #   targetPort: 5001
-  - port: 5101
-    targetPort: 5101

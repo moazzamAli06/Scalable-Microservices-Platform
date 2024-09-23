@@ -53,29 +53,35 @@ services:
 
   # Web api gateway
   webapigw:
-    image:  envoyproxy/envoy:v1.31-latest
+    image: ${DOCKER_REGISTRY:-promentum-hub}/webapigw:${TAG:-latest}
+    build:
+        context: .
+        dockerfile: src/ApiGateways/Envoy/config/Dockerfile
     networks:
       - promentum-network
       
   web-spa:
     image: ${DOCKER_REGISTRY:-promentum-hub}/webspa:${TAG:-latest}
+    build:
+        context: .
+        dockerfile: src/ApiGateways/Envoy/config/Dockerfile
     depends_on:
       - postgredata
       - rabbitmq
     networks:
       - promentum-network
 
-  # identity-api:
-  #   image: ${DOCKER_REGISTRY:-promentum-hub}/identityapi:${TAG:-latest}
-  #   build:
-  #     context: .
-  #     dockerfile: src/Services/Identity/Identity.API/Dockerfile
-  #   restart: on-failure
-  #   depends_on:
-  #     - postgredata
-  #     - rabbitmq
-  #   networks:
-  #     - promentum-network
+  identity-api:
+    image: ${DOCKER_REGISTRY:-promentum-hub}/identityapi:${TAG:-latest}
+    build:
+      context: .
+      dockerfile: src/Services/Identity/Identity.API/Dockerfile
+    restart: on-failure
+    depends_on:
+      - postgredata
+      - rabbitmq
+    networks:
+      - promentum-network
 
   # userManagement-api:
   #   image: ${DOCKER_REGISTRY:-promentum-hub}/usermanagementapi:${TAG:-latest}

@@ -21,13 +21,13 @@ services:
   # Web api gateway
   webapigw:
     volumes:
-      - ./src/ApiGateways/Envoy/config:/etc/envoy
+      #- ./src/ApiGateways/Envoy/config:/etc/envoy
       - ./src/ApiGateways/Envoy/Certs/https.crt:/etc/ssl/certs/https.crt
       - ./src/ApiGateways/Envoy/Certs/key.pem:/etc/ssl/certs/key.pem
     ports:
       - "9901:9901"
       - "5001:5001"
-      - "5101:5101"
+      - "80:80"
 
   web-spa:
     build:
@@ -56,27 +56,27 @@ services:
       - nm_web:/app/node_modules/ # Bind mount to avoid overwriting node_modules
     # command: ng serve --host 0.0.0.0 --poll 2000
 
-  # identity-api:
-  #   environment:
-  #     ASPNETCORE_ENVIRONMENT: "Development"
-  #     ASPNETCORE_URLS: "http://+"
-  #     # ASPNETCORE_HTTPS_PORT: "6001"
-  #     # ASPNETCORE_Kestrel__Certificates__Default__Password: "P@ssw0rd"
-  #     # ASPNETCORE_Kestrel__Certificates__Default__Path: "/app/certs/localhost.cert.pfx"
-  #     ConnectionString: "${PROMENTUM_IDENTITY_DB:-Host=postgres; Database=Promentum.IdentityDb; Username=postgres; Password=postgres}"
-  #     EventBusConnection: "rabbitmq"
-  #     EventBusPort: "5672" # Use the RabbitMQ service name
-  #     EventBusUserName: "guest"
-  #     EventBusPassword: "guest"
-  #     EventBusRetryCount: 5
-  #     QueueName: "Identity_Queue"
-  #   ports:
-  #     #- "6001:443"
-  #     - "6101:80"
-  #   #volumes:
-  #     # - ./src/Services/Identity/Identity.API/Certificate:/app/certs
-  #     # #- ${APPDATA}/Microsoft/UserSecrets:/root/.microsoft/usersecrets:ro
-  #     # - keys:/root/.aspnet/DataProtection-Keys
+  identity-api:
+    environment:
+      ASPNETCORE_ENVIRONMENT: "Development"
+      ASPNETCORE_URLS: "http://+"
+      # ASPNETCORE_HTTPS_PORT: "6001"
+      # ASPNETCORE_Kestrel__Certificates__Default__Password: "P@ssw0rd"
+      # ASPNETCORE_Kestrel__Certificates__Default__Path: "/app/certs/localhost.cert.pfx"
+      ConnectionString: "${PROMENTUM_IDENTITY_DB:-Host=postgres; Database=Promentum.IdentityDb; Username=postgres; Password=postgres}"
+      EventBusConnection: "rabbitmq"
+      EventBusPort: "5672" # Use the RabbitMQ service name
+      EventBusUserName: "guest"
+      EventBusPassword: "guest"
+      EventBusRetryCount: 5
+      QueueName: "Identity_Queue"
+    ports:
+      #- "6001:443"
+      - "6101:80"
+    #volumes:
+      # - ./src/Services/Identity/Identity.API/Certificate:/app/certs
+      # #- ${APPDATA}/Microsoft/UserSecrets:/root/.microsoft/usersecrets:ro
+      # - keys:/root/.aspnet/DataProtection-Keys
 
   # userManagement-api:
   #   environment:

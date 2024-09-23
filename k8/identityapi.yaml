@@ -13,7 +13,6 @@ spec:
     metadata:
       labels:
         app: identity
-        app.kubernetes.io/name: identity
     spec:
       containers:
       - name: identity
@@ -77,7 +76,7 @@ metadata:
     app: identity
 spec:
   selector:
-    app.kubernetes.io/name: identity
+    app: identity
   ports:
   # - protocol: TCP
   #   port: 443
@@ -85,11 +84,11 @@ spec:
   #   nodePort: 32001  # NodePort for HTTPS
   #   name: https
   - protocol: TCP
-    port: 8080
+    port: 80
     targetPort: 80
-    nodePort: 30080  # NodePort for HTTP
+    # nodePort: 80  # NodePort for HTTP
     name: http
-  type: NodePort
+  #type: LoadBalancer
 
 ---
 apiVersion: v1
