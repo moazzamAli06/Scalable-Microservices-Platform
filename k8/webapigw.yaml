@@ -16,9 +16,9 @@ spec:
     spec:
       containers:
       - name: webapigw
-        image: moazzamali06/webapigw:v1.4  # Replace with your custom image
+        image: moazzamali06/webapigw:v1.1  # Replace with your custom image
         ports:
-        - containerPort: 80  # Listener port
+        - containerPort: 5101  # Listener port
         - containerPort: 9901
        
 
@@ -33,8 +33,8 @@ metadata:
 spec:
   type: NodePort  # or NodePort depending on your use case
   ports:
-  - port: 80
-    targetPort: 80
+  - port: 5101
+    targetPort: 5101
     protocol: TCP
     nodePort: 30000
     name: http

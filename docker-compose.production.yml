@@ -26,37 +26,38 @@ services:
       - ./src/ApiGateways/Envoy/Certs/key.pem:/etc/ssl/certs/key.pem
     ports:
       - "9901:9901"
-      - "5001:5001"
-      - "80:80"
+      - "5101:5101"
+      #- "5001:5001"
+      #- "80:80"
 
-  web-spa:
-    build:
-        context: .
-        dockerfile: src/WebApps/WebSPA/Dockerfile
-    environment:
-      - ASPNETCORE_ENVIRONMENT=development
-      - ASPNETCORE_URLS=http://+
-      # - Certificate_Path=/app/certs/localhost.cert.pfx
-      # - HTTP_PORT=6105
-      # - HTTPS_PORT=6005
-      - HOST=localhost
-      #- CHOKIDAR_USEPOLLING=true # Enable polling for file changes
-      - API_BASE_URL=https://webapigw
-      #- IdentityApiUrl=https://identity-api
-      #- CompanyApiUrl=https://company-api
-      #- UserApiUrl=https://user-api
-    ports:
-      #- "4200:443"
-      - "4200:80"
-    volumes:
-      #- ./src/WebApps/WebSPA/Certificate:/app/certs
-      #- ${APPDATA}/Microsoft/UserSecrets:/root/.microsoft/usersecrets:ro
-      #- keys:/root/.aspnet/DataProtection-Keys
-      - ./src/WebApps/WebSPA:/app # Mount local directory to the container
-      - nm_web:/app/node_modules/ # Bind mount to avoid overwriting node_modules
-    # command: ng serve --host 0.0.0.0 --poll 2000
+  # web-spa:
+  #   build:
+  #       context: .
+  #       dockerfile: src/WebApps/WebSPA/Dockerfile
+  #   environment:
+  #     - ASPNETCORE_ENVIRONMENT=development
+  #     - ASPNETCORE_URLS=http://+
+  #     # - Certificate_Path=/app/certs/localhost.cert.pfx
+  #     # - HTTP_PORT=6105
+  #     # - HTTPS_PORT=6005
+  #     - HOST=localhost
+  #     #- CHOKIDAR_USEPOLLING=true # Enable polling for file changes
+  #     - API_BASE_URL=https://webapigw
+  #     #- IdentityApiUrl=https://identity-api
+  #     #- CompanyApiUrl=https://company-api
+  #     #- UserApiUrl=https://user-api
+  #   ports:
+  #     #- "4200:443"
+  #     - "4200:80"
+  #   volumes:
+  #     #- ./src/WebApps/WebSPA/Certificate:/app/certs
+  #     #- ${APPDATA}/Microsoft/UserSecrets:/root/.microsoft/usersecrets:ro
+  #     #- keys:/root/.aspnet/DataProtection-Keys
+  #     - ./src/WebApps/WebSPA:/app # Mount local directory to the container
+  #     - nm_web:/app/node_modules/ # Bind mount to avoid overwriting node_modules
+  #   # command: ng serve --host 0.0.0.0 --poll 2000
 
-  identity-api:
+  identity-service:
     environment:
       ASPNETCORE_ENVIRONMENT: "Development"
       ASPNETCORE_URLS: "http://+"

@@ -3,19 +3,19 @@ kind: Deployment
 metadata:
   name: identity-deployment
   labels:
-    app: identity
+    app: identity-service
 spec:
   replicas: 1
   selector:
     matchLabels:
-      app: identity
+      app: identity-service
   template:
     metadata:
       labels:
-        app: identity
+        app: identity-service
     spec:
       containers:
-      - name: identity
+      - name: identity-service
         image: moazzamali06/identityapi:v1.0
         imagePullPolicy: Always
         ports:
@@ -32,7 +32,7 @@ spec:
         - name: ASPNETCORE_ENVIRONMENT
           value: "Development"
         - name: ASPNETCORE_URLS
-          value: "http://+:80"
+          value: "http://+"
         # - name: ASPNETCORE_HTTPS_PORT
         #   value: "6001"
         # - name: ASPNETCORE_Kestrel__Certificates__Default__Password
@@ -47,13 +47,13 @@ spec:
           #value: Host=db-postgresql-fra1-15218-do-user-17314231-0.e.db.ondigitalocean.com;Port=25060;Database=PromentumIdentityDb;Username=doadmin;Password=AVNS_fvmnIq8SEFNaB7d2JqV
           #value: "Server=postgres-service;Port=5432;Database=Promentum.IdentityDb;User Id=postgres;Password=postgres;"
         - name: EventBusConnection
-          value: "rabbitmq-service"
+          value: "46.101.112.100"
         - name: EventBusPort
           value: "5672"
         - name: EventBusUserName
-          value: "guest"
+          value: "admin"
         - name: EventBusPassword
-          value: "guest"
+          value: "M3PS65*Oj"
         - name: EventBusRetryCount
           value: "5"
         - name: QueueName
@@ -68,15 +68,16 @@ spec:
       #     path: /app/certs
 
 ---
+
 apiVersion: v1
 kind: Service
 metadata:
   name: identity-service
   labels:
-    app: identity
+    app: identity-service
 spec:
   selector:
-    app: identity
+    app: identity-service
   ports:
   # - protocol: TCP
   #   port: 443
@@ -86,11 +87,12 @@ spec:
   - protocol: TCP
     port: 80
     targetPort: 80
-    # nodePort: 80  # NodePort for HTTP
+    #nodePort: 32001  # NodePort for HTTP
     name: http
-  #type: LoadBalancer
+  type: ClusterIP
 
 ---
+
 apiVersion: v1
 kind: ConfigMap
 metadata:

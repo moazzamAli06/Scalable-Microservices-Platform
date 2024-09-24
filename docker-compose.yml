@@ -60,18 +60,18 @@ services:
     networks:
       - promentum-network
       
-  web-spa:
-    image: ${DOCKER_REGISTRY:-promentum-hub}/webspa:${TAG:-latest}
-    build:
-        context: .
-        dockerfile: src/ApiGateways/Envoy/config/Dockerfile
-    depends_on:
-      - postgredata
-      - rabbitmq
-    networks:
-      - promentum-network
+  # web-spa:
+  #   image: ${DOCKER_REGISTRY:-promentum-hub}/webspa:${TAG:-latest}
+  #   build:
+  #       context: .
+  #       dockerfile: src/ApiGateways/Envoy/config/Dockerfile
+  #   depends_on:
+  #     - postgredata
+  #     - rabbitmq
+  #   networks:
+  #     - promentum-network
 
-  identity-api:
+  identity-service:
     image: ${DOCKER_REGISTRY:-promentum-hub}/identityapi:${TAG:-latest}
     build:
       context: .
