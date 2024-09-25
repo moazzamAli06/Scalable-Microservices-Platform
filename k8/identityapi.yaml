@@ -68,7 +68,6 @@ spec:
       #     path: /app/certs
 
 ---
-
 apiVersion: v1
 kind: Service
 metadata:
@@ -92,7 +91,6 @@ spec:
   type: ClusterIP
 
 ---
-
 apiVersion: v1
 kind: ConfigMap
 metadata:

@@ -44,6 +44,8 @@ spec:
             configMapKeyRef:
               name: postgres-network-config
               key: postgres-url
+        - name: RedisConnection
+          value: "db-caching-fra1-11916-do-user-17314231-0.i.db.ondigitalocean.com:25061,password=9gv07I26BV84QoC5,ssl=true,abortConnect=false"
         - name: EventBusConnection
           value: "46.101.112.100"
         - name: EventBusPort
