@@ -1,0 +1,94 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: notification-deployment
+  labels:
+    app: notification
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: notification
+  template:
+    metadata:
+      labels:
+        app: notification
+    spec:
+      containers:
+      - name: notification-service
+        image: moazzamali06/notificationapi:v1.0
+        imagePullPolicy: Always
+        ports:
+        # - containerPort: 443
+        - containerPort: 80
+        # resources:
+        #   requests:
+        #     cpu: 100m
+        #     memory: 100Mi
+        #   Limits:
+        #     cpu: 200m
+        #     memory: 200Mi
+        env:
+        - name: ASPNETCORE_ENVIRONMENT
+          value: "Development"
+        - name: ASPNETCORE_URLS
+          value: "http://+"
+        # - name: ASPNETCORE_HTTPS_PORT
+        #   value: "6001"
+        # - name: ASPNETCORE_Kestrel__Certificates__Default__Password
+        #   value: "P@ssw0rd"
+        # - name: ASPNETCORE_Kestrel__Certificates__Default__Path
+        #   value: "/app/certs/localhost.cert.pfx"
+        - name: ConnectionString
+          valueFrom:
+            configMapKeyRef:
+              name: postgres-notification-config
+              key: postgres-url
+        - name: EventBusConnection
+          value: "46.101.112.100"
+        - name: EventBusPort
+          value: "5672"
+        - name: EventBusUserName
+          value: "admin"
+        - name: EventBusPassword
+          value: "M3PS65*Oj"
+        - name: EventBusRetryCount
+          value: "5"
+        - name: QueueName
+          value: "Notification_Queue"
+      #   volumeMounts:
+      #   - name: certs
+      #     mountPath: "/app/certs"
+      #     readOnly: true
+      # volumes:
+      # - name: certs
+      #   hostPath:
+      #     path: /app/certs
+
+---
+
+apiVersion: v1
+kind: Service
+metadata:
+  name: notification-service
+  labels:
+    app: notification
+spec:
+  selector:
+    app: notification
+  ports:
+  - protocol: TCP
+    port: 80
+    targetPort: 80
+    #nodePort: 32001  # NodePort for HTTP
+    name: http
+  type: ClusterIP
+
+---
+
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: postgres-notification-config
+data:
+  postgres-url: "Server=postgres-service;Port=5432;Database=Promentum.NotificationDb;User Id=postgres;Password=postgres;"
