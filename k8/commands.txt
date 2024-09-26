@@ -2,8 +2,8 @@ docker image build -t moazzamali06/webspa:v1.0 .
 docker run -d -p 4201:80 moazzamali06/spa:v1.0
 
 
-docker tag 86feb3784637 moazzamali06/usermanagementapi:v1.1
-docker push moazzamali06/usermanagementapi:v1.1
+docker tag 10c45a539ae7 moazzamali06/webapigw:v1.0
+docker push moazzamali06/webapigw:v1.1
 
 
 docker tag 82a78e8bff79 moazzamali06/networkapi:v1.0

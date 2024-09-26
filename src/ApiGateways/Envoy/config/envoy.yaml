@@ -36,7 +36,7 @@ static_resources:
                           route:
                             prefix_rewrite: "/api"
                             cluster: identity-service
-                            timeout: 5s
+                            timeout: 60s
                             retry_policy:
                               num_retries: 3
                               per_try_timeout: 1s
@@ -50,7 +50,7 @@ static_resources:
                           route:
                             prefix_rewrite: "/api"
                             cluster: usermanagement-service
-                            timeout: 5s
+                            timeout: 60s
                             retry_policy:
                               num_retries: 3
                               per_try_timeout: 1s
@@ -64,7 +64,7 @@ static_resources:
                           route:
                             prefix_rewrite: "/api"
                             cluster: subscription-service
-                            timeout: 5s
+                            timeout: 60s
                             retry_policy:
                               num_retries: 3
                               per_try_timeout: 1s
@@ -78,7 +78,7 @@ static_resources:
                           route:
                             prefix_rewrite: "/api"
                             cluster: notification-service
-                            timeout: 5s
+                            timeout: 60s
                             retry_policy:
                               num_retries: 3
                               per_try_timeout: 1s
@@ -92,7 +92,7 @@ static_resources:
                           route:
                             prefix_rewrite: "/api"
                             cluster: network-service
-                            timeout: 5s
+                            timeout: 60s
                             retry_policy:
                               num_retries: 3
                               per_try_timeout: 1s
@@ -106,7 +106,7 @@ static_resources:
                           route:
                             prefix_rewrite: "/api"
                             cluster: resource-service
-                            timeout: 5s
+                            timeout: 60s
                             retry_policy:
                               num_retries: 3
                               per_try_timeout: 1s
@@ -228,13 +228,20 @@ static_resources:
                     socket_address:
                       address: identity-service  # Kubernetes service DNS
                       port_value: 80
+      circuit_breakers:
+        thresholds:
+          - priority: HIGH
+            max_connections: 100
+            max_pending_requests: 100
+            max_requests: 100
+            max_retries: 3
       # transport_socket:
       #   name: envoy.transport_sockets.tls
       #   typed_config:
       #     "@type": type.googleapis.com/envoy.extensions.transport_sockets.tls.v3.UpstreamTlsContext
       #     sni: www.envoyproxy.io
     - name: usermanagement-service
-      type: LOGICAL_DNS
+      type: STRICT_DNS
       # Comment out the following line to test on v6 networks
       dns_lookup_family: V4_ONLY
       load_assignment:
@@ -246,13 +253,20 @@ static_resources:
                     socket_address:
                       address: userManagement-service
                       port_value: 8080
+      circuit_breakers:
+        thresholds:
+          - priority: HIGH
+            max_connections: 100
+            max_pending_requests: 100
+            max_requests: 100
+            max_retries: 3
       # transport_socket:
       #   name: envoy.transport_sockets.tls
       #   typed_config:
       #     "@type": type.googleapis.com/envoy.extensions.transport_sockets.tls.v3.UpstreamTlsContext
       #     sni: www.envoyproxy.io
     - name: subscription-service
-      type: LOGICAL_DNS
+      type: STRICT_DNS
       # Comment out the following line to test on v6 networks
       dns_lookup_family: V4_ONLY
       load_assignment:
@@ -264,13 +278,20 @@ static_resources:
                     socket_address:
                       address: subscription-service
                       port_value: 8080
+      circuit_breakers:
+        thresholds:
+          - priority: HIGH
+            max_connections: 100
+            max_pending_requests: 100
+            max_requests: 100
+            max_retries: 3
       # transport_socket:
       #   name: envoy.transport_sockets.tls
       #   typed_config:
       #     "@type": type.googleapis.com/envoy.extensions.transport_sockets.tls.v3.UpstreamTlsContext
       #     sni: www.envoyproxy.io
     - name: notification-service
-      type: LOGICAL_DNS
+      type: STRICT_DNS
       # Comment out the following line to test on v6 networks
       dns_lookup_family: V4_ONLY
       load_assignment:
@@ -282,13 +303,20 @@ static_resources:
                     socket_address:
                       address: notification-service
                       port_value: 8080
+      circuit_breakers:
+        thresholds:
+          - priority: HIGH
+            max_connections: 100
+            max_pending_requests: 100
+            max_requests: 100
+            max_retries: 3
       # transport_socket:
       #   name: envoy.transport_sockets.tls
       #   typed_config:
       #     "@type": type.googleapis.com/envoy.extensions.transport_sockets.tls.v3.UpstreamTlsContext
       #     sni: www.envoyproxy.io
     - name: network-service
-      type: LOGICAL_DNS
+      type: STRICT_DNS
       # Comment out the following line to test on v6 networks
       dns_lookup_family: V4_ONLY
       load_assignment:
@@ -299,14 +327,21 @@ static_resources:
                   address:
                     socket_address:
                       address: network-service
-                      port_value: 8080
+                      port_value: 8080      
+      circuit_breakers:
+        thresholds:
+          - priority: HIGH
+            max_connections: 100
+            max_pending_requests: 100
+            max_requests: 100
+            max_retries: 3
       # transport_socket:
       #   name: envoy.transport_sockets.tls
       #   typed_config:
       #     "@type": type.googleapis.com/envoy.extensions.transport_sockets.tls.v3.UpstreamTlsContext
       #     sni: www.envoyproxy.io
     - name: resource-service
-      type: LOGICAL_DNS
+      type: STRICT_DNS
       # Comment out the following line to test on v6 networks
       dns_lookup_family: V4_ONLY
       load_assignment:
@@ -318,6 +353,13 @@ static_resources:
                     socket_address:
                       address: resource-service
                       port_value: 8080
+      circuit_breakers:
+        thresholds:
+          - priority: HIGH
+            max_connections: 100
+            max_pending_requests: 100
+            max_requests: 100
+            max_retries: 3
       # transport_socket:
       #   name: envoy.transport_sockets.tls
       #   typed_config:

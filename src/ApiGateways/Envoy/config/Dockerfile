@@ -1,9 +1,11 @@
-FROM envoyproxy/envoy:v1.31-latest
+FROM envoyproxy/envoy:v1.24.0
 
 COPY ["/src/ApiGateways/Envoy/config/envoy.yaml","/etc/envoy/envoy.yaml" ]
 
 
 COPY ["/src/ApiGateways/Envoy/Certs","/etc/ssl/certs" ]
+
+RUN chmod go+r /etc/envoy/envoy.yaml
 
 # Expose ports
 # 5101 for service
@@ -11,4 +13,4 @@ COPY ["/src/ApiGateways/Envoy/Certs","/etc/ssl/certs" ]
 EXPOSE 9901 5101
 
 # Run Envoy
-CMD ["/usr/local/bin/envoy", "-c", "/etc/envoy/envoy.yaml", "--service-cluster", "webapigw"]
+CMD ["/usr/local/bin/envoy", "-c", "/etc/envoy/envoy.yaml"]

@@ -16,7 +16,7 @@ spec:
     spec:
       containers:
       - name: webapigw
-        image: moazzamali06/webapigw:v1.2  # Replace with your custom image
+        image: moazzamali06/webapigw:v1.0  # Replace with your custom image
         ports:
         - containerPort: 5101  # Listener port
         - containerPort: 9901
