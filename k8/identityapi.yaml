@@ -16,11 +16,11 @@ spec:
     spec:
       containers:
       - name: identity-service
-        image: moazzamali06/identityapi:v1.0
+        image: moazzamali06/identityapi:v1.1
         imagePullPolicy: Always
         ports:
         # - containerPort: 443
-        - containerPort: 80
+        - containerPort: 6101
         # resources:
         #   requests:
         #     cpu: 100m
@@ -30,9 +30,9 @@ spec:
         #     memory: 200Mi
         env:
         - name: ASPNETCORE_ENVIRONMENT
-          value: "Development"
+          value: "Production"
         - name: ASPNETCORE_URLS
-          value: "http://+"
+          value: "http://+:6101"
         # - name: ASPNETCORE_HTTPS_PORT
         #   value: "6001"
         # - name: ASPNETCORE_Kestrel__Certificates__Default__Password
@@ -84,8 +84,8 @@ spec:
   #   nodePort: 32001  # NodePort for HTTPS
   #   name: https
   - protocol: TCP
-    port: 80
-    targetPort: 80
+    port: 6101
+    targetPort: 6101
     #nodePort: 32001  # NodePort for HTTP
     name: http
   type: ClusterIP
