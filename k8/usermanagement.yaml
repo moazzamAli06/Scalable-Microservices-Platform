@@ -20,7 +20,7 @@ spec:
         imagePullPolicy: Always
         ports:
         # - containerPort: 443
-        - containerPort: 80
+        - containerPort: 6102
         # resources:
         #   requests:
         #     cpu: 100m
@@ -32,7 +32,7 @@ spec:
         - name: ASPNETCORE_ENVIRONMENT
           value: "Development"
         - name: ASPNETCORE_URLS
-          value: "http://+"
+          value: "http://+:6102"
         # - name: ASPNETCORE_HTTPS_PORT
         #   value: "6001"
         # - name: ASPNETCORE_Kestrel__Certificates__Default__Password
@@ -78,8 +78,8 @@ spec:
     app: usermanagement
   ports:
   - protocol: TCP
-    port: 80
-    targetPort: 80
+    port: 6102
+    targetPort: 6102
     #nodePort: 32001  # NodePort for HTTP
     name: http
   type: ClusterIP
