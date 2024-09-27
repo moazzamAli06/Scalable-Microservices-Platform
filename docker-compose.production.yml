@@ -1,23 +1,5 @@
 services:
-  postgredata:
-    restart: unless-stopped
-    hostname: postgres
-    environment:
-      - POSTGRES_USER=postgres
-      - POSTGRES_PASSWORD=postgres
-    ports:
-      - "5433:5432"
-    volumes:
-      - Promentum-postgredb:/var/lib/postgresql/data
-
-  pgadmin:
-    ports:
-      - "5555:80"
-    environment:
-      PGADMIN_DEFAULT_EMAIL: pgadmin4@pgadmin.org
-      PGADMIN_DEFAULT_PASSWORD: admin
-    restart: unless-stopped
-
+  
   # Web api gateway
   webapigw:
     volumes:

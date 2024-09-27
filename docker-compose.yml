@@ -1,55 +1,5 @@
 
 services:
-  postgredata:
-    image: postgres:latest
-    restart: on-failure
-    networks:
-      - promentum-network
-
-  pgadmin:
-    image: dpage/pgadmin4
-    depends_on:
-      - postgredata
-    networks:
-      - promentum-network
-
-  mongodb:
-    image: mongo:6-jammy
-    ports:
-      - "27017:27017"
-    restart: on-failure
-    healthcheck:
-      test: test $$(mongosh --port 27017 --quiet --eval "try {rs.initiate({_id:'my-replica-set',members:[{_id:0,host:\"mongodb:27017\"}]})} catch(e) {rs.status().ok}") -eq 1
-      interval: 10s
-      start_period: 30s
-    volumes:
-      - dbdata6:/data/db
-    networks:
-      - promentum-network
-
-  # RabbitMQ service
-  rabbitmq:
-    image: rabbitmq:3-management
-    ports:
-      - "5672:5672"     # RabbitMQ service port
-      - "15672:15672"   # RabbitMQ management console
-    environment:
-      RABBITMQ_DEFAULT_USER: guest
-      RABBITMQ_DEFAULT_PASS: guest
-    restart: on-failure
-    networks:
-      - promentum-network
-
-  # Redis service
-  redis:
-    image: redis:latest
-    ports:
-      - "6379:6379"     # Redis service port
-    # environment:
-    #   - REDIS_PASSWORD=P@ssw0rd  # Set your Redis password here
-    restart: on-failure
-    networks:
-      - promentum-network
 
   # Web api gateway
   webapigw:
@@ -62,12 +12,6 @@ services:
       
   web-spa:
     image: ${DOCKER_REGISTRY:-promentum-hub}/webspa:${TAG:-latest}
-    build:
-        context: .
-        dockerfile: src/ApiGateways/Envoy/config/Dockerfile
-    depends_on:
-      - postgredata
-      - rabbitmq
     networks:
       - promentum-network
 
@@ -77,9 +21,6 @@ services:
       context: .
       dockerfile: src/Services/Identity/Identity.API/Dockerfile
     restart: on-failure
-    depends_on:
-      - postgredata
-      - rabbitmq
     networks:
       - promentum-network
 
@@ -89,9 +30,6 @@ services:
       context: .
       dockerfile: src/Services/UserManagement/UserManagement.API/Dockerfile
     restart: on-failure
-    depends_on:
-      - postgredata
-      - rabbitmq
     networks:
       - promentum-network
   
@@ -101,9 +39,7 @@ services:
       context: .
       dockerfile: src/Services/Subscription/Subscription.API/Dockerfile
     restart: on-failure
-    depends_on:
-      - postgredata
-      - rabbitmq
+    
     networks:
       - promentum-network
 
@@ -113,10 +49,7 @@ services:
       context: .
       dockerfile: src/Services/Network/Network.API/Dockerfile
     restart: on-failure
-    depends_on:
-      - postgredata
-      - rabbitmq
-      - redis
+    
     networks:
       - promentum-network
 
@@ -126,9 +59,7 @@ services:
       context: .
       dockerfile: src/Services/Resource/Resource.API/Dockerfile
     restart: on-failure
-    depends_on:
-      - mongodb
-      - rabbitmq
+    
     networks:
       - promentum-network
 
@@ -138,10 +69,6 @@ services:
       context: .
       dockerfile: src/Services/Notification/Notification.API/Dockerfile
     restart: on-failure
-    depends_on:
-      - postgredata
-      - rabbitmq
-      - redis
     networks:
       - promentum-network
 
