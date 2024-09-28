@@ -16,7 +16,7 @@ spec:
     spec:
       containers:
       - name: identity-service
-        image: moazzamali06/identityapi:v1.1
+        image: moazzamali06/identityapi:v1.0-k8
         imagePullPolicy: Always
         ports:
         # - containerPort: 443
@@ -30,7 +30,7 @@ spec:
         #     memory: 200Mi
         env:
         - name: ASPNETCORE_ENVIRONMENT
-          value: "Production"
+          value: "Development"
         - name: ASPNETCORE_URLS
           value: "http://+:6101"
         # - name: ASPNETCORE_HTTPS_PORT

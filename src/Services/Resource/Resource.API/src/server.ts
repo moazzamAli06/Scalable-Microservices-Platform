@@ -34,8 +34,8 @@ import AddOrUpdateInterestIntegrationEventHandler from './integrationEvents/hand
 
 const app: Application = express();
 // Environment variables for ports
-const HTTP_PORT: number = parseInt('80', 10);
-const HTTPS_PORT: number = parseInt('443', 10);
+const HTTP_PORT: number = config.HTTP_PORT;
+const HTTPS_PORT: number = config.HTTPS_PORT;
 
 //app.use(authMiddleware); // Apply auth middleware globally or to specific routes
 

@@ -26,6 +26,7 @@ RUN npm run build --prod
 # Expose port 4200 for Angular development server
 #EXPOSE 443
 EXPOSE 80
+EXPOSE 4201
 
 # Start Angular application in development mode with file watching enabled
 CMD ["ng", "serve", "--host", "0.0.0.0", "--port", "80"]

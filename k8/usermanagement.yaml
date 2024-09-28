@@ -16,7 +16,7 @@ spec:
     spec:
       containers:
       - name: usermanagement-service
-        image: moazzamali06/usermanagementapi:v1.1
+        image: moazzamali06/usermanagementapi:v1.0-k8
         imagePullPolicy: Always
         ports:
         # - containerPort: 443

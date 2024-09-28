@@ -16,7 +16,7 @@ spec:
     spec:
       containers:
       - name: resource-service
-        image: moazzamali06/resourceapi:v1.0
+        image: moazzamali06/resourceapi:v1.1-k8
         ports:
         - containerPort: 6105
         env:

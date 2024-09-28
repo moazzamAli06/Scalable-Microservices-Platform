@@ -16,7 +16,7 @@ spec:
     spec:
       containers:
       - name: subscription-service
-        image: moazzamali06/subscriptionapi:v1.0
+        image: moazzamali06/subscriptionapi:v1.0-k8
         imagePullPolicy: Always
         ports:
         # - containerPort: 443
