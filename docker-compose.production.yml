@@ -30,7 +30,7 @@ services:
       #- UserApiUrl=https://user-api
     ports:
       #- "4200:443"
-      - "4201:80"
+      - "4201:8080"
     volumes:
       #- ./src/WebApps/WebSPA/Certificate:/app/certs
       #- ${APPDATA}/Microsoft/UserSecrets:/root/.microsoft/usersecrets:ro
