@@ -16,7 +16,7 @@ spec:
     spec:
       containers:
       - name: webapigw
-        image: moazzamali06/webapigw:v1.0  # Replace with your custom image
+        image: moazzamali06/webapigw:v1.0-k8  # Replace with your custom image
         ports:
         - containerPort: 5101  # Listener port
         - containerPort: 9901
@@ -31,17 +31,17 @@ metadata:
   labels:
     app: webapigw
 spec:
-  type: NodePort  # or NodePort depending on your use case
+  type: LoadBalancer  # or NodePort depending on your use case
   ports:
   - port: 5101
     targetPort: 5101
     protocol: TCP
-    nodePort: 30000
+    #nodePort: 30000
     name: http
   - port: 9901
     targetPort: 9901
     protocol: TCP
-    nodePort: 30001
+    #nodePort: 30001
     name: admin
   selector:
     app: webapigw

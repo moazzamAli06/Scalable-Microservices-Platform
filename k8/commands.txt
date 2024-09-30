@@ -2,8 +2,8 @@ docker image build -t moazzamali06/webspa:v1.0 .
 docker run -d -p 4201:80 moazzamali06/spa:v1.0
 
 
-docker tag 2c5edd9d6470 moazzamali06/identityapi:v1.0
-docker push moazzamali06/identityapi:v1.1
+docker tag e1bf9c4bf9a8 moazzamali06/webspa:v1.1-k8
+docker push moazzamali06/webspa:v1.0-k8
 
 
 docker tag 82a78e8bff79 moazzamali06/networkapi:v1.0
@@ -26,6 +26,6 @@ echo -n 'postgres' | openssl base64
 
 kubectl delete pod identity-deployment-785c6dfc4b-w29wr --grace-period=0 --force
 
-kubectl get node -o wide
+kubectl get node -o widehggh
 
 

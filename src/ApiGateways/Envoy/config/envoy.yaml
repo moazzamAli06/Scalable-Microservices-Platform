@@ -227,7 +227,7 @@ static_resources:
                   address:
                     socket_address:
                       address: identity-service  # Kubernetes service DNS
-                      port_value: 80
+                      port_value: 6101
       circuit_breakers:
         thresholds:
           - priority: HIGH
@@ -252,7 +252,7 @@ static_resources:
                   address:
                     socket_address:
                       address: userManagement-service
-                      port_value: 8080
+                      port_value: 6102
       circuit_breakers:
         thresholds:
           - priority: HIGH
@@ -277,7 +277,7 @@ static_resources:
                   address:
                     socket_address:
                       address: subscription-service
-                      port_value: 8080
+                      port_value: 6103
       circuit_breakers:
         thresholds:
           - priority: HIGH
@@ -302,7 +302,7 @@ static_resources:
                   address:
                     socket_address:
                       address: notification-service
-                      port_value: 8080
+                      port_value: 6106
       circuit_breakers:
         thresholds:
           - priority: HIGH
@@ -327,7 +327,7 @@ static_resources:
                   address:
                     socket_address:
                       address: network-service
-                      port_value: 8080      
+                      port_value: 6104      
       circuit_breakers:
         thresholds:
           - priority: HIGH
@@ -352,7 +352,7 @@ static_resources:
                   address:
                     socket_address:
                       address: resource-service
-                      port_value: 8080
+                      port_value: 6105
       circuit_breakers:
         thresholds:
           - priority: HIGH
