@@ -2,11 +2,11 @@ docker image build -t moazzamali06/webspa:v1.0 .
 docker run -d -p 4201:80 moazzamali06/spa:v1.0
 
 
-docker tag 876b39fa00e5 moazzamali06/webapigw:v1.0-k8
-docker push moazzamali06/webapigw:v1.0-k8
+docker tag acab04408353 moazzamali06/webspa:v1.0-k8
+docker push moazzamali06/webspa:v1.0-k8
 
 
-docker tag 82a78e8bff79 moazzamali06/networkapi:v1.0
+docker tag ca184b3b5421 moazzamali06/networkapi:v1.0
 docker push moazzamali06/networkapi:v1.0
 
 docker compose -f docker-compose.yml -f docker-compose.production.yml up
@@ -28,6 +28,7 @@ kubectl delete pod identity-deployment-785c6dfc4b-w29wr --grace-period=0 --force
 
 kubectl get node -o widehggh
 
+docker system prune -a
 
 kubectl create secret generic tls-secret   --from-file=certificate.crt=D:\\Promentum-ServicesAndWebApps\\src\\ApiGateways\\Envoy\\Certs\\certificate.crt   --from-file=private.pem=D:\\Promentum-ServicesAndWebApps\\src\\ApiGateways\\Envoy\\Certs\\private.key
 

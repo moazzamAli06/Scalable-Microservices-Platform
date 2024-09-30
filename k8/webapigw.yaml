@@ -20,7 +20,7 @@ spec:
         imagePullPolicy: Always
         ports:
         - containerPort: 8080   # HTTP port
-        - containerPort: 443   # HTTPS port
+        - containerPort: 8443   # HTTPS port
         # - containerPort: 5001
         # - containerPort: 5101  # Listener port
         - containerPort: 9901
@@ -60,7 +60,7 @@ spec:
     name: http
     #nodePort: 30000
   - port: 5001
-    targetPort: 443
+    targetPort: 8443
     protocol: TCP
     #nodePort: 30002
     name: https
