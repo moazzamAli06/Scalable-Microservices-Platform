@@ -2,8 +2,8 @@ docker image build -t moazzamali06/webspa:v1.0 .
 docker run -d -p 4201:80 moazzamali06/spa:v1.0
 
 
-docker tag e1bf9c4bf9a8 moazzamali06/webspa:v1.1-k8
-docker push moazzamali06/webspa:v1.0-k8
+docker tag 876b39fa00e5 moazzamali06/webapigw:v1.0-k8
+docker push moazzamali06/webapigw:v1.0-k8
 
 
 docker tag 82a78e8bff79 moazzamali06/networkapi:v1.0
@@ -13,7 +13,7 @@ docker compose -f docker-compose.yml -f docker-compose.production.yml up
 
 docker compose -f docker-compose.yml -f docker-compose.production.yml down
 
-kubectl port-forward svc/postgres-service 15432:5432
+kubectl port-forward svc/webapigw-service 9901:9901
 
 psql -h localhost -p 15432 -U postgres -d Promentum.IdentityDb
 
@@ -29,3 +29,6 @@ kubectl delete pod identity-deployment-785c6dfc4b-w29wr --grace-period=0 --force
 kubectl get node -o widehggh
 
 
+kubectl create secret generic tls-secret   --from-file=certificate.crt=D:\\Promentum-ServicesAndWebApps\\src\\ApiGateways\\Envoy\\Certs\\certificate.crt   --from-file=private.pem=D:\\Promentum-ServicesAndWebApps\\src\\ApiGateways\\Envoy\\Certs\\private.key
+
+kubectl describe secret tls-secret

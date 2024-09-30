@@ -18,12 +18,12 @@ spec:
       - name: resource-service
         image: moazzamali06/resourceapi:v1.1-k8
         ports:
-        - containerPort: 6105
+        - containerPort: 8080
         env:
         - name: ASPNETCORE_ENVIRONMENT
           value: "Development"
         - name: ASPNETCORE_URLS
-          value: "http://+:6105"
+          value: "http://+:8080"
         - name: MONGODB_URL
           value: "mongodb+srv://doadmin:69J7sHzA812O43RQ@db-mongodb-fra1-90716-c039628c.mongo.ondigitalocean.com/Promentum-ResourceDb?tls=true&authSource=admin&replicaSet=db-mongodb-fra1-90716"
         - name: RABBITMQ_URL
@@ -46,8 +46,8 @@ spec:
     app: resource
   ports:
   - protocol: TCP
-    port: 6105
-    targetPort: 6105
+    port: 8080
+    targetPort: 8080
     #nodePort: 32001  # NodePort for HTTP
     name: http
   type: ClusterIP

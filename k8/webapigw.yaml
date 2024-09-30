@@ -17,9 +17,30 @@ spec:
       containers:
       - name: webapigw
         image: moazzamali06/webapigw:v1.0-k8  # Replace with your custom image
+        imagePullPolicy: Always
         ports:
-        - containerPort: 5101  # Listener port
+        - containerPort: 8080   # HTTP port
+        - containerPort: 443   # HTTPS port
+        # - containerPort: 5001
+        # - containerPort: 5101  # Listener port
         - containerPort: 9901
+        volumeMounts:
+        - name: tls-certs
+          mountPath: /etc/ssl/certs
+        args:
+          - "--config-path"
+          - "/etc/envoy/envoy.yaml"  # Path to your Envoy config inside the container
+        resources:
+          requests:
+            cpu: "100m"
+            memory: "128Mi"
+          limits:
+            cpu: "500m"
+            memory: "512Mi"
+      volumes:
+      - name: tls-certs
+        secret:
+          secretName: tls-secret  # The secret that stores your TLS certificate and private key
        
 
 ---
@@ -34,10 +55,25 @@ spec:
   type: LoadBalancer  # or NodePort depending on your use case
   ports:
   - port: 5101
-    targetPort: 5101
+    targetPort: 8080
     protocol: TCP
-    #nodePort: 30000
     name: http
+    #nodePort: 30000
+  - port: 5001
+    targetPort: 443
+    protocol: TCP
+    #nodePort: 30002
+    name: https
+  # - port: 5101
+  #   targetPort: 5101
+  #   protocol: TCP
+  #   #nodePort: 30000
+  #   name: http
+  # - port: 5001
+  #   targetPort: 5001
+  #   protocol: TCP
+  #   #nodePort: 30000
+  #   name: https
   - port: 9901
     targetPort: 9901
     protocol: TCP
