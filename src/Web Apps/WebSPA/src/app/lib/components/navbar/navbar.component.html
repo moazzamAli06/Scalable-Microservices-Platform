@@ -1,28 +1,50 @@
-<header class="w-full py-2 z-20 bg-white/20 dark:bg-zinc-900/40 backdrop-blur border-b border-base">
-  <div class="container flex items-center justify-between h-full mx-auto center">
-    <app-logo></app-logo>
-
-    <nav class="flex items-center space-x-2">
-      <button data-cy="logout-button" class="btn btn-secondary" (click)="onClickSignOut()">
-        <svg
-          class
-          xmlns="http://www.w3.org/2000/svg"
-          xmlns:xlink="http://www.w3.org/1999/xlink"
-          aria-hidden="true"
-          role="img"
-          class="iconify iconify--material-symbols"
-          width="22"
-          height="22"
-          preserveAspectRatio="xMidYMid meet"
-          viewBox="0 0 24 24"
-        >
-          <path
-            fill="currentColor"
-            d="M15.325 16.275q-.275-.325-.275-.738q0-.412.275-.687l1.85-1.85H10q-.425 0-.712-.288Q9 12.425 9 12t.288-.713Q9.575 11 10 11h7.175l-1.85-1.85q-.3-.3-.3-.712q0-.413.3-.713q.275-.3.688-.3q.412 0 .687.275l3.6 3.6q.15.15.213.325q.062.175.062.375t-.062.375q-.063.175-.213.325l-3.6 3.6q-.325.325-.712.287q-.388-.037-.663-.312ZM5 21q-.825 0-1.413-.587Q3 19.825 3 19V5q0-.825.587-1.413Q4.175 3 5 3h6q.425 0 .713.287Q12 3.575 12 4t-.287.712Q11.425 5 11 5H5v14h6q.425 0 .713.288q.287.287.287.712t-.287.712Q11.425 21 11 21Z"
-          ></path>
-        </svg>
-        <span class="ml-2">Log out</span>
-      </button>
-    </nav>
+<header class="bg-primary text-white">
+  <div class="container mx-auto p-4 flex flex-wrap justify-between items-center">
+    <div class="flex items-center space-x-4">
+      <img src="assets/images/light-logo.png" class="max-w-[120px] md:max-w-[150px] lg:max-w-xs" alt="PROMENTUM">
+      <nav class="hidden md:flex space-x-6">
+        <a [routerLink]="'/'" class="text-white hover:text-gray-300">Dashboard</a>
+        <a href="#" class="text-white hover:text-gray-300">Resources</a>
+        <a href="#" class="text-white hover:text-gray-300">Network</a>
+      </nav>
+    </div>
+    <!-- Right side profile and notification -->
+    <div class="flex items-center space-x-4 relative">
+      <!-- Notifications -->
+      <div class="relative pt-1">
+        <span class="absolute -top-1 -right-1 bg-red-500 text-xs rounded-full text-white z-10 w-6 h-6 leading-6 text-center">2</span>
+        <span class="icon-[mdi--bell-outline] text-3xl"></span>
+      </div>
+      <!-- User Profile and Dropdown -->
+      <div class="relative">
+        <button type="button" (click)="toggleDropdown()" class="flex items-center space-x-2 cursor-pointer">
+          <img src="https://via.placeholder.com/30" alt="User Profile" class="rounded-full">
+          <span class="hidden md:inline-block">Ronnie Woodkin</span>
+          <svg class="-mr-1 h-5 w-5 text-gray-400" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+            <path fill-rule="evenodd" d="M5.23 7.21a.75.75 0 011.06.02L10 11.168l3.71-3.938a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z" clip-rule="evenodd" />
+          </svg>
+        </button>
+        <div *ngIf="isDropdownOpen" class="absolute right-0 mt-2 w-48 bg-white text-black rounded-lg shadow-lg z-20">
+          <a (click)="toggleDropdown()" [routerLink]="'/settings/account'" class="block px-4 py-2 hover:bg-gray-200">Profile</a>
+          <a (click)="toggleDropdown()" [routerLink]="'/settings/accessibility'" class="block px-4 py-2 hover:bg-gray-200">Settings</a>
+          <a href="javascript:void(0)" class="block px-4 py-2 hover:bg-gray-200" (click)="onClickSignOut()">Logout</a>
+        </div>
+      </div>
+      <div class="md:hidden flex items-center">
+        <button type="button" (click)="toggleMobileMenu()" class="text-white hover:text-gray-300">
+          <svg class="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16m-7 6h7"></path>
+          </svg>
+        </button>
+      </div>
+    </div>
+    <!-- Mobile menu -->
+    <div *ngIf="isMobileMenuOpen" class="w-full md:hidden">
+      <nav class="flex flex-col space-y-2 mt-4">
+        <a [routerLink]="'/'" class="text-white hover:text-gray-300">Dashboard</a>
+        <a href="#" class="text-white hover:text-gray-300">Resources</a>
+        <a href="#" class="text-white hover:text-gray-300">Network</a>
+      </nav>
+    </div>
   </div>
 </header>

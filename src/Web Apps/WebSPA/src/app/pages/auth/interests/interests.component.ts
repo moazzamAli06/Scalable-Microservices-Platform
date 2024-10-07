@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component } from '@angular/core';
+import { Component, Input } from '@angular/core';
 import { FormArray, FormBuilder, FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { ButtonComponent } from '@lib/components/shared/button/button.component';
@@ -18,11 +18,11 @@ import { storage } from '@lib/utils';
   styleUrls: ['./interests.component.css'],
 })
 export class InterestsComponent {
+  @Input() title: boolean = true;
+  @Input() action: boolean = true;
   interests: Interest[] = [];
   selectedInterestIds: Set<string> = new Set<string>();
-
   interestsForm: FormGroup;
-
   constructor(private fb: FormBuilder, private _authService: AuthService, private _router: Router) {
     this.interestsForm = this.fb.group({
       selectedInterests: this.fb.array([]),
