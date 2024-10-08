@@ -1,0 +1,28 @@
+export interface Interest {
+  id: string;
+  title: string;
+  imageUrl: string | null;
+}
+
+export interface AuthResponse {
+  succeeded: boolean;
+  message: string;
+  statusCode: number;
+  errors: string[] | null;
+  data: {
+    accessToken: string;
+    refreshToken: string;
+  };
+}
+
+export interface Login {
+  email: string;
+  password: string;
+}
+
+export interface InterestResponse {
+  pageNumber: number;
+  pageSize: number;
+  totalRecords: number;
+  data: Interest[];
+}

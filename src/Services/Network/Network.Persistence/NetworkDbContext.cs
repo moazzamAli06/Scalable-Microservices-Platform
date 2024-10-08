@@ -19,6 +19,8 @@ namespace Network.Persistence
         public DbSet<User> Users { get; set; }
         public DbSet<Connect> Connects { get; set; }
         public DbSet<Message> Messages { get; set; }
+        public DbSet<InvitationRequest> InvitationRequests { get; set; }
+
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
@@ -46,6 +48,19 @@ namespace Network.Persistence
             modelBuilder.Entity<Message>()
                 .HasOne(us => us.ReceiverUser)
                 .WithMany(p => p.ReceivedMessages)
+                .HasForeignKey(us => us.ReceiverId);
+
+            modelBuilder.Entity<InvitationRequest>()
+             .HasKey(us => new { us.SenderId, us.ReceiverId });
+
+            modelBuilder.Entity<InvitationRequest>()
+                .HasOne(us => us.Sender)
+                .WithMany(u => u.SentInvitationRequests)
+                .HasForeignKey(us => us.SenderId);
+
+            modelBuilder.Entity<InvitationRequest>()
+                .HasOne(us => us.Receiver)
+                .WithMany(p => p.ReceivedInvitationRequests)
                 .HasForeignKey(us => us.ReceiverId);
 
             base.OnModelCreating(modelBuilder);

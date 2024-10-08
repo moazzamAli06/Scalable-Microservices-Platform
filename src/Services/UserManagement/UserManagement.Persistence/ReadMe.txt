@@ -2,8 +2,15 @@
 Update-database -Context UserManagementDbContext
 
 
+dotnet ef migrations add UserProfileVisibilityIntroductionMigration --context UserManagementDbContext --output-dir "D:/Promentum-ServicesAndWebApps/src/Services/UserManagement/UserManagement.Persistence/Data/Migrations/Application" --project D:/Promentum-ServicesAndWebApps/src/Services/UserManagement/UserManagement.Persistence/UserManagement.Persistence.csproj --startup-project D:/Promentum-ServicesAndWebApps/src/Services/UserManagement/UserManagement.API/UserManagement.API.csproj                                                                                                                                     
+
+dotnet ef database update --context UserManagementDbContext
+==================================================================================================================================================================
+
 Add-Migration initialIntegrationMigration -Context IntegrationEventLogContext -OutputDir "D:/Promentum-ServicesAndWebApps/src/Services/UserManagement/UserManagement.Persistence/Data/IntegrationMigrations" -Project UserManagement.Persistence -StartupProject UserManagement.API
 Update-database -Context IntegrationEventLogContext
+
+Add-Migration UserProfileVisibilityIntroductionMigration -Context UserManagement.Persistence.UserManagementDbContext -OutputDir Data/Migrations/Application -verbose
 
 dotnet ef migrations add initialIntegrationMigration \
     --context IntegrationEventLogContext \

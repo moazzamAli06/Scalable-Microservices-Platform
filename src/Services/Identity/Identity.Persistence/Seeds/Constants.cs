@@ -47,7 +47,7 @@ namespace Identity.Persistence.Seeds
     public static class AngularClientConstants
     {
         public const string EmailConfirmedReturnUrl = "/onboarding/email-confirmed";
-        public const string ResetPasswordUrl = "/onboarding/reset-password";
+        public const string ResetPasswordUrl = "/auth/forget-password";
         public const string SetPasswordUrl = "/onboarding/set-password";
     }
 }

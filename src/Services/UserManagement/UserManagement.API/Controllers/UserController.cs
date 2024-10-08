@@ -1,11 +1,15 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
+using Promentum.Shared.Common.Contract;
 using UserManagement.Application.Common.Contracts;
 using UserManagement.Application.Common.Dtos;
+using UserManagement.Application.Common.Dtos.Request;
 
 namespace UserManagement.API.Controllers
 {
     [ApiController]
     [Route("api/[controller]")]
+    [Authorize]
     public class UserController : ControllerBase
     {
         private readonly IUserService _userService;
@@ -67,6 +71,25 @@ namespace UserManagement.API.Controllers
             return result.Success ? Ok(result) : NotFound(result.Message);
         }
 
+        [HttpPut("profileFieldVisibility/{id}")]
+        public async Task<IActionResult> UpdateUserProfile(Guid id, [FromBody] ProfileField model)
+        {
+            if (id != model.UserId)
+            {
+                _logger.LogWarning("API call: UpdateUserProfile with mismatched userID");
+                return BadRequest("User userID mismatch");
+            }
+
+            if (!ModelState.IsValid)
+            {
+                _logger.LogWarning("API call: UpdateUserProfile with invalid model state");
+                return BadRequest(ModelState);
+            }
+
+            _logger.LogInformation($"API call: UpdateUserProfile with ID {id}");
+            var result = await _userService.UpdateSensitiveProfileFieldVisbility(model.UserId, model.SensitiveProfileFields, model.Status);
+            return result.Success ? Ok(result) : NotFound(result.Message);
+        }
         //[HttpDelete("{id}")]
         //public async Task<IActionResult> DeleteUser(Guid id)
         //{
@@ -74,5 +97,45 @@ namespace UserManagement.API.Controllers
         //    var result = await _userService.DeleteUserAsync(id);
         //    return result.Success ? Ok(result) : NotFound(result.Message);
         //}
+
+        [HttpPost("updateProfileImage/{userId}")]
+        public async Task<IActionResult> UpdateProfileImage(Guid userId, IFormFile? image)
+        {
+            if (image == null || image.Length == 0)
+            {
+                return BadRequest("No image uploaded");
+            }
+
+            _logger.LogInformation($"Going to upload image for userId = {userId}");
+
+            var result = await _userService.UpdateProfileImage(userId, image);
+
+            return result.Success ? Ok(result) : NotFound(result.Message);
+        }
+
+        [HttpDelete("removeImage/{userId}")]
+        public async Task<IActionResult> RemoveImage(Guid userId)
+        {
+            _logger.LogInformation($"Going to delete image for userId = {userId}");
+
+            try
+            {
+                bool result = await _userService.RemoveImage(userId);
+                if (result)
+                {
+                    
+                    return Ok("Image removed successfully");
+                }
+                else
+                {
+                    return NotFound("Image not found");
+                }
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "An error occurred while removing the profile image");
+                return StatusCode(StatusCodes.Status500InternalServerError, "An error occurred while removing the profile image");
+            }
+        }
     }
 }

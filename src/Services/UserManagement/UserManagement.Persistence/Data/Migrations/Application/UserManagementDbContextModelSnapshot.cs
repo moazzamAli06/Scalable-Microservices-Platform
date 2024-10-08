@@ -250,6 +250,15 @@ namespace UserManagement.Persistence.Data.Migrations.Application
                     b.Property<bool>("IsDeleted")
                         .HasColumnType("boolean");
 
+                    b.Property<bool>("IsEmailVisible")
+                        .HasColumnType("boolean");
+
+                    b.Property<bool>("IsPhoneNumberVisible")
+                        .HasColumnType("boolean");
+
+                    b.Property<bool>("IsSocialMediaUrlVisible")
+                        .HasColumnType("boolean");
+
                     b.Property<Guid?>("ModifiedBy")
                         .HasColumnType("uuid");
 
@@ -258,6 +267,9 @@ namespace UserManagement.Persistence.Data.Migrations.Application
 
                     b.Property<string>("PhoneNumber")
                         .HasColumnType("text");
+
+                    b.Property<int>("ProfileVisibility")
+                        .HasColumnType("integer");
 
                     b.Property<string>("SocialMediaUrl")
                         .HasColumnType("text");

@@ -42,7 +42,9 @@ namespace UserManagement.Infrastructure.IntegrationEvents.EventHandling
                         Email = @event.Email,
                         CreatedOn = DateTimeOffset.UtcNow,
                         CreatedBy = new Guid(@event.UserId),
-                        ModifiedOn = DateTimeOffset.UtcNow
+                        ModifiedOn = DateTimeOffset.UtcNow,
+                        IsActive = true,
+                        ProfileVisibility = Visibility.Anyone
                     };
                     await _context.Users.AddAsync(newUser);
                     await _context.SaveChangesAsync();

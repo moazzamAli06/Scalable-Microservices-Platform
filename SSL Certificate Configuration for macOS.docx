@@ -38,6 +38,8 @@ Copy code
 
 openssl x509 -req -in csr.pem -signkey key.pem -out cert.pem -days 365
 
+openssl x509 -req -days 365 -extensions v3_req -in csr.pem -signkey key.pem -out https.crt
+
 This will generate a file named my-certificate.pem in your current directory, which is the self-signed certificate.
 
 Step 5: Verify the Certificate
@@ -90,7 +92,7 @@ Use the openssl command to combine the certificate and private key into a .pfx f
 bash
 Copy code
 
-openssl pkcs12 -export -out localhost.cert.pfx -inkey key.pem -in certificate.pem
+openssl pkcs12 -export -out localhost.cert.pfx -inkey key.pem -in cert.pem
 
 -export: Specifies that you want to create a new PKCS#12 file.
 -out my-certificate.pfx: Specifies the output file name.

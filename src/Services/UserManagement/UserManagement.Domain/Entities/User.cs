@@ -12,12 +12,23 @@ namespace UserManagement.Domain.Entities
         public string? PhoneNumber { get; set; }
         public string? SocialMediaUrl { get; set; }
         public string? ImageUrl { get; set; }
+        public Visibility ProfileVisibility { get; set; } = Visibility.Anyone;
         public bool IsBusinessPartner { get; set; }
         public Guid? AdvisorId { get; set; }
+        public bool IsEmailVisible { get; set; } = false;
+        public bool IsPhoneNumberVisible { get; set; } = false;
+        public bool IsSocialMediaUrlVisible { get; set; } = false;
         public bool IsActive { get; set; }
         public virtual ICollection<UserGroup> UserGroups { get; set; }
         public virtual ICollection<Company> Companies { get; set; }
         public virtual ICollection<UserInterest> UserInterests { get; set; }
         public virtual ICollection<BusinessPartnerRequest> BusinessPartnerRequests { get; set; }
+    }
+
+    public enum Visibility
+    {
+        OnlyMe,
+        OnlyConnects,
+        Anyone
     }
 }
