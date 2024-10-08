@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Mvc;
 using Promentum.Shared.Common.Contract;
 using UserManagement.Application.Common.Contracts;
 using UserManagement.Application.Common.Dtos;
+using UserManagement.Application.Common.Dtos.Request;
 
 namespace UserManagement.API.Controllers
 {
@@ -70,6 +71,25 @@ namespace UserManagement.API.Controllers
             return result.Success ? Ok(result) : NotFound(result.Message);
         }
 
+        [HttpPut("profileFieldVisibility/{id}")]
+        public async Task<IActionResult> UpdateUserProfile(Guid id, [FromBody] ProfileField model)
+        {
+            if (id != model.UserId)
+            {
+                _logger.LogWarning("API call: UpdateUserProfile with mismatched userID");
+                return BadRequest("User userID mismatch");
+            }
+
+            if (!ModelState.IsValid)
+            {
+                _logger.LogWarning("API call: UpdateUserProfile with invalid model state");
+                return BadRequest(ModelState);
+            }
+
+            _logger.LogInformation($"API call: UpdateUserProfile with ID {id}");
+            var result = await _userService.UpdateSensitiveProfileFieldVisbility(model.UserId, model.SensitiveProfileFields, model.Status);
+            return result.Success ? Ok(result) : NotFound(result.Message);
+        }
         //[HttpDelete("{id}")]
         //public async Task<IActionResult> DeleteUser(Guid id)
         //{

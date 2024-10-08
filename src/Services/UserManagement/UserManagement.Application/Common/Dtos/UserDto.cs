@@ -16,6 +16,9 @@ namespace UserManagement.Application.Common.Dtos
         public Visibility ProfileVisibility { get; set; } = Visibility.Anyone;
         public bool IsBusinessPartner { get; set; }
         public Guid? AdvisorId { get; set; }
+        public bool IsEmailVisible { get; set; }
+        public bool IsPhoneNumberVisible { get; set; }
+        public bool IsSocialMediaUrlVisible { get; set; }
         public bool IsActive { get; set; }
         public Guid? CreatedBy { get; set; }
         public DateTimeOffset? CreatedOn { get; set; }
@@ -116,5 +119,12 @@ namespace UserManagement.Application.Common.Dtos
         public Guid UserId { get; set; }
         public string Status { get; set; }
         public DateTimeOffset? CreatedOn { get; set; }
+    }
+
+    public enum SensitiveProfileFields
+    {
+        Email,
+        PhoneNumber,
+        SocailMediaUrl
     }
 }

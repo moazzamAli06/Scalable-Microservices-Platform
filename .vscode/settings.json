@@ -1,0 +1,5 @@
+{
+    "yaml.schemas": {
+        "kubernetes://schema/apps/v1@deployment+v1@service+v1@configmap": "file:///d%3A/Promentum-ServicesAndWebApps/k8/identityapi.yaml"
+    }
+}

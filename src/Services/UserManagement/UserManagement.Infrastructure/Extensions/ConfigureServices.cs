@@ -9,6 +9,8 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 using UserManagement.Application.Common.Contracts;
+using UserManagement.Infrastructure.IntegrationEvents;
+using UserManagement.Infrastructure.IntegrationEvents.EventHandling;
 using UserManagement.Infrastructure.Services;
 
 namespace UserManagement.Infrastructure.Extensions
@@ -27,6 +29,8 @@ namespace UserManagement.Infrastructure.Extensions
             services.AddScoped<IUserInterestService, UserInterestService>();
             services.AddScoped<IBusinessPartnerRequestService, BusinessPartnerRequestService>();
             services.AddScoped<IStorageManagerService, AWSStorageManagerService>();
+            services.AddTransient<IdentityUserOnboardedIntegrationEventHandler>();
+            services.AddTransient<IUserManagementIntegrationEventService, UserManagementIntegrationEventService>();
             //services.AddScoped<IMailManagerService, SmtpService>();
             //services.AddScoped<IUserService, UserService>();
             //services.AddScoped<ICacheManagerService, CacheManagerService>();
