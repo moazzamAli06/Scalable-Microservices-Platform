@@ -16,7 +16,7 @@ spec:
     spec:
       containers:
       - name: webapigw
-        image: moazzamali06/webapigw:v1.0-k8  # Replace with your custom image
+        image: moazzamali06/webapigw:v1.0-k8  #
         imagePullPolicy: Always
         ports:
         - containerPort: 8080   # HTTP port

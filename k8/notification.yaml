@@ -58,6 +58,16 @@ spec:
           value: "5"
         - name: QueueName
           value: "Notification_Queue"
+        - name: MailSettings__EmailFrom
+          value: "alva@askalva.com"
+        - name: MailSettings__SmtpUser
+          value: "alva@askalva.com"
+        - name: MailSettings__SmtpPassword
+          value: "P@$$w0rd0606"
+        - name: MailSettings__SmtpHost
+          value: "smtp.outlook.com"
+        - name: MailSettings__SmtpPort
+          value: "587"
       #   volumeMounts:
       #   - name: certs
       #     mountPath: "/app/certs"

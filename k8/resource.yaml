@@ -28,6 +28,8 @@ spec:
           value: "mongodb+srv://doadmin:69J7sHzA812O43RQ@db-mongodb-fra1-90716-c039628c.mongo.ondigitalocean.com/Promentum-ResourceDb?tls=true&authSource=admin&replicaSet=db-mongodb-fra1-90716"
         - name: RABBITMQ_URL
           value: "amqp://admin:M3PS65*Oj@46.101.112.100:5672"
+        - name: "HTTP_PORT"
+          value: "8080"
         - name: EventBusConnection
           value: "rabbitmq"
         - name: QueueName

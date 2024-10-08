@@ -16,7 +16,7 @@ spec:
     spec:
       containers:
       - name: identity-service
-        image: moazzamali06/identityapi:v1.0-k8
+        image: moazzamali06/identityapi:v1.1-k8
         imagePullPolicy: Always
         ports:
         - containerPort: 8080
@@ -32,6 +32,8 @@ spec:
           value: "Development"
         - name: ASPNETCORE_URLS
           value: "http://+:8080"
+        - name: MicroservicesUrl_ClientApplication
+          value: "https://promentum-web-app-9rbr9.ondigitalocean.app"
         # - name: ASPNETCORE_HTTPS_PORT
         #   value: "6001"
         # - name: ASPNETCORE_Kestrel__Certificates__Default__Password
