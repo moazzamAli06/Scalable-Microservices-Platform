@@ -47,10 +47,17 @@ function decodeToken(token: string): any {
   }
 }
 
+// TODO: BE has to remove this long key string from the token and send only the sid, name, email, etc.
+function getUserId(): string {
+  const decodedToken = decodeToken(storage.getItem('appSession')?.accessToken as string);
+  return decodedToken['http://schemas.xmlsoap.org/ws/2005/05/identity/claims/sid'];
+}
+
 export const storage = {
   getItem,
   setItem,
   removeItem,
   clear,
   decodeToken,
+  getUserId,
 };

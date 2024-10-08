@@ -3,7 +3,13 @@ import { Injectable } from '@angular/core';
 import { environment } from '@env/environment';
 import { storage } from '@lib/utils/storage/storage.utils';
 import { BehaviorSubject, Observable } from 'rxjs';
-import { AuthResponse, Interest, InterestResponse, Login } from '../../interfaces/auth.interface';
+import {
+  AuthResponse,
+  ForgetPasswordResponse,
+  InterestResponse,
+  Login,
+  UserInterestResponse,
+} from '../../interfaces/auth.interface';
 import { User } from '../../interfaces/user.interface';
 
 @Injectable({
@@ -34,8 +40,16 @@ export class AuthService {
     );
   }
 
+  getUserInterests(userId: string): Observable<UserInterestResponse> {
+    return this.http.get<UserInterestResponse>(`${environment.API_BASE_URL}/us/UserInterest/user/${userId}`);
+  }
+
   login(user: Login): Observable<AuthResponse> {
     return this.http.post<AuthResponse>(`${environment.API_BASE_URL}/auth/Account/login`, user);
+  }
+
+  resetPassword(email: { email: string }): Observable<ForgetPasswordResponse> {
+    return this.http.post<ForgetPasswordResponse>(`${environment.API_BASE_URL}/auth/Account/forgot-password`, email);
   }
 
   logout(): void {
