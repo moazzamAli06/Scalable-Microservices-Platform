@@ -23,6 +23,7 @@ namespace UserManagement.Infrastructure.Extensions
             services.AddTransient<Func<DbConnection, IIntegrationEventLogService>>(
                 sp => (DbConnection c) => new IntegrationEventLogService(c));
 
+            services.AddTransient<IUserManagementIntegrationEventService, UserManagementIntegrationEventService>();
             services.AddSingleton<IRabbitMQPersistentConnection>(sp => {
                 var logger = sp.GetRequiredService<ILogger<DefaultRabbitMQPersistentConnection>>();
 

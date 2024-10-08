@@ -7,6 +7,7 @@
     <UserSecretsId>dccc316b-c4a2-4e57-971b-e4feaff5ff6d</UserSecretsId>
     <DockerDefaultTargetOS>Linux</DockerDefaultTargetOS>
     <DockerfileContext>..\..\..\..</DockerfileContext>
+    <ContainerUser>root</ContainerUser>
   </PropertyGroup>
 
   <ItemGroup>

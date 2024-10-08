@@ -1,0 +1,56 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: resource-deployment
+  labels:
+    app: resource
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: resource
+  template:
+    metadata:
+      labels:
+        app: resource
+    spec:
+      containers:
+      - name: resource-service
+        image: moazzamali06/resourceapi:v1.1-k8
+        ports:
+        - containerPort: 8080
+        env:
+        - name: ASPNETCORE_ENVIRONMENT
+          value: "Development"
+        - name: ASPNETCORE_URLS
+          value: "http://+:8080"
+        - name: MONGODB_URL
+          value: "mongodb+srv://doadmin:69J7sHzA812O43RQ@db-mongodb-fra1-90716-c039628c.mongo.ondigitalocean.com/Promentum-ResourceDb?tls=true&authSource=admin&replicaSet=db-mongodb-fra1-90716"
+        - name: RABBITMQ_URL
+          value: "amqp://admin:M3PS65*Oj@46.101.112.100:5672"
+        - name: "HTTP_PORT"
+          value: "8080"
+        - name: EventBusConnection
+          value: "rabbitmq"
+        - name: QueueName
+          value: "Resource_Queue"
+
+---
+
+apiVersion: v1
+kind: Service
+metadata:
+  name: resource-service
+  labels:
+    app: resource
+spec:
+  selector:
+    app: resource
+  ports:
+  - protocol: TCP
+    port: 8080
+    targetPort: 8080
+    #nodePort: 32001  # NodePort for HTTP
+    name: http
+  type: ClusterIP
+
