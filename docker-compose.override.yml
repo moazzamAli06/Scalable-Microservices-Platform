@@ -1,20 +1,5 @@
 services:
 
-  webnginxapigw:
-      ports:
-        - "8080:8080"  # Map HTTP port
-        - "8443:8443"  # Map HTTPS port
-      volumes:
-        - ./src/ApiGateways/Nginx/nginx.conf:/etc/nginx/nginx.conf  # Mount custom NGINX config
-        - ./src/ApiGateways/Nginx/Certs/certificate.crt:/etc/ssl/certs/certificate.crt  # Mount SSL certificate
-        - ./src/ApiGateways/Nginx/Certs/private.pem:/etc/ssl/certs/private.pem  # Mount SSL private key
-      healthcheck:
-        test: ["CMD", "curl", "--fail", "http://localhost:8080/"]
-        interval: 30s
-        timeout: 5s
-        retries: 3
-      restart: always  # Automatically restart on failure
-      
   postgredata:
     image: postgres:latest
     restart: on-failure
@@ -80,16 +65,31 @@ services:
     networks:
       - promentum-network
   # Web api gateway
-  webapigw:
-    volumes:
-      - ./src/ApiGateways/Envoy/config:/etc/envoy
-      - ./src/ApiGateways/Envoy/Certs/https.crt:/etc/ssl/certs/https.crt
-      - ./src/ApiGateways/Envoy/Certs/key.pem:/etc/ssl/certs/key.pem
-    ports:
-      - "9901:9901"
-      - "5001:5001"
-      - "5101:5101"
+  # webapigw:
+  #   volumes:
+  #     - ./src/ApiGateways/Envoy/config:/etc/envoy
+  #     - ./src/ApiGateways/Envoy/Certs/https.crt:/etc/ssl/certs/https.crt
+  #     - ./src/ApiGateways/Envoy/Certs/key.pem:/etc/ssl/certs/key.pem
+  #   ports:
+  #     - "9901:9901"
+  #     - "5001:5001"
+  #     - "5101:5101"
 
+  webnginxapigw:
+      ports:
+        - "5101:8080"  # Map HTTP port
+        - "5001:8443"  # Map HTTPS port
+      volumes:
+        - ./src/ApiGateways/Nginx/nginx.conf:/etc/nginx/nginx.conf  # Mount custom NGINX config
+        - ./src/ApiGateways/Nginx/Certs/certificate.crt:/etc/ssl/certs/certificate.crt  # Mount SSL certificate
+        - ./src/ApiGateways/Nginx/Certs/private.pem:/etc/ssl/certs/private.pem  # Mount SSL private key
+      healthcheck:
+        test: ["CMD", "curl", "--fail", "http://localhost:8080/"]
+        interval: 30s
+        timeout: 5s
+        retries: 3
+      restart: always  # Automatically restart on failure
+      
   web-spa:
     build:
         context: .
