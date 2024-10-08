@@ -23,6 +23,8 @@ namespace Identity.Infrastructure.Extensions
             services.AddTransient<Func<DbConnection, IIntegrationEventLogService>>(
                 sp => (DbConnection c) => new IntegrationEventLogService(c));
 
+            Console.WriteLine($"RabbitMQ Host Name: {configuration["EventBusConnection"]}");
+
             services.AddTransient<IIdentityIntegrationEventService, IdentityIntegrationEventService>();
 
             services.AddSingleton<IRabbitMQPersistentConnection>(sp => {

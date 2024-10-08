@@ -1,0 +1,95 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: usermanagement-deployment
+  labels:
+    app: usermanagement
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: usermanagement
+  template:
+    metadata:
+      labels:
+        app: usermanagement
+    spec:
+      containers:
+      - name: usermanagement-service
+        image: moazzamali06/usermanagementapi:v1.0-k8
+        imagePullPolicy: Always
+        ports:
+        # - containerPort: 443
+        - containerPort: 8080
+        # resources:
+        #   requests:
+        #     cpu: 100m
+        #     memory: 100Mi
+        #   Limits:
+        #     cpu: 200m
+        #     memory: 200Mi
+        env:
+        - name: ASPNETCORE_ENVIRONMENT
+          value: "Development"
+        - name: ASPNETCORE_URLS
+          value: "http://+:8080"
+        # - name: ASPNETCORE_HTTPS_PORT
+        #   value: "6001"
+        # - name: ASPNETCORE_Kestrel__Certificates__Default__Password
+        #   value: "P@ssw0rd"
+        # - name: ASPNETCORE_Kestrel__Certificates__Default__Path
+        #   value: "/app/certs/localhost.cert.pfx"
+        - name: ConnectionString
+          valueFrom:
+            configMapKeyRef:
+              name: postgres-usermanagement-config
+              key: postgres-url
+        - name: EventBusConnection
+          value: "46.101.112.100"
+        - name: EventBusPort
+          value: "5672"
+        - name: EventBusUserName
+          value: "admin"
+        - name: EventBusPassword
+          value: "M3PS65*Oj"
+        - name: EventBusRetryCount
+          value: "5"
+        - name: QueueName
+          value: "UserManagement_Queue"
+      #   volumeMounts:
+      #   - name: certs
+      #     mountPath: "/app/certs"
+      #     readOnly: true
+      # volumes:
+      # - name: certs
+      #   hostPath:
+      #     path: /app/certs
+
+---
+
+apiVersion: v1
+kind: Service
+metadata:
+  name: usermanagement-service
+  labels:
+    app: usermanagement-service
+spec:
+  selector:
+    app: usermanagement
+  ports:
+  - protocol: TCP
+    port: 8080
+    targetPort: 8080
+    #nodePort: 32001  # NodePort for HTTP
+    name: http
+  type: ClusterIP
+
+---
+
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: postgres-usermanagement-config
+data:
+  postgres-url: "Server=db-postgresql-fra1-15218-do-user-17314231-0.e.db.ondigitalocean.com;Port=25060;Database=PromentumUserManagementDb;User Id=doadmin;Password=AVNS_fvmnIq8SEFNaB7d2JqV;"
+  #postgres-url: "Server=postgres-service;Port=5432;Database=Promentum.UserManagementDb;User Id=postgres;Password=postgres;"

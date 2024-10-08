@@ -10,6 +10,7 @@ interface Config {
   HTTPS_PORT: number;
   HOST: string;
   Certificate_Path: string;
+  ENVIRONMENT: string;
   MONGODB_URL: string;
   RABBITMQ_URL: string;
   EventBusConnection: string;
@@ -25,6 +26,7 @@ const getConfig = (): Config => {
   return {
     HTTP_PORT: Number(process.env.HTTP_PORT) || 6105,
     HTTPS_PORT: Number(process.env.HTTPS_PORT) || 6005,
+    ENVIRONMENT: process.env.ENVIRONMENT || 'Development',
     HOST: process.env.HOST || 'localhost',
     Certificate_Path: process.env.Certificate_Path,
     MONGODB_URL: process.env.MONGODB_URL || 'mongodb://localhost:27017/Promentum-ResourceDb',

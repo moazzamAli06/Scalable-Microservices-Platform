@@ -72,7 +72,6 @@ namespace Network.Infrastructure.Services
             try
             {
                 var newConnect = _mapper.Map<Connect>(connectDto);
-                newConnect.Id = Guid.NewGuid();
 
                 _context.Connects.Add(newConnect);
                 var result = await _context.SaveChangesAsync() > 0 ? true : false;

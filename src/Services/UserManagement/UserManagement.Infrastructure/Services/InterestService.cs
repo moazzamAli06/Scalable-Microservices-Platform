@@ -12,6 +12,8 @@ using UserManagement.Application.Common.Dtos;
 using UserManagement.Domain.Entities;
 using UserManagement.Persistence;
 using Microsoft.EntityFrameworkCore;
+using UserManagement.Infrastructure.IntegrationEvents;
+using UserManagement.Infrastructure.IntegrationEvents.Events;
 
 namespace UserManagement.Infrastructure.Services
 {
@@ -20,12 +22,14 @@ namespace UserManagement.Infrastructure.Services
         private readonly UserManagementDbContext _context;
         private readonly IMapper _mapper;
         private readonly ILogger<InterestService> _logger;
+        private readonly IUserManagementIntegrationEventService _userManagementIntegrationEventService;
 
-        public InterestService(UserManagementDbContext context, IMapper mapper, ILogger<InterestService> logger)
+        public InterestService(UserManagementDbContext context, IMapper mapper, ILogger<InterestService> logger, IUserManagementIntegrationEventService userManagementIntegrationEventService)
         {
             _context = context;
             _mapper = mapper;
             _logger = logger;
+            _userManagementIntegrationEventService = userManagementIntegrationEventService;
         }
 
         public async Task<PagedResponse<InterestDto>> GetInterestsAsync(int pageNumber, int pageSize)
@@ -33,8 +37,8 @@ namespace UserManagement.Infrastructure.Services
             try
             {
                 _logger.LogInformation("Getting interests from database");
-                var interests = await _context.Interests.Skip((pageNumber - 1) * pageSize).Take(pageSize).ToListAsync();
-                var totalRecords = await _context.Interests.CountAsync();
+                var interests = await _context.Interests.Where(x => x.IsActive == true && x.IsDeleted == false).Skip((pageNumber - 1) * pageSize).Take(pageSize).ToListAsync();
+                var totalRecords = await _context.Interests.Where(x => x.IsActive == true && x.IsDeleted == false).CountAsync();
                 var interestDtos = _mapper.Map<IEnumerable<InterestDto>>(interests);
                 return new PagedResponse<InterestDto>(interestDtos, pageNumber, pageSize, totalRecords);
             }
@@ -50,7 +54,7 @@ namespace UserManagement.Infrastructure.Services
             try
             {
                 _logger.LogInformation($"Getting interest with ID {id}");
-                var interest = await _context.Interests.FindAsync(id);
+                var interest = await _context.Interests.FirstAsync(x => x.Id == id && x.IsActive == true && x.IsDeleted == false);
                 if (interest == null)
                 {
                     _logger.LogWarning($"Interest with ID {id} not found");
@@ -76,9 +80,17 @@ namespace UserManagement.Infrastructure.Services
             try
             {
                 _logger.LogInformation("Creating a new interest");
-                var interest = _mapper.Map<Interest>(interestDto);
+                var interest = new Interest{Title = interestDto.Title, ImageUrl = interestDto.ImageUrl, IsActive = true, IsDeleted = false};
                 _context.Interests.Add(interest);
                 await _context.SaveChangesAsync();
+
+                var @event = new AddOrUpdateInterestIntegrationEvent(interest.Title, interest.IsActive, interest.IsDeleted);
+
+                _logger.LogInformation("Going to save event along with status before publishing event");
+                await _userManagementIntegrationEventService.SaveEventAndIdentityContextChangesAsync(@event);
+
+                _logger.LogInformation("Going to publish event on after creating new interest in UserManagement");
+                await _userManagementIntegrationEventService.PublishThroughEventBusAsync(@event);
 
                 var createdInterestDto = _mapper.Map<InterestDto>(interest);
                 return new ApiResponse<InterestDto>(true, "Interest created successfully", createdInterestDto);
@@ -104,6 +116,14 @@ namespace UserManagement.Infrastructure.Services
 
                 _mapper.Map(interestDto, interest);
                 await _context.SaveChangesAsync();
+
+                var @event = new AddOrUpdateInterestIntegrationEvent(interest.Title, interest.IsActive, interest.IsDeleted);
+
+                _logger.LogInformation("Going to save event along with status before publishing event");
+                await _userManagementIntegrationEventService.SaveEventAndIdentityContextChangesAsync(@event);
+
+                _logger.LogInformation("Going to publish event on after updating interest in UserManagement");
+                await _userManagementIntegrationEventService.PublishThroughEventBusAsync(@event);
 
                 var updatedInterestDto = _mapper.Map<InterestDto>(interest);
                 return new ApiResponse<InterestDto>(true, "Interest updated successfully", updatedInterestDto);
@@ -133,6 +153,14 @@ namespace UserManagement.Infrastructure.Services
 
                 _context.Interests.Remove(interest);
                 await _context.SaveChangesAsync();
+
+                 var @event = new AddOrUpdateInterestIntegrationEvent(interest.Title, false, true);
+
+                _logger.LogInformation("Going to create event along with status before publishing event");
+                await _userManagementIntegrationEventService.SaveEventAndIdentityContextChangesAsync(@event);
+
+                _logger.LogInformation("Going to publish event on after deleting interest in UserManagement");
+                await _userManagementIntegrationEventService.PublishThroughEventBusAsync(@event);
 
                 return new ApiResponse<bool>(true, "Interest deleted successfully", true);
             }

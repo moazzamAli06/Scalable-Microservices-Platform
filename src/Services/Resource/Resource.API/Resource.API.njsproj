@@ -81,7 +81,13 @@
     <TypeScriptCompile Include="src\dtos\downloadHistoryDto.ts" />
     <TypeScriptCompile Include="src\integrationEvents\eventBus.ts" />
     <TypeScriptCompile Include="src\integrationEvents\eventBusFactory.ts" />
+    <TypeScriptCompile Include="src\integrationEvents\events\addOrUpdateInterestIntegrationEvent.ts">
+      <SubType>Code</SubType>
+    </TypeScriptCompile>
     <TypeScriptCompile Include="src\integrationEvents\events\IdentityUserOnboardedIntegrationEvent.ts" />
+    <TypeScriptCompile Include="src\integrationEvents\handlers\addOrUpdateInterestIntegrationEventHandler.ts">
+      <SubType>Code</SubType>
+    </TypeScriptCompile>
     <TypeScriptCompile Include="src\integrationEvents\handlers\IdentityUserOnboardedIntegrationEventHandler.ts" />
     <TypeScriptCompile Include="src\integrationEvents\rabbitMqEventBus.ts" />
     <TypeScriptCompile Include="src\middlewares\authMiddleware.ts" />

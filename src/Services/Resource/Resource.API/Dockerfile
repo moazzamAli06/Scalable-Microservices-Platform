@@ -15,6 +15,10 @@
 FROM node:lts-alpine
 
 # Expose ports 80 and 443 for the application
+
+EXPOSE 6105
+EXPOSE 6005
+
 EXPOSE 80
 EXPOSE 443
 

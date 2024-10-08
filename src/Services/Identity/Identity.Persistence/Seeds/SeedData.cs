@@ -25,8 +25,10 @@ namespace Identity.Persistence.Seeds
 
             using (var scope = serviceProvider.GetRequiredService<IServiceScopeFactory>().CreateScope())
             {
+                
                 // Migrating application db context and seeding configuration data
                 var applicationDbContext = scope.ServiceProvider.GetService<ApplicationDbContext>();
+                Console.WriteLine($"Database config: {applicationDbContext.Database.GetConnectionString()}");
                 applicationDbContext?.Database.Migrate();
                 var integrationEventLogDbContext = scope.ServiceProvider.GetService<IntegrationEventLogContext>();
                 integrationEventLogDbContext?.Database.Migrate();
