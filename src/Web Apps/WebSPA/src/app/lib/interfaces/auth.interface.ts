@@ -4,6 +4,16 @@ export interface Interest {
   imageUrl: string | null;
 }
 
+export interface UserInterest {
+  userId: string;
+  interestId: string;
+}
+
+export interface UserInterestResponse {
+  message: string;
+  success: boolean;
+  data: UserInterest[];
+}
 export interface AuthResponse {
   succeeded: boolean;
   message: string;
@@ -25,4 +35,11 @@ export interface InterestResponse {
   pageSize: number;
   totalRecords: number;
   data: Interest[];
+}
+
+export interface ForgetPasswordResponse {
+  succeeded: boolean;
+  message: string;
+  statusCode: number;
+  errors: string[] | null;
 }
