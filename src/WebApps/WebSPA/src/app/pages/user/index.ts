@@ -6,4 +6,9 @@ export const routes: Routes = [
     title: 'Profile',
     loadComponent: async () => (await import('./profile/profile.component')).ProfileComponent,
   },
+  {
+    path: 'business-company',
+    title: 'Business Company',
+    loadComponent: async () => (await import('./business-company/business-company.component')).BusinessCompanyComponent,
+  }
 ];

@@ -15,8 +15,19 @@ export class NavbarComponent {
   private readonly _router = inject(Router);
   private readonly _authService = inject(AuthService);
 
+  isDropdownOpen = false;
+  isMobileMenuOpen = false;
+
   onClickSignOut(): void {
     this._authService.logout();
     this._router.navigate(['/auth/login']);
+  }
+
+  toggleDropdown() {
+    this.isDropdownOpen = !this.isDropdownOpen;
+  }
+
+  toggleMobileMenu() {
+    this.isMobileMenuOpen = !this.isMobileMenuOpen;
   }
 }
