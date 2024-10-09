@@ -24,8 +24,8 @@ interface Config {
 // Validate and convert environment variables
 const getConfig = (): Config => {
   return {
-    HTTP_PORT: Number(process.env.HTTP_PORT) || 6105,
-    HTTPS_PORT: Number(process.env.HTTPS_PORT) || 6005,
+    HTTP_PORT: Number(process.env.HTTP_PORT) || 8080,
+    HTTPS_PORT: Number(process.env.HTTPS_PORT) || 8443,
     ENVIRONMENT: process.env.ENVIRONMENT || 'Development',
     HOST: process.env.HOST || 'localhost',
     Certificate_Path: process.env.Certificate_Path,

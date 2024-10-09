@@ -16,10 +16,10 @@ const swaggerDefinition = {
         description: 'API documentation for application resources',
     },
     servers: [
-        {
-            url: `https://${host}:${HTTPS_PORT}`,
-            description: 'Resource Api'
-        },
+        // {
+        //     url: `https://${host}:${HTTPS_PORT}`,
+        //     description: 'Resource Api'
+        // },
         {
             url: `http://${host}:${HTTP_PORT}`,
             description: 'Resource Api'

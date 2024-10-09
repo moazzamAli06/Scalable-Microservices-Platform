@@ -1,20 +1,5 @@
 services:
 
-  webnginxapigw:
-      ports:
-        - "8080:8080"  # Map HTTP port
-        - "8443:8443"  # Map HTTPS port
-      volumes:
-        - ./src/ApiGateways/Nginx/nginx.conf:/etc/nginx/nginx.conf  # Mount custom NGINX config
-        - ./src/ApiGateways/Nginx/Certs/certificate.crt:/etc/ssl/certs/certificate.crt  # Mount SSL certificate
-        - ./src/ApiGateways/Nginx/Certs/private.pem:/etc/ssl/certs/private.pem  # Mount SSL private key
-      healthcheck:
-        test: ["CMD", "curl", "--fail", "http://localhost:8080/"]
-        interval: 30s
-        timeout: 5s
-        retries: 3
-      restart: always  # Automatically restart on failure
-      
   postgredata:
     image: postgres:latest
     restart: on-failure
@@ -90,6 +75,21 @@ services:
       - "5001:5001"
       - "5101:5101"
 
+  # webnginxapigw:
+  #     ports:
+  #       - "5101:8080"  # Map HTTP port
+  #       - "5001:8443"  # Map HTTPS port
+  #     volumes:
+  #       - ./src/ApiGateways/Nginx/nginx.conf:/etc/nginx/nginx.conf  # Mount custom NGINX config
+  #       - ./src/ApiGateways/Nginx/Certs/certificate.crt:/etc/ssl/certs/certificate.crt  # Mount SSL certificate
+  #       - ./src/ApiGateways/Nginx/Certs/private.pem:/etc/ssl/certs/private.pem  # Mount SSL private key
+  #     healthcheck:
+  #       test: ["CMD", "curl", "--fail", "http://localhost:8080/"]
+  #       interval: 30s
+  #       timeout: 5s
+  #       retries: 3
+  #     restart: always  # Automatically restart on failure
+      
   web-spa:
     build:
         context: .
@@ -126,7 +126,7 @@ services:
       - rabbitmq
     environment:
       ASPNETCORE_ENVIRONMENT: "Development"
-      ASPNETCORE_URLS: "https://+;http://+"
+      ASPNETCORE_URLS: "https://+;http://+:6101"
       ASPNETCORE_HTTPS_PORT: "6001"
       ASPNETCORE_Kestrel__Certificates__Default__Password: "P@ssw0rd"
       ASPNETCORE_Kestrel__Certificates__Default__Path: "/app/certs/localhost.cert.pfx"
@@ -151,7 +151,7 @@ services:
       - rabbitmq
     environment:
       - ASPNETCORE_ENVIRONMENT=Development
-      - ASPNETCORE_URLS=https://+;http://+
+      - ASPNETCORE_URLS=https://+:6002;http://+:6102
       - ASPNETCORE_HTTPS_PORT=6002
       - ASPNETCORE_Kestrel__Certificates__Default__Password=P@ssw0rd
       - ASPNETCORE_Kestrel__Certificates__Default__Path=/app/certs/localhost.cert.pfx
@@ -176,7 +176,7 @@ services:
       - rabbitmq
     environment:
       - ASPNETCORE_ENVIRONMENT=Development
-      - ASPNETCORE_URLS=https://+;http://+
+      - ASPNETCORE_URLS=https://+:6003;http://+:6103
       - ASPNETCORE_HTTPS_PORT=6003
       - ASPNETCORE_Kestrel__Certificates__Default__Password=P@ssw0rd
       - ASPNETCORE_Kestrel__Certificates__Default__Path=/app/certs/localhost.cert.pfx
@@ -202,7 +202,7 @@ services:
       - redis
     environment:
       - ASPNETCORE_ENVIRONMENT=Development
-      - ASPNETCORE_URLS=https://+;http://+
+      - ASPNETCORE_URLS=https://+:6004;http://+:6104
       - ASPNETCORE_HTTPS_PORT=6004
       - ASPNETCORE_Kestrel__Certificates__Default__Password=P@ssw0rd
       - ASPNETCORE_Kestrel__Certificates__Default__Path=/app/certs/localhost.cert.pfx
@@ -229,7 +229,7 @@ services:
       - redis
     environment:
       - ASPNETCORE_ENVIRONMENT=Development
-      - ASPNETCORE_URLS=https://+;http://+
+      - ASPNETCORE_URLS=https://+:6006;http://+:6106
       - ASPNETCORE_HTTPS_PORT=6006
       - ASPNETCORE_Kestrel__Certificates__Default__Password=P@ssw0rd
       - ASPNETCORE_Kestrel__Certificates__Default__Path=/app/certs/localhost.cert.pfx
@@ -261,10 +261,10 @@ services:
       - rabbitmq
     environment:
       - ASPNETCORE_ENVIRONMENT=Development
-      - ASPNETCORE_URLS=https://+;http://+
+      - ASPNETCORE_URLS=https://+:6005;http://+:6105
       - Certificate_Path=/app/certs/localhost.cert.pfx
-      - HTTP_PORT=6105
-      - HTTPS_PORT=6005
+      - HTTP_PORT=8080
+      - HTTPS_PORT=8443
       - HOST=localhost
       - MONGODB_URL=mongodb://mongodb:27017/Promentum-ResourceDb
       - RABBITMQ_URL=amqp://guest:guest@rabbitmq:5672
@@ -275,8 +275,8 @@ services:
       - EventBusRetryCount=5
       - QueueName=Resource_Queue
     ports:
-      - "6005:443"
-      - "6105:80"
+      - "6005:8443"
+      - "6105:8080"
     volumes:
       - ./src/Services/Resource/Resource.API/Certificate:/app/certs
       #- ${APPDATA}/Microsoft/UserSecrets:/root/.microsoft/usersecrets:ro

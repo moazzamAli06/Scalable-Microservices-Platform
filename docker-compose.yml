@@ -1,13 +1,13 @@
 
 services:
 
-  webnginxapigw:
-    image: ${DOCKER_REGISTRY:-promentum-hub}/webnginxapigw:${TAG:-latest}
-    build:
-        context: .
-        dockerfile: src/ApiGateways/Nginx/Dockerfile
-    networks:
-      - promentum-network
+  # webnginxapigw:
+  #   image: ${DOCKER_REGISTRY:-promentum-hub}/webnginxapigw:${TAG:-latest}
+  #   build:
+  #       context: .
+  #       dockerfile: src/ApiGateways/Nginx/Dockerfile
+  #   networks:
+  #     - promentum-network
 
   # Web api gateway
   webapigw:
