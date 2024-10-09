@@ -7,6 +7,7 @@ import { formValidations } from '@lib/utils';
 import { TranslateModule } from '@ngx-translate/core';
 import { HeaderComponent } from '../header/header.component';
 import { PageTitleComponent } from '../page-title/page-title.component';
+import { AuthService } from '@lib/services';
 
 @Component({
   selector: 'app-forgot-password',
@@ -23,7 +24,7 @@ export class ForgotPasswordComponent implements OnInit {
   isPasswordChanged = false;
   hidePassword = true;
   hideConfirmPassword = true;
-  constructor(private _fb: FormBuilder, private route: ActivatedRoute) {
+  constructor(private _fb: FormBuilder, private route: ActivatedRoute, private authService: AuthService) {
     this.forgotForm = this._fb.group({
       email: ['', [Validators.required, Validators.email]],
     });
@@ -48,7 +49,11 @@ export class ForgotPasswordComponent implements OnInit {
       this.forgotForm.markAllAsTouched();
       return;
     }
-    this.isMailSent = true;
+    this.authService.resetPassword(this.forgotForm.value).subscribe(response => {
+      if (response.succeeded) {
+        this.isMailSent = true;
+      }
+    });
     console.log('Form Submitted', this.forgotForm.value);
   }
 

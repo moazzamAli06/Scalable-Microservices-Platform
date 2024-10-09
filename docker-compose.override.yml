@@ -105,8 +105,7 @@ services:
       - HTTPS_PORT=6005
       - HOST=localhost
       - CHOKIDAR_USEPOLLING=true # Enable polling for file changes
-      - API_BASE_URL=https://webapigw
-      - NODE_OPTIONS=--max_old_space_size=4096
+      - API_BASE_URL=http://webapigw
       #- IdentityApiUrl=https://identity-api
       #- CompanyApiUrl=https://company-api
       #- UserApiUrl=https://user-api

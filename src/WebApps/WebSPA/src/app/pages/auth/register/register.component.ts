@@ -11,6 +11,9 @@ import { TranslateModule } from '@ngx-translate/core';
 import { PlanType, User } from '../../../lib/interfaces/user.interface';
 import { HeaderComponent } from '../header/header.component';
 import { PageTitleComponent } from '../page-title/page-title.component';
+import { Interest } from '@lib/interfaces';
+import { InterestsComponent } from '../interests/interests.component';
+
 @Component({
   standalone: true,
   imports: [
@@ -22,6 +25,7 @@ import { PageTitleComponent } from '../page-title/page-title.component';
     PageTitleComponent,
     ButtonComponent,
     InputComponent,
+    InterestsComponent,
   ],
   templateUrl: './register.component.html',
 })
@@ -29,8 +33,13 @@ export class RegisterComponent {
   signupForm: FormGroup;
   hidePassword = true;
   hideConfirmPassword = true;
+  registrationCompleted = false;
   plan = '';
   isValidPlan = true;
+
+  interests: Interest[] = [];
+  selectedInterestIds: Set<string> = new Set<string>();
+  selectedInterests: string[] = [];
 
   constructor(
     private _fb: FormBuilder,
@@ -94,9 +103,38 @@ export class RegisterComponent {
           accessToken: response?.data.accessToken,
           refreshToken: response?.data.refreshToken,
         });
-        // this._authService.isAuthenticated$.next(true);
-        this._router.navigate(['/auth/interests']);
+        this._authService.getInterests().subscribe(response => {
+          if (response.data.length > 0) {
+            this.interests = response.data.map(interest => ({ ...interest, imageUrl: 'https://picsum.photos/170' }));
+            this.registrationCompleted = true;
+          }
+        });
       }
     });
+  }
+
+  onSelectedInterests(interestsIds: string[]): void {
+    console.log('interestsIds', interestsIds);
+    this.selectedInterests = interestsIds;
+    /* const index = this.selectedInterests.findIndex(x => x === interest.id);
+    if (index === -1) {
+      this.selectedInterests.push(interest.id);
+    } else {
+      this.selectedInterests.splice(index, 1);
+    } */
+  }
+
+  onSubmitInterests(): void {
+    this._authService.saveUserInterests(storage.getUserId(), this.selectedInterests).subscribe(response => {
+      if (response) {
+        this._authService.isAuthenticated$.next(true);
+        this._router.navigate(['/']);
+      }
+    });
+  }
+
+  onSkip(): void {
+    this._authService.isAuthenticated$.next(true);
+    this._router.navigate(['/']);
   }
 }

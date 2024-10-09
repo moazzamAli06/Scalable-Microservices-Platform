@@ -3,8 +3,8 @@
 // The list of file replacements can be found in `angular.json`.
 
 export const environment = {
-  production: true,
-  apiUrl: 'http://209.38.189.86/api/v1',
+  production: false,
+  apiUrl: 'http://localhost:3000/api/v1',
   API_BASE_URL: 'https://dev-pe.quantumcph.com:5001',
 };
 
