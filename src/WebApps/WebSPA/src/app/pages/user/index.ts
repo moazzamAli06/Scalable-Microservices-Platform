@@ -10,5 +10,5 @@ export const routes: Routes = [
     path: 'business-company',
     title: 'Business Company',
     loadComponent: async () => (await import('./business-company/business-company.component')).BusinessCompanyComponent,
-  }
+  },
 ];

@@ -8,10 +8,19 @@ import { ViewToggleComponent } from '@lib/components/shared/view-toggle/view-tog
 import { InputComponent } from '@lib/components/shared/input/input.component';
 import { TranslateModule } from '@ngx-translate/core';
 import { ButtonComponent } from '@lib/components/shared/button/button.component';
-
+import { formValidations } from '@lib/utils';
 @Component({
   standalone: true,
-  imports: [CommonModule, TranslateModule, RouterModule, ReactiveFormsModule, CardComponent, InputComponent, ButtonComponent, ViewToggleComponent],
+  imports: [
+    CommonModule,
+    TranslateModule,
+    RouterModule,
+    ReactiveFormsModule,
+    CardComponent,
+    InputComponent,
+    ButtonComponent,
+    ViewToggleComponent,
+  ],
   templateUrl: './edit-profile.component.html',
 })
 export class EditProfileComponent {
@@ -24,8 +33,12 @@ export class EditProfileComponent {
       name: ['', [Validators.required, Validators.maxLength(50)]],
       position: ['', [Validators.maxLength(50)]],
       email: ['', [Validators.required, Validators.email]],
-      password: ['', [Validators.required, Validators.maxLength(20)]],
-      remember: [false],
+      phone: ['', [Validators.required, Validators.maxLength(10)]],
+      countryCode: ['+45'],
+      linkedIn: ['', formValidations.urlValidator()],
+      facebook: ['', formValidations.urlValidator()],
+      instagram: ['', formValidations.urlValidator()],
+      twitter: ['', formValidations.urlValidator()],
     });
   }
   onSubmit(): void {
@@ -33,7 +46,17 @@ export class EditProfileComponent {
       this.profileForm.markAllAsTouched();
       return;
     }
+
+    const countryCode = this.profileForm.get('countryCode')?.value;
+    const phone = this.profileForm.get('phone')?.value;
+
+    // Update the phone value in the form
+    this.profileForm = this._fb.group({
+      ...this.profileForm.controls,
+      phone: `${countryCode} ${phone}`,
+    });
+    this.profileForm.removeControl('countryCode');
     console.log('Form Submitted', this.profileForm.value);
-    this._router.navigate([this.returnUrl ?? '/']);
+    // this._router.navigate([this.returnUrl ?? '/']);
   }
 }

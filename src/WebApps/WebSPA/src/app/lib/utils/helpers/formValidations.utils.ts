@@ -14,6 +14,21 @@ function passwordValidator(): ValidatorFn {
   };
 }
 
+function urlValidator(): ValidatorFn {
+  return (control): ValidationErrors | null => {
+    if (!control.value) return null;
+    let validUrl = true;
+
+    try {
+      new URL(control.value);
+    } catch {
+      validUrl = false;
+    }
+
+    return validUrl ? null : { invalidUrl: true };
+  };
+}
+
 // Custom validator to check if password and confirm password match
 function passwordMatchValidator(form: FormGroup): { missmatch: true } | null {
   return form.get('password')?.value === form.get('confirmPassword')?.value ? null : { missmatch: true };
@@ -22,4 +37,5 @@ function passwordMatchValidator(form: FormGroup): { missmatch: true } | null {
 export const formValidations = {
   passwordMatchValidator,
   passwordValidator,
+  urlValidator,
 };

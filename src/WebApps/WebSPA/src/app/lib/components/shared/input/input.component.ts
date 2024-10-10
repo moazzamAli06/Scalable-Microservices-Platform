@@ -13,6 +13,7 @@ import { TranslateModule } from '@ngx-translate/core';
 export class InputComponent implements ControlValueAccessor {
   @Input() control?: AbstractControl | null = null;
   @Input() type = 'text';
+  @Input() class = '';
   @Input() label = '';
   @Input() name = '';
   // eslint-disable-next-line @angular-eslint/no-output-native
