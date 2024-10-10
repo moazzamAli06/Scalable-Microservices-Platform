@@ -15,11 +15,11 @@ export class InterestsComponent {
   @Input() selectedInterestIds: string[] = [];
 
   isSelected(interest: Interest): boolean {
-    return this.selectedInterestIds.findIndex(x => x === interest.id) > -1;
+    return this.selectedInterestIds && this.selectedInterestIds.length > 0 ? this.selectedInterestIds.findIndex(x => x === interest.id) > -1: false;
   }
 
   toggleSelection(interest: Interest): void {
-    const index = this.selectedInterestIds.findIndex(x => x === interest.id);
+    const index =this.selectedInterestIds && this.selectedInterestIds.length > 0 ?  this.selectedInterestIds.findIndex(x => x === interest.id) : -1;
     if (index === -1) {
       this.selectedInterestIds.push(interest.id);
     } else {

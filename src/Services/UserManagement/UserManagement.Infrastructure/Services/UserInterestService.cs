@@ -165,7 +165,7 @@ namespace UserManagement.Infrastructure.Services
                 // Update each interest
                 foreach (var userInterest in interestIds)
                 {
-                    if(!_context.UserInterests.Any(x =>x.InterestId == userInterest)){
+                    if(!_context.UserInterests.Any(x =>x.InterestId == userInterest && x.UserId == userId)){
                         _context.UserInterests.Add(new UserInterest{UserId = userId, InterestId = userInterest});
                     }
                 }

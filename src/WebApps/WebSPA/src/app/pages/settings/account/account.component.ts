@@ -35,9 +35,9 @@ export class AccountComponent implements OnInit {
 
   getSelectedInterests(): void {
     this._authService.getUserInterests(storage.getUserId()).subscribe(response => {
-      if (response.data.length > 0) {
+      // if (response.data.length > 0) {
         this.selectedInterestIds = response.data.map(interest => interest.interestId);
-      }
+      // }
     });
   }
 
