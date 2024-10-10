@@ -27,10 +27,9 @@
     "@angular/platform-browser": "^17.3.12",
     "@angular/platform-browser-dynamic": "^17.3.12",
     "@angular/router": "^17.3.12",
-    "@esbuild/linux-x64": "^0.23.1",
     "@ngx-translate/core": "^15.0.0",
     "@ngx-translate/http-loader": "^8.0.0",
-    "@rollup/rollup-linux-x64-gnu": "^4.21.1",
+    "esbuild": "^0.24.0",
     "jwt-decode": "^4.0.0",
     "rxjs": "~7.8.0",
     "tslib": "^2.3.0",
@@ -42,7 +41,6 @@
     "@angular/cli": "~17.3.8",
     "@angular/compiler-cli": "^17.3.12",
     "@angular/localize": "17.3.12",
-    "@culur/stylelint-config": "^1.2.0",
     "@iconify/json": "^2.2.64",
     "@iconify/tailwind": "^0.1.2",
     "@tailwindcss/aspect-ratio": "^0.4.2",
@@ -69,7 +67,6 @@
     "prettier-plugin-tailwindcss": "^0.2.8",
     "rollup": "^4.21.1",
     "simple-git-hooks": "^2.8.1",
-    "stylelint": "^16.9.0",
     "tailwindcss": "^3.3.2",
     "typescript": "^5.4.4"
   }

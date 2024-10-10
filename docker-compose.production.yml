@@ -20,23 +20,23 @@ services:
       restart: always  # Automatically restart on failure
       
   # Web api gateway
-  webapigw:
-    volumes:
-      #- ./src/ApiGateways/Envoy/config:/etc/envoy
-      - ./src/ApiGateways/Envoy/Certs/certificate.crt:/etc/ssl/certs/certificate.crt
-      - ./src/ApiGateways/Envoy/Certs/private.key:/etc/ssl/certs/private.key
-    ports:
-      - "9901:9901"
-      - "5101:5101"
-      - "5001:5001"
-      #- "80:80"
+  # webapigw:
+  #   volumes:
+  #     #- ./src/ApiGateways/Envoy/config:/etc/envoy
+  #     - ./src/ApiGateways/Envoy/Certs/certificate.crt:/etc/ssl/certs/certificate.crt
+  #     - ./src/ApiGateways/Envoy/Certs/private.key:/etc/ssl/certs/private.key
+  #   ports:
+  #     - "9901:9901"
+  #     - "5101:5101"
+  #     - "5001:5001"
+  #     #- "80:80"
 
   web-spa:
     build:
         context: .
         dockerfile: src/WebApps/WebSPA/Dockerfile
     environment:
-      - ASPNETCORE_ENVIRONMENT=development
+      - ASPNETCORE_ENVIRONMENT=production
       - ASPNETCORE_URLS=http://+
       # - Certificate_Path=/app/certs/localhost.cert.pfx
       # - HTTP_PORT=6105
