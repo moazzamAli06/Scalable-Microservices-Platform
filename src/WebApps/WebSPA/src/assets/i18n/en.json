@@ -57,6 +57,16 @@
       "alreadyHaveAccount": "Already have an account?",
       "signin": "Sign in"
     },
+    "profile": {
+      "form": {
+        "phone": "Phone",
+        "cposition": "Position",
+        "linkedIn": "LinkedIn",
+        "facebook": "Facebook",
+        "instagram": "Instagram",
+        "twitter": "Twitter"
+      }
+    },
     "formErrors": {
       "required": "This field is missing",
       "maxLength": "Maximum allowed length is 50 characters",
@@ -64,7 +74,8 @@
       "passwordMaxLength": "Maximum allowed length is 20 characters",
       "passwordStrength": "The password must contain at least 8 characters including 1 capital letter and 1 special character @#$%%^!",
       "missmatch": "The passwords do not match",
-      "termsRequired": "You must accept the terms and conditions."
+      "termsRequired": "You must accept the terms and conditions.",
+      "invalidUrl": "Please enter valid URL"
     },
     "interests": {
       "title": "Share your interests with us!",

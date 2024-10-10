@@ -42,4 +42,7 @@
   <small class="block font-medium" *ngIf="controlDir.control?.errors?.['passwordStrength']">
     {{ 'auth.formErrors.passwordStrength' | translate }}
   </small>
+  <small class="block font-medium" *ngIf="controlDir.control?.errors?.['invalidUrl']">
+    {{ 'auth.formErrors.invalidUrl' | translate }}
+  </small>
 </div>
