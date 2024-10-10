@@ -364,7 +364,7 @@ MigrationBackup/
 # Fody - auto-generated XML schema
 FodyWeavers.xsd
 /src/Services/Resource/Resource.API/dist
-
+.angular
 .DS_Store
 
 src/ApiGateways/Envoy/certs/cert.pem

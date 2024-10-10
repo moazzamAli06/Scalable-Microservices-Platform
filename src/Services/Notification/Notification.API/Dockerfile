@@ -3,6 +3,10 @@
 FROM mcr.microsoft.com/dotnet/aspnet:8.0 AS base
 USER app
 WORKDIR /app
+
+EXPOSE 6106
+EXPOSE 6006
+
 EXPOSE 80
 EXPOSE 443
 

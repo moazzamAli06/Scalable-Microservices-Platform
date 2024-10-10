@@ -147,7 +147,9 @@ namespace UserManagement.Infrastructure.Services
                 if (!interestIds.Any())
                 {
                     _logger.LogWarning($"No user interests found with userID {userId}");
-                    throw new ApiException("No user interests found", 404);
+                    var records = await _context.UserInterests.Where(x => x.UserId == userId).ToListAsync();
+                    _context.UserInterests.RemoveRange(records);
+                    //throw new ApiException("No user interests found", 404);
                 }
 
                 _logger.LogInformation($"Updating user interests for userID {userId} with interestIds {string.Join(", ", interestIds)}");
@@ -163,7 +165,7 @@ namespace UserManagement.Infrastructure.Services
                 // Update each interest
                 foreach (var userInterest in interestIds)
                 {
-                    if(!_context.UserInterests.Any(x =>x.InterestId == userInterest)){
+                    if(!_context.UserInterests.Any(x =>x.InterestId == userInterest && x.UserId == userId)){
                         _context.UserInterests.Add(new UserInterest{UserId = userId, InterestId = userInterest});
                     }
                 }

@@ -1,10 +1,13 @@
 ﻿using AutoMapper;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
+using Network.Application.Common.Constant;
 using Network.Application.Common.Contracts;
 using Network.Application.Common.Dtos;
 using Network.Application.Common.Dtos.Response;
 using Network.Domain.Entities;
+using Network.Infrastructure.IntegrationEvents;
+using Network.Infrastructure.IntegrationEvents.Events;
 using Network.Persistence;
 using Promentum.Shared.Common.Exceptions;
 using System;
@@ -20,12 +23,14 @@ namespace Network.Infrastructure.Services
         private readonly NetworkDbContext _context;
         private readonly IMapper _mapper;
         private readonly ILogger<InvitationRequestService> _logger;
+        private readonly INetworkIntegrationEventService _networkIntegrationEventService;
 
-        public InvitationRequestService(NetworkDbContext context, IMapper mapper, ILogger<InvitationRequestService> logger)
+        public InvitationRequestService(NetworkDbContext context, IMapper mapper, ILogger<InvitationRequestService> logger, INetworkIntegrationEventService networkIntegrationEventService)
         {
             _context = context;
             _mapper = mapper;
             _logger = logger;
+            _networkIntegrationEventService = networkIntegrationEventService;
         }
 
         public async Task<ApiResponse<InvitationRequestDto>> GetAllInvitationRequestsByUserIdAsync(Guid userId)
@@ -71,7 +76,7 @@ namespace Network.Infrastructure.Services
                 var newInvitation = _mapper.Map<InvitationRequest>(invitationRequestDto);
                 if (newInvitation == null) throw new ApiException("Invitation not found", 404);
 
-                _context.InvitationRequests.Add(newInvitation);
+                await _context.InvitationRequests.AddAsync(newInvitation);
                 await _context.SaveChangesAsync();
                 var response = _mapper.Map<InvitationRequestDto>(newInvitation);
 
@@ -86,22 +91,40 @@ namespace Network.Infrastructure.Services
 
         public async Task<ApiResponse<bool>> UpdateInvitationRequestAsync(InvitationRequestDto invitationRequestDto)
         {
-            _logger.LogInformation($"Updating invitation request with ID: {invitationRequestDto.Id}");
+            _logger.LogInformation(string.Format(ApplicationConstant.UpdatingInvitationRequest, invitationRequestDto.Id));
             try
             {
                 var existingInvitation = await _context.InvitationRequests.FindAsync(invitationRequestDto.Id);
-                if (existingInvitation == null) throw new ApiException("Invitation not found", 404);
+                if (existingInvitation == null) throw new ApiException(ApplicationConstant.InvitationNotFound, 404);
+
+                if (existingInvitation.IsAccepted == true)
+                {
+                    await _context.Connects.AddAsync(
+                        new Connect
+                        {
+                            UserId = invitationRequestDto.ReceiverId,
+                            ConnecetedUserId = invitationRequestDto.SenderId,
+                            IsActive = true,
+                            IsDeleted = false,
+                            CreatedAt = DateTime.UtcNow
+                        });
+                    var inviationAcceptedIntegrationEvent = new InvitationAcceptedIntegrationEvent(invitationRequestDto.ReceiverId.ToString(), ApplicationConstant.InvitationAccepted);
+
+                    await _networkIntegrationEventService.SaveEventAndNetworkContextChangesAsync(inviationAcceptedIntegrationEvent);
+
+                    await _networkIntegrationEventService.PublishThroughEventBusAsync(inviationAcceptedIntegrationEvent);
+                }
 
                 _mapper.Map(invitationRequestDto, existingInvitation);
 
                 _context.InvitationRequests.Update(existingInvitation);
                 var response = await _context.SaveChangesAsync() > 0 ? true : false;
 
-                return new ApiResponse<bool>(true, "Invitation updated successfully", response);
+                return new ApiResponse<bool>(true, ApplicationConstant.InvitationUpdatedSuccessfully, response);
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, $"An error occurred while updating the invitation request with ID: {invitationRequestDto.Id}");
+                _logger.LogError(ex, string.Format(ApplicationConstant.ErrorUpdatingInvitationRequest, invitationRequestDto.Id));
                 throw;
             }
         }

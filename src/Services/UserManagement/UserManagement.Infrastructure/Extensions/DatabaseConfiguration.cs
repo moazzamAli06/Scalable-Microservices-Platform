@@ -18,6 +18,7 @@ namespace UserManagement.Infrastructure.Extensions
 		{
 			var connectionString = configuration.GetSection("ConnectionString").Value;
 
+			Console.WriteLine($"Database Config: {connectionString}");
 			// Configuring identity Db context
 			services.AddDbContext<UserManagementDbContext>(options =>
 				options.UseNpgsql(connectionString, sql => sql.MigrationsAssembly(typeof(UserManagementDbContext).Assembly.FullName))

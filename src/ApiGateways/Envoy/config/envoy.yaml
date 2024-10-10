@@ -6,7 +6,8 @@ admin:
 
 static_resources:
   listeners:
-    - name: listener_0
+    # HTTP Listener (Port 80)
+    - name: listener_http
       address:
         socket_address:
           address: 0.0.0.0
@@ -35,64 +36,89 @@ static_resources:
                             prefix: "/auth"
                           route:
                             prefix_rewrite: "/api"
-                            cluster: identity_service
-                        - match:
-                            prefix: "/auth/swagger"
-                          route:
-                            prefix_rewrite: "/api/swagger"
-                            cluster: identity_service
+                            cluster: identity-service
+                            timeout: 60s
+                            retry_policy:
+                              num_retries: 3
+                              per_try_timeout: 1s
+                        # - match:
+                        #     prefix: "/auth/swagger"
+                        #   route:
+                        #     prefix_rewrite: "/api/swagger"
+                        #     cluster: identity-service
                         - match:
                             prefix: "/us"
                           route:
                             prefix_rewrite: "/api"
-                            cluster: usermanagement_service
-                        - match:
-                            prefix: "/us/swagger"
-                          route:
-                            prefix_rewrite: "/api/swagger"
-                            cluster: usermanagement_service
+                            cluster: usermanagement-service
+                            timeout: 60s
+                            retry_policy:
+                              num_retries: 3
+                              per_try_timeout: 1s
+                        # - match:
+                        #     prefix: "/us/swagger"
+                        #   route:
+                        #     prefix_rewrite: "/api/swagger"
+                        #     cluster: usermanagement-service
                         - match:
                             prefix: "/sub"
                           route:
                             prefix_rewrite: "/api"
-                            cluster: subscription_service
-                        - match:
-                            prefix: "/sub/swagger"
-                          route:
-                            prefix_rewrite: "/api/swagger"
-                            cluster: subscription_service
+                            cluster: subscription-service
+                            timeout: 60s
+                            retry_policy:
+                              num_retries: 3
+                              per_try_timeout: 1s
+                        # - match:
+                        #     prefix: "/sub/swagger"
+                        #   route:
+                        #     prefix_rewrite: "/api/swagger"
+                        #     cluster: subscription-service
                         - match:
                             prefix: "/notif"
                           route:
                             prefix_rewrite: "/api"
-                            cluster: notification_service
-                        - match:
-                            prefix: "/notif/swagger"
-                          route:
-                            prefix_rewrite: "/api/swagger"
-                            cluster: notification_service
+                            cluster: notification-service
+                            timeout: 60s
+                            retry_policy:
+                              num_retries: 3
+                              per_try_timeout: 1s
+                        # - match:
+                        #     prefix: "/notif/swagger"
+                        #   route:
+                        #     prefix_rewrite: "/api/swagger"
+                        #     cluster: notification-service
                         - match:
                             prefix: "/net"
                           route:
                             prefix_rewrite: "/api"
-                            cluster: network_service
-                        - match:
-                            prefix: "/net/swagger"
-                          route:
-                            prefix_rewrite: "/api/swagger"
-                            cluster: network_service
+                            cluster: network-service
+                            timeout: 60s
+                            retry_policy:
+                              num_retries: 3
+                              per_try_timeout: 1s
+                        # - match:
+                        #     prefix: "/net/swagger"
+                        #   route:
+                        #     prefix_rewrite: "/api/swagger"
+                        #     cluster: network-service
                         - match:
                             prefix: "/re"
                           route:
                             prefix_rewrite: "/api"
-                            cluster: resource_service
-                        - match:
-                            prefix: "/re/swagger"
-                          route:
-                            prefix_rewrite: "/api/swagger/index.html"
-                            cluster: resource_service
+                            cluster: resource-service
+                            timeout: 60s
+                            retry_policy:
+                              num_retries: 3
+                              per_try_timeout: 1s
+                        # - match:
+                        #     prefix: "/re/swagger"
+                        #   route:
+                        #     prefix_rewrite: "/api/swagger/index.html"
+                        #     cluster: resource-service
 
-    - name: listener_1
+    # HTTPS Listener (Port 443)
+    - name: listener_https
       address:
         socket_address:
           address: 0.0.0.0
@@ -121,62 +147,86 @@ static_resources:
                             prefix: "/auth"
                           route:
                             prefix_rewrite: "/api"
-                            cluster: identity_service
-                        - match:
-                            prefix: "/auth/swagger"
-                          route:
-                            prefix_rewrite: "/api/swagger"
-                            cluster: identity_service
+                            cluster: identity-service
+                            timeout: 60s
+                            retry_policy:
+                              num_retries: 3
+                              per_try_timeout: 1s
+                        # - match:
+                        #     prefix: "/auth/swagger"
+                        #   route:
+                        #     prefix_rewrite: "/api/swagger"
+                        #     cluster: identity-service
                         - match:
                             prefix: "/us"
                           route:
                             prefix_rewrite: "/api"
-                            cluster: usermanagement_service
-                        - match:
-                            prefix: "/us/swagger"
-                          route:
-                            prefix_rewrite: "/api/swagger"
-                            cluster: usermanagement_service
+                            cluster: usermanagement-service
+                            timeout: 60s
+                            retry_policy:
+                              num_retries: 3
+                              per_try_timeout: 1s
+                        # - match:
+                        #     prefix: "/us/swagger"
+                        #   route:
+                        #     prefix_rewrite: "/api/swagger"
+                        #     cluster: usermanagement-service
                         - match:
                             prefix: "/sub"
                           route:
                             prefix_rewrite: "/api"
-                            cluster: subscription_service
-                        - match:
-                            prefix: "/sub/swagger"
-                          route:
-                            prefix_rewrite: "/api/swagger"
-                            cluster: subscription_service
+                            cluster: subscription-service
+                            timeout: 60s
+                            retry_policy:
+                              num_retries: 3
+                              per_try_timeout: 1s
+                        # - match:
+                        #     prefix: "/sub/swagger"
+                        #   route:
+                        #     prefix_rewrite: "/api/swagger"
+                        #     cluster: subscription-service
                         - match:
                             prefix: "/notif"
                           route:
                             prefix_rewrite: "/api"
-                            cluster: notification_service
-                        - match:
-                            prefix: "/notif/swagger"
-                          route:
-                            prefix_rewrite: "/api/swagger"
-                            cluster: notification_service
+                            cluster: notification-service
+                            timeout: 60s
+                            retry_policy:
+                              num_retries: 3
+                              per_try_timeout: 1s
+                        # - match:
+                        #     prefix: "/notif/swagger"
+                        #   route:
+                        #     prefix_rewrite: "/api/swagger"
+                        #     cluster: notification-service
                         - match:
                             prefix: "/net"
                           route:
                             prefix_rewrite: "/api"
-                            cluster: network_service
-                        - match:
-                            prefix: "/net/swagger"
-                          route:
-                            prefix_rewrite: "/api/swagger"
-                            cluster: network_service
+                            cluster: network-service
+                            timeout: 60s
+                            retry_policy:
+                              num_retries: 3
+                              per_try_timeout: 1s
+                        # - match:
+                        #     prefix: "/net/swagger"
+                        #   route:
+                        #     prefix_rewrite: "/api/swagger"
+                        #     cluster: network-service
                         - match:
                             prefix: "/re"
                           route:
                             prefix_rewrite: "/api"
-                            cluster: resource_service
-                        - match:
-                            prefix: "/re/swagger"
-                          route:
-                            prefix_rewrite: "/api/swagger/index.html"
-                            cluster: resource_service
+                            cluster: resource-service
+                            timeout: 60s
+                            retry_policy:
+                              num_retries: 3
+                              per_try_timeout: 1s
+                        # - match:
+                        #     prefix: "/re/swagger"
+                        #   route:
+                        #     prefix_rewrite: "/api/swagger/index.html"
+                        #     cluster: resource-service
           transport_socket:
             name: envoy.transport_sockets.tls
             typed_config:
@@ -184,116 +234,161 @@ static_resources:
               common_tls_context:
                 tls_certificates:
                   - certificate_chain:
-                      filename: /etc/ssl/certs/https.crt
+                      filename: /etc/ssl/certs/certificate.crt
                     private_key:
-                      filename: /etc/ssl/certs/key.pem
+                      filename: /etc/ssl/certs/private.pem
 
   clusters:
-    - name: identity_service
-      type: LOGICAL_DNS
+    - name: identity-service
+      connect_timeout: 30s 
+      type: STRICT_DNS
+      lb_policy: ROUND_ROBIN
       # Comment out the following line to test on v6 networks
       dns_lookup_family: V4_ONLY
       load_assignment:
-        cluster_name: identity_service
+        cluster_name: identity-service
         endpoints:
           - lb_endpoints:
               - endpoint:
                   address:
                     socket_address:
-                      address: identity-api
-                      port_value: 443
-      transport_socket:
-        name: envoy.transport_sockets.tls
-        typed_config:
-          "@type": type.googleapis.com/envoy.extensions.transport_sockets.tls.v3.UpstreamTlsContext
-          sni: www.envoyproxy.io
-    - name: usermanagement_service
-      type: LOGICAL_DNS
+                      address: identity-service  # Kubernetes service DNS
+                      port_value: 6101
+      circuit_breakers:
+        thresholds:
+          - priority: HIGH
+            max_connections: 100
+            max_pending_requests: 100
+            max_requests: 100
+            max_retries: 3
+      # transport_socket:
+      #   name: envoy.transport_sockets.tls
+      #   typed_config:
+      #     "@type": type.googleapis.com/envoy.extensions.transport_sockets.tls.v3.UpstreamTlsContext
+      #     sni: www.envoyproxy.io
+    - name: usermanagement-service
+      type: STRICT_DNS
       # Comment out the following line to test on v6 networks
       dns_lookup_family: V4_ONLY
       load_assignment:
-        cluster_name: usermanagement_service
+        cluster_name: usermanagement-service
         endpoints:
           - lb_endpoints:
               - endpoint:
                   address:
                     socket_address:
-                      address: userManagement-api
-                      port_value: 443
-      transport_socket:
-        name: envoy.transport_sockets.tls
-        typed_config:
-          "@type": type.googleapis.com/envoy.extensions.transport_sockets.tls.v3.UpstreamTlsContext
-          sni: www.envoyproxy.io
-    - name: subscription_service
-      type: LOGICAL_DNS
+                      address: userManagement-service
+                      port_value: 6102
+      circuit_breakers:
+        thresholds:
+          - priority: HIGH
+            max_connections: 100
+            max_pending_requests: 100
+            max_requests: 100
+            max_retries: 3
+      # transport_socket:
+      #   name: envoy.transport_sockets.tls
+      #   typed_config:
+      #     "@type": type.googleapis.com/envoy.extensions.transport_sockets.tls.v3.UpstreamTlsContext
+      #     sni: www.envoyproxy.io
+    - name: subscription-service
+      type: STRICT_DNS
       # Comment out the following line to test on v6 networks
       dns_lookup_family: V4_ONLY
       load_assignment:
-        cluster_name: subscription_service
+        cluster_name: subscription-service
         endpoints:
           - lb_endpoints:
               - endpoint:
                   address:
                     socket_address:
-                      address: subscription-api
-                      port_value: 443
-      transport_socket:
-        name: envoy.transport_sockets.tls
-        typed_config:
-          "@type": type.googleapis.com/envoy.extensions.transport_sockets.tls.v3.UpstreamTlsContext
-          sni: www.envoyproxy.io
-    - name: notification_service
-      type: LOGICAL_DNS
+                      address: subscription-service
+                      port_value: 6103
+      circuit_breakers:
+        thresholds:
+          - priority: HIGH
+            max_connections: 100
+            max_pending_requests: 100
+            max_requests: 100
+            max_retries: 3
+      # transport_socket:
+      #   name: envoy.transport_sockets.tls
+      #   typed_config:
+      #     "@type": type.googleapis.com/envoy.extensions.transport_sockets.tls.v3.UpstreamTlsContext
+      #     sni: www.envoyproxy.io
+    - name: network-service
+      type: STRICT_DNS
       # Comment out the following line to test on v6 networks
       dns_lookup_family: V4_ONLY
       load_assignment:
-        cluster_name: notification_service
+        cluster_name: network-service
         endpoints:
           - lb_endpoints:
               - endpoint:
                   address:
                     socket_address:
-                      address: notification-api
-                      port_value: 443
-      transport_socket:
-        name: envoy.transport_sockets.tls
-        typed_config:
-          "@type": type.googleapis.com/envoy.extensions.transport_sockets.tls.v3.UpstreamTlsContext
-          sni: www.envoyproxy.io
-    - name: network_service
-      type: LOGICAL_DNS
+                      address: network-service
+                      port_value: 6104      
+      circuit_breakers:
+        thresholds:
+          - priority: HIGH
+            max_connections: 100
+            max_pending_requests: 100
+            max_requests: 100
+            max_retries: 3
+      # transport_socket:
+      #   name: envoy.transport_sockets.tls
+      #   typed_config:
+      #     "@type": type.googleapis.com/envoy.extensions.transport_sockets.tls.v3.UpstreamTlsContext
+      #     sni: www.envoyproxy.io
+    - name: notification-service
+      type: STRICT_DNS
       # Comment out the following line to test on v6 networks
       dns_lookup_family: V4_ONLY
       load_assignment:
-        cluster_name: network_service
+        cluster_name: notification-service
         endpoints:
           - lb_endpoints:
               - endpoint:
                   address:
                     socket_address:
-                      address: network-api
-                      port_value: 443
-      transport_socket:
-        name: envoy.transport_sockets.tls
-        typed_config:
-          "@type": type.googleapis.com/envoy.extensions.transport_sockets.tls.v3.UpstreamTlsContext
-          sni: www.envoyproxy.io
-    - name: resource_service
-      type: LOGICAL_DNS
+                      address: notification-service
+                      port_value: 6106
+      circuit_breakers:
+        thresholds:
+          - priority: HIGH
+            max_connections: 100
+            max_pending_requests: 100
+            max_requests: 100
+            max_retries: 3
+      # transport_socket:
+      #   name: envoy.transport_sockets.tls
+      #   typed_config:
+      #     "@type": type.googleapis.com/envoy.extensions.transport_sockets.tls.v3.UpstreamTlsContext
+      #     sni: www.envoyproxy.io
+    
+    - name: resource-service
+      type: STRICT_DNS
       # Comment out the following line to test on v6 networks
       dns_lookup_family: V4_ONLY
       load_assignment:
-        cluster_name: resource_service
+        cluster_name: resource-service
         endpoints:
           - lb_endpoints:
               - endpoint:
                   address:
                     socket_address:
-                      address: resource-api
-                      port_value: 443
-      transport_socket:
-        name: envoy.transport_sockets.tls
-        typed_config:
-          "@type": type.googleapis.com/envoy.extensions.transport_sockets.tls.v3.UpstreamTlsContext
-          sni: www.envoyproxy.io
+                      address: resource-service
+                      port_value: 6105
+      circuit_breakers:
+        thresholds:
+          - priority: HIGH
+            max_connections: 100
+            max_pending_requests: 100
+            max_requests: 100
+            max_retries: 3
+      # transport_socket:
+      #   name: envoy.transport_sockets.tls
+      #   typed_config:
+      #     "@type": type.googleapis.com/envoy.extensions.transport_sockets.tls.v3.UpstreamTlsContext
+      #     sni: www.envoyproxy.io
