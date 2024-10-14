@@ -21,8 +21,7 @@ namespace UserManagement.Domain.Entities
         public CompanyType? CompanyType { get; set; }
         [ForeignKey(nameof(UserId))]
         public virtual User User { get; set; }
-        public virtual ICollection<CompanyExperty> CompanyExperties { get; set; }
-        public virtual ICollection<CompanyService> CompanyServices { get; set; }
+        public virtual ICollection<CompanyIndustry> CompanyIndustries { get; set; }
     }
 
     public enum CompanyType

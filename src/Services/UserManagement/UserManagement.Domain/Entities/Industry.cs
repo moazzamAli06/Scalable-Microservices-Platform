@@ -7,13 +7,15 @@ using System.Threading.Tasks;
 
 namespace UserManagement.Domain.Entities
 {
-    public class Experty
+    public class Industry
     {
         [Key]
         public Guid Id { get; set; }
         public string Title { get; set; }
         public bool IsActive { get; set; }
         public bool IsDeleted { get; set; }
-        public virtual ICollection<CompanyExperty> CompanyExperties { get; set; }
+
+        public virtual ICollection<Service> Serivces { get; set; }
+        public virtual ICollection<CompanyIndustry> CompanyIndustries { get; set; }
     }
 }

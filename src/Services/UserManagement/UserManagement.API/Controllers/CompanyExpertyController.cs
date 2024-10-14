@@ -9,78 +9,78 @@ namespace UserManagement.API.Controllers
     [ApiController]
     [Route("api/[controller]")]
     [Authorize]
-    public class CompanyExpertyController : ControllerBase
+    public class CompanyIndustryController : ControllerBase
     {
-        private readonly ICompanyExpertyService _companyExpertyService;
+        private readonly ICompanyIndustryService _CompanyIndustryService;
         private readonly ILogger<CompanyServiceController> _logger;
 
-        public CompanyExpertyController(ICompanyExpertyService companyExpertyService, ILogger<CompanyServiceController> logger)
+        public CompanyIndustryController(ICompanyIndustryService CompanyIndustryService, ILogger<CompanyServiceController> logger)
         {
-            _companyExpertyService = companyExpertyService;
+            _CompanyIndustryService = CompanyIndustryService;
             _logger = logger;
         }
 
         [HttpGet("company/{companyId}")]
         public async Task<IActionResult> GetAllByCompanyIdAsync(Guid companyId)
         {
-            var response = await _companyExpertyService.GetAllByCompanyIdAsync(companyId);
+            var response = await _CompanyIndustryService.GetAllByCompanyIdAsync(companyId);
             return Ok(response);
         }
 
         [HttpGet("{id}")]
-        public async Task<IActionResult> GetCompanyExpertyByIdAsync(Guid id)
+        public async Task<IActionResult> GetCompanyIndustriesByIdAsync(Guid id)
         {
-            var response = await _companyExpertyService.GetCompanyExpertyByIdAsync(id);
+            var response = await _CompanyIndustryService.GetCompanyIndustriesByIdAsync(id);
             return Ok(response);
         }
 
-        [HttpGet("company/{companyId}/experties")]
-        public async Task<IActionResult> GetCompanyExpertyByCompanyIdAsync(Guid companyId)
+        [HttpGet("company/{companyId}/Industry")]
+        public async Task<IActionResult> GetCompanyIndustriesByCompanyIdAsync(Guid companyId)
         {
-            var response = await _companyExpertyService.GetCompanyExpertyByCompanyIdAsync(companyId);
+            var response = await _CompanyIndustryService.GetCompanyIndustriesByCompanyIdAsync(companyId);
             return Ok(response);
         }
 
         [HttpPost]
-        public async Task<IActionResult> CreateCompanyExpertyAsync([FromBody] CompanyExpertyDto companyExpertyDto)
+        public async Task<IActionResult> CreateCompanyIndustriesAsync([FromBody] CompanyIndustryDto CompanyIndustryDto)
         {
             if (!ModelState.IsValid)
             {
                 return BadRequest(ModelState);
             }
 
-            var response = await _companyExpertyService.CreateCompanyExpertyAsync(companyExpertyDto);
+            var response = await _CompanyIndustryService.CreateCompanyIndustriesAsync(CompanyIndustryDto);
             return Ok(response);
         }
 
         [HttpPut]
-        public async Task<IActionResult> UpdateCompanyExpertyAsync([FromBody] CompanyExpertyDto companyExpertyDto)
+        public async Task<IActionResult> UpdateCompanyIndustriesAsync([FromBody] CompanyIndustryDto CompanyIndustryDto)
         {
             if (!ModelState.IsValid)
             {
                 return BadRequest(ModelState);
             }
 
-            var response = await _companyExpertyService.UpdateCompanyExpertyAsync(companyExpertyDto);
+            var response = await _CompanyIndustryService.UpdateCompanyIndustriesAsync(CompanyIndustryDto);
             return Ok(response);
         }
 
-        [HttpPut("company/{companyId}/experties")]
-        public async Task<IActionResult> UpdateCompanyExpertiesAsync(Guid companyId, [FromBody] List<Guid> expertyIds)
+        [HttpPut("company/{companyId}/Industry")]
+        public async Task<IActionResult> UpdateCompanyIndustriesAsync(Guid companyId, [FromBody] List<Guid> IndustryIds)
         {
             if (!ModelState.IsValid)
             {
                 return BadRequest(ModelState);
             }
 
-            var response = await _companyExpertyService.UpdateCompanyExpertiesAsync(companyId, expertyIds);
+            var response = await _CompanyIndustryService.UpdateCompanyIndustriesAsync(companyId, IndustryIds);
             return Ok(response);
         }
 
-        [HttpDelete("{userId}/{expertyId}")]
-        public async Task<IActionResult> DeleteCompanyExpertyAsync(Guid userId, Guid expertyId)
+        [HttpDelete("{userId}/{IndustryId}")]
+        public async Task<IActionResult> DeleteCompanyIndustriesAsync(Guid userId, Guid IndustryId)
         {
-            var response = await _companyExpertyService.DeleteCompanyExpertyAsync(userId, expertyId);
+            var response = await _CompanyIndustryService.DeleteCompanyIndustriesAsync(userId, IndustryId);
             return Ok(response);
         }
     }

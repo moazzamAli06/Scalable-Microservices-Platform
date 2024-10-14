@@ -80,6 +80,25 @@ namespace UserManagement.Infrastructure.Services
                 _context.Companies.Add(company);
                 await _context.SaveChangesAsync();
 
+                foreach (var item in companyDto.CompanyIndustries)
+                {
+                    await _context.CompanyIndustries.AddAsync(new CompanyIndustry
+                    {
+                        CompanyId = item.CompanyId,
+                        IndustryId = item.IndustryId
+                    });
+                    foreach (var innerItem in item.CompanySerivces)
+                    {
+                        await _context.CompanyServices.AddAsync(new Domain.Entities.CompanyService
+                        {
+                            CompanyId = innerItem.CompanyId,
+                            IndustryId = item.IndustryId,
+                            ServiceId = innerItem.ServiceId
+                        });
+                    }
+                }
+                await _context.SaveChangesAsync();
+
                 var createdCompanyDto = _mapper.Map<CompanyDto>(company);
                 return new ApiResponse<CompanyDto>(true, "Company created successfully", createdCompanyDto);
             }
@@ -95,6 +114,7 @@ namespace UserManagement.Infrastructure.Services
             try
             {
                 _logger.LogInformation($"Updating company with ID {companyDto.Id}");
+
                 var company = await _context.Companies.FindAsync(companyDto.Id);
                 if (company == null)
                 {
@@ -104,6 +124,38 @@ namespace UserManagement.Infrastructure.Services
 
                 _mapper.Map(companyDto, company);
                 await _context.SaveChangesAsync();
+
+                foreach(var item in await _context.CompanyIndustries.Where(x => x.CompanyId == companyDto.Id).ToListAsync())
+                {
+                     _context.CompanyIndustries.Remove(item);
+                }
+
+                foreach (var item in await _context.CompanyServices.Where(x => x.CompanyId == companyDto.Id).ToListAsync())
+                {
+                    _context.CompanyServices.Remove(item);
+                }
+
+                await _context.SaveChangesAsync();
+
+                foreach (var item in companyDto.CompanyIndustries)
+                {
+                    await _context.CompanyIndustries.AddAsync(new CompanyIndustry
+                    {
+                        CompanyId = item.CompanyId,
+                        IndustryId = item.IndustryId
+                    });
+                    foreach (var innerItem in item.CompanySerivces)
+                    {
+                        await _context.CompanyServices.AddAsync(new Domain.Entities.CompanyService
+                        {
+                            CompanyId = innerItem.CompanyId,
+                            IndustryId = item.IndustryId,
+                            ServiceId = innerItem.ServiceId
+                        });
+                    }
+                }
+                await _context.SaveChangesAsync();
+
 
                 var updatedCompanyDto = _mapper.Map<CompanyDto>(company);
                 return new ApiResponse<CompanyDto>(true, "Company updated successfully", updatedCompanyDto);
