@@ -1,4 +1,20 @@
 <div class="form-control relative">
+  @if(type == 'textarea') {
+  <textarea
+    [name]="name"
+    [id]="name"
+    (input)="onChange($any($event.target).value)"
+    (blur)="onTouched(); blur.emit()"
+    [placeholder]="placeholder ? placeholder : ''"
+    [ngClass]="
+      controlDir.control?.invalid && controlDir.control?.touched
+        ? 'border-red-500 focus:border-red-500'
+        : 'border-transparent'
+    "
+    class="peer block w-full appearance-none rounded-lg bg-white px-5 pb-3 pt-7 text-dark focus:border-transparent focus:outline-none focus:ring-0 sm:text-sm sm:leading-6 md:text-base"
+    rows="5"
+  ></textarea>
+  }@else {
   <input
     [type]="type"
     [name]="name"
@@ -13,6 +29,7 @@
     "
     class="peer block w-full appearance-none rounded-lg bg-white px-5 pb-3 pt-7 text-dark focus:border-transparent focus:outline-none focus:ring-0 sm:text-sm sm:leading-6 md:text-base"
   />
+  }
   <label
     [for]="name"
     [ngClass]="controlDir.control?.value ? 'text-secondary' : 'text-grayDark'"
@@ -32,7 +49,7 @@
   </small>
   <small class="block font-medium" *ngIf="controlDir.control?.errors?.['maxlength']">
     <!-- Translate this in your actual project -->
-    {{ 'auth.formErrors.maxLength' | translate }}
+    {{ 'auth.formErrors.maxLength' | translate: { maxLength: controlDir.control?.errors?.['maxlength']?.requiredLength } }}
   </small>
   <!-- Add other error messages as needed -->
   <small class="block font-medium" *ngIf="controlDir.control?.errors?.['email']">

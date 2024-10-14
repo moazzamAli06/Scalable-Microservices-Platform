@@ -43,7 +43,12 @@
             />
           </svg>
         </button>
-        <app-view-toggle class="inline-block" [class]="'abc'" [dropdownClass]="'text-left'"></app-view-toggle>
+        <app-view-toggle
+          class="inline-block"
+          [for]="'profileImage'"
+          (optionSelected)="onSelectedOption($event)"
+          [dropdownClass]="'text-left'"
+        ></app-view-toggle>
       </div>
     </div>
   </div>
@@ -71,7 +76,12 @@
               [type]="'text'"
             >
               <div class="absolute inset-y-0 right-1 flex items-center">
-                <app-view-toggle [class]="'shadow-none'" [dropdownClass]="'text-left'"></app-view-toggle>
+                <app-view-toggle
+                  [class]="'shadow-none'"
+                  [for]="'0'"
+                  (optionSelected)="onSelectedOption($event)"
+                  [dropdownClass]="'text-left'"
+                ></app-view-toggle>
               </div>
             </app-input>
             <app-input
@@ -92,7 +102,12 @@
                 </select>
               </div>
               <div class="absolute inset-y-0 right-1 flex items-center">
-                <app-view-toggle [class]="'shadow-none'" [dropdownClass]="'text-left'"></app-view-toggle>
+                <app-view-toggle
+                  [class]="'shadow-none'"
+                  (optionSelected)="onSelectedOption($event)"
+                  [for]="'1'"
+                  [dropdownClass]="'text-left'"
+                ></app-view-toggle>
               </div>
             </app-input>
           </div>
@@ -122,6 +137,15 @@
               [type]="'text'"
             />
           </div>
+        </div>
+        <div class="mt-4 flex w-full flex-col">
+          <app-input
+            class="w-full"
+            [name]="'about'"
+            formControlName="about"
+            [label]="'auth.profile.form.about' | translate"
+            [type]="'textarea'"
+          />
         </div>
       </app-card>
       <div class="mt-4 flex flex-row justify-end gap-4 text-right">
