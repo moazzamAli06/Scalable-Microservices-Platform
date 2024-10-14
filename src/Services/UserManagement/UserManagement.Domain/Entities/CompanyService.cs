@@ -12,10 +12,13 @@ namespace UserManagement.Domain.Entities
     {
         public Guid CompanyId { get; set; }
         public Guid ServiceId { get; set; }
+        public Guid IndustryId { get; set; }
         [ForeignKey(nameof(CompanyId))]
         public virtual Company Company { get; set; }
         [ForeignKey(nameof(ServiceId))]
         public virtual Service Service { get; set; }
+        [ForeignKey(nameof(IndustryId))]
+        public virtual Industry Industry { get; set; }
 
     }
 }

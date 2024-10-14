@@ -12,20 +12,6 @@ namespace UserManagement.Persistence.Data.Migrations.Application
         protected override void Up(MigrationBuilder migrationBuilder)
         {
             migrationBuilder.CreateTable(
-                name: "Experties",
-                columns: table => new
-                {
-                    Id = table.Column<Guid>(type: "uuid", nullable: false),
-                    Title = table.Column<string>(type: "text", nullable: false),
-                    IsActive = table.Column<bool>(type: "boolean", nullable: false),
-                    IsDeleted = table.Column<bool>(type: "boolean", nullable: false)
-                },
-                constraints: table =>
-                {
-                    table.PrimaryKey("PK_Experties", x => x.Id);
-                });
-
-            migrationBuilder.CreateTable(
                 name: "Groups",
                 columns: table => new
                 {
@@ -37,6 +23,20 @@ namespace UserManagement.Persistence.Data.Migrations.Application
                 constraints: table =>
                 {
                     table.PrimaryKey("PK_Groups", x => x.Id);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "Industry",
+                columns: table => new
+                {
+                    Id = table.Column<Guid>(type: "uuid", nullable: false),
+                    Title = table.Column<string>(type: "text", nullable: false),
+                    IsActive = table.Column<bool>(type: "boolean", nullable: false),
+                    IsDeleted = table.Column<bool>(type: "boolean", nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_Industry", x => x.Id);
                 });
 
             migrationBuilder.CreateTable(
@@ -55,30 +55,20 @@ namespace UserManagement.Persistence.Data.Migrations.Application
                 });
 
             migrationBuilder.CreateTable(
-                name: "Services",
-                columns: table => new
-                {
-                    Id = table.Column<Guid>(type: "uuid", nullable: false),
-                    Title = table.Column<string>(type: "text", nullable: false),
-                    IsActive = table.Column<bool>(type: "boolean", nullable: false),
-                    IsDeleted = table.Column<bool>(type: "boolean", nullable: false)
-                },
-                constraints: table =>
-                {
-                    table.PrimaryKey("PK_Services", x => x.Id);
-                });
-
-            migrationBuilder.CreateTable(
                 name: "Users",
                 columns: table => new
                 {
                     Id = table.Column<Guid>(type: "uuid", nullable: false),
                     Email = table.Column<string>(type: "text", nullable: false),
-                    PhoneNumber = table.Column<string>(type: "text", nullable: false),
-                    SocialMediaUrl = table.Column<string>(type: "text", nullable: false),
-                    ImageUrl = table.Column<string>(type: "text", nullable: false),
+                    PhoneNumber = table.Column<string>(type: "text", nullable: true),
+                    SocialMediaUrl = table.Column<string>(type: "text", nullable: true),
+                    ImageUrl = table.Column<string>(type: "text", nullable: true),
+                    ProfileVisibility = table.Column<int>(type: "integer", nullable: false),
                     IsBusinessPartner = table.Column<bool>(type: "boolean", nullable: false),
-                    AdvisorId = table.Column<Guid>(type: "uuid", nullable: false),
+                    AdvisorId = table.Column<Guid>(type: "uuid", nullable: true),
+                    IsEmailVisible = table.Column<bool>(type: "boolean", nullable: false),
+                    IsPhoneNumberVisible = table.Column<bool>(type: "boolean", nullable: false),
+                    IsSocialMediaUrlVisible = table.Column<bool>(type: "boolean", nullable: false),
                     IsActive = table.Column<bool>(type: "boolean", nullable: false),
                     CreatedBy = table.Column<Guid>(type: "uuid", nullable: true),
                     CreatedOn = table.Column<DateTimeOffset>(type: "timestamp with time zone", nullable: true),
@@ -89,6 +79,27 @@ namespace UserManagement.Persistence.Data.Migrations.Application
                 constraints: table =>
                 {
                     table.PrimaryKey("PK_Users", x => x.Id);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "Services",
+                columns: table => new
+                {
+                    Id = table.Column<Guid>(type: "uuid", nullable: false),
+                    IndustryId = table.Column<Guid>(type: "uuid", nullable: false),
+                    Title = table.Column<string>(type: "text", nullable: false),
+                    IsActive = table.Column<bool>(type: "boolean", nullable: false),
+                    IsDeleted = table.Column<bool>(type: "boolean", nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_Services", x => x.Id);
+                    table.ForeignKey(
+                        name: "FK_Services_Industry_IndustryId",
+                        column: x => x.IndustryId,
+                        principalTable: "Industry",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Cascade);
                 });
 
             migrationBuilder.CreateTable(
@@ -117,15 +128,15 @@ namespace UserManagement.Persistence.Data.Migrations.Application
                 {
                     Id = table.Column<Guid>(type: "uuid", nullable: false),
                     UserId = table.Column<Guid>(type: "uuid", nullable: false),
-                    Name = table.Column<string>(type: "text", nullable: false),
-                    ImageUrl = table.Column<string>(type: "text", nullable: false),
-                    Position = table.Column<int>(type: "integer", nullable: false),
-                    Address = table.Column<string>(type: "text", nullable: false),
-                    Zipcode = table.Column<string>(type: "text", nullable: false),
-                    City = table.Column<string>(type: "text", nullable: false),
-                    Country = table.Column<string>(type: "text", nullable: false),
-                    WebsiteUrl = table.Column<string>(type: "text", nullable: false),
-                    CompanyType = table.Column<int>(type: "integer", nullable: false),
+                    Name = table.Column<string>(type: "text", nullable: true),
+                    ImageUrl = table.Column<string>(type: "text", nullable: true),
+                    Position = table.Column<int>(type: "integer", nullable: true),
+                    Address = table.Column<string>(type: "text", nullable: true),
+                    Zipcode = table.Column<string>(type: "text", nullable: true),
+                    City = table.Column<string>(type: "text", nullable: true),
+                    Country = table.Column<string>(type: "text", nullable: true),
+                    WebsiteUrl = table.Column<string>(type: "text", nullable: true),
+                    CompanyType = table.Column<int>(type: "integer", nullable: true),
                     CreatedBy = table.Column<Guid>(type: "uuid", nullable: true),
                     CreatedOn = table.Column<DateTimeOffset>(type: "timestamp with time zone", nullable: true),
                     ModifiedBy = table.Column<Guid>(type: "uuid", nullable: true),
@@ -192,25 +203,25 @@ namespace UserManagement.Persistence.Data.Migrations.Application
                 });
 
             migrationBuilder.CreateTable(
-                name: "CompanyExperties",
+                name: "CompanyIndustries",
                 columns: table => new
                 {
                     CompanyId = table.Column<Guid>(type: "uuid", nullable: false),
-                    ExpertyId = table.Column<Guid>(type: "uuid", nullable: false)
+                    IndustryId = table.Column<Guid>(type: "uuid", nullable: false)
                 },
                 constraints: table =>
                 {
-                    table.PrimaryKey("PK_CompanyExperties", x => new { x.CompanyId, x.ExpertyId });
+                    table.PrimaryKey("PK_CompanyIndustries", x => new { x.CompanyId, x.IndustryId });
                     table.ForeignKey(
-                        name: "FK_CompanyExperties_Companies_CompanyId",
+                        name: "FK_CompanyIndustries_Companies_CompanyId",
                         column: x => x.CompanyId,
                         principalTable: "Companies",
                         principalColumn: "Id",
                         onDelete: ReferentialAction.Cascade);
                     table.ForeignKey(
-                        name: "FK_CompanyExperties_Experties_ExpertyId",
-                        column: x => x.ExpertyId,
-                        principalTable: "Experties",
+                        name: "FK_CompanyIndustries_Industry_IndustryId",
+                        column: x => x.IndustryId,
+                        principalTable: "Industry",
                         principalColumn: "Id",
                         onDelete: ReferentialAction.Cascade);
                 });
@@ -220,15 +231,28 @@ namespace UserManagement.Persistence.Data.Migrations.Application
                 columns: table => new
                 {
                     CompanyId = table.Column<Guid>(type: "uuid", nullable: false),
-                    ServiceId = table.Column<Guid>(type: "uuid", nullable: false)
+                    ServiceId = table.Column<Guid>(type: "uuid", nullable: false),
+                    IndustryId = table.Column<Guid>(type: "uuid", nullable: false)
                 },
                 constraints: table =>
                 {
-                    table.PrimaryKey("PK_CompanyServices", x => new { x.CompanyId, x.ServiceId });
+                    table.PrimaryKey("PK_CompanyServices", x => new { x.CompanyId, x.ServiceId, x.IndustryId });
                     table.ForeignKey(
                         name: "FK_CompanyServices_Companies_CompanyId",
                         column: x => x.CompanyId,
                         principalTable: "Companies",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Cascade);
+                    table.ForeignKey(
+                        name: "FK_CompanyServices_CompanyIndustries_CompanyId_IndustryId",
+                        columns: x => new { x.CompanyId, x.IndustryId },
+                        principalTable: "CompanyIndustries",
+                        principalColumns: new[] { "CompanyId", "IndustryId" },
+                        onDelete: ReferentialAction.Cascade);
+                    table.ForeignKey(
+                        name: "FK_CompanyServices_Industry_IndustryId",
+                        column: x => x.IndustryId,
+                        principalTable: "Industry",
                         principalColumn: "Id",
                         onDelete: ReferentialAction.Cascade);
                     table.ForeignKey(
@@ -250,14 +274,29 @@ namespace UserManagement.Persistence.Data.Migrations.Application
                 column: "UserId");
 
             migrationBuilder.CreateIndex(
-                name: "IX_CompanyExperties_ExpertyId",
-                table: "CompanyExperties",
-                column: "ExpertyId");
+                name: "IX_CompanyIndustries_IndustryId",
+                table: "CompanyIndustries",
+                column: "IndustryId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_CompanyServices_CompanyId_IndustryId",
+                table: "CompanyServices",
+                columns: new[] { "CompanyId", "IndustryId" });
+
+            migrationBuilder.CreateIndex(
+                name: "IX_CompanyServices_IndustryId",
+                table: "CompanyServices",
+                column: "IndustryId");
 
             migrationBuilder.CreateIndex(
                 name: "IX_CompanyServices_ServiceId",
                 table: "CompanyServices",
                 column: "ServiceId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_Services_IndustryId",
+                table: "Services",
+                column: "IndustryId");
 
             migrationBuilder.CreateIndex(
                 name: "IX_UserGroups_GroupId",
@@ -277,9 +316,6 @@ namespace UserManagement.Persistence.Data.Migrations.Application
                 name: "BusinessPartnerRequests");
 
             migrationBuilder.DropTable(
-                name: "CompanyExperties");
-
-            migrationBuilder.DropTable(
                 name: "CompanyServices");
 
             migrationBuilder.DropTable(
@@ -289,10 +325,7 @@ namespace UserManagement.Persistence.Data.Migrations.Application
                 name: "UserInterests");
 
             migrationBuilder.DropTable(
-                name: "Experties");
-
-            migrationBuilder.DropTable(
-                name: "Companies");
+                name: "CompanyIndustries");
 
             migrationBuilder.DropTable(
                 name: "Services");
@@ -302,6 +335,12 @@ namespace UserManagement.Persistence.Data.Migrations.Application
 
             migrationBuilder.DropTable(
                 name: "Interests");
+
+            migrationBuilder.DropTable(
+                name: "Companies");
+
+            migrationBuilder.DropTable(
+                name: "Industry");
 
             migrationBuilder.DropTable(
                 name: "Users");

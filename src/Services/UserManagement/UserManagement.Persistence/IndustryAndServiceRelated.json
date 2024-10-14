@@ -1,0 +1,201 @@
+[
+  {
+    "label": "Technology and Software",
+    "services": [
+      {
+        "label": "App Development",
+        "value": "App Development"
+      },
+      {
+        "label": "Web Development",
+        "value": "Web Development"
+      },
+      {
+        "label": "Software as a Service (SaaS)",
+        "value": "Software as a Service (SaaS)"
+      },
+      {
+        "label": "Cloud Computing",
+        "value": "Cloud Computing"
+      },
+      {
+        "label": "Cybersecurity",
+        "value": "Cybersecurity"
+      },
+      {
+        "label": "Quality Assurance (QA) Testing",
+        "value": "Quality Assurance (QA) Testing"
+      }
+    ]
+  },
+  {
+    "label": "Marketing and Advertising",
+    "services": [
+      {
+        "label": "Digital Marketing",
+        "value": "Digital Marketing"
+      },
+      {
+        "label": "Content Creation",
+        "value": "Content Creation"
+      },
+      {
+        "label": "Branding",
+        "value": "Branding"
+      },
+      {
+        "label": "Market Research",
+        "value": "Market Research"
+      }
+    ]
+  },
+  {
+    "label": "E-commerce and Retail",
+    "services": [
+      {
+        "label": "Online Retail",
+        "value": "Online Retail"
+      },
+      {
+        "label": "Dropshipping",
+        "value": "Dropshipping"
+      },
+      {
+        "label": "Subscription Boxes",
+        "value": "Subscription Boxes"
+      }
+    ]
+  },
+  {
+    "label": "Health and Wellness",
+    "services": [
+      {
+        "label": "Telehealth",
+        "value": "Telehealth"
+      },
+      {
+        "label": "Health Tech",
+        "value": "Health Tech"
+      },
+      {
+        "label": "Fitness Services",
+        "value": "Fitness Services"
+      }
+    ]
+  },
+  {
+    "label": "Finance and Insurance",
+    "services": [
+      {
+        "label": "Fintech Solutions",
+        "value": "Fintech Solutions"
+      },
+      {
+        "label": "Insurance Tech",
+        "value": "Insurance Tech"
+      }
+    ]
+  },
+  {
+    "label": "Education and Training",
+    "services": [
+      {
+        "label": "E-learning Platforms",
+        "value": "E-learning Platforms"
+      },
+      {
+        "label": "Tutoring Services",
+        "value": "Tutoring Services"
+      },
+      {
+        "label": "Professional Training",
+        "value": "Professional Training"
+      }
+    ]
+  },
+  {
+    "label": "Logistics and Transportation",
+    "services": [
+      {
+        "label": "Delivery Services",
+        "value": "Delivery Services"
+      },
+      {
+        "label": "Ride-Sharing",
+        "value": "Ride-Sharing"
+      },
+      {
+        "label": "Logistics Management",
+        "value": "Logistics Management"
+      }
+    ]
+  },
+  {
+    "label": "Real Estate and Property Management",
+    "services": [
+      {
+        "label": "Proptech",
+        "value": "Proptech"
+      },
+      {
+        "label": "Rental Services",
+        "value": "Rental Services"
+      },
+      {
+        "label": "Home Improvement",
+        "value": "Home Improvement"
+      }
+    ]
+  },
+  {
+    "label": "Legal",
+    "services": [
+      {
+        "label": "Legal Tech Solutions",
+        "value": "Legal Tech Solutions"
+      },
+      {
+        "label": "Online Legal Consultations",
+        "value": "Online Legal Consultations"
+      },
+      {
+        "label": "Document Automation",
+        "value": "Document Automation"
+      },
+      {
+        "label": "Legal Research Tools",
+        "value": "Legal Research Tools"
+      }
+    ]
+  },
+  {
+    "label": "Operations",
+    "services": [
+      {
+        "label": "Process Optimization",
+        "value": "Process Optimization"
+      },
+      {
+        "label": "Supply Chain Management",
+        "value": "Supply Chain Management"
+      },
+      {
+        "label": "Project Management",
+        "value": "Project Management"
+      },
+      {
+        "label": "Workflow Automation",
+        "value": "Workflow Automation"
+      }
+    ]
+  },
+  {
+    "label": "Other",
+    "services": [
+      {
+        "label": "Other",
+        "value": "Other"
+      }
+    ]
+  }
+]

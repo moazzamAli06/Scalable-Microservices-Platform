@@ -8,13 +8,14 @@ using System.Threading.Tasks;
 
 namespace UserManagement.Domain.Entities
 {
-    public class CompanyExperty
+    public class CompanyIndustry
     {
         public Guid CompanyId { get; set; }
-        public Guid ExpertyId { get; set; }
+        public Guid IndustryId { get; set; }
         [ForeignKey(nameof(CompanyId))]
         public virtual Company Company { get; set; }
-        [ForeignKey(nameof(ExpertyId))]
-        public virtual Experty Experty { get; set; }
+        [ForeignKey(nameof(IndustryId))]
+        public virtual Industry Industry { get; set; }
+        public virtual ICollection<CompanyService> CompanyServices { get; set; }
     }
 }

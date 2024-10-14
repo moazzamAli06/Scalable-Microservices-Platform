@@ -38,7 +38,7 @@ namespace UserManagement.Application.Common.Mapping
                 .ForMember(des => des.ImageUrl, opt => opt.MapFrom(src => src.ImageUrl))
                 .ReverseMap();
 
-            CreateMap<UserManagement.Domain.Entities.Experty, ExpertyDto>()
+            CreateMap<UserManagement.Domain.Entities.Industry, IndustryDto>()
                  .ForMember(des => des.Id, opt => opt.MapFrom(src => src.Id))
                 .ForMember(des => des.Title, opt => opt.MapFrom(src => src.Title))
                 .ForMember(des => des.IsActive, opt => opt.MapFrom(src => src.IsActive))
@@ -71,9 +71,9 @@ namespace UserManagement.Application.Common.Mapping
                 .ForMember(des => des.ServiceId, opt => opt.MapFrom(src => src.ServiceId))
                 .ReverseMap();
 
-            CreateMap<UserManagement.Domain.Entities.CompanyExperty, CompanyExpertyDto>()
+            CreateMap<UserManagement.Domain.Entities.CompanyIndustry, CompanyIndustryDto>()
                 .ForMember(des => des.CompanyId, opt => opt.MapFrom(src => src.CompanyId))
-                .ForMember(des => des.ExpertyId, opt => opt.MapFrom(src => src.ExpertyId))
+                .ForMember(des => des.IndustryId, opt => opt.MapFrom(src => src.IndustryId))
                 .ReverseMap();
 
             CreateMap<UserManagement.Domain.Entities.UserGroup, UserGroupDto>()
@@ -103,6 +103,7 @@ namespace UserManagement.Application.Common.Mapping
                 .ForMember(des => des.ModifiedBy, opt => opt.MapFrom(src => src.ModifiedBy))
                 .ForMember(des => des.ModifiedOn, opt => opt.MapFrom(src => src.ModifiedOn))
                 .ForMember(des => des.IsDeleted, opt => opt.MapFrom(src => src.IsDeleted))
+                .ForMember(des => des.CompanyIndustries, opt => opt.MapFrom(src => src.CompanyIndustries))
                 .ReverseMap();
         }
     }

@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -44,6 +45,8 @@ namespace UserManagement.Application.Common.Dtos
         public Guid? ModifiedBy { get; set; }
         public DateTimeOffset? ModifiedOn { get; set; }
         public bool IsDeleted { get; set; } = false;
+        public ICollection<CompanyServiceDto> CompanySerivces { get; set; }
+        public ICollection<CompanyIndustryDto> CompanyIndustries { get; set; }
     }
     public enum Visibility
     {
@@ -62,10 +65,11 @@ namespace UserManagement.Application.Common.Dtos
         public Guid ServiceId { get; set; }
     }
 
-    public record CompanyExpertyDto
+    public record CompanyIndustryDto
     {
         public Guid CompanyId { get; set; }
-        public Guid ExpertyId { get; set; }
+        public Guid IndustryId { get; set; }
+        public ICollection<CompanyServiceDto> CompanySerivces { get; set; }
     }
 
     public record UserGroupDto
@@ -89,17 +93,19 @@ namespace UserManagement.Application.Common.Dtos
         public bool IsDeleted { get; set; } = false;
     }
 
-    public record ExpertyDto
+    public record IndustryDto
     {
         public Guid Id { get; set; }
         public string Title { get; set; }
         public bool IsActive { get; set; } = false;
         public bool IsDeleted { get; set; } = false;
+        public ICollection<ServiceDto> Services { get; set; }
     }
 
     public record ServiceDto
     {
         public Guid Id { get; set; }
+        public Guid IndustryId { get; set; }
         public string Title { get; set; }
         public bool IsActive { get; set; } = false;
         public bool IsDeleted { get; set; } = false;
