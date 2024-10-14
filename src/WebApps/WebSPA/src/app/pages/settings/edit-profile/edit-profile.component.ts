@@ -24,7 +24,6 @@ import { formValidations } from '@lib/utils';
   templateUrl: './edit-profile.component.html',
 })
 export class EditProfileComponent {
-  @Input() username!: string;
   @Input() returnUrl!: string;
   profileForm: FormGroup;
 
@@ -39,6 +38,7 @@ export class EditProfileComponent {
       facebook: ['', formValidations.urlValidator()],
       instagram: ['', formValidations.urlValidator()],
       twitter: ['', formValidations.urlValidator()],
+      about: ['', Validators.maxLength(150)],
     });
   }
   onSubmit(): void {
@@ -58,5 +58,9 @@ export class EditProfileComponent {
     this.profileForm.removeControl('countryCode');
     console.log('Form Submitted', this.profileForm.value);
     // this._router.navigate([this.returnUrl ?? '/']);
+  }
+
+  onSelectedOption(event: { option: string; for: string }): void {
+    console.log('Selected option:', event);
   }
 }
