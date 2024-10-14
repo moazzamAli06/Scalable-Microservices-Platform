@@ -64,12 +64,24 @@
         "linkedIn": "LinkedIn",
         "facebook": "Facebook",
         "instagram": "Instagram",
-        "twitter": "Twitter"
+        "twitter": "Twitter",
+        "about": "Short Bio"
+      },
+      "businessForm": {
+        "companyName": "Company Name",
+        "position": "Position",
+        "address": "Address line",
+        "zip": "Zip",
+        "city": "City",
+        "country": "Select Country",
+        "industory": "Select Industry",
+        "services": "Select Services",
+        "website": "Website"
       }
     },
     "formErrors": {
       "required": "This field is missing",
-      "maxLength": "Maximum allowed length is 50 characters",
+      "maxLength": "Maximum allowed length is {{maxLength}} characters",
       "invalid": "Please enter correct email address",
       "passwordMaxLength": "Maximum allowed length is 20 characters",
       "passwordStrength": "The password must contain at least 8 characters including 1 capital letter and 1 special character @#$%%^!",
