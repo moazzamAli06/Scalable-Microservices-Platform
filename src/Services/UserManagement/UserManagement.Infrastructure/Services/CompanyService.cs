@@ -126,48 +126,24 @@ namespace UserManagement.Infrastructure.Services
                 await _context.Companies.AddAsync(company);
                 await _context.SaveChangesAsync();
 
-                var companyIndustries = new List<CompanyIndustry>();
-                var companyServices = new List<Domain.Entities.CompanyService>();
-
                 foreach (var item in companyDto.CompanyIndustries)
                 {
-                    // Avoid duplicate tracking
-                    if (!_context.CompanyIndustries.Any(ci => ci.CompanyId == company.Id && ci.IndustryId == item.IndustryId))
+                    await _context.CompanyIndustries.AddAsync(new CompanyIndustry
                     {
-                        var companyIndustry = new CompanyIndustry
+                        CompanyId = item.CompanyId,
+                        IndustryId = item.IndustryId
+                    });
+                    foreach (var innerItem in item.CompanySerivces)
+                    {
+                        await _context.CompanyServices.AddAsync(new Domain.Entities.CompanyService
                         {
-                            CompanyId = company.Id,
-                            IndustryId = item.IndustryId
-                        };
-                        companyIndustries.Add(companyIndustry);
-
-                        foreach (var innerItem in item.CompanyServices)
-                        {
-                            // Avoid duplicate tracking
-                            if (!_context.CompanyServices.Any(cs => cs.CompanyId == company.Id
-                                                                    && cs.IndustryId == item.IndustryId
-                                                                    && cs.ServiceId == innerItem.ServiceId))
-                            {
-                                var companyService = new Domain.Entities.CompanyService
-                                {
-                                    CompanyId = company.Id,
-                                    ServiceId = innerItem.ServiceId
-                                };
-                                companyServices.Add(companyService);
-                            }
-                        }
+                            CompanyId = innerItem.CompanyId,
+                            IndustryId = item.IndustryId,
+                            ServiceId = innerItem.ServiceId
+                        });
                     }
                 }
-
-                // Bulk add industries and services
-                if (companyIndustries.Any())
-                    await _context.CompanyIndustries.AddRangeAsync(companyIndustries);
-
-                if (companyServices.Any())
-                    await _context.CompanyServices.AddRangeAsync(companyServices);
-
                 await _context.SaveChangesAsync();
-                await transaction.CommitAsync(); // Commit the transaction
 
                 var createdCompanyDto = _mapper.Map<CompanyDto>(company);
                 return new ApiResponse<CompanyDto>(true, "Company created successfully", createdCompanyDto);
@@ -206,9 +182,9 @@ namespace UserManagement.Infrastructure.Services
 
                 await _context.SaveChangesAsync();
 
-                foreach (var item in await _context.CompanyIndustries.Where(x => x.CompanyId == companyDto.Id).ToListAsync())
+                foreach(var item in await _context.CompanyIndustries.Where(x => x.CompanyId == companyDto.Id).ToListAsync())
                 {
-                    _context.CompanyIndustries.Remove(item);
+                     _context.CompanyIndustries.Remove(item);
                 }
 
                 foreach (var item in await _context.CompanyServices.Where(x => x.CompanyId == companyDto.Id).ToListAsync())
@@ -225,7 +201,7 @@ namespace UserManagement.Infrastructure.Services
                         CompanyId = item.CompanyId,
                         IndustryId = item.IndustryId
                     });
-                    foreach (var innerItem in item.CompanyServices)
+                    foreach (var innerItem in item.CompanySerivces)
                     {
                         await _context.CompanyServices.AddAsync(new Domain.Entities.CompanyService
                         {

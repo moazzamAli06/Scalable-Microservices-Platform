@@ -75,7 +75,6 @@ namespace UserManagement.Application.Common.Mapping
             CreateMap<UserManagement.Domain.Entities.CompanyIndustry, CompanyIndustryDto>()
                 .ForMember(des => des.CompanyId, opt => opt.MapFrom(src => src.CompanyId))
                 .ForMember(des => des.IndustryId, opt => opt.MapFrom(src => src.IndustryId))
-                .ForMember(des => des.CompanyServices, opt => opt.MapFrom(src => src.CompanyServices))
                 .ReverseMap();
 
             CreateMap<UserManagement.Domain.Entities.UserGroup, UserGroupDto>()
