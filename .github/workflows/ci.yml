@@ -1,0 +1,108 @@
+name: CI-CD Pipeline for Multiple Apps on Kubernetes with Argo CD
+ 
+on:
+  push:
+    branches:
+      - deployment
+  pull_request:
+    branches:
+      - deployment
+ 
+jobs:
+  build-dotnet:
+    runs-on: ubuntu-latest
+    name: Build and Test .NET App
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v3
+ 
+    - name: Setup .NET
+      uses: actions/setup-dotnet@v3
+      with:
+        dotnet-version: '8.0.x'
+ 
+    - name: Restore .NET dependencies
+      run: dotnet restore
+ 
+    - name: Build .NET solution
+      run: dotnet build --configuration Release --no-restore
+ 
+    - name: Run .NET tests
+      run: dotnet test --no-build --verbosity normal
+ 
+    - name: Publish .NET app
+      run: dotnet publish -c Release -o out
+ 
+  build-angular:
+    runs-on: ubuntu-latest
+    name: Build Angular App
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v3
+ 
+    - name: Setup Node.js
+      uses: actions/setup-node@v3
+      with:
+        node-version: '22.x'
+ 
+    - name: Install Angular CLI
+      run: npm install -g @angular/cli
+ 
+    - name: Install dependencies
+      run: npm ci --prefix ./frontend
+ 
+    - name: Build Angular app
+      run: ng build --prod --output-path=dist/frontend --prefix ./frontend
+ 
+  docker-build:
+    runs-on: ubuntu-latest
+    needs: [build-dotnet, build-angular]
+    name: Build and Push Docker Images
+ 
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v3
+ 
+    - name: Login to Docker Hub
+      uses: docker/login-action@v2
+      with:
+        username: ${{ secrets.DOCKER_USERNAME }}
+        password: ${{ secrets.DOCKER_PASSWORD }}
+ 
+    - name: Set up environment variables
+      run: |
+        echo "BACKEND_TAG=${{ github.sha }}" >> $GITHUB_ENV
+        echo "FRONTEND_TAG=${{ github.sha }}" >> $GITHUB_ENV
+ 
+    - name: Build Docker image for .NET backend
+      run: |
+        docker build -t ${{ secrets.DOCKER_USERNAME }}/dotnet-backend:${{ env.BACKEND_TAG }} -f ./backend/Dockerfile .
+ 
+    - name: Build Docker image for Angular frontend
+      run: |
+        docker build -t ${{ secrets.DOCKER_USERNAME }}/angular-frontend:${{ env.FRONTEND_TAG }} -f ./frontend/Dockerfile .
+ 
+    - name: Push .NET Docker image
+      run: |
+        docker push ${{ secrets.DOCKER_USERNAME }}/dotnet-backend:${{ env.BACKEND_TAG }}
+ 
+    - name: Push Angular Docker image
+      run: |
+        docker push ${{ secrets.DOCKER_USERNAME }}/angular-frontend:${{ env.FRONTEND_TAG }}
+ 
+  update-k8s-files:
+    runs-on: ubuntu-latest
+    needs: docker-build
+    name: Update Kubernetes YAML Files
+ 
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v3
+ 
+    - name: Replace image tags in backend-deployment.yml
+      run: |
+        sed -i 's|<BACKEND_IMAGE>:<BACKEND_TAG>|${{ secrets.DOCKER_USERNAME }}/dotnet-backend:${{ env.BACKEND_TAG }}|' backend-deployment.yml
+ 
+    - name: Replace image tags in frontend-deployment.yml
+      run: |
+        sed -i 's|<FRONTEND_IMAGE>:<FRONTEND_TAG>|${{ secrets.DOCKER_USERNAME }}/angular-frontend:${{ env.FRONTEND_TAG }}|' frontend-deployment.yml
