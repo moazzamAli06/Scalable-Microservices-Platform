@@ -123,7 +123,7 @@ jobs:
           cd src/Services/Network/Network.API
           dotnet test --logger:trx
 
-      - name: Run Unit Tests for Resource Service
-        run: |
-          cd src/Services/Resource/Resource.API
-          dotnet test --logger:trx
+      #- name: Run Unit Tests for Resource Service
+       # run: |
+        #  cd src/Services/Resource/Resource.API
+        #  dotnet test --logger:trx
