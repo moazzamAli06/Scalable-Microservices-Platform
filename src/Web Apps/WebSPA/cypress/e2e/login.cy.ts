@@ -60,7 +60,7 @@ describe('Login Page Tests', () => {
   
     // Test case 5: Password visibility toggle
     it('should toggle the visibility of the password', () => {
-      cy.visit('https://yourwebsite.com/login');
+      cy.visit('http://localhost:4200/auth/login');
   
       // Type a password
       cy.get('#password').type('password123');
