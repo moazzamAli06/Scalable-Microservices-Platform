@@ -1,108 +1,128 @@
-name: CI-CD Pipeline for Multiple Apps on Kubernetes with Argo CD
- 
+name: CI Pipeline for All Services
+
 on:
   push:
     branches:
-      - deployment
+      - development
   pull_request:
     branches:
-      - deployment
- 
+      - development
+
 jobs:
-  build-dotnet:
+  build-and-test:
     runs-on: ubuntu-latest
-    name: Build and Test .NET App
+
+    services:
+      docker:
+        image: docker:19.03.12
+        options: --privileged
+        ports:
+          - 2375:2375
+        env:
+          DOCKER_TLS_CERTDIR: ""
+
     steps:
-    - name: Checkout code
-      uses: actions/checkout@v3
- 
-    - name: Setup .NET
-      uses: actions/setup-dotnet@v3
-      with:
-        dotnet-version: '8.0.x'
- 
-    - name: Restore .NET dependencies
-      run: dotnet restore
- 
-    - name: Build .NET solution
-      run: dotnet build --configuration Release --no-restore
- 
-    - name: Run .NET tests
-      run: dotnet test --no-build --verbosity normal
- 
-    - name: Publish .NET app
-      run: dotnet publish -c Release -o out
- 
-  build-angular:
-    runs-on: ubuntu-latest
-    name: Build Angular App
-    steps:
-    - name: Checkout code
-      uses: actions/checkout@v3
- 
-    - name: Setup Node.js
-      uses: actions/setup-node@v3
-      with:
-        node-version: '22.x'
- 
-    - name: Install Angular CLI
-      run: npm install -g @angular/cli
- 
-    - name: Install dependencies
-      run: npm ci --prefix ./frontend
- 
-    - name: Build Angular app
-      run: ng build --prod --output-path=dist/frontend --prefix ./frontend
- 
-  docker-build:
-    runs-on: ubuntu-latest
-    needs: [build-dotnet, build-angular]
-    name: Build and Push Docker Images
- 
-    steps:
-    - name: Checkout code
-      uses: actions/checkout@v3
- 
-    - name: Login to Docker Hub
-      uses: docker/login-action@v2
-      with:
-        username: ${{ secrets.DOCKER_USERNAME }}
-        password: ${{ secrets.DOCKER_PASSWORD }}
- 
-    - name: Set up environment variables
-      run: |
-        echo "BACKEND_TAG=${{ github.sha }}" >> $GITHUB_ENV
-        echo "FRONTEND_TAG=${{ github.sha }}" >> $GITHUB_ENV
- 
-    - name: Build Docker image for .NET backend
-      run: |
-        docker build -t ${{ secrets.DOCKER_USERNAME }}/dotnet-backend:${{ env.BACKEND_TAG }} -f ./backend/Dockerfile .
- 
-    - name: Build Docker image for Angular frontend
-      run: |
-        docker build -t ${{ secrets.DOCKER_USERNAME }}/angular-frontend:${{ env.FRONTEND_TAG }} -f ./frontend/Dockerfile .
- 
-    - name: Push .NET Docker image
-      run: |
-        docker push ${{ secrets.DOCKER_USERNAME }}/dotnet-backend:${{ env.BACKEND_TAG }}
- 
-    - name: Push Angular Docker image
-      run: |
-        docker push ${{ secrets.DOCKER_USERNAME }}/angular-frontend:${{ env.FRONTEND_TAG }}
- 
-  update-k8s-files:
-    runs-on: ubuntu-latest
-    needs: docker-build
-    name: Update Kubernetes YAML Files
- 
-    steps:
-    - name: Checkout code
-      uses: actions/checkout@v3
- 
-    - name: Replace image tags in backend-deployment.yml
-      run: |
-        sed -i 's|<BACKEND_IMAGE>:<BACKEND_TAG>|${{ secrets.DOCKER_USERNAME }}/dotnet-backend:${{ env.BACKEND_TAG }}|' backend-deployment.yml
- 
-    - name: Replace image tags in frontend-deployment.yml
-      run: |
-        sed -i 's|<FRONTEND_IMAGE>:<FRONTEND_TAG>|${{ secrets.DOCKER_USERNAME }}/angular-frontend:${{ env.FRONTEND_TAG }}|' frontend-deployment.yml
+      - name: Checkout repository
+        uses: actions/checkout@v2
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v2
+
+      - name: Log in to DockerHub
+        uses: docker/login-action@v2
+        with:
+          username: ${{ secrets.DOCKER_USERNAME }}
+          password: ${{ secrets.DOCKER_PASSWORD }}
+
+      # Build and push for WebSPA API Gateway
+      - name: Set up Node.js
+        uses: actions/setup-node@v2
+        with:
+          node-version: '22.x'
+
+      - name: Install Dependencies
+        run: |
+          cd src/WebApps/WebSPA
+          npm install
+
+      - name: Build WebSPA
+        run: |
+          cd src/WebApps/WebSPA
+          npm run build
+
+      - name: Build Docker Image for WebSPA
+        run: |
+          docker build -t ${{ secrets.DOCKER_USERNAME }}/webspa:${{ github.sha }} -f src/WebApps/WebSPA/Dockerfile .
+
+      # Build and push for NGINX API Gateway
+      - name: Build and Push NGINX API Gateway Image
+        run: |
+          docker build -t moazzamali06/webnginxapigw:${{ github.sha }} -f src/ApiGateways/Nginx/Dockerfile .
+          docker push moazzamali06/webnginxapigw:${{ github.sha }}
+
+      # Build and push for Identity Service
+      - name: Build and Push Identity Service Image
+        run: |
+          docker build -t moazzamali06/identityapi:${{ github.sha }} -f src/Services/Identity/Identity.API/Dockerfile .
+          docker push moazzamali06/identityapi:${{ github.sha }}
+
+      # Build and push for User Management Service
+      - name: Build and Push User Management Service Image
+        run: |
+          docker build -t moazzamali06/usermanagementapi:${{ github.sha }} -f src/Services/UserManagement/UserManagement.API/Dockerfile .
+          docker push moazzamali06/usermanagementapi:${{ github.sha }}
+
+      # Build and push for Subscription Service
+      - name: Build and Push Subscription Service Image
+        run: |
+          docker build -t moazzamali06/subscriptionapi:${{ github.sha }} -f src/Services/Subscription/Subscription.API/Dockerfile .
+          docker push moazzamali06/subscriptionapi:${{ github.sha }}
+
+      # Build and push for Notification Service
+      - name: Build and Push Notification Service Image
+        run: |
+          docker build -t moazzamali06/notificationapi:${{ github.sha }} -f src/Services/Notification/Notification.API/Dockerfile .
+          docker push moazzamali06/notificationapi:${{ github.sha }}
+
+      # Build and push for Network Service
+      - name: Build and Push Network Service Image
+        run: |
+          docker build -t moazzamali06/networkapi:${{ github.sha }} -f src/Services/Network/Network.API/Dockerfile .
+          docker push moazzamali06/networkapi:${{ github.sha }}
+
+      # Build and push for Resource Service
+      - name: Build and Push Resource Service Image
+        run: |
+          docker build -t moazzamali06/resourceapi:${{ github.sha }} -f src/Services/Resource/Resource.API/Dockerfile .
+          docker push moazzamali06/resourceapi:${{ github.sha }}
+
+      # Run Unit Tests (optional)
+      - name: Run Unit Tests for Identity Service
+        run: |
+          cd src/Services/Identity/Identity.API
+          dotnet test --logger:trx
+
+      - name: Run Unit Tests for User Management Service
+        run: |
+          cd src/Services/UserManagement/UserManagement.API
+          dotnet test --logger:trx
+
+      - name: Run Unit Tests for Subscription Service
+        run: |
+          cd src/Services/Subscription/Subscription.API
+          dotnet test --logger:trx
+
+      - name: Run Unit Tests for Notification Service
+        run: |
+          cd src/Services/Notification/Notification.API
+          dotnet test --logger:trx
+
+      - name: Run Unit Tests for Network Service
+        run: |
+          cd src/Services/Network/Network.API
+          dotnet test --logger:trx
+
+      - name: Run Unit Tests for Resource Service
+        run: |
+          cd src/Services/Resource/Resource.API
+          dotnet test --logger:trx
