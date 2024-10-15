@@ -43,6 +43,7 @@ namespace UserManagement.Application.Common.Mapping
                 .ForMember(des => des.Title, opt => opt.MapFrom(src => src.Title))
                 .ForMember(des => des.IsActive, opt => opt.MapFrom(src => src.IsActive))
                 .ForMember(des => des.IsDeleted, opt => opt.MapFrom(src => src.IsDeleted))
+                .ForMember(des => des.Services, opt => opt.MapFrom(src => src.Serivces))
                 .ReverseMap();
 
             CreateMap<UserManagement.Domain.Entities.Service, ServiceDto>()
@@ -74,6 +75,7 @@ namespace UserManagement.Application.Common.Mapping
             CreateMap<UserManagement.Domain.Entities.CompanyIndustry, CompanyIndustryDto>()
                 .ForMember(des => des.CompanyId, opt => opt.MapFrom(src => src.CompanyId))
                 .ForMember(des => des.IndustryId, opt => opt.MapFrom(src => src.IndustryId))
+                .ForMember(des => des.CompanyServices, opt => opt.MapFrom(src => src.CompanyServices))
                 .ReverseMap();
 
             CreateMap<UserManagement.Domain.Entities.UserGroup, UserGroupDto>()
