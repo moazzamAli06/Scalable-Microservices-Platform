@@ -1,209 +1,108 @@
-name: CI Pipeline for All Services
+name: CI-CD Pipeline for Multiple Apps on Kubernetes with Argo CD
 
 on:
   push:
     branches:
-      - development
+      - deployment
   pull_request:
     branches:
-      - development
+      - deployment
 
 jobs:
-  build-and-test:
+  build-dotnet:
     runs-on: ubuntu-latest
+    name: Build and Test .NET App
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v3
 
-    services:
-      docker:
-        image: docker:19.03.12
-        options: --privileged
-        ports:
-          - 2375:2375
-        env:
-          DOCKER_TLS_CERTDIR: ""
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v3
+        with:
+          dotnet-version: "8.0.x"
+
+      - name: Restore .NET dependencies
+        run: dotnet restore
+
+      - name: Build .NET solution
+        run: dotnet build --configuration Release --no-restore
+
+      - name: Run .NET tests
+        run: dotnet test --no-build --verbosity normal
+
+      - name: Publish .NET app
+        run: dotnet publish -c Release -o out
+
+  build-angular:
+    runs-on: ubuntu-latest
+    name: Build Angular App
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v3
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v3
+        with:
+          node-version: "22.x"
+
+      - name: Install Angular CLI
+        run: npm install -g @angular/cli
+
+      - name: Install dependencies
+        run: npm ci --prefix ./frontend
+
+      - name: Build Angular app
+        run: ng build --prod --output-path=dist/frontend --prefix ./frontend
+
+  docker-build:
+    runs-on: ubuntu-latest
+    needs: [build-dotnet, build-angular]
+    name: Build and Push Docker Images
 
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v2
+      - name: Checkout code
+        uses: actions/checkout@v3
 
-      - name: Set up Docker Buildx
-        uses: docker/setup-buildx-action@v2
-
-      - name: Log in to DockerHub
+      - name: Login to Docker Hub
         uses: docker/login-action@v2
         with:
           username: ${{ secrets.DOCKER_USERNAME }}
           password: ${{ secrets.DOCKER_PASSWORD }}
 
-      # Build and push for WebSPA API Gateway
-      - name: Set up Node.js
-        uses: actions/setup-node@v2
-        with:
-          node-version: '22.x'
-
-      - name: Install Dependencies
+      - name: Set up environment variables
         run: |
-          cd src/WebApps/WebSPA
-          npm install
+          echo "BACKEND_TAG=${{ github.sha }}" >> $GITHUB_ENV
+          echo "FRONTEND_TAG=${{ github.sha }}" >> $GITHUB_ENV
 
-      - name: Build WebSPA
+      - name: Build Docker image for .NET backend
         run: |
-          cd src/WebApps/WebSPA
-          npm run build
+          docker build -t ${{ secrets.DOCKER_USERNAME }}/dotnet-backend:${{ env.BACKEND_TAG }} -f ./backend/Dockerfile .
 
-      - name: Build Docker Image for WebSPA
+      - name: Build Docker image for Angular frontend
         run: |
-          docker build -t ${{ secrets.DOCKER_USERNAME }}/webspa:k8-dev-${{ github.sha }} -f src/WebApps/WebSPA/Dockerfile .
-          docker push ${{ secrets.DOCKER_USERNAME }}/webspa:k8-dev-${{ github.sha }}
+          docker build -t ${{ secrets.DOCKER_USERNAME }}/angular-frontend:${{ env.FRONTEND_TAG }} -f ./frontend/Dockerfile .
 
-      # Build and push for NGINX API Gateway
-      - name: Build and Push NGINX API Gateway Image
+      - name: Push .NET Docker image
         run: |
-          docker build -t ${{ secrets.DOCKER_USERNAME }}/webnginxapigw:k8-dev-${{ github.sha }} -f src/ApiGateways/Nginx/Dockerfile .
-          docker push ${{ secrets.DOCKER_USERNAME }}/webnginxapigw:k8-dev-${{ github.sha }}
+          docker push ${{ secrets.DOCKER_USERNAME }}/dotnet-backend:${{ env.BACKEND_TAG }}
 
-      # Build and push for Identity Service
-      - name: Build and Push Identity Service Image
+      - name: Push Angular Docker image
         run: |
-          docker build -t ${{ secrets.DOCKER_USERNAME }}/identityapi:k8-dev-${{ github.sha }} -f src/Services/Identity/Identity.API/Dockerfile .
-          docker push ${{ secrets.DOCKER_USERNAME }}/identityapi:k8-dev-${{ github.sha }}
+          docker push ${{ secrets.DOCKER_USERNAME }}/angular-frontend:${{ env.FRONTEND_TAG }}
 
-      # Build and push for User Management Service
-      - name: Build and Push User Management Service Image
+  update-k8s-files:
+    runs-on: ubuntu-latest
+    needs: docker-build
+    name: Update Kubernetes YAML Files
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v3
+
+      - name: Replace image tags in backend-deployment.yml
         run: |
-          docker build -t ${{ secrets.DOCKER_USERNAME }}/usermanagementapi:k8-dev-${{ github.sha }} -f src/Services/UserManagement/UserManagement.API/Dockerfile .
-          docker push ${{ secrets.DOCKER_USERNAME }}/usermanagementapi:k8-dev-${{ github.sha }}
+          sed -i 's|<BACKEND_IMAGE>:<BACKEND_TAG>|${{ secrets.DOCKER_USERNAME }}/dotnet-backend:${{ env.BACKEND_TAG }}|' backend-deployment.yml
 
-      # Build and push for Subscription Service
-      - name: Build and Push Subscription Service Image
+      - name: Replace image tags in frontend-deployment.yml
         run: |
-          docker build -t ${{ secrets.DOCKER_USERNAME }}/subscriptionapi:k8-dev-${{ github.sha }} -f src/Services/Subscription/Subscription.API/Dockerfile .
-          docker push ${{ secrets.DOCKER_USERNAME }}/subscriptionapi:k8-dev-${{ github.sha }}
-
-      # Build and push for Notification Service
-      - name: Build and Push Notification Service Image
-        run: |
-          docker build -t ${{ secrets.DOCKER_USERNAME }}/notificationapi:k8-dev-${{ github.sha }} -f src/Services/Notification/Notification.API/Dockerfile .
-          docker push ${{ secrets.DOCKER_USERNAME }}/notificationapi:k8-dev-${{ github.sha }}
-
-      # Build and push for Network Service
-      - name: Build and Push Network Service Image
-        run: |
-          docker build -t ${{ secrets.DOCKER_USERNAME }}/networkapi:k8-dev-${{ github.sha }} -f src/Services/Network/Network.API/Dockerfile .
-          docker push ${{ secrets.DOCKER_USERNAME }}/networkapi:k8-dev-${{ github.sha }}
-
-      # Build and push for Resource Service
-      - name: Build and Push Resource Service Image
-        run: |
-          docker build -t ${{ secrets.DOCKER_USERNAME }}/resourceapi:k8-dev-${{ github.sha }} -f src/Services/Resource/Resource.API/Dockerfile .
-          docker push ${{ secrets.DOCKER_USERNAME }}/resourceapi:k8-dev-${{ github.sha }}
-
-      # Run Unit Tests (optional)
-      - name: Run Unit Tests for Identity Service
-        run: |
-          cd src/Services/Identity/Identity.API
-          dotnet test --logger:trx
-
-      - name: Run Unit Tests for User Management Service
-        run: |
-          cd src/Services/UserManagement/UserManagement.API
-          dotnet test --logger:trx
-
-      - name: Run Unit Tests for Subscription Service
-        run: |
-          cd src/Services/Subscription/Subscription.API
-          dotnet test --logger:trx
-
-      - name: Run Unit Tests for Notification Service
-        run: |
-          cd src/Services/Notification/Notification.API
-          dotnet test --logger:trx
-
-      - name: Run Unit Tests for Network Service
-        run: |
-          cd src/Services/Network/Network.API
-          dotnet test --logger:trx
-    
-      #- name: Run Unit Tests for Resource Service
-       # run: |
-        #  cd src/Services/Resource/Resource.API
-        #  dotnet test --logger:trx
-      
-      # Update deployment repository with new image tag
-      - name: Update Deployment Repository
-        env:
-          GITHUB_TOKEN: ${{ secrets.PAT }} # Or a PAT if you need more permissions
-        run: |
-          git clone https://${{ secrets.PAT }}@github.com/Moazzam06/Promentum-App-Config.git
-          cd Promentum-App-Config/kubernetes/base/
-
-          # Verify the correct paths by listing files (optional but recommended for debugging)
-          echo "Listing the directory structure to verify paths:"
-          #find .
-          
-          # Update the image tag for Identity Service
-          cd nginx
-          sed -i "s|image: ${{ secrets.DOCKER_USERNAME }}/webnginxapigw:.*|image: ${{ secrets.DOCKER_USERNAME }}/webnginxapigw:k8-dev-${{ github.sha }}|g" deployment.yaml
-
-          # Update the image tag for Identity Service
-          cd ..
-          cd identity-service
-          sed -i "s|image: ${{ secrets.DOCKER_USERNAME }}/identityapi:.*|image: ${{ secrets.DOCKER_USERNAME }}/identityapi:k8-dev-${{ github.sha }}|g" deployment.yaml
-          
-          # Update the image tag for User Management Service
-          cd ..
-          cd usermanagement-service
-          sed -i "s|image: ${{ secrets.DOCKER_USERNAME }}/usermanagementapi:.*|image: ${{ secrets.DOCKER_USERNAME }}/usermanagementapi:k8-dev-${{ github.sha }}|g" deployment.yaml
-          
-          # Update the image tag for Subscription Service
-          cd ..
-          cd subscription-service
-          sed -i "s|image: ${{ secrets.DOCKER_USERNAME }}/subscriptionapi:.*|image: ${{ secrets.DOCKER_USERNAME }}/subscriptionapi:k8-dev-${{ github.sha }}|g" deployment.yaml
-
-          # Update the image tag for Notification Service
-          cd ..
-          cd notification-service
-          sed -i "s|image: ${{ secrets.DOCKER_USERNAME }}/notificationapi:.*|image: ${{ secrets.DOCKER_USERNAME }}/notificationapi:k8-dev-${{ github.sha }}|g" deployment.yaml
-
-          # Update the image tag for Network Service
-          cd ..
-          cd network-service
-          sed -i "s|image: ${{ secrets.DOCKER_USERNAME }}/networkapi:.*|image: ${{ secrets.DOCKER_USERNAME }}/networkapi:k8-dev-${{ github.sha }}|g" deployment.yaml
-
-          # Update the image tag for Resource Service
-          cd ..
-          cd resource-service
-          sed -i "s|image: ${{ secrets.DOCKER_USERNAME }}/resourceapi:.*|image: ${{ secrets.DOCKER_USERNAME }}/resourceapi:k8-dev-${{ github.sha }}|g" deployment.yaml
-
-          cd ../../../
-          git config user.name "Moazzam06"
-          git config user.email "mma@quantumcph.com"
-          git add .
-          git commit -m "Update services image tag to k8-dev-${{ github.sha }}"
-          git push origin main # Change branch name if necessary
-      
-      # Install doctl (DigitalOcean CLI) for deployment
-      - name: Install doctl
-        run: |
-          curl -sL https://github.com/digitalocean/doctl/releases/download/v1.73.0/doctl-1.73.0-linux-amd64.tar.gz | tar -xzv
-          sudo mv doctl /usr/local/bin
- 
-      # Authenticate doctl using API token from secrets
-      - name: Authenticate doctl
-        run: doctl auth init -t ${{ secrets.DO_API_TOKEN }}
- 
-      # Deploy directly using doctl with inline spec, including Docker image
-      - name: Deploy to DigitalOcean App Platform
-        run: |
-          doctl apps update ${{ secrets.DO_CLIENTAPP_ID }} --spec - <<EOF
-          name: "promentum-webapp"
-          services:
-            - name: web
-              image:
-                registry_type: DOCKER_HUB
-                registry: ${{ secrets.DOCKER_USERNAME }}
-                repository: webspa
-                tag: k8-dev-${{ github.sha }}  # Use the specific tag based on the commit SHA
-              http_port: 8080
-              routes:
-                - path: "/"
-          EOF
+          sed -i 's|<FRONTEND_IMAGE>:<FRONTEND_TAG>|${{ secrets.DOCKER_USERNAME }}/angular-frontend:${{ env.FRONTEND_TAG }}|' frontend-deployment.yml
