@@ -54,48 +54,49 @@ jobs:
       - name: Build Docker Image for WebSPA
         run: |
           docker build -t ${{ secrets.DOCKER_USERNAME }}/webspa:${{ github.sha }} -f src/WebApps/WebSPA/Dockerfile .
+          docker push ${{ secrets.DOCKER_USERNAME }}/webspa:${{ github.sha }}
 
       # Build and push for NGINX API Gateway
       - name: Build and Push NGINX API Gateway Image
         run: |
-          docker build -t moazzamali06/webnginxapigw:${{ github.sha }} -f src/ApiGateways/Nginx/Dockerfile .
-          docker push moazzamali06/webnginxapigw:${{ github.sha }}
+          docker build -t ${{ secrets.DOCKER_USERNAME }}/webnginxapigw:${{ github.sha }} -f src/ApiGateways/Nginx/Dockerfile .
+          docker push ${{ secrets.DOCKER_USERNAME }}/webnginxapigw:${{ github.sha }}
 
       # Build and push for Identity Service
       - name: Build and Push Identity Service Image
         run: |
-          docker build -t moazzamali06/identityapi:${{ github.sha }} -f src/Services/Identity/Identity.API/Dockerfile .
-          docker push moazzamali06/identityapi:${{ github.sha }}
+          docker build -t ${{ secrets.DOCKER_USERNAME }}/identityapi:${{ github.sha }} -f src/Services/Identity/Identity.API/Dockerfile .
+          docker push ${{ secrets.DOCKER_USERNAME }}/identityapi:${{ github.sha }}
 
       # Build and push for User Management Service
       - name: Build and Push User Management Service Image
         run: |
-          docker build -t moazzamali06/usermanagementapi:${{ github.sha }} -f src/Services/UserManagement/UserManagement.API/Dockerfile .
-          docker push moazzamali06/usermanagementapi:${{ github.sha }}
+          docker build -t ${{ secrets.DOCKER_USERNAME }}/usermanagementapi:${{ github.sha }} -f src/Services/UserManagement/UserManagement.API/Dockerfile .
+          docker push ${{ secrets.DOCKER_USERNAME }}/usermanagementapi:${{ github.sha }}
 
       # Build and push for Subscription Service
       - name: Build and Push Subscription Service Image
         run: |
-          docker build -t moazzamali06/subscriptionapi:${{ github.sha }} -f src/Services/Subscription/Subscription.API/Dockerfile .
-          docker push moazzamali06/subscriptionapi:${{ github.sha }}
+          docker build -t ${{ secrets.DOCKER_USERNAME }}/subscriptionapi:${{ github.sha }} -f src/Services/Subscription/Subscription.API/Dockerfile .
+          docker push ${{ secrets.DOCKER_USERNAME }}/subscriptionapi:${{ github.sha }}
 
       # Build and push for Notification Service
       - name: Build and Push Notification Service Image
         run: |
-          docker build -t moazzamali06/notificationapi:${{ github.sha }} -f src/Services/Notification/Notification.API/Dockerfile .
-          docker push moazzamali06/notificationapi:${{ github.sha }}
+          docker build -t ${{ secrets.DOCKER_USERNAME }}/notificationapi:${{ github.sha }} -f src/Services/Notification/Notification.API/Dockerfile .
+          docker push ${{ secrets.DOCKER_USERNAME }}/notificationapi:${{ github.sha }}
 
       # Build and push for Network Service
       - name: Build and Push Network Service Image
         run: |
-          docker build -t moazzamali06/networkapi:${{ github.sha }} -f src/Services/Network/Network.API/Dockerfile .
-          docker push moazzamali06/networkapi:${{ github.sha }}
+          docker build -t ${{ secrets.DOCKER_USERNAME }}/networkapi:${{ github.sha }} -f src/Services/Network/Network.API/Dockerfile .
+          docker push ${{ secrets.DOCKER_USERNAME }}/networkapi:${{ github.sha }}
 
       # Build and push for Resource Service
       - name: Build and Push Resource Service Image
         run: |
-          docker build -t moazzamali06/resourceapi:${{ github.sha }} -f src/Services/Resource/Resource.API/Dockerfile .
-          docker push moazzamali06/resourceapi:${{ github.sha }}
+          docker build -t ${{ secrets.DOCKER_USERNAME }}/resourceapi:${{ github.sha }} -f src/Services/Resource/Resource.API/Dockerfile .
+          docker push ${{ secrets.DOCKER_USERNAME }}/resourceapi:${{ github.sha }}
 
       # Run Unit Tests (optional)
       - name: Run Unit Tests for Identity Service
