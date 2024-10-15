@@ -1,5 +1,6 @@
 ﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Promentum.Shared.Common.Exceptions;
 using UserManagement.Application.Common.Contracts;
 using UserManagement.Application.Common.Dtos;
 
@@ -55,6 +56,11 @@ namespace UserManagement.API.Controllers
             }
 
             _logger.LogInformation("API call: CreateCompany with Name: {CompanyName}", companyDto.Name);
+
+            if(await _companyService.IsCompanyExist(companyDto.Name))
+            {
+                return BadRequest("Company already exist");
+            }
 
             var result = await _companyService.CreateCompanyAsync(companyDto);
 

@@ -10,7 +10,7 @@ namespace UserManagement.Application.Common.Contracts
 {
     public interface IIndustryService
     {
-        Task<ApiResponse<PagedResponse<IndustryDto>>> GetIndustriesAsync(int pageNumber, int pageSize);
+        Task<PagedResponse<IndustryDto>> GetIndustriesAsync(int pageNumber, int pageSize);
         Task<ApiResponse<IndustryDto>> GetIndustryByIdAsync(Guid id);
         Task<ApiResponse<IndustryDto>> CreateIndustryAsync(IndustryDto IndustryDto);
         Task<ApiResponse<IndustryDto>> UpdateIndustryAsync(IndustryDto IndustryDto);

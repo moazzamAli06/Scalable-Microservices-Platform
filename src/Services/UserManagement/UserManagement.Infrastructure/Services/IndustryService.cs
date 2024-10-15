@@ -28,17 +28,17 @@ namespace UserManagement.Infrastructure.Services
             _logger = logger;
         }
 
-        public async Task<ApiResponse<PagedResponse<IndustryDto>>> GetIndustriesAsync(int pageNumber, int pageSize)
+        public async Task<PagedResponse<IndustryDto>> GetIndustriesAsync(int pageNumber, int pageSize)
         {
             try
             {
                 _logger.LogInformation("Fetching Industries");
 
-                var paginatedList = await _context.Industry.Skip((pageNumber - 1) * pageSize).Take(pageSize).ToListAsync();
+                var paginatedList = await _context.Industry.Include(x =>x.Serivces).Skip((pageNumber - 1) * pageSize).Take(pageSize).ToListAsync();
                 var totalRecords = await _context.Industry.CountAsync();
                 var IndustryDtos = _mapper.Map<IEnumerable<IndustryDto>>(paginatedList);
  
-                return new ApiResponse<PagedResponse<IndustryDto>>(true, "Industry retrieved successfully", new PagedResponse<IndustryDto>(IndustryDtos, pageNumber, pageSize, totalRecords));
+                return new PagedResponse<IndustryDto>(IndustryDtos, pageNumber, pageSize, totalRecords);
             }
             catch (Exception ex)
             {

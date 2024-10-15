@@ -12,6 +12,8 @@ namespace UserManagement.Application.Common.Contracts
     {
         Task<PagedResponse<CompanyDto>> GetCompaniesAsync(int pageNumber, int pageSize);
         Task<ApiResponse<CompanyDto>> GetCompanyByIdAsync(Guid id);
+        Task<ApiResponse<CompanyDto>> GetCompanyByNameAsync(string companyName);
+        Task<bool> IsCompanyExist(string companyName);
         Task<ApiResponse<CompanyDto>> CreateCompanyAsync(CompanyDto companyDto);
         Task<ApiResponse<CompanyDto>> UpdateCompanyAsync(CompanyDto companyDto);
         Task<ApiResponse<bool>> DeleteCompanyAsync(Guid id);
