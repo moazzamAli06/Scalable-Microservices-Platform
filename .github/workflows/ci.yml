@@ -142,4 +142,4 @@ jobs:
           git config user.email "mma@quantumcph.com"
           git add deployment.yaml
           git commit -m "Update identity service image tag to k8-dev-${{ github.sha }}"
-          git push origin development # Change branch name if necessary
+          git push origin main # Change branch name if necessary
