@@ -5,8 +5,8 @@ FROM nginx:latest
 COPY /src/ApiGateways/Nginx/nginx.conf /etc/nginx/nginx.conf
 
 # Copy SSL certificates
-# COPY /src/ApiGateways/Nginx/Certs/certificate.crt /etc/ssl/certs/certificate.crt
-# COPY /src/ApiGateways/Nginx/Certs/private.pem /etc/ssl/certs/private.pem
+COPY /src/ApiGateways/Nginx/Certs/certificate.crt /etc/ssl/certs/certificate.crt
+COPY /src/ApiGateways/Nginx/Certs/private.pem /etc/ssl/certs/private.pem
 
 # Expose ports 8080 (HTTP) and 8443 (HTTPS)
 EXPOSE 8080 8443 5001 5101
