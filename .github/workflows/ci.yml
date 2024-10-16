@@ -134,9 +134,7 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }} # Or a PAT if you need more permissions
         run: |
           git clone https://github.com/Moazzam06/Promentum-App-Config.git
-          cd kubernetes
-          cd base
-          cd identity-service
+          cd kubernetes/base/identity-service
           # Update the image tag in your deployment YAML file
           sed -i "s|image: ${{ secrets.DOCKER_USERNAME }}/identityapi:.*|image: ${{ secrets.DOCKER_USERNAME }}/identityapi:k8-dev-${{ github.sha }}|g" deployment.yaml
           git config user.name "Moazzam06"
