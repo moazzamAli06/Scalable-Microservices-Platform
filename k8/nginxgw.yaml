@@ -16,7 +16,7 @@ spec:
     spec:
       containers:
       - name: nginx
-        image: moazzamali06/webnginxapigw:v1.2-k8 
+        image: moazzamali06/webnginxapigw:k8-dev-b094ac4251669a725ba8f51207eafd00541e2e1a
         imagePullPolicy: Always
         ports:
         - containerPort: 8080   # HTTP port
