@@ -30,7 +30,7 @@ kubectl get node -o widehggh
 
 docker system prune -a
 
-kubectl create secret generic tls-secret   --from-file=certificate.crt=D:\\Promentum-ServicesAndWebApps\\src\\ApiGateways\\Envoy\\Certs\\certificate.crt   --from-file=private.pem=D:\\Promentum-ServicesAndWebApps\\src\\ApiGateways\\Envoy\\Certs\\private.key
+kubectl create secret generic tls-secret   --from-file=certificate.crt=D:\\Promentum-ServicesAndWebApps\\src\\ApiGateways\\Nginx\\Certs\\certificate.crt   --from-file=private.pem=D:\\Promentum-ServicesAndWebApps\\src\\ApiGateways\\Nginx\\Certs\\private.pem
 
 kubectl describe secret tls-secret
 
