@@ -123,8 +123,25 @@ jobs:
         run: |
           cd src/Services/Network/Network.API
           dotnet test --logger:trx
-
+    
       #- name: Run Unit Tests for Resource Service
        # run: |
         #  cd src/Services/Resource/Resource.API
         #  dotnet test --logger:trx
+      
+      # Update deployment repository with new image tag
+      - name: Update Deployment Repository
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }} # Or a PAT if you need more permissions
+        run: |
+          git clone https://github.com/Moazzam06/Promentum-App-Config.git
+          cd kubernetes
+          cd base
+          cd identity-service
+          # Update the image tag in your deployment YAML file
+          sed -i "s|image: ${{ secrets.DOCKER_USERNAME }}/identityapi:.*|image: ${{ secrets.DOCKER_USERNAME }}/identityapi:k8-dev-${{ github.sha }}|g" deployment.yaml
+          git config user.name "Moazzam06"
+          git config user.email "mma@quantumcph.com"
+          git add deployment.yaml
+          git commit -m "Update identity service image tag to k8-dev-${{ github.sha }}"
+          git push origin development # Change branch name if necessary
