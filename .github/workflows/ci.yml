@@ -145,6 +145,7 @@ jobs:
           sed -i "s|image: ${{ secrets.DOCKER_USERNAME }}/webnginxapigw:.*|image: ${{ secrets.DOCKER_USERNAME }}/identityapi:k8-dev-${{ github.sha }}|g" deployment.yaml
 
           # Update the image tag for Identity Service
+          cd ..
           cd identity-service
           sed -i "s|image: ${{ secrets.DOCKER_USERNAME }}/identityapi:.*|image: ${{ secrets.DOCKER_USERNAME }}/identityapi:k8-dev-${{ github.sha }}|g" deployment.yaml
           
