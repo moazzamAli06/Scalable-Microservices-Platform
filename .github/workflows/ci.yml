@@ -135,7 +135,12 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.PAT }} # Or a PAT if you need more permissions
         run: |
           git clone https://${{ secrets.PAT }}@github.com/Moazzam06/Promentum-App-Config.git
-          cd Promentum-App-Config/kubernetes/base
+          cd Promentum-App-Config/kubernetes/base/
+
+          # Verify the correct paths by listing files (optional but recommended for debugging)
+          echo "Listing the directory structure to verify paths:"
+          find .
+          
           # Update the image tag for Identity Service
           sed -i "s|image: ${{ secrets.DOCKER_USERNAME }}/identityapi:.*|image: ${{ secrets.DOCKER_USERNAME }}/identityapi:k8-dev-${{ github.sha }}|g" identity-service/deployment.yaml
           
