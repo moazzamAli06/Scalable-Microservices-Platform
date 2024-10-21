@@ -132,9 +132,9 @@ jobs:
       # Update deployment repository with new image tag
       - name: Update Deployment Repository
         env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }} # Or a PAT if you need more permissions
+          GITHUB_TOKEN: ${{ secrets.PAT }} # Or a PAT if you need more permissions
         run: |
-          git clone https://github.com/Moazzam06/Promentum-App-Config.git
+          git clone https://${{ secrets.PAT }}@github.com/Moazzam06/Promentum-App-Config.git
           cd Promentum-App-Config/kubernetes/base/identity-service
           # Update the image tag in your deployment YAML file
           sed -i "s|image: ${{ secrets.DOCKER_USERNAME }}/identityapi:.*|image: ${{ secrets.DOCKER_USERNAME }}/identityapi:k8-dev-${{ github.sha }}|g" deployment.yaml
