@@ -180,3 +180,29 @@ jobs:
           git add .
           git commit -m "Update identity service image tag to k8-dev-${{ github.sha }}"
           git push origin main # Change branch name if necessary
+      
+      # Install doctl (DigitalOcean CLI) for deployment
+      - name: Install doctl
+        run: |
+          curl -sL https://github.com/digitalocean/doctl/releases/download/v1.73.0/doctl-1.73.0-linux-amd64.tar.gz | tar -xzv
+          sudo mv doctl /usr/local/bin
+ 
+      # Authenticate doctl using API token from secrets
+      - name: Authenticate doctl
+        run: doctl auth init -t ${{ secrets.DO_API_TOKEN }}
+ 
+      # Deploy directly using doctl with inline spec, including Docker image
+      - name: Deploy to DigitalOcean App Platform
+        run: |
+          doctl apps update ${{ secrets.DO_CLIENTAPP_ID }} --spec - <<EOF
+          name: "promentum-webapp"
+          services:
+            - name: web
+              image:
+                registry: "docker.io"
+                repository: "${{ secrets.DOCKER_USERNAME }}/webspa"
+                tag: "k8-dev-${{ github.sha }}"  # Use the specific tag based on the commit SHA
+              http_port: 8080
+              routes:
+                - path: "/"
+          EOF
