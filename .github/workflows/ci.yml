@@ -169,6 +169,7 @@ jobs:
           cd resource-service
           sed -i "s|image: ${{ secrets.DOCKER_USERNAME }}/resourceapi:.*|image: ${{ secrets.DOCKER_USERNAME }}/resourceapi:k8-dev-${{ github.sha }}|g" deployment.yaml
 
+          cd ../../../
           git config user.name "Moazzam06"
           git config user.email "mma@quantumcph.com"
           git add .
