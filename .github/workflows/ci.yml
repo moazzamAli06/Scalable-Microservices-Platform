@@ -141,24 +141,34 @@ jobs:
           echo "Listing the directory structure to verify paths:"
           #find .
           
-          cd identity-service
           # Update the image tag for Identity Service
+          cd identity-service
           sed -i "s|image: ${{ secrets.DOCKER_USERNAME }}/identityapi:.*|image: ${{ secrets.DOCKER_USERNAME }}/identityapi:k8-dev-${{ github.sha }}|g" deployment.yaml
           
-          # # Update the image tag for User Management Service
-          # sed -i "s|image: ${{ secrets.DOCKER_USERNAME }}/usermanagementapi:.*|image: ${{ secrets.DOCKER_USERNAME }}/usermanagementapi:k8-dev-${{ github.sha }}|g" usermanagement-service/deployment.yaml
+          # Update the image tag for User Management Service
+          cd Promentum-App-Config/kubernetes/base/
+          cd usermanagement-service
+          sed -i "s|image: ${{ secrets.DOCKER_USERNAME }}/usermanagementapi:.*|image: ${{ secrets.DOCKER_USERNAME }}/usermanagementapi:k8-dev-${{ github.sha }}|g" deployment.yaml
           
-          # # Update the image tag for Subscription Service
-          # sed -i "s|image: ${{ secrets.DOCKER_USERNAME }}/subscriptionapi:.*|image: ${{ secrets.DOCKER_USERNAME }}/subscriptionapi:k8-dev-${{ github.sha }}|g" subscription-service/deployment.yaml
+          # Update the image tag for Subscription Service
+          cd Promentum-App-Config/kubernetes/base/
+          cd subscription-service
+          sed -i "s|image: ${{ secrets.DOCKER_USERNAME }}/subscriptionapi:.*|image: ${{ secrets.DOCKER_USERNAME }}/subscriptionapi:k8-dev-${{ github.sha }}|g" subscription-service/deployment.yaml
 
-          # # Update the image tag for Notification Service
-          # sed -i "s|image: ${{ secrets.DOCKER_USERNAME }}/notificationapi:.*|image: ${{ secrets.DOCKER_USERNAME }}/notificationapi:k8-dev-${{ github.sha }}|g" notification-service/deployment.yaml
+          # Update the image tag for Notification Service
+          cd Promentum-App-Config/kubernetes/base/
+          cd notification-service
+          sed -i "s|image: ${{ secrets.DOCKER_USERNAME }}/notificationapi:.*|image: ${{ secrets.DOCKER_USERNAME }}/notificationapi:k8-dev-${{ github.sha }}|g" notification-service/deployment.yaml
 
-          # # Update the image tag for Network Service
-          # sed -i "s|image: ${{ secrets.DOCKER_USERNAME }}/networkapi:.*|image: ${{ secrets.DOCKER_USERNAME }}/networkapi:k8-dev-${{ github.sha }}|g" network-service/deployment.yaml
+          # Update the image tag for Network Service
+          cd Promentum-App-Config/kubernetes/base/
+          cd network-service
+          sed -i "s|image: ${{ secrets.DOCKER_USERNAME }}/networkapi:.*|image: ${{ secrets.DOCKER_USERNAME }}/networkapi:k8-dev-${{ github.sha }}|g" network-service/deployment.yaml
 
-          # # Update the image tag for Resource Service
-          # sed -i "s|image: ${{ secrets.DOCKER_USERNAME }}/resourceapi:.*|image: ${{ secrets.DOCKER_USERNAME }}/resourceapi:k8-dev-${{ github.sha }}|g" resource-service/deployment.yaml
+          # Update the image tag for Resource Service
+          cd Promentum-App-Config/kubernetes/base/
+          cd resource-service
+          sed -i "s|image: ${{ secrets.DOCKER_USERNAME }}/resourceapi:.*|image: ${{ secrets.DOCKER_USERNAME }}/resourceapi:k8-dev-${{ github.sha }}|g" resource-service/deployment.yaml
 
           git config user.name "Moazzam06"
           git config user.email "mma@quantumcph.com"
