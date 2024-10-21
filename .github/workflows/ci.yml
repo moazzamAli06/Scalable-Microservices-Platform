@@ -144,20 +144,20 @@ jobs:
           # Update the image tag for Identity Service
           sed -i "s|image: ${{ secrets.DOCKER_USERNAME }}/identityapi:.*|image: ${{ secrets.DOCKER_USERNAME }}/identityapi:k8-dev-${{ github.sha }}|g" identity-service/deployment.yaml
           
-          # Update the image tag for User Management Service
-          sed -i "s|image: ${{ secrets.DOCKER_USERNAME }}/usermanagementapi:.*|image: ${{ secrets.DOCKER_USERNAME }}/usermanagementapi:k8-dev-${{ github.sha }}|g" usermanagement-service/deployment.yaml
+          # # Update the image tag for User Management Service
+          # sed -i "s|image: ${{ secrets.DOCKER_USERNAME }}/usermanagementapi:.*|image: ${{ secrets.DOCKER_USERNAME }}/usermanagementapi:k8-dev-${{ github.sha }}|g" usermanagement-service/deployment.yaml
           
-          # Update the image tag for Subscription Service
-          sed -i "s|image: ${{ secrets.DOCKER_USERNAME }}/subscriptionapi:.*|image: ${{ secrets.DOCKER_USERNAME }}/subscriptionapi:k8-dev-${{ github.sha }}|g" subscription-service/deployment.yaml
+          # # Update the image tag for Subscription Service
+          # sed -i "s|image: ${{ secrets.DOCKER_USERNAME }}/subscriptionapi:.*|image: ${{ secrets.DOCKER_USERNAME }}/subscriptionapi:k8-dev-${{ github.sha }}|g" subscription-service/deployment.yaml
 
-          # Update the image tag for Notification Service
-          sed -i "s|image: ${{ secrets.DOCKER_USERNAME }}/notificationapi:.*|image: ${{ secrets.DOCKER_USERNAME }}/notificationapi:k8-dev-${{ github.sha }}|g" notification-service/deployment.yaml
+          # # Update the image tag for Notification Service
+          # sed -i "s|image: ${{ secrets.DOCKER_USERNAME }}/notificationapi:.*|image: ${{ secrets.DOCKER_USERNAME }}/notificationapi:k8-dev-${{ github.sha }}|g" notification-service/deployment.yaml
 
-          # Update the image tag for Network Service
-          sed -i "s|image: ${{ secrets.DOCKER_USERNAME }}/networkapi:.*|image: ${{ secrets.DOCKER_USERNAME }}/networkapi:k8-dev-${{ github.sha }}|g" network-service/deployment.yaml
+          # # Update the image tag for Network Service
+          # sed -i "s|image: ${{ secrets.DOCKER_USERNAME }}/networkapi:.*|image: ${{ secrets.DOCKER_USERNAME }}/networkapi:k8-dev-${{ github.sha }}|g" network-service/deployment.yaml
 
-          # Update the image tag for Resource Service
-          sed -i "s|image: ${{ secrets.DOCKER_USERNAME }}/resourceapi:.*|image: ${{ secrets.DOCKER_USERNAME }}/resourceapi:k8-dev-${{ github.sha }}|g" resource-service/deployment.yaml
+          # # Update the image tag for Resource Service
+          # sed -i "s|image: ${{ secrets.DOCKER_USERNAME }}/resourceapi:.*|image: ${{ secrets.DOCKER_USERNAME }}/resourceapi:k8-dev-${{ github.sha }}|g" resource-service/deployment.yaml
 
           git config user.name "Moazzam06"
           git config user.email "mma@quantumcph.com"
