@@ -127,7 +127,7 @@ jobs:
        # run: |
         #  cd src/Services/Resource/Resource.API
         #  dotnet test --logger:trx
-        
+
       
       # Update deployment repository with new image tag
       - name: Update Deployment Repository
@@ -200,6 +200,7 @@ jobs:
           services:
             - name: web
               image:
+                registry_type: DOCKER_HUB
                 registry: "docker.io"
                 repository: "${{ secrets.DOCKER_USERNAME }}/webspa"
                 tag: "k8-dev-${{ github.sha }}"  # Use the specific tag based on the commit SHA
