@@ -1,11 +1,17 @@
-<header class="bg-primary text-white">
+<header class="bg-accent text-white">
   <div class="container mx-auto flex flex-wrap items-center justify-between p-4">
-    <div class="flex items-center space-x-4">
-      <img src="assets/images/light-logo.png" class="max-w-[120px] md:max-w-[150px] lg:max-w-xs" alt="PROMENTUM" />
-      <nav class="hidden space-x-6 md:flex">
-        <a [routerLink]="'/'" class="hover:text-gray-300 text-white">Dashboard</a>
+    <div class="flex items-center">
+      <img src="assets/images/light-logo.png" class="max-w-[120px] md:max-w-[150px] lg:max-w-40" alt="PROMENTUM" />
+      <nav class="main-nav ml-16 md:flex md:gap-12">
+        <a [routerLink]="'/'" class="text-white">Dashboard</a>
         <a href="#" class="hover:text-gray-300 text-white">Resources</a>
-        <a href="#" class="hover:text-gray-300 text-white">Network</a>
+        <a
+          [routerLink]="'/settings/network'"
+          routerLinkActive="active"
+          [routerLinkActiveOptions]="{ exact: true }"
+          class="hover:text-gray-300 text-white"
+          >Network</a
+        >
       </nav>
     </div>
     <!-- Right side profile and notification -->

@@ -1,0 +1,264 @@
+<div class="flex flex-col justify-start gap-5">
+  <div class="form-control relative">
+    <div class="absolute left-5 top-5 flex items-center">
+      <svg xmlns="http://www.w3.org/2000/svg" width="1.5em" height="1.5em" viewBox="0 0 16 16">
+        <path
+          fill="#204C93"
+          fill-rule="evenodd"
+          d="M11.5 7a4.5 4.5 0 1 1-9 0a4.5 4.5 0 0 1 9 0m-.82 4.74a6 6 0 1 1 1.06-1.06l2.79 2.79a.75.75 0 1 1-1.06 1.06z"
+          clip-rule="evenodd"
+        />
+      </svg>
+    </div>
+    <input
+      type="text"
+      name="search"
+      id="search"
+      [placeholder]="'auth.profile.network.searchPlaceholder' | translate"
+      [(ngModel)]="search"
+      class="peer block w-full appearance-none rounded-lg border-0 bg-white px-5 py-5 pl-14 text-dark placeholder:text-gray focus:border-transparent focus:outline-none focus:ring-0 sm:text-sm sm:leading-6 md:text-base"
+    />
+    <div class="absolute inset-y-0 right-0 flex items-center">
+      <app-button
+        [text]="'auth.profile.network.searchSubmit' | translate"
+        [type]="'button'"
+        [dataCy]="'signup-button'"
+        [class]="'px-9 font-semibold h-16 text-white btn-primary rounded-tl-none rounded-bl-none'"
+      />
+    </div>
+  </div>
+  <div class="flex flex-col gap-5 lg:flex-row">
+    <div class="w-full lg:w-1/4">
+      <app-filters />
+    </div>
+    <div class="w-ful flex flex-col gap-5 lg:w-3/4">
+      <app-card class="rounded-lg bg-white sm:shadow-none">
+        <div class="flex flex-row gap-7">
+          <span
+            [ngClass]="{ active: networkType === 'community' }"
+            class="cursor-pointer"
+            (click)="networkType = 'community'"
+            >{{ 'auth.profile.network.community' | translate }}</span
+          >
+          <span
+            [ngClass]="{ active: networkType === 'network' }"
+            class="cursor-pointer"
+            (click)="networkType = 'network'"
+            >{{ 'auth.profile.network.myNetwork' | translate }}</span
+          >
+        </div>
+      </app-card>
+      <app-card class="flex flex-wrap gap-4 rounded-lg bg-white sm:shadow-none">
+        @if(networkType === 'community'){
+        <!-- Single Community -->
+        <div class="w-full rounded-lg bg-lightAccent px-3 py-3 sm:w-1/2 md:w-1/3">
+          <div class="flex flex-row items-center justify-between">
+            <div class="flex flex-row items-center gap-2">
+              <span><img src="https://picsum.photos/200" alt="User Profile" class="h-16 w-16 rounded-full" /></span>
+
+              <div class="flex flex-col gap-1">
+                <h6 class="m-0 text-[15px] font-semibold text-black">Sussane Christian</h6>
+                <p class="text-sm italic">CEO at <a href="#" class="text-primary">Megasoft</a></p>
+                <div class="flex flex-row items-center gap-1 text-sm text-grayDark">
+                  <span>
+                    <svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 512 512">
+                      <path
+                        fill="#204C93"
+                        d="M256 0C149.3 0 64 85.3 64 192c0 36.9 11 65.4 30.1 94.3l141.7 215c4.3 6.5 11.7 10.7 20.2 10.7s16-4.3 20.2-10.7l141.7-215C437 257.4 448 228.9 448 192C448 85.3 362.7 0 256 0m0 298.6c-58.9 0-106.7-47.8-106.7-106.8S197.1 85 256 85s106.7 47.8 106.7 106.8S314.9 298.6 256 298.6"
+                      />
+                    </svg>
+                  </span>
+                  <span>Odense</span>
+                </div>
+              </div>
+            </div>
+            <div>
+              <app-button
+                [text]="'auth.profile.network.connect' | translate"
+                [type]="'button'"
+                [dataCy]="'signup-button'"
+                [class]="
+                  'py-1 px-4 font-semibold rounded text-primary outline-1 outline outline-primary btn-primary bg-white/0'
+                "
+              />
+            </div>
+          </div>
+        </div>
+        <!-- Single Community -->
+        <div class="w-full rounded-lg bg-lightAccent px-3 py-3 sm:w-1/2 md:w-1/3">
+          <div class="flex flex-row items-center justify-between">
+            <div class="flex flex-row items-center gap-2">
+              <span><img src="https://picsum.photos/200" alt="User Profile" class="h-16 w-16 rounded-full" /></span>
+
+              <div class="flex flex-col gap-1">
+                <h6 class="m-0 text-[15px] font-semibold text-black">Sussane Christian</h6>
+                <p class="text-sm italic">CEO at <a href="#" class="text-primary">Megasoft</a></p>
+                <div class="flex flex-row items-center gap-1 text-sm text-grayDark">
+                  <span>
+                    <svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 512 512">
+                      <path
+                        fill="#204C93"
+                        d="M256 0C149.3 0 64 85.3 64 192c0 36.9 11 65.4 30.1 94.3l141.7 215c4.3 6.5 11.7 10.7 20.2 10.7s16-4.3 20.2-10.7l141.7-215C437 257.4 448 228.9 448 192C448 85.3 362.7 0 256 0m0 298.6c-58.9 0-106.7-47.8-106.7-106.8S197.1 85 256 85s106.7 47.8 106.7 106.8S314.9 298.6 256 298.6"
+                      />
+                    </svg>
+                  </span>
+                  <span>Odense</span>
+                </div>
+              </div>
+            </div>
+            <div>
+              <app-button
+                [text]="'auth.profile.network.connect' | translate"
+                [type]="'button'"
+                [dataCy]="'signup-button'"
+                [class]="
+                  'py-1 px-4 font-semibold rounded text-primary outline-1 outline outline-primary btn-primary bg-white/0'
+                "
+              />
+            </div>
+          </div>
+        </div>
+        <!-- Single Community -->
+        <div class="w-full rounded-lg bg-lightAccent px-3 py-3 sm:w-1/2 md:w-1/3">
+          <div class="flex flex-row items-center justify-between">
+            <div class="flex flex-row items-center gap-2">
+              <span><img src="https://picsum.photos/200" alt="User Profile" class="h-16 w-16 rounded-full" /></span>
+
+              <div class="flex flex-col gap-1">
+                <h6 class="m-0 text-[15px] font-semibold text-black">Sussane Christian</h6>
+                <p class="text-sm italic">CEO at <a href="#" class="text-primary">Megasoft</a></p>
+                <div class="flex flex-row items-center gap-1 text-sm text-grayDark">
+                  <span>
+                    <svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 512 512">
+                      <path
+                        fill="#204C93"
+                        d="M256 0C149.3 0 64 85.3 64 192c0 36.9 11 65.4 30.1 94.3l141.7 215c4.3 6.5 11.7 10.7 20.2 10.7s16-4.3 20.2-10.7l141.7-215C437 257.4 448 228.9 448 192C448 85.3 362.7 0 256 0m0 298.6c-58.9 0-106.7-47.8-106.7-106.8S197.1 85 256 85s106.7 47.8 106.7 106.8S314.9 298.6 256 298.6"
+                      />
+                    </svg>
+                  </span>
+                  <span>Odense</span>
+                </div>
+              </div>
+            </div>
+            <div>
+              <app-button
+                [text]="'auth.profile.network.connect' | translate"
+                [type]="'button'"
+                [dataCy]="'signup-button'"
+                [class]="
+                  'py-1 px-4 font-semibold rounded text-primary outline-1 outline outline-primary btn-primary bg-white/0'
+                "
+              />
+            </div>
+          </div>
+        </div>
+        <!-- Single Community -->
+        <div class="w-full rounded-lg bg-lightAccent px-3 py-3 sm:w-1/2 md:w-1/3">
+          <div class="flex flex-row items-center justify-between">
+            <div class="flex flex-row items-center gap-2">
+              <span><img src="https://picsum.photos/200" alt="User Profile" class="h-16 w-16 rounded-full" /></span>
+
+              <div class="flex flex-col gap-1">
+                <h6 class="m-0 text-[15px] font-semibold text-black">Sussane Christian</h6>
+                <p class="text-sm italic">CEO at <a href="#" class="text-primary">Megasoft</a></p>
+                <div class="flex flex-row items-center gap-1 text-sm text-grayDark">
+                  <span>
+                    <svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 512 512">
+                      <path
+                        fill="#204C93"
+                        d="M256 0C149.3 0 64 85.3 64 192c0 36.9 11 65.4 30.1 94.3l141.7 215c4.3 6.5 11.7 10.7 20.2 10.7s16-4.3 20.2-10.7l141.7-215C437 257.4 448 228.9 448 192C448 85.3 362.7 0 256 0m0 298.6c-58.9 0-106.7-47.8-106.7-106.8S197.1 85 256 85s106.7 47.8 106.7 106.8S314.9 298.6 256 298.6"
+                      />
+                    </svg>
+                  </span>
+                  <span>Odense</span>
+                </div>
+              </div>
+            </div>
+            <div>
+              <app-button
+                [text]="'auth.profile.network.connect' | translate"
+                [type]="'button'"
+                [dataCy]="'signup-button'"
+                [class]="
+                  'py-1 px-4 font-semibold rounded text-primary outline-1 outline outline-primary btn-primary bg-white/0'
+                "
+              />
+            </div>
+          </div>
+        </div>
+        <!-- Single Community -->
+        <div class="w-full rounded-lg bg-lightAccent px-3 py-3 sm:w-1/2 md:w-1/3">
+          <div class="flex flex-row items-center justify-between">
+            <div class="flex flex-row items-center gap-2">
+              <span><img src="https://picsum.photos/200" alt="User Profile" class="h-16 w-16 rounded-full" /></span>
+
+              <div class="flex flex-col gap-1">
+                <h6 class="m-0 text-[15px] font-semibold text-black">Sussane Christian</h6>
+                <p class="text-sm italic">CEO at <a href="#" class="text-primary">Megasoft</a></p>
+                <div class="flex flex-row items-center gap-1 text-sm text-grayDark">
+                  <span>
+                    <svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 512 512">
+                      <path
+                        fill="#204C93"
+                        d="M256 0C149.3 0 64 85.3 64 192c0 36.9 11 65.4 30.1 94.3l141.7 215c4.3 6.5 11.7 10.7 20.2 10.7s16-4.3 20.2-10.7l141.7-215C437 257.4 448 228.9 448 192C448 85.3 362.7 0 256 0m0 298.6c-58.9 0-106.7-47.8-106.7-106.8S197.1 85 256 85s106.7 47.8 106.7 106.8S314.9 298.6 256 298.6"
+                      />
+                    </svg>
+                  </span>
+                  <span>Odense</span>
+                </div>
+              </div>
+            </div>
+            <div>
+              <app-button
+                [text]="'auth.profile.network.connect' | translate"
+                [type]="'button'"
+                [dataCy]="'signup-button'"
+                [class]="
+                  'py-1 px-4 font-semibold rounded text-primary outline-1 outline outline-primary btn-primary bg-white/0'
+                "
+              />
+            </div>
+          </div>
+        </div>
+        <!-- Single Community -->
+        <div class="w-full rounded-lg bg-lightAccent px-3 py-3 sm:w-1/2 md:w-1/3">
+          <div class="flex flex-row items-center justify-between">
+            <div class="flex flex-row items-center gap-2">
+              <span><img src="https://picsum.photos/200" alt="User Profile" class="h-16 w-16 rounded-full" /></span>
+
+              <div class="flex flex-col gap-1">
+                <h6 class="m-0 text-[15px] font-semibold text-black">Sussane Christian</h6>
+                <p class="text-sm italic">CEO at <a href="#" class="text-primary">Megasoft</a></p>
+                <div class="flex flex-row items-center gap-1 text-sm text-grayDark">
+                  <span>
+                    <svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 512 512">
+                      <path
+                        fill="#204C93"
+                        d="M256 0C149.3 0 64 85.3 64 192c0 36.9 11 65.4 30.1 94.3l141.7 215c4.3 6.5 11.7 10.7 20.2 10.7s16-4.3 20.2-10.7l141.7-215C437 257.4 448 228.9 448 192C448 85.3 362.7 0 256 0m0 298.6c-58.9 0-106.7-47.8-106.7-106.8S197.1 85 256 85s106.7 47.8 106.7 106.8S314.9 298.6 256 298.6"
+                      />
+                    </svg>
+                  </span>
+                  <span>Odense</span>
+                </div>
+              </div>
+            </div>
+            <div>
+              <app-button
+                [text]="'auth.profile.network.connect' | translate"
+                [type]="'button'"
+                [dataCy]="'signup-button'"
+                [class]="
+                  'py-1 px-4 font-semibold rounded text-primary outline-1 outline outline-primary btn-primary bg-white/0'
+                "
+              />
+            </div>
+          </div>
+        </div>
+
+        }@else{
+        <p>network</p>
+        }
+      </app-card>
+    </div>
+  </div>
+</div>

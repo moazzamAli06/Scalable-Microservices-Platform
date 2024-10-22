@@ -77,6 +77,13 @@
         "industory": "Select Industry",
         "services": "Select Services",
         "website": "Website"
+      },
+      "network": {
+        "searchPlaceholder": "Search network",
+        "searchSubmit": "Search",
+        "connect": "Connect",
+        "community": "Community",
+        "myNetwork": "My network"
       }
     },
     "formErrors": {

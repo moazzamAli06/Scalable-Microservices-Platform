@@ -1,3 +1,6 @@
+* {
+  @apply font-display;
+}
 .p-multiselect,
 .p-dropdown {
   @apply w-full;
@@ -27,4 +30,20 @@
 
 .p-checkbox .p-checkbox-box.p-highlight {
   @apply bg-primary;
+}
+
+.p-accordion-tab {
+  @apply mb-5;
+}
+
+.p-accordion-header-link {
+  @apply bg-transparent p-0 font-display text-primary;
+}
+
+.p-accordion-header-link .p-accordion-toggle-icon {
+  @apply absolute -right-4  text-primary;
+}
+
+.p-accordion-content {
+  @apply px-0;
 }
