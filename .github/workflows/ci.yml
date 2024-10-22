@@ -200,12 +200,9 @@ jobs:
             - name: web
               image:
                 registry_type: DOCKER_HUB
-                registry: "docker.io"
-                repository: "${{ secrets.DOCKER_USERNAME }}/webspa"
-                tag: "k8-dev-${{ github.sha }}"  # Use the specific tag based on the commit SHA
-                credentials:
-                  username: ${{ secrets.DOCKER_USERNAME }}
-                  password: ${{ secrets.DOCKER_PASSWORD }}
+                registry: docker.io
+                repository: ${{ secrets.DOCKER_USERNAME }}/webspa
+                tag: k8-dev-${{ github.sha }}  # Use the specific tag based on the commit SHA
               http_port: 8080
               routes:
                 - path: "/"
