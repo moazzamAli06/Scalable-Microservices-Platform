@@ -128,7 +128,6 @@ jobs:
        # run: |
         #  cd src/Services/Resource/Resource.API
         #  dotnet test --logger:trx
-
       
       # Update deployment repository with new image tag
       - name: Update Deployment Repository
