@@ -178,7 +178,7 @@ jobs:
           git config user.name "Moazzam06"
           git config user.email "mma@quantumcph.com"
           git add .
-          git commit -m "Update identity service image tag to k8-dev-${{ github.sha }}"
+          git commit -m "Update services image tag to k8-dev-${{ github.sha }}"
           git push origin main # Change branch name if necessary
       
       # Install doctl (DigitalOcean CLI) for deployment
@@ -202,7 +202,7 @@ jobs:
                 registry_type: DOCKER_HUB
                 registry: docker.io
                 repository: ${{ secrets.DOCKER_USERNAME }}/webspa
-                tag: k8-dev-${{ github.sha }}  # Use the specific tag based on the commit SHA
+                tag: k8-dev-4699a4a9e4ae04c50642f0b0a3fb240f0bf3a8a1  # Use the specific tag based on the commit SHA
               http_port: 8080
               routes:
                 - path: "/"
