@@ -9,6 +9,23 @@
   height: 66px;
 }
 
+.sorting-dropdown .p-dropdown {
+  @apply h-auto;
+}
+
+.sorting-dropdown .p-dropdown.p-focus {
+  @apply shadow-none;
+}
+
+.sorting-dropdown .p-dropdown .p-dropdown-label,
+.sorting-dropdown .p-dropdown .p-dropdown-label.p-placeholder,
+.sorting-dropdown .p-dropdown .p-dropdown-trigger {
+  @apply font-semibold text-primary;
+}
+.sorting-dropdown .p-dropdown .p-dropdown-label {
+  @apply p-0;
+}
+
 .p-multiselect .p-multiselect-label.p-placeholder,
 .p-dropdown .p-dropdown-label.p-placeholder {
   @apply px-5;

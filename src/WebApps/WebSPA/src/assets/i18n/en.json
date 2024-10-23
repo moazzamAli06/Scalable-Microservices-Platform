@@ -83,7 +83,8 @@
         "searchSubmit": "Search",
         "connect": "Connect",
         "community": "Community",
-        "myNetwork": "My network"
+        "myNetwork": "My network",
+        "chatBtn": "Chat"
       }
     },
     "formErrors": {
