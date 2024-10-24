@@ -1,14 +1,14 @@
-<div class="w-full shadow-xl rounded-lg p-6" [ngClass]="class">
-  <div *ngIf="title || action" class="flex justify-between justify-items-start gap-6 mb-3">
+<div class="w-full rounded-lg p-6 shadow-xl" [ngClass]="class">
+  <div *ngIf="title || action" class="mb-3 flex justify-between justify-items-start gap-6">
     <ng-container *ngIf="title">
-      <h4 class="text-primary text-base font-bold mb-0">{{ title }}</h4>
+      <h4 class="mb-0 text-base font-bold text-primary">{{ title }}</h4>
     </ng-container>
-    <a *ngIf="action && url" class="text-primary text-base" [routerLink]="url">{{ action }}</a>
+    <a *ngIf="action && url" class="text-base text-primary" [routerLink]="url">{{ action }}</a>
   </div>
   <ng-container *ngIf="text">
-    <p class="text-base mb-0">{{ text }}</p>
+    <p class="mb-0 text-base">{{ text }}</p>
   </ng-container>
-  <div>
+  <ng-container>
     <ng-content></ng-content>
-  </div>
+  </ng-container>
 </div>

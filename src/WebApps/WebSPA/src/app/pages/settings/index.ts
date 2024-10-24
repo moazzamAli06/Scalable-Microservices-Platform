@@ -26,4 +26,9 @@ export const routes: Routes = [
     title: 'Appearance settings',
     loadComponent: async () => (await import('./appearance/appearance.component')).AppearanceComponent,
   },
+  {
+    path: 'network',
+    title: 'Network',
+    loadComponent: async () => (await import('./network/network.component')).NetworkComponent,
+  },
 ];

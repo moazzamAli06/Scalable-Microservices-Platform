@@ -1,9 +1,29 @@
+* {
+  @apply font-display;
+}
 .p-multiselect,
 .p-dropdown {
   @apply w-full;
   @apply flex;
   @apply items-center;
   height: 66px;
+}
+
+.sorting-dropdown .p-dropdown {
+  @apply h-auto;
+}
+
+.sorting-dropdown .p-dropdown.p-focus {
+  @apply shadow-none;
+}
+
+.sorting-dropdown .p-dropdown .p-dropdown-label,
+.sorting-dropdown .p-dropdown .p-dropdown-label.p-placeholder,
+.sorting-dropdown .p-dropdown .p-dropdown-trigger {
+  @apply font-semibold text-primary;
+}
+.sorting-dropdown .p-dropdown .p-dropdown-label {
+  @apply p-0;
 }
 
 .p-multiselect .p-multiselect-label.p-placeholder,
@@ -27,4 +47,20 @@
 
 .p-checkbox .p-checkbox-box.p-highlight {
   @apply bg-primary;
+}
+
+.p-accordion-tab {
+  @apply mb-5;
+}
+
+.p-accordion-header-link {
+  @apply bg-transparent p-0 font-display text-primary;
+}
+
+.p-accordion-header-link .p-accordion-toggle-icon {
+  @apply absolute -right-4  text-primary;
+}
+
+.p-accordion-content {
+  @apply px-0;
 }
