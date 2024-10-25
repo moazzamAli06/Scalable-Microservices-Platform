@@ -4,16 +4,37 @@
   </app-card>
   <hr class="border-t-black/20" />
   <app-card class="rounded-t-none py-4 sm:shadow-none">
-    <p-accordion [multiple]="true" [activeIndex]="[0, 1, 2]">
-      <p-accordionTab header="Type">
-        <p>Lorem ipsum dolor sit amet...</p>
-      </p-accordionTab>
-      <p-accordionTab header="Position">
-        <p>Sed ut perspiciatis unde omnis iste natus error sit voluptatem accusantium...</p>
-      </p-accordionTab>
-      <p-accordionTab header="Location">
-        <p>At vero eos et accusamus et iusto odio dignissimos...</p>
-      </p-accordionTab>
+    <p-accordion [multiple]="true" [activeIndex]="[0]">
+      @if(filters.length > 0) {
+      <ng-container>
+        @for (filter of filters; track $index) {
+        <p-accordionTab [header]="filter.title">
+          @if(filter.options.length > 0) {
+          <div class="flex flex-wrap gap-x-2 gap-y-4">
+            @for (option of filter.options; track $index) {
+            <label>
+              <input
+                type="checkbox"
+                class="peer sr-only"
+                [checked]="isSelected(filter.title, option)"
+                (change)="onFilterChange(filter.title, option, $event)"
+              />
+              <span
+                [ngClass]="{
+                  'bg-primary text-white': isSelected(filter.title, option),
+                }"
+                class="border-gray-300 hover:bg-gray-100 cursor-pointer border px-3 py-1 text-sm transition-colors"
+              >
+                {{ option }}
+              </span>
+            </label>
+            }
+          </div>
+          }
+        </p-accordionTab>
+        }
+      </ng-container>
+      }
     </p-accordion>
   </app-card>
 </div>
