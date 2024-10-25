@@ -65,6 +65,39 @@ namespace UserManagement.Persistence.Seeds
                     }
 
                 }
+                if (!applicationDbContext.Interests.Any())
+                {
+                    await applicationDbContext.Interests.AddRangeAsync(new Domain.Entities.Interest[]
+                    {
+                        new Domain.Entities.Interest
+                        {
+                            Title = "Software Development",
+                            IsActive = true
+                        },
+                        new Domain.Entities.Interest
+                        {
+                            Title = "Cybersecurity",
+                            IsActive = true
+                        },
+                         new Domain.Entities.Interest
+                        {
+                            Title = "Internet of things (IOT)",
+                            IsActive = true
+                        },
+                          new Domain.Entities.Interest
+                        {
+                            Title = "AI and Machine Learning",
+                            IsActive = true
+                        },
+                           new Domain.Entities.Interest
+                        {
+                            Title = "Blockchain and Cryptocurrency",
+                            IsActive = true
+                        }
+                    });
+                    await applicationDbContext.SaveChangesAsync();
+
+                }
                 if (!applicationDbContext.Groups.Any())
                 {
                     await applicationDbContext.Groups.AddRangeAsync(new Domain.Entities.Group[]
