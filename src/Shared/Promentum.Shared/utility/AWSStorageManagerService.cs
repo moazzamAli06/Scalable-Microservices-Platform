@@ -40,15 +40,16 @@ namespace Promentum.Shared.utility
                     BucketName = bucketName,
                     Key = fileName,
                     InputStream = imageToUpload.OpenReadStream(),
-                    ContentType = imageToUpload.ContentType
+                    ContentType = imageToUpload.ContentType,
+                    CannedACL = S3CannedACL.PublicRead // Optional: makes the file publicly accessible
                 };
 
-                await _s3Client.PutObjectAsync(request);
+                var response = await _s3Client.PutObjectAsync(request);
 
                 // Generate the URL of the uploaded image
-                string imageUrl = $"https://{bucketName}.s3.amazonaws.com/{fileName}";
+                string imageUrl = $"https://{bucketName}.{_storageSettings.ServiceURL}/{fileName}";
 
-                return imageUrl;
+                return response.HttpStatusCode == System.Net.HttpStatusCode.OK ? imageUrl : null;
             }
             catch (AmazonS3Exception ex)
             {
