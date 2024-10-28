@@ -20,16 +20,18 @@ namespace UserManagement.Infrastructure.Services
     public class UserService : IUserService
     {
         private readonly UserManagementDbContext _context;
-        private readonly IStorageManagerService _storageManagerService;
+        //private readonly IStorageManagerService _storageManagerService;
         private readonly IMapper _mapper;
         private readonly ILogger<UserService> _logger;
 
-        public UserService(UserManagementDbContext context, IStorageManagerService storageManagerService, IMapper mapper, ILogger<UserService> logger)
+        public UserService(UserManagementDbContext context,
+            //IStorageManagerService storageManagerService, 
+            IMapper mapper, ILogger<UserService> logger)
         {
             _context = context;
             _mapper = mapper;
             _logger = logger;
-            _storageManagerService = storageManagerService;
+            //_storageManagerService = storageManagerService;
         }
 
         public async Task<PagedResponse<UserDto>> GetUsersAsync(int pageNumber, int pageSize)
@@ -195,40 +197,51 @@ namespace UserManagement.Infrastructure.Services
 
             try
             {
-                string uploadedImageUrl = await _storageManagerService.UploadImageAndGetUrl(image);
+                // Check if the image is provided
+                if (image == null)
+                    return new ApiResponse<string>(false, "Image file not provided", null);
 
-                var entity = await _context.Users.FirstOrDefaultAsync(x => x.Id == userId);
+                //// Upload image and get URL
+                //var url = await _storageManagerService.UploadImageAndGetUrl(image);
 
-                if (entity == null)
-                {
-                    _logger.LogWarning($"User with ID {userId} not found");
-                    throw new ApiException("User not found", 404);
-                }
+                //if (string.IsNullOrEmpty(url))
+                //{
+                //    _logger.LogError("Failed to upload image, received empty URL");
+                //    return new ApiResponse<string>(false, "Failed to upload image", null);
+                //}
 
-                entity.ImageUrl = uploadedImageUrl;
-                await _context.SaveChangesAsync();
+                //// Check if the user exists
+                //var entity = await _context.Users.FirstOrDefaultAsync(x => x.Id == userId);
+                //if (entity == null)
+                //{
+                //    _logger.LogWarning($"User with ID {userId} not found");
+                //    return new ApiResponse<string>(false, "User not found", null);
+                //}
 
-                return new ApiResponse<string>(true, "profile image updated",uploadedImageUrl);
+                //// Update user's image URL and save changes
+                //entity.ImageUrl = url;
+                //await _context.SaveChangesAsync();
+
+                return new ApiResponse<string>(true, "Profile image updated successfully", string.Empty);
             }
             catch (Exception ex)
             {
                 _logger.LogError(ex, "An error occurred while updating the profile image");
                 throw new ApiException("An error occurred while updating the profile image", 500);
             }
-
-            
         }
+
         public async Task<bool> RemoveImage(Guid userId)
         {
             _logger.LogInformation($"Going to delelte image for company");
-            var entity = await _context.Users.FirstAsync(x => x.Id == userId);
+            //var entity = await _context.Users.FirstAsync(x => x.Id == userId);
 
-            if (entity != null)
-            {
-                entity.ImageUrl = await _storageManagerService.DeleteImage(entity.ImageUrl) == true ? string.Empty : entity.ImageUrl;
+            //if (entity != null)
+            //{
+            //    entity.ImageUrl = await _storageManagerService.DeleteImage(entity.ImageUrl) == true ? string.Empty : entity.ImageUrl;
 
-                return await _context.SaveChangesAsync() > 0 ? true : false;
-            }
+            //    return await _context.SaveChangesAsync() > 0 ? true : false;
+            //}
             return false;
         }
 

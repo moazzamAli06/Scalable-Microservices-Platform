@@ -10,7 +10,10 @@ namespace UserManagement.Domain.Entities
     {
         public string Email { get; set; }
         public string? PhoneNumber { get; set; }
-        public string? SocialMediaUrl { get; set; }
+        public string? LinkedInUrl { get; set; }
+        public string? FacebookUrl { get; set; }
+        public string? InstaUrl { get; set; }
+        public string? TwitterUrl { get; set; }
         public string? ImageUrl { get; set; }
         public Visibility ProfileVisibility { get; set; } = Visibility.Anyone;
         public bool IsBusinessPartner { get; set; }
@@ -19,6 +22,7 @@ namespace UserManagement.Domain.Entities
         public bool IsPhoneNumberVisible { get; set; } = false;
         public bool IsSocialMediaUrlVisible { get; set; } = false;
         public bool IsActive { get; set; }
+        public string Bio { get; set; }
         public virtual ICollection<UserGroup> UserGroups { get; set; }
         public virtual ICollection<Company> Companies { get; set; }
         public virtual ICollection<UserInterest> UserInterests { get; set; }

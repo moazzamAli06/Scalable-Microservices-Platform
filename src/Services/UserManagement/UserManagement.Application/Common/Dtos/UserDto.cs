@@ -12,7 +12,10 @@ namespace UserManagement.Application.Common.Dtos
         public Guid Id { get; set; }
         public string Email { get; set; }
         public string? PhoneNumber { get; set; }
-        public string? SocialMediaUrl { get; set; }
+        public string? LinkedInUrl { get; set; }
+        public string? FacebookUrl { get; set; }
+        public string? InstaUrl { get; set; }
+        public string? TwitterUrl { get; set; }
         public string? ImageUrl { get; set; }
         public Visibility ProfileVisibility { get; set; } = Visibility.Anyone;
         public bool IsBusinessPartner { get; set; }
@@ -26,6 +29,7 @@ namespace UserManagement.Application.Common.Dtos
         public Guid? ModifiedBy { get; set; }
         public DateTimeOffset? ModifiedOn { get; set; }
         public bool IsDeleted { get; set; } = false;
+        public string Bio { get; set; }
     }
     public record CompanyDto
     {

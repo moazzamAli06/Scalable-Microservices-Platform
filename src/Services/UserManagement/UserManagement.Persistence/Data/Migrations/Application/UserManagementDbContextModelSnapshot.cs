@@ -240,6 +240,10 @@ namespace UserManagement.Persistence.Data.Migrations.Application
                     b.Property<Guid?>("AdvisorId")
                         .HasColumnType("uuid");
 
+                    b.Property<string>("Bio")
+                        .IsRequired()
+                        .HasColumnType("text");
+
                     b.Property<Guid?>("CreatedBy")
                         .HasColumnType("uuid");
 
@@ -250,7 +254,13 @@ namespace UserManagement.Persistence.Data.Migrations.Application
                         .IsRequired()
                         .HasColumnType("text");
 
+                    b.Property<string>("FacebookUrl")
+                        .HasColumnType("text");
+
                     b.Property<string>("ImageUrl")
+                        .HasColumnType("text");
+
+                    b.Property<string>("InstaUrl")
                         .HasColumnType("text");
 
                     b.Property<bool>("IsActive")
@@ -271,6 +281,9 @@ namespace UserManagement.Persistence.Data.Migrations.Application
                     b.Property<bool>("IsSocialMediaUrlVisible")
                         .HasColumnType("boolean");
 
+                    b.Property<string>("LinkedInUrl")
+                        .HasColumnType("text");
+
                     b.Property<Guid?>("ModifiedBy")
                         .HasColumnType("uuid");
 
@@ -283,7 +296,7 @@ namespace UserManagement.Persistence.Data.Migrations.Application
                     b.Property<int>("ProfileVisibility")
                         .HasColumnType("integer");
 
-                    b.Property<string>("SocialMediaUrl")
+                    b.Property<string>("TwitterUrl")
                         .HasColumnType("text");
 
                     b.HasKey("Id");
