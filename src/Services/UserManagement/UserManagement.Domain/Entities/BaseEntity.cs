@@ -12,9 +12,9 @@ namespace UserManagement.Domain.Entities
 		[Key]
 		public Guid Id { get; set; }
 		public Guid? CreatedBy { get; set; }
-		public DateTimeOffset? CreatedOn { get; set; }
-		public Guid? ModifiedBy { get; set; }
-		public DateTimeOffset? ModifiedOn { get; set; }
+		public DateTimeOffset? CreatedOn { get; set; } = DateTime.UtcNow;
+        public Guid? ModifiedBy { get; set; }
+		public DateTimeOffset? ModifiedOn { get; set; } = DateTime.UtcNow;
 		public bool IsDeleted { get; set; } = false;
 	}
 }

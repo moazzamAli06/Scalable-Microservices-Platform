@@ -17,7 +17,10 @@ namespace UserManagement.Application.Common.Mapping
                 .ForMember(des => des.Id, opt => opt.MapFrom(src => src.Id))
                 .ForMember(des => des.Email, opt => opt.MapFrom(src => src.Email))
                 .ForMember(des => des.PhoneNumber, opt => opt.MapFrom(src => src.PhoneNumber))
-                .ForMember(des => des.SocialMediaUrl, opt => opt.MapFrom(src => src.SocialMediaUrl))
+                .ForMember(des => des.TwitterUrl, opt => opt.MapFrom(src => src.TwitterUrl))
+                .ForMember(des => des.FacebookUrl, opt => opt.MapFrom(src => src.FacebookUrl))
+                .ForMember(des => des.InstaUrl, opt => opt.MapFrom(src => src.InstaUrl))
+                .ForMember(des => des.LinkedInUrl, opt => opt.MapFrom(src => src.LinkedInUrl))
                 .ForMember(des => des.ImageUrl, opt => opt.MapFrom(src => src.ImageUrl))
                 .ForMember(des => des.IsBusinessPartner, opt => opt.MapFrom(src => src.IsBusinessPartner))
                 .ForMember(des => des.AdvisorId, opt => opt.MapFrom(src => src.AdvisorId))
@@ -27,6 +30,7 @@ namespace UserManagement.Application.Common.Mapping
                 .ForMember(des => des.ModifiedBy, opt => opt.MapFrom(src => src.ModifiedBy))
                 .ForMember(des => des.ModifiedOn, opt => opt.MapFrom(src => src.ModifiedOn))
                 .ForMember(des => des.IsDeleted, opt => opt.MapFrom(src => src.IsDeleted))
+                .ForMember(des => des.Bio, opt => opt.MapFrom(src => src.Bio))
                 .ReverseMap();
 
 
