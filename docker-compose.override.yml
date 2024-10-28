@@ -1,6 +1,10 @@
 services:
+
   postgredata:
-    restart: unless-stopped
+    image: postgres:latest
+    restart: on-failure
+    networks:
+      - promentum-network
     hostname: postgres
     environment:
       - POSTGRES_USER=postgres
@@ -11,6 +15,11 @@ services:
       - Promentum-postgredb:/var/lib/postgresql/data
 
   pgadmin:
+    image: dpage/pgadmin4
+    depends_on:
+      - postgredata
+    networks:
+      - promentum-network
     ports:
       - "5555:80"
     environment:
@@ -18,18 +27,76 @@ services:
       PGADMIN_DEFAULT_PASSWORD: admin
     restart: unless-stopped
 
-  # Web api gateway
-  webapigw:
-    volumes:
-      - ./src/ApiGateways/Envoy/config:/etc/envoy
-      - ./src/ApiGateways/Envoy/Certs/https.crt:/etc/ssl/certs/https.crt
-      - ./src/ApiGateways/Envoy/Certs/key.pem:/etc/ssl/certs/key.pem
+  mongodb:
+    image: mongo:6-jammy
     ports:
-      - "9901:9901"
-      - "5001:5001"
-      - "5101:5101"
+      - "27017:27017"
+    restart: on-failure
+    healthcheck:
+      test: test $$(mongosh --port 27017 --quiet --eval "try {rs.initiate({_id:'my-replica-set',members:[{_id:0,host:\"mongodb:27017\"}]})} catch(e) {rs.status().ok}") -eq 1
+      interval: 10s
+      start_period: 30s
+    volumes:
+      - dbdata6:/data/db
+    networks:
+      - promentum-network
 
+  # RabbitMQ service
+  rabbitmq:
+    image: rabbitmq:3-management
+    ports:
+      - "5672:5672"     # RabbitMQ service port
+      - "15672:15672"   # RabbitMQ management console
+    environment:
+      RABBITMQ_DEFAULT_USER: guest
+      RABBITMQ_DEFAULT_PASS: guest
+    restart: on-failure
+    networks:
+      - promentum-network
+
+  # Redis service
+  redis:
+    image: redis:latest
+    ports:
+      - "6379:6379"     # Redis service port
+    # environment:
+    #   - REDIS_PASSWORD=P@ssw0rd  # Set your Redis password here
+    restart: on-failure
+    networks:
+      - promentum-network
+  # Web api gateway
+  # webapigw:
+  #   volumes:
+  #     - ./src/ApiGateways/Envoy/config:/etc/envoy
+  #     - ./src/ApiGateways/Envoy/Certs/https.crt:/etc/ssl/certs/https.crt
+  #     - ./src/ApiGateways/Envoy/Certs/key.pem:/etc/ssl/certs/key.pem
+  #   ports:
+  #     - "9901:9901"
+  #     - "5001:5001"
+  #     - "5101:5101"
+
+  webnginxapigw:
+      ports:
+        - "5101:8080"  # Map HTTP port
+        - "5001:8443"  # Map HTTPS port
+      volumes:
+        - ./src/ApiGateways/Nginx/nginx.conf:/etc/nginx/nginx.conf  # Mount custom NGINX config
+        - ./src/ApiGateways/Nginx/Certs/certificate.crt:/etc/ssl/certs/certificate.crt  # Mount SSL certificate
+        - ./src/ApiGateways/Nginx/Certs/private.pem:/etc/ssl/certs/private.pem  # Mount SSL private key
+      healthcheck:
+        test: ["CMD", "curl", "--fail", "http://localhost:8080/"]
+        interval: 30s
+        timeout: 5s
+        retries: 3
+      restart: always  # Automatically restart on failure
+      
   web-spa:
+    build:
+        context: .
+        dockerfile: src/WebApps/WebSPA/DockerfileDev
+    depends_on:
+      - postgredata
+      - rabbitmq
     environment:
       - ASPNETCORE_ENVIRONMENT=development
       - ASPNETCORE_URLS=https://+;http://+
@@ -38,7 +105,7 @@ services:
       - HTTPS_PORT=6005
       - HOST=localhost
       - CHOKIDAR_USEPOLLING=true # Enable polling for file changes
-      - API_BASE_URL=https://webapigw
+      - API_BASE_URL=http://webapigw
       #- IdentityApiUrl=https://identity-api
       #- CompanyApiUrl=https://company-api
       #- UserApiUrl=https://user-api
@@ -46,14 +113,17 @@ services:
       - "4200:443"
       - "4201:80"
     volumes:
-      - ./src/Web Apps/WebSPA/Certificate:/app/certs
+      - ./src/WebApps/WebSPA/Certificate:/app/certs
       #- ${APPDATA}/Microsoft/UserSecrets:/root/.microsoft/usersecrets:ro
       - keys:/root/.aspnet/DataProtection-Keys
-      - ./src/Web Apps/WebSPA:/app # Mount local directory to the container
+      - ./src/WebApps/WebSPA:/app # Mount local directory to the container
       - nm_web:/app/node_modules/ # Bind mount to avoid overwriting node_modules
     # command: ng serve --host 0.0.0.0 --poll 2000
 
-  identity-api:
+  identity-service:
+    depends_on:
+      - postgredata
+      - rabbitmq
     environment:
       ASPNETCORE_ENVIRONMENT: "Development"
       ASPNETCORE_URLS: "https://+;http://+"
@@ -75,7 +145,10 @@ services:
       #- ${APPDATA}/Microsoft/UserSecrets:/root/.microsoft/usersecrets:ro
       - keys:/root/.aspnet/DataProtection-Keys
 
-  userManagement-api:
+  userManagement-service:
+    depends_on:
+      - postgredata
+      - rabbitmq
     environment:
       - ASPNETCORE_ENVIRONMENT=Development
       - ASPNETCORE_URLS=https://+;http://+
@@ -97,7 +170,10 @@ services:
       #- ${APPDATA}/Microsoft/UserSecrets:/root/.microsoft/usersecrets:ro
       - keys:/root/.aspnet/DataProtection-Keys
 
-  subscription-api:
+  subscription-service:
+    depends_on:
+      - postgredata
+      - rabbitmq
     environment:
       - ASPNETCORE_ENVIRONMENT=Development
       - ASPNETCORE_URLS=https://+;http://+
@@ -119,7 +195,11 @@ services:
       #- ${APPDATA}/Microsoft/UserSecrets:/root/.microsoft/usersecrets:ro
       - keys:/root/.aspnet/DataProtection-Keys
 
-  network-api:
+  network-service:
+    depends_on:
+      - postgredata
+      - rabbitmq
+      - redis
     environment:
       - ASPNETCORE_ENVIRONMENT=Development
       - ASPNETCORE_URLS=https://+;http://+
@@ -142,7 +222,11 @@ services:
       #- ${APPDATA}/Microsoft/UserSecrets:/root/.microsoft/usersecrets:ro
       - keys:/root/.aspnet/DataProtection-Keys
 
-  notification-api:
+  notification-service:
+    depends_on:
+      - postgredata
+      - rabbitmq
+      - redis
     environment:
       - ASPNETCORE_ENVIRONMENT=Development
       - ASPNETCORE_URLS=https://+;http://+
@@ -171,13 +255,16 @@ services:
       #- ${APPDATA}/Microsoft/UserSecrets:/root/.microsoft/usersecrets:ro
       - keys:/root/.aspnet/DataProtection-Keys
 
-  resource-api:
+  resource-service:
+    depends_on:
+      - mongodb
+      - rabbitmq
     environment:
       - ASPNETCORE_ENVIRONMENT=Development
       - ASPNETCORE_URLS=https://+;http://+
       - Certificate_Path=/app/certs/localhost.cert.pfx
-      - HTTP_PORT=6105
-      - HTTPS_PORT=6005
+      - HTTP_PORT=8080
+      - HTTPS_PORT=8443
       - HOST=localhost
       - MONGODB_URL=mongodb://mongodb:27017/Promentum-ResourceDb
       - RABBITMQ_URL=amqp://guest:guest@rabbitmq:5672
@@ -188,8 +275,8 @@ services:
       - EventBusRetryCount=5
       - QueueName=Resource_Queue
     ports:
-      - "6005:443"
-      - "6105:80"
+      - "6005:8443"
+      - "6105:8080"
     volumes:
       - ./src/Services/Resource/Resource.API/Certificate:/app/certs
       #- ${APPDATA}/Microsoft/UserSecrets:/root/.microsoft/usersecrets:ro

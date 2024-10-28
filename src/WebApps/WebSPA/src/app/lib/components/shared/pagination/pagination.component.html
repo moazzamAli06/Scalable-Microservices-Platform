@@ -1,0 +1,31 @@
+<div class="flex items-center justify-center gap-2">
+  <button
+    class="h-9 w-9 rounded-md bg-lightAccent text-dark disabled:cursor-not-allowed disabled:opacity-50"
+    [disabled]="currentPage === 1"
+    (click)="previousPage()"
+  >
+    <span class="text-3xl">&lt;</span>
+  </button>
+
+  <div class="flex gap-2">
+    <button
+      *ngFor="let page of pages"
+      class="h-9 w-9 rounded-md text-sm"
+      [ngClass]="{
+        'bg-primary text-white': currentPage === page,
+        'bg-lightAccent text-dark': currentPage !== page
+      }"
+      (click)="goToPage(page)"
+    >
+      {{ page }}
+    </button>
+  </div>
+
+  <button
+    class="h-9 w-9 rounded-md bg-lightAccent text-primary disabled:cursor-not-allowed disabled:opacity-50"
+    [disabled]="currentPage === totalPages"
+    (click)="nextPage()"
+  >
+    <span class="text-3xl">&gt;</span>
+  </button>
+</div>

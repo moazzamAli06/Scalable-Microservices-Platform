@@ -1,0 +1,58 @@
+docker image build -t moazzamali06/webspa:v1.0 .
+docker run -d -p 4201:80 moazzamali06/spa:v1.0
+
+
+docker tag 85335ff80f6e moazzamali06/usermanagementapi:v1.2-k8
+docker push moazzamali06/usermanagementapi:v1.2-k8
+
+
+docker tag ca184b3b5421 moazzamali06/networkapi:v1.0
+docker push moazzamali06/networkapi:v1.0
+
+docker compose -f docker-compose.yml -f docker-compose.production.yml up
+
+docker compose -f docker-compose.yml -f docker-compose.production.yml down
+
+kubectl port-forward svc/webapigw-service 9901:9901
+
+psql -h localhost -p 15432 -U postgres -d Promentum.IdentityDb
+
+On Windows
+
+netstat -ano | findstr :5432
+
+echo -n 'postgres' | openssl base64
+
+
+kubectl delete pod identity-deployment-785c6dfc4b-w29wr --grace-period=0 --force
+
+kubectl get node -o widehggh
+
+docker system prune -a
+
+kubectl create secret generic tls-secret   --from-file=certificate.crt=D:\\Promentum-ServicesAndWebApps\\src\\ApiGateways\\Nginx\\Certs\\certificate.crt   --from-file=private.pem=D:\\Promentum-ServicesAndWebApps\\src\\ApiGateways\\Nginx\\Certs\\private.pem
+
+kubectl describe secret tls-secret
+
+Rolling Updates
+Kubernetes automatically performs rolling updates for deployments if there are changes in the configuration (like new images or changes in replicas). If you need to force a manual rollout, you can use:
+kubectl rollout restart deployment <deployment-name>
+
+kubectl rollout restart deployment identity-service
+
+================================================================================================================================================================
+mzr@quantumcph.com
+Quantum@9090
+
+doctl auth list
+
+doctl account get
+
+doctl auth remove --context default
+
+doctl auth init
+
+dop_v1_f5ab93b7e5829c39b09a07477e070eeb6573fccb44ddaf798db3675c437bbf19
+
+doctl kubernetes cluster kubeconfig save d5b651e8-bf3c-4963-9522-546ed5c8c22a
+================================================================================================================================================================

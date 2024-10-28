@@ -8,12 +8,12 @@ using UserManagement.Application.Common.Dtos;
 
 namespace UserManagement.Application.Common.Contracts
 {
-    public interface IExpertyService
+    public interface IIndustryService
     {
-        Task<ApiResponse<PagedResponse<ExpertyDto>>> GetExperitiesAsync(int pageNumber, int pageSize);
-        Task<ApiResponse<ExpertyDto>> GetExpertyByIdAsync(Guid id);
-        Task<ApiResponse<ExpertyDto>> CreateExpertyAsync(ExpertyDto expertyDto);
-        Task<ApiResponse<ExpertyDto>> UpdateExpertyAsync(ExpertyDto expertyDto);
-        Task<ApiResponse<bool>> DeleteExpertyAsync(Guid id);
+        Task<PagedResponse<IndustryDto>> GetIndustriesAsync(int pageNumber, int pageSize);
+        Task<ApiResponse<IndustryDto>> GetIndustryByIdAsync(Guid id);
+        Task<ApiResponse<IndustryDto>> CreateIndustryAsync(IndustryDto IndustryDto);
+        Task<ApiResponse<IndustryDto>> UpdateIndustryAsync(IndustryDto IndustryDto);
+        Task<ApiResponse<bool>> DeleteIndustryAsync(Guid id);
     }
 }

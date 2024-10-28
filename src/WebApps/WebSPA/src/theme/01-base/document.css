@@ -1,0 +1,42 @@
+/* Chrome, Safari, Edge, Opera */
+input::-webkit-outer-spin-button,
+input::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+/* Firefox */
+input[type='number'] {
+  -moz-appearance: textfield;
+}
+html,
+body {
+  @apply h-full;
+}
+
+button,
+a {
+  transition: all 0.3s ease-in-out;
+}
+
+body {
+  @apply bg-grayLight;
+  @apply text-dark;
+}
+
+body.dark {
+  @apply bg-grayDark;
+  @apply text-light;
+}
+
+select.light {
+  background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3e%3cpath stroke='%23fff' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='M6 8l4 4 4-4'/%3e%3c/svg%3e");
+}
+
+.phone-number-input label {
+  @apply left-24;
+}
+
+.phone-number-input input {
+  @apply pl-24;
+}

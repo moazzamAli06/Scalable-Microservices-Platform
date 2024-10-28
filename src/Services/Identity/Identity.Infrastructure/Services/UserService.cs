@@ -268,10 +268,10 @@ namespace Identity.Infrastructure.Services
 			try
 			{
 				var user = await _userManager.FindByNameAsync(userEmail);
-				if (user == null || !user.EmailConfirmed)
+				if (user == null)
 				{
 					// Don't reveal that the user does not exist or is not confirmed  
-					throw new ApiException("Invalid request");
+					throw new ApiException("Invalid request! user not found.");
 				}
 
 				// For more information on how to enable account confirmation and password reset please  

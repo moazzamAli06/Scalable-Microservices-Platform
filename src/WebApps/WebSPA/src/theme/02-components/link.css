@@ -1,0 +1,37 @@
+a.link {
+  @apply font-semibold;
+  @apply text-primary dark:text-light;
+}
+
+a.link:hover {
+  @apply underline;
+  @apply text-primary;
+}
+
+a.active,
+span.active {
+  @apply border-b-2 border-primary pb-2 font-bold text-primary;
+}
+
+.main-nav > a {
+  @apply relative border-b-0 pb-0;
+}
+
+.main-nav > a.active {
+  @apply font-semibold;
+}
+
+.main-nav > a:after {
+  height: 2px;
+  @apply absolute -bottom-2 left-0 w-0 bg-secondary transition-all duration-300 ease-in-out content-[''];
+}
+
+.main-nav > a:hover::after,
+.main-nav > a.active::after {
+  @apply w-full;
+}
+
+.main-nav > a.active,
+.main-nav > a:hover {
+  @apply text-secondary;
+}
