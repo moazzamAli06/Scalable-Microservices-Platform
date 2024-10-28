@@ -257,6 +257,9 @@ namespace UserManagement.Persistence.Data.Migrations.Application
                     b.Property<string>("FacebookUrl")
                         .HasColumnType("text");
 
+                    b.Property<string>("Headline")
+                        .HasColumnType("text");
+
                     b.Property<string>("ImageUrl")
                         .HasColumnType("text");
 
@@ -289,6 +292,10 @@ namespace UserManagement.Persistence.Data.Migrations.Application
 
                     b.Property<DateTimeOffset?>("ModifiedOn")
                         .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("text");
 
                     b.Property<string>("PhoneNumber")
                         .HasColumnType("text");
