@@ -11,6 +11,7 @@ using System.Text;
 using System.Threading.Tasks;
 using UserManagement.Application.Common.Contracts;
 using UserManagement.Application.Common.Dtos;
+using UserManagement.Application.Common.Dtos.Request;
 using UserManagement.Application.Common.Dtos.Response;
 using UserManagement.Domain.Entities;
 using UserManagement.Persistence;
@@ -34,24 +35,24 @@ namespace UserManagement.Infrastructure.Services
             //_storageManagerService = storageManagerService;
         }
 
-        public async Task<PagedResponse<UserDto>> GetUsersAsync(int pageNumber, int pageSize)
+        public async Task<PagedResponse<UserReponse>> GetUsersAsync(int pageNumber, int pageSize)
         {
             try
             {
                 _logger.LogInformation("Getting users from database");
                 var users = await _context.Users.Skip((pageNumber - 1) * pageSize).Take(pageSize).ToListAsync();
                 var totalRecords = await _context.Users.CountAsync();
-                var userDtos = _mapper.Map<IEnumerable<UserDto>>(users);
-                return new PagedResponse<UserDto>(userDtos, pageNumber, pageSize, totalRecords);
+                var result = _mapper.Map<IEnumerable<UserReponse>>(users);
+                return new PagedResponse<UserReponse>(result, pageNumber, pageSize, totalRecords);
             }
             catch (Exception ex)
             {
                 _logger.LogError($"Error occurred while getting users: {ex.Message}");
-                throw new ApiException("Error retrieving users", 500);
+                throw new ApiException(ResponseMessages.ErrorGetUser, 500);
             }
         }
 
-        public async Task<ApiResponse<UserDto>> GetUserByIdAsync(Guid id)
+        public async Task<ApiResponse<UserReponse>> GetUserByIdAsync(Guid id)
         {
             try
             {
@@ -60,11 +61,11 @@ namespace UserManagement.Infrastructure.Services
                 if (user == null)
                 {
                     _logger.LogWarning($"User with ID {id} not found");
-                    throw new ApiException("User not found", 404);
+                    throw new ApiException(ResponseMessages.UserNotFound, 404);
                 }
 
-                var userDto = _mapper.Map<UserDto>(user);
-                return new ApiResponse<UserDto>(true, "User retrieved successfully", userDto);
+                var result = _mapper.Map<UserReponse>(user);
+                return new ApiResponse<UserReponse>(true, ResponseMessages.UserGetSuccessfully, result);
             }
             catch (ApiException ex)
             {
@@ -73,46 +74,46 @@ namespace UserManagement.Infrastructure.Services
             catch (Exception ex)
             {
                 _logger.LogError($"Error occurred while getting user with ID {id}: {ex.Message}");
-                throw new ApiException("Error retrieving user", 500);
+                throw new ApiException(ResponseMessages.ErrorGetUser, 500);
             }
         }
 
-        public async Task<ApiResponse<UserDto>> CreateUserAsync(UserDto userDto)
+        public async Task<ApiResponse<UserReponse>> CreateUserAsync(UserRequest model)
         {
             try
             {
                 _logger.LogInformation("Creating a new user");
-                var user = _mapper.Map<User>(userDto);
+                var user = _mapper.Map<User>(model);
                 _context.Users.Add(user);
                 await _context.SaveChangesAsync();
 
-                var createdUserDto = _mapper.Map<UserDto>(user);
-                return new ApiResponse<UserDto>(true, "User created successfully", createdUserDto);
+                var createdUserDto = _mapper.Map<UserReponse>(user);
+                return new ApiResponse<UserReponse>(true, ResponseMessages.UserCreatedSuccessfully, createdUserDto);
             }
             catch (Exception ex)
             {
                 _logger.LogError($"Error occurred while creating user: {ex.Message}");
-                throw new ApiException("Error creating user", 500);
+                throw new ApiException(ResponseMessages.ErrorCreatingUser, 500);
             }
         }
 
-        public async Task<ApiResponse<UserDto>> UpdateUserAsync(UserDto userDto)
+        public async Task<ApiResponse<UserReponse>> UpdateUserAsync(UserRequest model)
         {
             try
             {
-                _logger.LogInformation($"Updating user with ID {userDto.Id}");
-                var user = await _context.Users.FindAsync(userDto.Id);
+                _logger.LogInformation($"Updating user with ID {model.Id}");
+                var user = await _context.Users.FindAsync(model.Id);
                 if (user == null)
                 {
-                    _logger.LogWarning($"User with ID {userDto.Id} not found");
-                    throw new ApiException("User not found", 404);
+                    _logger.LogWarning($"User with ID {model.Id} not found");
+                    throw new ApiException(ResponseMessages.UserNotFound, 404);
                 }
 
-                _mapper.Map(userDto, user);
+                _mapper.Map(model, user);
                 await _context.SaveChangesAsync();
 
-                var updatedUserDto = _mapper.Map<UserDto>(user);
-                return new ApiResponse<UserDto>(true, "User updated successfully", updatedUserDto);
+                var result = _mapper.Map<UserReponse>(user);
+                return new ApiResponse<UserReponse>(true, ResponseMessages.UserUpdatedSuccessfully, result);
             }
             catch (ApiException ex)
             {
@@ -120,8 +121,8 @@ namespace UserManagement.Infrastructure.Services
             }
             catch (Exception ex)
             {
-                _logger.LogError($"Error occurred while updating user with ID {userDto.Id}: {ex.Message}");
-                throw new ApiException("Error updating user", 500);
+                _logger.LogError($"Error occurred while updating user with ID {model.Id}: {ex.Message}");
+                throw new ApiException(ResponseMessages.ErrorUpdatingUser, 500);
             }
         }
         public async Task<ApiResponse<bool>> UpdateSensitiveProfileFieldVisbility(Guid userId, SensitiveProfileFields sensitiveProfileFields, bool status)
@@ -133,7 +134,7 @@ namespace UserManagement.Infrastructure.Services
                 if (user == null)
                 {
                     _logger.LogWarning($"User with userID {userId} not found");
-                    throw new ApiException("User not found", 404);
+                    throw new ApiException(ResponseMessages.UserNotFound, 404);
                 }
 
                 switch (sensitiveProfileFields)
@@ -172,13 +173,13 @@ namespace UserManagement.Infrastructure.Services
                 if (user == null)
                 {
                     _logger.LogWarning($"User with ID {id} not found");
-                    throw new ApiException("User not found", 404);
+                    throw new ApiException(ResponseMessages.UserNotFound, 404);
                 }
 
                 _context.Users.Remove(user);
                 await _context.SaveChangesAsync();
 
-                return new ApiResponse<bool>(true, "User deleted successfully", true);
+                return new ApiResponse<bool>(true, ResponseMessages.UserDeletedSuccessfully, true);
             }
             catch (ApiException ex)
             {
@@ -187,7 +188,7 @@ namespace UserManagement.Infrastructure.Services
             catch (Exception ex)
             {
                 _logger.LogError($"Error occurred while deleting user with ID {id}: {ex.Message}");
-                throw new ApiException("Error deleting user", 500);
+                throw new ApiException(ResponseMessages.ErrorDeletingUser, 500);
             }
         }
 

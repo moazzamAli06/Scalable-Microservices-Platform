@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Mvc;
 using Promentum.Shared.Common.Exceptions;
 using UserManagement.Application.Common.Contracts;
 using UserManagement.Application.Common.Dtos;
+using UserManagement.Application.Common.Dtos.Request;
 
 namespace UserManagement.API.Controllers
 {
@@ -47,7 +48,7 @@ namespace UserManagement.API.Controllers
         }
 
         [HttpPost]
-        public async Task<IActionResult> CreateCompany([FromBody] CompanyDto companyDto)
+        public async Task<IActionResult> CreateCompany([FromBody] CompanyRequest model)
         {
             if (!ModelState.IsValid)
             {
@@ -55,18 +56,18 @@ namespace UserManagement.API.Controllers
                 return BadRequest(ModelState);
             }
 
-            _logger.LogInformation("API call: CreateCompany with Name: {CompanyName}", companyDto.Name);
+            _logger.LogInformation("API call: CreateCompany with Name: {CompanyName}", model.Name);
 
-            if(await _companyService.IsCompanyExist(companyDto.Name))
+            if(await _companyService.IsCompanyExist(model.Name))
             {
                 return BadRequest("Company already exist");
             }
 
-            var result = await _companyService.CreateCompanyAsync(companyDto);
+            var result = await _companyService.CreateCompanyAsync(model);
 
             if (!result.Success)
             {
-                _logger.LogWarning("CreateCompany failed for Name: {CompanyName}, Reason: {Reason}", companyDto.Name, result.Message);
+                _logger.LogWarning("CreateCompany failed for Name: {CompanyName}, Reason: {Reason}", model.Name, result.Message);
                 return BadRequest(result.Message);
             }
 
@@ -74,11 +75,11 @@ namespace UserManagement.API.Controllers
         }
 
         [HttpPut("{id:guid}")]
-        public async Task<IActionResult> UpdateCompany(Guid id, [FromBody] CompanyDto companyDto)
+        public async Task<IActionResult> UpdateCompany(Guid id, [FromBody] CompanyRequest model)
         {
-            if (id != companyDto.Id)
+            if (id != model.Id)
             {
-                _logger.LogWarning("API call: UpdateCompany failed due to ID mismatch. Route ID: {RouteId}, DTO ID: {DtoId}", id, companyDto.Id);
+                _logger.LogWarning("API call: UpdateCompany failed due to ID mismatch. Route ID: {RouteId}, DTO ID: {DtoId}", id, model.Id);
                 return BadRequest("Company ID mismatch");
             }
 
@@ -90,7 +91,7 @@ namespace UserManagement.API.Controllers
 
             _logger.LogInformation("API call: UpdateCompany with ID: {CompanyId}", id);
 
-            var result = await _companyService.UpdateCompanyAsync(companyDto);
+            var result = await _companyService.UpdateCompanyAsync(model);
 
             if (!result.Success)
             {

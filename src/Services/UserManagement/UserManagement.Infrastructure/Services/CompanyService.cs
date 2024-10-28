@@ -12,6 +12,7 @@ using UserManagement.Application.Common.Dtos;
 using UserManagement.Domain.Entities;
 using UserManagement.Persistence;
 using Microsoft.EntityFrameworkCore;
+using UserManagement.Application.Common.Dtos.Request;
 
 namespace UserManagement.Infrastructure.Services
 {
@@ -28,15 +29,15 @@ namespace UserManagement.Infrastructure.Services
             _logger = logger;
         }
 
-        public async Task<PagedResponse<CompanyDto>> GetCompaniesAsync(int pageNumber, int pageSize)
+        public async Task<PagedResponse<CompanyResponse>> GetCompaniesAsync(int pageNumber, int pageSize)
         {
             try
             {
                 _logger.LogInformation("Getting companies from database");
                 var companies = await _context.Companies.Skip((pageNumber - 1) * pageSize).Take(pageSize).ToListAsync();
                 var totalRecords = await _context.Companies.CountAsync();
-                var companyDtos = _mapper.Map<IEnumerable<CompanyDto>>(companies);
-                return new PagedResponse<CompanyDto>(companyDtos, pageNumber, pageSize, totalRecords);
+                var companyDtos = _mapper.Map<IEnumerable<CompanyResponse>>(companies);
+                return new PagedResponse<CompanyResponse>(companyDtos, pageNumber, pageSize, totalRecords);
             }
             catch (Exception ex)
             {
@@ -45,7 +46,7 @@ namespace UserManagement.Infrastructure.Services
             }
         }
 
-        public async Task<ApiResponse<CompanyDto>> GetCompanyByIdAsync(Guid id)
+        public async Task<ApiResponse<CompanyResponse>> GetCompanyByIdAsync(Guid id)
         {
             try
             {
@@ -54,11 +55,11 @@ namespace UserManagement.Infrastructure.Services
                 if (company == null)
                 {
                     _logger.LogWarning($"Company with ID {id} not found");
-                    throw new ApiException("Company not found", 404);
+                    throw new ApiException(ResponseMessages.ErrorCompanyNotFound, 404);
                 }
 
-                var companyDto = _mapper.Map<CompanyDto>(company);
-                return new ApiResponse<CompanyDto>(true, "Company retrieved successfully", companyDto);
+                var response = _mapper.Map<CompanyResponse>(company);
+                return new ApiResponse<CompanyResponse>(true, ResponseMessages.CompanyGetSuccessfully, response);
             }
             catch (ApiException ex)
             {
@@ -67,10 +68,10 @@ namespace UserManagement.Infrastructure.Services
             catch (Exception ex)
             {
                 _logger.LogError($"Error occurred while getting company with ID {id}: {ex.Message}");
-                throw new ApiException("Error retrieving company", 500);
+                throw new ApiException(ResponseMessages.ErrorGetCompany, 500);
             }
         }
-        public async Task<ApiResponse<CompanyDto>> GetCompanyByNameAsync(string companyName)
+        public async Task<ApiResponse<CompanyResponse>> GetCompanyByNameAsync(string companyName)
         {
             try
             {
@@ -82,8 +83,8 @@ namespace UserManagement.Infrastructure.Services
                     throw new ApiException("Company not found", 404);
                 }
 
-                var companyDto = _mapper.Map<CompanyDto>(company);
-                return new ApiResponse<CompanyDto>(true, "Company retrieved successfully", companyDto);
+                var response = _mapper.Map<CompanyResponse>(company);
+                return new ApiResponse<CompanyResponse>(true, ResponseMessages.CompanyGetSuccessfully, response);
             }
             catch (ApiException ex)
             {
@@ -92,7 +93,7 @@ namespace UserManagement.Infrastructure.Services
             catch (Exception ex)
             {
                 _logger.LogError($"Error occurred while getting company with companyName {companyName}: {ex.Message}");
-                throw new ApiException("Error retrieving company", 500);
+                throw new ApiException(ResponseMessages.ErrorGetCompany, 500);
             }
         }
         public async Task<bool> IsCompanyExist(string companyName)
@@ -110,10 +111,10 @@ namespace UserManagement.Infrastructure.Services
             catch (Exception ex)
             {
                 _logger.LogError($"Error occurred while getting company with name {companyName}: {ex.Message}");
-                throw new ApiException("Error retrieving company", 500);
+                throw new ApiException(ResponseMessages.ErrorGetCompany, 500);
             }
         }
-        public async Task<ApiResponse<CompanyDto>> CreateCompanyAsync(CompanyDto companyDto)
+        public async Task<ApiResponse<CompanyResponse>> CreateCompanyAsync(CompanyRequest model)
         {
             try
             {
@@ -122,14 +123,14 @@ namespace UserManagement.Infrastructure.Services
                 // Start a new transaction
                 using var transaction = await _context.Database.BeginTransactionAsync();
 
-                var company = _mapper.Map<Company>(companyDto);
+                var company = _mapper.Map<Company>(model);
                 await _context.Companies.AddAsync(company);
                 await _context.SaveChangesAsync();
 
                 var companyIndustries = new List<CompanyIndustry>();
                 var companyServices = new List<Domain.Entities.CompanyService>();
 
-                foreach (var item in companyDto.CompanyIndustries)
+                foreach (var item in model.CompanyIndustries)
                 {
                     // Avoid duplicate tracking
                     if (!_context.CompanyIndustries.Any(ci => ci.CompanyId == company.Id && ci.IndustryId == item.IndustryId))
@@ -169,8 +170,8 @@ namespace UserManagement.Infrastructure.Services
                 await _context.SaveChangesAsync();
                 await transaction.CommitAsync(); // Commit the transaction
 
-                var createdCompanyDto = _mapper.Map<CompanyDto>(company);
-                return new ApiResponse<CompanyDto>(true, "Company created successfully", createdCompanyDto);
+                var createdCompanyDto = _mapper.Map<CompanyResponse>(company);
+                return new ApiResponse<CompanyResponse>(true, ResponseMessages.CompanyCreatedSuccessfully, createdCompanyDto);
             }
             catch (Exception ex)
             {
@@ -180,45 +181,46 @@ namespace UserManagement.Infrastructure.Services
         }
 
 
-        public async Task<ApiResponse<CompanyDto>> UpdateCompanyAsync(CompanyDto companyDto)
+        public async Task<ApiResponse<CompanyResponse>> UpdateCompanyAsync(CompanyRequest model)
         {
             try
             {
-                _logger.LogInformation($"Updating company with ID {companyDto.Id}");
+                _logger.LogInformation($"Updating company with ID {model.Id}");
 
-                var company = await _context.Companies.FindAsync(companyDto.Id);
+                var company = await _context.Companies.FindAsync(model.Id);
                 if (company == null)
                 {
-                    _logger.LogWarning($"Company with ID {companyDto.Id} not found");
-                    throw new ApiException("Company not found", 404);
+                    _logger.LogWarning($"Company with ID {model.Id} not found");
+                    throw new ApiException(ResponseMessages.ErrorCompanyNotFound, 404);
                 }
 
-                company.Name = companyDto.Name;
-                company.Address = companyDto.Address;
-                company.City = companyDto.City;
-                company.Country = companyDto.Country;
-                company.ImageUrl = companyDto.ImageUrl;
-                company.Position = companyDto.Position;
-                company.Zipcode = companyDto.Zipcode;
-                company.WebsiteUrl = companyDto.WebsiteUrl;
-                company.ModifiedBy = companyDto.UserId;
+                company.Name = model.Name;
+                company.Address = model.Address;
+                company.City = model.City;
+                company.Country = model.Country;
+                company.ImageUrl = model.ImageUrl;
+                company.Position = model.Position;
+                company.Zipcode = model.Zipcode;
+                company.WebsiteUrl = model.WebsiteUrl;
+                company.ModifiedBy = model.UserId;
                 company.ModifiedOn = DateTime.UtcNow;
+                company.IsActive = model.IsActive;
 
                 await _context.SaveChangesAsync();
 
-                foreach (var item in await _context.CompanyIndustries.Where(x => x.CompanyId == companyDto.Id).ToListAsync())
+                foreach (var item in await _context.CompanyIndustries.Where(x => x.CompanyId == model.Id).ToListAsync())
                 {
                     _context.CompanyIndustries.Remove(item);
                 }
 
-                foreach (var item in await _context.CompanyServices.Where(x => x.CompanyId == companyDto.Id).ToListAsync())
+                foreach (var item in await _context.CompanyServices.Where(x => x.CompanyId == model.Id).ToListAsync())
                 {
                     _context.CompanyServices.Remove(item);
                 }
 
                 await _context.SaveChangesAsync();
 
-                foreach (var item in companyDto.CompanyIndustries)
+                foreach (var item in model.CompanyIndustries)
                 {
                     await _context.CompanyIndustries.AddAsync(new CompanyIndustry
                     {
@@ -238,8 +240,8 @@ namespace UserManagement.Infrastructure.Services
                 await _context.SaveChangesAsync();
 
 
-                var updatedCompanyDto = _mapper.Map<CompanyDto>(company);
-                return new ApiResponse<CompanyDto>(true, "Company updated successfully", updatedCompanyDto);
+                var result = _mapper.Map<CompanyResponse>(company);
+                return new ApiResponse<CompanyResponse>(true, ResponseMessages.CompanyUpdatedSuccessfully, result);
             }
             catch (ApiException ex)
             {
@@ -247,8 +249,8 @@ namespace UserManagement.Infrastructure.Services
             }
             catch (Exception ex)
             {
-                _logger.LogError($"Error occurred while updating company with ID {companyDto.Id}: {ex.Message}");
-                throw new ApiException("Error updating company", 500);
+                _logger.LogError($"Error occurred while updating company with ID {model.Id}: {ex.Message}");
+                throw new ApiException(ResponseMessages.ErrorUpdatingCompany, 500);
             }
         }
 

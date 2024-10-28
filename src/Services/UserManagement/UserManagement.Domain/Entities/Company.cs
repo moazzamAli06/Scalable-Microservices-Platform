@@ -18,6 +18,7 @@ namespace UserManagement.Domain.Entities
         public string? City { get; set; }
         public string? Country { get; set; }
         public string? WebsiteUrl { get; set; }
+        public bool IsActive { get; set; }
         public CompanyType? CompanyType { get; set; }
         [ForeignKey(nameof(UserId))]
         public virtual User User { get; set; }

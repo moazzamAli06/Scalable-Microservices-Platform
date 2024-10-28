@@ -5,6 +5,8 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 using UserManagement.Application.Common.Dtos;
+using UserManagement.Application.Common.Dtos.Request;
+using UserManagement.Application.Common.Dtos.Response;
 using UserManagement.Domain.Entities;
 
 namespace UserManagement.Application.Common.Mapping
@@ -33,6 +35,60 @@ namespace UserManagement.Application.Common.Mapping
                 .ForMember(des => des.Bio, opt => opt.MapFrom(src => src.Bio))
                 .ReverseMap();
 
+            CreateMap<UserManagement.Domain.Entities.User, UserReponse>()
+                .ForMember(des => des.Id, opt => opt.MapFrom(src => src.Id))
+                .ForMember(des => des.Email, opt => opt.MapFrom(src => src.Email))
+                .ForMember(des => des.Name, opt => opt.MapFrom(src => src.Name))
+                .ForMember(des => des.Headline, opt => opt.MapFrom(src => src.Headline))
+                .ForMember(des => des.PhoneNumber, opt => opt.MapFrom(src => src.PhoneNumber))
+                .ForMember(des => des.TwitterUrl, opt => opt.MapFrom(src => src.TwitterUrl))
+                .ForMember(des => des.FacebookUrl, opt => opt.MapFrom(src => src.FacebookUrl))
+                .ForMember(des => des.InstaUrl, opt => opt.MapFrom(src => src.InstaUrl))
+                .ForMember(des => des.LinkedInUrl, opt => opt.MapFrom(src => src.LinkedInUrl))
+                .ForMember(des => des.ImageUrl, opt => opt.MapFrom(src => src.ImageUrl))
+                .ForMember(des => des.IsBusinessPartner, opt => opt.MapFrom(src => src.IsBusinessPartner))
+                .ForMember(des => des.AdvisorId, opt => opt.MapFrom(src => src.AdvisorId))
+                .ForMember(des => des.IsActive, opt => opt.MapFrom(src => src.IsActive))
+                .ForMember(des => des.CreatedOn, opt => opt.MapFrom(src => src.CreatedOn))
+                .ForMember(des => des.Bio, opt => opt.MapFrom(src => src.Bio))
+                .ReverseMap();
+
+            CreateMap<UserManagement.Domain.Entities.User, UserRequest>()
+               .ForMember(des => des.Id, opt => opt.MapFrom(src => src.Id))
+               .ForMember(des => des.Email, opt => opt.MapFrom(src => src.Email))
+               .ForMember(des => des.Name, opt => opt.MapFrom(src => src.Name))
+               .ForMember(des => des.Headline, opt => opt.MapFrom(src => src.Headline))
+               .ForMember(des => des.PhoneNumber, opt => opt.MapFrom(src => src.PhoneNumber))
+               .ForMember(des => des.TwitterUrl, opt => opt.MapFrom(src => src.TwitterUrl))
+               .ForMember(des => des.FacebookUrl, opt => opt.MapFrom(src => src.FacebookUrl))
+               .ForMember(des => des.InstaUrl, opt => opt.MapFrom(src => src.InstaUrl))
+               .ForMember(des => des.LinkedInUrl, opt => opt.MapFrom(src => src.LinkedInUrl))
+               .ForMember(des => des.ImageUrl, opt => opt.MapFrom(src => src.ImageUrl))
+               .ForMember(des => des.IsBusinessPartner, opt => opt.MapFrom(src => src.IsBusinessPartner))
+               .ForMember(des => des.AdvisorId, opt => opt.MapFrom(src => src.AdvisorId))
+               .ForMember(des => des.IsActive, opt => opt.MapFrom(src => src.IsActive))
+               .ForMember(des => des.CreatedOn, opt => opt.MapFrom(src => src.CreatedOn))
+               .ForMember(des => des.Bio, opt => opt.MapFrom(src => src.Bio))
+               .ReverseMap();
+
+            CreateMap<UserDto, UserReponse>()
+                .ForMember(des => des.Id, opt => opt.MapFrom(src => src.Id))
+                .ForMember(des => des.Email, opt => opt.MapFrom(src => src.Email))
+                .ForMember(des => des.Name, opt => opt.MapFrom(src => src.Name))
+                .ForMember(des => des.Headline, opt => opt.MapFrom(src => src.Headline))
+                .ForMember(des => des.PhoneNumber, opt => opt.MapFrom(src => src.PhoneNumber))
+                .ForMember(des => des.TwitterUrl, opt => opt.MapFrom(src => src.TwitterUrl))
+                .ForMember(des => des.FacebookUrl, opt => opt.MapFrom(src => src.FacebookUrl))
+                .ForMember(des => des.InstaUrl, opt => opt.MapFrom(src => src.InstaUrl))
+                .ForMember(des => des.LinkedInUrl, opt => opt.MapFrom(src => src.LinkedInUrl))
+                .ForMember(des => des.ImageUrl, opt => opt.MapFrom(src => src.ImageUrl))
+                .ForMember(des => des.IsBusinessPartner, opt => opt.MapFrom(src => src.IsBusinessPartner))
+                .ForMember(des => des.AdvisorId, opt => opt.MapFrom(src => src.AdvisorId))
+                .ForMember(des => des.IsActive, opt => opt.MapFrom(src => src.IsActive))
+                .ForMember(des => des.CreatedOn, opt => opt.MapFrom(src => src.CreatedOn))
+                .ForMember(des => des.ModifiedOn, opt => opt.MapFrom(src => src.ModifiedOn))
+                .ForMember(des => des.Bio, opt => opt.MapFrom(src => src.Bio))
+                .ReverseMap();
 
             CreateMap<UserManagement.Domain.Entities.Interest, InterestDto>()
                 .ForMember(des => des.Id, opt => opt.MapFrom(src => src.Id))
@@ -110,6 +166,22 @@ namespace UserManagement.Application.Common.Mapping
                 .ForMember(des => des.ModifiedOn, opt => opt.MapFrom(src => src.ModifiedOn))
                 .ForMember(des => des.IsDeleted, opt => opt.MapFrom(src => src.IsDeleted))
                 .ForMember(des => des.CompanyIndustries, opt => opt.MapFrom(src => src.CompanyIndustries))
+                .ReverseMap();
+
+            CreateMap<UserManagement.Domain.Entities.Company, CompanyRequest>()
+                .ForMember(des => des.Id, opt => opt.MapFrom(src => src.Id))
+                .ForMember(des => des.UserId, opt => opt.MapFrom(src => src.UserId))
+                .ForMember(des => des.Name, opt => opt.MapFrom(src => src.Name))
+                .ForMember(des => des.ImageUrl, opt => opt.MapFrom(src => src.ImageUrl))
+                .ForMember(des => des.Position, opt => opt.MapFrom(src => src.Position))
+                .ForMember(des => des.Address, opt => opt.MapFrom(src => src.Address))
+                .ForMember(des => des.Zipcode, opt => opt.MapFrom(src => src.Zipcode))
+                .ForMember(des => des.City, opt => opt.MapFrom(src => src.City))
+                .ForMember(des => des.Country, opt => opt.MapFrom(src => src.Country))
+                .ForMember(des => des.WebsiteUrl, opt => opt.MapFrom(src => src.WebsiteUrl))
+                .ForMember(des => des.CompanyType, opt => opt.MapFrom(src => src.CompanyType))
+                .ForMember(des => des.CompanyIndustries, opt => opt.MapFrom(src => src.CompanyIndustries))
+                .ForMember(des => des.IsActive, opt => opt.MapFrom(src => src.IsActive))
                 .ReverseMap();
         }
     }

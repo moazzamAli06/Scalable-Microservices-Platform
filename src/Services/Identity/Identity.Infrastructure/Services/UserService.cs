@@ -130,7 +130,7 @@ namespace Identity.Infrastructure.Services
 					await _userManager.AddClaimAsync(user, new Claim(nameof(Constant.Permission), permission));
 				}
 
-				var userOnboardEvent = new IdentityUserOnboardedIntegrationEvent(user.Id.ToString(), user.Email, request.Plan);
+				var userOnboardEvent = new IdentityUserOnboardedIntegrationEvent(user.Id.ToString(), user.Email, user.Name, request.Plan);
 
 				await _identityIntegrationEventService.SaveEventAndIdentityContextChangesAsync(userOnboardEvent);
 

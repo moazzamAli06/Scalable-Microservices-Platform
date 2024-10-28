@@ -9,6 +9,8 @@ namespace UserManagement.Domain.Entities
     public class User:BaseEntity
     {
         public string Email { get; set; }
+        public string Name { get; set; }
+        public string? Headline { get; set; }
         public string? PhoneNumber { get; set; }
         public string? LinkedInUrl { get; set; }
         public string? FacebookUrl { get; set; }

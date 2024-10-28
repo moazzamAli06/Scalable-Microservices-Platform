@@ -4,6 +4,7 @@ using Promentum.Shared.Common.Contract;
 using UserManagement.Application.Common.Contracts;
 using UserManagement.Application.Common.Dtos;
 using UserManagement.Application.Common.Dtos.Request;
+using UserManagement.Application.Common.Dtos.Response;
 
 namespace UserManagement.API.Controllers
 {
@@ -38,7 +39,7 @@ namespace UserManagement.API.Controllers
         }
 
         //[HttpPost]
-        //public async Task<IActionResult> CreateUser([FromBody] UserDto userDto)
+        //public async Task<IActionResult> CreateUser([FromBody] UserRequest model)
         //{
         //    if (!ModelState.IsValid)
         //    {
@@ -47,17 +48,17 @@ namespace UserManagement.API.Controllers
         //    }
 
         //    _logger.LogInformation("API call: CreateUser");
-        //    var result = await _userService.CreateUserAsync(userDto);
+        //    var result = await _userService.CreateUserAsync(model);
         //    return CreatedAtAction(nameof(GetUser), new { id = result.Data.Id }, result);
         //}
 
         [HttpPut("{id}")]
-        public async Task<IActionResult> UpdateUser(Guid id, [FromBody] UserDto userDto)
+        public async Task<IActionResult> UpdateUser(Guid id, [FromBody] UserRequest model)
         {
-            if (id != userDto.Id)
+            if (id != model.Id)
             {
                 _logger.LogWarning("API call: UpdateUser with mismatched ID");
-                return BadRequest("User ID mismatch");
+                return BadRequest(ResponseMessages.ErrorUserIdMissmatch);
             }
 
             if (!ModelState.IsValid)
@@ -67,7 +68,7 @@ namespace UserManagement.API.Controllers
             }
 
             _logger.LogInformation($"API call: UpdateUser with ID {id}");
-            var result = await _userService.UpdateUserAsync(userDto);
+            var result = await _userService.UpdateUserAsync(model);
             return result.Success ? Ok(result) : NotFound(result.Message);
         }
 
@@ -77,7 +78,7 @@ namespace UserManagement.API.Controllers
             if (id != model.UserId)
             {
                 _logger.LogWarning("API call: UpdateUserProfile with mismatched userID");
-                return BadRequest("User userID mismatch");
+                return BadRequest(ResponseMessages.ErrorUserIdMissmatch);
             }
 
             if (!ModelState.IsValid)
