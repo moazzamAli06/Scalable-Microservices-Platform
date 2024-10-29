@@ -72,6 +72,15 @@ services:
       EventBusPassword: "guest"
       EventBusRetryCount: 5
       QueueName: "Identity_Queue"
+      JwtSettings_SecurityKey: "VH8c5X1iI8Zm+Y4aFDCDCWSyKpOBzBVPtt0rtzCjExCeuE6dEnOPp3guWGGp1ZGipOtK93dS2JhZHv3G"
+      JwtSettings_Issuer: "http://identity-service"
+      JwtSettings_SessionTimeStamp: 120
+      JwtSettings_AccessTokenExpiryMinutes: 30
+      JwtSettings_RefreshTokenExpiryDays: 15
+      # Redis_Host: "db-caching-fra1-11916-do-user-17314231-0.i.db.ondigitalocean.com"
+      # Redis_Port: "25061"
+      # Redis_Password: "AVNS_e-Lc6MHdQbXMhSCnbl1"
+
     ports:
       #- "6001:443"
       - "6101:80"
@@ -94,6 +103,11 @@ services:
       - EventBusPassword=guest
       - EventBusRetryCount=5
       - QueueName=UserManagement_Queue
+      - JwtSettings_SecurityKey=VH8c5X1iI8Zm+Y4aFDCDCWSyKpOBzBVPtt0rtzCjExCeuE6dEnOPp3guWGGp1ZGipOtK93dS2JhZHv3G
+      - JwtSettings_Issuer=http://identity-service
+      - JwtSettings_SessionTimeStamp=120
+      - JwtSettings_AccessTokenExpiryMinutes=30
+      - JwtSettings_RefreshTokenExpiryDays=15
     ports:
       #- "6002:443"
       - "6102:80"
@@ -116,6 +130,11 @@ services:
       - EventBusPassword=guest
       - EventBusRetryCount=5
       - QueueName=Subscription_Queue
+      - JwtSettings_SecurityKey=VH8c5X1iI8Zm+Y4aFDCDCWSyKpOBzBVPtt0rtzCjExCeuE6dEnOPp3guWGGp1ZGipOtK93dS2JhZHv3G
+      - JwtSettings_Issuer=http://identity-service
+      - JwtSettings_SessionTimeStamp=120
+      - JwtSettings_AccessTokenExpiryMinutes=30
+      - JwtSettings_RefreshTokenExpiryDays=15
     ports:
       #- "6003:443"
       - "6103:80"
@@ -139,6 +158,11 @@ services:
       - EventBusRetryCount=5
       - QueueName=Network_Queue
       - RedisConnection=redis:6379
+      - JwtSettings_SecurityKey=VH8c5X1iI8Zm+Y4aFDCDCWSyKpOBzBVPtt0rtzCjExCeuE6dEnOPp3guWGGp1ZGipOtK93dS2JhZHv3G
+      - JwtSettings_Issuer=http://identity-service
+      - JwtSettings_SessionTimeStamp=120
+      - JwtSettings_AccessTokenExpiryMinutes=30
+      - JwtSettings_RefreshTokenExpiryDays=15
     ports:
       #- "6004:443"
       - "6104:80"
@@ -162,6 +186,11 @@ services:
       - EventBusRetryCount=5
       - QueueName=Notification_Queue
       - RedisConnection=redis:6379
+      - JwtSettings_SecurityKey=VH8c5X1iI8Zm+Y4aFDCDCWSyKpOBzBVPtt0rtzCjExCeuE6dEnOPp3guWGGp1ZGipOtK93dS2JhZHv3G
+      - JwtSettings_Issuer=http://identity-service
+      - JwtSettings_SessionTimeStamp=120
+      - JwtSettings_AccessTokenExpiryMinutes=30
+      - JwtSettings_RefreshTokenExpiryDays=15
       # - MailSettings__DisplayName=PROMENTUM Administration
       # - MailSettings__EmailFrom=alva@PROMENTUM.com
       # - MailSettings__SmtpUser=alva@PROMENTUM.com
@@ -193,6 +222,11 @@ services:
       - EventBusPassword=guest
       - EventBusRetryCount=5
       - QueueName=Resource_Queue
+      - JwtSettings_SecurityKey=VH8c5X1iI8Zm+Y4aFDCDCWSyKpOBzBVPtt0rtzCjExCeuE6dEnOPp3guWGGp1ZGipOtK93dS2JhZHv3G
+      - JwtSettings_Issuer=http://identity-service
+      - JwtSettings_SessionTimeStamp=120
+      - JwtSettings_AccessTokenExpiryMinutes=30
+      - JwtSettings_RefreshTokenExpiryDays=15
     ports:
       #- "6005:443"
       - "6105:80"

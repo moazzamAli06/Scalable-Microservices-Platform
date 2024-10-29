@@ -63,8 +63,22 @@ namespace Identity.API.Controllers
 				return Unauthorized();
 			}
 		}
+        [HttpPost("logout")]
+        public async Task<IActionResult> Logout([FromBody] string sessionId)
+        {
+            if (string.IsNullOrEmpty(sessionId)) return BadRequest("Invalid session");
 
-		[HttpPost("refresh-token")]
+            try
+            {
+                await _userService.Logout(sessionId);
+                return Ok(new { message = "Logged out successfully" });
+            }
+            catch (Exception)
+            {
+                return Unauthorized();
+            }
+        }
+        [HttpPost("refresh-token")]
 		public async Task<IActionResult> RefreshToken([FromBody] RefreshTokenRequest request)
 		{
 			if (request == null)
