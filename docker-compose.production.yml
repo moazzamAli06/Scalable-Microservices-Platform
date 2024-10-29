@@ -77,6 +77,9 @@ services:
       JwtSettings_SessionTimeStamp: 120
       JwtSettings_AccessTokenExpiryMinutes: 30
       JwtSettings_RefreshTokenExpiryDays: 15
+      # Redis_Host: "db-caching-fra1-11916-do-user-17314231-0.i.db.ondigitalocean.com"
+      # Redis_Port: "25061"
+      # Redis_Password: "AVNS_e-Lc6MHdQbXMhSCnbl1"
 
     ports:
       #- "6001:443"
