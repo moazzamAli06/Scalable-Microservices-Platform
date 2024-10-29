@@ -9,12 +9,14 @@ using Identity.Persistence;
 using Identity.Persistence.Seeds;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using Moq;
 using Newtonsoft.Json.Linq;
 using Promentum.Shared.Common.Exceptions;
 using Promentum.Shared.Settings;
+using StackExchange.Redis;
 using System.Security.Claims;
 
 namespace Identity.Test
@@ -29,14 +31,17 @@ namespace Identity.Test
 		private readonly Mock<IIdentityIntegrationEventService> _identityIntegrationEventService;
 		private readonly Mock<UserManager<ApplicationUser>> _userManagerMock;
 		private readonly Mock<IOptions<ApplicationUrlSettings>> _applicationUrlSettingsMock;
+        private readonly Mock<IConfiguration> _configurationMock;
+		private readonly Mock<IConnectionMultiplexer> _redisMock;
 
-		private readonly UserService _userService;
+        private readonly UserService _userService;
 		public UserServiceTests()
 		{
 			var _options = new DbContextOptionsBuilder<ApplicationDbContext>()
 			.UseInMemoryDatabase(databaseName: "TestDatabase")
 			.Options;
-			_mapperMock = new Mock<IMapper>();
+            _configurationMock = new Mock<IConfiguration>();
+            _redisMock = new Mock<IConnectionMultiplexer>();
 			_contextMock = new Mock<ApplicationDbContext>(_options);
 			_loggerMock = new Mock<ILogger<UserService>>();
 			_jwtHandlerServiceMock = new Mock<IJwtHandlerService>();
@@ -72,7 +77,9 @@ namespace Identity.Test
 				_jwtHandlerServiceMock.Object,
 				_userManagerMock.Object,
 				_applicationUrlSettingsMock.Object,
-                _identityIntegrationEventService.Object);
+                _identityIntegrationEventService.Object,
+                _redisMock.Object,
+                _configurationMock.Object);
 		}
 		[Fact]
 		public async Task Register_WithValidData_ReturnsSuccessResult()
@@ -95,8 +102,9 @@ namespace Identity.Test
 				AccessToken = "access_token",
 				RefreshToken = new RefreshToken { TokenString = "refresh_token" }
 			};
+            var sessionId = Guid.NewGuid().ToString();
 
-			_jwtHandlerServiceMock.Setup(x => x.GetTokenAsync(It.IsAny<ApplicationUser>())).ReturnsAsync(jwtToken);
+            _jwtHandlerServiceMock.Setup(x => x.GetTokenAsync(It.IsAny<ApplicationUser>(), sessionId)).ReturnsAsync(jwtToken);
 
 			// Act
 			var result = await _userService.Register(registerModel);
@@ -190,7 +198,8 @@ namespace Identity.Test
 				.ReturnsAsync(user);
 			_userManagerMock.Setup(um => um.CheckPasswordAsync(user, password))
 				.ReturnsAsync(true);
-			_jwtHandlerServiceMock.Setup(j => j.GetTokenAsync(user))
+            var sessionId = Guid.NewGuid().ToString();
+            _jwtHandlerServiceMock.Setup(j => j.GetTokenAsync(user, sessionId))
 				.ReturnsAsync(jwt);
 
 			// Act

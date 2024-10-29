@@ -37,8 +37,10 @@ namespace Notification.API
             services.ConfigureAuthentication(Configuration);
 
             // Configuring Authorization
-
             services.ConfigureAuthorization(Configuration);
+
+            // Configuring Redis Server
+            services.ConfigureRedisCache(Environment, Configuration);
 
             // Configuring CORS policies
             services.ConfigureCorsPolicy(Configuration, "AllowAll");

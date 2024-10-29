@@ -33,14 +33,15 @@ namespace UserManagement.API
             services.RegisterAppSettings(Configuration);
             // Configuring database
             services.ConfigureDatabase(Configuration);
-
+            // Configuring Redis Server
+            services.ConfigureRedisCache(Environment, Configuration);
             // Configuring Authentication
             services.ConfigureAuthentication(Configuration);
 
             // Configuring Authorization
-
             services.ConfigureAuthorization(Configuration);
 
+           
             // Configuring CORS policies
             services.ConfigureCorsPolicy(Configuration, "AllowAll");
 

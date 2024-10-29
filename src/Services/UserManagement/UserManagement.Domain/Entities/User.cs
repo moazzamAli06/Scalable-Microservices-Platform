@@ -24,7 +24,7 @@ namespace UserManagement.Domain.Entities
         public bool IsPhoneNumberVisible { get; set; } = false;
         public bool IsSocialMediaUrlVisible { get; set; } = false;
         public bool IsActive { get; set; }
-        public string Bio { get; set; }
+        public string? Bio { get; set; }
         public virtual ICollection<UserGroup> UserGroups { get; set; }
         public virtual ICollection<Company> Companies { get; set; }
         public virtual ICollection<UserInterest> UserInterests { get; set; }
