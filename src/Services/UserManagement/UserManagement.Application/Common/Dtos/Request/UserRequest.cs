@@ -27,6 +27,6 @@ namespace UserManagement.Application.Common.Dtos.Request
         public bool IsActive { get; set; }
         public DateTimeOffset? CreatedOn { get; set; }
         public DateTimeOffset? ModifiedOn { get; set; }
-        public string Bio { get; set; }
+        public string? Bio { get; set; }
     }
 }

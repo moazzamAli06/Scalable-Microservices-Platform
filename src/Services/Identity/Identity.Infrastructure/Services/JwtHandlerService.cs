@@ -35,9 +35,9 @@ namespace Identity.Infrastructure.Services
 			_userManager = userManager;
 		}
 
-		public async Task<JwtAuthResult> GetTokenAsync(ApplicationUser user)
+		public async Task<JwtAuthResult> GetTokenAsync(ApplicationUser user, string sessionId)
 		{
-			var claims = await GetClaimsAsync(user);
+			var claims = await GetClaimsAsync(user, sessionId);
 			var jwt = new JwtSecurityToken(
 			issuer: _jwtSettings.Issuer,
 				//audience: _jwtSettings.Audience.ToImmutableArray(),
@@ -62,15 +62,16 @@ namespace Identity.Infrastructure.Services
 			};
 		}
 
-		private async Task<List<Claim>> GetClaimsAsync(ApplicationUser user)
+		private async Task<List<Claim>> GetClaimsAsync(ApplicationUser user, string sessionId)
 		{
 			var claims = new List<Claim>
 			{
 				//new Claim(JwtRegisteredClaimNames.Jti, Guid.NewGuid().ToString()),
-				//new Claim(JwtRegisteredClaimNames.Sub, user.UserName),
+				
 				//new Claim(JwtRegisteredClaimNames.Iss, GetConfigurationValue("JwtSettings:Issuer")),
-				new Claim(ClaimTypes.Name, user.UserName),
-				new Claim(ClaimTypes.Sid, user.Id.ToString()),
+				new Claim(JwtRegisteredClaimNames.Sub, user.Id.ToString()),
+                new Claim(ClaimTypes.Name, user.UserName),
+				new Claim(ClaimTypes.Sid, sessionId),
 
 			};
 
@@ -88,7 +89,7 @@ namespace Identity.Infrastructure.Services
 			return claims;
 		}
 
-		public async Task<JwtAuthResult> Refresh(string userId, string accessToken)
+		public async Task<JwtAuthResult> Refresh(string userId, string accessToken, string sessionId)
 		{
 			var (principal, jwtToken) = DecodeJwtToken(accessToken);
 			if (jwtToken == null || !jwtToken.Header.Alg.Equals(SecurityAlgorithms.HmacSha256Signature, StringComparison.OrdinalIgnoreCase))
@@ -106,7 +107,7 @@ namespace Identity.Infrastructure.Services
 				throw new SecurityTokenException("Invalid token");
 			}
 
-			return await GetTokenAsync(user);
+			return await GetTokenAsync(user, sessionId);
 		}
 
 		private (ClaimsPrincipal, JwtSecurityToken?) DecodeJwtToken(string token)

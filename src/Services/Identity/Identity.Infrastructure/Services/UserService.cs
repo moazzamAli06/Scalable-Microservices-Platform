@@ -13,6 +13,7 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.WebUtilities;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Configuration.UserSecrets;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
@@ -22,11 +23,13 @@ using Newtonsoft.Json;
 using Polly;
 using Promentum.Shared.Common.Exceptions;
 using Promentum.Shared.Settings;
+using StackExchange.Redis;
 using System;
 using System.Collections.Generic;
 using System.Diagnostics.Eventing.Reader;
 using System.Linq;
 using System.Reflection;
+using System.Runtime.CompilerServices;
 using System.Security.Claims;
 using System.Text;
 using System.Threading.Tasks;
@@ -37,24 +40,27 @@ namespace Identity.Infrastructure.Services
 	{
 		private readonly IMapper _mapper;
 		private readonly ApplicationDbContext _context;
-		private readonly ILogger<UserService> _logger;
+        private readonly IDatabase _redisCache;
+        private readonly ILogger<UserService> _logger;
 		private readonly IJwtHandlerService _jwtHandlerService;
 		private readonly UserManager<ApplicationUser> _userManager;
 		private readonly ApplicationUrlSettings _applicationUrlSettings;
 		private readonly IIdentityIntegrationEventService _identityIntegrationEventService;
-
+		private readonly IConfiguration _configuration;
 		public UserService(
 			IMapper mapper,
 			ApplicationDbContext applicationDbContext,
 			ILogger<UserService> logger,
-			IJwtHandlerService jwtHandlerService, UserManager<ApplicationUser> userManager, IOptions<ApplicationUrlSettings> applicationUrlSettings, IIdentityIntegrationEventService identityIntegrationEventService)
+			IJwtHandlerService jwtHandlerService, UserManager<ApplicationUser> userManager, IOptions<ApplicationUrlSettings> applicationUrlSettings, IIdentityIntegrationEventService identityIntegrationEventService, IConnectionMultiplexer redis, IConfiguration configuration)
 		{
 			_mapper = mapper;
 			_context = applicationDbContext;
 			_logger = logger;
 			_jwtHandlerService = jwtHandlerService;
 			_userManager = userManager;
-			_applicationUrlSettings = applicationUrlSettings.Value;
+            _redisCache = redis.GetDatabase();
+			_configuration = configuration;
+            _applicationUrlSettings = applicationUrlSettings.Value;
 			_identityIntegrationEventService = identityIntegrationEventService;
 		}
 		public async Task<GenericResponse<LoginResult>> Login(string email, string password)
@@ -64,7 +70,12 @@ namespace Identity.Infrastructure.Services
 				var user = await _userManager.FindByNameAsync(email);
 				if (user == null || !await _userManager.CheckPasswordAsync(user, password))
 					throw new ApiException("Invalid Email or Password.");
-				var jwt = await _jwtHandlerService.GetTokenAsync(user);
+
+                // Generate a unique session ID and store it in Redis with user information
+                var sessionId = Guid.NewGuid().ToString();
+                await _redisCache.StringSetAsync(sessionId, user.Id.ToString(), TimeSpan.FromMinutes(int.TryParse(_configuration["JwtSettings:SessionTimeStamp"], out var sessionTimeout) ? sessionTimeout : 60));
+
+                var jwt = await _jwtHandlerService.GetTokenAsync(user, sessionId);
 
 				if (jwt != null && jwt.RefreshToken != null)
 				{
@@ -144,9 +155,13 @@ namespace Identity.Infrastructure.Services
 
 				await _identityIntegrationEventService.PublishThroughEventBusAsync(welcomeGreetingEvent);
 
-				//await transaction.CommitAsync();
+                //await transaction.CommitAsync();
 
-				var jwt = await _jwtHandlerService.GetTokenAsync(user);
+                // Generate a unique session ID and store it in Redis with user information
+                var sessionId = Guid.NewGuid().ToString();
+                await _redisCache.StringSetAsync(sessionId, user.Id.ToString(), TimeSpan.FromMinutes((int.TryParse(_configuration["JwtSettings:SessionTimeStamp"], out var sessionTimeout) ? sessionTimeout : 60)));
+
+                var jwt = await _jwtHandlerService.GetTokenAsync(user, sessionId);
 
 				if (jwt != null && jwt.RefreshToken != null)
 				{
@@ -198,8 +213,11 @@ namespace Identity.Infrastructure.Services
 
 			try
 			{
-				var validToken = await _context.RefreshTokens.FirstAsync(x => x.Token == request.RefreshToken && x.Revoked == null);
-				var jwtResult = await _jwtHandlerService.Refresh(validToken.UserId.ToString(), request.AccessToken);
+                var validToken = await _context.RefreshTokens.FirstAsync(x => x.Token == request.RefreshToken && x.Revoked == null);
+                // Generate a unique session ID and store it in Redis with user information
+                var sessionId = Guid.NewGuid().ToString();
+                await _redisCache.StringSetAsync(sessionId, validToken.UserId.ToString(), TimeSpan.FromMinutes((int.TryParse(_configuration["JwtSettings:SessionTimeStamp"], out var sessionTimeout) ? sessionTimeout : 60)));
+                var jwtResult = await _jwtHandlerService.Refresh(validToken.UserId.ToString(), request.AccessToken, sessionId);
 				if (jwtResult != null && jwtResult.RefreshToken != null)
 				{
 					await AddOrUpdateRefreshTokenAsync(validToken.UserId, jwtResult.RefreshToken);
@@ -333,6 +351,11 @@ namespace Identity.Infrastructure.Services
 			else
 				return false;
 
+		}
+
+		public async Task Logout(string sessionId)
+		{
+			_redisCache.KeyDelete(sessionId);
 		}
 		//public Task<bool> IsUserAllowedToLogin(string userName)
 		//{

@@ -25,7 +25,8 @@ namespace Identity.Application.Common.Contracts
 		//Task<GenericResponse<string>> ResendResetPasswordEmail(string userEmail);
 		//Task<bool> IsUserAllowedToLogin(string userName);
 		Task<bool> IsUserActive(string userName);
-		//Task CheckAndDeleteUsers(CancellationToken cancellationToken);
-		//Task<string> GetUserEmail(string userId);
-	}
+		Task Logout(string sessionId);
+        //Task CheckAndDeleteUsers(CancellationToken cancellationToken);
+        //Task<string> GetUserEmail(string userId);
+    }
 }
