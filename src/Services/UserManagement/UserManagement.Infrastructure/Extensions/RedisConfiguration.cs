@@ -1,6 +1,7 @@
 ﻿using Microsoft.AspNetCore.Hosting;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Hosting;
 using StackExchange.Redis;
 using System;
 using System.Collections.Generic;
@@ -16,13 +17,33 @@ namespace UserManagement.Infrastructure.Extensions
            IWebHostEnvironment hostingEnvironment,
            IConfiguration configuration)
         {
-            // Retrieve the Redis connection string from the configuration
-            var redisConnectionString = configuration.GetSection("RedisConnection").Value ?? "localhost:6379";
-            services.AddSingleton<IConnectionMultiplexer>(sp =>
-                ConnectionMultiplexer.Connect(redisConnectionString));
+            var options = new ConfigurationOptions();
 
-            // Register IDatabase for dependency injection
-            services.AddScoped<IDatabase>(sp => sp.GetRequiredService<IConnectionMultiplexer>().GetDatabase());
+            // Retrieve the Redis connection string from the configuration
+            if (hostingEnvironment.IsDevelopment())
+            {
+                var redisConnectionString = "localhost:6379";
+                options = ConfigurationOptions.Parse(redisConnectionString);
+            }
+            else
+            {
+                options = new ConfigurationOptions
+                {
+                    EndPoints = { string.Format("{0}:{1}", configuration.GetSection("Redis:Host").Value, configuration.GetSection("Redis:Port").Value) },
+                    Password = configuration.GetSection("Redis:Password").Value,
+                    Ssl = true,
+                    SslHost = configuration.GetSection("Redis:Host").Value,
+                    AbortOnConnectFail = false,
+                    ConnectTimeout = 10000,
+                    SyncTimeout = 10000,
+                    ConnectRetry = 5,
+                    ReconnectRetryPolicy = new ExponentialRetry(5000)
+                };
+            }
+
+
+            services.AddSingleton<IConnectionMultiplexer>(sp =>
+                ConnectionMultiplexer.Connect(options));
 
             return services;
         }

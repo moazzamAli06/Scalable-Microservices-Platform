@@ -93,7 +93,7 @@ namespace Identity.Infrastructure.Services
 					Message = "Login successful",
 				};
 			}
-			catch (Exception)
+			catch (Exception ex)
 			{
 				throw;
 			}
