@@ -22,7 +22,7 @@ namespace UserManagement.Infrastructure.Extensions
             // Retrieve the Redis connection string from the configuration
             if (hostingEnvironment.IsDevelopment())
             {
-                var redisConnectionString = "localhost:6379";
+                var redisConnectionString = configuration.GetSection("RedisConnection").Value ?? "localhost:6379";
                 options = ConfigurationOptions.Parse(redisConnectionString);
             }
             else
