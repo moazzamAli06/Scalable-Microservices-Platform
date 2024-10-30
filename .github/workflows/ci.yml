@@ -6,12 +6,11 @@ on:
       - development
       - staging
       - master
-  pull_request:
-    branches:
-      - deployment
-      - development
-      - staging
-      - master
+  # pull_request:
+  #   branches:
+  #     - development
+  #     - staging
+  #     - master
 
 jobs:
   build-and-test:
@@ -25,7 +24,7 @@ jobs:
           - 2375:2375
         env:
           DOCKER_TLS_CERTDIR: ""
-    
+
     env:
       K8_ENV: ${{ github.ref_name == 'master' && 'prod' || github.ref_name == 'staging' && 'staging' || 'dev' }}
 
@@ -130,12 +129,12 @@ jobs:
         run: |
           cd src/Services/Network/Network.API
           dotnet test --logger:trx
-    
+
       #- name: Run Unit Tests for Resource Service
-       # run: |
-        #  cd src/Services/Resource/Resource.API
-        #  dotnet test --logger:trx
-      
+      # run: |
+      #  cd src/Services/Resource/Resource.API
+      #  dotnet test --logger:trx
+
       # Update deployment repository with new image tag
       - name: Update Deployment Repository
         env:
@@ -147,7 +146,7 @@ jobs:
           # Verify the correct paths by listing files (optional but recommended for debugging)
           echo "Listing the directory structure to verify paths:"
           #find .
-          
+
           # Update the image tag for Identity Service
           cd nginx
           sed -i "s|image: ${{ secrets.DOCKER_USERNAME }}/webnginxapigw:.*|image: ${{ secrets.DOCKER_USERNAME }}/webnginxapigw:k8-${{env.K8_ENV}}-${{ github.sha }}|g" deployment.yaml
@@ -156,12 +155,12 @@ jobs:
           cd ..
           cd identity-service
           sed -i "s|image: ${{ secrets.DOCKER_USERNAME }}/identityapi:.*|image: ${{ secrets.DOCKER_USERNAME }}/identityapi:k8-${{env.K8_ENV}}-${{ github.sha }}|g" deployment.yaml
-          
+
           # Update the image tag for User Management Service
           cd ..
           cd usermanagement-service
           sed -i "s|image: ${{ secrets.DOCKER_USERNAME }}/usermanagementapi:.*|image: ${{ secrets.DOCKER_USERNAME }}/usermanagementapi:k8-${{env.K8_ENV}}-${{ github.sha }}|g" deployment.yaml
-          
+
           # Update the image tag for Subscription Service
           cd ..
           cd subscription-service
@@ -188,7 +187,7 @@ jobs:
           git add .
           git commit -m "Update services image tag to k8-${{env.K8_ENV}}-${{ github.sha }}"
           #git push origin main 
-          
+
           # Change branch name if necessary
           # Use branch-specific push command
           if [[ "${{ github.ref }}" == "refs/heads/development" ]]; then
@@ -198,7 +197,7 @@ jobs:
           elif [[ "${{ github.ref }}" == "refs/heads/main" ]]; then
             git push origin main
           fi
-      
+
       # Set environment based on branch
       - name: Set Environment Variable
         if: github.ref_name == 'development' || github.ref_name == 'staging' || github.ref_name == 'master'
@@ -219,16 +218,16 @@ jobs:
         run: |
           curl -sL https://github.com/digitalocean/doctl/releases/download/v1.73.0/doctl-1.73.0-linux-amd64.tar.gz | tar -xzv
           sudo mv doctl /usr/local/bin
- 
+
       # Authenticate doctl using API token from secrets
       - name: Authenticate doctl
         run: doctl auth init -t ${{ secrets.DO_API_TOKEN }}
- 
+
       # Deploy directly using doctl with inline spec, including Docker image
       - name: Deploy to DigitalOcean App Platform
         run: |
           doctl apps update ${{ secrets.DO_CLIENTAPP_ID }} --spec - <<EOF
-          name: "promentum-webapp"
+          name: "promentum-${{env.K8_ENV}}-webapp"
           services:
             - name: web
               image:
