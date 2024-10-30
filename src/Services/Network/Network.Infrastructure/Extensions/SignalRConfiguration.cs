@@ -10,18 +10,43 @@ using System.Threading.Tasks;
 using StackExchange.Redis;
 using Microsoft.AspNetCore.SignalR;
 using Network.Infrastructure.Services;
+using Microsoft.AspNetCore.Hosting;
+using Microsoft.Extensions.Hosting;
 
 namespace Network.Infrastructure.Extensions
 {
     public static class SignalRConfiguration
     {
-        public static IServiceCollection AddSignalR(this IServiceCollection services, IConfiguration configuration)
+        public static IServiceCollection AddSignalR(this IServiceCollection services, IWebHostEnvironment hostingEnvironment, IConfiguration configuration)
         {
-            services.AddSignalR()
-            .AddStackExchangeRedis("connectionString", options =>
+            var options = new ConfigurationOptions();
+
+            // Retrieve the Redis connection string from the configuration
+            if (hostingEnvironment.IsDevelopment())
             {
-                options.Configuration.ChannelPrefix = RedisChannel.Literal("MyApp");
-            });
+                var redisConnectionString = configuration.GetSection("RedisConnection").Value ?? "localhost:6379";
+                options = ConfigurationOptions.Parse(redisConnectionString);
+            }
+            else
+            {
+                options = new ConfigurationOptions
+                {
+
+                    Password = configuration.GetSection("Redis:Password").Value,
+                    Ssl = true,
+                    SslHost = configuration.GetSection("Redis:Host").Value,
+                    AbortOnConnectFail = false, // Optional: Prevent the app from crashing if Redis is unavailable
+                    ConnectTimeout = 10000,
+                    SyncTimeout = 10000,
+                    ConnectRetry = 5,
+                    ReconnectRetryPolicy = new ExponentialRetry(5000),
+                    ChannelPrefix = RedisChannel.Literal("Promentum")
+                };
+            }
+
+
+            services.AddSignalR()
+            .AddStackExchangeRedis(sp => ConnectionMultiplexer.Connect(options));
 
             services.AddSingleton<IUserConnectionManager, RedisUserConnectionManager>();
             services.AddScoped<NetworkHub>();
