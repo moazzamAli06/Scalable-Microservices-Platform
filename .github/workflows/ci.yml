@@ -143,7 +143,7 @@ jobs:
           git clone https://${{ secrets.PAT }}@github.com/Moazzam06/Promentum-App-Config.git
 
           #git checkout -b ${{ github.ref_name }} || git checkout ${{ github.ref_name }}
-          git branch --set-upstream-to=origin/${{ github.ref_name }} ${{ github.ref_name }}
+          
 
           # Verify the correct paths by listing files (optional but recommended for debugging)
           echo "Listing the directory structure to verify paths:"
@@ -187,6 +187,7 @@ jobs:
           cd ../../../
           git config user.name "Moazzam06"
           git config user.email "mma@quantumcph.com"
+          git branch --set-upstream-to=origin/${{ github.ref_name }} ${{ github.ref_name }}
           git add .
           git commit -m "Update services image tag to k8-${{env.K8_ENV}}-${{ github.sha }}"
 
