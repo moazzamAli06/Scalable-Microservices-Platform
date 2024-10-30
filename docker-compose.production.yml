@@ -1,5 +1,41 @@
 services:
 
+  # Redis service
+  redis:
+    image: redis:latest
+    ports:
+      - "6379:6379"     # Redis service port
+    # environment:
+    #   - REDIS_PASSWORD=P@ssw0rd  # Set your Redis password here
+    restart: on-failure
+    networks:
+      - promentum-network
+
+  rabbitmq:
+    image: rabbitmq:3-management
+    ports:
+      - "5672:5672"     # RabbitMQ service port
+      - "15672:15672"   # RabbitMQ management console
+    environment:
+      RABBITMQ_DEFAULT_USER: guest
+      RABBITMQ_DEFAULT_PASS: guest
+    restart: on-failure
+    networks:
+      - promentum-network
+
+  postgredata:
+    image: postgres:latest
+    restart: on-failure
+    networks:
+      - promentum-network
+    hostname: postgres
+    environment:
+      - POSTGRES_USER=postgres
+      - POSTGRES_PASSWORD=postgres
+    ports:
+      - "5433:5432"
+    volumes:
+      - Promentum-postgredb:/var/lib/postgresql/data
 
   webnginxapigw:
       build:
@@ -77,6 +113,7 @@ services:
       JwtSettings_SessionTimeStamp: 120
       JwtSettings_AccessTokenExpiryMinutes: 30
       JwtSettings_RefreshTokenExpiryDays: 15
+      RedisConnection: "redis:6379"
       # Redis_Host: "db-caching-fra1-11916-do-user-17314231-0.i.db.ondigitalocean.com"
       # Redis_Port: "25061"
       # Redis_Password: "AVNS_e-Lc6MHdQbXMhSCnbl1"

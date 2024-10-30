@@ -22,7 +22,7 @@ namespace UserManagement.Infrastructure.Extensions
             // Retrieve the Redis connection string from the configuration
             if (hostingEnvironment.IsDevelopment())
             {
-                var redisConnectionString = "localhost:6379";
+                var redisConnectionString = configuration.GetSection("RedisConnection").Value ?? "localhost:6379";
                 options = ConfigurationOptions.Parse(redisConnectionString);
             }
             else
@@ -37,7 +37,8 @@ namespace UserManagement.Infrastructure.Extensions
                     ConnectTimeout = 10000,
                     SyncTimeout = 10000,
                     ConnectRetry = 5,
-                    ReconnectRetryPolicy = new ExponentialRetry(5000)
+                    ReconnectRetryPolicy = new ExponentialRetry(5000),
+                    ChannelPrefix = RedisChannel.Literal("Promentum")
                 };
             }
 
