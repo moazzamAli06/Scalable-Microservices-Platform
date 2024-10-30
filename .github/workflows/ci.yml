@@ -4,10 +4,14 @@ on:
   push:
     branches:
       - development
+      - staging
+      - master
   pull_request:
     branches:
       - deployment
       - development
+      - staging
+      - master
 
 jobs:
   build-and-test:
@@ -21,6 +25,9 @@ jobs:
           - 2375:2375
         env:
           DOCKER_TLS_CERTDIR: ""
+    
+    env:
+      K8_ENV: ${{ github.ref_name == 'master' && 'prod' || github.ref_name == 'staging' && 'staging' || 'dev' }}
 
     steps:
       - name: Checkout repository
@@ -53,50 +60,50 @@ jobs:
 
       - name: Build Docker Image for WebSPA
         run: |
-          docker build -t ${{ secrets.DOCKER_USERNAME }}/webspa:k8-dev-${{ github.sha }} -f src/WebApps/WebSPA/Dockerfile .
-          docker push ${{ secrets.DOCKER_USERNAME }}/webspa:k8-dev-${{ github.sha }}
+          docker build -t ${{ secrets.DOCKER_USERNAME }}/webspa:k8-${{env.K8_ENV}}-${{ github.sha }} -f src/WebApps/WebSPA/Dockerfile .
+          docker push ${{ secrets.DOCKER_USERNAME }}/webspa:k8-${{env.K8_ENV}}-${{ github.sha }}
 
       # Build and push for NGINX API Gateway
       - name: Build and Push NGINX API Gateway Image
         run: |
-          docker build -t ${{ secrets.DOCKER_USERNAME }}/webnginxapigw:k8-dev-${{ github.sha }} -f src/ApiGateways/Nginx/Dockerfile .
-          docker push ${{ secrets.DOCKER_USERNAME }}/webnginxapigw:k8-dev-${{ github.sha }}
+          docker build -t ${{ secrets.DOCKER_USERNAME }}/webnginxapigw:k8-${{env.K8_ENV}}-${{ github.sha }} -f src/ApiGateways/Nginx/Dockerfile .
+          docker push ${{ secrets.DOCKER_USERNAME }}/webnginxapigw:k8-${{env.K8_ENV}}-${{ github.sha }}
 
       # Build and push for Identity Service
       - name: Build and Push Identity Service Image
         run: |
-          docker build -t ${{ secrets.DOCKER_USERNAME }}/identityapi:k8-dev-${{ github.sha }} -f src/Services/Identity/Identity.API/Dockerfile .
-          docker push ${{ secrets.DOCKER_USERNAME }}/identityapi:k8-dev-${{ github.sha }}
+          docker build -t ${{ secrets.DOCKER_USERNAME }}/identityapi:k8-${{env.K8_ENV}}-${{ github.sha }} -f src/Services/Identity/Identity.API/Dockerfile .
+          docker push ${{ secrets.DOCKER_USERNAME }}/identityapi:k8-${{env.K8_ENV}}-${{ github.sha }}
 
       # Build and push for User Management Service
       - name: Build and Push User Management Service Image
         run: |
-          docker build -t ${{ secrets.DOCKER_USERNAME }}/usermanagementapi:k8-dev-${{ github.sha }} -f src/Services/UserManagement/UserManagement.API/Dockerfile .
-          docker push ${{ secrets.DOCKER_USERNAME }}/usermanagementapi:k8-dev-${{ github.sha }}
+          docker build -t ${{ secrets.DOCKER_USERNAME }}/usermanagementapi:k8-${{env.K8_ENV}}-${{ github.sha }} -f src/Services/UserManagement/UserManagement.API/Dockerfile .
+          docker push ${{ secrets.DOCKER_USERNAME }}/usermanagementapi:k8-${{env.K8_ENV}}-${{ github.sha }}
 
       # Build and push for Subscription Service
       - name: Build and Push Subscription Service Image
         run: |
-          docker build -t ${{ secrets.DOCKER_USERNAME }}/subscriptionapi:k8-dev-${{ github.sha }} -f src/Services/Subscription/Subscription.API/Dockerfile .
-          docker push ${{ secrets.DOCKER_USERNAME }}/subscriptionapi:k8-dev-${{ github.sha }}
+          docker build -t ${{ secrets.DOCKER_USERNAME }}/subscriptionapi:k8-${{env.K8_ENV}}-${{ github.sha }} -f src/Services/Subscription/Subscription.API/Dockerfile .
+          docker push ${{ secrets.DOCKER_USERNAME }}/subscriptionapi:k8-${{env.K8_ENV}}-${{ github.sha }}
 
       # Build and push for Notification Service
       - name: Build and Push Notification Service Image
         run: |
-          docker build -t ${{ secrets.DOCKER_USERNAME }}/notificationapi:k8-dev-${{ github.sha }} -f src/Services/Notification/Notification.API/Dockerfile .
-          docker push ${{ secrets.DOCKER_USERNAME }}/notificationapi:k8-dev-${{ github.sha }}
+          docker build -t ${{ secrets.DOCKER_USERNAME }}/notificationapi:k8-${{env.K8_ENV}}-${{ github.sha }} -f src/Services/Notification/Notification.API/Dockerfile .
+          docker push ${{ secrets.DOCKER_USERNAME }}/notificationapi:k8-${{env.K8_ENV}}-${{ github.sha }}
 
       # Build and push for Network Service
       - name: Build and Push Network Service Image
         run: |
-          docker build -t ${{ secrets.DOCKER_USERNAME }}/networkapi:k8-dev-${{ github.sha }} -f src/Services/Network/Network.API/Dockerfile .
-          docker push ${{ secrets.DOCKER_USERNAME }}/networkapi:k8-dev-${{ github.sha }}
+          docker build -t ${{ secrets.DOCKER_USERNAME }}/networkapi:k8-${{env.K8_ENV}}-${{ github.sha }} -f src/Services/Network/Network.API/Dockerfile .
+          docker push ${{ secrets.DOCKER_USERNAME }}/networkapi:k8-${{env.K8_ENV}}-${{ github.sha }}
 
       # Build and push for Resource Service
       - name: Build and Push Resource Service Image
         run: |
-          docker build -t ${{ secrets.DOCKER_USERNAME }}/resourceapi:k8-dev-${{ github.sha }} -f src/Services/Resource/Resource.API/Dockerfile .
-          docker push ${{ secrets.DOCKER_USERNAME }}/resourceapi:k8-dev-${{ github.sha }}
+          docker build -t ${{ secrets.DOCKER_USERNAME }}/resourceapi:k8-${{env.K8_ENV}}-${{ github.sha }} -f src/Services/Resource/Resource.API/Dockerfile .
+          docker push ${{ secrets.DOCKER_USERNAME }}/resourceapi:k8-${{env.K8_ENV}}-${{ github.sha }}
 
       # Run Unit Tests (optional)
       - name: Run Unit Tests for Identity Service
@@ -143,45 +150,70 @@ jobs:
           
           # Update the image tag for Identity Service
           cd nginx
-          sed -i "s|image: ${{ secrets.DOCKER_USERNAME }}/webnginxapigw:.*|image: ${{ secrets.DOCKER_USERNAME }}/webnginxapigw:k8-dev-${{ github.sha }}|g" deployment.yaml
+          sed -i "s|image: ${{ secrets.DOCKER_USERNAME }}/webnginxapigw:.*|image: ${{ secrets.DOCKER_USERNAME }}/webnginxapigw:k8-${{env.K8_ENV}}-${{ github.sha }}|g" deployment.yaml
 
           # Update the image tag for Identity Service
           cd ..
           cd identity-service
-          sed -i "s|image: ${{ secrets.DOCKER_USERNAME }}/identityapi:.*|image: ${{ secrets.DOCKER_USERNAME }}/identityapi:k8-dev-${{ github.sha }}|g" deployment.yaml
+          sed -i "s|image: ${{ secrets.DOCKER_USERNAME }}/identityapi:.*|image: ${{ secrets.DOCKER_USERNAME }}/identityapi:k8-${{env.K8_ENV}}-${{ github.sha }}|g" deployment.yaml
           
           # Update the image tag for User Management Service
           cd ..
           cd usermanagement-service
-          sed -i "s|image: ${{ secrets.DOCKER_USERNAME }}/usermanagementapi:.*|image: ${{ secrets.DOCKER_USERNAME }}/usermanagementapi:k8-dev-${{ github.sha }}|g" deployment.yaml
+          sed -i "s|image: ${{ secrets.DOCKER_USERNAME }}/usermanagementapi:.*|image: ${{ secrets.DOCKER_USERNAME }}/usermanagementapi:k8-${{env.K8_ENV}}-${{ github.sha }}|g" deployment.yaml
           
           # Update the image tag for Subscription Service
           cd ..
           cd subscription-service
-          sed -i "s|image: ${{ secrets.DOCKER_USERNAME }}/subscriptionapi:.*|image: ${{ secrets.DOCKER_USERNAME }}/subscriptionapi:k8-dev-${{ github.sha }}|g" deployment.yaml
+          sed -i "s|image: ${{ secrets.DOCKER_USERNAME }}/subscriptionapi:.*|image: ${{ secrets.DOCKER_USERNAME }}/subscriptionapi:k8-${{env.K8_ENV}}-${{ github.sha }}|g" deployment.yaml
 
           # Update the image tag for Notification Service
           cd ..
           cd notification-service
-          sed -i "s|image: ${{ secrets.DOCKER_USERNAME }}/notificationapi:.*|image: ${{ secrets.DOCKER_USERNAME }}/notificationapi:k8-dev-${{ github.sha }}|g" deployment.yaml
+          sed -i "s|image: ${{ secrets.DOCKER_USERNAME }}/notificationapi:.*|image: ${{ secrets.DOCKER_USERNAME }}/notificationapi:k8-${{env.K8_ENV}}-${{ github.sha }}|g" deployment.yaml
 
           # Update the image tag for Network Service
           cd ..
           cd network-service
-          sed -i "s|image: ${{ secrets.DOCKER_USERNAME }}/networkapi:.*|image: ${{ secrets.DOCKER_USERNAME }}/networkapi:k8-dev-${{ github.sha }}|g" deployment.yaml
+          sed -i "s|image: ${{ secrets.DOCKER_USERNAME }}/networkapi:.*|image: ${{ secrets.DOCKER_USERNAME }}/networkapi:k8-${{env.K8_ENV}}-${{ github.sha }}|g" deployment.yaml
 
           # Update the image tag for Resource Service
           cd ..
           cd resource-service
-          sed -i "s|image: ${{ secrets.DOCKER_USERNAME }}/resourceapi:.*|image: ${{ secrets.DOCKER_USERNAME }}/resourceapi:k8-dev-${{ github.sha }}|g" deployment.yaml
+          sed -i "s|image: ${{ secrets.DOCKER_USERNAME }}/resourceapi:.*|image: ${{ secrets.DOCKER_USERNAME }}/resourceapi:k8-${{env.K8_ENV}}-${{ github.sha }}|g" deployment.yaml
 
           cd ../../../
           git config user.name "Moazzam06"
           git config user.email "mma@quantumcph.com"
           git add .
-          git commit -m "Update services image tag to k8-dev-${{ github.sha }}"
-          git push origin main # Change branch name if necessary
+          git commit -m "Update services image tag to k8-${{env.K8_ENV}}-${{ github.sha }}"
+          #git push origin main 
+          
+          # Change branch name if necessary
+          # Use branch-specific push command
+          if [[ "${{ github.ref }}" == "refs/heads/development" ]]; then
+            git push origin development
+          elif [[ "${{ github.ref }}" == "refs/heads/staging" ]]; then
+            git push origin staging
+          elif [[ "${{ github.ref }}" == "refs/heads/main" ]]; then
+            git push origin main
+          fi
       
+      # Set environment based on branch
+      - name: Set Environment Variable
+        if: github.ref_name == 'development' || github.ref_name == 'staging' || github.ref_name == 'master'
+        run: |
+          if [ "${{ github.ref_name }}" == "development" ]; then
+            echo "K8_ENV=dev" >> $GITHUB_ENV
+            echo "DO_CLIENTAPP_ID=${{ secrets.DO_DEV_CLIENTAPP_ID }}" >> $GITHUB_ENV
+          elif [ "${{ github.ref_name }}" == "staging" ]; then
+            echo "K8_ENV=staging" >> $GITHUB_ENV
+            echo "DO_CLIENTAPP_ID=${{ secrets.DO_STAGING_CLIENTAPP_ID }}" >> $GITHUB_ENV
+          # elif [ "${{ github.ref_name }}" == "master" ]; then
+          #   echo "K8_ENV=prod" >> $GITHUB_ENV
+          #   echo "DO_CLIENTAPP_ID=${{ secrets.DO_PROD_CLIENTAPP_ID }}" >> $GITHUB_ENV
+          fi
+
       # Install doctl (DigitalOcean CLI) for deployment
       - name: Install doctl
         run: |
@@ -203,7 +235,7 @@ jobs:
                 registry_type: DOCKER_HUB
                 registry: ${{ secrets.DOCKER_USERNAME }}
                 repository: webspa
-                tag: k8-dev-${{ github.sha }}  # Use the specific tag based on the commit SHA
+                tag: k8-${{env.K8_ENV}}-${{ github.sha }}  # Use the specific tag based on the commit SHA
               http_port: 8080
               routes:
                 - path: "/"
