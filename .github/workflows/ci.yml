@@ -156,8 +156,8 @@ jobs:
 
           # Verify the correct paths by listing files (optional but recommended for debugging)
           echo "Listing the directory structure to verify paths:"
-          #find .
-          cd Promentum-App-Config/kubernetes/base/
+          find .
+          cd kubernetes/base/
 
           # Update the image tag for Identity Service
           cd nginx
