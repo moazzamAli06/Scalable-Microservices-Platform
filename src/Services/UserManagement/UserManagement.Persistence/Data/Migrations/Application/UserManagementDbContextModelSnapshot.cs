@@ -41,7 +41,7 @@ namespace UserManagement.Persistence.Data.Migrations.Application
 
                     b.HasIndex("UserId");
 
-                    b.ToTable("BusinessPartnerRequests");
+                    b.ToTable("BusinessPartnerRequests", (string)null);
                 });
 
             modelBuilder.Entity("UserManagement.Domain.Entities.Company", b =>
@@ -102,7 +102,7 @@ namespace UserManagement.Persistence.Data.Migrations.Application
 
                     b.HasIndex("UserId");
 
-                    b.ToTable("Companies");
+                    b.ToTable("Companies", (string)null);
                 });
 
             modelBuilder.Entity("UserManagement.Domain.Entities.CompanyIndustry", b =>
@@ -117,7 +117,7 @@ namespace UserManagement.Persistence.Data.Migrations.Application
 
                     b.HasIndex("IndustryId");
 
-                    b.ToTable("CompanyIndustries");
+                    b.ToTable("CompanyIndustries", (string)null);
                 });
 
             modelBuilder.Entity("UserManagement.Domain.Entities.CompanyService", b =>
@@ -139,7 +139,7 @@ namespace UserManagement.Persistence.Data.Migrations.Application
 
                     b.HasIndex("CompanyId", "IndustryId");
 
-                    b.ToTable("CompanyServices");
+                    b.ToTable("CompanyServices", (string)null);
                 });
 
             modelBuilder.Entity("UserManagement.Domain.Entities.Group", b =>
@@ -160,7 +160,7 @@ namespace UserManagement.Persistence.Data.Migrations.Application
 
                     b.HasKey("Id");
 
-                    b.ToTable("Groups");
+                    b.ToTable("Groups", (string)null);
                 });
 
             modelBuilder.Entity("UserManagement.Domain.Entities.Industry", b =>
@@ -181,7 +181,7 @@ namespace UserManagement.Persistence.Data.Migrations.Application
 
                     b.HasKey("Id");
 
-                    b.ToTable("Industry");
+                    b.ToTable("Industry", (string)null);
                 });
 
             modelBuilder.Entity("UserManagement.Domain.Entities.Interest", b =>
@@ -205,7 +205,7 @@ namespace UserManagement.Persistence.Data.Migrations.Application
 
                     b.HasKey("Id");
 
-                    b.ToTable("Interests");
+                    b.ToTable("Interests", (string)null);
                 });
 
             modelBuilder.Entity("UserManagement.Domain.Entities.Service", b =>
@@ -231,7 +231,7 @@ namespace UserManagement.Persistence.Data.Migrations.Application
 
                     b.HasIndex("IndustryId");
 
-                    b.ToTable("Services");
+                    b.ToTable("Services", (string)null);
                 });
 
             modelBuilder.Entity("UserManagement.Domain.Entities.User", b =>
@@ -310,7 +310,7 @@ namespace UserManagement.Persistence.Data.Migrations.Application
 
                     b.HasKey("Id");
 
-                    b.ToTable("Users");
+                    b.ToTable("Users", (string)null);
                 });
 
             modelBuilder.Entity("UserManagement.Domain.Entities.UserGroup", b =>
@@ -325,7 +325,7 @@ namespace UserManagement.Persistence.Data.Migrations.Application
 
                     b.HasIndex("GroupId");
 
-                    b.ToTable("UserGroups");
+                    b.ToTable("UserGroups", (string)null);
                 });
 
             modelBuilder.Entity("UserManagement.Domain.Entities.UserInterest", b =>
@@ -340,7 +340,7 @@ namespace UserManagement.Persistence.Data.Migrations.Application
 
                     b.HasIndex("InterestId");
 
-                    b.ToTable("UserInterests");
+                    b.ToTable("UserInterests", (string)null);
                 });
 
             modelBuilder.Entity("UserManagement.Domain.Entities.BusinessPartnerRequest", b =>
