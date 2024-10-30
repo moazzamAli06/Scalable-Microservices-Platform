@@ -2,6 +2,8 @@
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
+using Notification.Infrastructure.Services;
+using Promentum.SignalR;
 using StackExchange.Redis;
 using System;
 using System.Collections.Generic;
@@ -37,13 +39,20 @@ namespace Notification.Infrastructure.Extensions
                     ConnectTimeout = 10000,
                     SyncTimeout = 10000,
                     ConnectRetry = 5,
-                    ReconnectRetryPolicy = new ExponentialRetry(5000)
+                    ReconnectRetryPolicy = new ExponentialRetry(5000),
+                    ChannelPrefix = RedisChannel.Literal("Promentum")
                 };
             }
 
 
             services.AddSingleton<IConnectionMultiplexer>(sp =>
                 ConnectionMultiplexer.Connect(options));
+
+            services.AddSignalR()
+            .AddStackExchangeRedis(sp => ConnectionMultiplexer.Connect(options));
+
+            services.AddSingleton<IUserConnectionManager, RedisUserConnectionManager>();
+            services.AddScoped<NotificationHub>();
 
             return services;
         }

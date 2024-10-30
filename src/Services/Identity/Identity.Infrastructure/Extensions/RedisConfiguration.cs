@@ -38,7 +38,8 @@ namespace Identity.Infrastructure.Extensions
                     ConnectTimeout = 10000,
                     SyncTimeout = 10000,
                     ConnectRetry = 5,
-                    ReconnectRetryPolicy = new ExponentialRetry(5000)
+                    ReconnectRetryPolicy = new ExponentialRetry(5000),
+                    ChannelPrefix = RedisChannel.Literal("Promentum")
                 };
             }
             
