@@ -142,7 +142,8 @@ jobs:
         run: |
           git clone https://${{ secrets.PAT }}@github.com/Moazzam06/Promentum-App-Config.git
           cd Promentum-App-Config/kubernetes/base/
-
+          git fetch origin
+          
           # Verify the correct paths by listing files (optional but recommended for debugging)
           echo "Listing the directory structure to verify paths:"
           #find .
