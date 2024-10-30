@@ -6,11 +6,11 @@ on:
       - development
       - staging
       - master
-  pull_request:
-    branches:
-      - development
-      - staging
-      - master
+  # pull_request:
+  #   branches:
+  #     - development
+  #     - staging
+  #     - master
 
 jobs:
   build-and-test:
@@ -227,7 +227,7 @@ jobs:
       - name: Deploy to DigitalOcean App Platform
         run: |
           doctl apps update ${{ secrets.DO_CLIENTAPP_ID }} --spec - <<EOF
-          name: "promentum-webapp"
+          name: "promentum-${{env.K8_ENV}}-webapp"
           services:
             - name: web
               image:
