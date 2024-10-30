@@ -142,15 +142,13 @@ jobs:
         run: |
           git clone https://${{ secrets.PAT }}@github.com/Moazzam06/Promentum-App-Config.git
           git fetch origin
-          git checkout master  #depending on your default branch
           git checkout -b ${{ github.ref_name }} || git checkout ${{ github.ref_name }}
-          
-          cd Promentum-App-Config/kubernetes/base/
-          
+          git branch --set-upstream-to=origin/${{ github.ref_name }} ${{ github.ref_name }}
 
           # Verify the correct paths by listing files (optional but recommended for debugging)
           echo "Listing the directory structure to verify paths:"
           #find .
+          cd Promentum-App-Config/kubernetes/base/
 
           # Update the image tag for Identity Service
           cd nginx
