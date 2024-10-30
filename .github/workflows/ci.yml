@@ -141,9 +141,13 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.PAT }} # Or a PAT if you need more permissions
         run: |
           git clone https://${{ secrets.PAT }}@github.com/Moazzam06/Promentum-App-Config.git
-          cd Promentum-App-Config/kubernetes/base/
           git fetch origin
+          git checkout master  #depending on your default branch
+          git checkout -b ${{ github.ref_name }} || git checkout ${{ github.ref_name }}
           
+          cd Promentum-App-Config/kubernetes/base/
+          
+
           # Verify the correct paths by listing files (optional but recommended for debugging)
           echo "Listing the directory structure to verify paths:"
           #find .
