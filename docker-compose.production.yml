@@ -72,7 +72,7 @@ services:
         context: .
         dockerfile: src/WebApps/WebSPA/Dockerfile
         args:
-          ENVIRONMENT: development  # Set the environment here
+          ENVIRONMENT: staging  # Set the environment here
     environment:
       - ASPNETCORE_ENVIRONMENT=production
       - ASPNETCORE_URLS=http://+
@@ -80,7 +80,7 @@ services:
       # - HTTP_PORT=6105
       # - HTTPS_PORT=6005
       - HOST=localhost
-      - NODE_ENV=development  # Example runtime environment variable
+      - NODE_ENV=staging  # Example runtime environment variable
       #- CHOKIDAR_USEPOLLING=true # Enable polling for file changes
       - API_BASE_URL=https://dev-pe.quantumcph.com:5001
       #- IdentityApiUrl=https://identity-api
