@@ -33,6 +33,8 @@
 # CMD ["ng", "serve", "--host", "0.0.0.0", "--port", "8080", "--configuration", "production"]
 
 # ===================================================================================================
+# Define a variable to specify the environment
+ARG ENVIRONMENT=production
 # Stage 2: Production build
 FROM node:22.9.0 AS builder
 
@@ -51,9 +53,17 @@ COPY ["src/WebApps/WebSPA/angular.json", "src/WebApps/WebSPA/tsconfig.json", "sr
 # Copy the Angular application code
 COPY ["src/WebApps/WebSPA", "./"]
 
-# Build the Angular application for production
-RUN npm run build --prod
+# Use the ENVIRONMENT argument to build differently for each environment
+ARG ENVIRONMENT
+RUN if [ "$ENVIRONMENT" = "development" ]; then \
+      npm run build --dev; \
+    elif [ "$ENVIRONMENT" = "staging" ]; then \
+      npm run build --staging; \
+    else \
+      npm run build --prod; \
+    fi
 
+# ===================================================================================================
 # ===================================================================================================
 # Stage 3: Serve the production build with NGINX
 FROM nginx:alpine AS production

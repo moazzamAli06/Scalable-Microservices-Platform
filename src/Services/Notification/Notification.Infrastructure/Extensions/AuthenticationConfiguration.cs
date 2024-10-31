@@ -49,7 +49,7 @@ namespace Notification.Infrastructure.Extensions
                         }
 
                         // Validate session ID against Redis cache
-                        var cachedUserId = await redis.StringGetAsync(sessionId);
+                        var cachedUserId = redis.StringGet(sessionId);
                         if (cachedUserId != userId)
                         {
                             context.Fail("Invalid session or user mismatch.");
