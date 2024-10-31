@@ -216,6 +216,7 @@ jobs:
           if [ "${{ github.ref_name }}" == "development" ]; then
             echo "K8_ENV=dev" >> $GITHUB_ENV
             echo "DO_CLIENTAPP_ID=${{ secrets.DO_DEV_CLIENTAPP_ID }}" >> $GITHUB_ENV
+            echo "${{ env.DO_CLIENTAPP_ID }}"
           elif [ "${{ github.ref_name }}" == "staging" ]; then
             echo "K8_ENV=staging" >> $GITHUB_ENV
             echo "DO_CLIENTAPP_ID=${{ secrets.DO_STAGING_CLIENTAPP_ID }}" >> $GITHUB_ENV
