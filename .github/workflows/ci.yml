@@ -59,7 +59,7 @@ jobs:
 
       - name: Build Docker Image for WebSPA
         run: |
-          docker build -t ${{ secrets.DOCKER_USERNAME }}/webspa:k8-${{env.K8_ENV}}-${{ github.sha }} -f src/WebApps/WebSPA/Dockerfile .
+          docker build -t ${{ secrets.DOCKER_USERNAME }}/webspa:k8-${{env.K8_ENV}}-${{ github.sha }} -f src/WebApps/WebSPA/Dockerfile --build-arg ENVIRONMENT=${{ env.K8_ENV }} .
           docker push ${{ secrets.DOCKER_USERNAME }}/webspa:k8-${{env.K8_ENV}}-${{ github.sha }}
 
       # Build and push for NGINX API Gateway
