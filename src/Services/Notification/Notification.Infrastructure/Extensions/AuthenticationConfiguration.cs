@@ -39,8 +39,8 @@ namespace Notification.Infrastructure.Extensions
                     {
                         var redis = context.HttpContext.RequestServices.GetRequiredService<StackExchange.Redis.IDatabase>();
                         var userClaims = context.Principal.Claims;
-                        var sessionId = userClaims.FirstOrDefault(c => c.Type == ClaimTypes.Sid)?.Value;
-                        var userId = userClaims.FirstOrDefault(c => c.Type == ClaimTypes.NameIdentifier)?.Value;
+                        var sessionId = userClaims.FirstOrDefault(c => c.Type == "sid")?.Value;
+                        var userId = userClaims.FirstOrDefault(c => c.Type == JwtRegisteredClaimNames.Sub)?.Value;
 
                         if (sessionId == null || userId == null)
                         {
