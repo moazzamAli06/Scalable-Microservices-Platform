@@ -47,7 +47,11 @@ namespace Notification.Infrastructure.Extensions
 
             services.AddSingleton<IConnectionMultiplexer>(sp =>
                 ConnectionMultiplexer.Connect(options));
-
+            services.AddScoped<IDatabase>(provider =>
+            {
+                var connectionMultiplexer = provider.GetRequiredService<IConnectionMultiplexer>();
+                return connectionMultiplexer.GetDatabase();
+            });
             services.AddSignalR()
             .AddStackExchangeRedis(sp => ConnectionMultiplexer.Connect(options));
 
