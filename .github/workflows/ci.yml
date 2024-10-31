@@ -237,7 +237,11 @@ jobs:
       # Deploy directly using doctl with inline spec, including Docker image
       - name: Deploy to DigitalOcean App Platform
         run: |
-          doctl apps update ${{ secrets.DO_CLIENTAPP_ID }} --spec - <<EOF
+          if [ "${{ github.ref_name }}" == "development" ]; then
+            doctl apps update ${{ secrets.DO_DEV_CLIENTAPP_ID }} --spec - <<EOF
+          elif [ "${{ github.ref_name }}" == "staging" ]; then
+            doctl apps update ${{ secrets.DO_STAGING_CLIENTAPP_ID }} --spec - <<EOF
+          
           name: "promentum-${{env.K8_ENV}}-webapp"
           services:
             - name: web
