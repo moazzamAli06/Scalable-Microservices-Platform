@@ -71,6 +71,8 @@ services:
     build:
         context: .
         dockerfile: src/WebApps/WebSPA/Dockerfile
+        args:
+          ENVIRONMENT: development  # Set the environment here
     environment:
       - ASPNETCORE_ENVIRONMENT=production
       - ASPNETCORE_URLS=http://+
@@ -78,6 +80,7 @@ services:
       # - HTTP_PORT=6105
       # - HTTPS_PORT=6005
       - HOST=localhost
+      - NODE_ENV=development  # Example runtime environment variable
       #- CHOKIDAR_USEPOLLING=true # Enable polling for file changes
       - API_BASE_URL=https://dev-pe.quantumcph.com:5001
       #- IdentityApiUrl=https://identity-api
@@ -94,183 +97,183 @@ services:
       - nm_web:/app/node_modules/ # Bind mount to avoid overwriting node_modules
     # command: ng serve --host 0.0.0.0 --poll 2000
 
-  identity-service:
-    environment:
-      ASPNETCORE_ENVIRONMENT: "Development"
-      ASPNETCORE_URLS: "http://+"
-      # ASPNETCORE_HTTPS_PORT: "6001"
-      # ASPNETCORE_Kestrel__Certificates__Default__Password: "P@ssw0rd"
-      # ASPNETCORE_Kestrel__Certificates__Default__Path: "/app/certs/localhost.cert.pfx"
-      ConnectionString: "${PROMENTUM_IDENTITY_DB:-Host=postgres; Database=Promentum.IdentityDb; Username=postgres; Password=postgres}"
-      EventBusConnection: "rabbitmq"
-      EventBusPort: "5672" # Use the RabbitMQ service name
-      EventBusUserName: "guest"
-      EventBusPassword: "guest"
-      EventBusRetryCount: 5
-      QueueName: "Identity_Queue"
-      JwtSettings_SecurityKey: "VH8c5X1iI8Zm+Y4aFDCDCWSyKpOBzBVPtt0rtzCjExCeuE6dEnOPp3guWGGp1ZGipOtK93dS2JhZHv3G"
-      JwtSettings_Issuer: "http://identity-service"
-      JwtSettings_SessionTimeStamp: 120
-      JwtSettings_AccessTokenExpiryMinutes: 30
-      JwtSettings_RefreshTokenExpiryDays: 15
-      RedisConnection: "redis:6379"
-      # Redis_Host: "db-caching-fra1-11916-do-user-17314231-0.i.db.ondigitalocean.com"
-      # Redis_Port: "25061"
-      # Redis_Password: "AVNS_e-Lc6MHdQbXMhSCnbl1"
+  # identity-service:
+  #   environment:
+  #     ASPNETCORE_ENVIRONMENT: "Development"
+  #     ASPNETCORE_URLS: "http://+"
+  #     # ASPNETCORE_HTTPS_PORT: "6001"
+  #     # ASPNETCORE_Kestrel__Certificates__Default__Password: "P@ssw0rd"
+  #     # ASPNETCORE_Kestrel__Certificates__Default__Path: "/app/certs/localhost.cert.pfx"
+  #     ConnectionString: "${PROMENTUM_IDENTITY_DB:-Host=postgres; Database=Promentum.IdentityDb; Username=postgres; Password=postgres}"
+  #     EventBusConnection: "rabbitmq"
+  #     EventBusPort: "5672" # Use the RabbitMQ service name
+  #     EventBusUserName: "guest"
+  #     EventBusPassword: "guest"
+  #     EventBusRetryCount: 5
+  #     QueueName: "Identity_Queue"
+  #     JwtSettings_SecurityKey: "VH8c5X1iI8Zm+Y4aFDCDCWSyKpOBzBVPtt0rtzCjExCeuE6dEnOPp3guWGGp1ZGipOtK93dS2JhZHv3G"
+  #     JwtSettings_Issuer: "http://identity-service"
+  #     JwtSettings_SessionTimeStamp: 120
+  #     JwtSettings_AccessTokenExpiryMinutes: 30
+  #     JwtSettings_RefreshTokenExpiryDays: 15
+  #     RedisConnection: "redis:6379"
+  #     # Redis_Host: "db-caching-fra1-11916-do-user-17314231-0.i.db.ondigitalocean.com"
+  #     # Redis_Port: "25061"
+  #     # Redis_Password: "AVNS_e-Lc6MHdQbXMhSCnbl1"
 
-    ports:
-      #- "6001:443"
-      - "6101:80"
-    #volumes:
-      # - ./src/Services/Identity/Identity.API/Certificate:/app/certs
-      # #- ${APPDATA}/Microsoft/UserSecrets:/root/.microsoft/usersecrets:ro
-      # - keys:/root/.aspnet/DataProtection-Keys
+  #   ports:
+  #     #- "6001:443"
+  #     - "6101:80"
+  #   #volumes:
+  #     # - ./src/Services/Identity/Identity.API/Certificate:/app/certs
+  #     # #- ${APPDATA}/Microsoft/UserSecrets:/root/.microsoft/usersecrets:ro
+  #     # - keys:/root/.aspnet/DataProtection-Keys
 
-  userManagement-service:
-    environment:
-      - ASPNETCORE_ENVIRONMENT=Development
-      - ASPNETCORE_URLS=http://+
-      # - ASPNETCORE_HTTPS_PORT=6002
-      # - ASPNETCORE_Kestrel__Certificates__Default__Password=P@ssw0rd
-      # - ASPNETCORE_Kestrel__Certificates__Default__Path=/app/certs/localhost.cert.pfx
-      - ConnectionString=${PROMENTUM_IDENTITY_DB:-Host=postgres; Database=Promentum.UserManagementDb; Username=postgres; Password=postgres}
-      - EventBusConnection=rabbitmq
-      - EventBusPort=5672 # Use the RabbitMQ service name
-      - EventBusUserName=guest
-      - EventBusPassword=guest
-      - EventBusRetryCount=5
-      - QueueName=UserManagement_Queue
-      - JwtSettings_SecurityKey=VH8c5X1iI8Zm+Y4aFDCDCWSyKpOBzBVPtt0rtzCjExCeuE6dEnOPp3guWGGp1ZGipOtK93dS2JhZHv3G
-      - JwtSettings_Issuer=http://identity-service
-      - JwtSettings_SessionTimeStamp=120
-      - JwtSettings_AccessTokenExpiryMinutes=30
-      - JwtSettings_RefreshTokenExpiryDays=15
-    ports:
-      #- "6002:443"
-      - "6102:80"
-    #volumes:
-      # - ./src/Services/UserManagement/UserManagement.API/Certificate:/app/certs
-      # #- ${APPDATA}/Microsoft/UserSecrets:/root/.microsoft/usersecrets:ro
-      # - keys:/root/.aspnet/DataProtection-Keys
+  # userManagement-service:
+  #   environment:
+  #     - ASPNETCORE_ENVIRONMENT=Development
+  #     - ASPNETCORE_URLS=http://+
+  #     # - ASPNETCORE_HTTPS_PORT=6002
+  #     # - ASPNETCORE_Kestrel__Certificates__Default__Password=P@ssw0rd
+  #     # - ASPNETCORE_Kestrel__Certificates__Default__Path=/app/certs/localhost.cert.pfx
+  #     - ConnectionString=${PROMENTUM_IDENTITY_DB:-Host=postgres; Database=Promentum.UserManagementDb; Username=postgres; Password=postgres}
+  #     - EventBusConnection=rabbitmq
+  #     - EventBusPort=5672 # Use the RabbitMQ service name
+  #     - EventBusUserName=guest
+  #     - EventBusPassword=guest
+  #     - EventBusRetryCount=5
+  #     - QueueName=UserManagement_Queue
+  #     - JwtSettings_SecurityKey=VH8c5X1iI8Zm+Y4aFDCDCWSyKpOBzBVPtt0rtzCjExCeuE6dEnOPp3guWGGp1ZGipOtK93dS2JhZHv3G
+  #     - JwtSettings_Issuer=http://identity-service
+  #     - JwtSettings_SessionTimeStamp=120
+  #     - JwtSettings_AccessTokenExpiryMinutes=30
+  #     - JwtSettings_RefreshTokenExpiryDays=15
+  #   ports:
+  #     #- "6002:443"
+  #     - "6102:80"
+  #   #volumes:
+  #     # - ./src/Services/UserManagement/UserManagement.API/Certificate:/app/certs
+  #     # #- ${APPDATA}/Microsoft/UserSecrets:/root/.microsoft/usersecrets:ro
+  #     # - keys:/root/.aspnet/DataProtection-Keys
 
-  subscription-service:
-    environment:
-      - ASPNETCORE_ENVIRONMENT=Development
-      - ASPNETCORE_URLS=http://+
-      # - ASPNETCORE_HTTPS_PORT=6003
-      # - ASPNETCORE_Kestrel__Certificates__Default__Password=P@ssw0rd
-      # - ASPNETCORE_Kestrel__Certificates__Default__Path=/app/certs/localhost.cert.pfx
-      - ConnectionString=${PROMENTUM_IDENTITY_DB:-Host=postgres; Database=Promentum.SubscriptionDb; Username=postgres; Password=postgres}
-      - EventBusConnection=rabbitmq
-      - EventBusPort=5672 # Use the RabbitMQ service name
-      - EventBusUserName=guest
-      - EventBusPassword=guest
-      - EventBusRetryCount=5
-      - QueueName=Subscription_Queue
-      - JwtSettings_SecurityKey=VH8c5X1iI8Zm+Y4aFDCDCWSyKpOBzBVPtt0rtzCjExCeuE6dEnOPp3guWGGp1ZGipOtK93dS2JhZHv3G
-      - JwtSettings_Issuer=http://identity-service
-      - JwtSettings_SessionTimeStamp=120
-      - JwtSettings_AccessTokenExpiryMinutes=30
-      - JwtSettings_RefreshTokenExpiryDays=15
-    ports:
-      #- "6003:443"
-      - "6103:80"
-    #volumes:
-      # - ./src/Services/Subscription/Subscription.API/Certificate:/app/certs
-      # #- ${APPDATA}/Microsoft/UserSecrets:/root/.microsoft/usersecrets:ro
-      # - keys:/root/.aspnet/DataProtection-Keys
+  # subscription-service:
+  #   environment:
+  #     - ASPNETCORE_ENVIRONMENT=Development
+  #     - ASPNETCORE_URLS=http://+
+  #     # - ASPNETCORE_HTTPS_PORT=6003
+  #     # - ASPNETCORE_Kestrel__Certificates__Default__Password=P@ssw0rd
+  #     # - ASPNETCORE_Kestrel__Certificates__Default__Path=/app/certs/localhost.cert.pfx
+  #     - ConnectionString=${PROMENTUM_IDENTITY_DB:-Host=postgres; Database=Promentum.SubscriptionDb; Username=postgres; Password=postgres}
+  #     - EventBusConnection=rabbitmq
+  #     - EventBusPort=5672 # Use the RabbitMQ service name
+  #     - EventBusUserName=guest
+  #     - EventBusPassword=guest
+  #     - EventBusRetryCount=5
+  #     - QueueName=Subscription_Queue
+  #     - JwtSettings_SecurityKey=VH8c5X1iI8Zm+Y4aFDCDCWSyKpOBzBVPtt0rtzCjExCeuE6dEnOPp3guWGGp1ZGipOtK93dS2JhZHv3G
+  #     - JwtSettings_Issuer=http://identity-service
+  #     - JwtSettings_SessionTimeStamp=120
+  #     - JwtSettings_AccessTokenExpiryMinutes=30
+  #     - JwtSettings_RefreshTokenExpiryDays=15
+  #   ports:
+  #     #- "6003:443"
+  #     - "6103:80"
+  #   #volumes:
+  #     # - ./src/Services/Subscription/Subscription.API/Certificate:/app/certs
+  #     # #- ${APPDATA}/Microsoft/UserSecrets:/root/.microsoft/usersecrets:ro
+  #     # - keys:/root/.aspnet/DataProtection-Keys
 
-  network-service:
-    environment:
-      - ASPNETCORE_ENVIRONMENT=Development
-      - ASPNETCORE_URLS=http://+
-      # - ASPNETCORE_HTTPS_PORT=6004
-      # - ASPNETCORE_Kestrel__Certificates__Default__Password=P@ssw0rd
-      # - ASPNETCORE_Kestrel__Certificates__Default__Path=/app/certs/localhost.cert.pfx
-      - ConnectionString=${PROMENTUM_IDENTITY_DB:-Host=postgres; Database=Promentum.NetworkDb; Username=postgres; Password=postgres}
-      - EventBusConnection=rabbitmq
-      - EventBusPort=5672 # Use the RabbitMQ service name
-      - EventBusUserName=guest
-      - EventBusPassword=guest
-      - EventBusRetryCount=5
-      - QueueName=Network_Queue
-      - RedisConnection=redis:6379
-      - JwtSettings_SecurityKey=VH8c5X1iI8Zm+Y4aFDCDCWSyKpOBzBVPtt0rtzCjExCeuE6dEnOPp3guWGGp1ZGipOtK93dS2JhZHv3G
-      - JwtSettings_Issuer=http://identity-service
-      - JwtSettings_SessionTimeStamp=120
-      - JwtSettings_AccessTokenExpiryMinutes=30
-      - JwtSettings_RefreshTokenExpiryDays=15
-    ports:
-      #- "6004:443"
-      - "6104:80"
-    # volumes:
-    #   - ./src/Services/Network/Network.API/Certificate:/app/certs
-    #   #- ${APPDATA}/Microsoft/UserSecrets:/root/.microsoft/usersecrets:ro
-    #   - keys:/root/.aspnet/DataProtection-Keys
+  # network-service:
+  #   environment:
+  #     - ASPNETCORE_ENVIRONMENT=Development
+  #     - ASPNETCORE_URLS=http://+
+  #     # - ASPNETCORE_HTTPS_PORT=6004
+  #     # - ASPNETCORE_Kestrel__Certificates__Default__Password=P@ssw0rd
+  #     # - ASPNETCORE_Kestrel__Certificates__Default__Path=/app/certs/localhost.cert.pfx
+  #     - ConnectionString=${PROMENTUM_IDENTITY_DB:-Host=postgres; Database=Promentum.NetworkDb; Username=postgres; Password=postgres}
+  #     - EventBusConnection=rabbitmq
+  #     - EventBusPort=5672 # Use the RabbitMQ service name
+  #     - EventBusUserName=guest
+  #     - EventBusPassword=guest
+  #     - EventBusRetryCount=5
+  #     - QueueName=Network_Queue
+  #     - RedisConnection=redis:6379
+  #     - JwtSettings_SecurityKey=VH8c5X1iI8Zm+Y4aFDCDCWSyKpOBzBVPtt0rtzCjExCeuE6dEnOPp3guWGGp1ZGipOtK93dS2JhZHv3G
+  #     - JwtSettings_Issuer=http://identity-service
+  #     - JwtSettings_SessionTimeStamp=120
+  #     - JwtSettings_AccessTokenExpiryMinutes=30
+  #     - JwtSettings_RefreshTokenExpiryDays=15
+  #   ports:
+  #     #- "6004:443"
+  #     - "6104:80"
+  #   # volumes:
+  #   #   - ./src/Services/Network/Network.API/Certificate:/app/certs
+  #   #   #- ${APPDATA}/Microsoft/UserSecrets:/root/.microsoft/usersecrets:ro
+  #   #   - keys:/root/.aspnet/DataProtection-Keys
 
-  notification-service:
-    environment:
-      - ASPNETCORE_ENVIRONMENT=Development
-      - ASPNETCORE_URLS=http://+
-      # - ASPNETCORE_HTTPS_PORT=6006
-      # - ASPNETCORE_Kestrel__Certificates__Default__Password=P@ssw0rd
-      # - ASPNETCORE_Kestrel__Certificates__Default__Path=/app/certs/localhost.cert.pfx
-      - ConnectionString=${PROMENTUM_IDENTITY_DB:-Host=postgres; Database=Promentum.NotificationDb; Username=postgres; Password=postgres}
-      - EventBusConnection=rabbitmq
-      - EventBusPort=5672 # Use the RabbitMQ service name
-      - EventBusUserName=guest
-      - EventBusPassword=guest
-      - EventBusRetryCount=5
-      - QueueName=Notification_Queue
-      - RedisConnection=redis:6379
-      - JwtSettings_SecurityKey=VH8c5X1iI8Zm+Y4aFDCDCWSyKpOBzBVPtt0rtzCjExCeuE6dEnOPp3guWGGp1ZGipOtK93dS2JhZHv3G
-      - JwtSettings_Issuer=http://identity-service
-      - JwtSettings_SessionTimeStamp=120
-      - JwtSettings_AccessTokenExpiryMinutes=30
-      - JwtSettings_RefreshTokenExpiryDays=15
-      # - MailSettings__DisplayName=PROMENTUM Administration
-      # - MailSettings__EmailFrom=alva@PROMENTUM.com
-      # - MailSettings__SmtpUser=alva@PROMENTUM.com
-      # - MailSettings__SmtpPassword=P@$$w0rd0606
-      # - MailSettings__SmtpHost=smtp.outlook.com
-      # - MailSettings__SmtpPort=587
-    ports:
-      #- "6006:443"
-      - "6106:80"
-    # volumes:
-    #   - ./src/Services/Notification/Notification.API/Certificate:/app/certs
-    #   #- ${APPDATA}/Microsoft/UserSecrets:/root/.microsoft/usersecrets:ro
-    #   - keys:/root/.aspnet/DataProtection-Keys
+  # notification-service:
+  #   environment:
+  #     - ASPNETCORE_ENVIRONMENT=Development
+  #     - ASPNETCORE_URLS=http://+
+  #     # - ASPNETCORE_HTTPS_PORT=6006
+  #     # - ASPNETCORE_Kestrel__Certificates__Default__Password=P@ssw0rd
+  #     # - ASPNETCORE_Kestrel__Certificates__Default__Path=/app/certs/localhost.cert.pfx
+  #     - ConnectionString=${PROMENTUM_IDENTITY_DB:-Host=postgres; Database=Promentum.NotificationDb; Username=postgres; Password=postgres}
+  #     - EventBusConnection=rabbitmq
+  #     - EventBusPort=5672 # Use the RabbitMQ service name
+  #     - EventBusUserName=guest
+  #     - EventBusPassword=guest
+  #     - EventBusRetryCount=5
+  #     - QueueName=Notification_Queue
+  #     - RedisConnection=redis:6379
+  #     - JwtSettings_SecurityKey=VH8c5X1iI8Zm+Y4aFDCDCWSyKpOBzBVPtt0rtzCjExCeuE6dEnOPp3guWGGp1ZGipOtK93dS2JhZHv3G
+  #     - JwtSettings_Issuer=http://identity-service
+  #     - JwtSettings_SessionTimeStamp=120
+  #     - JwtSettings_AccessTokenExpiryMinutes=30
+  #     - JwtSettings_RefreshTokenExpiryDays=15
+  #     # - MailSettings__DisplayName=PROMENTUM Administration
+  #     # - MailSettings__EmailFrom=alva@PROMENTUM.com
+  #     # - MailSettings__SmtpUser=alva@PROMENTUM.com
+  #     # - MailSettings__SmtpPassword=P@$$w0rd0606
+  #     # - MailSettings__SmtpHost=smtp.outlook.com
+  #     # - MailSettings__SmtpPort=587
+  #   ports:
+  #     #- "6006:443"
+  #     - "6106:80"
+  #   # volumes:
+  #   #   - ./src/Services/Notification/Notification.API/Certificate:/app/certs
+  #   #   #- ${APPDATA}/Microsoft/UserSecrets:/root/.microsoft/usersecrets:ro
+  #   #   - keys:/root/.aspnet/DataProtection-Keys
 
-  resource-service:
-    environment:
-      # - ASPNETCORE_ENVIRONMENT=Development
-      # - ASPNETCORE_URLS=http://+
-      # - Certificate_Path=/app/certs/localhost.cert.pfx
-      - ENVIRONMENT=Development
-      - HTTP_PORT=6105
-      - HTTPS_PORT=6005
-      - HOST=localhost
-      - MONGODB_URL=mongodb+srv://doadmin:69J7sHzA812O43RQ@db-mongodb-fra1-90716-c039628c.mongo.ondigitalocean.com/Promentum-ResourceDb?tls=true&authSource=admin&replicaSet=db-mongodb-fra1-90716
-      - RABBITMQ_URL=amqp://guest:guest@rabbitmq:5672
-      - EventBusConnection=rabbitmq
-      - EventBusPort=5672 # Use the RabbitMQ service name
-      - EventBusUserName=guest
-      - EventBusPassword=guest
-      - EventBusRetryCount=5
-      - QueueName=Resource_Queue
-      - JwtSettings_SecurityKey=VH8c5X1iI8Zm+Y4aFDCDCWSyKpOBzBVPtt0rtzCjExCeuE6dEnOPp3guWGGp1ZGipOtK93dS2JhZHv3G
-      - JwtSettings_Issuer=http://identity-service
-      - JwtSettings_SessionTimeStamp=120
-      - JwtSettings_AccessTokenExpiryMinutes=30
-      - JwtSettings_RefreshTokenExpiryDays=15
-    ports:
-      #- "6005:443"
-      - "6105:80"
-    # volumes:
-    #   - ./src/Services/Resource/Resource.API/Certificate:/app/certs
-    #   #- ${APPDATA}/Microsoft/UserSecrets:/root/.microsoft/usersecrets:ro
-    #   - keys:/root/.aspnet/DataProtection-Keys
+  # resource-service:
+  #   environment:
+  #     # - ASPNETCORE_ENVIRONMENT=Development
+  #     # - ASPNETCORE_URLS=http://+
+  #     # - Certificate_Path=/app/certs/localhost.cert.pfx
+  #     - ENVIRONMENT=Development
+  #     - HTTP_PORT=6105
+  #     - HTTPS_PORT=6005
+  #     - HOST=localhost
+  #     - MONGODB_URL=mongodb+srv://doadmin:69J7sHzA812O43RQ@db-mongodb-fra1-90716-c039628c.mongo.ondigitalocean.com/Promentum-ResourceDb?tls=true&authSource=admin&replicaSet=db-mongodb-fra1-90716
+  #     - RABBITMQ_URL=amqp://guest:guest@rabbitmq:5672
+  #     - EventBusConnection=rabbitmq
+  #     - EventBusPort=5672 # Use the RabbitMQ service name
+  #     - EventBusUserName=guest
+  #     - EventBusPassword=guest
+  #     - EventBusRetryCount=5
+  #     - QueueName=Resource_Queue
+  #     - JwtSettings_SecurityKey=VH8c5X1iI8Zm+Y4aFDCDCWSyKpOBzBVPtt0rtzCjExCeuE6dEnOPp3guWGGp1ZGipOtK93dS2JhZHv3G
+  #     - JwtSettings_Issuer=http://identity-service
+  #     - JwtSettings_SessionTimeStamp=120
+  #     - JwtSettings_AccessTokenExpiryMinutes=30
+  #     - JwtSettings_RefreshTokenExpiryDays=15
+  #   ports:
+  #     #- "6005:443"
+  #     - "6105:80"
+  #   # volumes:
+  #   #   - ./src/Services/Resource/Resource.API/Certificate:/app/certs
+  #   #   #- ${APPDATA}/Microsoft/UserSecrets:/root/.microsoft/usersecrets:ro
+  #   #   - keys:/root/.aspnet/DataProtection-Keys
 
 volumes:
   keys:
