@@ -146,12 +146,12 @@ jobs:
           # git checkout -b ${{ github.ref_name }} || git checkout ${{ github.ref_name }}
           # git branch --set-upstream-to=origin/${{ github.ref_name }} ${{ github.ref_name }}
 
-          if git rev-parse --verify origin/development; then
-              git checkout development
-              git branch --set-upstream-to=origin/development development
+          if git rev-parse --verify origin/${{ github.ref_name }}; then
+              git checkout ${{ github.ref_name }}
+              git branch --set-upstream-to=origin/${{ github.ref_name }} development
           else
-              git checkout -b development
-              git push -u origin development
+              git checkout -b ${{ github.ref_name }}
+              git push -u origin ${{ github.ref_name }}
           fi
 
           # Verify the correct paths by listing files (optional but recommended for debugging)
