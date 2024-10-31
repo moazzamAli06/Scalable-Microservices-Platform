@@ -58,7 +58,7 @@ ARG ENVIRONMENT
 RUN if [ "$ENVIRONMENT" = "development" ]; then \
       npm run build:dev; \
     elif [ "$ENVIRONMENT" = "staging" ]; then \
-      npm run build:staging \
+      npm run build:staging; \
     else \
       npm run build:prod; \
     fi
