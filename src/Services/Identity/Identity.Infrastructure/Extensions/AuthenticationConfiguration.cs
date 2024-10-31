@@ -6,6 +6,7 @@ using System;
 using System.Collections.Generic;
 using System.IdentityModel.Tokens.Jwt;
 using System.Linq;
+using System.Security.Claims;
 using System.Text;
 using System.Threading.Tasks;
 
@@ -38,8 +39,8 @@ namespace Identity.Infrastructure.Extensions
                     {
                         var redis = context.HttpContext.RequestServices.GetRequiredService<StackExchange.Redis.IDatabase>();
                         var userClaims = context.Principal.Claims;
-                        var sessionId = userClaims.FirstOrDefault(c => c.Type == "sid")?.Value;
-                        var userId = userClaims.FirstOrDefault(c => c.Type == JwtRegisteredClaimNames.Sub)?.Value;
+                        var sessionId = userClaims.FirstOrDefault(c => c.Type == ClaimTypes.Sid)?.Value;
+                        var userId = userClaims.FirstOrDefault(c => c.Type == ClaimTypes.NameIdentifier)?.Value;
 
                         if (sessionId == null || userId == null)
                         {
@@ -48,7 +49,7 @@ namespace Identity.Infrastructure.Extensions
                         }
 
                         // Validate session ID against Redis cache
-                        var cachedUserId = await redis.StringGetAsync(sessionId);
+                        var cachedUserId = redis.StringGet(sessionId);
                         if (cachedUserId != userId)
                         {
                             context.Fail("Invalid session or user mismatch.");

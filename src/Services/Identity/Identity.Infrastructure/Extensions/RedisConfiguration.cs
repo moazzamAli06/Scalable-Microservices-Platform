@@ -46,7 +46,11 @@ namespace Identity.Infrastructure.Extensions
 
             services.AddSingleton<IConnectionMultiplexer>(sp =>
                 ConnectionMultiplexer.Connect(options));
-
+            services.AddScoped<IDatabase>(provider =>
+            {
+                var connectionMultiplexer = provider.GetRequiredService<IConnectionMultiplexer>();
+                return connectionMultiplexer.GetDatabase();
+            });
             return services;
         }
     }
