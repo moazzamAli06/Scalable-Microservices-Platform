@@ -26,7 +26,7 @@ namespace Identity.Infrastructure.Extensions
 			//serviceCollection.Configure<AzureStorageSettings>(configuration.GetSection("AzureStorageAccount"));
 			//serviceCollection.Configure<GrpcServerUrlSettings>(configuration.GetSection("GrpcServerUrl"));
 			//Log.Information("Grpc server urls:{@GrpcServerUrl}", configuration.GetSection("GrpcServerUrl")["UserBackendApiServer"]);
-			Log.Information("Event bus:{@EventBusConnection} ", configuration.GetSection("EventBusConnection"));
+			//Log.Information("Event bus:{@EventBusConnection} ", configuration.GetSection("EventBusConnection"));
 			return serviceCollection;
 		}
 	}
