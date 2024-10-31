@@ -239,31 +239,32 @@ jobs:
         run: |
           if [ "${{ github.ref_name }}" == "development" ]; then
             doctl apps update ${{ secrets.DO_DEV_CLIENTAPP_ID }} --spec - <<EOF
-            name: "promentum-${{env.K8_ENV}}-webapp"
-            services:
-              - name: web
-                image:
-                  registry_type: DOCKER_HUB
-                  registry: ${{ secrets.DOCKER_USERNAME }}
-                  repository: webspa
-                  tag: k8-${{env.K8_ENV}}-${{ github.sha }}  # Use the specific tag based on the commit SHA
-                http_port: 8080
-                routes:
-                  - path: "/"
-            EOF
-            elif [ "${{ github.ref_name }}" == "staging" ]; then
-              doctl apps update ${{ secrets.DO_STAGING_CLIENTAPP_ID }} --spec - <<EOF
-              name: "promentum-${{env.K8_ENV}}-webapp"
-              services:
-                - name: web
-                  image:
-                    registry_type: DOCKER_HUB
-                    registry: ${{ secrets.DOCKER_USERNAME }}
-                    repository: webspa
-                    tag: k8-${{env.K8_ENV}}-${{ github.sha }}  # Use the specific tag based on the commit SHA
-                  http_port: 8080
-                  routes:
-                    - path: "/"
-              EOF
+          name: "promentum-${{env.K8_ENV}}-webapp"
+          services:
+            - name: web
+              image:
+                registry_type: DOCKER_HUB
+                registry: ${{ secrets.DOCKER_USERNAME }}
+                repository: webspa
+                tag: k8-${{env.K8_ENV}}-${{ github.sha }}  # Use the specific tag based on the commit SHA
+              http_port: 8080
+              routes:
+                - path: "/"
+          EOF
+          elif [ "${{ github.ref_name }}" == "staging" ]; then
+            doctl apps update ${{ secrets.DO_STAGING_CLIENTAPP_ID }} --spec - <<EOF
+          name: "promentum-${{env.K8_ENV}}-webapp"
+          services:
+            - name: web
+              image:
+                registry_type: DOCKER_HUB
+                registry: ${{ secrets.DOCKER_USERNAME }}
+                repository: webspa
+                tag: k8-${{env.K8_ENV}}-${{ github.sha }}  # Use the specific tag based on the commit SHA
+              http_port: 8080
+              routes:
+                - path: "/"
+          EOF
+          fi
           
           
