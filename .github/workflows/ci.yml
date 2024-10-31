@@ -148,7 +148,7 @@ jobs:
 
           if git rev-parse --verify origin/${{ github.ref_name }}; then
               git checkout ${{ github.ref_name }}
-              git branch --set-upstream-to=origin/${{ github.ref_name }} development
+              git branch --set-upstream-to=origin/${{ github.ref_name }} ${{ github.ref_name }}
           else
               git checkout -b ${{ github.ref_name }}
               git push -u origin ${{ github.ref_name }}
