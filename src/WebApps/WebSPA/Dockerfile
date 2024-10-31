@@ -56,11 +56,11 @@ COPY ["src/WebApps/WebSPA", "./"]
 # Use the ENVIRONMENT argument to build differently for each environment
 ARG ENVIRONMENT
 RUN if [ "$ENVIRONMENT" = "development" ]; then \
-      npm run build --dev; \
+      npm run build:dev; \
     elif [ "$ENVIRONMENT" = "staging" ]; then \
-      npm run build --staging; \
+      npm run build:staging \
     else \
-      npm run build --prod; \
+      npm run build:prod; \
     fi
 
 # ===================================================================================================
