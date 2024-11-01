@@ -28,15 +28,15 @@ namespace Identity.Infrastructure.Extensions
             }
             else
             {
-                Console.WriteLine(@"Redis Host: {0}", configuration.GetSection("Redis:Host").Value);
-                Console.WriteLine(@"Redis Port: {0}", configuration.GetSection("Redis:Port").Value);
-                Console.WriteLine(@"Redis Password: {0}", configuration.GetSection("Redis:Password").Value);
+                Console.WriteLine(@"Redis Host: {0}", System.Text.Encoding.UTF8.GetString(Convert.FromBase64String(configuration.GetSection("Redis:Host").Value)));
+                Console.WriteLine(@"Redis Port: {0}", System.Text.Encoding.UTF8.GetString(Convert.FromBase64String(configuration.GetSection("Redis:Port").Value)));
+                Console.WriteLine(@"Redis Password: {0}", System.Text.Encoding.UTF8.GetString(Convert.FromBase64String(configuration.GetSection("Redis:Password").Value)));
                 options = new ConfigurationOptions
                 {
-                    EndPoints = { string.Format("{0}:{1}", configuration.GetSection("Redis:Host").Value, configuration.GetSection("Redis:Port").Value) },
-                    Password = configuration.GetSection("Redis:Password").Value,
+                    EndPoints = { string.Format("{0}:{1}", System.Text.Encoding.UTF8.GetString(Convert.FromBase64String(configuration.GetSection("Redis:Host").Value)), System.Text.Encoding.UTF8.GetString(Convert.FromBase64String(configuration.GetSection("Redis:Port").Value))) },
+                    Password = System.Text.Encoding.UTF8.GetString(Convert.FromBase64String(configuration.GetSection("Redis:Password").Value)),
                     Ssl = true,
-                    SslHost = configuration.GetSection("Redis:Host").Value,
+                    SslHost = System.Text.Encoding.UTF8.GetString(Convert.FromBase64String(configuration.GetSection("Redis:Host").Value)),
                     AbortOnConnectFail = false,
                     ConnectTimeout = 20000,
                     SyncTimeout = 20000,
@@ -49,11 +49,11 @@ namespace Identity.Infrastructure.Extensions
 
             services.AddSingleton<IConnectionMultiplexer>(sp =>
                 ConnectionMultiplexer.Connect(options));
-            //services.AddScoped<IDatabase>(provider =>
-            //{
-            //    var connectionMultiplexer = provider.GetRequiredService<IConnectionMultiplexer>();
-            //    return connectionMultiplexer.GetDatabase();
-            //});
+            services.AddScoped<IDatabase>(provider =>
+            {
+                var connectionMultiplexer = provider.GetRequiredService<IConnectionMultiplexer>();
+                return connectionMultiplexer.GetDatabase();
+            });
             return services;
         }
     }
