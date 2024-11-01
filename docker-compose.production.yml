@@ -99,7 +99,7 @@ services:
 
   identity-service:
     environment:
-      ASPNETCORE_ENVIRONMENT: "staging"
+      ASPNETCORE_ENVIRONMENT: "production"
       ASPNETCORE_URLS: "http://+"
       # ASPNETCORE_HTTPS_PORT: "6001"
       # ASPNETCORE_Kestrel__Certificates__Default__Password: "P@ssw0rd"
@@ -117,9 +117,9 @@ services:
       JwtSettings__AccessTokenExpiryMinutes: 30
       JwtSettings__RefreshTokenExpiryDays: 15
       #RedisConnection: "redis:6379"
-      Redis_Host: "db-caching-staging-do-user-17314231-0.f.db.ondigitalocean.com"
-      Redis_Port: "25061"
-      Redis_Password: "AVNS_TNELkDR-x1YomT64zKZ"
+      Redis__Host: "ZGItY2FjaGluZy1kZXYtZG8tdXNlci0xNzMxNDIzMS0wLmQuZGIub25kaWdpdGFsb2NlYW4uY29tDQo="
+      Redis__Port: "MjUwNjENCg=="
+      Redis__Password: "QVZOU19TVDZoQzN6TFQ3QVVtQUtscFFMDQo="
 
     ports:
       #- "6001:443"
