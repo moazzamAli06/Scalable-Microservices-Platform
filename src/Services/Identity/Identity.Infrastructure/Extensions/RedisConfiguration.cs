@@ -28,6 +28,9 @@ namespace Identity.Infrastructure.Extensions
             }
             else
             {
+                Console.WriteLine(@"Redis Host: {0}", configuration.GetSection("Redis:Host").Value);
+                Console.WriteLine(@"Redis Port: {0}", configuration.GetSection("Redis:Port").Value);
+                Console.WriteLine(@"Redis Password: {0}", configuration.GetSection("Redis:Password").Value);
                 options = new ConfigurationOptions
                 {
                     EndPoints = { string.Format("{0}:{1}", configuration.GetSection("Redis:Host").Value, configuration.GetSection("Redis:Port").Value) },
