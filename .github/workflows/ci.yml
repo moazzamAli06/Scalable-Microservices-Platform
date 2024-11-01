@@ -208,21 +208,6 @@ jobs:
           elif [[ "${{ github.ref }}" == "refs/heads/master" ]]; then
             git push origin master
           fi
-      
-      # Set environment based on branch
-      - name: Set Environment Variable
-        if: github.ref_name == 'development' || github.ref_name == 'staging' || github.ref_name == 'master'
-        run: |
-          if [ "${{ github.ref_name }}" == "development" ]; then
-            echo "K8_ENV=dev" >> $GITHUB_ENV
-            echo "DO_CLIENTAPP_ID=${{ secrets.DO_DEV_CLIENTAPP_ID }}" >> $GITHUB_ENV
-          elif [ "${{ github.ref_name }}" == "staging" ]; then
-            echo "K8_ENV=staging" >> $GITHUB_ENV
-            echo "DO_CLIENTAPP_ID=${{ secrets.DO_STAGING_CLIENTAPP_ID }}" >> $GITHUB_ENV
-          # elif [ "${{ github.ref_name }}" == "master" ]; then
-          #   echo "K8_ENV=prod" >> $GITHUB_ENV
-          #   echo "DO_CLIENTAPP_ID=${{ secrets.DO_PROD_CLIENTAPP_ID }}" >> $GITHUB_ENV
-          fi
 
       # Install doctl (DigitalOcean CLI) for deployment
       - name: Install doctl
