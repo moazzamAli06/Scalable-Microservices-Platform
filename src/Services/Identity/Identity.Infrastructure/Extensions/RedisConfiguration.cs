@@ -38,8 +38,8 @@ namespace Identity.Infrastructure.Extensions
                     Ssl = true,
                     SslHost = configuration.GetSection("Redis:Host").Value,
                     AbortOnConnectFail = false,
-                    ConnectTimeout = 10000,
-                    SyncTimeout = 10000,
+                    ConnectTimeout = 20000,
+                    SyncTimeout = 20000,
                     ConnectRetry = 5,
                     ReconnectRetryPolicy = new ExponentialRetry(5000),
                     ChannelPrefix = RedisChannel.Literal("Promentum")
