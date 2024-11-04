@@ -30,6 +30,7 @@ namespace Identity.API
         {
             // Configuring and registering appSettings.json
             services.RegisterAppSettings(Configuration);
+
             // Configuring database
             services.ConfigureDatabase(Configuration);
 
@@ -58,6 +59,7 @@ namespace Identity.API
             services.ConfigureAutoMapper(AppDomain.CurrentDomain.GetAssemblies().GetType());
 
             services.AddEventBus(Configuration);
+            
             // Configuring Integration Services
             services.AddIntegrationServices(Configuration);
 
