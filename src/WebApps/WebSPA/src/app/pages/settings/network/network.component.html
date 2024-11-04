@@ -29,7 +29,11 @@
   </div>
   <div class="flex flex-col gap-5 lg:flex-row">
     <div class="w-full lg:w-1/4">
-      <app-filters />
+      <app-filters
+        [filters]="filters"
+        [selectedFilters]="selectedFilters"
+        (filterChange)="onFilterChange($event)"
+      ></app-filters>
     </div>
     <div class="w-ful flex flex-col gap-5 lg:w-3/4">
       <app-card class="rounded-lg bg-white sm:shadow-none">

@@ -196,7 +196,7 @@
   </h3>
   <p class="text-sm">You may add or remove your interests here. Changes will be saved automaticallly.</p>
   <div class="my-12 flex flex-wrap justify-center justify-items-start gap-11">
-    @if(interests$ | async; as interests){ @for (interest of interests; track $index) {
+    @if(data$ | async; as data){ @for (interest of data.interests; track $index) {
     <app-interests
       [interest]="interest"
       [selectedInterestIds]="selectedInterestIds"

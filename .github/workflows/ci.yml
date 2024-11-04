@@ -45,7 +45,7 @@ jobs:
       - name: Set up Node.js
         uses: actions/setup-node@v2
         with:
-          node-version: '22.x'
+          node-version: "22.x"
 
       - name: Install Dependencies
         run: |
@@ -129,12 +129,12 @@ jobs:
         run: |
           cd src/Services/Network/Network.API
           dotnet test --logger:trx
-    
+
       #- name: Run Unit Tests for Resource Service
-       # run: |
-        #  cd src/Services/Resource/Resource.API
-        #  dotnet test --logger:trx
-      
+      # run: |
+      #  cd src/Services/Resource/Resource.API
+      #  dotnet test --logger:trx
+
       # Update deployment repository with new image tag
       - name: Update Deployment Repository
         env:
@@ -214,11 +214,11 @@ jobs:
         run: |
           curl -sL https://github.com/digitalocean/doctl/releases/download/v1.73.0/doctl-1.73.0-linux-amd64.tar.gz | tar -xzv
           sudo mv doctl /usr/local/bin
- 
+
       # Authenticate doctl using API token from secrets
       - name: Authenticate doctl
         run: doctl auth init -t ${{ secrets.DO_API_TOKEN }}
- 
+
       # Deploy directly using doctl with inline spec, including Docker image
       - name: Deploy to DigitalOcean App Platform
         run: |
