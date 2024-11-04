@@ -35,8 +35,8 @@ export class NetworkComponent {
   selectedFilters: Filter[] = [];
   filters = [
     { title: 'Type', options: ['Founder', 'Investor', 'Employee', 'Advisor', 'Business Partner'] },
-    { title: 'Position', options: ['CEO', 'CTO', 'Developer'] },
-    { title: 'Location', options: ['New York', 'San Francisco', 'Remote'] },
+    { title: 'Position', showInput: true, options: ['CEO', 'CTO', 'Developer'] },
+    // { title: 'Location', options: ['New York', 'San Francisco', 'Remote'] },
   ];
   selectedSort = 'AB';
   networkType = 'community';

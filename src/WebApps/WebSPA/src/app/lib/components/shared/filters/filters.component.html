@@ -11,7 +11,16 @@
         <p-accordionTab [header]="filter.title">
           @if(filter.options.length > 0) {
           <div class="flex flex-wrap gap-x-2 gap-y-4">
-            @for (option of filter.options; track $index) {
+            @if(filter.showInput) {
+            <input
+              type="text"
+              name="searchFilter"
+              id="searchFilter"
+              [(ngModel)]="searchFilter"
+              [placeholder]="'Add a position'"
+              class="input-sm"
+            />
+            } @for (option of filter.options; track $index) {
             <label>
               <input
                 type="checkbox"

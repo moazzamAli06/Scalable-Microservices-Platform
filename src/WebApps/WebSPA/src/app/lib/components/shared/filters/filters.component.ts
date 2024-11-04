@@ -3,15 +3,17 @@ import { CardComponent } from '../card/card.component';
 import { AccordionModule } from 'primeng/accordion';
 import { Filter } from '@lib/interfaces';
 import { CommonModule } from '@angular/common';
+import { FormsModule } from '@angular/forms';
 
 @Component({
   selector: 'app-filters',
   standalone: true,
-  imports: [CardComponent, AccordionModule, CommonModule],
+  imports: [CardComponent, AccordionModule, CommonModule, FormsModule],
   templateUrl: './filters.component.html',
   styleUrl: './filters.component.css',
 })
 export class FiltersComponent {
+  searchFilter = '';
   @Input() filters: any[] = [];
   @Input() selectedFilters: Filter[] = [];
   @Output() filterChange = new EventEmitter<any>();

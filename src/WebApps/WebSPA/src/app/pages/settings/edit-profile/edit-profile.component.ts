@@ -9,6 +9,8 @@ import { InputComponent } from '@lib/components/shared/input/input.component';
 import { TranslateModule } from '@ngx-translate/core';
 import { ButtonComponent } from '@lib/components/shared/button/button.component';
 import { formValidations } from '@lib/utils';
+import { ImgCropperComponent } from '@lib/components/shared/image-cropper/image-cropper.component';
+
 @Component({
   standalone: true,
   imports: [
@@ -20,12 +22,15 @@ import { formValidations } from '@lib/utils';
     InputComponent,
     ButtonComponent,
     ViewToggleComponent,
+    ImgCropperComponent,
   ],
   templateUrl: './edit-profile.component.html',
 })
 export class EditProfileComponent {
   @Input() returnUrl!: string;
   profileForm: FormGroup;
+  isCropperVisible = false;
+  imageChangedEvent: any = null;
 
   constructor(private _fb: FormBuilder, private _router: Router, private _authService: AuthService) {
     this.profileForm = this._fb.group({
@@ -62,5 +67,20 @@ export class EditProfileComponent {
 
   onSelectedOption(event: { option: string; for: string }): void {
     console.log('Selected option:', event);
+  }
+
+  openImageCropper(): void {
+    this.isCropperVisible = true;
+  }
+
+  handleFileChangeEvent(event: any): void {
+    this.imageChangedEvent = event;
+    this.openImageCropper();
+  }
+
+  handleCroppedFile(file: File): void {
+    console.log('Cropped file:', file);
+    // Handle the cropped file (e.g., upload or display it)
+    this.isCropperVisible = false; // Close the cropper after handling the file
   }
 }

@@ -1,0 +1,31 @@
+<p-dialog
+  [(visible)]="visible"
+  [modal]="true"
+  [style]="{ width: '50rem' }"
+  [breakpoints]="{ '1199px': '75vw', '575px': '90vw' }"
+  (onHide)="onClose()"
+  [draggable]="false"
+>
+  <input type="file" pInputText (change)="onUpload($event)" />
+  <image-cropper
+    [imageChangedEvent]="imageChangedEvent"
+    [aspectRatio]="4 / 4"
+    [roundCropper]="true"
+    format="png"
+    (imageCropped)="onImageCropped($event)"
+  ></image-cropper>
+  <p-footer class="mt-4 flex flex-row justify-end gap-4 text-right">
+    <app-button
+      [text]="'Cancel'"
+      [type]="'button'"
+      [dataCy]="'signup-button'"
+      [class]="'px-7 font-semibold text-primary btn-primary bg-white/0'"
+    />
+    <app-button
+      [text]="'Save'"
+      [type]="'submit'"
+      [dataCy]="'signup-button'"
+      [class]="'px-7 font-semibold btn-primary'"
+    />
+  </p-footer>
+</p-dialog>
