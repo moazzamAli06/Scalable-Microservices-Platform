@@ -4,6 +4,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using Promentum.Shared.Common.Contract;
 using Promentum.Shared.Common.Exceptions;
+using Promentum.Shared.Settings;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -21,18 +22,18 @@ namespace UserManagement.Infrastructure.Services
     public class UserService : IUserService
     {
         private readonly UserManagementDbContext _context;
-        //private readonly IStorageManagerService _storageManagerService;
+        private readonly IStorageManagerService _storageManagerService;
         private readonly IMapper _mapper;
         private readonly ILogger<UserService> _logger;
 
         public UserService(UserManagementDbContext context,
-            //IStorageManagerService storageManagerService, 
+            IStorageManagerService storageManagerService,
             IMapper mapper, ILogger<UserService> logger)
         {
             _context = context;
             _mapper = mapper;
             _logger = logger;
-            //_storageManagerService = storageManagerService;
+            _storageManagerService = storageManagerService;
         }
 
         public async Task<PagedResponse<UserReponse>> GetUsersAsync(int pageNumber, int pageSize)
@@ -146,7 +147,7 @@ namespace UserManagement.Infrastructure.Services
                         user.IsPhoneNumberVisible = status;
                         break;
                     case SensitiveProfileFields.SocailMediaUrl:
-                        user.IsSocialMediaUrlVisible = status; 
+                        user.IsSocialMediaUrlVisible = status;
                         break;
                 }
 
@@ -198,30 +199,32 @@ namespace UserManagement.Infrastructure.Services
 
             try
             {
+                // Check if the user exists
+                var entity = await _context.Users.FirstOrDefaultAsync(x => x.Id == userId);
+                if (entity == null)
+                {
+                    _logger.LogWarning($"User with ID {userId} not found");
+                    return new ApiResponse<string>(false, "User not found", null);
+                }
+
                 // Check if the image is provided
                 if (image == null)
                     return new ApiResponse<string>(false, "Image file not provided", null);
 
-                //// Upload image and get URL
-                //var url = await _storageManagerService.UploadImageAndGetUrl(image);
+                string fullPath = FilePathSettings.GetUserProfileImagePath(userId.ToString(), image.FileName);
 
-                //if (string.IsNullOrEmpty(url))
-                //{
-                //    _logger.LogError("Failed to upload image, received empty URL");
-                //    return new ApiResponse<string>(false, "Failed to upload image", null);
-                //}
+                // Upload image and get URL
+                string url = string.IsNullOrEmpty(entity.ImageUrl) ? await _storageManagerService.UploadImageAndGetUrl(image, fullPath) : await _storageManagerService.UpdateImageAndGetUrl(entity.ImageUrl, image, fullPath);
 
-                //// Check if the user exists
-                //var entity = await _context.Users.FirstOrDefaultAsync(x => x.Id == userId);
-                //if (entity == null)
-                //{
-                //    _logger.LogWarning($"User with ID {userId} not found");
-                //    return new ApiResponse<string>(false, "User not found", null);
-                //}
+                if (string.IsNullOrEmpty(url))
+                {
+                    _logger.LogError("Failed to upload image, received empty URL");
+                    return new ApiResponse<string>(false, "Failed to upload image", null);
+                }
 
-                //// Update user's image URL and save changes
-                //entity.ImageUrl = url;
-                //await _context.SaveChangesAsync();
+                // Update user's image URL and save changes
+                entity.ImageUrl = url;
+                await _context.SaveChangesAsync();
 
                 return new ApiResponse<string>(true, "Profile image updated successfully", string.Empty);
             }
@@ -234,15 +237,15 @@ namespace UserManagement.Infrastructure.Services
 
         public async Task<bool> RemoveImage(Guid userId)
         {
-            _logger.LogInformation($"Going to delelte image for company");
-            //var entity = await _context.Users.FirstAsync(x => x.Id == userId);
+            _logger.LogInformation($"Going to delelte image for user profile");
+            var entity = await _context.Users.FirstAsync(x => x.Id == userId);
 
-            //if (entity != null)
-            //{
-            //    entity.ImageUrl = await _storageManagerService.DeleteImage(entity.ImageUrl) == true ? string.Empty : entity.ImageUrl;
+            if (entity != null)
+            {
+                entity.ImageUrl = await _storageManagerService.DeleteImage(entity.ImageUrl) == true ? string.Empty : entity.ImageUrl;
 
-            //    return await _context.SaveChangesAsync() > 0 ? true : false;
-            //}
+                return await _context.SaveChangesAsync() > 0 ? true : false;
+            }
             return false;
         }
 

@@ -25,7 +25,7 @@ namespace Promentum.Shared.utility
             _s3Client = new AmazonS3Client(_storageSettings.AccessKeyId, _storageSettings.SecretAccessKey, RegionEndpoint.GetBySystemName(_storageSettings.Region));
         }
 
-        public async Task<string> UploadImageAndGetUrl(IFormFile imageToUpload)
+        public async Task<string> UploadImageAndGetUrl(IFormFile imageToUpload, string folderPath)
         {
             try
             {
@@ -58,7 +58,7 @@ namespace Promentum.Shared.utility
             }
         }
 
-        public async Task<string> UpdateImageAndGetUrl(string url, IFormFile imageToUpload)
+        public async Task<string> UpdateImageAndGetUrl(string url, IFormFile imageToUpload, string folderPath)
         {
             try
             {
@@ -66,7 +66,7 @@ namespace Promentum.Shared.utility
                 await DeleteImage(url);
 
                 // Upload the new image
-                return await UploadImageAndGetUrl(imageToUpload);
+                return await UploadImageAndGetUrl(imageToUpload, folderPath);
             }
             catch (Exception ex)
             {
@@ -100,7 +100,7 @@ namespace Promentum.Shared.utility
             }
         }
 
-        public async Task<string> UploadImageBase64(string imagebase64, string fileName, string contentType)
+        public async Task<string> UploadImageBase64(string imagebase64, string fileName, string folderPath, string contentType)
         {
             try
             {

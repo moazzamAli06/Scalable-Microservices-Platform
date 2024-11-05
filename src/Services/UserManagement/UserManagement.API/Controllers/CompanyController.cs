@@ -117,5 +117,44 @@ namespace UserManagement.API.Controllers
 
             return Ok(result);
         }
+        [HttpPost("updateProfileImage/{companyId}")]
+        public async Task<IActionResult> UpdateProfileImage(Guid companyId, IFormFile? image)
+        {
+            if (image == null || image.Length == 0)
+            {
+                return BadRequest("No image uploaded");
+            }
+
+            _logger.LogInformation($"Going to upload image for companyId = {companyId}");
+
+            var result = await _companyService.UpdateProfileImage(companyId, image);
+
+            return result.Success ? Ok(result) : NotFound(result.Message);
+        }
+
+        [HttpDelete("removeProfileImage/{id}")]
+        public async Task<IActionResult> RemoveImage(Guid id)
+        {
+            _logger.LogInformation($"Going to delete image for companyId = {id}");
+
+            try
+            {
+                bool result = await _companyService.RemoveImage(id);
+                if (result)
+                {
+
+                    return Ok("Image removed successfully");
+                }
+                else
+                {
+                    return NotFound("Image not found");
+                }
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "An error occurred while removing the profile image");
+                return StatusCode(StatusCodes.Status500InternalServerError, "An error occurred while removing the profile image");
+            }
+        }
     }
 }
