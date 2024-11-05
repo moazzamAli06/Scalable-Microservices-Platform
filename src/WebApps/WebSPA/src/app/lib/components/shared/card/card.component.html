@@ -1,4 +1,4 @@
-<div class="w-full rounded-lg p-6 shadow-xl" [ngClass]="class">
+<div [ngClass]="class" class="w-full rounded-lg p-6 shadow-xl">
   <div *ngIf="title || action" class="mb-3 flex justify-between justify-items-start gap-6">
     <ng-container *ngIf="title">
       <h4 class="mb-0 text-base font-bold text-primary">{{ title }}</h4>

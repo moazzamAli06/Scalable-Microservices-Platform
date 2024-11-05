@@ -10,7 +10,8 @@ import {
   Login,
   UserInterestResponse,
 } from '../../interfaces/auth.interface';
-import { User } from '../../interfaces/user.interface';
+
+import { User, UserProfile, UserProfileResponse } from '../../interfaces/user.interface';
 
 @Injectable({
   providedIn: 'root',
@@ -55,5 +56,13 @@ export class AuthService {
   logout(): void {
     storage.removeItem('appSession');
     this.isAuthenticated$.next(false);
+  }
+
+  updateProfile(userId: string, profile: UserProfile): Observable<UserProfileResponse> {
+    return this.http.put<UserProfileResponse>(`${environment.API_BASE_URL}/us/User/${userId}`, profile);
+  }
+
+  getUserProfile(userId: string): Observable<UserProfileResponse> {
+    return this.http.get<UserProfileResponse>(`${environment.API_BASE_URL}/us/User/${userId}`);
   }
 }

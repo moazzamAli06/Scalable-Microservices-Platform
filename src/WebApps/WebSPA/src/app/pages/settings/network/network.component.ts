@@ -7,8 +7,8 @@ import { CardComponent } from '@lib/components/shared/card/card.component';
 import { FiltersComponent } from '@lib/components/shared/filters/filters.component';
 import { PaginationComponent } from '@lib/components/shared/pagination/pagination.component';
 import { TranslateModule } from '@ngx-translate/core';
+import { Filter } from '@lib/interfaces';
 import { DropdownModule } from 'primeng/dropdown';
-
 @Component({
   selector: 'app-network',
   standalone: true,
@@ -32,6 +32,12 @@ export class NetworkComponent {
     { name: 'Popularity', code: 'PO' },
     { name: 'Distance', code: 'DI' },
   ];
+  selectedFilters: Filter[] = [];
+  filters = [
+    { title: 'Type', options: ['Founder', 'Investor', 'Employee', 'Advisor', 'Business Partner'] },
+    { title: 'Position', showInput: true, options: ['CEO', 'CTO', 'Developer'] },
+    // { title: 'Location', options: ['New York', 'San Francisco', 'Remote'] },
+  ];
   selectedSort = 'AB';
   networkType = 'community';
   search = '';
@@ -44,5 +50,11 @@ export class NetworkComponent {
     this.currentPage = page;
     console.log('Page changed to:', page);
     // Perform your logic here, e.g., fetch new items for the current page
+  }
+
+  onFilterChange(filter: Filter[]): void {
+    this.selectedFilters = filter;
+    console.log('Filter changed to:', filter);
+    // Perform your logic here, e.g., fetch new items based on the selected filters
   }
 }

@@ -4,7 +4,7 @@
 
 export const environment = {
   production: true,
-  API_BASE_URL: 'https://144.126.245.70:5001',
+  API_BASE_URL: 'https://stage-pe.quantumcph.com:5001',
 };
 
 /*
