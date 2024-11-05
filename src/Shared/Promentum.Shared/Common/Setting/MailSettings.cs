@@ -8,6 +8,8 @@ namespace Promentum.Shared.Common.Setting
 {
     public class MailSettings
     {
+
+        public string ApiKey { get; set; }
         public string EmailFrom { get; set; }
         public string SmtpHost { get; set; }
         public int SmtpPort { get; set; }
