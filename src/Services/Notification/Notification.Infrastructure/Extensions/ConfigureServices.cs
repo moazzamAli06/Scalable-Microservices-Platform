@@ -19,7 +19,7 @@ namespace Notification.Infrastructure.Extensions
 	{
 		public static IServiceCollection ConfigureService(this IServiceCollection services)
 		{
-			services.AddScoped<IMailManagerService, SmtpService>();
+			services.AddScoped<IMailManagerService, SendGridService>();
 			services.AddScoped<IUserService, UserService>();
 			services.AddScoped<INotificationService, NotificationService>();
 
