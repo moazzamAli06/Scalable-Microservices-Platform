@@ -6,6 +6,7 @@ using System.Threading.Tasks;
 using UserManagement.Application.Common.Dtos.Response;
 using UserManagement.Application.Common.Dtos;
 using UserManagement.Application.Common.Dtos.Request;
+using Microsoft.AspNetCore.Http;
 
 namespace UserManagement.Application.Common.Contracts
 {
@@ -18,5 +19,7 @@ namespace UserManagement.Application.Common.Contracts
         Task<ApiResponse<CompanyResponse>> CreateCompanyAsync(CompanyRequest model);
         Task<ApiResponse<CompanyResponse>> UpdateCompanyAsync(CompanyRequest model);
         Task<ApiResponse<bool>> DeleteCompanyAsync(Guid id);
+        Task<ApiResponse<string>> UpdateProfileImage(Guid userId, IFormFile? image);
+        Task<bool> RemoveImage(Guid userId);
     }
 }
