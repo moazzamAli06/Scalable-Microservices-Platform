@@ -51,7 +51,7 @@ namespace Promentum.Shared.utility
                 var response = await _s3Client.PutObjectAsync(request);
 
                 // Generate the URL of the uploaded image
-                string imageUrl = $"{_storageSettings.ServiceURL}/{imagePath}";
+                string imageUrl = $"{_storageSettings.ServiceURL}/{bucketName}/{imagePath}";
 
                 return response.HttpStatusCode == System.Net.HttpStatusCode.OK ? imageUrl : null;
             }
