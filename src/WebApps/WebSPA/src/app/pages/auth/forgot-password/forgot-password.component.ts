@@ -39,8 +39,9 @@ export class ForgotPasswordComponent implements OnInit {
 
   ngOnInit(): void {
     this.route.queryParams.subscribe(params => {
-      this.resetPasswordToken = params['resetPassword'];
-      console.log('Reset Password Token:', this.resetPasswordToken);
+      this.resetPasswordToken = params['userCode'];
+      const userEmail = params['userEmail'];
+      console.log('Reset Password Token:', this.resetPasswordToken, userEmail);
     });
   }
 

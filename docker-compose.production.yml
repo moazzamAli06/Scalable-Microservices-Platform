@@ -99,7 +99,7 @@ services:
 
   identity-service:
     environment:
-      ASPNETCORE_ENVIRONMENT: "production"
+      ASPNETCORE_ENVIRONMENT: "Development"
       ASPNETCORE_URLS: "http://+"
       # ASPNETCORE_HTTPS_PORT: "6001"
       # ASPNETCORE_Kestrel__Certificates__Default__Password: "P@ssw0rd"
@@ -111,15 +111,16 @@ services:
       EventBusPassword: "guest"
       EventBusRetryCount: 5
       QueueName: "Identity_Queue"
+      MicroservicesUrl__ClientApplication: "http://web-spa"
       JwtSettings__SecurityKey: "VH8c5X1iI8Zm+Y4aFDCDCWSyKpOBzBVPtt0rtzCjExCeuE6dEnOPp3guWGGp1ZGipOtK93dS2JhZHv3G"
       JwtSettings__Issuer: "http://identity-service"
       JwtSettings__SessionTimeStamp: 120
       JwtSettings__AccessTokenExpiryMinutes: 30
       JwtSettings__RefreshTokenExpiryDays: 15
-      #RedisConnection: "redis:6379"
-      Redis__Host: "ZGItY2FjaGluZy1kZXYtZG8tdXNlci0xNzMxNDIzMS0wLmQuZGIub25kaWdpdGFsb2NlYW4uY29tDQo="
-      Redis__Port: "MjUwNjENCg=="
-      Redis__Password: "QVZOU19TVDZoQzN6TFQ3QVVtQUtscFFMDQo="
+      RedisConnection: "redis:6379"
+      # Redis__Host: "ZGItY2FjaGluZy1kZXYtZG8tdXNlci0xNzMxNDIzMS0wLmQuZGIub25kaWdpdGFsb2NlYW4uY29tDQo="
+      # Redis__Port: "MjUwNjENCg=="
+      # Redis__Password: "QVZOU19TVDZoQzN6TFQ3QVVtQUtscFFMDQo="
 
     ports:
       #- "6001:443"
@@ -244,8 +245,9 @@ services:
       - Redis_Host=db-caching-staging-do-user-17314231-0.f.db.ondigitalocean.com
       - Redis_Port=25061
       - Redis_Password=AVNS_TNELkDR-x1YomT64zKZ
-      # - MailSettings__DisplayName=PROMENTUM Administration
-      # - MailSettings__EmailFrom=alva@PROMENTUM.com
+      - MailSettings__ApiKey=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
+      - MailSettings__DisplayName=PROMENTUM SUPPORT
+      - MailSettings__EmailFrom=alva@askalva.com
       # - MailSettings__SmtpUser=alva@PROMENTUM.com
       # - MailSettings__SmtpPassword=P@$$w0rd0606
       # - MailSettings__SmtpHost=smtp.outlook.com

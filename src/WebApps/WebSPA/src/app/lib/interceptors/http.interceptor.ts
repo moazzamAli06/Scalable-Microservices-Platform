@@ -11,18 +11,24 @@ export const HttpInterceptorService: HttpInterceptorFn = (
   return next(req).pipe(
     catchError((error: HttpErrorResponse) => {
       let message = 'An error occurred.';
-      const type: 'error' | 'warning' = 'error';
+      // const type: 'error' | 'warning' = 'error';
 
       if (error.status === 0) {
         message = 'Network error. Please try again later.';
       } else if (error.status >= 500) {
         message = 'Server error. Please try again later.';
-      } else if (error.status >= 400) {
-        message = 'Username or password is incorrect.';
+      } else if (error.status >= 400 && error.status !== 401) {
+        message = 'You are not authorized to access this resource.';
+      } else if (error.status === 401) {
+        if (error.url?.includes('auth/Account/login')) {
+          message = 'Username or password is incorrect.';
+        } else {
+          message = 'You are not authorized to access this resource.';
+        }
       }
 
       // Assuming you have an instance of AlertService here; you may need to handle this differently
-      alertService.showAlert(message, type); // Adjust this to your use case
+      alertService.showMessage({ severity: 'error', summary: '', detail: message });
 
       return throwError(() => error);
     }),

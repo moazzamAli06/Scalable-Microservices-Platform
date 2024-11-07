@@ -4,7 +4,7 @@ import { InterestsComponent } from '../../auth/interests/interests.component';
 import { CardComponent } from '@lib/components/shared/card/card.component';
 import { ViewToggleComponent } from '@lib/components/shared/view-toggle/view-toggle.component';
 import { Interest, UserProfileResponse } from '@lib/interfaces';
-import { AuthService } from '@lib/services';
+import { AuthService, UserService } from '@lib/services';
 import { storage } from '@lib/utils';
 import { forkJoin, map, Observable } from 'rxjs';
 @Component({
@@ -16,7 +16,7 @@ export class AccountComponent implements OnInit {
   viewOption = 'Myself';
   data$!: Observable<UserProfileResponse & { interests: Interest[] }>;
   selectedInterestIds!: string[];
-  constructor(private _authService: AuthService) {}
+  constructor(private _authService: AuthService, private _userService: UserService) {}
   ngOnInit(): void {
     this.accountDetails();
     this.getSelectedInterests();
@@ -25,15 +25,14 @@ export class AccountComponent implements OnInit {
   onOptionChange(selected: string) {
     this.viewOption = selected;
   }
-
+  // https://picsum.photos/170
   accountDetails(): void {
     this.data$ = forkJoin({
-      user: this._authService.getUserProfile(storage.getUserId()),
+      user: this._userService.getUserProfile(storage.getUserId()),
       interests: this._authService.getInterests().pipe(
         map(response =>
           response.data.map(interest => ({
             ...interest,
-            imageUrl: 'https://picsum.photos/170', // Add imageUrl to each interest
           })),
         ),
       ),
@@ -46,7 +45,7 @@ export class AccountComponent implements OnInit {
   }
 
   getSelectedInterests(): void {
-    this._authService.getUserInterests(storage.getUserId()).subscribe(response => {
+    this._userService.getUserInterests(storage.getUserId()).subscribe(response => {
       // if (response.data.length > 0) {
       this.selectedInterestIds = response.data.map(interest => interest.interestId);
       // }
@@ -54,7 +53,7 @@ export class AccountComponent implements OnInit {
   }
 
   onSelectedInterests(interestsIds: string[]): void {
-    this._authService.saveUserInterests(storage.getUserId(), interestsIds).subscribe(response => {
+    this._userService.saveUserInterests(storage.getUserId(), interestsIds).subscribe(response => {
       if (response) {
         console.log('put interests response', response);
       }

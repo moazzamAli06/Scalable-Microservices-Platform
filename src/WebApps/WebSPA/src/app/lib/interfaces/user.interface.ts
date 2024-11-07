@@ -7,8 +7,13 @@ export interface User {
 
 export interface UserProfile {
   name: string;
-  position: string;
   email: string;
+  imageUrl: string;
+  headline: string;
+  linkedInUrl: string;
+  twitterUrl: string;
+  instagramUrl: string;
+  facebookUrl: string;
   phoneNumber: string;
   socialMediaUrl: string;
   bio: string;

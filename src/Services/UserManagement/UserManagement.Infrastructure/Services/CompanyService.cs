@@ -13,20 +13,27 @@ using UserManagement.Domain.Entities;
 using UserManagement.Persistence;
 using Microsoft.EntityFrameworkCore;
 using UserManagement.Application.Common.Dtos.Request;
+using Microsoft.AspNetCore.Http;
+using Promentum.Shared.Common.Contract;
+using Promentum.Shared.Settings;
 
 namespace UserManagement.Infrastructure.Services
 {
     public class CompanyService : ICompanyService
     {
         private readonly UserManagementDbContext _context;
+        private readonly IStorageManagerService _storageManagerService;
         private readonly IMapper _mapper;
         private readonly ILogger<CompanyService> _logger;
 
-        public CompanyService(UserManagementDbContext context, IMapper mapper, ILogger<CompanyService> logger)
+        public CompanyService(UserManagementDbContext context,
+            IStorageManagerService storageManagerService,
+            IMapper mapper, ILogger<CompanyService> logger)
         {
             _context = context;
             _mapper = mapper;
             _logger = logger;
+            _storageManagerService = storageManagerService;
         }
 
         public async Task<PagedResponse<CompanyResponse>> GetCompaniesAsync(int pageNumber, int pageSize)
@@ -280,6 +287,61 @@ namespace UserManagement.Infrastructure.Services
                 _logger.LogError($"Error occurred while deleting company with ID {id}: {ex.Message}");
                 throw new ApiException("Error deleting company", 500);
             }
+        }
+        public async Task<ApiResponse<string>> UpdateProfileImage(Guid companyId, IFormFile? image)
+        {
+            _logger.LogInformation($"Going to upload image for companyId = {companyId}");
+
+            try
+            {
+                // Check if the company exists
+                var entity = await _context.Companies.FirstOrDefaultAsync(x => x.Id == companyId);
+                if (entity == null)
+                {
+                    _logger.LogWarning($"Company with ID {companyId} not found");
+                    return new ApiResponse<string>(false, "Company not found", null);
+                }
+
+                // Check if the image is provided
+                if (image == null)
+                    return new ApiResponse<string>(false, "Image file not provided", null);
+
+                string fullPath = FilePathSettings.GetCompanyProfileImagePath(entity.UserId.ToString(), companyId.ToString(), image.FileName);
+
+                // Upload image and get URL
+                string url = string.IsNullOrEmpty(entity.ImageUrl) ? await _storageManagerService.UploadImageAndGetUrl(image, fullPath) : await _storageManagerService.UpdateImageAndGetUrl(entity.ImageUrl, image, fullPath);
+
+                if (string.IsNullOrEmpty(url))
+                {
+                    _logger.LogError("Failed to upload image, received empty URL");
+                    return new ApiResponse<string>(false, "Failed to upload image", null);
+                }
+
+                // Update user's image URL and save changes
+                entity.ImageUrl = url;
+                await _context.SaveChangesAsync();
+
+                return new ApiResponse<string>(true, "Profile image updated successfully", string.Empty);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "An error occurred while updating the profile image");
+                throw new ApiException("An error occurred while updating the profile image", 500);
+            }
+        }
+
+        public async Task<bool> RemoveImage(Guid companayId)
+        {
+            _logger.LogInformation($"Going to delelte image for company");
+            var entity = await _context.Companies.FirstAsync(x => x.Id == companayId);
+
+            if (entity != null)
+            {
+                entity.ImageUrl = await _storageManagerService.DeleteImage(entity.ImageUrl) == true ? string.Empty : entity.ImageUrl;
+
+                return await _context.SaveChangesAsync() > 0 ? true : false;
+            }
+            return false;
         }
     }
 }
