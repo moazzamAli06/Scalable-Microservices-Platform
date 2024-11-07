@@ -5,7 +5,7 @@ import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angula
 import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import { ButtonComponent } from '@lib/components/shared/button/button.component';
 import { InputComponent } from '@lib/components/shared/input/input.component';
-import { AuthService } from '@lib/services';
+import { AuthService, UserService } from '@lib/services';
 import { formValidations, storage } from '@lib/utils';
 import { TranslateModule } from '@ngx-translate/core';
 import { PlanType, User } from '../../../lib/interfaces/user.interface';
@@ -46,6 +46,7 @@ export class RegisterComponent {
     private _router: Router,
     private _activatedRoute: ActivatedRoute,
     private _authService: AuthService,
+    private _userService: UserService,
   ) {
     this.signupForm = this._fb.group(
       {
@@ -125,7 +126,7 @@ export class RegisterComponent {
   }
 
   onSubmitInterests(): void {
-    this._authService.saveUserInterests(storage.getUserId(), this.selectedInterests).subscribe(response => {
+    this._userService.saveUserInterests(storage.getUserId(), this.selectedInterests).subscribe(response => {
       if (response) {
         this._authService.isAuthenticated$.next(true);
         this._router.navigate(['/']);

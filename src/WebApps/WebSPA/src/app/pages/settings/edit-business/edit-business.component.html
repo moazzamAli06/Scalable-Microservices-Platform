@@ -52,8 +52,8 @@
         <div class="grid grid-cols-1 gap-4 lg:grid-cols-2">
           <div class="flex w-full flex-col gap-4 text-left">
             <app-input
-              [name]="'companyName'"
-              formControlName="companyName"
+              [name]="'name'"
+              formControlName="name"
               [label]="'auth.profile.businessForm.companyName' | translate"
               [type]="'text'"
             ></app-input>
@@ -73,8 +73,8 @@
             <div class="flex flex-row gap-4">
               <app-input
                 class="lg:flex-1"
-                [name]="'zip'"
-                formControlName="zip"
+                [name]="'zipcode'"
+                formControlName="zipcode"
                 [label]="'auth.profile.businessForm.zip' | translate"
                 [type]="'text'"
               ></app-input>
@@ -96,22 +96,26 @@
               optionLabel="name"
             />
             <app-input
-              [name]="'website'"
-              formControlName="website"
+              [name]="'websiteUrl'"
+              formControlName="websiteUrl"
               [label]="'auth.profile.businessForm.website' | translate"
               [type]="'text'"
             ></app-input>
           </div>
           <div class="flex w-full flex-col gap-4 text-left">
             <p-multiSelect
-              [options]="industries"
+              [options]="industories"
               formControlName="industory"
               scrollHeight="250px"
-              display="chip"
               [filter]="true"
               [placeholder]="'auth.profile.businessForm.industory' | translate"
-              optionLabel="label"
+              optionLabel="title"
+              (onChange)="onChangeIndustories($event)"
+              display="chip"
             />
+            <!-- display="chip" -->
+            <!-- (onSelectAllChange)="onSelectAllChange($event)" -->
+            @if(showServices){
             <p-multiSelect
               [options]="services"
               formControlName="services"
@@ -119,9 +123,11 @@
               [group]="true"
               display="chip"
               [filter]="true"
+              (onChange)="onChangeServices($event)"
               [placeholder]="'auth.profile.businessForm.services' | translate"
-              optionLabel="label"
+              optionLabel="title"
             />
+            }
           </div>
         </div>
       </app-card>

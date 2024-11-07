@@ -7,6 +7,7 @@ import { TranslateLoader, TranslateModule } from '@ngx-translate/core';
 import { TranslateHttpLoader } from '@ngx-translate/http-loader';
 import { routes } from './app.routes';
 import { provideAnimations } from '@angular/platform-browser/animations'; // Import this
+import { MessageService } from 'primeng/api';
 
 export function httpLoaderFactory(http: HttpClient): TranslateHttpLoader {
   return new TranslateHttpLoader(http, './assets/i18n/', '.json');
@@ -27,6 +28,7 @@ export const appConfig: ApplicationConfig = {
     ),
     provideHttpClient(withInterceptors([serverErrorInterceptor, jwtInterceptor, HttpInterceptorService])),
     ErrorHandlerService,
+    MessageService,
     provideAnimations(),
   ],
 };

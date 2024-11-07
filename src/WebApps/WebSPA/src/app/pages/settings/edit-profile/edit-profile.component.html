@@ -64,14 +64,15 @@
               [type]="'text'"
             ></app-input>
             <app-input
-              [name]="'position'"
-              formControlName="position"
-              [label]="'auth.profile.form.cposition' | translate"
+              [name]="'headline'"
+              formControlName="headline"
+              [label]="'auth.profile.form.headline' | translate"
               [type]="'text'"
             ></app-input>
             <app-input
               [name]="'email'"
               formControlName="email"
+              [readOnly]="true"
               [label]="'auth.signup.form.email' | translate"
               [type]="'text'"
             >
@@ -85,8 +86,8 @@
               </div>
             </app-input>
             <app-input
-              [name]="'phone'"
-              formControlName="phone"
+              [name]="'phoneNumber'"
+              formControlName="phoneNumber"
               [label]="'auth.profile.form.phone' | translate"
               [type]="'number'"
               class="phone-number-input"
@@ -113,26 +114,26 @@
           </div>
           <div class="flex w-full flex-col gap-4 text-left">
             <app-input
-              [name]="'linkedIn'"
-              formControlName="linkedIn"
+              [name]="'linkedInUrl'"
+              formControlName="linkedInUrl"
               [label]="'auth.profile.form.linkedIn' | translate"
               [type]="'text'"
             />
             <app-input
-              [name]="'facebook'"
-              formControlName="facebook"
+              [name]="'facebookUrl'"
+              formControlName="facebookUrl"
               [label]="'auth.profile.form.facebook' | translate"
               [type]="'text'"
             />
             <app-input
-              [name]="'instagram'"
-              formControlName="instagram"
+              [name]="'instagramUrl'"
+              formControlName="instagramUrl"
               [label]="'auth.profile.form.instagram' | translate"
               [type]="'text'"
             />
             <app-input
-              [name]="'twitter'"
-              formControlName="twitter"
+              [name]="'twitterUrl'"
+              formControlName="twitterUrl"
               [label]="'auth.profile.form.twitter' | translate"
               [type]="'text'"
             />
@@ -141,8 +142,8 @@
         <div class="mt-4 flex w-full flex-col">
           <app-input
             class="w-full"
-            [name]="'about'"
-            formControlName="about"
+            [name]="'bio'"
+            formControlName="bio"
             [label]="'auth.profile.form.about' | translate"
             [type]="'textarea'"
           />

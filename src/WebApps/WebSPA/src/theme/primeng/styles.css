@@ -64,3 +64,19 @@
 .p-accordion-content {
   @apply px-0;
 }
+
+p-messages.p-element {
+  @apply w-full;
+}
+
+.p-message-wrapper {
+  @apply p-3;
+}
+
+.p-message-icon {
+  @apply flex;
+}
+
+.p-message.p-message-error {
+  @apply my-2;
+}
