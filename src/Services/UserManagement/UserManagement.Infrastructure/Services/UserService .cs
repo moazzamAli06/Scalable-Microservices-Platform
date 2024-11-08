@@ -110,7 +110,18 @@ namespace UserManagement.Infrastructure.Services
                     throw new ApiException(ResponseMessages.UserNotFound, 404);
                 }
 
-                _mapper.Map(model, user);
+                user.Name = model.Name;
+                user.Email = model.Email;
+                user.PhoneNumber = model.PhoneNumber;
+                user.Bio = model.Bio;
+                user.InstaUrl = model.InstaUrl;
+                user.TwitterUrl = model.TwitterUrl;
+                user.FacebookUrl = model.FacebookUrl;
+                user.Headline = model.Headline;
+                user.ModifiedOn = DateTime.UtcNow;
+                user.ModifiedBy = model.Id;
+
+
                 await _context.SaveChangesAsync();
 
                 var result = _mapper.Map<UserReponse>(user);
