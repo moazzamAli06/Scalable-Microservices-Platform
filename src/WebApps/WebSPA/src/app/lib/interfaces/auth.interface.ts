@@ -30,6 +30,9 @@ export interface Login {
   password: string;
 }
 
+export interface ForgotPassword {
+  email: string;
+}
 export interface InterestResponse {
   pageNumber: number;
   pageSize: number;

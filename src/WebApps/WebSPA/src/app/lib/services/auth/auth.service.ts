@@ -1,9 +1,9 @@
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { environment } from '@env/environment';
 import { storage } from '@lib/utils/storage/storage.utils';
 import { BehaviorSubject, Observable } from 'rxjs';
-import { AuthResponse, ForgetPasswordResponse, InterestResponse, Login } from '../../interfaces/auth.interface';
+import { AuthResponse, ForgetPasswordResponse, ForgotPassword, InterestResponse, Login } from '../../interfaces/auth.interface';
 
 import { User } from '../../interfaces/user.interface';
 
@@ -32,8 +32,8 @@ export class AuthService {
     return this.http.post<AuthResponse>(`${environment.API_BASE_URL}/auth/Account/login`, user);
   }
 
-  resetPassword(email: { email: string }): Observable<ForgetPasswordResponse> {
-    return this.http.post<ForgetPasswordResponse>(`${environment.API_BASE_URL}/auth/Account/forgot-password`, email);
+  resetPassword(model: ForgotPassword): Observable<ForgetPasswordResponse> {
+    return this.http.post<ForgetPasswordResponse>(`${environment.API_BASE_URL}/auth/Account/forgot-password`,model);
   }
 
   logout(): void {
