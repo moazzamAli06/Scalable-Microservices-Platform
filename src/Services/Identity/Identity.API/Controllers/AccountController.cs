@@ -111,7 +111,7 @@ namespace Identity.API.Controllers
 			}
 		}
 		[HttpPost("request-confirm-email")]
-		public async Task<IActionResult> RequestConfimrEmail([FromForm] string email)
+		public async Task<IActionResult> RequestConfimrEmail([FromBody] string email)
 		{
 			if (string.IsNullOrEmpty(email))
 			{
@@ -143,15 +143,15 @@ namespace Identity.API.Controllers
 			}
 		}
 		[HttpPost("forgot-password")]
-		public async Task<IActionResult> ForgotPassword([FromForm]string email)
+		public async Task<IActionResult> ForgotPassword([FromBody] ForgotPasswordRequest model)
 		{
-			if (string.IsNullOrEmpty(email))
+			if (string.IsNullOrEmpty(model.Email))
 			{
 				return BadRequest(new { error = "Invalid request" });
 			}
 			try
 			{
-				var response = await _userService.ForgotPassword(email);
+				var response = await _userService.ForgotPassword(model.Email);
 				return Ok(response);
 			}
 			catch (Exception ex)
