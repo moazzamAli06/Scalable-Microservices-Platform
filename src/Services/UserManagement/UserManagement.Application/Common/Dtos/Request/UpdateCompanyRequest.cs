@@ -6,7 +6,7 @@ using System.Threading.Tasks;
 
 namespace UserManagement.Application.Common.Dtos.Request
 {
-    public class CompanyRequest
+    public class UpdateCompanyRequest
     {
         public Guid Id { get; set; }
         public Guid UserId { get; set; }

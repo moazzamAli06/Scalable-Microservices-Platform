@@ -78,6 +78,31 @@ namespace UserManagement.Infrastructure.Services
                 throw new ApiException(ResponseMessages.ErrorGetCompany, 500);
             }
         }
+        public async Task<ApiResponse<List<CompanyResponse>>> GetUserCompaniesAsync(Guid userId)
+        {
+            try
+            {
+                _logger.LogInformation($"Getting company with userId {userId}");
+                var results = await _context.Companies.Where(x => x.UserId == userId).ToListAsync();
+                if (results == null)
+                {
+                    _logger.LogWarning($"Company with userID {userId} not found");
+                    throw new ApiException(ResponseMessages.ErrorCompanyNotFound, 404);
+                }
+
+                var response = _mapper.Map<List<CompanyResponse>>(results);
+                return new ApiResponse<List<CompanyResponse>>(true, ResponseMessages.CompanyGetSuccessfully, response);
+            }
+            catch (ApiException ex)
+            {
+                throw ex; // Already handled
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError($"Error occurred while getting company with userId {userId}: {ex.Message}");
+                throw new ApiException(ResponseMessages.ErrorGetCompany, 500);
+            }
+        }
         public async Task<ApiResponse<CompanyResponse>> GetCompanyByNameAsync(string companyName)
         {
             try
@@ -121,7 +146,7 @@ namespace UserManagement.Infrastructure.Services
                 throw new ApiException(ResponseMessages.ErrorGetCompany, 500);
             }
         }
-        public async Task<ApiResponse<CompanyResponse>> CreateCompanyAsync(CompanyRequest model)
+        public async Task<ApiResponse<CompanyResponse>> CreateCompanyAsync(CreateCompanyRequest model)
         {
             try
             {
@@ -188,7 +213,7 @@ namespace UserManagement.Infrastructure.Services
         }
 
 
-        public async Task<ApiResponse<CompanyResponse>> UpdateCompanyAsync(CompanyRequest model)
+        public async Task<ApiResponse<CompanyResponse>> UpdateCompanyAsync(UpdateCompanyRequest model)
         {
             try
             {

@@ -168,7 +168,37 @@ namespace UserManagement.Application.Common.Mapping
                 .ForMember(des => des.CompanyIndustries, opt => opt.MapFrom(src => src.CompanyIndustries))
                 .ReverseMap();
 
-            CreateMap<UserManagement.Domain.Entities.Company, CompanyRequest>()
+            CreateMap<CreateCompanyRequest, UserManagement.Domain.Entities.Company>()
+                .ForMember(des => des.UserId, opt => opt.MapFrom(src => src.UserId))
+                .ForMember(des => des.Name, opt => opt.MapFrom(src => src.Name))
+                .ForMember(des => des.ImageUrl, opt => opt.MapFrom(src => src.ImageUrl))
+                .ForMember(des => des.Position, opt => opt.MapFrom(src => src.Position))
+                .ForMember(des => des.Address, opt => opt.MapFrom(src => src.Address))
+                .ForMember(des => des.Zipcode, opt => opt.MapFrom(src => src.Zipcode))
+                .ForMember(des => des.City, opt => opt.MapFrom(src => src.City))
+                .ForMember(des => des.Country, opt => opt.MapFrom(src => src.Country))
+                .ForMember(des => des.WebsiteUrl, opt => opt.MapFrom(src => src.WebsiteUrl))
+                .ForMember(des => des.CompanyType, opt => opt.MapFrom(src => src.CompanyType))
+                .ForMember(des => des.CompanyIndustries, opt => opt.MapFrom(src => src.CompanyIndustries))
+                .ForMember(des => des.IsActive, opt => opt.MapFrom(src => src.IsActive))
+                .ReverseMap();
+
+            CreateMap<UpdateCompanyRequest, UserManagement.Domain.Entities.Company>()
+                .ForMember(des => des.UserId, opt => opt.MapFrom(src => src.UserId))
+                .ForMember(des => des.Name, opt => opt.MapFrom(src => src.Name))
+                .ForMember(des => des.ImageUrl, opt => opt.MapFrom(src => src.ImageUrl))
+                .ForMember(des => des.Position, opt => opt.MapFrom(src => src.Position))
+                .ForMember(des => des.Address, opt => opt.MapFrom(src => src.Address))
+                .ForMember(des => des.Zipcode, opt => opt.MapFrom(src => src.Zipcode))
+                .ForMember(des => des.City, opt => opt.MapFrom(src => src.City))
+                .ForMember(des => des.Country, opt => opt.MapFrom(src => src.Country))
+                .ForMember(des => des.WebsiteUrl, opt => opt.MapFrom(src => src.WebsiteUrl))
+                .ForMember(des => des.CompanyType, opt => opt.MapFrom(src => src.CompanyType))
+                .ForMember(des => des.CompanyIndustries, opt => opt.MapFrom(src => src.CompanyIndustries))
+                .ForMember(des => des.IsActive, opt => opt.MapFrom(src => src.IsActive))
+                .ReverseMap();
+
+            CreateMap<UserManagement.Domain.Entities.Company, CompanyResponse>()
                 .ForMember(des => des.Id, opt => opt.MapFrom(src => src.Id))
                 .ForMember(des => des.UserId, opt => opt.MapFrom(src => src.UserId))
                 .ForMember(des => des.Name, opt => opt.MapFrom(src => src.Name))
