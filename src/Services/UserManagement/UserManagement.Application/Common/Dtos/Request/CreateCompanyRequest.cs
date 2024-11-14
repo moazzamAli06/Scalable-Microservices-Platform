@@ -1,0 +1,25 @@
+﻿using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+
+namespace UserManagement.Application.Common.Dtos.Request
+{
+    public class CreateCompanyRequest
+    {
+        public Guid UserId { get; set; }
+        public string Name { get; set; }
+        public string? ImageUrl { get; set; }
+        public int? Position { get; set; }
+        public string? Address { get; set; }
+        public string? Zipcode { get; set; }
+        public string? City { get; set; }
+        public string? Country { get; set; }
+        public string? WebsiteUrl { get; set; }
+        public bool IsActive { get; set; }
+        public CompanyType? CompanyType { get; set; }
+        //public ICollection<CompanyServiceDto> CompanySerivces { get; set; }
+        public ICollection<CompanyIndustryDto>? CompanyIndustries { get; set; }
+    }
+}

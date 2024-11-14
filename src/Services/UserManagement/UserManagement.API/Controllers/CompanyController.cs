@@ -47,8 +47,24 @@ namespace UserManagement.API.Controllers
             return Ok(result);
         }
 
+        [HttpGet("/api/user/{userId:guid}/company")]
+        public async Task<IActionResult> GetUserCompanies(Guid userId)
+        {
+            _logger.LogInformation("API call: GetCompany with userID:", userId);
+
+            var result = await _companyService.GetUserCompaniesAsync(userId);
+
+            if (!result.Success)
+            {
+                _logger.LogWarning("GetCompany failed for userID: {userId}, Reason: {Reason}", userId, result.Message);
+                return NotFound(result.Message);
+            }
+
+            return Ok(result);
+        }
+
         [HttpPost]
-        public async Task<IActionResult> CreateCompany([FromBody] CompanyRequest model)
+        public async Task<IActionResult> CreateCompany([FromBody] CreateCompanyRequest model)
         {
             if (!ModelState.IsValid)
             {
@@ -75,7 +91,7 @@ namespace UserManagement.API.Controllers
         }
 
         [HttpPut("{id:guid}")]
-        public async Task<IActionResult> UpdateCompany(Guid id, [FromBody] CompanyRequest model)
+        public async Task<IActionResult> UpdateCompany(Guid id, [FromBody] UpdateCompanyRequest model)
         {
             if (id != model.Id)
             {
