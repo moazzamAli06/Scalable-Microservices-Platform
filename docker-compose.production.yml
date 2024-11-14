@@ -74,11 +74,12 @@ services:
       environment:
         - ASPNETCORE_ENVIRONMENT=development
         - ASPNETCORE_URLS=https://+:5002;http://+:5102
-        - URLs__identityApi=http://identity-service:80
-        - URLs__userManagementApi=http://usermanagement-service:80
-        - URLs__networkApi=http://network-service:80
-        - URLs__notificationApi=http://notification-service:80
-        - URLs__subscriptionApi=http://subscription-service:80
+        - urls__identityApi=http://identity-service:80
+        - urls__userManagementApi=http://usermanagement-service:80
+        - urls__networkApi=http://network-service:80
+        - urls__notificationApi=http://notification-service:80
+        - urls__subscriptionApi=http://subscription-service:80
+        - urls__resourceApi=http://resource-service:80
         - IdentityUrlHC=http://identity-service:80/hc
         - UserManagementUrlHC=http://usermanagement-service:80/hc
         - NetworkUrlHC=http://network-service:80/hc
