@@ -61,6 +61,12 @@ jobs:
         run: |
           docker build -t ${{ secrets.DOCKER_USERNAME }}/webspa:k8-${{env.K8_ENV}}-${{ github.sha }} -f src/WebApps/WebSPA/Dockerfile --build-arg ENVIRONMENT=${{ github.ref_name }} .
           docker push ${{ secrets.DOCKER_USERNAME }}/webspa:k8-${{env.K8_ENV}}-${{ github.sha }}
+      
+      # Build and push for WebAggregate API Gateway
+      - name: Build and Push WebAggregate API Gateway Image
+        run: |
+          docker build -t ${{ secrets.DOCKER_USERNAME }}/webapiagggw:k8-${{env.K8_ENV}}-${{ github.sha }} -f src/ApiGateways/Web.Bff.Gateway/Web.Promentum.HttpAggregator/Dockerfile .
+          docker push ${{ secrets.DOCKER_USERNAME }}/webapiagggw:k8-${{env.K8_ENV}}-${{ github.sha }}
 
       # Build and push for NGINX API Gateway
       - name: Build and Push NGINX API Gateway Image
@@ -159,7 +165,12 @@ jobs:
           find .
           cd kubernetes/base/
 
-          # Update the image tag for Identity Service
+          
+          cd webapiagg-gateway
+          sed -i "s|image: ${{ secrets.DOCKER_USERNAME }}/webapiagggw:.*|image: ${{ secrets.DOCKER_USERNAME }}/webapiagggw:k8-${{env.K8_ENV}}-${{ github.sha }}|g" deployment.yaml
+          
+          # Update the image tag for nginx Service
+          cd ..
           cd nginx
           sed -i "s|image: ${{ secrets.DOCKER_USERNAME }}/webnginxapigw:.*|image: ${{ secrets.DOCKER_USERNAME }}/webnginxapigw:k8-${{env.K8_ENV}}-${{ github.sha }}|g" deployment.yaml
 
