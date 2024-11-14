@@ -1,27 +1,41 @@
+using Promentum.Shared.Extensions;
+using Serilog;
+
 namespace Web.Promentum.HttpAggregator
 {
     public class Program
     {
+        public static bool IsStartedWithMain { get; private set; }
         public static void Main(string[] args)
         {
-            var builder = WebApplication.CreateBuilder(args);
+            IsStartedWithMain = true;
 
-            // Add services to the container.
+            // Creating Temporary bootstrap logger
+            Log.Logger = new LoggerConfiguration()
+                .WriteTo.Console()
+                .CreateLogger();
 
-            builder.Services.AddControllers();
-
-            var app = builder.Build();
-
-            // Configure the HTTP request pipeline.
-
-            app.UseHttpsRedirection();
-
-            app.UseAuthorization();
-
-
-            app.MapControllers();
-
-            app.Run();
+            try
+            {
+                Log.Information("Starting web host");
+                // Creating web host
+                CreateHostBuilder(args).Build().Run();
+            }
+            catch (Exception ex)
+            {
+                Log.Fatal(ex, "Host terminated unexpectedly");
+            }
+            finally
+            {
+                Log.CloseAndFlush();
+            }
         }
+
+        public static IHostBuilder CreateHostBuilder(string[] args) =>
+            ConfigureWebHost.CreateDefaultHostBuilder(args)
+                .ConfigureWebHostDefaults(webBuilder =>
+                {
+                    webBuilder.UseStartup<Startup>();
+                });
     }
 }
