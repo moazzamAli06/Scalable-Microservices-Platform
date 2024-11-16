@@ -29,4 +29,8 @@ export class CompanyService {
   createCompany(company: Company): Observable<ApiResponse<Company>> {
     return this.http.post<ApiResponse<Company>>(`${environment.API_BASE_URL}/us/company`, company);
   }
+
+  updateCompany(company: Company): Observable<ApiResponse<Company>> {
+    return this.http.put<ApiResponse<Company>>(`${environment.API_BASE_URL}/us/company/${company.id}`, company);
+  }
 }
