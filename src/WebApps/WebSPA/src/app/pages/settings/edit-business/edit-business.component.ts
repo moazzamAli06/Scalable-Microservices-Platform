@@ -34,15 +34,21 @@ import { ActivatedRoute } from '@angular/router';
 })
 export class EditBusinessComponent implements OnInit, OnDestroy {
   businessForm: FormGroup;
-  businessId!: string; // Holds the ID from the route
+  companyId!: string; // Holds the ID from the route
   private destroy$ = new Subject<void>();
   showServices = false;
+  companyProfileImage:any = null;
   selectedIndustries: string[] = [];
   selectedServices: string[] = [];
   countries: { name: string; code: string }[] = countries;
   industories: Industory[] = [];
   services: { label: string; items: Service[] }[] = [];
-  constructor(private route: ActivatedRoute, private _fb: FormBuilder, private _companyService: CompanyService, private _errorHandler: ErrorHandlerService) {
+  constructor(
+    private route: ActivatedRoute,
+    private _fb: FormBuilder,
+    private _companyService: CompanyService,
+    private _errorHandler: ErrorHandlerService,
+  ) {
     this.businessForm = this._fb.group({
       name: ['', [Validators.maxLength(50)]],
       position: ['', [Validators.maxLength(50)]],
@@ -58,9 +64,26 @@ export class EditBusinessComponent implements OnInit, OnDestroy {
 
   ngOnInit(): void {
     // Retrieve the 'id' parameter from the route
-    this.businessId = this.route.snapshot.paramMap.get('id') || '';
-
+    this.companyId = this.route.snapshot.paramMap.get('id') || '';
+    this.setFormValues();
     this.getIndustories();
+  }
+
+  setFormValues(): void {
+    this._companyService
+      .getCompany(this.companyId)
+      .pipe(distinctUntilChanged(), takeUntil(this.destroy$))
+      .subscribe(response => {
+        if (response) {
+          this.businessForm.patchValue(
+            {
+              ...response.data
+            },
+            { emitEvent: false },
+          ); // Prevent form control events
+          this.companyProfileImage = response.data.imageUrl;
+        }
+      });
   }
 
   getIndustories(): void {
@@ -81,13 +104,14 @@ export class EditBusinessComponent implements OnInit, OnDestroy {
     }
     const formData = {
       ...this.businessForm.value,
+      id: this.companyId,
       position: 0,
       country: this.businessForm.value.country.code,
       userId: storage.getUserId(),
-      companyIndustries: this.getSelectedCompanyIndustries() || [],
+      companyIndustries: this.getSelectedCompanyIndustries(),
     };
     this._companyService
-      .createCompany(formData)
+      .updateCompany(formData)
       .pipe(takeUntil(this.destroy$))
       .subscribe(response => {
         if (response.success) {
@@ -100,20 +124,24 @@ export class EditBusinessComponent implements OnInit, OnDestroy {
 
   getSelectedCompanyIndustries(): any {
     if (this.selectedIndustries.length) {
-      return this.selectedIndustries.map(x => {
-        const selectedIndustories = [];
+      return this.selectedIndustries.map(industryId => {
+        // Filter services related to the current industry
         const selectedServices = this.businessForm.value.services.filter(
-          (y: { industryId: string }) => y.industryId === x,
+          (service: { industryId: string }) => service.industryId === industryId
         );
-
-        selectedIndustories.push({
-          industoryId: x,
-          CompanyServices: selectedServices.map((item: { id: string }) => ({ serviceId: item.id })),
-        });
-
-        return selectedIndustories;
+  
+        // Return the correct format for the industry
+        return {
+          industryId: industryId,
+          companyId: this.companyId,
+          companyServices: selectedServices.map((service: { id: string }) => ({
+            serviceId: service.id,
+            companyId: this.companyId,
+          })),
+        };
       });
     }
+    return []; // Return an empty array if no industries are selected
   }
 
   onChangeIndustories(e: any): void {
