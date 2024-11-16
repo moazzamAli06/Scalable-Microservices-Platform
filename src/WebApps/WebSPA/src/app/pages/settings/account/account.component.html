@@ -1,5 +1,5 @@
 <div class="container">
-  @if(data$ | async; as data){
+  @if(userProfileData){
   <div class="mb-6 grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
     <app-card
       [title]="'Personal info'"
@@ -9,8 +9,8 @@
     >
       <div class="relative mx-auto max-w-40">
         <img
-          [src]="data.data.imageUrl ? data.data.imageUrl : 'https://avatar.iran.liara.run/public/boy?username=Ash'"
-          [alt]="data.data.name"
+          [src]="userProfileData.userInfo.imageUrl ? userProfileData.userInfo.imageUrl : 'https://avatar.iran.liara.run/public/boy?username=Ash'"
+          [alt]="userProfileData.userInfo.name"
           class="mb-5 h-40 w-full rounded-full border-2 border-black/30 object-cover"
         />
         <div class="absolute inset-0 flex h-40 content-end items-end justify-center rounded-full bg-black/50 p-4">
@@ -30,21 +30,21 @@
           </svg>
         </div>
         <h4 class="mt-2 text-center text-base font-bold">
-          {{ data.data.name }} <small class="text-gray-400 block text-sm font-normal">{{ data.data.headline }}</small>
+          {{ userProfileData.userInfo.name }} <small class="text-gray-400 block text-sm font-normal">{{ userProfileData.userInfo.headline }}</small>
         </h4>
       </div>
       <div class="flex flex-wrap content-center items-center justify-start justify-items-center gap-2 leading-8">
         <span class="icon-[mdi--mail-outline] w-5 text-primary"></span>
-        <span>{{ data.data.email }}</span>
+        <span>{{ userProfileData.userInfo.email }}</span>
         <span class="icon-[mdi--lock-outline]"></span>
       </div>
-      @if(data.data.phoneNumber){
+      @if(userProfileData.userInfo.phoneNumber){
       <div class="flex flex-wrap content-center items-center justify-start justify-items-center gap-2 leading-8">
         <span class="icon-[mdi--phone-outline] w-5 text-primary"></span>
-        <span>{{ data.data.phoneNumber }}</span>
+        <span>{{ userProfileData.userInfo.phoneNumber }}</span>
         <span class="icon-[mdi--lock-outline]"></span>
       </div>
-      } @if(data.data.linkedInUrl){
+      } @if(userProfileData.userInfo.linkedInUrl){
       <div class="flex flex-wrap content-center items-center justify-start justify-items-center gap-2 leading-8">
         <span class="w-5">
           <svg
@@ -60,8 +60,8 @@
             <circle cx="4" cy="4" r="2"></circle>
           </svg>
         </span>
-        <a class="ellipsis w-3/4 text-primary" [href]="data.data.linkedInUrl" target="_blank">{{
-          data.data.linkedInUrl
+        <a class="ellipsis w-3/4 text-primary" [href]="userProfileData.userInfo.linkedInUrl" target="_blank">{{
+          userProfileData.userInfo.linkedInUrl
         }}</a>
         <span class="w-5">
           <svg
@@ -80,7 +80,7 @@
           </svg>
         </span>
       </div>
-      } @if(data.data.twitterUrl){
+      } @if(userProfileData.userInfo.twitterUrl){
       <div class="flex flex-wrap content-center items-center justify-start justify-items-center gap-2 leading-8">
         <span class="w-5">
           <svg
@@ -94,8 +94,8 @@
             <path d="M17.05 6.05l-5.5 5.5 5.5 5.5m-10.1 0l5.5-5.5-5.5-5.5" />
           </svg>
         </span>
-        <a class="ellipsis w-3/4 text-primary" [href]="data.data.twitterUrl" target="_blank">{{
-          data.data.twitterUrl
+        <a class="ellipsis w-3/4 text-primary" [href]="userProfileData.userInfo.twitterUrl" target="_blank">{{
+          userProfileData.userInfo.twitterUrl
         }}</a>
         <span class="w-5">
           <svg
@@ -114,7 +114,7 @@
           </svg>
         </span>
       </div>
-      } @if(data.data.facebookUrl){
+      } @if(userProfileData.userInfo.facebookUrl){
       <div class="flex flex-wrap content-center items-center justify-start justify-items-center gap-2 leading-8">
         <span class="w-5">
           <svg
@@ -128,8 +128,8 @@
             <path d="M17.05 6.05l-5.5 5.5 5.5 5.5m-10.1 0l5.5-5.5-5.5-5.5" />
           </svg>
         </span>
-        <a class="ellipsis w-3/4 text-primary" [href]="data.data.facebookUrl" target="_blank">{{
-          data.data.facebookUrl
+        <a class="ellipsis w-3/4 text-primary" [href]="userProfileData.userInfo.facebookUrl" target="_blank">{{
+          userProfileData.userInfo.facebookUrl
         }}</a>
         <span class="w-5">
           <svg
@@ -148,7 +148,7 @@
           </svg>
         </span>
       </div>
-      } @if(data.data.instagramUrl){
+      } @if(userProfileData.userInfo.instagramUrl){
       <div class="flex flex-wrap content-center items-center justify-start justify-items-center gap-2 leading-8">
         <span class="w-5">
           <svg
@@ -162,8 +162,8 @@
             <path d="M17.05 6.05l-5.5 5.5 5.5 5.5m-10.1 0l5.5-5.5-5.5-5.5" />
           </svg>
         </span>
-        <a class="ellipsis w-3/4 text-primary" [href]="data.data.instagramUrl" target="_blank">{{
-          data.data.instagramUrl
+        <a class="ellipsis w-3/4 text-primary" [href]="userProfileData.userInfo.instagramUrl" target="_blank">{{
+          userProfileData.userInfo.instagramUrl
         }}</a>
         <span class="w-5">
           <svg
@@ -184,10 +184,12 @@
       </div>
       }
     </app-card>
+    @if(userProfileData.businessCompany)
+    {
     <app-card
       [title]="'Business company'"
       [action]="'Edit'"
-      [url]="'/settings/edit-business'"
+      [url]="'/settings/edit-business/userProfileData.businessCompany.id'"
       [class]="'h-full text-sm bg-white'"
     >
       <div class="relative mx-auto max-w-40">
@@ -248,25 +250,116 @@
         <span class="max-w-80 leading-tight">Digital solutions</span>
       </div>
     </app-card>
-    <app-card [class]="'h-full flex justify-center items-center content-center bg-white'">
-      <a class="text-center text-base text-primary" href="#">
-        <strong
-          class="mx-auto mb-3 flex h-40 w-40 content-center items-center justify-center rounded-full border-4 border-primary"
-        >
+    }
+    @else{
+      <app-card [class]="'h-full flex justify-center items-center content-center bg-white'">
+        <a class="text-center text-base text-primary" href="/settings/edit-business">
+          <strong
+            class="mx-auto mb-3 flex h-40 w-40 content-center items-center justify-center rounded-full border-4 border-primary"
+          >
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              fill="none"
+              viewBox="0 0 24 24"
+              stroke-width="1.5"
+              stroke="currentColor"
+              class="size-12"
+            >
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
+            </svg>
+          </strong>
+          <span class="block text-base font-semibold text-black">Add your business company</span>
+        </a>
+      </app-card>
+    }
+    @if(userProfileData.holdingCompany)
+    {
+    <app-card
+      [title]="'Business company'"
+      [action]="'Edit'"
+      [url]="'/settings/edit-business/userProfileData.businessCompany.id'"
+      [class]="'h-full text-sm bg-white'"
+    >
+      <div class="relative mx-auto max-w-40">
+        <img
+          src="https://avatar.iran.liara.run/public/boy?username=Ash"
+          alt="User Profile"
+          class="mb-5 h-40 rounded-full border-2 border-black/30 object-cover"
+        />
+        <div class="absolute inset-0 flex h-40 content-end items-end justify-center rounded-full bg-black/50 p-4">
           <svg
             xmlns="http://www.w3.org/2000/svg"
             fill="none"
             viewBox="0 0 24 24"
             stroke-width="1.5"
             stroke="currentColor"
-            class="size-12"
+            class="w-7 stroke-white stroke-2"
           >
-            <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              d="M16.5 10.5V6.75a4.5 4.5 0 1 0-9 0v3.75m-.75 11.25h10.5a2.25 2.25 0 0 0 2.25-2.25v-6.75a2.25 2.25 0 0 0-2.25-2.25H6.75a2.25 2.25 0 0 0-2.25 2.25v6.75a2.25 2.25 0 0 0 2.25 2.25Z"
+            />
           </svg>
-        </strong>
-        <span class="block text-base font-semibold text-black">Add your holding company</span>
-      </a>
+        </div>
+        <h4 class="mt-2 text-center text-base font-bold">
+          Illy Corp <small class="text-gray-400 block text-sm font-normal">CEO</small>
+        </h4>
+      </div>
+      <div class="flex flex-wrap content-center items-start justify-start justify-items-center gap-2 leading-8">
+        <span class="icon-[mdi--location-outline] mt-0.5 w-5 text-primary"></span>
+        <span class="max-w-80 leading-tight">Svendborg Landevej 99, København, Region Sjælland, 1312, Denmark</span>
+      </div>
+      <div class="flex flex-wrap content-center items-center justify-start justify-items-center gap-2 leading-8">
+        <svg
+          xmlns="http://www.w3.org/2000/svg"
+          fill="none"
+          viewBox="0 0 24 24"
+          stroke-width="1.5"
+          stroke="currentColor"
+          class="size-5 fill-primary"
+        >
+          <path
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            d="M12.75 3.03v.568c0 .334.148.65.405.864l1.068.89c.442.369.535 1.01.216 1.49l-.51.766a2.25 2.25 0 0 1-1.161.886l-.143.048a1.107 1.107 0 0 0-.57 1.664c.369.555.169 1.307-.427 1.605L9 13.125l.423 1.059a.956.956 0 0 1-1.652.928l-.679-.906a1.125 1.125 0 0 0-1.906.172L4.5 15.75l-.612.153M12.75 3.031a9 9 0 0 0-8.862 12.872M12.75 3.031a9 9 0 0 1 6.69 14.036m0 0-.177-.529A2.25 2.25 0 0 0 17.128 15H16.5l-.324-.324a1.453 1.453 0 0 0-2.328.377l-.036.073a1.586 1.586 0 0 1-.982.816l-.99.282c-.55.157-.894.702-.8 1.267l.073.438c.08.474.49.821.97.821.846 0 1.598.542 1.865 1.345l.215.643m5.276-3.67a9.012 9.012 0 0 1-5.276 3.67m0 0a9 9 0 0 1-10.275-4.835M15.75 9c0 .896-.393 1.7-1.016 2.25"
+          />
+        </svg>
+        <span class="text-primary">www.illycorp.com</span>
+      </div>
+      <div class="mb-2 flex flex-wrap content-center items-start justify-start justify-items-center gap-2 leading-8">
+        <strong class="max-w-20 font-bold leading-tight">Services:</strong>
+        <span class="max-w-80 leading-tight"
+          >Digital solutions, Software development, UI/UX design, Cloud optimization, Digital marketing.</span
+        >
+      </div>
+      <div class="flex flex-wrap content-center items-start justify-start justify-items-center gap-2 leading-8">
+        <strong class="max-w-20 font-bold leading-tight">Expertise:</strong>
+        <span class="max-w-80 leading-tight">Digital solutions</span>
+      </div>
     </app-card>
+    }
+    @else{
+      <app-card [class]="'h-full flex justify-center items-center content-center bg-white'">
+        <a class="text-center text-base text-primary" href="/settings/edit-business">
+          <strong
+            class="mx-auto mb-3 flex h-40 w-40 content-center items-center justify-center rounded-full border-4 border-primary"
+          >
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              fill="none"
+              viewBox="0 0 24 24"
+              stroke-width="1.5"
+              stroke="currentColor"
+              class="size-12"
+            >
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
+            </svg>
+          </strong>
+          <span class="block text-base font-semibold text-black">Add your holding company</span>
+        </a>
+      </app-card>
+    }
   </div>
   }
   <h3 class="mb-0 mt-10 text-xl font-semibold text-primary">
@@ -274,7 +367,7 @@
   </h3>
   <p class="text-sm">You may add or remove your interests here. Changes will be saved automaticallly.</p>
   <div class="my-12 flex flex-wrap justify-center justify-items-start gap-11">
-    @if(data$ | async; as data){ @for (interest of data.interests; track $index) {
+    @if(userProfileData && userProfileData.interests){ @for (interest of userProfileData.interests; track $index) {
     <app-interests
       [interest]="interest"
       [selectedInterestIds]="selectedInterestIds"

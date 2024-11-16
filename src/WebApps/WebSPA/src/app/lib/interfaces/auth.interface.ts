@@ -67,18 +67,3 @@ export interface IndustoryResponse {
   data: Industory[];
 }
 
-export interface Company {
-  name: string;
-  address: string;
-  zipcode: string;
-  city: string;
-  country: string;
-  websiteUrl: string;
-  companyIndustries: [{ industoryId: string; CompanyServices: [{ serviceId: string }] }];
-}
-
-export interface CompanyResponse {
-  message: string;
-  success: boolean;
-  data: Company;
-}

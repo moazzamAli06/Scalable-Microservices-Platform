@@ -114,6 +114,7 @@ namespace UserManagement.Infrastructure.Services
                 user.Email = model.Email;
                 user.PhoneNumber = model.PhoneNumber;
                 user.Bio = model.Bio;
+                user.LinkedInUrl = model.LinkedInUrl;
                 user.InstaUrl = model.InstaUrl;
                 user.TwitterUrl = model.TwitterUrl;
                 user.FacebookUrl = model.FacebookUrl;

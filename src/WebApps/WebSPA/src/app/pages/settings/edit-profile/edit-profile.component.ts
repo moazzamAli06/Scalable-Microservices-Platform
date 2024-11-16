@@ -34,6 +34,7 @@ export class EditProfileComponent implements OnInit, OnDestroy {
   isCropperVisible = false;
   user$!: Observable<UserProfileResponse>;
   imageChangedEvent: any = null;
+  userProfileImage:any = null;
   private formSubmit$ = new Subject<void>();
   // private subscriptions: Subscription = new Subscription();
   private destroy$ = new Subject<void>();
@@ -51,7 +52,7 @@ export class EditProfileComponent implements OnInit, OnDestroy {
       countryCode: ['+45'],
       linkedInUrl: ['', formValidations.urlValidator()],
       facebookUrl: ['', formValidations.urlValidator()],
-      instagramUrl: ['', formValidations.urlValidator()],
+      instaUrl: ['', formValidations.urlValidator()],
       twitterUrl: ['', formValidations.urlValidator()],
       bio: ['', Validators.maxLength(150)],
     });
@@ -63,18 +64,19 @@ export class EditProfileComponent implements OnInit, OnDestroy {
 
   setFormValues(): void {
     this._userService
-      .getUserProfile(storage.getUserId())
+      .getUserProfileInfo(storage.getUserId())
       .pipe(distinctUntilChanged(), takeUntil(this.destroy$))
       .subscribe(user => {
         if (user) {
           this.profileForm.patchValue(
             {
               ...user.data,
-              phoneNumber: user.data.phoneNumber.split(' ')[1],
-              countryCode: user.data.phoneNumber.split(' ')[0],
+              phoneNumber: user.data.phoneNumber ? user.data.phoneNumber.split(' ')[1] : null,
+              countryCode: user.data.phoneNumber ? user.data.phoneNumber.split(' ')[0] : null
             },
             { emitEvent: false },
           ); // Prevent form control events
+          this.userProfileImage = user.data.imageUrl;
         }
       });
   }
