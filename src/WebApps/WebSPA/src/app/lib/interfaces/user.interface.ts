@@ -1,3 +1,6 @@
+import { Interest, UserInterest } from './auth.interface';
+import { Company } from './company.interface';
+
 export interface User {
   name: string;
   email: string;
@@ -6,23 +9,37 @@ export interface User {
 }
 
 export interface UserProfile {
-  name: string;
   email: string;
-  imageUrl: string;
-  headline: string;
-  linkedInUrl: string;
-  twitterUrl: string;
-  instagramUrl: string;
-  facebookUrl: string;
-  phoneNumber: string;
-  socialMediaUrl: string;
-  bio: string;
+  name: string;
+  headline: string | null;
+  phoneNumber: string | null;
+  linkedInUrl: string | null;
+  facebookUrl: string | null;
+  instaUrl: string | null;
+  twitterUrl: string | null;
+  imageUrl: string | null;
+  profileVisibility: number;
+  isBusinessPartner: boolean;
+  advisorId: string | null;
+  isEmailVisible: boolean;
+  isPhoneNumberVisible: boolean;
+  isSocialMediaUrlVisible: boolean;
+  isActive: boolean;
+  createdOn: string;
+  modifiedOn: string;
+  bio: string | null;
 }
-
+export interface UserProfileData {
+  userInfo: UserProfile;
+  userInterests: UserInterest[];
+  interests: Interest[];
+  businessCompany?: Company; // Replace `any` with the actual interface if available
+  holdingCompany?: Company; // Replace `any` with the actual interface if available
+}
 export interface UserProfileResponse {
   message: string;
   success: boolean;
-  data: UserProfile;
+  data: UserProfileData;
 }
 
 export type PlanType =

@@ -6,7 +6,7 @@
     "ng": "ng",
     "dev": "ng serve --hmr",
     "start:dev": "ng serve --configuration=development --ssl --ssl-key ./Certificate/key.pem --ssl-cert ./Certificate/certificate.pem",
-    "start": "ng serve --configuration=localhost",
+    "start": "ng serve",
     "dev:host": "ng serve --host 0.0.0.0 --disable-host-check",
     "build": "ng build",
     "build:localhost": "ng build --configuration=localhost",

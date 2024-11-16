@@ -7,13 +7,14 @@ import { CardComponent } from '@lib/components/shared/card/card.component';
 import { InputComponent } from '@lib/components/shared/input/input.component';
 import { ViewToggleComponent } from '@lib/components/shared/view-toggle/view-toggle.component';
 import { countries } from '@lib/constants';
-import { UserService, ErrorHandlerService } from '@lib/services';
+import { CompanyService, ErrorHandlerService } from '@lib/services';
 import { formValidations, storage } from '@lib/utils';
 import { TranslateModule } from '@ngx-translate/core';
 import { MultiSelectModule } from 'primeng/multiselect';
 import { DropdownModule } from 'primeng/dropdown';
 import { distinctUntilChanged, Subject, takeUntil } from 'rxjs';
 import { Industory, Service } from '@lib/interfaces';
+import { ActivatedRoute } from '@angular/router';
 
 @Component({
   standalone: true,
@@ -33,6 +34,7 @@ import { Industory, Service } from '@lib/interfaces';
 })
 export class EditBusinessComponent implements OnInit, OnDestroy {
   businessForm: FormGroup;
+  businessId!: string; // Holds the ID from the route
   private destroy$ = new Subject<void>();
   showServices = false;
   selectedIndustries: string[] = [];
@@ -40,7 +42,7 @@ export class EditBusinessComponent implements OnInit, OnDestroy {
   countries: { name: string; code: string }[] = countries;
   industories: Industory[] = [];
   services: { label: string; items: Service[] }[] = [];
-  constructor(private _fb: FormBuilder, private _userService: UserService, private _errorHandler: ErrorHandlerService) {
+  constructor(private route: ActivatedRoute, private _fb: FormBuilder, private _companyService: CompanyService, private _errorHandler: ErrorHandlerService) {
     this.businessForm = this._fb.group({
       name: ['', [Validators.maxLength(50)]],
       position: ['', [Validators.maxLength(50)]],
@@ -55,11 +57,14 @@ export class EditBusinessComponent implements OnInit, OnDestroy {
   }
 
   ngOnInit(): void {
+    // Retrieve the 'id' parameter from the route
+    this.businessId = this.route.snapshot.paramMap.get('id') || '';
+
     this.getIndustories();
   }
 
   getIndustories(): void {
-    this._userService
+    this._companyService
       .getIndustories()
       .pipe(distinctUntilChanged(), takeUntil(this.destroy$))
       .subscribe(industories => {
@@ -81,7 +86,7 @@ export class EditBusinessComponent implements OnInit, OnDestroy {
       userId: storage.getUserId(),
       companyIndustries: this.getSelectedCompanyIndustries() || [],
     };
-    this._userService
+    this._companyService
       .createCompany(formData)
       .pipe(takeUntil(this.destroy$))
       .subscribe(response => {

@@ -2,14 +2,12 @@ import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { environment } from '@env/environment';
 import {
-  Company,
-  CompanyResponse,
-  IndustoryResponse,
   InterestResponse,
   UserInterestResponse,
   UserProfile,
   UserProfileResponse,
 } from '@lib/interfaces';
+import { ApiResponse } from '@lib/interfaces/apiResponse';
 import { BehaviorSubject, catchError, Observable, of, tap } from 'rxjs';
 
 @Injectable({
@@ -39,13 +37,17 @@ export class UserService {
     return this.http.put<UserProfileResponse>(`${environment.API_BASE_URL}/us/User/${userId}`, _profile);
   }
 
+  getUserProfileInfo(userId: string): Observable<ApiResponse<UserProfile>> {
+    return this.http.get<ApiResponse<UserProfile>>(`${environment.API_BASE_URL}/us/user/${userId}`);
+  }
+
   getUserProfile(userId: string): Observable<UserProfileResponse> {
     // If user data is already cached, return it as an Observable
     if (this.userSubject.value) {
       return of(this.userSubject.value);
     } else {
       // Otherwise, fetch data from the API and cache it
-      return this.http.get<UserProfileResponse>(`${environment.API_BASE_URL}/us/User/${userId}`).pipe(
+      return this.http.get<UserProfileResponse>(`${environment.API_BASE_URL}/agg/userprofile/${userId}`).pipe(
         tap(userData => this.userSubject.next(userData)), // Cache data
         catchError(error => {
           console.error('Error fetching user profile:', error);
@@ -53,14 +55,5 @@ export class UserService {
         }),
       );
     }
-  }
-
-  getIndustories(): Observable<IndustoryResponse> {
-    return this.http.get<IndustoryResponse>(`${environment.API_BASE_URL}/us/Industry?pageNumber=1&pageSize=1000`);
-    // /Industry?pageNumber=1&pageSize=50
-  }
-
-  createCompany(company: Company): Observable<CompanyResponse> {
-    return this.http.post<CompanyResponse>(`${environment.API_BASE_URL}/us/company`, company);
   }
 }
