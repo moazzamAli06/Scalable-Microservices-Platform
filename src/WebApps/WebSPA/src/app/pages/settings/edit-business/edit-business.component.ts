@@ -63,9 +63,12 @@ export class EditBusinessComponent implements OnInit, OnDestroy {
   }
 
   ngOnInit(): void {
+    debugger;
     // Retrieve the 'id' parameter from the route
-    this.companyId = this.route.snapshot.paramMap.get('id') || '';
-    this.setFormValues();
+    if(this.route.snapshot.paramMap)
+      this.companyId = this.route.snapshot.paramMap.get('id') || '';
+    if(this.companyId)
+      this.setFormValues();
     this.getIndustories();
   }
 

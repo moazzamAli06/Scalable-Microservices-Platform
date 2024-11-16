@@ -18,7 +18,7 @@ services:
   #   networks:
   #     - promentum-network
   
-  webapiagggw:
+  webapiagggw-service:
     image: ${DOCKER_REGISTRY:-promentum-hub}/webapiagggw:${TAG:-latest}
     build:
         context: .

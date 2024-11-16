@@ -90,7 +90,7 @@ services:
         retries: 3
       restart: always  # Automatically restart on failure
 
-  webapiagggw:
+  webapiagggw-service:
       ports:
         - "5102:80"  # Map HTTP port
         #- "5002:443"  # Map HTTPS port

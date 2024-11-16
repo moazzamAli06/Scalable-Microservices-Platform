@@ -189,7 +189,7 @@
     <app-card
       [title]="'Business company'"
       [action]="'Edit'"
-      [url]="'/settings/edit-business/'+userProfileData.businessCompany.id"
+      [url]="editBusinessProfileUrl"
       [class]="'h-full text-sm bg-white'"
     >
       <div class="relative mx-auto max-w-40">
@@ -253,7 +253,7 @@
     }
     @else{
       <app-card [class]="'h-full flex justify-center items-center content-center bg-white'">
-        <a class="text-center text-base text-primary" href="/settings/edit-business">
+        <a class="text-center text-base text-primary" href="editBusinessProfileUrl">
           <strong
             class="mx-auto mb-3 flex h-40 w-40 content-center items-center justify-center rounded-full border-4 border-primary"
           >
@@ -277,7 +277,7 @@
     <app-card
       [title]="'Business company'"
       [action]="'Edit'"
-      [url]="'/settings/edit-business/userProfileData.businessCompany.id'"
+      [url]="editHoldingProfileUrl"
       [class]="'h-full text-sm bg-white'"
     >
       <div class="relative mx-auto max-w-40">
@@ -341,7 +341,7 @@
     }
     @else{
       <app-card [class]="'h-full flex justify-center items-center content-center bg-white'">
-        <a class="text-center text-base text-primary" href="/settings/edit-business">
+        <a class="text-center text-base text-primary" href="editHoldingProfileUrl">
           <strong
             class="mx-auto mb-3 flex h-40 w-40 content-center items-center justify-center rounded-full border-4 border-primary"
           >

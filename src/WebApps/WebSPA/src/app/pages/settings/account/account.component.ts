@@ -14,6 +14,8 @@ import { forkJoin, map, Observable } from 'rxjs';
 })
 export class AccountComponent implements OnInit {
   viewOption = 'Myself';
+  editBusinessProfileUrl: string = "/settings/edit-business";
+  editHoldingProfileUrl: string = "/settings/edit-holding";  
   data$!: Observable<UserProfile & { userInterests: string[]; availableInterests: Interest[] }>;
   selectedInterestIds: string[] = []; // Tracks selected interest IDs
   userProfileData: UserProfileData | null = null;
@@ -33,6 +35,8 @@ export class AccountComponent implements OnInit {
       next: (response) => {
         if (response.success) {
           this.userProfileData = response.data;
+          if(response.data?.businessCompany)
+            this.editBusinessProfileUrl = this.editBusinessProfileUrl.concat(response.data?.businessCompany?.id);
           this.getSelectedInterests();
         }
       },
