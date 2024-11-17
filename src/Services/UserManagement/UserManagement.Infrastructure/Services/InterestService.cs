@@ -14,21 +14,28 @@ using UserManagement.Persistence;
 using Microsoft.EntityFrameworkCore;
 using UserManagement.Infrastructure.IntegrationEvents;
 using UserManagement.Infrastructure.IntegrationEvents.Events;
+using Microsoft.AspNetCore.Http;
+using Promentum.Shared.Common.Contract;
+using Promentum.Shared.Settings;
 
 namespace UserManagement.Infrastructure.Services
 {
     public class InterestService : IInterestService
     {
         private readonly UserManagementDbContext _context;
+        private readonly IStorageManagerService _storageManagerService;
         private readonly IMapper _mapper;
         private readonly ILogger<InterestService> _logger;
         private readonly IUserManagementIntegrationEventService _userManagementIntegrationEventService;
 
-        public InterestService(UserManagementDbContext context, IMapper mapper, ILogger<InterestService> logger, IUserManagementIntegrationEventService userManagementIntegrationEventService)
+        public InterestService(UserManagementDbContext context,
+            IStorageManagerService storageManagerService,
+            IMapper mapper, ILogger<InterestService> logger, IUserManagementIntegrationEventService userManagementIntegrationEventService)
         {
             _context = context;
             _mapper = mapper;
             _logger = logger;
+            _storageManagerService = storageManagerService;
             _userManagementIntegrationEventService = userManagementIntegrationEventService;
         }
 
@@ -173,6 +180,62 @@ namespace UserManagement.Infrastructure.Services
                 _logger.LogError($"Error occurred while deleting interest with ID {id}: {ex.Message}");
                 throw new ApiException("Error deleting interest", 500);
             }
+        }
+
+        public async Task<ApiResponse<string>> UpdateInterestImage(Guid interestId, IFormFile? image)
+        {
+            _logger.LogInformation($"Going to upload image for interestId = {interestId}");
+
+            try
+            {
+                // Check if the user exists
+                var entity = await _context.Interests.FirstOrDefaultAsync(x => x.Id == interestId);
+                if (entity == null)
+                {
+                    _logger.LogWarning($"Interest with ID {interestId} not found");
+                    return new ApiResponse<string>(false, "Interest not found", null);
+                }
+
+                // Check if the image is provided
+                if (image == null)
+                    return new ApiResponse<string>(false, "Image file not provided", null);
+
+                string fullPath = FilePathSettings.GetInterestImagePath(interestId.ToString(), image.FileName);
+
+                // Upload image and get URL
+                string url = string.IsNullOrEmpty(entity.ImageUrl) ? await _storageManagerService.UploadImageAndGetUrl(image, fullPath) : await _storageManagerService.UpdateImageAndGetUrl(entity.ImageUrl, image, fullPath);
+
+                if (string.IsNullOrEmpty(url))
+                {
+                    _logger.LogError("Failed to upload image, received empty URL");
+                    return new ApiResponse<string>(false, "Failed to upload image", null);
+                }
+
+                // Update user's image URL and save changes
+                entity.ImageUrl = url;
+                await _context.SaveChangesAsync();
+
+                return new ApiResponse<string>(true, "interest image updated successfully", string.Empty);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "An error occurred while updating the interest image");
+                throw new ApiException("An error occurred while updating the interest image", 500);
+            }
+        }
+
+        public async Task<bool> RemoveImage(Guid interestId)
+        {
+            _logger.LogInformation($"Going to delelte image for interest");
+            var entity = await _context.Interests.FirstAsync(x => x.Id == interestId);
+
+            if (entity != null)
+            {
+                entity.ImageUrl = await _storageManagerService.DeleteImage(entity.ImageUrl) == true ? string.Empty : entity.ImageUrl;
+
+                return await _context.SaveChangesAsync() > 0 ? true : false;
+            }
+            return false;
         }
     }
 }
