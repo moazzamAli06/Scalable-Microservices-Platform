@@ -44,6 +44,7 @@ export class AuthService {
   logout(): void {
     var sessionId = storage.getSessionId();
     storage.removeItem('appSession');
+    storage.removeItem('userInfo');
     this.isAuthenticated$.next(false);
     this.http.post(`${environment.API_BASE_URL}/auth/Account/logout`,{SessionId: sessionId}).subscribe();
   }
