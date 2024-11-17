@@ -33,6 +33,8 @@ export class EditProfileComponent implements OnInit, OnDestroy {
   profileForm: FormGroup;
   isCropperVisible = false;
   user$!: Observable<UserProfileResponse>;
+  businessCompanyId:any;
+  holdingCompanyId:any;
   imageChangedEvent: any = null;
   userProfileImage:any = null;
   private formSubmit$ = new Subject<void>();
@@ -76,7 +78,8 @@ export class EditProfileComponent implements OnInit, OnDestroy {
             },
             { emitEvent: false },
           ); // Prevent form control events
-          this.userProfileImage = user.data.imageUrl;
+          this.userProfileImage = user.data.imageUrl ?? '';
+          this.businessCompanyId = user.data.businessCompanyId ?? '';
         }
       });
   }

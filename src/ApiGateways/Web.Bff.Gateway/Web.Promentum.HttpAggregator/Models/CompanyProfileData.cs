@@ -20,6 +20,7 @@
     public record CompanyServiceDto
     {
         public Guid CompanyId { get; set; }
+        public string Title { get; set; }
         public Guid ServiceId { get; set; }
     }
 
@@ -27,6 +28,7 @@
     {
         public Guid CompanyId { get; set; }
         public Guid IndustryId { get; set; }
+        public string Title { get; set; }
         public ICollection<CompanyServiceDto>? CompanyServices { get; set; }
     }
 }

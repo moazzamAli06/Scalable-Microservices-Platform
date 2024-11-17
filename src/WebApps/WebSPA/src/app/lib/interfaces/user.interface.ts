@@ -25,6 +25,8 @@ export interface UserProfile {
   isPhoneNumberVisible: boolean;
   isSocialMediaUrlVisible: boolean;
   isActive: boolean;
+  businessCompanyId:string;
+  holdingCompanyId:string;
   createdOn: string;
   modifiedOn: string;
   bio: string | null;

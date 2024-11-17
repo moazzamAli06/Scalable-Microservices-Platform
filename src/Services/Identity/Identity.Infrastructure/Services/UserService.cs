@@ -213,16 +213,24 @@ namespace Identity.Infrastructure.Services
 
 			try
 			{
-                var validToken = await _context.RefreshTokens.FirstAsync(x => x.Token == request.RefreshToken && x.Revoked == null);
-                // Generate a unique session ID and store it in Redis with user information
                 var sessionId = Guid.NewGuid().ToString();
-                await _redisCache.StringSetAsync(sessionId, validToken.UserId.ToString(), TimeSpan.FromMinutes((int.TryParse(_configuration["JwtSettings:SessionTimeStamp"], out var sessionTimeout) ? sessionTimeout : 60)));
-                var jwtResult = await _jwtHandlerService.Refresh(validToken.UserId.ToString(), request.AccessToken, sessionId);
+				var jwtResult = new JwtAuthResult();
+                var validToken = await _context.RefreshTokens.SingleAsync(x => x.Token == request.RefreshToken && x.Revoked == null && x.Expires > DateTime.UtcNow);
+
+				if (validToken != null)
+				{
+					jwtResult = await _jwtHandlerService.Refresh(validToken.UserId.ToString(), request.AccessToken, sessionId);
+                }
+                // Generate a unique session ID and store it in Redis with user information
+                
+                
+                 
 				if (jwtResult != null && jwtResult.RefreshToken != null)
 				{
 					await AddOrUpdateRefreshTokenAsync(validToken.UserId, jwtResult.RefreshToken);
 				}
-				return new GenericResponse<LoginResult>()
+                await _redisCache.StringSetAsync(sessionId, validToken.UserId.ToString(), TimeSpan.FromMinutes((int.TryParse(_configuration["JwtSettings:SessionTimeStamp"], out var sessionTimeout) ? sessionTimeout : 60)));
+                return new GenericResponse<LoginResult>()
 				{
 					Data = new LoginResult
 					{
@@ -323,17 +331,17 @@ namespace Identity.Infrastructure.Services
 					// Don't reveal that the user does not exist  
 					throw new ApiException("user doesn't exist");
 				}
-
-				var result = await _userManager.ResetPasswordAsync(user, code, password);
+				code = Encoding.UTF8.GetString(WebEncoders.Base64UrlDecode(code));
+                var result = await _userManager.ResetPasswordAsync(user, code, password);
 				if (!result.Succeeded)
 				{
-					throw new ApiException("Password reset doesn't successful");
-				}
+                    new GenericResponse<string> { Message = "Password reset doesn't complete.", StatusCode = StatusCodes.Status500InternalServerError, Succeeded = false };
+                }
 				return new GenericResponse<string> { Message = "Password reset complete", StatusCode = StatusCodes.Status200OK, Succeeded = true };
 			}
-			catch (Exception)
+			catch (Exception ex)
 			{
-				throw;
+				throw ex;
 			}
 		}
 		public Task<bool> IsUserActive(string userName)

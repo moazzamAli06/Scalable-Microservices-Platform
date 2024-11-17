@@ -12,6 +12,7 @@
             public static string GetInterests(int pageNumber, int pageSize) => $"/api/interest?pageNumber={pageNumber}&pageSize={pageSize}";
             public static string GetUserInterestByUserId(string userId) => $"/api/UserInterest/user/{userId}";
             public static string GetIndustries(int pageNumber, int pageSize) => $"/api/Industry?pageNumber={pageNumber}&pageSize={pageSize}";
+            public static string GetUserIndustries(string companyId) => $"/api/CompanyIndustry/company/{companyId}/Industry";
         }
 
         public class BasketOperations

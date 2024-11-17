@@ -33,6 +33,13 @@ export interface Login {
 export interface ForgotPassword {
   email: string;
 }
+
+export interface ResetPassword {
+  code: string;
+  email: string;
+  newPassword: string;
+}
+
 export interface InterestResponse {
   pageNumber: number;
   pageSize: number;
@@ -49,21 +56,20 @@ export interface ForgetPasswordResponse {
 
 export interface Service {
   id: string;
-  industoryId: string;
+  industryId: string;
   title: string;
 }
 
-export interface Industory {
+export interface Industry {
   id: string;
   title: string;
   imageUrl: string | null;
   services: Service[];
 }
 
-export interface IndustoryResponse {
+export interface IndustryResponse {
   pageNumber: number;
   pageSize: number;
   totalRecords: number;
-  data: Industory[];
+  data: Industry[];
 }
-

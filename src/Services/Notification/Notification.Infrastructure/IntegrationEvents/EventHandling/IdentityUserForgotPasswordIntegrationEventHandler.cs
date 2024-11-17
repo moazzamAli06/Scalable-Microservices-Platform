@@ -35,7 +35,7 @@ namespace Notification.Infrastructure.IntegrationEvents.EventHandling
                 _logger.LogInformation("----- Handling integration event: {IntegrationEventId} at {AppName} - ({@IntegrationEvent})", @event.Id, AppDomain.CurrentDomain, @event);
                 try
                 {
-                    await _emailManagerService.SendEmailAsync(new Promentum.Shared.utility.MailRequest { recipientEmail = @event.Email, Body = @event.Content, Subject = "Forgot password request" });
+                    await _emailManagerService.SendEmailAsync(new Promentum.Shared.utility.MailRequest { recipientEmail = @event.Email, Body = @event.Content, Subject = "Forgot Password - Promentum" });
                     _logger.LogInformation("User onboard eventual consistency complete.");
                 }
                 catch (Exception ex)

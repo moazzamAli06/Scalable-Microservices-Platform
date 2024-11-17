@@ -25,6 +25,8 @@ namespace UserManagement.Application.Common.Dtos.Response
         public bool IsPhoneNumberVisible { get; set; }
         public bool IsSocialMediaUrlVisible { get; set; }
         public bool IsActive { get; set; }
+        public Guid? BusinessCompanyId { get; set; }
+        public Guid? HoldingCompanyId { get; set; }
         public DateTimeOffset? CreatedOn { get; set; }
         public DateTimeOffset? ModifiedOn { get; set; }
         public string? Bio { get; set; }
