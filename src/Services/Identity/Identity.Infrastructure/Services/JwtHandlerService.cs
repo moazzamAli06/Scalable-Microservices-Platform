@@ -70,8 +70,9 @@ namespace Identity.Infrastructure.Services
 				
 				//new Claim(JwtRegisteredClaimNames.Iss, GetConfigurationValue("JwtSettings:Issuer")),
 				new Claim(JwtRegisteredClaimNames.Sub, user.Id.ToString()),
-                new Claim(ClaimTypes.Name, user.UserName),
-				new Claim(ClaimTypes.Sid, sessionId),
+                new Claim(ClaimTypes.Name, user.Name),
+                new Claim(ClaimTypes.Email, user.Email),
+                new Claim(ClaimTypes.Sid, sessionId),
 
 			};
 
@@ -97,12 +98,12 @@ namespace Identity.Infrastructure.Services
 				throw new SecurityTokenException("Invalid token");
 			}
 
-			var tokenExp = DateTimeOffset.FromUnixTimeSeconds(
-				Convert.ToInt32(principal.Claims.Single(x => x.Type == JwtRegisteredClaimNames.Exp).Value))
-				.DateTime;
+			//var tokenExp = DateTimeOffset.FromUnixTimeSeconds(
+			//	Convert.ToInt64(principal.Claims.Single(x => x.Type == JwtRegisteredClaimNames.Exp).Value))
+			//	.UtcDateTime;
 			var user = await _userManager.FindByIdAsync(userId);
             //var userName = principal.Identity?.Name;
-            if (principal.Claims.Single(x => x.Type == ClaimTypes.Name).Value != user.Email || tokenExp < DateTime.UtcNow)
+            if (principal.Claims.Single(x => x.Type == ClaimTypes.Email).Value != user.Email)
 			{
 				throw new SecurityTokenException("Invalid token");
 			}

@@ -104,13 +104,13 @@
           </div>
           <div class="flex w-full flex-col gap-4 text-left">
             <p-multiSelect
-              [options]="industories"
-              formControlName="industory"
+              [options]="industries"
+              formControlName="industry"
               scrollHeight="250px"
               [filter]="true"
-              [placeholder]="'auth.profile.businessForm.industory' | translate"
+              [placeholder]="'auth.profile.businessForm.industry' | translate"
               optionLabel="title"
-              (onChange)="onChangeIndustories($event)"
+              (onChange)="onChangeIndustries($event)"
               display="chip"
             />
             <!-- display="chip" -->

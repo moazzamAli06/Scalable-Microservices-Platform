@@ -3,6 +3,7 @@ import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { Router, RouterModule } from '@angular/router';
 import { AuthService } from '@lib/services';
 import { LogoComponent } from '../logo/logo.component';
+import { storage } from '@lib/utils';
 
 @Component({
   selector: 'app-navbar',
@@ -14,7 +15,8 @@ import { LogoComponent } from '../logo/logo.component';
 export class NavbarComponent {
   private readonly _router = inject(Router);
   private readonly _authService = inject(AuthService);
-
+  
+  email:string = storage.getUserEmail();
   isDropdownOpen = false;
   isMobileMenuOpen = false;
 

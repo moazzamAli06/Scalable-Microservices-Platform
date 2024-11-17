@@ -3,7 +3,7 @@ import { Injectable } from '@angular/core';
 import { environment } from '@env/environment';
 import {
   Company,
-  Industory,
+  Industry,
   InterestResponse,
   UserInterestResponse
 } from '@lib/interfaces';
@@ -17,8 +17,8 @@ export class CompanyService {
 
   constructor(private http: HttpClient) {}
 
-  getIndustories(): Observable<ApiResponse<Industory[]>> {
-    return this.http.get<ApiResponse<Industory[]>>(`${environment.API_BASE_URL}/us/Industry?pageNumber=1&pageSize=1000`);
+  getIndustries(): Observable<ApiResponse<Industry[]>> {
+    return this.http.get<ApiResponse<Industry[]>>(`${environment.API_BASE_URL}/us/Industry?pageNumber=1&pageSize=1000`);
     // /Industry?pageNumber=1&pageSize=50
   }
 

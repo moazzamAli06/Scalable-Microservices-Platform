@@ -8,6 +8,7 @@ import { TranslateModule } from '@ngx-translate/core';
 import { HeaderComponent } from '../header/header.component';
 import { PageTitleComponent } from '../page-title/page-title.component';
 import { AuthService } from '@lib/services';
+import { ResetPassword } from '@lib/interfaces';
 
 @Component({
   selector: 'app-forgot-password',
@@ -21,6 +22,7 @@ export class ForgotPasswordComponent implements OnInit {
   resetPasswordForm: FormGroup;
   isMailSent = false;
   resetPasswordToken = '';
+  userEmail = '';
   isPasswordChanged = false;
   hidePassword = true;
   hideConfirmPassword = true;
@@ -40,8 +42,8 @@ export class ForgotPasswordComponent implements OnInit {
   ngOnInit(): void {
     this.route.queryParams.subscribe(params => {
       this.resetPasswordToken = params['userCode'];
-      const userEmail = params['userEmail'];
-      console.log('Reset Password Token:', this.resetPasswordToken, userEmail);
+      this.userEmail = params['userEmail'];
+      console.log('Reset Password Token:', this.resetPasswordToken, this.userEmail);
     });
   }
 
@@ -50,7 +52,7 @@ export class ForgotPasswordComponent implements OnInit {
       this.forgotForm.markAllAsTouched();
       return;
     }
-    this.authService.resetPassword(this.forgotForm.value).subscribe(response => {
+    this.authService.forgotPassword(this.forgotForm.value).subscribe(response => {
       if (response.succeeded) {
         this.isMailSent = true;
       }
@@ -58,15 +60,33 @@ export class ForgotPasswordComponent implements OnInit {
     console.log('Form Submitted', this.forgotForm.value);
   }
 
+  resendForgotPasswordEmail(): void {
+    this.authService.forgotPassword(this.forgotForm.value).subscribe(response => {
+      if (response.succeeded) {
+        this.isMailSent = true;
+      }
+    });
+  }
+
   resetPassword(): void {
     if (this.resetPasswordForm.invalid) {
       this.resetPasswordForm.markAllAsTouched();
       return;
     }
+    const resetPasswordModel: ResetPassword = {
+      code: this.resetPasswordToken,
+      email: this.userEmail,
+      newPassword: this.resetPasswordForm.get('password')?.value ?? '',
+    };
+    this.authService.resetPassword(resetPasswordModel).subscribe(response => {
+      if (response.succeeded) {
+        this.isMailSent = false;
+        this.resetPasswordToken = '';
+        this.isPasswordChanged = true;
+        console.log('Reset Password Form Submitted', this.resetPasswordForm.value);
+      }
+    });
     this.isMailSent = false;
-    this.resetPasswordToken = '';
-    this.isPasswordChanged = true;
-    console.log('Reset Password Form Submitted', this.resetPasswordForm.value);
   }
 
   togglePasswordVisibility(): void {

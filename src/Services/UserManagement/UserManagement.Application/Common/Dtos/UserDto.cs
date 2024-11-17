@@ -70,7 +70,17 @@ namespace UserManagement.Application.Common.Dtos
         public Guid CompanyId { get; set; }
         public Guid ServiceId { get; set; }
     }
-
+    public record CompanyServiceRequest
+    {
+        public Guid? CompanyId { get; set; }
+        public Guid ServiceId { get; set; }
+    }
+    public record CompanyIndustryRequest
+    {
+        public Guid? CompanyId { get; set; }
+        public Guid IndustryId { get; set; }
+        public ICollection<CompanyServiceRequest>? CompanyServices { get; set; }
+    }
     public record CompanyIndustryDto
     {
         public Guid CompanyId { get; set; }

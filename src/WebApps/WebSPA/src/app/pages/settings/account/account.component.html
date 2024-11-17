@@ -194,7 +194,7 @@
     >
       <div class="relative mx-auto max-w-40">
         <img
-          src="https://avatar.iran.liara.run/public/boy?username=Ash"
+        [src]="userProfileData.businessCompany.imageUrl ? userProfileData.businessCompany.imageUrl : 'https://avatar.iran.liara.run/public/boy?username=Ash'"
           alt="User Profile"
           class="mb-5 h-40 rounded-full border-2 border-black/30 object-cover"
         />
@@ -215,12 +215,13 @@
           </svg>
         </div>
         <h4 class="mt-2 text-center text-base font-bold">
-          Illy Corp <small class="text-gray-400 block text-sm font-normal">CEO</small>
+          {{userProfileData.businessCompany.name}} 
+          <small class="text-gray-400 block text-sm font-normal" *ngIf="userProfileData.businessCompany.position">{{userProfileData.businessCompany.position}}</small>
         </h4>
       </div>
-      <div class="flex flex-wrap content-center items-start justify-start justify-items-center gap-2 leading-8">
+      <div class="flex flex-wrap content-center items-start justify-start justify-items-center gap-2 leading-8" *ngIf="userProfileData.businessCompany.address">
         <span class="icon-[mdi--location-outline] mt-0.5 w-5 text-primary"></span>
-        <span class="max-w-80 leading-tight">Svendborg Landevej 99, København, Region Sjælland, 1312, Denmark</span>
+        <span class="max-w-80 leading-tight">{{userProfileData.businessCompany.address}}</span>
       </div>
       <div class="flex flex-wrap content-center items-center justify-start justify-items-center gap-2 leading-8">
         <svg
@@ -237,23 +238,35 @@
             d="M12.75 3.03v.568c0 .334.148.65.405.864l1.068.89c.442.369.535 1.01.216 1.49l-.51.766a2.25 2.25 0 0 1-1.161.886l-.143.048a1.107 1.107 0 0 0-.57 1.664c.369.555.169 1.307-.427 1.605L9 13.125l.423 1.059a.956.956 0 0 1-1.652.928l-.679-.906a1.125 1.125 0 0 0-1.906.172L4.5 15.75l-.612.153M12.75 3.031a9 9 0 0 0-8.862 12.872M12.75 3.031a9 9 0 0 1 6.69 14.036m0 0-.177-.529A2.25 2.25 0 0 0 17.128 15H16.5l-.324-.324a1.453 1.453 0 0 0-2.328.377l-.036.073a1.586 1.586 0 0 1-.982.816l-.99.282c-.55.157-.894.702-.8 1.267l.073.438c.08.474.49.821.97.821.846 0 1.598.542 1.865 1.345l.215.643m5.276-3.67a9.012 9.012 0 0 1-5.276 3.67m0 0a9 9 0 0 1-10.275-4.835M15.75 9c0 .896-.393 1.7-1.016 2.25"
           />
         </svg>
-        <span class="text-primary">www.illycorp.com</span>
+        <span class="text-primary" *ngIf="userProfileData.businessCompany.websiteUrl">{{userProfileData.businessCompany.websiteUrl}}</span>
+      </div>
+      <div class="flex flex-wrap content-center items-start justify-start justify-items-center gap-2 leading-8" *ngIf="userProfileData.businessCompany.companyIndustries">
+        <strong class="max-w-20 font-bold leading-tight">Industry:</strong>
+          @if(userProfileData && userProfileData.businessCompany)
+          { @for (industries of userProfileData.businessCompany.companyIndustries; track $index)
+            {
+              <span class="max-w-80 leading-tight">{{industries.title}}</span><i *ngIf="$index < userProfileData.businessCompany.companyIndustries.length - 1">,</i>
+            }
+          }
       </div>
       <div class="mb-2 flex flex-wrap content-center items-start justify-start justify-items-center gap-2 leading-8">
-        <strong class="max-w-20 font-bold leading-tight">Services:</strong>
-        <span class="max-w-80 leading-tight"
-          >Digital solutions, Software development, UI/UX design, Cloud optimization, Digital marketing.</span
-        >
+        <strong class="max-w-20 font-bold leading-tight" *ngIf="userProfileData.businessCompany && userProfileData.businessCompany.companyIndustries">Services:</strong>
+        @if(userProfileData && userProfileData.businessCompany)
+          { @for (industries of userProfileData.businessCompany.companyIndustries; track $index)
+            {
+              @for (service of industries.companyServices; track $index){
+                <span class="max-w-80 leading-tight">{{service.title}}</span><i *ngIf="$index < industries.companyServices.length - 1">,</i>
+              }
+              
+            }
+          }
       </div>
-      <div class="flex flex-wrap content-center items-start justify-start justify-items-center gap-2 leading-8">
-        <strong class="max-w-20 font-bold leading-tight">Expertise:</strong>
-        <span class="max-w-80 leading-tight">Digital solutions</span>
-      </div>
+      
     </app-card>
     }
     @else{
       <app-card [class]="'h-full flex justify-center items-center content-center bg-white'">
-        <a class="text-center text-base text-primary" href="editBusinessProfileUrl">
+        <a class="text-center text-base text-primary" href="{{editBusinessProfileUrl}}">
           <strong
             class="mx-auto mb-3 flex h-40 w-40 content-center items-center justify-center rounded-full border-4 border-primary"
           >
@@ -341,7 +354,7 @@
     }
     @else{
       <app-card [class]="'h-full flex justify-center items-center content-center bg-white'">
-        <a class="text-center text-base text-primary" href="editHoldingProfileUrl">
+        <a class="text-center text-base text-primary" href="{{editHoldingProfileUrl}}">
           <strong
             class="mx-auto mb-3 flex h-40 w-40 content-center items-center justify-center rounded-full border-4 border-primary"
           >

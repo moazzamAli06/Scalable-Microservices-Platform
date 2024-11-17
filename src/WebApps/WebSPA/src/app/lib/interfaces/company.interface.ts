@@ -1,10 +1,12 @@
 export interface CompanyIndustry {
     companyId: string;
+    title:string;
     industryId: string;
-    companyServices: CompanyService[];
+    companyServices: CompanyServiceModel[];
   }
   
-  export interface CompanyService {
+  export interface CompanyServiceModel {
+    title:string;
     companyId: string;
     serviceId: string;
   }

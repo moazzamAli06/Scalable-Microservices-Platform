@@ -20,6 +20,6 @@ namespace UserManagement.Application.Common.Dtos.Request
         public bool IsActive { get; set; }
         public CompanyType? CompanyType { get; set; }
         //public ICollection<CompanyServiceDto> CompanySerivces { get; set; }
-        public ICollection<CompanyIndustryDto>? CompanyIndustries { get; set; }
+        public ICollection<CompanyIndustryRequest>? CompanyIndustries { get; set; }
     }
 }

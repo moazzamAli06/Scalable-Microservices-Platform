@@ -58,7 +58,7 @@ namespace UserManagement.Infrastructure.Services
             try
             {
                 _logger.LogInformation($"Getting user with ID {id}");
-                var user = await _context.Users.FindAsync(id);
+                var user = await _context.Users.Include(x => x.Companies).FirstOrDefaultAsync(x =>x.Id == id);
                 if (user == null)
                 {
                     _logger.LogWarning($"User with ID {id} not found");
@@ -66,6 +66,9 @@ namespace UserManagement.Infrastructure.Services
                 }
 
                 var result = _mapper.Map<UserReponse>(user);
+                result.BusinessCompanyId = user.Companies.FirstOrDefault(x => x.CompanyType == Domain.Entities.CompanyType.Business)?.Id;
+                result.HoldingCompanyId = user.Companies.FirstOrDefault(x => x.CompanyType == Domain.Entities.CompanyType.Holding)?.Id;
+
                 return new ApiResponse<UserReponse>(true, ResponseMessages.UserGetSuccessfully, result);
             }
             catch (ApiException ex)

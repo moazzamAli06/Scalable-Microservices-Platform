@@ -3,7 +3,7 @@ import { Injectable } from '@angular/core';
 import { environment } from '@env/environment';
 import { storage } from '@lib/utils/storage/storage.utils';
 import { BehaviorSubject, Observable } from 'rxjs';
-import { AuthResponse, ForgetPasswordResponse, ForgotPassword, InterestResponse, Login } from '../../interfaces/auth.interface';
+import { AuthResponse, ForgetPasswordResponse, ForgotPassword, InterestResponse, Login, ResetPassword } from '../../interfaces/auth.interface';
 
 import { User } from '../../interfaces/user.interface';
 
@@ -32,12 +32,19 @@ export class AuthService {
     return this.http.post<AuthResponse>(`${environment.API_BASE_URL}/auth/Account/login`, user);
   }
 
-  resetPassword(model: ForgotPassword): Observable<ForgetPasswordResponse> {
+  forgotPassword(model: ForgotPassword): Observable<ForgetPasswordResponse> {
     return this.http.post<ForgetPasswordResponse>(`${environment.API_BASE_URL}/auth/Account/forgot-password`,model);
   }
 
+  
+  resetPassword(model: ResetPassword): Observable<ForgetPasswordResponse> {
+    return this.http.post<ForgetPasswordResponse>(`${environment.API_BASE_URL}/auth/Account/reset-password`,model);
+  }
+
   logout(): void {
+    var sessionId = storage.getSessionId();
     storage.removeItem('appSession');
     this.isAuthenticated$.next(false);
+    this.http.post(`${environment.API_BASE_URL}/auth/Account/logout`,{SessionId: sessionId}).subscribe();
   }
 }

@@ -22,6 +22,11 @@ export const routes: Routes = [
     loadComponent: async () => (await import('./edit-business/edit-business.component')).EditBusinessComponent,
   },
   {
+    path: 'edit-business',
+    title: 'Edit Business',
+    loadComponent: async () => (await import('./edit-business/edit-business.component')).EditBusinessComponent,
+  },
+  {
     path: 'appearance',
     title: 'Appearance settings',
     loadComponent: async () => (await import('./appearance/appearance.component')).AppearanceComponent,

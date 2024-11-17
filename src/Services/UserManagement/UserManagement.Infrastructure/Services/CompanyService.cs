@@ -83,7 +83,7 @@ namespace UserManagement.Infrastructure.Services
             try
             {
                 _logger.LogInformation($"Getting company with userId {userId}");
-                var results = await _context.Companies.Where(x => x.UserId == userId).ToListAsync();
+                var results = await _context.Companies.Include(x => x.CompanyIndustries).ThenInclude(x => x.CompanyServices).Where(x => x.UserId == userId).ToListAsync();
                 if (results == null)
                 {
                     _logger.LogWarning($"Company with userID {userId} not found");
@@ -155,7 +155,19 @@ namespace UserManagement.Infrastructure.Services
                 // Start a new transaction
                 using var transaction = await _context.Database.BeginTransactionAsync();
 
-                var company = _mapper.Map<Company>(model);
+                var company = new Company
+                {
+                    UserId = model.UserId,
+                    Name = model.Name,
+                    ImageUrl = model.ImageUrl,
+                    Position = model.Position,
+                    Address = model.Address,
+                    Zipcode = model.Zipcode,
+                    City = model.City,
+                    Country = model.Country,
+                    WebsiteUrl = model.WebsiteUrl,
+                    CompanyType = (UserManagement.Domain.Entities.CompanyType)model.CompanyType
+                };
                 await _context.Companies.AddAsync(company);
                 await _context.SaveChangesAsync();
 
@@ -185,6 +197,7 @@ namespace UserManagement.Infrastructure.Services
                                 {
                                     var companyService = new Domain.Entities.CompanyService
                                     {
+                                        IndustryId = item.IndustryId,
                                         CompanyId = company.Id,
                                         ServiceId = innerItem.ServiceId
                                     };

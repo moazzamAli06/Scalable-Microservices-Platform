@@ -64,13 +64,13 @@ namespace Identity.API.Controllers
 			}
 		}
         [HttpPost("logout")]
-        public async Task<IActionResult> Logout([FromBody] string sessionId)
+        public async Task<IActionResult> Logout([FromBody] LogoutModel model)
         {
-            if (string.IsNullOrEmpty(sessionId)) return BadRequest("Invalid session");
+            if (string.IsNullOrEmpty(model.SessionId)) return BadRequest("Invalid session");
 
             try
             {
-                await _userService.Logout(sessionId);
+                await _userService.Logout(model.SessionId);
                 return Ok(new { message = "Logged out successfully" });
             }
             catch (Exception)
@@ -161,7 +161,7 @@ namespace Identity.API.Controllers
 		}
 
 		[HttpPost("reset-password")]
-		public async Task<IActionResult> ResetPassword(ResetPasswordModel input)
+		public async Task<IActionResult> ResetPassword([FromBody]  ResetPasswordModel input)
 		{
 			if (!ModelState.IsValid)
 			{
@@ -169,7 +169,7 @@ namespace Identity.API.Controllers
 			}
 			try
 			{
-				var response = _userService.ResetPassword(input.Email, input.Code, input.NewPassword);
+				var response = await _userService.ResetPassword(input.Email, input.Code, input.NewPassword);
 				return Ok(response);
 			}
 			catch (Exception ex)
