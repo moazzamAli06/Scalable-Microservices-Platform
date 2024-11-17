@@ -1,5 +1,6 @@
 import { StorageObjectData, StorageObjectType } from './storage.types';
 import { jwtDecode } from 'jwt-decode';
+import { UserProfile } from '@lib/interfaces';
 
 type StorageOptions = {
   api?: 'LocalStorage' | 'SessionStorage';
@@ -68,6 +69,10 @@ function getUserEmail(): string {
   return decodedToken['http://schemas.xmlsoap.org/ws/2005/05/identity/claims/emailaddress'];
 }
 
+function getUserInfo(): UserProfile {
+  return storage.getItem('userInfo') as UserProfile;
+}
+
 export const storage = {
   getItem,
   setItem,
@@ -77,5 +82,6 @@ export const storage = {
   getSessionId,
   getUserId,
   getUserName,
-  getUserEmail
+  getUserEmail,
+  getUserInfo
 };
