@@ -18,12 +18,11 @@ export interface UserProfile {
   instaUrl: string | null;
   twitterUrl: string | null;
   imageUrl: string | null;
-  profileVisibility: number;
+  ProfileImageVisibility: number;
+  EmailVisibility: number;
+  PhoneNumberVisibility: number;
   isBusinessPartner: boolean;
   advisorId: string | null;
-  isEmailVisible: boolean;
-  isPhoneNumberVisible: boolean;
-  isSocialMediaUrlVisible: boolean;
   isActive: boolean;
   businessCompanyId:string;
   holdingCompanyId:string;
