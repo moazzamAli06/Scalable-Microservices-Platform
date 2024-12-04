@@ -141,7 +141,7 @@ namespace UserManagement.Infrastructure.Services
                 throw new ApiException(ResponseMessages.ErrorUpdatingUser, 500);
             }
         }
-        public async Task<ApiResponse<bool>> UpdateSensitiveProfileFieldVisbility(Guid userId, SensitiveProfileFields sensitiveProfileFields, bool status)
+        public async Task<ApiResponse<bool>> UpdateSensitiveProfileFieldVisbility(Guid userId, SensitiveProfileFields sensitiveProfileFields, Application.Common.Dtos.Visibility status)
         {
             try
             {
@@ -156,13 +156,13 @@ namespace UserManagement.Infrastructure.Services
                 switch (sensitiveProfileFields)
                 {
                     case SensitiveProfileFields.Email:
-                        user.IsEmailVisible = status;
+                        user.EmailVisibility = (Domain.Entities.Visibility)status;
                         break;
                     case SensitiveProfileFields.PhoneNumber:
-                        user.IsPhoneNumberVisible = status;
+                        user.PhoneNumberVisibility = (Domain.Entities.Visibility)status;
                         break;
-                    case SensitiveProfileFields.SocailMediaUrl:
-                        user.IsSocialMediaUrlVisible = status;
+                    case SensitiveProfileFields.ProfileImage:
+                        user.ProfileImageVisibility = (Domain.Entities.Visibility)status;
                         break;
                 }
 

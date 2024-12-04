@@ -17,7 +17,7 @@ namespace UserManagement.Application.Common.Contracts
         Task<ApiResponse<UserReponse>> CreateUserAsync(UserRequest model);
         Task<ApiResponse<UserReponse>> UpdateUserAsync(UserRequest model);
         Task<ApiResponse<string>> UpdateProfileImage(Guid userId, IFormFile? image);
-        Task<ApiResponse<bool>> UpdateSensitiveProfileFieldVisbility(Guid userId, SensitiveProfileFields sensitiveProfileFields, bool status);
+        Task<ApiResponse<bool>> UpdateSensitiveProfileFieldVisbility(Guid userId, SensitiveProfileFields sensitiveProfileFields, Visibility status);
         Task<bool> RemoveImage(Guid userId);
         Task<ApiResponse<bool>> DeleteUserAsync(Guid id);
     }

@@ -17,12 +17,11 @@ namespace UserManagement.Domain.Entities
         public string? InstaUrl { get; set; }
         public string? TwitterUrl { get; set; }
         public string? ImageUrl { get; set; }
-        public Visibility ProfileVisibility { get; set; } = Visibility.Anyone;
+        public Visibility ProfileImageVisibility { get; set; } = Visibility.Anyone;
+        public Visibility EmailVisibility { get; set; } = Visibility.Anyone;
+        public Visibility PhoneNumberVisibility { get; set; } = Visibility.Anyone;
         public bool IsBusinessPartner { get; set; }
         public Guid? AdvisorId { get; set; }
-        public bool IsEmailVisible { get; set; } = false;
-        public bool IsPhoneNumberVisible { get; set; } = false;
-        public bool IsSocialMediaUrlVisible { get; set; } = false;
         public bool IsActive { get; set; }
         public string? Bio { get; set; }
         public virtual ICollection<UserGroup> UserGroups { get; set; }

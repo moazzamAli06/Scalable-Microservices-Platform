@@ -18,12 +18,11 @@ namespace UserManagement.Application.Common.Dtos.Request
         public string? InstaUrl { get; set; }
         public string? TwitterUrl { get; set; }
         public string? ImageUrl { get; set; }
-        public Visibility ProfileVisibility { get; set; } = Visibility.Anyone;
+        public Visibility ProfileImageVisibility { get; set; } = Visibility.Anyone;
+        public Visibility EmailVisibility { get; set; } = Visibility.Anyone;
+        public Visibility PhoneNumberVisibility { get; set; } = Visibility.Anyone;
         public bool IsBusinessPartner { get; set; }
         public Guid? AdvisorId { get; set; }
-        public bool IsEmailVisible { get; set; }
-        public bool IsPhoneNumberVisible { get; set; }
-        public bool IsSocialMediaUrlVisible { get; set; }
         public bool IsActive { get; set; }
         public DateTimeOffset? CreatedOn { get; set; }
         public DateTimeOffset? ModifiedOn { get; set; }
