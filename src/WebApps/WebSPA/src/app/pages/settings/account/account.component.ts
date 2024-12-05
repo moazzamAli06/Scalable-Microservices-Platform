@@ -3,10 +3,10 @@ import { Component, OnInit } from '@angular/core';
 import { InterestsComponent } from '../../auth/interests/interests.component';
 import { CardComponent } from '@lib/components/shared/card/card.component';
 import { ViewToggleComponent } from '@lib/components/shared/view-toggle/view-toggle.component';
-import { UserProfile, UserInterest, Interest, UserProfileData } from '@lib/interfaces';
+import { UserProfile, Interest, UserProfileData } from '@lib/interfaces';
 import { AuthService, UserService } from '@lib/services';
 import { storage } from '@lib/utils';
-import { forkJoin, map, Observable } from 'rxjs';
+import { Observable } from 'rxjs';
 @Component({
   standalone: true,
   imports: [CommonModule, InterestsComponent, CardComponent, ViewToggleComponent],
@@ -14,8 +14,8 @@ import { forkJoin, map, Observable } from 'rxjs';
 })
 export class AccountComponent implements OnInit {
   viewOption = 'Myself';
-  editBusinessProfileUrl: string = '/settings/edit-business/';
-  editHoldingProfileUrl: string = '/settings/edit-holding/';  
+  editBusinessProfileUrl = '/settings/edit-business/';
+  editHoldingProfileUrl = '/settings/edit-holding/';
   data$!: Observable<UserProfile & { userInterests: string[]; availableInterests: Interest[] }>;
   selectedInterestIds: string[] = []; // Tracks selected interest IDs
   userProfileData: UserProfileData | null = null;
@@ -32,24 +32,26 @@ export class AccountComponent implements OnInit {
   // https://picsum.photos/170
   accountDetails(): void {
     this._userService.getUserProfile(storage.getUserId()).subscribe({
-      next: (response) => {
+      next: response => {
         if (response.success) {
           this.userProfileData = response.data;
-          if(response.data?.businessCompany)
+          if (response.data?.businessCompany)
             this.editBusinessProfileUrl = this.editBusinessProfileUrl.concat(response.data?.businessCompany?.id);
-          if(response.data?.holdingCompany)
+          if (response.data?.holdingCompany)
             this.editHoldingProfileUrl = this.editBusinessProfileUrl.concat(response.data?.holdingCompany?.id);
           this.getSelectedInterests();
         }
       },
-      error: (err) => {
+      error: err => {
         console.error('Error fetching user profile:', err);
-      }
+      },
     });
   }
 
   getSelectedInterests(): void {
-    this.selectedInterestIds = this.userProfileData ? this.userProfileData.userInterests.map(userInterest => userInterest.interestId) : [];
+    this.selectedInterestIds = this.userProfileData
+      ? this.userProfileData.userInterests.map(userInterest => userInterest.interestId)
+      : [];
     // this._userService.getUserInterests(storage.getUserId()).subscribe(response => {
     //   // if (response.data.length > 0) {
     //   this.selectedInterestIds = response.data.map(interest => interest.interestId);

@@ -33,10 +33,10 @@ export class EditProfileComponent implements OnInit, OnDestroy {
   profileForm: FormGroup;
   isCropperVisible = false;
   user$!: Observable<UserProfileResponse>;
-  businessCompanyId:any;
-  holdingCompanyId:any;
+  businessCompanyId: any;
+  holdingCompanyId: any;
   imageChangedEvent: any = null;
-  userProfileImage:any = null;
+  userProfileImage: any = null;
   private formSubmit$ = new Subject<void>();
   // private subscriptions: Subscription = new Subscription();
   private destroy$ = new Subject<void>();
@@ -74,7 +74,7 @@ export class EditProfileComponent implements OnInit, OnDestroy {
             {
               ...user.data,
               phoneNumber: user.data.phoneNumber ? user.data.phoneNumber.split(' ')[1] : null,
-              countryCode: user.data.phoneNumber ? user.data.phoneNumber.split(' ')[0] : null
+              countryCode: user.data.phoneNumber ? user.data.phoneNumber.split(' ')[0] : null,
             },
             { emitEvent: false },
           ); // Prevent form control events
@@ -125,7 +125,19 @@ export class EditProfileComponent implements OnInit, OnDestroy {
   }
 
   handleCroppedFile(file: File): void {
-    console.log('Cropped file:', file);
+    if (file) {
+      this._userService
+        .updateProfileWithImage(storage.getUserId(), file)
+        .pipe(takeUntil(this.destroy$))
+        .subscribe(response => {
+          if (response.success) {
+            this.userProfileImage = response.data;
+            this._notificationService.showMessage({ severity: 'success', summary: '', detail: response.message });
+          } else {
+            this._notificationService.showMessage({ severity: 'error', summary: '', detail: response.message });
+          }
+        });
+    }
     // Handle the cropped file (e.g., upload or display it)
     this.isCropperVisible = false; // Close the cropper after handling the file
   }

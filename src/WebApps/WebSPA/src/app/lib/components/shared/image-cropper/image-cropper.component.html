@@ -6,24 +6,42 @@
   (onHide)="onClose()"
   [draggable]="false"
 >
-  <input type="file" pInputText (change)="onUpload($event)" />
+  @if(!imageChangedEvent){
+  <!-- Upload Section -->
+  <div
+    class="flex h-40 cursor-pointer items-center rounded-md border-2 border-dashed border-slate-400 py-10"
+    (click)="fileInput.click()"
+  >
+    <button type="button" class="mx-auto my-0 rounded-md bg-slate-100 px-4 py-2 text-dark shadow-md">
+      Choose file
+    </button>
+    <input type="file" #fileInput class="hidden" (change)="onUpload($event)" accept="image/*" />
+  </div>
+  }
+
+  <!-- Image Cropper Section -->
+  @if(imageChangedEvent){
   <image-cropper
     [imageChangedEvent]="imageChangedEvent"
-    [aspectRatio]="4 / 4"
+    [aspectRatio]="1 / 1"
     [roundCropper]="true"
     format="png"
     (imageCropped)="onImageCropped($event)"
   ></image-cropper>
-  <p-footer class="mt-4 flex flex-row justify-end gap-4 text-right">
+  }
+
+  <p-footer class="mt-4 flex flex-row justify-end gap-4">
     <app-button
       [text]="'Cancel'"
       [type]="'button'"
+      (click)="onClose()"
       [dataCy]="'signup-button'"
       [class]="'px-7 font-semibold text-primary btn-primary bg-white/0'"
     />
     <app-button
       [text]="'Save'"
-      [type]="'submit'"
+      [type]="'butt'"
+      (click)="saveCroppedImage()"
       [dataCy]="'signup-button'"
       [class]="'px-7 font-semibold btn-primary'"
     />

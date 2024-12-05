@@ -27,8 +27,14 @@
       <!-- User Profile and Dropdown -->
       <div class="relative">
         <button type="button" (click)="toggleDropdown()" class="flex cursor-pointer items-center space-x-2">
-          <img [src]="_userInfo.imageUrl ? _userInfo.imageUrl : 'https://picsum.photos/30'" alt="User Profile" class="rounded-full size-10" />
-          <span class="hidden md:inline-block">{{_userInfo.name}}</span>
+          <img
+            [src]="(userService.user$ | async)?.imageUrl ?? 'https://picsum.photos/30'"
+            alt="User Profile"
+            class="size-10 rounded-full"
+          />
+          <span class="hidden md:inline-block">{{
+            (userService.user$ | async)?.name ?? (userService.user$ | async)?.email
+          }}</span>
           <svg class="text-gray-400 -mr-1 h-5 w-5" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
             <path
               fill-rule="evenodd"

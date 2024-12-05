@@ -16,29 +16,25 @@ import { UserProfile } from '@lib/interfaces';
 export class NavbarComponent implements OnInit {
   private readonly _router = inject(Router);
   private readonly _authService = inject(AuthService);
-  
-  
-  _userInfo : UserProfile = storage.getUserInfo();
+  userService = inject(UserService);
+
+  _userInfo: UserProfile | null = storage.getUserInfo();
+  // userInfo: UserProfile;
 
   isDropdownOpen = false;
   isMobileMenuOpen = false;
 
-  constructor(private userService: UserService) {
-  }
+  ngOnInit(): void {
+    // Subscribe to user data
+    this.userService.user$.subscribe(user => {
+      this._userInfo = user;
+    });
 
-  ngOnInit(): void{
-    if(!storage.getUserInfo()){
-      this.userService
-      .getUserProfileInfo(storage.getUserId())
-      .subscribe(response => {
-        if (response.success) {
-          storage.setItem('userInfo', response.data);
-          this._userInfo = response.data;
-        }
-      });
+    // Fetch user info if it's not already loaded
+    if (!this._userInfo) {
+      this.userService.getUserProfileInfo(storage.getUserId()).subscribe();
     }
   }
- 
 
   onClickSignOut(): void {
     this._authService.logout();
