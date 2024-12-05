@@ -73,8 +73,8 @@ export class EditProfileComponent implements OnInit, OnDestroy {
           this.profileForm.patchValue(
             {
               ...user.data,
-              phoneNumber: user.data.phoneNumber ? user.data.phoneNumber.split(' ')[1] : null,
-              countryCode: user.data.phoneNumber ? user.data.phoneNumber.split(' ')[0] : null,
+              phoneNumber: user.data.phoneNumber ? user.data.phoneNumber.replace('undefined ', '').split(' ')[1] : null,
+              countryCode: user.data.phoneNumber ? user.data.phoneNumber.replace('undefined ', '').split(' ')[0] : null,
             },
             { emitEvent: false },
           ); // Prevent form control events

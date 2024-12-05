@@ -39,6 +39,12 @@ export class UserService {
   }
 
   getUserProfileInfo(userId: string): Observable<ApiResponse<UserProfile>> {
+    if (this.userSubject.value) {
+      return of({
+        success: true,
+        data: this.userSubject.value,
+      } as ApiResponse<UserProfile>);
+    }
     return this.http.get<ApiResponse<UserProfile>>(`${environment.API_BASE_URL}/us/user/${userId}`).pipe(
       tap(response => {
         if (response.success) {
