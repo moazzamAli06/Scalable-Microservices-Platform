@@ -1,12 +1,7 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { environment } from '@env/environment';
-import {
-  InterestResponse,
-  UserInterestResponse,
-  UserProfile,
-  UserProfileResponse,
-} from '@lib/interfaces';
+import { InterestResponse, UserInterestResponse, UserProfile, UserProfileResponse } from '@lib/interfaces';
 import { ApiResponse } from '@lib/interfaces/apiResponse';
 import { BehaviorSubject, catchError, Observable, of, tap } from 'rxjs';
 
@@ -14,7 +9,7 @@ import { BehaviorSubject, catchError, Observable, of, tap } from 'rxjs';
   providedIn: 'root',
 })
 export class UserService {
-  private userSubject = new BehaviorSubject<UserProfileResponse | null>(null);
+  private userSubject = new BehaviorSubject<UserProfile | null>(null);
   user$ = this.userSubject.asObservable();
   constructor(private http: HttpClient) {}
 
@@ -34,26 +29,65 @@ export class UserService {
       ...profile,
       id: userId,
     };
-    return this.http.put<UserProfileResponse>(`${environment.API_BASE_URL}/us/User/${userId}`, _profile);
+    return this.http.put<UserProfileResponse>(`${environment.API_BASE_URL}/us/User/${userId}`, _profile).pipe(
+      tap(response => {
+        if (response.success) {
+          this.userSubject.next(response.data as unknown as UserProfile);
+        }
+      }),
+    );
   }
 
   getUserProfileInfo(userId: string): Observable<ApiResponse<UserProfile>> {
-    return this.http.get<ApiResponse<UserProfile>>(`${environment.API_BASE_URL}/us/user/${userId}`);
+    if (this.userSubject.value) {
+      return of({
+        success: true,
+        data: this.userSubject.value,
+      } as ApiResponse<UserProfile>);
+    }
+    return this.http.get<ApiResponse<UserProfile>>(`${environment.API_BASE_URL}/us/user/${userId}`).pipe(
+      tap(response => {
+        if (response.success) {
+          this.userSubject.next(response.data);
+        }
+      }),
+    );
   }
 
   getUserProfile(userId: string): Observable<UserProfileResponse> {
-    // If user data is already cached, return it as an Observable
-    if (this.userSubject.value) {
-      return of(this.userSubject.value);
-    } else {
-      // Otherwise, fetch data from the API and cache it
-      return this.http.get<UserProfileResponse>(`${environment.API_BASE_URL}/agg/userprofile/${userId}`).pipe(
-        tap(userData => this.userSubject.next(userData)), // Cache data
-        catchError(error => {
-          console.error('Error fetching user profile:', error);
-          return of(null as unknown as UserProfileResponse); // Fallback in case of error
+    // Otherwise, fetch data from the API and cache it
+    return this.http.get<UserProfileResponse>(`${environment.API_BASE_URL}/agg/userprofile/${userId}`).pipe(
+      tap(userData => this.userSubject.next(userData.data.userInfo)), // Cache data
+      catchError(error => {
+        console.error('Error fetching user profile:', error);
+        return of(null as unknown as UserProfileResponse); // Fallback in case of error
+      }),
+    );
+  }
+
+  updateProfileWithImage(userId: string, file: File): Observable<UserProfileResponse> {
+    const formData = new FormData();
+
+    // Append profile data to the FormData object
+    formData.append('userId', userId);
+    // Append the image file
+    if (file) {
+      formData.append('image', file, file.name);
+    }
+
+    return this.http
+      .post<UserProfileResponse>(`${environment.API_BASE_URL}/us/User/updateprofileimage/${userId}`, formData)
+      .pipe(
+        tap(response => {
+          // Update the image in the current user state
+          const currentUser = this.userSubject.value;
+          if (currentUser) {
+            this.userSubject.next({
+              ...currentUser,
+              imageUrl: response.data as unknown as string,
+            });
+          }
         }),
       );
-    }
   }
 }
