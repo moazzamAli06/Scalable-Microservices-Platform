@@ -1,20 +1,14 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { environment } from '@env/environment';
-import {
-  Company,
-  Industry,
-  InterestResponse,
-  UserInterestResponse
-} from '@lib/interfaces';
+import { Company, Industry } from '@lib/interfaces';
 import { ApiResponse } from '@lib/interfaces/apiResponse';
-import { BehaviorSubject, catchError, Observable, of, tap } from 'rxjs';
+import { Observable } from 'rxjs';
 
 @Injectable({
   providedIn: 'root',
 })
 export class CompanyService {
-
   constructor(private http: HttpClient) {}
 
   getIndustries(): Observable<ApiResponse<Industry[]>> {
@@ -32,5 +26,21 @@ export class CompanyService {
 
   updateCompany(company: Company): Observable<ApiResponse<Company>> {
     return this.http.put<ApiResponse<Company>>(`${environment.API_BASE_URL}/us/company/${company.id}`, company);
+  }
+
+  updateProfileWithImage(companyId: string, file: File): Observable<ApiResponse<Company>> {
+    const formData = new FormData();
+
+    // Append profile data to the FormData object
+    formData.append('companyId', companyId);
+    // Append the image file
+    if (file) {
+      formData.append('image', file, file.name);
+    }
+
+    return this.http.post<ApiResponse<Company>>(
+      `${environment.API_BASE_URL}/us/company/updateprofileimage/${companyId}`,
+      formData,
+    );
   }
 }

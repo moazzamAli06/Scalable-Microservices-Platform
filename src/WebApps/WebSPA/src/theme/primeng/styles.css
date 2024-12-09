@@ -80,3 +80,9 @@ p-messages.p-element {
 .p-message.p-message-error {
   @apply my-2;
 }
+
+/* .p-multiselect-token-label {
+  white-space: initial;
+  overflow: initial;
+  text-overflow: initial;
+} */
