@@ -366,7 +366,7 @@ namespace UserManagement.Infrastructure.Services
                 entity.ImageUrl = url;
                 await _context.SaveChangesAsync();
 
-                return new ApiResponse<string>(true, "Profile image updated successfully", string.Empty);
+                return new ApiResponse<string>(true, "Profile image updated successfully", url);
             }
             catch (Exception ex)
             {
