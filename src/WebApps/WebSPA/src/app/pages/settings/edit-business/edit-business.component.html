@@ -106,24 +106,23 @@
             <p-multiSelect
               [options]="industries"
               formControlName="industry"
-              scrollHeight="250px"
+              [maxSelectedLabels]="1000"
               [filter]="true"
               [placeholder]="'auth.profile.businessForm.industory' | translate"
               optionLabel="title"
               (onChange)="onChangeIndustries($event)"
               display="chip"
             />
-            <!-- display="chip" -->
-            <!-- (onSelectAllChange)="onSelectAllChange($event)" -->
             @if(showServices){
             <p-multiSelect
               [options]="services"
               formControlName="services"
+              [(ngModel)]="selectedServices"
               scrollHeight="250px"
               [group]="true"
+              [maxSelectedLabels]="1000"
               display="chip"
               [filter]="true"
-              (onChange)="onChangeServices($event)"
               [placeholder]="'auth.profile.businessForm.services' | translate"
               optionLabel="title"
             />

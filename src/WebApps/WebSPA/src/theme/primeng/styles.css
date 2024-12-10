@@ -81,8 +81,21 @@ p-messages.p-element {
   @apply my-2;
 }
 
-/* .p-multiselect-token-label {
+.p-multiselect {
+  height: auto;
+  min-height: 66px;
+}
+
+.p-multiselect-token {
+  margin-bottom: 0.5rem;
+}
+
+.p-multiselect-token-label {
+  max-width: initial;
+}
+
+.p-multiselect-label {
   white-space: initial;
   overflow: initial;
   text-overflow: initial;
-} */
+}

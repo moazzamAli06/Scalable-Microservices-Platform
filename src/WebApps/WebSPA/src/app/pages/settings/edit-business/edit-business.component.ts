@@ -1,3 +1,5 @@
+/* eslint-disable indent */
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import { CommonModule } from '@angular/common';
 import { Component, OnInit, OnDestroy } from '@angular/core';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
@@ -118,6 +120,12 @@ export class EditBusinessComponent implements OnInit, OnDestroy {
       userId: storage.getUserId(),
       companyIndustries: this.getSelectedCompanyIndustries(),
     };
+    const selectedServices =
+      formData.services.length > 0 ? formData.services.map((service: { id: string }) => service.id) : [];
+    formData.services = selectedServices;
+    const selectedIndustries =
+      formData.industry.length > 0 ? formData.industry.map((industry: { id: string }) => industry.id) : [];
+    formData.industry = selectedIndustries;
     if (this.companyId) {
       this._companyService
         .updateCompany(formData)
@@ -185,61 +193,39 @@ export class EditBusinessComponent implements OnInit, OnDestroy {
   }
 
   setSelectedCompanyIndustries(companyIndustries: CompanyIndustry[]): void {
-    if (this.companyId) {
-      this.selectedIndustries = [];
-      let selectedServices: any[] = []; // To store the services related to selected industries
-
-      // Map the selected industries
-      const selectedIndustries = companyIndustries.map(
-        (industry: any) => this.industries.find((x: Industry) => x.id === industry.industryId), // Check if the industry exists in the list
-      ); // Map the selected industries
-      const selectedServicesId = companyIndustries.flatMap((industry: any) =>
-        industry.companyServices.map((service: any) => service.serviceId),
-      );
-      selectedServices = selectedServicesId.map((serviceId: any) =>
-        selectedIndustries.find((x: any) => x.id === serviceId),
-      );
-      selectedServices = selectedIndustries
-        .map((x: any) => x.services.map((y: any) => selectedServicesId.find(id => y.id === id)))
-        .flat();
-      console.log('selectedServices', selectedServices);
-      console.log('selectedIndustries', selectedIndustries);
-      if (selectedIndustries.length > 0) {
-        this.showServices = true;
-      }
-      // Update the form controls with the selected industries and services
-      this.businessForm.patchValue({
-        industry: selectedIndustries, // Set the selected industries
-        services: selectedServices, // Set the selected services
-      });
-    } else {
-      // Reset selected industries and services
-      this.selectedIndustries = [];
-
-      this.selectedIndustries = companyIndustries.map((industry: any) => industry.industryId);
-
-      const selectedServices = companyIndustries.flatMap((industry: any) =>
-        industry.companyServices.map((service: any) => service.serviceId),
-      );
-      // companyIndustries.forEach(industry => {
-      //   // Add the industry to the selected industries list
-      //   this.selectedIndustries.push(industry.industryId);
-
-      //   // Add the services related to this industry
-      //   industry.companyServices.forEach(service => {
-      //     selectedServices.push({
-      //       serviceId: service.serviceId,
-      //       companyId: industry.companyId,
-      //     });
-      //   });
-      // });
-
-      // Update the form controls with the selected industries and services
-      this.businessForm.patchValue({
-        industry: this.selectedIndustries,
-        services: selectedServices,
-      });
+    if (!companyIndustries.length) {
+      return;
     }
+    let selectedServices: any[] = []; // To store the services related to selected industries
+
+    // Map the selected industries
+    const selectedIndustries = companyIndustries.map(
+      (industry: any) => this.industries.find((x: Industry) => x.id === industry.industryId), // Check if the industry exists in the list
+    ); // Map the selected industries
+    this.services = selectedIndustries.map((x: any) => ({ items: x.services, label: x.title })).flat();
+    this.selectedIndustries = selectedIndustries.map((x: any) => x.id);
+    const selectedServicesId = companyIndustries.flatMap((industry: any) =>
+      industry.companyServices.map((service: any) => service.serviceId),
+    );
+    selectedServices = selectedServicesId.map((serviceId: any) =>
+      selectedIndustries.find((x: any) => x.id === serviceId),
+    );
+    selectedServices = selectedIndustries
+      .map((x: any) => x.services.map((y: any) => selectedServicesId.find(id => y.id === id)))
+      .flat()
+      .filter(serv => serv);
+
+    this.selectedServices = selectedIndustries
+      .flatMap(industry => industry?.services)
+      .filter(service => selectedServices.includes(service?.id));
+    if (selectedIndustries.length > 0) {
+      this.showServices = true;
+    }
+    // Update the form controls with the selected industries and services
+    this.businessForm.patchValue({
+      industry: selectedIndustries, // Set the selected industries
+      services: this.selectedServices, // Set the selected services
+    });
   }
 
   onChangeIndustries(e: any): void {
@@ -250,7 +236,6 @@ export class EditBusinessComponent implements OnInit, OnDestroy {
       this.selectedIndustries = e.value.map((x: { id: string }) => x.id);
       this.showServices = true;
       this.onChangeServices(e);
-      // this.services = this.originalIndustries.data.map(x => x.services).flat();
     }
     if (!e.value.length) {
       this.showServices = !this.showServices;
@@ -259,7 +244,12 @@ export class EditBusinessComponent implements OnInit, OnDestroy {
 
   onChangeServices(e: any): void {
     if (e.value.length) {
-      this.selectedServices = e.value.map((x: { id: string }) => x.id);
+      const industries = this.selectedIndustries.map((industryId: any) =>
+        this.industries.find((x: any) => x.id === industryId),
+      );
+      this.selectedServices = this.selectedServices.filter(service =>
+        industries.some(industry => industry?.id === service.industryId),
+      );
     }
   }
 
