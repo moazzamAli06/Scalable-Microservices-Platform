@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, Input, Output, EventEmitter } from '@angular/core';
+import { Component, Input, Output, EventEmitter, OnInit } from '@angular/core';
 
 @Component({
   selector: 'app-view-toggle',
@@ -8,7 +8,7 @@ import { Component, Input, Output, EventEmitter } from '@angular/core';
   templateUrl: './view-toggle.component.html',
   styleUrls: ['./view-toggle.component.css'],
 })
-export class ViewToggleComponent {
+export class ViewToggleComponent implements OnInit {
   @Input() selectedOption = '';
   @Output() optionSelected = new EventEmitter<{ option: string; for: string }>();
   @Input() class = '';
@@ -16,6 +16,9 @@ export class ViewToggleComponent {
   @Input() dropdownClass = '';
   dropdownOpen = false;
 
+  ngOnInit(): void {
+    this.class = this.for === 'email' ? ' bg-transparent ' : ' bg-white ';
+  }
   options = [
     { value: '0', label: 'Myself', description: 'Only you can see this.', icon: 'lock' },
     { value: '1', label: 'Contacts', description: 'Connections from this platform.', icon: 'group' },
