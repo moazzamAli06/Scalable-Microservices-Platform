@@ -7,15 +7,18 @@ import { UserProfile, Interest, UserProfileData } from '@lib/interfaces';
 import { AuthService, UserService } from '@lib/services';
 import { storage } from '@lib/utils';
 import { Observable } from 'rxjs';
+import { RouterModule } from '@angular/router';
+import { countries } from '@lib/constants';
+
 @Component({
   standalone: true,
-  imports: [CommonModule, InterestsComponent, CardComponent, ViewToggleComponent],
+  imports: [CommonModule, InterestsComponent, CardComponent, ViewToggleComponent, RouterModule],
   templateUrl: './account.component.html',
 })
 export class AccountComponent implements OnInit {
   viewOption = 'Myself';
-  editBusinessProfileUrl = '/settings/edit-business/';
-  editHoldingProfileUrl = '/settings/edit-holding/';
+  editBusinessProfileUrl = '/settings/add-business/';
+  editHoldingProfileUrl = '/settings/add-holding/';
   data$!: Observable<UserProfile & { userInterests: string[]; availableInterests: Interest[] }>;
   selectedInterestIds: string[] = []; // Tracks selected interest IDs
   userProfileData: UserProfileData | null = null;
@@ -36,9 +39,9 @@ export class AccountComponent implements OnInit {
         if (response.success) {
           this.userProfileData = response.data;
           if (response.data?.businessCompany)
-            this.editBusinessProfileUrl = this.editBusinessProfileUrl.concat(response.data?.businessCompany?.id);
+            this.editBusinessProfileUrl = '/settings/edit-business/'.concat(response.data?.businessCompany?.id);
           if (response.data?.holdingCompany)
-            this.editHoldingProfileUrl = this.editBusinessProfileUrl.concat(response.data?.holdingCompany?.id);
+            this.editHoldingProfileUrl = '/settings/edit-holding/'.concat(response.data?.holdingCompany?.id);
           this.getSelectedInterests();
         }
       },
@@ -65,5 +68,10 @@ export class AccountComponent implements OnInit {
         console.log('put interests response', response);
       }
     });
+  }
+
+  getCountryName(countryCode: string): string {
+    const country = countries.find(c => c.code === countryCode);
+    return country ? country.name : '';
   }
 }

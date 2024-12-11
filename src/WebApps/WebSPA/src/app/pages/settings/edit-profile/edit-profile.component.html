@@ -1,9 +1,14 @@
 <div class="mb-4 mt-5 text-lg">
   <span class="active me-4">Personal information</span>
   <a
-    class="inline-block text-black/50"
+    class="me-4 inline-block text-black/50"
     [routerLink]="businessCompanyId ? ['/settings/edit-business', businessCompanyId] : ['/settings/add-business']"
     >Business company</a
+  >
+  <a
+    class="inline-block text-black/50"
+    [routerLink]="holdingCompanyId ? ['/settings/edit-holding', holdingCompanyId] : ['/settings/add-holding']"
+    >Holding company</a
   >
 </div>
 <div class="grid grid-cols-1 gap-4 md:grid-cols-[auto_1fr]">
@@ -31,7 +36,8 @@
             />
           </svg>
         </button>
-        <button class="me-2 items-center space-x-2 rounded-lg bg-white p-2 shadow-sm">
+        @if(userProfileImage){
+        <button (click)="removeProfileImage()" class="me-2 items-center space-x-2 rounded-lg bg-white p-2 shadow-sm">
           <svg
             xmlns="http://www.w3.org/2000/svg"
             fill="none"
@@ -47,10 +53,12 @@
             />
           </svg>
         </button>
+        }
         <app-view-toggle
           class="inline-block"
-          [for]="'profileImage'"
+          [for]="sensitiveFields.ProfileImage"
           (optionSelected)="onSelectedOption($event)"
+          [selectedOption]="userData?.profileImageVisibility ?? -1"
           [dropdownClass]="'text-left'"
         ></app-view-toggle>
       </div>
@@ -83,8 +91,9 @@
               <div class="absolute inset-y-0 right-1 flex items-center">
                 <app-view-toggle
                   [class]="'shadow-none'"
-                  [for]="'email'"
+                  [for]="sensitiveFields.Email"
                   (optionSelected)="onSelectedOption($event)"
+                  [selectedOption]="userData?.emailVisibility ?? -1"
                   [dropdownClass]="'text-left'"
                 ></app-view-toggle>
               </div>
@@ -110,7 +119,8 @@
                 <app-view-toggle
                   [class]="'shadow-none'"
                   (optionSelected)="onSelectedOption($event)"
-                  [for]="'phoneNumber'"
+                  [for]="sensitiveFields.PhoneNumber"
+                  [selectedOption]="userData?.phoneNumberVisibility ?? -1"
                   [dropdownClass]="'text-left'"
                 ></app-view-toggle>
               </div>

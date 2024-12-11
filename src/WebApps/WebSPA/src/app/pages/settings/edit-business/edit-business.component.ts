@@ -8,7 +8,7 @@ import { ButtonComponent } from '@lib/components/shared/button/button.component'
 import { CardComponent } from '@lib/components/shared/card/card.component';
 import { InputComponent } from '@lib/components/shared/input/input.component';
 import { countries } from '@lib/constants';
-import { CompanyService, ErrorHandlerService } from '@lib/services';
+import { CompanyService, ErrorHandlerService, UserService } from '@lib/services';
 import { formValidations, storage } from '@lib/utils';
 import { TranslateModule } from '@ngx-translate/core';
 import { MultiSelectModule } from 'primeng/multiselect';
@@ -37,6 +37,7 @@ import { ImgCropperComponent } from '@lib/components/shared/image-cropper/image-
 export class EditBusinessComponent implements OnInit, OnDestroy {
   businessForm: FormGroup;
   companyId!: string; // Holds the ID from the route
+  holdingCompanyId!: string;
   private destroy$ = new Subject<void>();
   showServices = false;
   isCropperVisible = false;
@@ -52,6 +53,7 @@ export class EditBusinessComponent implements OnInit, OnDestroy {
     private _fb: FormBuilder,
     private _companyService: CompanyService,
     private _errorHandler: ErrorHandlerService,
+    private _userService: UserService,
   ) {
     this.businessForm = this._fb.group({
       name: ['', [Validators.maxLength(50)]],
@@ -69,7 +71,21 @@ export class EditBusinessComponent implements OnInit, OnDestroy {
   ngOnInit(): void {
     // Retrieve the 'id' parameter from the route
     if (this.route.snapshot.paramMap) this.companyId = this.route.snapshot.paramMap.get('id') || '';
+    this.getUser();
     this.getIndustriesAndCompany();
+  }
+
+  getUser(): void {
+    this._userService.getUserProfileInfo(storage.getUserId()).subscribe({
+      next: response => {
+        if (response.success) {
+          if (response.data?.holdingCompanyId) this.holdingCompanyId = response.data?.holdingCompanyId;
+        }
+      },
+      error: err => {
+        console.error('Error fetching user profile:', err);
+      },
+    });
   }
 
   getIndustriesAndCompany(): void {
@@ -113,7 +129,6 @@ export class EditBusinessComponent implements OnInit, OnDestroy {
     const formData = {
       ...this.businessForm.value,
       id: this.companyId,
-      position: 0,
       companyType: 1,
       country: this.businessForm.value.country.code,
       imageUrl: this.companyProfileImage,
@@ -278,6 +293,20 @@ export class EditBusinessComponent implements OnInit, OnDestroy {
     }
     // Handle the cropped file (e.g., upload or display it)
     this.isCropperVisible = false; // Close the cropper after handling the file
+  }
+
+  removeProfileImage(): void {
+    this._companyService
+      .removeProfileImage(this.companyId)
+      .pipe(takeUntil(this.destroy$))
+      .subscribe(response => {
+        if (response.success) {
+          this.companyProfileImage = null;
+          this._errorHandler.showMessage({ severity: 'success', summary: '', detail: response.message });
+        } else {
+          this._errorHandler.showMessage({ severity: 'error', summary: '', detail: response.message });
+        }
+      });
   }
 
   ngOnDestroy(): void {
