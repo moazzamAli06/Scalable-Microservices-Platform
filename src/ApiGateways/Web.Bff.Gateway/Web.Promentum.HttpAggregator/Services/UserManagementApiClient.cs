@@ -81,7 +81,24 @@ namespace Web.Promentum.HttpAggregator.Services
 
                 if(userProfileCollection.BusinessCompany != null)
                 {
+                    userProfileCollection.UserInfo.BusinessCompanyId = userProfileCollection.BusinessCompany.Id;
+
                     foreach (var item in userProfileCollection.BusinessCompany.CompanyIndustries)
+                    {
+                        item.Title = industryList.Data.FirstOrDefault(x => x.Id == item.IndustryId).Title;
+                        foreach (var innerItem in item.CompanyServices)
+                        {
+                            innerItem.Title = serviceCollection.FirstOrDefault(x => x.Id == innerItem.ServiceId).Title;
+                        }
+
+                    }
+                }
+
+                if(userProfileCollection.HoldingCompany != null)
+                {
+                    userProfileCollection.UserInfo.HoldingCompanyId = userProfileCollection.HoldingCompany.Id;
+                    
+                    foreach (var item in userProfileCollection.HoldingCompany.CompanyIndustries)
                     {
                         item.Title = industryList.Data.FirstOrDefault(x => x.Id == item.IndustryId).Title;
                         foreach (var innerItem in item.CompanyServices)

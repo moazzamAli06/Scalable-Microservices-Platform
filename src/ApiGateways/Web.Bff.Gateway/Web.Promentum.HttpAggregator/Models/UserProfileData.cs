@@ -17,6 +17,8 @@
         public Visibility PhoneNumberVisibility { get; set; } = Visibility.Anyone;
         public bool IsBusinessPartner { get; set; }
         public Guid? AdvisorId { get; set; }
+        public Guid? BusinessCompanyId { get; set; }
+        public Guid? HoldingCompanyId { get; set; }
         public bool IsActive { get; set; }
         public DateTimeOffset? CreatedOn { get; set; }
         public DateTimeOffset? ModifiedOn { get; set; }
