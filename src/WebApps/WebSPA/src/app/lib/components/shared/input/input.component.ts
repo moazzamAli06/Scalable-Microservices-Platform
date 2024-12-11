@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, EventEmitter, Input, Output, Self } from '@angular/core';
+import { Component, EventEmitter, Input, Output, Self, OnInit } from '@angular/core';
 import { AbstractControl, ControlValueAccessor, FormsModule, NgControl } from '@angular/forms';
 import { TranslateModule } from '@ngx-translate/core';
 
@@ -10,7 +10,7 @@ import { TranslateModule } from '@ngx-translate/core';
   templateUrl: './input.component.html',
   styleUrls: ['./input.component.css'],
 })
-export class InputComponent implements ControlValueAccessor {
+export class InputComponent implements ControlValueAccessor, OnInit {
   @Input() control?: AbstractControl | null = null;
   @Input() type = 'text';
   @Input() readOnly = false;
@@ -28,6 +28,10 @@ export class InputComponent implements ControlValueAccessor {
 
   constructor(@Self() public controlDir: NgControl) {
     controlDir.valueAccessor = this;
+  }
+
+  ngOnInit(): void {
+    this.class = this.readOnly ? ' bg-black/5 cursor-not-allowed ' : ' bg-white ';
   }
 
   writeValue(value: string): void {
