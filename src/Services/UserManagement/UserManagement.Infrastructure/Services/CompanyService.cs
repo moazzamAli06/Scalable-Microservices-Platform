@@ -375,7 +375,7 @@ namespace UserManagement.Infrastructure.Services
             }
         }
 
-        public async Task<bool> RemoveImage(Guid companayId)
+        public async Task<ApiResponse<bool>> RemoveImage(Guid companayId)
         {
             _logger.LogInformation($"Going to delelte image for company");
             var entity = await _context.Companies.FirstAsync(x => x.Id == companayId);
@@ -384,9 +384,9 @@ namespace UserManagement.Infrastructure.Services
             {
                 entity.ImageUrl = await _storageManagerService.DeleteImage(entity.ImageUrl) == true ? string.Empty : entity.ImageUrl;
 
-                return await _context.SaveChangesAsync() > 0 ? true : false;
+                return await _context.SaveChangesAsync() > 0 ? new ApiResponse<bool>(true, "Company profile image deleted.", true) : new ApiResponse<bool>(false, "Failed to delete image", false);
             }
-            return false;
+            return new ApiResponse<bool>(false, "Failed to delete image", false);
         }
     }
 }

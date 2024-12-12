@@ -86,8 +86,8 @@ namespace UserManagement.Persistence.Data.Migrations.Application
                     b.Property<string>("Name")
                         .HasColumnType("text");
 
-                    b.Property<int?>("Position")
-                        .HasColumnType("integer");
+                    b.Property<string>("Position")
+                        .HasColumnType("text");
 
                     b.Property<Guid>("UserId")
                         .HasColumnType("uuid");

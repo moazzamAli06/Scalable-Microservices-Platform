@@ -121,16 +121,8 @@ namespace UserManagement.API.Controllers
 
             try
             {
-                bool result = await _userService.RemoveImage(userId);
-                if (result)
-                {
-                    
-                    return Ok("Image removed successfully");
-                }
-                else
-                {
-                    return NotFound("Image not found");
-                }
+                var result = await _userService.RemoveImage(userId);
+                return result.Success ? Ok(result) : NotFound(result.Message);
             }
             catch (Exception ex)
             {

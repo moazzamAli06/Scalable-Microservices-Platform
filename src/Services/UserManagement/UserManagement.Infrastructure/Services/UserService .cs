@@ -125,7 +125,6 @@ namespace UserManagement.Infrastructure.Services
                 user.ModifiedOn = DateTime.UtcNow;
                 user.ModifiedBy = model.Id;
 
-
                 await _context.SaveChangesAsync();
 
                 var result = _mapper.Map<UserReponse>(user);
@@ -163,6 +162,9 @@ namespace UserManagement.Infrastructure.Services
                         break;
                     case SensitiveProfileFields.ProfileImage:
                         user.ProfileImageVisibility = (Domain.Entities.Visibility)status;
+                        break;
+                    case SensitiveProfileFields.UserInterests:
+                        user.UserInterestVisibility = (Domain.Entities.Visibility)status;
                         break;
                 }
 
@@ -250,7 +252,7 @@ namespace UserManagement.Infrastructure.Services
             }
         }
 
-        public async Task<bool> RemoveImage(Guid userId)
+        public async Task<ApiResponse<bool>> RemoveImage(Guid userId)
         {
             _logger.LogInformation($"Going to delelte image for user profile");
             var entity = await _context.Users.FirstAsync(x => x.Id == userId);
@@ -259,9 +261,9 @@ namespace UserManagement.Infrastructure.Services
             {
                 entity.ImageUrl = await _storageManagerService.DeleteImage(entity.ImageUrl) == true ? string.Empty : entity.ImageUrl;
 
-                return await _context.SaveChangesAsync() > 0 ? true : false;
+                return await _context.SaveChangesAsync() > 0 ? new ApiResponse<bool>(true, "User profile image deleted.", true) : new ApiResponse<bool>(false, "Failed to delete image", false);
             }
-            return false;
+            return new ApiResponse<bool>(false, "Failed to delete image", false);
         }
 
     }

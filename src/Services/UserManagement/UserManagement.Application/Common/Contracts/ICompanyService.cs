@@ -21,6 +21,6 @@ namespace UserManagement.Application.Common.Contracts
         Task<ApiResponse<CompanyResponse>> UpdateCompanyAsync(UpdateCompanyRequest model);
         Task<ApiResponse<bool>> DeleteCompanyAsync(Guid id);
         Task<ApiResponse<string>> UpdateProfileImage(Guid userId, IFormFile? image);
-        Task<bool> RemoveImage(Guid userId);
+        Task<ApiResponse<bool>> RemoveImage(Guid companayId);
     }
 }

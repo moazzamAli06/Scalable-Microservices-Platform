@@ -20,6 +20,7 @@ namespace UserManagement.Domain.Entities
         public Visibility ProfileImageVisibility { get; set; } = Visibility.Anyone;
         public Visibility EmailVisibility { get; set; } = Visibility.Anyone;
         public Visibility PhoneNumberVisibility { get; set; } = Visibility.Anyone;
+        public Visibility UserInterestVisibility { get; set; } = Visibility.Anyone;
         public bool IsBusinessPartner { get; set; }
         public Guid? AdvisorId { get; set; }
         public bool IsActive { get; set; }
