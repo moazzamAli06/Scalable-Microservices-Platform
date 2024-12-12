@@ -50,7 +50,7 @@ export class EditProfileComponent implements OnInit, OnDestroy {
       name: ['', [Validators.required, Validators.maxLength(50)]],
       headline: ['', [Validators.maxLength(50)]],
       email: ['', [Validators.required, Validators.email]],
-      phoneNumber: ['', [Validators.required, Validators.maxLength(10)]],
+      phoneNo: ['', [Validators.required, Validators.maxLength(10)]],
       countryCode: ['+45'],
       linkedInUrl: ['', formValidations.urlValidator()],
       facebookUrl: ['', formValidations.urlValidator()],
@@ -73,7 +73,7 @@ export class EditProfileComponent implements OnInit, OnDestroy {
           this.profileForm.patchValue(
             {
               ...user.data,
-              phoneNumber: user.data.phoneNumber ? user.data.phoneNumber.replace('undefined ', '').split(' ')[1] : null,
+              phoneNo: user.data.phoneNumber ? user.data.phoneNumber.replace('undefined ', '').split(' ')[1] : null,
               countryCode: user.data.phoneNumber ? user.data.phoneNumber.replace('undefined ', '').split(' ')[0] : null,
             },
             { emitEvent: false },
@@ -93,7 +93,7 @@ export class EditProfileComponent implements OnInit, OnDestroy {
     }
 
     const countryCode = this.profileForm.get('countryCode')?.value;
-    const phone = this.profileForm.get('phoneNumber')?.value;
+    const phone = this.profileForm.get('phoneNo')?.value;
 
     // Update the phone value in the form
     this.profileForm = this._fb.group({

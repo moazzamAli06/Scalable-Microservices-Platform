@@ -140,6 +140,9 @@ export class UserService {
                 case SensitiveProfileFields.ProfileImage:
                   currentUser.profileImageVisibility = status;
                   break;
+                case SensitiveProfileFields.UserInterests:
+                  currentUser.userInterestVisibility = status;
+                  break;
               }
               this.userSubject.next({
                 ...currentUser,

@@ -32,7 +32,7 @@
             [src]="
               (userService.user$ | async)?.imageUrl
                 ? (userService.user$ | async)?.imageUrl
-                : 'https://avatar.iran.liara.run/public/boy?username=Ash'
+                : 'assets/images/user-placeholder.svg'
             "
             class="size-10 rounded-full"
           />

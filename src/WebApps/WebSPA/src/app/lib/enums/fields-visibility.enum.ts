@@ -8,4 +8,5 @@ export enum SensitiveProfileFields {
   Email = 0,
   PhoneNumber = 1,
   ProfileImage = 2,
+  UserInterests = 3,
 }
