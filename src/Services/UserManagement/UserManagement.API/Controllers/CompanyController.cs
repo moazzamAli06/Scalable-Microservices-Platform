@@ -160,8 +160,8 @@ namespace UserManagement.API.Controllers
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, "An error occurred while removing the profile image");
-                return StatusCode(StatusCodes.Status500InternalServerError, "An error occurred while removing the profile image");
+                _logger.LogError(ex, "An error occurred while removing the company profile image");
+                return StatusCode(StatusCodes.Status500InternalServerError, "An error occurred while removing the company profile image");
             }
         }
     }
