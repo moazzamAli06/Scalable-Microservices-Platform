@@ -42,6 +42,8 @@ export interface ResetPassword {
 
 export interface InterestResponse {
   pageNumber: number;
+  success: boolean;
+  message: string;
   pageSize: number;
   totalRecords: number;
   data: Interest[];

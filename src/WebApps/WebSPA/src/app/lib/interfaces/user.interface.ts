@@ -21,6 +21,7 @@ export interface UserProfile {
   profileImageVisibility: number;
   emailVisibility: number;
   phoneNumberVisibility: number;
+  userInterestVisibility: number;
   isBusinessPartner: boolean;
   advisorId: string | null;
   isActive: boolean;
