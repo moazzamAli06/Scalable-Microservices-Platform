@@ -1,5 +1,6 @@
 import { CommonModule } from '@angular/common';
 import { Component, Input, Output, EventEmitter, OnInit } from '@angular/core';
+import { FieldsVisibility, SensitiveProfileFields } from '@lib/enums/fields-visibility.enum';
 
 @Component({
   selector: 'app-view-toggle',
@@ -9,26 +10,35 @@ import { Component, Input, Output, EventEmitter, OnInit } from '@angular/core';
   styleUrls: ['./view-toggle.component.css'],
 })
 export class ViewToggleComponent implements OnInit {
-  @Input() selectedOption = '';
-  @Output() optionSelected = new EventEmitter<{ option: string; for: string }>();
+  @Input() selectedOption!: number;
+  @Output() optionSelected = new EventEmitter<{ option: number; for: number }>();
   @Input() class = '';
-  @Input() for = '';
+  @Input() for!: number;
   @Input() dropdownClass = '';
   dropdownOpen = false;
-
+  fieldsVisibility = FieldsVisibility;
   ngOnInit(): void {
-    this.class = this.for === 'email' ? ' bg-transparent ' : ' bg-white ';
+    this.class = this.for === SensitiveProfileFields.Email ? ' bg-transparent ' : ' bg-white ';
   }
   options = [
-    { value: '0', label: 'Myself', description: 'Only you can see this.', icon: 'lock' },
-    { value: '1', label: 'Contacts', description: 'Connections from this platform.', icon: 'group' },
-    { value: '2', label: 'All', description: 'Anyone on or off from this platform.', icon: 'globe' },
+    { value: FieldsVisibility.OnlyMe, label: 'Myself', description: 'Only you can see this.', icon: 'lock' },
+    {
+      value: FieldsVisibility.OnlyConnects,
+      label: 'Contacts',
+      description: 'Connections from this platform.',
+      icon: 'group',
+    },
+    {
+      value: FieldsVisibility.Anyone,
+      label: 'All',
+      description: 'Anyone on or off from this platform.',
+      icon: 'globe',
+    },
   ];
 
-  selectOption(option: string): void {
+  selectOption(option: number): void {
     this.selectedOption = option;
     this.optionSelected.emit({ option: option, for: this.for });
     this.dropdownOpen = false; // Close the dropdown after selection
-    console.log('Selected option:', option, this.for); // Log selected option
   }
 }

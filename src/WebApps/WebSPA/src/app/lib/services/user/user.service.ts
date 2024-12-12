@@ -1,6 +1,8 @@
+/* eslint-disable indent */
 import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { environment } from '@env/environment';
+import { SensitiveProfileFields } from '@lib/enums/fields-visibility.enum';
 import { InterestResponse, UserInterestResponse, UserProfile, UserProfileResponse } from '@lib/interfaces';
 import { ApiResponse } from '@lib/interfaces/apiResponse';
 import { BehaviorSubject, catchError, Observable, of, tap } from 'rxjs';
@@ -86,6 +88,63 @@ export class UserService {
               ...currentUser,
               imageUrl: response.data as unknown as string,
             });
+          }
+        }),
+      );
+  }
+
+  removeProfileImage(userId: string): Observable<ApiResponse<UserProfileResponse>> {
+    return this.http
+      .delete<ApiResponse<UserProfileResponse>>(`${environment.API_BASE_URL}/us/user/removeimage/${userId}`)
+      .pipe(
+        tap(response => {
+          // Update the image in the current user state
+          const currentUser = this.userSubject.value;
+          if (currentUser && response) {
+            this.userSubject.next({
+              ...currentUser,
+              imageUrl: null,
+            });
+          }
+        }),
+      );
+  }
+
+  updateProfileFieldVisibility(
+    userId: string,
+    field: number,
+    status: number,
+  ): Observable<ApiResponse<UserProfileResponse>> {
+    const _data = {
+      userId: userId,
+      sensitiveProfileFields: field,
+      status: status,
+    };
+    return this.http
+      .put<ApiResponse<UserProfileResponse>>(
+        `${environment.API_BASE_URL}/us/User/profilefieldvisibility/${userId}`,
+        _data,
+      )
+      .pipe(
+        tap(response => {
+          if (response.success) {
+            const currentUser = this.userSubject.value;
+            if (currentUser) {
+              switch (field) {
+                case SensitiveProfileFields.Email:
+                  currentUser.emailVisibility = status;
+                  break;
+                case SensitiveProfileFields.PhoneNumber:
+                  currentUser.phoneNumberVisibility = status;
+                  break;
+                case SensitiveProfileFields.ProfileImage:
+                  currentUser.profileImageVisibility = status;
+                  break;
+              }
+              this.userSubject.next({
+                ...currentUser,
+              });
+            }
           }
         }),
       );

@@ -1,6 +1,11 @@
 <div class="mb-4 mt-5 text-lg">
   <a class="me-4 inline-block text-black/50" [routerLink]="'/settings/edit-profile'">Personal information</a>
   <span class="active me-4">Business company</span>
+  <a
+    class="me-4 inline-block text-black/50"
+    [routerLink]="holdingCompanyId ? ['/settings/edit-holding', holdingCompanyId] : ['/settings/add-holding']"
+    >Holding company</a
+  >
 </div>
 <div class="grid grid-cols-1 gap-4 md:grid-cols-[auto_1fr]">
   <div class="w-auto p-4 md:w-72">
@@ -27,7 +32,8 @@
             />
           </svg>
         </button>
-        <button class="me-2 items-center space-x-2 rounded-lg bg-white p-2 shadow-sm">
+        @if(companyProfileImage){
+        <button (click)="removeProfileImage()" class="me-2 items-center space-x-2 rounded-lg bg-white p-2 shadow-sm">
           <svg
             xmlns="http://www.w3.org/2000/svg"
             fill="none"
@@ -43,6 +49,7 @@
             />
           </svg>
         </button>
+        }
       </div>
     </div>
   </div>

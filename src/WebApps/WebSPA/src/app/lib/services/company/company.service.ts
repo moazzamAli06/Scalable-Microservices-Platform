@@ -43,4 +43,10 @@ export class CompanyService {
       formData,
     );
   }
+
+  removeProfileImage(companyId: string): Observable<ApiResponse<Company>> {
+    return this.http.delete<ApiResponse<Company>>(
+      `${environment.API_BASE_URL}/us/company/removeprofileimage/${companyId}`,
+    );
+  }
 }

@@ -3,7 +3,9 @@
     <ng-container *ngIf="title">
       <h4 class="mb-0 text-base font-bold text-primary">{{ title }}</h4>
     </ng-container>
-    <a *ngIf="action && url" class="text-base text-primary" [routerLink]="url">{{ action }}</a>
+    <a *ngIf="action && url" class="text-base text-primary" [routerLink]="url" [queryParams]="queryParams">
+      {{ action }}</a
+    >
   </div>
   <ng-container *ngIf="text">
     <p class="mb-0 text-base">{{ text }}</p>

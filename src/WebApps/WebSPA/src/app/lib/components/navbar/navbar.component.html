@@ -28,8 +28,12 @@
       <div class="relative">
         <button type="button" (click)="toggleDropdown()" class="flex cursor-pointer items-center space-x-2">
           <img
-            [src]="(userService.user$ | async)?.imageUrl ?? 'https://picsum.photos/30'"
             alt="User Profile"
+            [src]="
+              (userService.user$ | async)?.imageUrl
+                ? (userService.user$ | async)?.imageUrl
+                : 'https://avatar.iran.liara.run/public/boy?username=Ash'
+            "
             class="size-10 rounded-full"
           />
           <span class="hidden md:inline-block">{{

@@ -10,8 +10,9 @@ import { TranslateModule } from '@ngx-translate/core';
 import { ButtonComponent } from '@lib/components/shared/button/button.component';
 import { formValidations, storage } from '@lib/utils';
 import { ImgCropperComponent } from '@lib/components/shared/image-cropper/image-cropper.component';
-import { distinctUntilChanged, Observable, Subject, takeUntil } from 'rxjs';
-import { UserProfileResponse } from '@lib/interfaces';
+import { distinctUntilChanged, Subject, takeUntil } from 'rxjs';
+import { UserProfile } from '@lib/interfaces';
+import { SensitiveProfileFields } from '@lib/enums/fields-visibility.enum';
 
 @Component({
   standalone: true,
@@ -32,13 +33,12 @@ export class EditProfileComponent implements OnInit, OnDestroy {
   @Input() returnUrl!: string;
   profileForm: FormGroup;
   isCropperVisible = false;
-  user$!: Observable<UserProfileResponse>;
-  businessCompanyId: any;
-  holdingCompanyId: any;
+  sensitiveFields = SensitiveProfileFields;
+  userData: UserProfile | null = null;
+  businessCompanyId!: string;
+  holdingCompanyId!: string;
   imageChangedEvent: any = null;
   userProfileImage: any = null;
-  private formSubmit$ = new Subject<void>();
-  // private subscriptions: Subscription = new Subscription();
   private destroy$ = new Subject<void>();
 
   constructor(
@@ -78,8 +78,10 @@ export class EditProfileComponent implements OnInit, OnDestroy {
             },
             { emitEvent: false },
           ); // Prevent form control events
+          this.userData = user.data;
           this.userProfileImage = user.data.imageUrl ?? '';
           this.businessCompanyId = user.data.businessCompanyId ?? '';
+          this.holdingCompanyId = user.data.holdingCompanyId ?? '';
         }
       });
   }
@@ -111,8 +113,17 @@ export class EditProfileComponent implements OnInit, OnDestroy {
       });
   }
 
-  onSelectedOption(event: { option: string; for: string }): void {
-    console.log('Selected option:', event);
+  onSelectedOption(event: { option: number; for: number }): void {
+    this._userService
+      .updateProfileFieldVisibility(storage.getUserId(), event.for, event.option)
+      .pipe(takeUntil(this.destroy$))
+      .subscribe(response => {
+        if (response.success) {
+          this._notificationService.showMessage({ severity: 'success', summary: '', detail: response.message });
+        } else {
+          this._notificationService.showMessage({ severity: 'error', summary: '', detail: response.message });
+        }
+      });
   }
 
   openImageCropper(): void {
@@ -140,6 +151,20 @@ export class EditProfileComponent implements OnInit, OnDestroy {
     }
     // Handle the cropped file (e.g., upload or display it)
     this.isCropperVisible = false; // Close the cropper after handling the file
+  }
+
+  removeProfileImage(): void {
+    this._userService
+      .removeProfileImage(storage.getUserId())
+      .pipe(takeUntil(this.destroy$))
+      .subscribe(response => {
+        if (response.success) {
+          this.userProfileImage = null;
+          this._notificationService.showMessage({ severity: 'success', summary: '', detail: response.message });
+        } else {
+          this._notificationService.showMessage({ severity: 'error', summary: '', detail: response.message });
+        }
+      });
   }
 
   ngOnDestroy(): void {
