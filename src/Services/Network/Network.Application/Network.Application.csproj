@@ -11,4 +11,8 @@
     <ProjectReference Include="..\Network.Persistence\Network.Persistence.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <Folder Include="Common\Dtos\Request\" />
+  </ItemGroup>
+
 </Project>

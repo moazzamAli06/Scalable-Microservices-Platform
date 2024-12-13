@@ -12,6 +12,7 @@ namespace UserManagement.Application.Common.Contracts
 {
     public interface IUserService
     {
+        Task<PagedResponse<UserReponse>> SearchUsersAsync(int pageNumber, int pageSize, string? query);
         Task<PagedResponse<UserReponse>> GetUsersAsync(int pageNumber, int pageSize);
         Task<ApiResponse<UserReponse>> GetUserByIdAsync(Guid id);
         Task<ApiResponse<UserReponse>> CreateUserAsync(UserRequest model);

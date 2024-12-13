@@ -24,6 +24,19 @@ namespace Network.Persistence
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
+            modelBuilder.Entity<Message>()
+                .HasKey(us => new { us.Id });
+
+            modelBuilder.Entity<Message>()
+                .HasOne(us => us.SenderUser)
+                .WithMany(u => u.SentMessages)
+                .HasForeignKey(us => us.SenderId);
+
+            modelBuilder.Entity<Message>()
+                .HasOne(us => us.ReceiverUser)
+                .WithMany(p => p.ReceivedMessages)
+                .HasForeignKey(us => us.ReceiverId);
+
             modelBuilder.Entity<Connect>()
                 .HasKey(us => new { us.UserId, us.ConnecetedUserId });
 
@@ -36,19 +49,6 @@ namespace Network.Persistence
                 .HasOne(us => us.User)
                 .WithMany(p => p.ConnectedUsers)
                 .HasForeignKey(us => us.ConnecetedUserId);
-
-            modelBuilder.Entity<Message>()
-              .HasKey(us => new { us.SenderId, us.ReceiverId });
-
-            modelBuilder.Entity<Message>()
-                .HasOne(us => us.SenderUser)
-                .WithMany(u => u.SentMessages)
-                .HasForeignKey(us => us.SenderId);
-
-            modelBuilder.Entity<Message>()
-                .HasOne(us => us.ReceiverUser)
-                .WithMany(p => p.ReceivedMessages)
-                .HasForeignKey(us => us.ReceiverId);
 
             modelBuilder.Entity<InvitationRequest>()
              .HasKey(us => new { us.SenderId, us.ReceiverId });

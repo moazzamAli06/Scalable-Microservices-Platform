@@ -10,8 +10,6 @@ namespace Network.Domain.Entities
 {
     public class InvitationRequest
     {
-        [Key]
-        public Guid Id { get; set; }
         public Guid SenderId { get; set; }
         public Guid ReceiverId { get; set; }
         public DateTime RequestDate { get; set; }

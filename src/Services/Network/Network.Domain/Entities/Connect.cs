@@ -11,8 +11,6 @@ namespace Network.Domain.Entities
 {
     public class Connect
     {
-        [Key]
-        public Guid Id { get; set; }
         public Guid UserId { get; set; }
         public Guid ConnecetedUserId { get; set; }
         public DateTimeOffset CreatedAt { get; set; }

@@ -8,6 +8,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 using Microsoft.Extensions.Logging;
+using Identity.Infrastructure.IntegrationEvents.EventHandling;
 
 namespace Identity.Infrastructure.Extensions
 {
@@ -31,8 +32,7 @@ namespace Identity.Infrastructure.Extensions
             });
 
             services.AddSingleton<IEventBusSubscriptionsManager, InMemoryEventBusSubscriptionsManager>();
-            //services.AddTransient<OrderStatusChangedToAwaitingValidationIntegrationEventHandler>();
-            //services.AddTransient<OrderStatusChangedToPaidIntegrationEventHandler>();
+            services.AddTransient<UpdateUserNameIntegrationEventHandler>();
 
             return services;
         }

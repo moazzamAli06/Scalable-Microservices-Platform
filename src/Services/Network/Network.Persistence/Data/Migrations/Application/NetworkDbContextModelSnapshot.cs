@@ -33,9 +33,6 @@ namespace Network.Persistence.Data.Migrations.Application
                     b.Property<DateTimeOffset>("CreatedAt")
                         .HasColumnType("timestamp with time zone");
 
-                    b.Property<Guid>("Id")
-                        .HasColumnType("uuid");
-
                     b.Property<bool>("IsActive")
                         .HasColumnType("boolean");
 
@@ -57,9 +54,6 @@ namespace Network.Persistence.Data.Migrations.Application
                     b.Property<Guid>("ReceiverId")
                         .HasColumnType("uuid");
 
-                    b.Property<Guid>("Id")
-                        .HasColumnType("uuid");
-
                     b.Property<bool>("IsAccepted")
                         .HasColumnType("boolean");
 
@@ -75,17 +69,12 @@ namespace Network.Persistence.Data.Migrations.Application
 
             modelBuilder.Entity("Network.Domain.Entities.Message", b =>
                 {
-                    b.Property<Guid>("SenderId")
-                        .HasColumnType("uuid");
-
-                    b.Property<Guid>("ReceiverId")
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
                         .HasColumnType("uuid");
 
                     b.Property<DateTimeOffset>("CreatedAt")
                         .HasColumnType("timestamp with time zone");
-
-                    b.Property<Guid>("Id")
-                        .HasColumnType("uuid");
 
                     b.Property<bool>("IsRead")
                         .HasColumnType("boolean");
@@ -94,9 +83,17 @@ namespace Network.Persistence.Data.Migrations.Application
                         .IsRequired()
                         .HasColumnType("text");
 
-                    b.HasKey("SenderId", "ReceiverId");
+                    b.Property<Guid>("ReceiverId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("SenderId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
 
                     b.HasIndex("ReceiverId");
+
+                    b.HasIndex("SenderId");
 
                     b.ToTable("Messages");
                 });
@@ -125,6 +122,10 @@ namespace Network.Persistence.Data.Migrations.Application
 
                     b.Property<DateTimeOffset?>("ModifiedOn")
                         .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("text");
 
                     b.HasKey("Id");
 

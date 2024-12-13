@@ -8,7 +8,6 @@ namespace Network.Application.Common.Dtos
 {
     public class InvitationRequestDto
     {
-        public Guid Id { get; set; }
         public Guid SenderId { get; set; }
         public Guid ReceiverId { get; set; }
         public DateTime RequestDate { get; set; }
