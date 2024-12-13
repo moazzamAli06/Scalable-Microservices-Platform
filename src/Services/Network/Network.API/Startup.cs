@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Diagnostics.HealthChecks;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.OpenApi.Models;
 using Network.API.Filters;
+using Network.Application.Common.Mapping;
 using Network.Infrastructure.Extensions;
 using Network.Infrastructure.IntegrationEvents.EventHandling;
 using Network.Infrastructure.IntegrationEvents.Events;
@@ -55,7 +56,7 @@ namespace Network.API
             services.ConfigureVersion(ApiVersion.Default, true);
 
             // Configuring Auto mapper
-            services.ConfigureAutoMapper(AppDomain.CurrentDomain.GetAssemblies().GetType());
+            services.ConfigureAutoMapper(typeof(AutoMapperProfile));
 
             // Configuring MediatR
             //services.AddAndConfigureMediatR();
@@ -147,6 +148,7 @@ namespace Network.API
             var eventBus = app.ApplicationServices.GetRequiredService<IEventBus>();
 
             eventBus.Subscribe<IdentityUserOnboardedIntegrationEvent, IdentityUserOnboardedIntegrationEventHandler>();
+            eventBus.Subscribe<UpdateUserNameIntegrationEvent, UpdateUserNameIntegrationEventHandler>();
         }
     }
 }

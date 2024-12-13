@@ -233,6 +233,10 @@ public static class ServiceCollectionExtensions
         //register delegating handlers
         services.AddTransient<HttpClientAuthorizationDelegatingHandler>();
         services.AddSingleton<IHttpContextAccessor, HttpContextAccessor>();
+        services.AddHttpClient<INetworkApiClient, NetworkApiClient>()
+            .AddPolicyHandler(PolicyHelper.GetRetryPolicy())
+            .AddPolicyHandler(PolicyHelper.GetCircuitBreakerPolicy())
+            .AddHttpMessageHandler<HttpClientAuthorizationDelegatingHandler>();
 
         ////register http services
 

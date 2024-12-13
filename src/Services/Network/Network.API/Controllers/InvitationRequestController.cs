@@ -10,7 +10,7 @@ namespace Network.API.Controllers
 {
     [ApiController]
     [Route("api/[controller]")]
-    [Authorize]
+    //[Authorize]
     public class InvitationRequestController : ControllerBase
     {
         private readonly IInvitationRequestService _invitationRequestService;
@@ -76,12 +76,12 @@ namespace Network.API.Controllers
             return Ok(result);
         }
 
-        [HttpPut("{id:guid}")]
-        public async Task<IActionResult> UpdateInvitationRequest(Guid id, [FromBody] InvitationRequestDto invitationRequestDto)
+        [HttpPut("{userId:guid}")]
+        public async Task<IActionResult> UpdateInvitationRequest(Guid userId, [FromBody] InvitationRequestDto invitationRequestDto)
         {
-            if (id != invitationRequestDto.Id)
+            if (userId != invitationRequestDto.ReceiverId)
             {
-                _logger.LogWarning("API call: UpdateInvitationRequest failed due to ID mismatch. Route ID: {RouteId}, DTO ID: {DtoId}", id, invitationRequestDto.Id);
+                _logger.LogWarning("API call: UpdateInvitationRequest failed due to ID mismatch. Route ID: {userId}, DTO ID: {DtoId}", userId, invitationRequestDto.SenderId);
                 return BadRequest("Invitation request ID mismatch");
             }
 
@@ -91,13 +91,13 @@ namespace Network.API.Controllers
                 return BadRequest(ModelState);
             }
 
-            _logger.LogInformation("API call: UpdateInvitationRequest with ID: {InvitationRequestId}", id);
+            _logger.LogInformation("API call: UpdateInvitationRequest with ID: {userId}", userId);
 
             var result = await _invitationRequestService.UpdateInvitationRequestAsync(invitationRequestDto);
 
             if (!result.Success)
             {
-                _logger.LogWarning("UpdateInvitationRequest failed for ID: {InvitationRequestId}, Reason: {Reason}", id, result.Message);
+                _logger.LogWarning("UpdateInvitationRequest failed for ID: {userId}, Reason: {Reason}", userId, result.Message);
                 return NotFound(result.Message);
             }
 

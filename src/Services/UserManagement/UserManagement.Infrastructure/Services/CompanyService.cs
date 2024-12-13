@@ -16,6 +16,7 @@ using UserManagement.Application.Common.Dtos.Request;
 using Microsoft.AspNetCore.Http;
 using Promentum.Shared.Common.Contract;
 using Promentum.Shared.Settings;
+using Promentum.Shared.Common.Constant;
 
 namespace UserManagement.Infrastructure.Services
 {

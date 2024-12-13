@@ -3,6 +3,7 @@ using HealthChecks.UI.Client;
 using Identity.API.Filters;
 using Identity.Application.Common.Handlers;
 using Identity.Infrastructure.Extensions;
+using Identity.Infrastructure.IntegrationEvents.EventHandling;
 using Identity.Infrastructure.IntegrationEvents.Events;
 using Identity.Infrastructure.Services;
 using Identity.Persistence.Seeds;
@@ -138,6 +139,14 @@ namespace Identity.API
                 //endpoints.MapGrpcService<UserService>();
                 endpoints.MapDefaultControllerRoute();
             });
+            ConfigureEventBus(app);
+        }
+
+        private void ConfigureEventBus(IApplicationBuilder app)
+        {
+            var eventBus = app.ApplicationServices.GetRequiredService<IEventBus>();
+
+            eventBus.Subscribe<UpdateUserNameIntegrationEvent, UpdateUserNameIntegrationEventHandler>();
         }
     }
 }
