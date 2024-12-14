@@ -19,7 +19,7 @@ namespace Web.Promentum.HttpAggregator.Config
 
         public class NetworkOperations
         {
-            public static string GetUsersBasedOnQuery(string userId, string? query, int? pageNumber, int? pageSize, SortbyOrder orderType) => $"/api/user/{userId}?query={query}&pageNumber={pageNumber}&pageSize={pageSize}&orderType={orderType}";
+            public static string GetUsersBasedOnQuery(string userId, string? query, int? pageNumber, int? pageSize, SortbyOrder orderType, SearchType searchType) => $"/api/user/{userId}?query={query}&pageNumber={pageNumber}&pageSize={pageSize}&orderType={orderType}&searchType={searchType}";
            public static string GetUserConnectionsById(string userId) => $"/api/connect/{userId}";
            public static string GetUserConnectionRequestById(string userId) => $"/api/invitationRequest/user/{userId}";
         }

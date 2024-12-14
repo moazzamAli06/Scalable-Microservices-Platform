@@ -21,10 +21,10 @@ namespace Network.API.Controllers
         }
 
         [HttpGet("{userId}")]
-        public async Task<IActionResult> GetUsers(Guid userId, string? query, int pageNumber = 1, int pageSize = 10, SortbyOrder orderType = SortbyOrder.AlphabeticAsc)
+        public async Task<IActionResult> GetUsers(Guid userId, string? query, int pageNumber = 1, int pageSize = 10, SortbyOrder orderType = SortbyOrder.AlphabeticAsc, SearchType searchType = SearchType.community)
         {
             _logger.LogInformation("API call: GetUsers based on query");
-            var result = await _userService.SearchUsersAsync(userId, pageNumber, pageSize, query, orderType);
+            var result = await _userService.SearchUsersAsync(userId, pageNumber, pageSize, query, orderType, searchType);
             return Ok(result);
         }
     }

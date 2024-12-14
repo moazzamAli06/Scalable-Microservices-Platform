@@ -134,14 +134,14 @@ namespace Network.Persistence.Data.Migrations.Application
 
             modelBuilder.Entity("Network.Domain.Entities.Connect", b =>
                 {
-                    b.HasOne("Network.Domain.Entities.User", "User")
-                        .WithMany("ConnectedUsers")
+                    b.HasOne("Network.Domain.Entities.User", "ConnectedUser")
+                        .WithMany()
                         .HasForeignKey("ConnecetedUserId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.HasOne("Network.Domain.Entities.User", "ConnectedUser")
-                        .WithMany()
+                    b.HasOne("Network.Domain.Entities.User", "User")
+                        .WithMany("ConnectedUsers")
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();

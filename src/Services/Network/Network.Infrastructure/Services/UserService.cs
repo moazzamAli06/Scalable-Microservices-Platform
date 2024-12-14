@@ -30,18 +30,18 @@ namespace Network.Infrastructure.Services
             _mapper = mapper;
             _logger = logger;
         }
-        public async Task<PagedResponse<UserDto>> SearchUsersAsync(Guid userId, int pageNumber, int pageSize, string? query, SortbyOrder orderType)
+        public async Task<PagedResponse<UserDto>> SearchUsersAsync(Guid userId, int pageNumber, int pageSize, string? query, SortbyOrder orderType, SearchType searchType)
         {
             try
             {
                 _logger.LogInformation("Searching users from database");
                 var queryableUsers = _context.Users.AsQueryable();
-
+                var filteredUsers = new List<User>();
                 // Apply filtering based on the query
                 if (!string.IsNullOrEmpty(query))
                 {
                     var lowerQuery = query.ToLower(); // Convert query to lowercase
-                    queryableUsers = queryableUsers
+                    queryableUsers = queryableUsers.Include(x => x.ConnectedUsers).Include(x =>x.SentInvitationRequests).Include(x=>x.ReceivedInvitationRequests)
                         .Where(u => u.Name.ToLower().Contains(lowerQuery) ||
                                     u.Email.ToLower().Contains(lowerQuery));
                 }
@@ -52,6 +52,7 @@ namespace Network.Infrastructure.Services
                         u.Id,
                         u.Name,
                         u.Email,
+                        CreatedOn = u.CreatedOn,
                         ConnectedUserIds = u.ConnectedUsers != null
                                             ? u.ConnectedUsers.Select(cu => cu.ConnecetedUserId)
                                             : Enumerable.Empty<Guid>(),
@@ -62,16 +63,35 @@ namespace Network.Infrastructure.Services
                     .ToListAsync();
 
                 // Filter users who are not connected to the specified userId
-                var filteredUsers = users
+                if(searchType == SearchType.community)
+                {
+                    filteredUsers = users
                     .Where(u => !u.ConnectedUserIds.Contains(userId) || !u.InvitedUserIds.Contains(userId))
                     .Select(u => new User
                     {
                         Id = u.Id,
                         Name = u.Name, // Set name to query if available, else keep original
                         Email = u.Email,
+                        CreatedOn = u.CreatedOn,
                         ConnectedUsers = new List<Connect>() // Assuming you want to keep this empty
                     })
                     .ToList();
+                }
+                else if(searchType == SearchType.connections)
+                {
+                    filteredUsers = users
+                    .Where(u => u.ConnectedUserIds.Contains(userId))
+                    .Select(u => new User
+                    {
+                        Id = u.Id,
+                        Name = u.Name, // Set name to query if available, else keep original
+                        Email = u.Email,
+                        CreatedOn = u.CreatedOn,
+                        ConnectedUsers = new List<Connect>() // Assuming you want to keep this empty
+                    })
+                    .ToList();
+                }
+                
 
                 // Apply ordering
                 var orderedUsers = orderType switch
