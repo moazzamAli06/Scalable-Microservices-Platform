@@ -23,14 +23,14 @@ namespace Web.Promentum.HttpAggregator.Controllers
         [HttpGet]
         [ProducesResponseType((int)HttpStatusCode.BadRequest)]
         [ProducesResponseType(typeof(ApiResponse<PagedResponse<UserProfileData>>), (int)HttpStatusCode.OK)]
-        public async Task<IActionResult> GetUserProfileAsync(Guid userId, string? query, int? pageNumber = 1, int? pageSize = 10, SortbyOrder orderType = SortbyOrder.AlphabeticAsc)
+        public async Task<IActionResult> GetUserProfileAsync(Guid userId, string? query, int? pageNumber = 1, int? pageSize = 10, SortbyOrder orderType = SortbyOrder.AlphabeticAsc, SearchType searchType = SearchType.community)
         {
             if (string.IsNullOrWhiteSpace(userId.ToString()))
             {
                 return BadRequest("Need a valid userId");
             }
             // Get the basket data and build a order draft based on it
-            var networkCollection = await _networkApiClient.GetNetworkBasedOnQueryAsync(userId.ToString(), query, pageNumber, pageSize, orderType);
+            var networkCollection = await _networkApiClient.GetNetworkBasedOnQueryAsync(userId.ToString(), query, pageNumber, pageSize, orderType, searchType);
 
             if (networkCollection == null)
             {

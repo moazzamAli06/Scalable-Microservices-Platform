@@ -21,9 +21,9 @@ namespace Web.Promentum.HttpAggregator.Services
             _urls = config.Value;
         }
         
-        public async Task<ApiResponse<PagedResponse<UserProfileData>>> GetNetworkBasedOnQueryAsync(string userId, string? query, int? pageNumber, int? pageSize, SortbyOrder orderType)
+        public async Task<ApiResponse<PagedResponse<UserProfileData>>> GetNetworkBasedOnQueryAsync(string userId, string? query, int? pageNumber, int? pageSize, SortbyOrder orderType, SearchType searchType)
         {
-            var networkUrl = $"{_urls.NetworkApi}{UrlsConfig.NetworkOperations.GetUsersBasedOnQuery(userId, query, pageNumber, pageSize, orderType)}";
+            var networkUrl = $"{_urls.NetworkApi}{UrlsConfig.NetworkOperations.GetUsersBasedOnQuery(userId, query, pageNumber, pageSize, orderType, searchType)}";
 
             Log.Information("Get app users based on query: {query}", query);
 

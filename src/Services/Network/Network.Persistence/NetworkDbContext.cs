@@ -41,13 +41,13 @@ namespace Network.Persistence
                 .HasKey(us => new { us.UserId, us.ConnecetedUserId });
 
             modelBuilder.Entity<Connect>()
-                .HasOne(us => us.User)
-                .WithMany(u => u.ConnectedUsers)
+                .HasOne(us => us.User) // Navigation for UserId
+                .WithMany(u => u.ConnectedUsers) // Updated navigation for clarity
                 .HasForeignKey(us => us.UserId);
 
             modelBuilder.Entity<Connect>()
-                .HasOne(us => us.User)
-                .WithMany(p => p.ConnectedUsers)
+                .HasOne(us => us.ConnectedUser) // Navigation for ConnectedUserId
+                .WithMany() //// No back-reference is needed here (optional)
                 .HasForeignKey(us => us.ConnecetedUserId);
 
             modelBuilder.Entity<InvitationRequest>()
