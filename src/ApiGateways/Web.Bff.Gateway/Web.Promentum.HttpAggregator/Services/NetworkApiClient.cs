@@ -45,13 +45,13 @@ namespace Web.Promentum.HttpAggregator.Services
 
                 var updatedProfiles = await Task.WhenAll(userProfileTasks).ConfigureAwait(false);
 
-                Log.Information("User query results retrieved successfully for User ID: {User Id}", userId);
+                Log.Information("User query results retrieved successfully for User ID: {userId}", userId);
                 return new ApiResponse<PagedResponse<UserProfileData>>(true, "User  profile retrieved successfully", 
                     new PagedResponse<UserProfileData>(updatedProfiles, networkList.PageNumber, networkList.PageSize, networkList.TotalRecords));
             }
             catch (Exception ex)
             {
-                Log.Error(ex, "An error occurred while retrieving user profiles for User ID: {User Id}", userId);
+                Log.Error(ex, "An error occurred while retrieving user profiles for User ID: {userId}", userId);
                 throw; // Consider throwing a custom exception or returning an error response
             }
         }
