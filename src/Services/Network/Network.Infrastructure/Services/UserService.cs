@@ -42,8 +42,8 @@ namespace Network.Infrastructure.Services
                 {
                     var lowerQuery = query.ToLower(); // Convert query to lowercase
                     queryableUsers = queryableUsers.Include(x => x.ConnectedUsers).Include(x =>x.SentInvitationRequests).Include(x=>x.ReceivedInvitationRequests)
-                        .Where(u => u.Name.ToLower().Contains(lowerQuery) ||
-                                    u.Email.ToLower().Contains(lowerQuery));
+                        .Where(u => (u.Name.ToLower().Contains(lowerQuery) ||
+                                    u.Email.ToLower().Contains(lowerQuery)) && u.IsDeleted == false);
                 }
                 // Select only the necessary fields and include ConnectedUsers
                 var users = await queryableUsers

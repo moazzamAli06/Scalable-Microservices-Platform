@@ -123,7 +123,7 @@ namespace UserManagement.Infrastructure.Services
             try
             {
                 _logger.LogInformation($"Getting user with ID {id}");
-                var user = await _context.Users.Include(x => x.Companies).FirstOrDefaultAsync(x => x.Id == id);
+                var user = await _context.Users.Include(x => x.Companies).FirstOrDefaultAsync(x => x.Id == id && x.IsActive);
                 if (user == null)
                 {
                     _logger.LogWarning($"User with ID {id} not found");

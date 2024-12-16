@@ -30,16 +30,48 @@ namespace Web.Promentum.HttpAggregator.Services
             try
             {
                 var networkResponse = await _apiClient.GetAsync(networkUrl).ConfigureAwait(false);
+
+                if (!networkResponse.IsSuccessStatusCode)
+                {
+                    var responseContent = await networkResponse.Content.ReadAsStringAsync();
+                    Log.Error("Failed to retrieve users. Status Code: {statusCode}, Response: {responseContent}",
+                              networkResponse.StatusCode, responseContent);
+                    throw new HttpRequestException($"Error retrieving users: {responseContent}");
+                }
+                //networkResponse.EnsureSuccessStatusCode(); // Ensures HTTP status 200-299
                 var networkList = await DeserializeResponseAsync<PagedResponse<UserProfileData>>(networkResponse).ConfigureAwait(false);
 
                 var userProfileTasks = networkList.Data.Select(async item =>
                 {
                     var userManagementUrl = $"{_urls.UserManagementApi}{UrlsConfig.UserManagementOperations.GetUserProfileById(item.Id.ToString())}";
+                    Log.Debug("Fetching profile for user ID: {id}", item.Id);
+
                     var userManagementResponse = await _apiClient.GetAsync(userManagementUrl).ConfigureAwait(false);
-                    var userProfileData = await DeserializeResponseAsync<ApiResponse<UserProfileData>>(userManagementResponse).ConfigureAwait(false);
-                    item.CreatedOn = userProfileData.Data.CreatedOn;
-                    item.BusinessCompanyName = userProfileData.Data.BusinessCompanyName;
-                    item.BusinessCompanyPosition = userProfileData.Data.BusinessCompanyPosition;
+
+
+                    if (!userManagementResponse.IsSuccessStatusCode)
+                    {
+                        var responseContent = await userManagementResponse.Content.ReadAsStringAsync();
+                        Log.Error("Failed to retrieve users. Status Code: {statusCode}, Response: {responseContent}",
+                                  userManagementResponse.StatusCode, responseContent);
+                        throw new HttpRequestException($"Error retrieving users: {responseContent}");
+                    }
+                    else
+                    {
+                        var userProfileData = await DeserializeResponseAsync<ApiResponse<UserProfileData>>(userManagementResponse).ConfigureAwait(false);
+                        item = userProfileData.Data;
+                        userManagementResponse.EnsureSuccessStatusCode();
+                    }
+                    
+                    //item.Name = userProfileData.Data.Name;
+                    //item.CreatedOn = userProfileData.Data.CreatedOn;
+
+                    //if(userProfileData.Data.BusinessCompanyId != null)
+                    //{
+                    //    item.BusinessCompanyName = userProfileData.Data.BusinessCompanyName;
+                    //    item.BusinessCompanyPosition = userProfileData.Data.BusinessCompanyPosition;
+                    //}
+                    
                     return item;
                 });
 
@@ -47,7 +79,12 @@ namespace Web.Promentum.HttpAggregator.Services
 
                 Log.Information("User query results retrieved successfully for User ID: {userId}", userId);
                 return new ApiResponse<PagedResponse<UserProfileData>>(true, "User  profile retrieved successfully", 
-                    new PagedResponse<UserProfileData>(updatedProfiles, networkList.PageNumber, networkList.PageSize, networkList.TotalRecords));
+                    new PagedResponse<UserProfileData>(updatedProfiles.Where(x =>x.IsActive == true), networkList.PageNumber, networkList.PageSize, networkList.TotalRecords));
+            }
+            catch (HttpRequestException httpEx)
+            {
+                Log.Error(httpEx, "HTTP request error while retrieving user profiles for User ID: {userId}", userId);
+                throw; // Optionally return a friendly error response
             }
             catch (Exception ex)
             {
