@@ -93,15 +93,19 @@
                 [type]="'text'"
               ></app-input>
             </div>
-            <p-dropdown
-              [options]="countries"
-              formControlName="country"
-              scrollHeight="250px"
-              [filter]="true"
-              [showClear]="true"
-              [placeholder]="'auth.profile.businessForm.country' | translate"
-              optionLabel="name"
-            />
+            <p-floatLabel>
+              <p-dropdown
+                [options]="countries"
+                formControlName="country"
+                scrollHeight="250px"
+                [filter]="true"
+                [showClear]="false"
+                [placeholder]="'auth.profile.businessForm.country' | translate"
+                optionLabel="name"
+              />
+
+              <label for="float-label">{{ 'auth.profile.businessForm.country' | translate }}</label>
+            </p-floatLabel>
             <app-input
               [name]="'websiteUrl'"
               formControlName="websiteUrl"
@@ -110,29 +114,33 @@
             ></app-input>
           </div>
           <div class="flex w-full flex-col gap-4 text-left">
-            <p-multiSelect
-              [options]="industries"
-              formControlName="industry"
-              [maxSelectedLabels]="1000"
-              [filter]="true"
-              [placeholder]="'auth.profile.businessForm.industory' | translate"
-              optionLabel="title"
-              (onChange)="onChangeIndustries($event)"
-              display="chip"
-            />
+            <p-floatLabel>
+              <p-multiSelect
+                [options]="industries"
+                formControlName="industry"
+                [maxSelectedLabels]="1000"
+                [filter]="true"
+                optionLabel="title"
+                (onChange)="onChangeIndustries($event)"
+                display="chip"
+              />
+              <label for="float-label">{{ 'auth.profile.businessForm.industory' | translate }}</label>
+            </p-floatLabel>
             @if(showServices){
-            <p-multiSelect
-              [options]="services"
-              formControlName="services"
-              [(ngModel)]="selectedServices"
-              scrollHeight="250px"
-              [group]="true"
-              [maxSelectedLabels]="1000"
-              display="chip"
-              [filter]="true"
-              [placeholder]="'auth.profile.businessForm.services' | translate"
-              optionLabel="title"
-            />
+            <p-floatLabel>
+              <p-multiSelect
+                [options]="services"
+                formControlName="services"
+                [(ngModel)]="selectedServices"
+                scrollHeight="250px"
+                [group]="true"
+                [maxSelectedLabels]="1000"
+                display="chip"
+                [filter]="true"
+                optionLabel="title"
+              />
+              <label for="float-label">{{ 'auth.profile.businessForm.services' | translate }}</label>
+            </p-floatLabel>
             }
           </div>
         </div>

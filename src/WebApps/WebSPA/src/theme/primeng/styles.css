@@ -99,3 +99,22 @@ p-messages.p-element {
   overflow: initial;
   text-overflow: initial;
 }
+
+.p-inputwrapper-filled .p-multiselect.p-multiselect-chip .p-multiselect-label,
+.p-float-label .p-inputtext {
+  @apply pt-8;
+  @apply pl-5;
+}
+.p-float-label input:focus ~ label,
+.p-float-label input.p-filled ~ label,
+.p-float-label textarea:focus ~ label,
+.p-float-label textarea.p-filled ~ label,
+.p-float-label .p-inputwrapper-focus ~ label,
+.p-float-label .p-inputwrapper-filled ~ label {
+  @apply top-5 text-xs text-secondary transition-all duration-300 ease-in-out;
+}
+
+.p-float-label > label {
+  @apply left-5 text-base text-grayDark transition-all duration-300 ease-in-out;
+  line-height: 1rem;
+}

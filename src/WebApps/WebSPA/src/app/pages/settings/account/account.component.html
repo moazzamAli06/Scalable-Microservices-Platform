@@ -293,7 +293,8 @@
   </div>
   } @else {
   <app-skeleton-loader type="card" for="account" [count]="3"></app-skeleton-loader>
-  } @if (isProfileLoaded) {
+  }
+  <!-- @if (isProfileLoaded) {
   <h3 class="mb-0 mt-10 text-xl font-semibold text-primary">
     My interests
     <app-view-toggle
@@ -314,5 +315,5 @@
       (selectedInterestsEmitter)="onSelectedInterests($event)"
     ></app-interests>
     } }
-  </div>
+  </div> -->
 </div>
