@@ -13,6 +13,8 @@ import { SearchType, SortingType } from '@lib/enums/network.enum';
 import { Subject, takeUntil } from 'rxjs';
 import { NetworkService } from '@lib/services/network/network.service';
 import { storage } from '@lib/utils';
+import { SkeletonLoaderComponent } from '@lib/components/shared/skeleton-loader/skeleton-loader.component';
+import { ErrorHandlerService } from '@lib/services';
 
 @Component({
   selector: 'app-network',
@@ -27,15 +29,17 @@ import { storage } from '@lib/utils';
     RouterModule,
     PaginationComponent,
     DropdownModule,
+    SkeletonLoaderComponent,
   ],
   templateUrl: './network.component.html',
 })
 export class NetworkComponent implements OnDestroy, OnInit {
   sortingOptions = [
     { name: 'Alphabetical desc', code: SortingType.AlphabeticDesc },
-    { name: 'Recently added', code: SortingType.RecentlyAdded },
     { name: 'Alphabetical asc', code: SortingType.AlphabeticAsc },
+    { name: 'Recently added', code: SortingType.RecentlyAdded },
   ];
+  isLoading = true;
   searchType = SearchType;
   selectedFilters: Filter[] = [];
   filters = [
@@ -48,12 +52,12 @@ export class NetworkComponent implements OnDestroy, OnInit {
   search = '';
   networkRecords: NetworkItem[] = [];
   currentPage = 1;
-  itemsPerPage = 10;
+  itemsPerPage = 12;
   totalItems = 0; // For example, set the total items count from an API
   totalPages = Math.ceil(this.totalItems / this.itemsPerPage);
   private destroy$ = new Subject<void>();
 
-  constructor(private _networkService: NetworkService) {}
+  constructor(private _networkService: NetworkService, private _errorHandler: ErrorHandlerService) {}
   onPageChange(page: number): void {
     this.currentPage = page;
     this.getNetworks();
@@ -61,7 +65,6 @@ export class NetworkComponent implements OnDestroy, OnInit {
 
   onFilterChange(filter: Filter[]): void {
     this.selectedFilters = filter;
-    // Perform your logic here, e.g., fetch new items based on the selected filters
   }
 
   ngOnInit(): void {
@@ -77,6 +80,7 @@ export class NetworkComponent implements OnDestroy, OnInit {
       searchType: this.networkType,
       orderType: this.selectedSort.code,
     };
+    this.isLoading = true;
     this._networkService
       .getNetwork(payload)
       .pipe(takeUntil(this.destroy$))
@@ -87,12 +91,12 @@ export class NetworkComponent implements OnDestroy, OnInit {
             this.totalItems = response.data.totalRecords;
             this.currentPage = response.data.pageNumber;
             this.totalPages = Math.ceil(this.totalItems / this.itemsPerPage);
-
-            console.log(this.networkRecords);
+            this.isLoading = false;
           }
         },
         error: err => {
-          console.error('Error fetching user profile:', err);
+          this.isLoading = false;
+          this._errorHandler.showMessage({ severity: 'error', summary: '', detail: err.message });
         },
       });
   }

@@ -66,24 +66,26 @@
         </div>
       </app-card>
       <app-card class="flex flex-wrap gap-5 rounded-lg bg-white sm:shadow-none">
-        @if(totalItems > 0){
+        @if(isLoading){
+        <app-skeleton-loader type="card" for="network" class="w-full" [count]="itemsPerPage"></app-skeleton-loader>
+        }@else{ @if(totalItems > 0){
         <div class="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
           @for (item of networkRecords; track $index) {
           <!-- Single Community -->
           <div class="rounded-lg bg-lightAccent px-3 py-3">
             <div class="flex flex-row items-center justify-between">
               <div class="flex flex-row items-center gap-2">
-                <span
+                <span class="w-16"
                   ><img
                     [src]="item.imageUrl ? item.imageUrl : 'assets/images/user-placeholder.svg'"
                     [alt]="item.name ?? ''"
-                    class="h-16 w-16 rounded-full"
+                    class="w-full rounded-full"
                 /></span>
 
-                <div class="flex flex-col gap-1">
+                <div class="flex flex-col gap-1 capitalize">
                   <h6 class="m-0 text-[15px] font-semibold text-black">{{ item.name ?? '' }}</h6>
                   <p class="text-sm italic">
-                    {{ item.headline }} @if(item.businessCompanyName){ at
+                    {{ item.headline }} @if(item.businessCompanyName){ <span class="lowercase">at </span>
                     <a href="#" class="text-primary">{{ item.businessCompanyName }}</a
                     >}
                   </p>
@@ -117,7 +119,7 @@
         </div>
         } @else {
         <p class="w-full text-center">No records found</p>
-        } @if (totalItems > 1){
+        } @if (totalItems > 1 && totalPages > 1){
         <div class="mb-0 mt-14 flex w-full justify-center lg:mb-4">
           <app-pagination
             [currentPage]="currentPage"
@@ -127,7 +129,7 @@
             (pageChange)="onPageChange($event)"
           />
         </div>
-        }
+        } }
       </app-card>
     </div>
   </div>

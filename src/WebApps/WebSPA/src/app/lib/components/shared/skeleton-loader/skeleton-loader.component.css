@@ -10,12 +10,29 @@
   min-height: 500px;
 }
 
-.account .skeleton-card .skeleton-circle {
+.account .skeleton-card .skeleton-circle,
+.network .skeleton-card .skeleton-circle {
   animation: none;
   margin: 0 auto;
   width: 200px;
   height: 200px;
   margin-bottom: 40px;
+}
+
+.network .skeleton-card {
+  min-height: 100px;
+  flex-direction: row;
+  align-items: center;
+}
+
+.network .skeleton-card .skeleton-circle {
+  width: 50px;
+  height: 50px;
+  margin: 0;
+}
+
+.network .skeleton-card .skeleton-line.btn {
+  width: 50px;
 }
 
 .skeleton-line {
