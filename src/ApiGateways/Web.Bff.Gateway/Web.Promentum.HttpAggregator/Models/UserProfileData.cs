@@ -26,8 +26,16 @@
         public DateTimeOffset? CreatedOn { get; set; }
         public DateTimeOffset? ModifiedOn { get; set; }
         public string? Bio { get; set; }
+        public UserStatus? Status { get; set; }
     }
 
+    public enum UserStatus
+    {
+        NotConnected,
+        Connected,
+        Invited,
+        Inviter
+    }
     public enum Visibility
     {
         OnlyMe,

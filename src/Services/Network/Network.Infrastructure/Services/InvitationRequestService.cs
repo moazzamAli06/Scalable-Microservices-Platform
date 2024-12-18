@@ -74,6 +74,12 @@ namespace Network.Infrastructure.Services
             try
             {
                 invitationRequestDto.IsAccepted = false;
+                
+                if(await _context.InvitationRequests.AnyAsync(x => x.SenderId == invitationRequestDto.SenderId && x.ReceiverId == invitationRequestDto.ReceiverId))
+                {
+                    return new ApiResponse<InvitationRequestDto>(false, "Invitation already sent.", invitationRequestDto);
+                }
+
                 var newInvitation = _mapper.Map<InvitationRequest>(invitationRequestDto);
                 if (newInvitation == null) throw new ApiException("Invitation not found", 404);
 

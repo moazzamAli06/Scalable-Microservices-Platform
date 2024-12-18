@@ -11,5 +11,15 @@ namespace Network.Application.Common.Dtos
         public Guid Id { get; set; }
         public string Name { get; set; }
         public string Email { get; set; }
+        public DateTimeOffset? CreatedOn { get; set; }
+        public UserStatus? Status { get; set; }
+    }
+
+    public enum UserStatus
+    {
+        NotConnected,
+        Connected,
+        Invited,
+        Inviter
     }
 }
