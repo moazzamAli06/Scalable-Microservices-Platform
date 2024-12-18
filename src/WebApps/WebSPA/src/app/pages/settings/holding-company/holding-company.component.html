@@ -93,15 +93,18 @@
                 [type]="'text'"
               ></app-input>
             </div>
-            <p-dropdown
-              [options]="countries"
-              formControlName="country"
-              scrollHeight="250px"
-              [filter]="true"
-              [showClear]="true"
-              [placeholder]="'auth.profile.businessForm.country' | translate"
-              optionLabel="name"
-            />
+            <p-floatLabel>
+              <p-dropdown
+                [options]="countries"
+                formControlName="country"
+                scrollHeight="250px"
+                [filter]="true"
+                [showClear]="false"
+                [placeholder]="'auth.profile.businessForm.country' | translate"
+                optionLabel="name"
+              />
+              <label for="float-label">{{ 'auth.profile.businessForm.country' | translate }}</label>
+            </p-floatLabel>
             <app-input
               [name]="'websiteUrl'"
               formControlName="websiteUrl"

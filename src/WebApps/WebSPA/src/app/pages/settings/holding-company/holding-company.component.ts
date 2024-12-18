@@ -16,6 +16,7 @@ import { DropdownModule } from 'primeng/dropdown';
 import { Subject, takeUntil } from 'rxjs';
 import { ActivatedRoute } from '@angular/router';
 import { ImgCropperComponent } from '@lib/components/shared/image-cropper/image-cropper.component';
+import { FloatLabelModule } from 'primeng/floatlabel';
 
 @Component({
   selector: 'app-holding-company',
@@ -31,6 +32,7 @@ import { ImgCropperComponent } from '@lib/components/shared/image-cropper/image-
     InputComponent,
     DropdownModule,
     ImgCropperComponent,
+    FloatLabelModule,
   ],
   templateUrl: './holding-company.component.html',
   styleUrl: './holding-company.component.css',
