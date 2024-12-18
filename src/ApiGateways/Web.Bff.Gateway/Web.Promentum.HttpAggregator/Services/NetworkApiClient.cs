@@ -47,7 +47,7 @@ namespace Web.Promentum.HttpAggregator.Services
                     Log.Debug("Fetching profile for user ID: {id}", item.Id);
 
                     var userManagementResponse = await _apiClient.GetAsync(userManagementUrl).ConfigureAwait(false);
-
+                    var status = item.Status;
 
                     if (!userManagementResponse.IsSuccessStatusCode)
                     {
@@ -60,6 +60,7 @@ namespace Web.Promentum.HttpAggregator.Services
                     {
                         var userProfileData = await DeserializeResponseAsync<ApiResponse<UserProfileData>>(userManagementResponse).ConfigureAwait(false);
                         item = userProfileData.Data;
+                        item.Status = searchType == SearchType.community ? (UserStatus)status : UserStatus.Connected;
                         userManagementResponse.EnsureSuccessStatusCode();
                     }
                     
@@ -78,7 +79,7 @@ namespace Web.Promentum.HttpAggregator.Services
                 var updatedProfiles = await Task.WhenAll(userProfileTasks).ConfigureAwait(false);
 
                 Log.Information("User query results retrieved successfully for User ID: {userId}", userId);
-                return new ApiResponse<PagedResponse<UserProfileData>>(true, "User  profile retrieved successfully", 
+                return new ApiResponse<PagedResponse<UserProfileData>>(true, "User profile retrieved successfully", 
                     new PagedResponse<UserProfileData>(updatedProfiles.Where(x =>x.IsActive == true), networkList.PageNumber, networkList.PageSize, networkList.TotalRecords));
             }
             catch (HttpRequestException httpEx)

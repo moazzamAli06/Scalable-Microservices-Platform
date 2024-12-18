@@ -13,6 +13,7 @@ using Promentum.Shared.Common.Exceptions;
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Runtime.Serialization.Json;
 using System.Text;
 using System.Threading.Tasks;
 
@@ -36,67 +37,105 @@ namespace Network.Infrastructure.Services
             {
                 _logger.LogInformation("Searching users from database");
                 var queryableUsers = _context.Users.AsQueryable();
-                var filteredUsers = new List<User>();
-                // Apply filtering based on the query
-                if (!string.IsNullOrEmpty(query))
-                {
-                    var lowerQuery = query.ToLower(); // Convert query to lowercase
-                    queryableUsers = queryableUsers.Include(x => x.ConnectedUsers)
-                        .Where(u => (u.Name.ToLower().Contains(lowerQuery) ||
-                                    u.Email.ToLower().Contains(lowerQuery)) && u.Id != userId && u.IsDeleted == false);
-                }
-                else
-                {
-                    queryableUsers = queryableUsers.Include(x => x.ConnectedUsers)
-                        .Where(u => u.Id != userId && u.IsDeleted == false);
-                }
-                // Select only the necessary fields and include ConnectedUsers
-                var users = await queryableUsers
-                    .Select(u => new
-                    {
-                        u.Id,
-                        u.Name,
-                        u.Email,
-                        CreatedOn = u.CreatedOn,
-                        ConnectedUserIds = u.ConnectedUsers != null
-                                            ? u.ConnectedUsers.Select(cu => cu.ConnecetedUserId)
-                                            : Enumerable.Empty<Guid>(),
-                        InvitedUserIds = u.SentInvitationRequests != null
-                                            ? u.SentInvitationRequests.Select(iu => iu.SenderId)
-                                            : Enumerable.Empty<Guid>()
-                    })
-                    .ToListAsync();
+                List<UserDto> filteredUsers = new List<UserDto>(); // Initialize filteredUsers
 
-                // Filter users who are not connected to the specified userId
-                if(searchType == SearchType.community)
+                if (searchType == SearchType.community)
                 {
-                    filteredUsers = users
-                    .Where(u => !u.ConnectedUserIds.Contains(userId) || !u.InvitedUserIds.Contains(userId))
-                    .Select(u => new User
+                    // Apply filtering based on the query
+                    if (!string.IsNullOrEmpty(query))
                     {
-                        Id = u.Id,
-                        Name = u.Name, // Set name to query if available, else keep original
-                        Email = u.Email,
-                        CreatedOn = u.CreatedOn,
-                        ConnectedUsers = new List<Connect>() // Assuming you want to keep this empty
-                    })
-                    .ToList();
+                        var lowerQuery = query.ToLower(); // Convert query to lowercase
+                        queryableUsers = queryableUsers
+                            .Include(x => x.ConnectedUsers)
+                            .Include(x => x.SentInvitationRequests)
+                            .Include(x => x.ReceivedInvitationRequests)
+                            .Where(u => (u.Name.ToLower().Contains(lowerQuery) ||
+                                          u.Email.ToLower().Contains(lowerQuery)) &&
+                                          u.Id != userId &&
+                                          !u.IsDeleted);
+                    }
+                    else
+                    {
+                        queryableUsers = queryableUsers
+                            .Include(x => x.ConnectedUsers)
+                            .Include(x => x.SentInvitationRequests)
+                            .Include(x => x.ReceivedInvitationRequests)
+                            .Where(u => u.Id != userId && !u.IsDeleted);
+                    }
+
+                    // Select only the necessary fields and include ConnectedUsers
+                    var users = await queryableUsers
+                        .Select(u => new
+                        {
+                            u.Id,
+                            u.Name,
+                            u.Email,
+                            CreatedOn = u.CreatedOn,
+                            ConnectedUserIds = u.ConnectedUsers.Select(cu => cu.ConnecetedUserId),
+                            InvitedUserIds = u.SentInvitationRequests
+                                .Where(x => x.IsAccepted == false)
+                                .Select(iu => iu.ReceiverId),
+                            InvitationSenderIds = u.ReceivedInvitationRequests
+                                .Where(x => x.IsAccepted == false)
+                                .Select(iu => iu.SenderId)
+                        })
+                        .ToListAsync();
+
+                    filteredUsers = users
+                        //.Where(u => !u.ConnectedUserIds.Contains(userId) || !u.InvitedUserIds.Contains(userId))
+                        .Select(u => new UserDto
+                        {
+                            Id = u.Id,
+                            Name = u.Name,
+                            Email = u.Email,
+                            CreatedOn = u.CreatedOn,
+                            Status = u.InvitationSenderIds.Contains(userId) ? UserStatus.Invited : (u.InvitedUserIds.Contains(userId) ? UserStatus.Inviter : UserStatus.NotConnected),
+                        })
+                        .ToList();
                 }
-                else if(searchType == SearchType.connections)
+                else if (searchType == SearchType.connections)
                 {
-                    filteredUsers = users
-                    .Where(u => u.ConnectedUserIds.Contains(userId))
-                    .Select(u => new User
+                    var user = await _context.Users
+                        .Include(x => x.ConnectedUsers)
+                        .FirstOrDefaultAsync(u => u.Id == userId);
+
+                    if (user == null)
                     {
-                        Id = u.Id,
-                        Name = u.Name, // Set name to query if available, else keep original
-                        Email = u.Email,
-                        CreatedOn = u.CreatedOn,
-                        ConnectedUsers = new List<Connect>() // Assuming you want to keep this empty
-                    })
-                    .ToList();
+                        _logger.LogError("User  not found. {userId}", userId);
+                        return null;
+                    }
+
+                    var connectedUserIds = user.ConnectedUsers.Select(cu => cu.ConnecetedUserId).ToList();
+                    filteredUsers = await _context.Users
+                        .Where(u => connectedUserIds.Contains(u.Id) && !u.IsDeleted)
+                        .Select(u => new UserDto
+                        {
+                            Id = u.Id,
+                            Name = u.Name,
+                            Email = u.Email,
+                            CreatedOn = u.CreatedOn
+                        })
+                        .ToListAsync();
+
+                    if (!string.IsNullOrEmpty(query))
+                    {
+                        var lowerQuery = query.ToLower(); // Convert query to lowercase
+                        filteredUsers = filteredUsers
+                            .Where(u => (u.Name.ToLower().Contains(lowerQuery) ||
+                                          u.Email.ToLower().Contains(lowerQuery)))
+                            .ToList();
+                    }
+
+                    filteredUsers = filteredUsers
+                        .Select(u => new UserDto
+                        {
+                            Id = u.Id,
+                            Name = u.Name,
+                            Email = u.Email,
+                            CreatedOn = u.CreatedOn
+                        })
+                        .ToList();
                 }
-                
 
                 // Apply ordering
                 var orderedUsers = orderType switch
