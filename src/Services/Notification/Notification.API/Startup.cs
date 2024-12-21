@@ -84,7 +84,7 @@ namespace Notification.API
             services.AddHttpContextAccessor();
 
             // Configuring SignalR
-            services.AddSignalR(Environment, Configuration);
+            //services.AddSignalR(Environment, Configuration);
 
             //services.AddGrpc();
             // Configuring Cache
