@@ -1,0 +1,79 @@
+import { Injectable } from '@angular/core';
+import * as signalR from '@microsoft/signalr';
+import { environment } from '@env/environment';
+import { storage } from '@lib/utils';
+
+@Injectable({
+  providedIn: 'root'
+})
+export class SignalrService {
+
+  private networkHubConnection!: signalR.HubConnection;
+  private notificationHubConnection!: signalR.HubConnection;
+
+  constructor() {}
+
+  // Start connection for Network Hub
+  public startNetworkConnection(): void {
+    const token = storage.getItem('appSession')?.accessToken;
+
+    this.networkHubConnection = new signalR.HubConnectionBuilder()
+      .withUrl(
+        `${environment.API_BASE_URL}/net/networkHub`,
+        {
+          accessTokenFactory: () => token || ''
+        }
+      )
+      .build();
+
+    this.networkHubConnection
+      .start()
+      .then(() => console.log('Network Hub SignalR connection started.'))
+      .catch(err => console.error('Error while starting Network Hub SignalR connection:', err));
+  }
+
+  // Start connection for Notification Hub
+  public startNotificationConnection(): void {
+    const token = storage.getItem('appSession')?.accessToken;
+
+    this.notificationHubConnection = new signalR.HubConnectionBuilder()
+      .withUrl(
+        `${environment.API_BASE_URL}/notif/notificationHub`,
+        {
+          accessTokenFactory: () => token || '',
+        }
+      )
+      .build();
+
+    this.notificationHubConnection
+      .start()
+      .then(() => console.log('Notification Hub SignalR connection started.'))
+      .catch(err => console.error('Error while starting Notification Hub SignalR connection:', err));
+  }
+
+  // Listener for Network Hub events
+  public onNetworkEvent(eventName: string, callback: (...args: any[]) => void): void {
+    this.networkHubConnection.on(eventName, callback);
+  }
+
+  // Listener for Notification Hub events
+  public onNotificationEvent(eventName: string, callback: (...args: any[]) => void): void {
+    this.notificationHubConnection.on(eventName, callback);
+  }
+
+  // Stop Network Hub connection
+  public stopNetworkConnection(): void {
+    this.networkHubConnection
+      .stop()
+      .then(() => console.log('Network Hub SignalR connection stopped.'))
+      .catch(err => console.error('Error while stopping Network Hub SignalR connection:', err));
+  }
+
+  // Stop Notification Hub connection
+  public stopNotificationConnection(): void {
+    this.notificationHubConnection
+      .stop()
+      .then(() => console.log('Notification Hub SignalR connection stopped.'))
+      .catch(err => console.error('Error while stopping Notification Hub SignalR connection:', err));
+  }
+}

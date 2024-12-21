@@ -44,7 +44,18 @@ namespace Network.API
             services.ConfigureRedisCache(Environment, Configuration);
 
             // Configuring CORS policies
-            services.ConfigureCorsPolicy(Configuration, "AllowAll");
+            //services.ConfigureCorsPolicy(Configuration, "AllowAllOrigins");
+
+            services.AddCors(options =>
+            {
+                options.AddPolicy("AllowSpecificOrigins", builder =>
+                {
+                    builder.WithOrigins("http://localhost:4200") // Frontend URL
+                           .AllowAnyHeader()
+                           .AllowAnyMethod()
+                           .AllowCredentials(); // Required for SignalR
+                });
+            });
 
             services.AddEventBus(Configuration);
 
@@ -77,7 +88,7 @@ namespace Network.API
             services.AddHttpContextAccessor();
 
             // Configuring SignalR
-            //services.AddSignalR(Environment, Configuration);
+            services.AddSignalR(Environment, Configuration);
 
             //services.AddGrpc();
             // Configuring Cache
@@ -97,7 +108,7 @@ namespace Network.API
         {
             // Using CORS policy
             //app.UseCors(PolicyNames.AllowAll);
-            app.UseCors("AllowAll");
+           
 
 
             // Request logging
@@ -122,7 +133,7 @@ namespace Network.API
 
             // Using routing
             app.UseRouting();
-
+            app.UseCors("AllowSpecificOrigins");
             // Using Authentication and Authorization
             app.UseAuthentication();
             app.UseAuthorization();
@@ -136,8 +147,9 @@ namespace Network.API
                     ResponseWriter = UIResponseWriter.WriteHealthCheckUIResponse
                 });
                 //endpoints.MapGrpcService<UserService>();
+                
+                endpoints.MapHub<NetworkHub>("/api/networkHub").RequireCors("AllowSpecificOrigins");
                 endpoints.MapDefaultControllerRoute();
-                //endpoints.MapHub<NotificationHub>("/notificationHub");
             });
             ConfigureEventBus(app);
 

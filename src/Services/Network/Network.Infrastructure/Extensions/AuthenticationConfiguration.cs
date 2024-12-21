@@ -12,27 +12,27 @@ using System.Threading.Tasks;
 
 namespace Network.Infrastructure.Extensions
 {
-	public static class AuthenticationConfiguration
-	{
-		public static IServiceCollection ConfigureAuthentication(this IServiceCollection services, IConfiguration configuration)
-		{
-			services.AddAuthentication(options =>
-			{
-				options.DefaultAuthenticateScheme = JwtBearerDefaults.AuthenticationScheme;
-				options.DefaultChallengeScheme = JwtBearerDefaults.AuthenticationScheme;
-			}).AddJwtBearer(options =>
-			{
-				options.TokenValidationParameters = new TokenValidationParameters
-				{
-					ValidateIssuer = true,
-					ValidateLifetime = true,
-					ValidIssuer = configuration["JwtSettings:Issuer"],
-					ValidateIssuerSigningKey = true,
-					IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(configuration["JwtSettings:SecurityKey"]!)),
-					//ValidAudiences = configuration.GetSection("JwtSettings:Audience").Get<string[]>(),
-					ValidateAudience = false,
-					ClockSkew = TimeSpan.FromMinutes(1)
-				};
+    public static class AuthenticationConfiguration
+    {
+        public static IServiceCollection ConfigureAuthentication(this IServiceCollection services, IConfiguration configuration)
+        {
+            services.AddAuthentication(options =>
+            {
+                options.DefaultAuthenticateScheme = JwtBearerDefaults.AuthenticationScheme;
+                options.DefaultChallengeScheme = JwtBearerDefaults.AuthenticationScheme;
+            }).AddJwtBearer(options =>
+            {
+                options.TokenValidationParameters = new TokenValidationParameters
+                {
+                    ValidateIssuer = true,
+                    ValidateLifetime = true,
+                    ValidIssuer = configuration["JwtSettings:Issuer"],
+                    ValidateIssuerSigningKey = true,
+                    IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(configuration["JwtSettings:SecurityKey"]!)),
+                    //ValidAudiences = configuration.GetSection("JwtSettings:Audience").Get<string[]>(),
+                    ValidateAudience = false,
+                    ClockSkew = TimeSpan.FromMinutes(1)
+                };
                 options.Events = new JwtBearerEvents
                 {
                     OnTokenValidated = async context =>
@@ -56,9 +56,30 @@ namespace Network.Infrastructure.Extensions
                         }
                     }
                 };
+                // Allow SignalR to extract token from the query string
+                options.Events = new JwtBearerEvents
+                {
+                    OnMessageReceived = context =>
+                    {
+                        var accessToken = context.Request.Headers["Authorization"].ToString()?.Replace("Bearer ", "");
+
+                        // If the request is for the SignalR hub endpoint, extract the token
+                        //var path = context.HttpContext.Request.Path;
+                        //if (!string.IsNullOrEmpty(accessToken) && path.StartsWithSegments("/api/networkHub"))
+                        //{
+                        //    context.Token = accessToken;
+                        //}
+                        if (!string.IsNullOrEmpty(accessToken) &&
+                                context.HttpContext.Request.Path.StartsWithSegments("/api/networkHub"))
+                        {
+                            context.Token = accessToken;
+                        }
+                        return Task.CompletedTask;
+                    }
+                };
             });
 
-			return services;
-		}
-	}
+            return services;
+        }
+    }
 }

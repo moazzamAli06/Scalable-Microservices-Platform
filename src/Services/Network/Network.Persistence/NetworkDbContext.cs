@@ -20,6 +20,9 @@ namespace Network.Persistence
         public DbSet<Connect> Connects { get; set; }
         public DbSet<Message> Messages { get; set; }
         public DbSet<InvitationRequest> InvitationRequests { get; set; }
+        public DbSet<Group> Groups { get; set; }
+        public DbSet<GroupMember> GroupMembers { get; set; }
+        public DbSet<GroupMessage> GroupMessages { get; set; }
 
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
