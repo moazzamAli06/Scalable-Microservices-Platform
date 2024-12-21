@@ -43,7 +43,17 @@ namespace Notification.API
             services.ConfigureRedisCache(Environment, Configuration);
 
             // Configuring CORS policies
-            services.ConfigureCorsPolicy(Configuration, "AllowAll");
+            //services.ConfigureCorsPolicy(Configuration, "AllowAll");
+            services.AddCors(options =>
+            {
+                options.AddPolicy("AllowSpecificOrigins", builder =>
+                {
+                    builder.WithOrigins("http://localhost:4200") // Frontend URL
+                           .AllowAnyHeader()
+                           .AllowAnyMethod()
+                           .AllowCredentials(); // Required for SignalR
+                });
+            });
 
             services.AddEventBus(Configuration);
 
@@ -74,7 +84,7 @@ namespace Notification.API
             services.AddHttpContextAccessor();
 
             // Configuring SignalR
-            //services.AddSignalR(Environment, Configuration);
+            services.AddSignalR(Environment, Configuration);
 
             //services.AddGrpc();
             // Configuring Cache
@@ -94,7 +104,7 @@ namespace Notification.API
         {
             // Using CORS policy
             //app.UseCors(PolicyNames.AllowAll);
-            app.UseCors("AllowAll");
+            
 
 
             // Request logging
@@ -119,7 +129,7 @@ namespace Notification.API
 
             // Using routing
             app.UseRouting();
-
+            app.UseCors("AllowSpecificOrigins");
             // Using Authentication and Authorization
             app.UseAuthentication();
             app.UseAuthorization();
@@ -134,7 +144,7 @@ namespace Notification.API
                 });
 
                 endpoints.MapDefaultControllerRoute();
-                endpoints.MapHub<NotificationHub>("/notificationHub");
+                endpoints.MapHub<NotificationHub>("/api/notificationHub").RequireCors("AllowSpecificOrigins");
             });
             ConfigureEventBus(app);
 
