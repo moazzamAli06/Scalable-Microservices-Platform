@@ -13,9 +13,12 @@ namespace Promentum.Shared.Extensions
 		public static IServiceCollection ConfigureCorsPolicy(this IServiceCollection services,
 			IConfiguration configuration, string policyName)
 		{
-			services.AddCors(config =>
+            //var allowedOrigins = configuration.GetSection("AllowedOrigins").Get<string[]>();
+            services.AddCors(config =>
 				config.AddPolicy(policyName,
-					p => p.AllowAnyOrigin()
+					p => 
+					//p.WithOrigins(allowedOrigion)T
+					p.AllowAnyOrigin()
 						.AllowAnyMethod()
 						.AllowAnyHeader()));
 
