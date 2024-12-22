@@ -10,6 +10,7 @@ import { TranslateModule } from '@ngx-translate/core';
 import { HeaderComponent } from '../header/header.component';
 import { PageTitleComponent } from '../page-title/page-title.component';
 import { MessagesModule } from 'primeng/messages';
+import { SignalrService } from '@lib/services/hubs/signalr.service';
 
 @Component({
   standalone: true,
@@ -32,7 +33,7 @@ export class LoginComponent {
   alertMessage = '';
   alertType: 'success' | 'error' | 'warning' = 'success';
 
-  constructor(private _fb: FormBuilder, private _router: Router, private _authService: AuthService) {
+  constructor(private _fb: FormBuilder, private _router: Router, private _authService: AuthService, private signalrService: SignalrService) {
     this.loginForm = this._fb.group({
       email: ['', [Validators.required, Validators.email]],
       password: ['', [Validators.required, Validators.maxLength(20)]],
@@ -58,6 +59,8 @@ export class LoginComponent {
             refreshToken: response?.data.refreshToken,
           });
           this._authService.isAuthenticated$.next(true);
+          this.signalrService.startNetworkConnection();
+          this.signalrService.startNotificationConnection();
           this._router.navigate(['/']);
         }
       });
