@@ -4,6 +4,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Notification.Infrastructure.Services;
 using Promentum.SignalR;
+using Serilog;
 using StackExchange.Redis;
 using System;
 using System.Collections.Generic;
@@ -24,11 +25,13 @@ namespace Notification.Infrastructure.Extensions
             // Retrieve the Redis connection string from the configuration
             if (hostingEnvironment.IsDevelopment())
             {
+                Log.Information("Environment: Development");
                 var redisConnectionString = configuration.GetSection("RedisConnection").Value ?? "localhost:6379";
                 options = ConfigurationOptions.Parse(redisConnectionString);
             }
             else
             {
+                Log.Information("Environment: Production");
                 options = new ConfigurationOptions
                 {
                     EndPoints = { string.Format("{0}:{1}", configuration.GetSection("Redis:Host").Value, configuration.GetSection("Redis:Port").Value) },
