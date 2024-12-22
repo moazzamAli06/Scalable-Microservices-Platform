@@ -32,6 +32,10 @@ namespace Network.Infrastructure.Extensions
             else
             {
                 Log.Information("Environment: Production");
+                Log.Information("Redis_Host: {0}", configuration.GetSection("Redis:Host").Value);
+                Log.Information("Redis_Port: {0}", configuration.GetSection("Redis:Port").Value);
+                Log.Information("Redis_Password: {0}", configuration.GetSection("Redis:Password").Value);
+
                 options = new ConfigurationOptions
                 {
                     EndPoints = { string.Format("{0}:{1}", configuration.GetSection("Redis:Host").Value, configuration.GetSection("Redis:Port").Value) },
