@@ -44,18 +44,7 @@ namespace Network.API
             services.ConfigureRedisCache(Environment, Configuration);
 
             // Configuring CORS policies
-            //services.ConfigureCorsPolicy(Configuration, "AllowAllOrigins");
-
-            services.AddCors(options =>
-            {
-                options.AddPolicy("AllowSpecificOrigins", builder =>
-                {
-                    builder.WithOrigins("http://localhost:4200") // Frontend URL
-                           .AllowAnyHeader()
-                           .AllowAnyMethod()
-                           .AllowCredentials(); // Required for SignalR
-                });
-            });
+            services.ConfigureCorsPolicy(Configuration, "AllowSpecificOrigins");
 
             services.AddEventBus(Configuration);
 

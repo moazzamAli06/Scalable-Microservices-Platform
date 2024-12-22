@@ -41,9 +41,8 @@ namespace UserManagement.API
             // Configuring Authorization
             services.ConfigureAuthorization(Configuration);
 
-           
             // Configuring CORS policies
-            services.ConfigureCorsPolicy(Configuration, "AllowAll");
+            services.ConfigureCorsPolicy(Configuration, "AllowSpecificOrigins");
 
             services.AddEventBus(Configuration);
 
@@ -88,11 +87,6 @@ namespace UserManagement.API
 
         public void Configure(IApplicationBuilder app)
         {
-            // Using CORS policy
-            //app.UseCors(PolicyNames.AllowAll);
-            app.UseCors("AllowAll");
-
-
             // Request logging
             app.ConfigureRequestLogging();
 
@@ -108,6 +102,10 @@ namespace UserManagement.API
 
             // Using routing
             app.UseRouting();
+
+            // Using CORS policy
+            //app.UseCors(PolicyNames.AllowAll);
+            app.UseCors("AllowSpecificOrigins");
 
             // Using Authentication and Authorization
             app.UseAuthentication();

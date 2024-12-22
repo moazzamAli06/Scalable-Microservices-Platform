@@ -40,7 +40,7 @@ namespace Network.Infrastructure.Extensions
                     SyncTimeout = 10000,
                     ConnectRetry = 5,
                     ReconnectRetryPolicy = new ExponentialRetry(5000),
-                    ChannelPrefix = RedisChannel.Literal("Promentum")
+                    ChannelPrefix = RedisChannel.Literal("SignalR")
                 };
             }
 

@@ -21,7 +21,8 @@ export class SignalrService {
       .withUrl(
         `${environment.API_BASE_URL}/net/networkHub`,
         {
-          accessTokenFactory: () => token || ''
+          accessTokenFactory: () => token || '',
+          transport: signalR.HttpTransportType.LongPolling
         }
       )
       .build();
@@ -41,6 +42,7 @@ export class SignalrService {
         `${environment.API_BASE_URL}/notif/notificationHub`,
         {
           accessTokenFactory: () => token || '',
+          transport: signalR.HttpTransportType.LongPolling
         }
       )
       .build();

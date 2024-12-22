@@ -1,10 +1,11 @@
 import { CommonModule } from '@angular/common';
-import { Component, inject, OnInit } from '@angular/core';
+import { Component, inject, OnInit, OnDestroy } from '@angular/core';
 import { RouterModule } from '@angular/router';
 import { AuthService } from '@lib/services';
 import { ThemeService } from '@lib/services/theme';
 import { TranslateService } from '@ngx-translate/core';
 import { MessagesModule } from 'primeng/messages';
+import { SignalrService } from '@lib/services/hubs/signalr.service';
 import { LayoutHorizontalComponent } from './lib/components/layouts/layout-horizontal/layout-horizontal.component';
 @Component({
   selector: 'app-root',
@@ -12,17 +13,30 @@ import { LayoutHorizontalComponent } from './lib/components/layouts/layout-horiz
   imports: [CommonModule, RouterModule, LayoutHorizontalComponent, MessagesModule],
   templateUrl: './app.component.html',
 })
-export class AppComponent implements OnInit {
+export class AppComponent implements OnInit, OnDestroy {
   isAuthenticated$ = inject(AuthService).isAuthenticated$;
   alertMessage: string | null = null;
   alertType: 'success' | 'error' | 'warning' = 'success';
 
-  constructor(private readonly _translateService: TranslateService) {
+  constructor(private readonly _translateService: TranslateService, private authService: AuthService, private signalrService: SignalrService) {
     this._translateService.setDefaultLang('en');
   }
   private readonly _themeService = inject(ThemeService);
 
   ngOnInit(): void {
     this._themeService.init(); // Initialize theme
+
+      if(this.authService.isAuthenticated){
+      this.signalrService.startNetworkConnection();
+      this.signalrService.startNotificationConnection();
+    }
+  }
+
+  ngOnDestroy(): void {
+    // Stop the connections when the component is destroyed
+    if(this.authService.isAuthenticated){
+      this.signalrService.stopNetworkConnection();
+      this.signalrService.stopNotificationConnection();
+    }
   }
 }

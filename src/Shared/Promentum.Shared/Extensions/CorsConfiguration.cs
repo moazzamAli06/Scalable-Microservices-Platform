@@ -8,21 +8,22 @@ using System.Threading.Tasks;
 
 namespace Promentum.Shared.Extensions
 {
-	public static class CorsConfiguration
-	{
-		public static IServiceCollection ConfigureCorsPolicy(this IServiceCollection services,
-			IConfiguration configuration, string policyName)
-		{
-            //var allowedOrigins = configuration.GetSection("AllowedOrigins").Get<string[]>();
+    public static class CorsConfiguration
+    {
+        public static IServiceCollection ConfigureCorsPolicy(this IServiceCollection services,
+            IConfiguration configuration, string policyName)
+        {
+            var allowedOrigins = configuration.GetSection(policyName).Get<string[]>();
             services.AddCors(config =>
-				config.AddPolicy(policyName,
-					p => 
-					//p.WithOrigins(allowedOrigion)T
-					p.AllowAnyOrigin()
-						.AllowAnyMethod()
-						.AllowAnyHeader()));
+                config.AddPolicy(policyName,
+                    p =>
+                    p.WithOrigins(allowedOrigins)
+                        //.AllowAnyOrigin()
+                       .AllowAnyHeader()
+                       .AllowAnyMethod()
+                       .AllowCredentials()));
 
-			return services;
-		}
-	}
+            return services;
+        }
+    }
 }

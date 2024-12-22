@@ -31,8 +31,8 @@ export class NavbarComponent implements OnInit, OnDestroy {
   ngOnInit(): void {
 
     // Start the connections when the component initializes
-    this.signalrService.startNetworkConnection();
-    this.signalrService.startNotificationConnection();
+    // this.signalrService.startNetworkConnection();
+    // this.signalrService.startNotificationConnection();
 
     // Listen to events from the Network Hub
     this.signalrService.onNetworkEvent('ReceiveMessage', (message: string) => {
@@ -57,6 +57,8 @@ export class NavbarComponent implements OnInit, OnDestroy {
 
   onClickSignOut(): void {
     this._authService.logout();
+    this.signalrService.stopNetworkConnection();
+    this.signalrService.stopNotificationConnection();
     this._router.navigate(['/auth/login']);
   }
 
@@ -70,7 +72,7 @@ export class NavbarComponent implements OnInit, OnDestroy {
 
   ngOnDestroy(): void {
     // Stop the connections when the component is destroyed
-    this.signalrService.stopNetworkConnection();
-    this.signalrService.stopNotificationConnection();
+    // this.signalrService.stopNetworkConnection();
+    // this.signalrService.stopNotificationConnection();
   }
 }
