@@ -1,5 +1,6 @@
 ﻿using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Serilog;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -14,6 +15,7 @@ namespace Promentum.Shared.Extensions
             IConfiguration configuration, string policyName)
         {
             var allowedOrigins = configuration.GetSection(policyName).Get<string[]>();
+            Log.Information("Strict cross origins: {0}", allowedOrigins);
             services.AddCors(config =>
                 config.AddPolicy(policyName,
                     p =>
