@@ -42,7 +42,7 @@ namespace UserManagement.API
             services.ConfigureAuthorization(Configuration);
 
             // Configuring CORS policies
-            services.ConfigureCorsPolicy(Configuration, "AllowAll");
+            services.ConfigureCorsPolicy(Configuration, "AllowSpecificOrigin");
 
             services.AddEventBus(Configuration);
 
@@ -105,7 +105,7 @@ namespace UserManagement.API
 
             // Using CORS policy
             //app.UseCors(PolicyNames.AllowAll);
-            app.UseCors("AllowAll");
+            app.UseCors("AllowSpecificOrigin");
 
             // Using Authentication and Authorization
             app.UseAuthentication();

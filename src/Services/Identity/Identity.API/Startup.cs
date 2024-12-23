@@ -48,7 +48,7 @@ namespace Identity.API
             services.ConfigureRedisCache(Environment, Configuration);
 
             // Configuring CORS policies
-            services.ConfigureCorsPolicy(Configuration, "AllowAll");
+            services.ConfigureCorsPolicy(Configuration, "AllowSpecificOrigin");
 
             // Seeding data
             services.CheckAndSeedData(Program.IsStartedWithMain);
@@ -118,7 +118,7 @@ namespace Identity.API
 
             // Using CORS policy
             //app.UseCors(PolicyNames.AllowAll);
-            app.UseCors("AllowAll");
+            app.UseCors("AllowSpecificOrigin");
 
             // Using Authentication and Authorization
             app.UseAuthentication();
