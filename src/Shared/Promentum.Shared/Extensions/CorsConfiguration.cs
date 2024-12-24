@@ -20,8 +20,8 @@ namespace Promentum.Shared.Extensions
             services.AddCors(config =>
                 config.AddPolicy(policyName,
                     p =>
-                    p.WithOrigins(allowedOrigins)
-                        //p.AllowAnyOrigin()
+                    //p.WithOrigins(allowedOrigins)
+                        p.AllowAnyOrigin()
                        .AllowAnyHeader()
                        .AllowAnyMethod()
                        .AllowCredentials()

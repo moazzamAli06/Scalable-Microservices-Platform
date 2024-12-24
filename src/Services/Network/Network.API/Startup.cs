@@ -44,7 +44,7 @@ namespace Network.API
             services.ConfigureRedisCache(Environment, Configuration);
 
             // Configuring CORS policies
-            services.ConfigureCorsPolicy(Configuration, "AllowSpecificOrigin");
+            services.ConfigureCorsPolicy(Configuration, "CorsPolicy");
 
             services.AddEventBus(Configuration);
 
@@ -122,7 +122,7 @@ namespace Network.API
 
             // Using routing
             app.UseRouting();
-            app.UseCors("AllowSpecificOrigin");
+            app.UseCors("CorsPolicy");
             // Using Authentication and Authorization
             app.UseAuthentication();
             app.UseAuthorization();
