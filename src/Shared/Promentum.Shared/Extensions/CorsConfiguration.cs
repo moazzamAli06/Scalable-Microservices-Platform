@@ -24,7 +24,7 @@ namespace Promentum.Shared.Extensions
                         p.AllowAnyOrigin()
                        .AllowAnyHeader()
                        .AllowAnyMethod()
-                       .AllowCredentials()
+                       //.AllowCredentials()
                        ));
 
             return services;
