@@ -41,7 +41,7 @@ namespace Subscription.API
             services.ConfigureRedisCache(Environment, Configuration);
 
             // Configuring CORS policies
-            services.ConfigureCorsPolicy(Configuration, "AllowSpecificOrigin");
+            services.ConfigureCorsPolicy(Configuration, "AllowSpecificOrigins");
 
             services.AddEventBus(Configuration);
 
@@ -111,7 +111,7 @@ namespace Subscription.API
 
             // Using CORS policy
             //app.UseCors(PolicyNames.AllowAll);
-            app.UseCors("AllowSpecificOrigin");
+            app.UseCors("AllowSpecificOrigins");
 
             // Using Authentication and Authorization
             app.UseAuthentication();

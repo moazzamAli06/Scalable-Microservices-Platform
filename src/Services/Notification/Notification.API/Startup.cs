@@ -43,7 +43,7 @@ namespace Notification.API
             services.ConfigureRedisCache(Environment, Configuration);
 
             // Configuring CORS policies
-            services.ConfigureCorsPolicy(Configuration, "AllowSpecificOrigin");
+            services.ConfigureCorsPolicy(Configuration, "AllowSpecificOrigins");
 
             services.AddEventBus(Configuration);
 
@@ -119,7 +119,7 @@ namespace Notification.API
 
             // Using routing
             app.UseRouting();
-            app.UseCors("AllowSpecificOrigin");
+            app.UseCors("AllowSpecificOrigins");
             // Using Authentication and Authorization
             app.UseAuthentication();
             app.UseAuthorization();
@@ -134,7 +134,7 @@ namespace Notification.API
                 });
 
                 endpoints.MapDefaultControllerRoute();
-                endpoints.MapHub<NotificationHub>("/api/notificationHub").RequireCors("AllowSpecificOrigin");
+                endpoints.MapHub<NotificationHub>("/api/notificationHub").RequireCors("AllowSpecificOrigins");
             });
             ConfigureEventBus(app);
 
