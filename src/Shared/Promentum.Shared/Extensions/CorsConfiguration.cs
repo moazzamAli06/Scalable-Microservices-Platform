@@ -20,7 +20,7 @@ namespace Promentum.Shared.Extensions
             services.AddCors(config =>
                 config.AddPolicy(policyName,
                     p =>
-                    p.WithOrigins("https://promentum-webapp-wjjpk.ondigitalocean.app")
+                    p.WithOrigins(allowedOrigins)
                         //p.AllowAnyOrigin()
                        .AllowAnyHeader()
                        .AllowAnyMethod()
