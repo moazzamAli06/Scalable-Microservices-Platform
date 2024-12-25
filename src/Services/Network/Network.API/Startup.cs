@@ -44,7 +44,7 @@ namespace Network.API
             services.ConfigureRedisCache(Environment, Configuration);
 
             // Configuring CORS policies
-            services.ConfigureCorsPolicy(Configuration, "CorsPolicy");
+            services.ConfigureCorsPolicy(Configuration, "AllowSpecificOrigin");
 
             services.AddEventBus(Configuration);
 
@@ -122,7 +122,7 @@ namespace Network.API
 
             // Using routing
             app.UseRouting();
-            app.UseCors("CorsPolicy");
+            app.UseCors("AllowSpecificOrigin");
             // Using Authentication and Authorization
             app.UseAuthentication();
             app.UseAuthorization();
@@ -136,9 +136,9 @@ namespace Network.API
                     ResponseWriter = UIResponseWriter.WriteHealthCheckUIResponse
                 });
                 //endpoints.MapGrpcService<UserService>();
-                
-                endpoints.MapHub<NetworkHub>("/api/networkHub").RequireCors("AllowSpecificOrigin");
+
                 endpoints.MapDefaultControllerRoute();
+                endpoints.MapHub<NetworkHub>("/api/networkHub").RequireCors("AllowSpecificOrigin");
             });
             ConfigureEventBus(app);
 
