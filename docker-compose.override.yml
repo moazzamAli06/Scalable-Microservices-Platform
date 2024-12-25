@@ -10,7 +10,7 @@ services:
       - POSTGRES_USER=postgres
       - POSTGRES_PASSWORD=postgres
     ports:
-      - "5433:5432"
+      - "5432:5432"
     volumes:
       - Promentum-postgredb:/var/lib/postgresql/data
 
@@ -72,22 +72,50 @@ services:
   #     - ./src/ApiGateways/Envoy/Certs/key.pem:/etc/ssl/certs/key.pem
   #   ports:
   #     - "9901:9901"
-  #     - "5001:5001"
-  #     - "5101:5101"
+  #     - "5001:8443"
+  #     - "5101:8080"
 
   webnginxapigw:
       ports:
         - "5101:8080"  # Map HTTP port
         - "5001:8443"  # Map HTTPS port
       volumes:
-        - ./src/ApiGateways/Nginx/nginx.conf:/etc/nginx/nginx.conf  # Mount custom NGINX config
-        - ./src/ApiGateways/Nginx/Certs/certificate.crt:/etc/ssl/certs/certificate.crt  # Mount SSL certificate
-        - ./src/ApiGateways/Nginx/Certs/private.pem:/etc/ssl/certs/private.pem  # Mount SSL private key
+        - ./src/ApiGateways/Nginx/nginx.dev.conf:/etc/nginx/nginx.conf  # Mount custom NGINX config
+        - ./src/ApiGateways/Nginx/Certs/tls.crt:/etc/ssl/certs/tls.crt  # Mount SSL certificate
+        - ./src/ApiGateways/Nginx/Certs/tls.key:/etc/ssl/certs/tls.key  # Mount SSL private key
       healthcheck:
         test: ["CMD", "curl", "--fail", "http://localhost:8080/"]
         interval: 30s
         timeout: 5s
         retries: 3
+      restart: always  # Automatically restart on failure
+
+  webapiagggw-service:
+      ports:
+        - "5102:80"  # Map HTTP port
+        #- "5002:443"  # Map HTTPS port
+      environment:
+        - ASPNETCORE_ENVIRONMENT=development
+        - ASPNETCORE_URLS=http://+:5102
+        - urls__identityApi=http://identity-service:6101
+        - urls__userManagementApi=http://usermanagement-service:6102
+        - urls__networkApi=http://network-service:6104
+        - urls__notificationApi=http://notification-service:6106
+        - urls__subscriptionApi=http://subscription-service:6103
+        - urls__resourceApi=http://resource-service:6105
+        - IdentityUrlHC=http://identity-service:6101/hc
+        - UserManagementUrlHC=http://usermanagement-service:6102/hc
+        - NetworkUrlHC=http://network-service:6104/hc
+        - NotificationUrlHC=http://notification-service:6106/hc
+        - SubscriptionUrlHC=http://subscription-service:6103/hc
+        - ResourceUrlHC=http://resource-service:6105/hc
+        - PATH_BASE=/
+        - RedisConnection=redis:6379
+        - JwtSettings__SecurityKey=VH8c5X1iI8Zm+Y4aFDCDCWSyKpOBzBVPtt0rtzCjExCeuE6dEnOPp3guWGGp1ZGipOtK93dS2JhZHv3G
+        - JwtSettings__Issuer=http://identity-service
+        - JwtSettings__SessionTimeStamp=120
+        - JwtSettings__AccessTokenExpiryMinutes=30
+        - JwtSettings__RefreshTokenExpiryDays=15
       restart: always  # Automatically restart on failure
       
   web-spa:
@@ -126,7 +154,7 @@ services:
       - rabbitmq
     environment:
       ASPNETCORE_ENVIRONMENT: "Development"
-      ASPNETCORE_URLS: "https://+;http://+"
+      ASPNETCORE_URLS: "https://+:6001;http://+:6101"
       ASPNETCORE_HTTPS_PORT: "6001"
       ASPNETCORE_Kestrel__Certificates__Default__Password: "P@ssw0rd"
       ASPNETCORE_Kestrel__Certificates__Default__Path: "/app/certs/localhost.cert.pfx"
@@ -137,6 +165,12 @@ services:
       EventBusPassword: "guest"
       EventBusRetryCount: 5
       QueueName: "Identity_Queue"
+      JwtSettings__SecurityKey: "VH8c5X1iI8Zm+Y4aFDCDCWSyKpOBzBVPtt0rtzCjExCeuE6dEnOPp3guWGGp1ZGipOtK93dS2JhZHv3G"
+      JwtSettings__Issuer: "http://identity-service"
+      JwtSettings__SessionTimeStamp: 120
+      JwtSettings__AccessTokenExpiryMinutes: 30
+      JwtSettings__RefreshTokenExpiryDays: 15
+      RedisConnection: "redis:6379"
     ports:
       - "6001:443"
       - "6101:80"
@@ -151,7 +185,7 @@ services:
       - rabbitmq
     environment:
       - ASPNETCORE_ENVIRONMENT=Development
-      - ASPNETCORE_URLS=https://+;http://+
+      - ASPNETCORE_URLS=https://+:6002;http://+:6102
       - ASPNETCORE_HTTPS_PORT=6002
       - ASPNETCORE_Kestrel__Certificates__Default__Password=P@ssw0rd
       - ASPNETCORE_Kestrel__Certificates__Default__Path=/app/certs/localhost.cert.pfx
@@ -162,6 +196,12 @@ services:
       - EventBusPassword=guest
       - EventBusRetryCount=5
       - QueueName=UserManagement_Queue
+      - RedisConnection=redis:6379
+      - JwtSettings__SecurityKey=VH8c5X1iI8Zm+Y4aFDCDCWSyKpOBzBVPtt0rtzCjExCeuE6dEnOPp3guWGGp1ZGipOtK93dS2JhZHv3G
+      - JwtSettings__Issuer=http://identity-service
+      - JwtSettings__SessionTimeStamp=120
+      - JwtSettings__AccessTokenExpiryMinutes=30
+      - JwtSettings__RefreshTokenExpiryDays=15
     ports:
       - "6002:443"
       - "6102:80"
@@ -176,7 +216,7 @@ services:
       - rabbitmq
     environment:
       - ASPNETCORE_ENVIRONMENT=Development
-      - ASPNETCORE_URLS=https://+;http://+
+      - ASPNETCORE_URLS=https://+:6003;http://+:6103
       - ASPNETCORE_HTTPS_PORT=6003
       - ASPNETCORE_Kestrel__Certificates__Default__Password=P@ssw0rd
       - ASPNETCORE_Kestrel__Certificates__Default__Path=/app/certs/localhost.cert.pfx
@@ -187,6 +227,12 @@ services:
       - EventBusPassword=guest
       - EventBusRetryCount=5
       - QueueName=Subscription_Queue
+      - RedisConnection=redis:6379
+      - JwtSettings__SecurityKey=VH8c5X1iI8Zm+Y4aFDCDCWSyKpOBzBVPtt0rtzCjExCeuE6dEnOPp3guWGGp1ZGipOtK93dS2JhZHv3G
+      - JwtSettings__Issuer=http://identity-service
+      - JwtSettings__SessionTimeStamp=120
+      - JwtSettings__AccessTokenExpiryMinutes=30
+      - JwtSettings__RefreshTokenExpiryDays=15
     ports:
       - "6003:443"
       - "6103:80"
@@ -202,7 +248,7 @@ services:
       - redis
     environment:
       - ASPNETCORE_ENVIRONMENT=Development
-      - ASPNETCORE_URLS=https://+;http://+
+      - ASPNETCORE_URLS=https://+:6004;http://+:6104
       - ASPNETCORE_HTTPS_PORT=6004
       - ASPNETCORE_Kestrel__Certificates__Default__Password=P@ssw0rd
       - ASPNETCORE_Kestrel__Certificates__Default__Path=/app/certs/localhost.cert.pfx
@@ -214,6 +260,11 @@ services:
       - EventBusRetryCount=5
       - QueueName=Network_Queue
       - RedisConnection=redis:6379
+      - JwtSettings__SecurityKey=VH8c5X1iI8Zm+Y4aFDCDCWSyKpOBzBVPtt0rtzCjExCeuE6dEnOPp3guWGGp1ZGipOtK93dS2JhZHv3G
+      - JwtSettings__Issuer=http://identity-service
+      - JwtSettings__SessionTimeStamp=120
+      - JwtSettings__AccessTokenExpiryMinutes=30
+      - JwtSettings__RefreshTokenExpiryDays=15
     ports:
       - "6004:443"
       - "6104:80"
@@ -229,7 +280,7 @@ services:
       - redis
     environment:
       - ASPNETCORE_ENVIRONMENT=Development
-      - ASPNETCORE_URLS=https://+;http://+
+      - ASPNETCORE_URLS=https://+:6006;http://+:6106
       - ASPNETCORE_HTTPS_PORT=6006
       - ASPNETCORE_Kestrel__Certificates__Default__Password=P@ssw0rd
       - ASPNETCORE_Kestrel__Certificates__Default__Path=/app/certs/localhost.cert.pfx
@@ -241,6 +292,11 @@ services:
       - EventBusRetryCount=5
       - QueueName=Notification_Queue
       - RedisConnection=redis:6379
+      - JwtSettings__SecurityKey=VH8c5X1iI8Zm+Y4aFDCDCWSyKpOBzBVPtt0rtzCjExCeuE6dEnOPp3guWGGp1ZGipOtK93dS2JhZHv3G
+      - JwtSettings__Issuer=http://identity-service
+      - JwtSettings__SessionTimeStamp=120
+      - JwtSettings__AccessTokenExpiryMinutes=30
+      - JwtSettings__RefreshTokenExpiryDays=15
       # - MailSettings__DisplayName=PROMENTUM Administration
       # - MailSettings__EmailFrom=alva@PROMENTUM.com
       # - MailSettings__SmtpUser=alva@PROMENTUM.com
@@ -261,7 +317,7 @@ services:
       - rabbitmq
     environment:
       - ASPNETCORE_ENVIRONMENT=Development
-      - ASPNETCORE_URLS=https://+;http://+
+      - ASPNETCORE_URLS=https://+:6005;http://+:6105
       - Certificate_Path=/app/certs/localhost.cert.pfx
       - HTTP_PORT=8080
       - HTTPS_PORT=8443
@@ -274,6 +330,11 @@ services:
       - EventBusPassword=guest
       - EventBusRetryCount=5
       - QueueName=Resource_Queue
+      - JwtSettings__SecurityKey=VH8c5X1iI8Zm+Y4aFDCDCWSyKpOBzBVPtt0rtzCjExCeuE6dEnOPp3guWGGp1ZGipOtK93dS2JhZHv3G
+      - JwtSettings__Issuer=http://identity-service
+      - JwtSettings__SessionTimeStamp=120
+      - JwtSettings__AccessTokenExpiryMinutes=30
+      - JwtSettings__RefreshTokenExpiryDays=15
     ports:
       - "6005:8443"
       - "6105:8080"

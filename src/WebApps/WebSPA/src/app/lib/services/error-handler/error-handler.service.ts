@@ -1,16 +1,23 @@
 import { Injectable } from '@angular/core';
-import { BehaviorSubject } from 'rxjs';
+import { MessageService } from 'primeng/api';
 
 @Injectable({
   providedIn: 'root',
 })
 export class ErrorHandlerService {
-  private alertSubject = new BehaviorSubject<{ message: string; type: 'success' | 'error' | 'warning' } | null>(null);
-  alert$ = this.alertSubject.asObservable();
+  constructor(private messageService: MessageService) {}
+  showMessage(msg: { severity: string; summary: string; detail: string }): void {
+    // this.showMessage({ severity: 'success', summary: 'Success', detail: message });
 
-  // eslint-disable-next-line @typescript-eslint/explicit-function-return-type
-  showAlert(message: string, type: 'success' | 'error' | 'warning') {
-    this.alertSubject.next({ message, type });
-    setTimeout(() => this.alertSubject.next(null), 5000); // Hide alert after 5 seconds
+    this.messageService.add(msg);
+
+    // Automatically clear the message after 500ms
+    setTimeout(() => {
+      this.clearMessages();
+    }, 5000);
+  }
+
+  clearMessages(): void {
+    this.messageService.clear();
   }
 }

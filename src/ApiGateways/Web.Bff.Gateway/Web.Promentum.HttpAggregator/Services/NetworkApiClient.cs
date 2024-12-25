@@ -1,0 +1,105 @@
+﻿using System.Text.Json;
+using Amazon.Runtime.Credentials.Internal;
+using Microsoft.Extensions.Options;
+using Serilog;
+using Web.Promentum.HttpAggregator.Config;
+using Web.Promentum.HttpAggregator.Models;
+using Web.Promentum.HttpAggregator.Models.Enum;
+
+namespace Web.Promentum.HttpAggregator.Services
+{
+    public class NetworkApiClient: INetworkApiClient
+    {
+        private readonly HttpClient _apiClient;
+        private readonly ILogger<NetworkApiClient> _logger;
+        private readonly UrlsConfig _urls;
+
+        public NetworkApiClient(HttpClient apiClient, ILogger<NetworkApiClient> logger, IOptions<UrlsConfig> config)
+        {
+            _apiClient = apiClient;
+            _logger = logger;
+            _urls = config.Value;
+        }
+        
+        public async Task<ApiResponse<PagedResponse<UserProfileData>>> GetNetworkBasedOnQueryAsync(string userId, string? query, int? pageNumber, int? pageSize, SortbyOrder orderType, SearchType searchType)
+        {
+            var networkUrl = $"{_urls.NetworkApi}{UrlsConfig.NetworkOperations.GetUsersBasedOnQuery(userId, query, pageNumber, pageSize, orderType, searchType)}";
+
+            Log.Information("Get app users based on query: {query}", query);
+
+            try
+            {
+                var networkResponse = await _apiClient.GetAsync(networkUrl).ConfigureAwait(false);
+
+                if (!networkResponse.IsSuccessStatusCode)
+                {
+                    var responseContent = await networkResponse.Content.ReadAsStringAsync();
+                    Log.Error("Failed to retrieve users. Status Code: {statusCode}, Response: {responseContent}",
+                              networkResponse.StatusCode, responseContent);
+                    throw new HttpRequestException($"Error retrieving users: {responseContent}");
+                }
+                //networkResponse.EnsureSuccessStatusCode(); // Ensures HTTP status 200-299
+                var networkList = await DeserializeResponseAsync<PagedResponse<UserProfileData>>(networkResponse).ConfigureAwait(false);
+
+                var userProfileTasks = networkList.Data.Select(async item =>
+                {
+                    var userManagementUrl = $"{_urls.UserManagementApi}{UrlsConfig.UserManagementOperations.GetUserProfileById(item.Id.ToString())}";
+                    Log.Debug("Fetching profile for user ID: {id}", item.Id);
+
+                    var userManagementResponse = await _apiClient.GetAsync(userManagementUrl).ConfigureAwait(false);
+                    var status = item.Status;
+
+                    if (!userManagementResponse.IsSuccessStatusCode)
+                    {
+                        var responseContent = await userManagementResponse.Content.ReadAsStringAsync();
+                        Log.Error("Failed to retrieve users. Status Code: {statusCode}, Response: {responseContent}",
+                                  userManagementResponse.StatusCode, responseContent);
+                        throw new HttpRequestException($"Error retrieving users: {responseContent}");
+                    }
+                    else
+                    {
+                        var userProfileData = await DeserializeResponseAsync<ApiResponse<UserProfileData>>(userManagementResponse).ConfigureAwait(false);
+                        item = userProfileData.Data;
+                        item.Status = searchType == SearchType.community ? (UserStatus)status : UserStatus.Connected;
+                        userManagementResponse.EnsureSuccessStatusCode();
+                    }
+                    
+                    //item.Name = userProfileData.Data.Name;
+                    //item.CreatedOn = userProfileData.Data.CreatedOn;
+
+                    //if(userProfileData.Data.BusinessCompanyId != null)
+                    //{
+                    //    item.BusinessCompanyName = userProfileData.Data.BusinessCompanyName;
+                    //    item.BusinessCompanyPosition = userProfileData.Data.BusinessCompanyPosition;
+                    //}
+                    
+                    return item;
+                });
+
+                var updatedProfiles = await Task.WhenAll(userProfileTasks).ConfigureAwait(false);
+
+                Log.Information("User query results retrieved successfully for User ID: {userId}", userId);
+                return new ApiResponse<PagedResponse<UserProfileData>>(true, "User profile retrieved successfully", 
+                    new PagedResponse<UserProfileData>(updatedProfiles.Where(x =>x.IsActive == true), networkList.PageNumber, networkList.PageSize, networkList.TotalRecords));
+            }
+            catch (HttpRequestException httpEx)
+            {
+                Log.Error(httpEx, "HTTP request error while retrieving user profiles for User ID: {userId}", userId);
+                throw; // Optionally return a friendly error response
+            }
+            catch (Exception ex)
+            {
+                Log.Error(ex, "An error occurred while retrieving user profiles for User ID: {userId}", userId);
+                throw; // Consider throwing a custom exception or returning an error response
+            }
+        }
+
+        // Helper method to deserialize HTTP response content
+        private async Task<T> DeserializeResponseAsync<T>(HttpResponseMessage response)
+        {
+            response.EnsureSuccessStatusCode();
+            var responseData = await response.Content.ReadAsStringAsync();
+            return JsonSerializer.Deserialize<T>(responseData, new JsonSerializerOptions { PropertyNameCaseInsensitive = true });
+        }
+    }
+}

@@ -33,7 +33,7 @@ namespace Network.Infrastructure.Services
             _logger.LogInformation($"Fetching all connections by userId {userId}.");
             try
             {
-                var connections = await _context.Connects.Where(x => x.UserId == userId).ToListAsync();
+                var connections = await _context.Connects.Where(x => x.UserId == userId && x.IsActive == true).ToListAsync();
                 if (connections == null) throw new ApiException("connections not found", 404);
 
                 var connectDtos = _mapper.Map<ConnectDto>(connections);
@@ -87,10 +87,10 @@ namespace Network.Infrastructure.Services
 
         public async Task<ApiResponse<bool>> UpdateConnectionAsync(ConnectDto connectDto)
         {
-            _logger.LogInformation($"Updating connection with ID: {connectDto.Id}");
+            _logger.LogInformation($"Updating connection with senderId: {connectDto.UserId} connectId: {connectDto.ConnecetedUserId}");
             try
             {
-                var existingConnect = await _context.Connects.FindAsync(connectDto.Id);
+                var existingConnect = await _context.Connects.FirstOrDefaultAsync(x => x.UserId == connectDto.UserId && x.ConnecetedUserId == connectDto.ConnecetedUserId); ;
                 if (existingConnect == null) throw new ApiException("connection not found", 404);
 
                 _mapper.Map(connectDto, existingConnect);
@@ -102,7 +102,7 @@ namespace Network.Infrastructure.Services
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, $"An error occurred while updating the connection with ID: {connectDto.Id}");
+                _logger.LogError(ex, $"An error occurred while updating the connection with senderId: {connectDto.UserId} connectId: {connectDto.ConnecetedUserId}");
                 throw;
             }
         }

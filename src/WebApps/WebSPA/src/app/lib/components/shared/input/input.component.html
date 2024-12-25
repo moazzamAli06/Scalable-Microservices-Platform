@@ -2,9 +2,10 @@
   @if(type == 'textarea') {
   <textarea
     [name]="name"
+    [(ngModel)]="value"
     [id]="name"
-    (input)="onChange($any($event.target).value)"
-    (blur)="onTouched(); blur.emit()"
+    (input)="handleInputChange($event)"
+    (blur)="handleBlur()"
     [placeholder]="placeholder ? placeholder : ''"
     [ngClass]="
       controlDir.control?.invalid && controlDir.control?.touched
@@ -17,17 +18,19 @@
   }@else {
   <input
     [type]="type"
+    [(ngModel)]="value"
     [name]="name"
     [id]="name"
-    (input)="onChange($any($event.target).value)"
-    (blur)="onTouched(); blur.emit()"
+    [readOnly]="readOnly"
+    (input)="handleInputChange($event)"
+    (blur)="handleBlur()"
     [placeholder]="placeholder ? placeholder : ''"
     [ngClass]="
       controlDir.control?.invalid && controlDir.control?.touched
         ? 'border-red-500 focus:border-red-500'
-        : 'border-transparent'
+        : 'border-transparent' + class
     "
-    class="peer block w-full appearance-none rounded-lg bg-white px-5 pb-3 pt-7 text-dark focus:border-transparent focus:outline-none focus:ring-0 sm:text-sm sm:leading-6 md:text-base"
+    class="peer block w-full appearance-none rounded-lg px-5 pb-3 pt-7 text-dark focus:border-transparent focus:outline-none focus:ring-0 sm:text-sm sm:leading-6 md:text-base"
   />
   }
   <label

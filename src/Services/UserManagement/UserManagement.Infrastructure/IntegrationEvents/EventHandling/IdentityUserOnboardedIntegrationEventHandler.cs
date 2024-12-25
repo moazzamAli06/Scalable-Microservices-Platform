@@ -44,8 +44,7 @@ namespace UserManagement.Infrastructure.IntegrationEvents.EventHandling
                         CreatedOn = DateTimeOffset.UtcNow,
                         CreatedBy = new Guid(@event.UserId),
                         ModifiedOn = DateTimeOffset.UtcNow,
-                        IsActive = true,
-                        ProfileVisibility = Visibility.Anyone
+                        IsActive = true
                     };
                     await _context.Users.AddAsync(newUser);
                     await _context.SaveChangesAsync();

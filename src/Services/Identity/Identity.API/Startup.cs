@@ -3,6 +3,7 @@ using HealthChecks.UI.Client;
 using Identity.API.Filters;
 using Identity.Application.Common.Handlers;
 using Identity.Infrastructure.Extensions;
+using Identity.Infrastructure.IntegrationEvents.EventHandling;
 using Identity.Infrastructure.IntegrationEvents.Events;
 using Identity.Infrastructure.Services;
 using Identity.Persistence.Seeds;
@@ -47,7 +48,7 @@ namespace Identity.API
             services.ConfigureRedisCache(Environment, Configuration);
 
             // Configuring CORS policies
-            services.ConfigureCorsPolicy(Configuration, "AllowAll");
+            services.ConfigureCorsPolicy(Configuration, "AllowSpecificOrigins");
 
             // Seeding data
             services.CheckAndSeedData(Program.IsStartedWithMain);
@@ -99,11 +100,6 @@ namespace Identity.API
 
         public void Configure(IApplicationBuilder app)
         {
-            // Using CORS policy
-            //app.UseCors(PolicyNames.AllowAll);
-            app.UseCors("AllowAll");
-
-
             // Request logging
             app.ConfigureRequestLogging();
 
@@ -119,6 +115,10 @@ namespace Identity.API
 
             // Using routing
             app.UseRouting();
+
+            // Using CORS policy
+            //app.UseCors(PolicyNames.AllowAll);
+            app.UseCors("AllowSpecificOrigins");
 
             // Using Authentication and Authorization
             app.UseAuthentication();
@@ -138,6 +138,14 @@ namespace Identity.API
                 //endpoints.MapGrpcService<UserService>();
                 endpoints.MapDefaultControllerRoute();
             });
+            ConfigureEventBus(app);
+        }
+
+        private void ConfigureEventBus(IApplicationBuilder app)
+        {
+            var eventBus = app.ApplicationServices.GetRequiredService<IEventBus>();
+
+            eventBus.Subscribe<UpdateUserNameIntegrationEvent, UpdateUserNameIntegrationEventHandler>();
         }
     }
 }

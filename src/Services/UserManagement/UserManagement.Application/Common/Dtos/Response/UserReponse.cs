@@ -13,18 +13,22 @@ namespace UserManagement.Application.Common.Dtos.Response
         public string Name { get; set; }
         public string? Headline { get; set; }
         public string? PhoneNumber { get; set; }
+        public string? BusinessCompanyName { get; set; }
+        public string? BusinessCompanyPosition { get; set; }
         public string? LinkedInUrl { get; set; }
         public string? FacebookUrl { get; set; }
         public string? InstaUrl { get; set; }
         public string? TwitterUrl { get; set; }
         public string? ImageUrl { get; set; }
-        public Visibility ProfileVisibility { get; set; } = Visibility.Anyone;
+        public Visibility ProfileImageVisibility { get; set; } = Visibility.Anyone;
+        public Visibility EmailVisibility { get; set; } = Visibility.Anyone;
+        public Visibility PhoneNumberVisibility { get; set; } = Visibility.Anyone;
+        public Visibility UserInterestVisibility { get; set; } = Visibility.Anyone;
         public bool IsBusinessPartner { get; set; }
         public Guid? AdvisorId { get; set; }
-        public bool IsEmailVisible { get; set; }
-        public bool IsPhoneNumberVisible { get; set; }
-        public bool IsSocialMediaUrlVisible { get; set; }
         public bool IsActive { get; set; }
+        public Guid? BusinessCompanyId { get; set; }
+        public Guid? HoldingCompanyId { get; set; }
         public DateTimeOffset? CreatedOn { get; set; }
         public DateTimeOffset? ModifiedOn { get; set; }
         public string? Bio { get; set; }

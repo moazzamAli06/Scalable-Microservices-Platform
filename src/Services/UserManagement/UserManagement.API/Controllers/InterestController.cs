@@ -63,6 +63,46 @@ namespace UserManagement.API.Controllers
             var result = await _interestService.DeleteInterestAsync(id);
             return result.Success ? Ok(result) : NotFound(result.Message);
         }
+
+        [HttpPost("updateInterestImage/{interestId}")]
+        public async Task<IActionResult> updateInterestImage(Guid interestId, IFormFile? image)
+        {
+            if (image == null || image.Length == 0)
+            {
+                return BadRequest("No image uploaded");
+            }
+
+            _logger.LogInformation($"Going to upload interest for interestId = {interestId}");
+
+            var result = await _interestService.UpdateInterestImage(interestId, image);
+
+            return result.Success ? Ok(result) : NotFound(result.Message);
+        }
+
+        [HttpDelete("removeImage/{interestId}")]
+        public async Task<IActionResult> RemoveImage(Guid interestId)
+        {
+            _logger.LogInformation($"Going to delete image for interestId = {interestId}");
+
+            try
+            {
+                bool result = await _interestService.RemoveImage(interestId);
+                if (result)
+                {
+
+                    return Ok("Image removed successfully");
+                }
+                else
+                {
+                    return NotFound("Image not found");
+                }
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "An error occurred while removing the interest");
+                return StatusCode(StatusCodes.Status500InternalServerError, "An error occurred while removing the interest");
+            }
+        }
     }
 
 }

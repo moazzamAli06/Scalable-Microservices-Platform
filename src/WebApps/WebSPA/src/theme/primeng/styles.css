@@ -64,3 +64,57 @@
 .p-accordion-content {
   @apply px-0;
 }
+
+p-messages.p-element {
+  @apply w-full;
+}
+
+.p-message-wrapper {
+  @apply p-3;
+}
+
+.p-message-icon {
+  @apply flex;
+}
+
+.p-message.p-message-error {
+  @apply my-2;
+}
+
+.p-multiselect {
+  height: auto;
+  min-height: 66px;
+}
+
+.p-multiselect-token {
+  margin-bottom: 0.5rem;
+}
+
+.p-multiselect-token-label {
+  max-width: initial;
+}
+
+.p-multiselect-label {
+  white-space: initial;
+  overflow: initial;
+  text-overflow: initial;
+}
+
+.p-inputwrapper-filled .p-multiselect.p-multiselect-chip .p-multiselect-label,
+.p-float-label .p-inputtext {
+  @apply pt-8;
+  @apply pl-5;
+}
+.p-float-label input:focus ~ label,
+.p-float-label input.p-filled ~ label,
+.p-float-label textarea:focus ~ label,
+.p-float-label textarea.p-filled ~ label,
+.p-float-label .p-inputwrapper-focus ~ label,
+.p-float-label .p-inputwrapper-filled ~ label {
+  @apply top-5 text-xs text-secondary transition-all duration-300 ease-in-out;
+}
+
+.p-float-label > label {
+  @apply left-5 text-base text-grayDark transition-all duration-300 ease-in-out;
+  line-height: 1rem;
+}

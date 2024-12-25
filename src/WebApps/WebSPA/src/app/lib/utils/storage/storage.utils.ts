@@ -1,5 +1,6 @@
 import { StorageObjectData, StorageObjectType } from './storage.types';
 import { jwtDecode } from 'jwt-decode';
+import { UserProfile } from '@lib/interfaces';
 
 type StorageOptions = {
   api?: 'LocalStorage' | 'SessionStorage';
@@ -48,9 +49,28 @@ function decodeToken(token: string): any {
 }
 
 // TODO: BE has to remove this long key string from the token and send only the sid, name, email, etc.
+function getSessionId(): string {
+  const decodedToken = decodeToken(storage.getItem('appSession')?.accessToken as string);
+  return decodedToken['http://schemas.xmlsoap.org/ws/2005/05/identity/claims/sid'];
+}
+
 function getUserId(): string {
   const decodedToken = decodeToken(storage.getItem('appSession')?.accessToken as string);
   return decodedToken['sub'];
+}
+
+function getUserName(): string {
+  const decodedToken = decodeToken(storage.getItem('appSession')?.accessToken as string);
+  return decodedToken['http://schemas.xmlsoap.org/ws/2005/05/identity/claims/name'];
+}
+
+function getUserEmail(): string {
+  const decodedToken = decodeToken(storage.getItem('appSession')?.accessToken as string);
+  return decodedToken['http://schemas.xmlsoap.org/ws/2005/05/identity/claims/emailaddress'];
+}
+
+function getUserInfo(): UserProfile {
+  return storage.getItem('userInfo') as UserProfile;
 }
 
 export const storage = {
@@ -59,5 +79,9 @@ export const storage = {
   removeItem,
   clear,
   decodeToken,
+  getSessionId,
   getUserId,
+  getUserName,
+  getUserEmail,
+  getUserInfo
 };

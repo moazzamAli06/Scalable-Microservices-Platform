@@ -1,0 +1,132 @@
+﻿using Microsoft.Extensions.Options;
+using Serilog;
+using System.Text.Json;
+using Web.Promentum.HttpAggregator.Config;
+using Web.Promentum.HttpAggregator.Models;
+
+namespace Web.Promentum.HttpAggregator.Services
+{
+    public class UserManagementApiClient: IUserManagementApiClient
+    {
+        private readonly HttpClient _apiClient;
+        private readonly ILogger<UserManagementApiClient> _logger;
+        private readonly UrlsConfig _urls;
+
+        public UserManagementApiClient(HttpClient httpClient, ILogger<UserManagementApiClient> logger, IOptions<UrlsConfig> config)
+        {
+            _apiClient = httpClient;
+            _logger = logger;
+            _urls = config.Value;
+        }
+        public async Task<ApiResponse<UserProfileCollection>> GetUserProfileAsync(string userId)
+        {
+            // Initialize user profile collection for aggregated response
+            var userProfileCollection = new UserProfileCollection();
+            var serviceCollection = new List<ServiceDto>();
+            // Log start of profile retrieval
+            Log.Information("Starting user profile retrieval for User ID: {UserId}", userId);
+
+            try
+            {
+                // Prepare all URLs
+                var interestsUrl = $"{_urls.UserManagementApi}{UrlsConfig.UserManagementOperations.GetInterests(1, 1000)}";
+                var industriesUrl = $"{_urls.UserManagementApi}{UrlsConfig.UserManagementOperations.GetIndustries(1, 1000)}";
+                var userProfileUrl = $"{_urls.UserManagementApi}{UrlsConfig.UserManagementOperations.GetUserProfileById(userId)}";
+                var userCompaniesUrl = $"{_urls.UserManagementApi}{UrlsConfig.UserManagementOperations.GetUserCompanies(userId)}";
+                var userInterestsUrl = $"{_urls.UserManagementApi}{UrlsConfig.UserManagementOperations.GetUserInterestByUserId(userId)}";
+
+                // Send all requests in parallel to optimize response time
+                var interestTask = _apiClient.GetAsync(interestsUrl);
+                var industryTask = _apiClient.GetAsync(industriesUrl);
+                var userProfileTask = _apiClient.GetAsync(userProfileUrl);
+                var userCompaniesTask = _apiClient.GetAsync(userCompaniesUrl);
+                var userInterestsTask = _apiClient.GetAsync(userInterestsUrl);
+
+                // Wait for all requests to complete
+                await Task.WhenAll(interestTask, industryTask, userProfileTask, userCompaniesTask, userInterestsTask);
+
+                // Process responses for each task
+                var interestList = await DeserializeResponseAsync<PagedResponse<InterestData>>(interestTask.Result);
+                var industryList = await DeserializeResponseAsync<PagedResponse<IndustryData>>(industryTask.Result);
+                var userProfile = await DeserializeResponseAsync<ApiResponse<UserProfileData>>(userProfileTask.Result);
+                var companyList = await DeserializeResponseAsync<ApiResponse<List<CompanyProfileData>>>(userCompaniesTask.Result);
+                var userInterestList = await DeserializeResponseAsync<ApiResponse<List<UserInterestDto>>>(userInterestsTask.Result);
+
+                // Populate UserProfileCollection with the retrieved data
+                userProfileCollection.UserInfo = userProfile.Data ?? null;
+                userProfileCollection.HoldingCompany = companyList.Data?.SingleOrDefault(x => x.CompanyType == CompanyType.Holding);
+                userProfileCollection.BusinessCompany = companyList.Data?.SingleOrDefault(x => x.CompanyType == CompanyType.Business);
+                userProfileCollection.Interests = interestList.Data?.Where(x => x.IsActive == true && x.IsDeleted == false).ToList();
+                userProfileCollection.Industries = industryList.Data?.ToList();
+                userProfileCollection.UserInterests = userInterestList.Data?.ToList();
+
+                // Log successful retrieval
+                Log.Information("User profile retrieved successfully for User ID: {UserId}", userId);
+
+                if(industryList != null)
+                {
+                    foreach (var item in industryList.Data)
+                    {
+                        foreach(var innerItem in item.Services)
+                        {
+                            serviceCollection.Add(new ServiceDto
+                            {
+                                Id = innerItem.Id,
+                                Title = innerItem.Title,
+                                IndustryId = item.Id
+                            });
+                        }
+                    }
+                }
+
+                if(userProfileCollection.BusinessCompany != null)
+                {
+                    userProfileCollection.UserInfo.BusinessCompanyId = userProfileCollection.BusinessCompany.Id;
+
+                    foreach (var item in userProfileCollection.BusinessCompany.CompanyIndustries)
+                    {
+                        item.Title = industryList.Data.FirstOrDefault(x => x.Id == item.IndustryId).Title;
+                        foreach (var innerItem in item.CompanyServices)
+                        {
+                            innerItem.Title = serviceCollection.FirstOrDefault(x => x.Id == innerItem.ServiceId).Title;
+                        }
+
+                    }
+                }
+
+                if(userProfileCollection.HoldingCompany != null)
+                {
+                    userProfileCollection.UserInfo.HoldingCompanyId = userProfileCollection.HoldingCompany.Id;
+                    
+                    foreach (var item in userProfileCollection.HoldingCompany.CompanyIndustries)
+                    {
+                        item.Title = industryList.Data.FirstOrDefault(x => x.Id == item.IndustryId).Title;
+                        foreach (var innerItem in item.CompanyServices)
+                        {
+                            innerItem.Title = serviceCollection.FirstOrDefault(x => x.Id == innerItem.ServiceId).Title;
+                        }
+
+                    }
+                }
+
+                // Return the successful response
+                return new ApiResponse<UserProfileCollection>(true, "User profile retrieved successfully", userProfileCollection);
+            }
+            catch (Exception ex)
+            {
+                // Log the exception and return an error response
+                Log.Error(ex, "An error occurred while retrieving user profile for User ID: {UserId}", userId);
+                return new ApiResponse<UserProfileCollection>(false, "An error occurred while retrieving the user profile", null);
+            }
+        }
+
+        // Helper method to deserialize HTTP response content
+        private async Task<T> DeserializeResponseAsync<T>(HttpResponseMessage response)
+        {
+            response.EnsureSuccessStatusCode();
+            var responseData = await response.Content.ReadAsStringAsync();
+            return JsonSerializer.Deserialize<T>(responseData, new JsonSerializerOptions { PropertyNameCaseInsensitive = true });
+        }
+
+    }
+}

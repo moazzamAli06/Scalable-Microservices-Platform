@@ -1,4 +1,6 @@
-﻿using Microsoft.AspNetCore.SignalR;
+﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.SignalR;
+using Microsoft.Extensions.Logging;
 using Promentum.SignalR;
 using System;
 using System.Collections.Generic;
@@ -8,10 +10,11 @@ using System.Threading.Tasks;
 
 namespace Notification.Infrastructure.Services
 {
+    [Authorize]
     public class NotificationHub : BaseHub
     {
-        public NotificationHub(IUserConnectionManager userConnectionManager)
-            : base(userConnectionManager)
+        public NotificationHub(IUserConnectionManager userConnectionManager, ILogger<NotificationHub> logger)
+            : base(userConnectionManager, logger)
         {
         }
 

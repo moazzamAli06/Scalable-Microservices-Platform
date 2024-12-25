@@ -1,0 +1,23 @@
+@if(type === 'card'){
+<div class="mb-6 grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3" [ngClass]="for">
+  @for (item of placeholders; track $index) {
+  <div class="skeleton-card h-full w-full rounded-lg bg-white p-6 text-sm shadow-xl">
+    @if (for === 'account' || for === 'network') {
+    <div class="skeleton-circle"></div>
+    }
+    <div class="skeleton-line"></div>
+    <div class="skeleton-line short"></div>
+    <div class="skeleton-line"></div>
+    @if (for === 'network') {
+    <div class="skeleton-line btn"></div>
+    }
+  </div>
+  }
+</div>
+} @if(type === 'circle') {
+<div class="flex justify-center gap-4">
+  @for (item of placeholders; track $index) {
+  <div class="skeleton-circle"></div>
+  }
+</div>
+}

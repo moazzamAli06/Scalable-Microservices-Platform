@@ -17,9 +17,24 @@ export const routes: Routes = [
     loadComponent: async () => (await import('./edit-profile/edit-profile.component')).EditProfileComponent,
   },
   {
-    path: 'edit-business',
+    path: 'edit-business/:id',
     title: 'Edit Business',
     loadComponent: async () => (await import('./edit-business/edit-business.component')).EditBusinessComponent,
+  },
+  {
+    path: 'add-business',
+    title: 'Add Business',
+    loadComponent: async () => (await import('./edit-business/edit-business.component')).EditBusinessComponent,
+  },
+  {
+    path: 'edit-holding/:id',
+    title: 'Edit Holding Company',
+    loadComponent: async () => (await import('./holding-company/holding-company.component')).HoldingCompanyComponent,
+  },
+  {
+    path: 'add-holding',
+    title: 'Edit Holding Company',
+    loadComponent: async () => (await import('./holding-company/holding-company.component')).HoldingCompanyComponent,
   },
   {
     path: 'appearance',

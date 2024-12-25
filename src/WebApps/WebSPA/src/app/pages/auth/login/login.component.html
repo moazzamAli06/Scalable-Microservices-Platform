@@ -4,7 +4,7 @@
     <app-auth-page-title [title]="'auth.login.title' | translate" [titleClass]="'md:text-4xl'">
       {{ 'auth.login.description.content' | translate }}
     </app-auth-page-title>
-    <app-alert *ngIf="alertMessage" class="w-full" [message]="alertMessage" [type]="alertType"></app-alert>
+    <p-messages [closable]="false"></p-messages>
 
     <form class="mt-8 flex w-full flex-col gap-4 text-left" [formGroup]="loginForm" (ngSubmit)="onSubmit()">
       <app-input

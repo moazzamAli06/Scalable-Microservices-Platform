@@ -19,12 +19,12 @@ namespace UserManagement.Application.Common.Dtos
         public string? InstaUrl { get; set; }
         public string? TwitterUrl { get; set; }
         public string? ImageUrl { get; set; }
-        public Visibility ProfileVisibility { get; set; } = Visibility.Anyone;
+        public Visibility ProfileImageVisibility { get; set; } = Visibility.Anyone;
+        public Visibility EmailVisibility { get; set; } = Visibility.Anyone;
+        public Visibility PhoneNumberVisibility { get; set; } = Visibility.Anyone;
+        public Visibility UserInterestVisibility { get; set; } = Visibility.Anyone;
         public bool IsBusinessPartner { get; set; }
         public Guid? AdvisorId { get; set; }
-        public bool IsEmailVisible { get; set; }
-        public bool IsPhoneNumberVisible { get; set; }
-        public bool IsSocialMediaUrlVisible { get; set; }
         public bool IsActive { get; set; }
         public Guid? CreatedBy { get; set; }
         public DateTimeOffset? CreatedOn { get; set; }
@@ -70,7 +70,17 @@ namespace UserManagement.Application.Common.Dtos
         public Guid CompanyId { get; set; }
         public Guid ServiceId { get; set; }
     }
-
+    public record CompanyServiceRequest
+    {
+        public Guid? CompanyId { get; set; }
+        public Guid ServiceId { get; set; }
+    }
+    public record CompanyIndustryRequest
+    {
+        public Guid? CompanyId { get; set; }
+        public Guid IndustryId { get; set; }
+        public ICollection<CompanyServiceRequest>? CompanyServices { get; set; }
+    }
     public record CompanyIndustryDto
     {
         public Guid CompanyId { get; set; }
@@ -137,6 +147,7 @@ namespace UserManagement.Application.Common.Dtos
     {
         Email,
         PhoneNumber,
-        SocailMediaUrl
+        ProfileImage,
+        UserInterests
     }
 }

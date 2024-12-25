@@ -101,9 +101,25 @@
                   "with": "src/environments/environment.dev.ts"
                 }
               ]
+            },
+            "localhost": {
+              "buildOptimizer": false,
+              "optimization": false,
+              "vendorChunk": true,
+              "outputHashing": "media",
+              "extractLicenses": false,
+              "sourceMap": true,
+              "namedChunks": true,
+              "aot": false,
+              "fileReplacements": [
+                {
+                  "replace": "src/environments/environment.ts",
+                  "with": "src/environments/environment.ts"
+                }
+              ]
             }
           },
-          "defaultConfiguration": "production"
+          "defaultConfiguration": "localhost"
         },
         "serve": {
           "builder": "@angular-devkit/build-angular:dev-server",
@@ -114,11 +130,17 @@
             "production": {
               "browserTarget": "WebSPA:build:production"
             },
+            "staging": {
+              "browserTarget": "WebSPA:build:staging"
+            },
             "development": {
               "browserTarget": "WebSPA:build:development"
+            },
+            "localhost": {
+              "browserTarget": "WebSPA:build:localhost"
             }
           },
-          "defaultConfiguration": "development"
+          "defaultConfiguration": "localhost"
         },
         "extract-i18n": {
           "builder": "@angular-devkit/build-angular:extract-i18n",
