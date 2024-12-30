@@ -93,7 +93,7 @@ namespace Network.API.Controllers
 
             _logger.LogInformation("API call: UpdateInvitationRequest with ID: {userId}", userId);
 
-            var result = await _invitationRequestService.UpdateInvitationRequestAsync(invitationRequestDto);
+            var result = await _invitationRequestService.UpdateInvitationRequestAsync(userId, invitationRequestDto);
 
             if (!result.Success)
             {

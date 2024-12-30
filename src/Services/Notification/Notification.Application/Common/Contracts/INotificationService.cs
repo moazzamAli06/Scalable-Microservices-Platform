@@ -11,7 +11,7 @@ namespace Notification.Application.Common.Contracts
     public interface INotificationService
     {
         Task NotifyUserAsync(string userId, string message);
-        Task<ApiResponse<IEnumerable<NotificationDto>>> GetNotificationsAsync(int pageNumber, int pageSize);
+        Task<ApiResponse<IEnumerable<NotificationDto>>> GetNotificationsAsync(string userId,int pageNumber, int pageSize);
         Task<ApiResponse<NotificationDto>> GetNotificationByIdAsync(Guid id);
         Task<ApiResponse<NotificationDto>> CreateNotificationAsync(NotificationDto notificationDto);
         Task<ApiResponse<NotificationDto>> UpdateNotificationAsync(NotificationDto notificationDto);

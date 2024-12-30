@@ -8,11 +8,13 @@ namespace Network.Infrastructure.IntegrationEvents.Events
     public record InvitationSentIntegrationEvent : IntegrationEvent
     {
         public string ConnectedUserId { get; set; }
+        public string Email { get; set; }
         public string Content { get; set; }
 
-        public InvitationSentIntegrationEvent(string connectedUserId, string content)
+        public InvitationSentIntegrationEvent(string connectedUserId, string email, string content)
         {
             ConnectedUserId = connectedUserId;
+            email = email;
             Content = content;
         }
     }

@@ -20,10 +20,10 @@ namespace Notification.API.Controllers
         }
 
         [HttpGet]
-        public async Task<IActionResult> GetNotifications([FromQuery] int pageNumber = 1, [FromQuery] int pageSize = 10)
+        public async Task<IActionResult> GetNotifications(string userId, [FromQuery] int pageNumber = 1, [FromQuery] int pageSize = 10)
         {
             _logger.LogInformation("Fetching notifications");
-            var response = await _notificationService.GetNotificationsAsync(pageNumber, pageSize);
+            var response = await _notificationService.GetNotificationsAsync(userId, pageNumber, pageSize);
             return response.Success ? Ok(response) : StatusCode(500, response);
         }
 

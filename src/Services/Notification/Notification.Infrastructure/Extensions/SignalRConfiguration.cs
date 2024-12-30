@@ -13,6 +13,7 @@ using Notification.Infrastructure.Services;
 using Microsoft.Extensions.Hosting.Internal;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.Extensions.Hosting;
+using Notification.Application.Common.Contracts;
 
 namespace Notification.Infrastructure.Extensions
 {
@@ -50,7 +51,7 @@ namespace Notification.Infrastructure.Extensions
             .AddStackExchangeRedis(sp => ConnectionMultiplexer.Connect(options));
 
             services.AddSingleton<IUserConnectionManager, RedisUserConnectionManager>();
-            services.AddScoped<NotificationHub>();
+            services.AddScoped<INotificationHub, NotificationHub>();
 
             return services;
         }

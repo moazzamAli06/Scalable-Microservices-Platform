@@ -14,9 +14,20 @@ namespace Notification.Domain.Entities
         public string Title { get; set; }
         public string Details { get; set; }
         public bool IsRead { get; set; }
-        public int Type { get; set; }
+        public NotificationType Type { get; set; }
         [ForeignKey(nameof(UserId))]
         public virtual User User { get; set; }
 
+    }
+
+    public enum NotificationType
+    {
+        WelcomeGreetings,
+        InviteToConnect,
+        IniteAccepted,
+        MessageReceived,
+        AdvisorAssigned,
+        ResourceRecommendation,
+        Recommendation
     }
 }
