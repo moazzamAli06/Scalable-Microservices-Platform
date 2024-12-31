@@ -62,6 +62,10 @@ export class MessagingService {
     this.activeUser.next(user);
   }
 
+  setChatWindowState(){
+    this.activeUser.next(null);
+  }
+
   getActiveUser() {
     return this.activeUser.asObservable();
   }
