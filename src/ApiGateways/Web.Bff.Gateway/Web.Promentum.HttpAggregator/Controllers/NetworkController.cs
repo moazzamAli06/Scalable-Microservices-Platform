@@ -39,5 +39,26 @@ namespace Web.Promentum.HttpAggregator.Controllers
 
             return Ok(networkCollection);
         }
+
+        [Route("{userId:guid}/connectedUsers")]
+        [HttpGet]
+        [ProducesResponseType((int)HttpStatusCode.BadRequest)]
+        [ProducesResponseType(typeof(ApiResponse<PagedResponse<UserProfileData>>), (int)HttpStatusCode.OK)]
+        public async Task<IActionResult> GetConnectedUsersAsync(Guid userId, string? query, int? pageNumber = 1, int? pageSize = 10)
+        {
+            if (string.IsNullOrWhiteSpace(userId.ToString()))
+            {
+                return BadRequest("Need a valid userId");
+            }
+            // Get the basket data and build a order draft based on it
+            var networkCollection = await _networkApiClient.GetConnectedUsersAsync(userId.ToString(), query, pageNumber, pageSize);
+
+            if (networkCollection == null)
+            {
+                return BadRequest($"No user found for id {userId}");
+            }
+
+            return Ok(networkCollection);
+        }
     }
 }

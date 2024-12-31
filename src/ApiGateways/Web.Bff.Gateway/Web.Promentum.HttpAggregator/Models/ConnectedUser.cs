@@ -1,0 +1,20 @@
+﻿namespace Web.Promentum.HttpAggregator.Models
+{
+    public class ConnectedUser
+    {
+        public Guid Id { get; set; }
+        public string Email { get; set; }
+        public string Name { get; set; }
+        public string? ImageUrl { get; set; }
+        public string LastMessage { get; set; }
+        public bool IsActive { get; set; }
+        public OnlineStatus? Status { get; set; }
+        public DateTimeOffset? LastConversationTime { get; set; }
+    }
+    public enum OnlineStatus
+    {
+        Online,
+        Away,
+        Offline
+    }
+}
