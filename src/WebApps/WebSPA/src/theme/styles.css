@@ -15,3 +15,12 @@
 @import './tailwindcss/utilities.css';
 @import './03-utilities/border.css';
 @import './primeng/styles.css';
+
+
+/* color utilities */
+.bg--gray--400{
+  background: #f4f3f3;;
+}
+.bg--light--sky{
+    background: #9cb6e14e;
+}
