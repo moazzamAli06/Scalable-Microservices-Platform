@@ -1,11 +1,8 @@
 import { AfterViewInit, Component, ElementRef, OnInit, ViewChild } from '@angular/core';
-import { MessagingService } from '@lib/services';
-import { NetworkUser } from '@lib/interfaces';
+import { MessagingService, ErrorHandlerService } from '@lib/services';
+import { ConnectedUser,NetworkChatPayload, Message } from '@lib/interfaces';
 import { CommonModule } from '@angular/common';
-
-interface SinglePersonChat{
-
-}
+import { storage } from '@lib/utils';
 
 @Component({
   selector: 'app-chatboxtab',
@@ -15,17 +12,53 @@ interface SinglePersonChat{
   styleUrl: './chatboxtab.component.css'
 })
 export class ChatboxtabComponent implements OnInit, AfterViewInit{
+  isLoading = false;
   isCollapsed = true;
-  activeUser: NetworkUser | null = null;
-  newMessage = '';
+  currentPage = 1;
+  itemsPerPage = 12;
+  totalItems = 0; // For example, set the total items count from an API
+  totalPages = Math.ceil(this.totalItems / this.itemsPerPage);
+  currentUserId = storage.getUserId();
+  activeUser: ConnectedUser | null = null;
+  newMessage: string = '';
+  chat: Message[] = [];
   @ViewChild('contentContainer', { static: false }) contentContainer!: ElementRef;
   isContentOverflowing = false;
 
-  constructor(private messagingService: MessagingService) {}
+  constructor(private messagingService: MessagingService,
+    private _errorHandler: ErrorHandlerService
+  ) {}
 
   ngOnInit() {
     this.messagingService.getActiveUser().subscribe((user) => {
       this.activeUser = user;
+      if(user){
+        const payload: NetworkChatPayload = {
+              userId: storage.getUserId(),
+              connectedUserId: user.id,
+              pageNumber: this.currentPage,
+              pageSize: this.itemsPerPage
+            };
+
+        this.messagingService.getUserMessages(payload).subscribe({
+          next: response => {
+            if (response.data) {
+              response.data.forEach(chatItem => {
+                // Process each chat item here if needed
+                this.chat.unshift(chatItem);
+              });
+              this.totalItems = response.totalRecords;
+              this.currentPage = response.pageNumber;
+              this.totalPages = Math.ceil(this.totalItems / this.itemsPerPage);
+              this.isLoading = false;
+            }
+          },
+          error: err => {
+            this.isLoading = false;
+            this._errorHandler.showMessage({ severity: 'error', summary: '', detail: err.message });
+          },
+        });
+      }
     });
   }
 
@@ -38,14 +71,23 @@ export class ChatboxtabComponent implements OnInit, AfterViewInit{
     this.isContentOverflowing = contentElement.scrollHeight > contentElement.clientHeight;
   }
 
-  sendMessage() {
+  onScrollUp(event: any): void {
+    const scrollTop = event.target.scrollTop;
+    if (scrollTop === 0 && !this.isLoading) {
+      //this.loadPreviousMessages();
+    }
+  }
+
+  onSendMessage() {
     if (this.activeUser && this.newMessage.trim()) {
-      this.activeUser.messages.push({
-        sender: 'Me',
-        content: this.newMessage,
-        timestamp: new Date(),
+      this.chat.unshift({
+        id:'',
+        senderId : this.currentUserId,
+        receiverId: this.activeChatUser.id,
+        messageText: this.newMessage.trim(),
+        createdAt: new Date(),
+        isRead: true
       });
-      this.newMessage = '';
     }
   }
 

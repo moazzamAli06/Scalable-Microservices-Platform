@@ -1,64 +1,27 @@
 import { Injectable } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
 import { BehaviorSubject } from 'rxjs';
-import { NetworkUser } from '@lib/interfaces';
+import { environment } from '@env/environment';
+import { ConnectedUser, NetworkChatPayload, MessageResponse } from '@lib/interfaces';
+import { ApiResponse } from '@lib/interfaces/apiResponse';
+import { Observable } from 'rxjs';
 
 
 @Injectable({
   providedIn: 'root'
 })
 export class MessagingService {
-
-  private users: NetworkUser[] = [
-    {
-      id: '1',
-      name: 'Albert White',
-      imageUrl: 'https://storage.googleapis.com/a1aa/image/bkGOFtNUzfwVRacaDfliX78jTJj1PY5E0zlbjz7fKDAfdC7PB.jpg',
-      lastMessage: 'The investment landscape can be extremely dynamic...',
-      messages: [
-        { sender: 'Albert White', content: 'Hello!', timestamp: new Date() },
-        { sender: 'Me', content: 'Hi Albert!', timestamp: new Date() },
-      ],
-    },
-    {
-      id: '2',
-      name: 'John Cena',
-      imageUrl: 'https://storage.googleapis.com/a1aa/image/bkGOFtNUzfwVRacaDfliX78jTJj1PY5E0zlbjz7fKDAfdC7PB.jpg',
-      lastMessage: 'The investment landscape can be extremely dynamic...',
-      messages: [
-        { sender: 'Albert White', content: 'Hello!', timestamp: new Date() },
-        { sender: 'Me', content: 'Hi Albert!', timestamp: new Date() },
-      ],
-    },
-    {
-      id: '3',
-      name: 'Emma Watson',
-      imageUrl: 'https://storage.googleapis.com/a1aa/image/bkGOFtNUzfwVRacaDfliX78jTJj1PY5E0zlbjz7fKDAfdC7PB.jpg',
-      lastMessage: 'The investment landscape can be extremely dynamic...',
-      messages: [
-        { sender: 'Albert White', content: 'Hello!', timestamp: new Date() },
-        { sender: 'Me', content: 'Hi Albert!', timestamp: new Date() },
-      ],
-    },
-    {
-      id: '4',
-      name: 'Maria Latin',
-      imageUrl: 'https://storage.googleapis.com/a1aa/image/bkGOFtNUzfwVRacaDfliX78jTJj1PY5E0zlbjz7fKDAfdC7PB.jpg',
-      lastMessage: 'The investment landscape can be extremely dynamic...',
-      messages: [
-        { sender: 'Albert White', content: 'Hello!', timestamp: new Date() },
-        { sender: 'Me', content: 'Hi Albert!', timestamp: new Date() },
-      ],
-    },
-
+  constructor(private http: HttpClient) {}
+  private users: ConnectedUser[] = [
   ];
 
-  private activeUser = new BehaviorSubject<NetworkUser | null>(null);
+  private activeUser = new BehaviorSubject<ConnectedUser | null>(null);
 
   getUsers() {
     return this.users;
   }
 
-  setActiveUser(user: NetworkUser) {
+  setActiveUser(user: ConnectedUser) {
     this.activeUser.next(user);
   }
 
@@ -69,4 +32,10 @@ export class MessagingService {
   getActiveUser() {
     return this.activeUser.asObservable();
   }
+
+  getUserMessages(payload: NetworkChatPayload): Observable<MessageResponse> {
+      return this.http.get<MessageResponse>(
+        `${environment.API_BASE_URL}/net/message?userId=${payload.userId}&connectedUserId=${payload.connectedUserId}&pageNumber=${payload.pageNumber}&pageSize=${payload.pageSize}`,
+      );
+    }
 }

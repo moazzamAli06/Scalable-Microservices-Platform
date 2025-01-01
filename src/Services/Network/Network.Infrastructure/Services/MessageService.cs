@@ -34,7 +34,8 @@ namespace Network.Infrastructure.Services
             _logger.LogInformation("Fetching all messages sent by {SenderId}.", senderId);
             try
             {
-                var query = _context.Messages.Where(x => x.ReceiverId == userId && x.SenderId == senderId);
+                var query = _context.Messages.Where(x => (x.ReceiverId == userId && x.SenderId == senderId) ||
+                            (x.ReceiverId == senderId && x.SenderId == userId)).OrderByDescending(x => x.CreatedAt);
                 var totalRecords = await query.CountAsync();
                 var messages = await query.Skip((pageNumber - 1) * pageSize).Take(pageSize).ToListAsync();
                 var messageDtos = _mapper.Map<IEnumerable<MessageDto>>(messages);

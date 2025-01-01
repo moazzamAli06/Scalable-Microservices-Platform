@@ -1,13 +1,22 @@
-export interface Message {
-    sender: string; // e.g., user ID or name
-    content: string;
-    timestamp: Date;
+export interface MessageResponse {
+    data: Message[];
+    totalRecords: number;
+    pageSize: number;
+    pageNumber: number;
   }
 
-  export interface NetworkUser {
-    id: string;
-    name: string;
-    imageUrl: string | null;
-    lastMessage: string;
-    messages: Message[];
-  }
+export interface NetworkChatPayload {
+  userId: string;
+  connectedUserId: string;
+  pageNumber: number;
+  pageSize: number;
+}
+
+export interface Message {
+  id: string;
+  senderId: string; // e.g., user ID or name
+  receiverId: string;
+  messageText: string;
+  createdAt: Date;
+  isRead: boolean;
+}

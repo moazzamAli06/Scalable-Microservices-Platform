@@ -17,7 +17,10 @@ namespace Promentum.SignalR
             _redis = redis;
             _database = _redis.GetDatabase();
         }
-
+        public bool IsConnectionExist(string userId)
+        {
+            return _database.KeyExists(userId);
+        }
         public void AddUserConnection(string userId, string connectionId)
         {
             _database.SetAdd(userId, connectionId);

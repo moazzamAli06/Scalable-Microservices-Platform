@@ -3,6 +3,7 @@ using Amazon.Runtime.Credentials.Internal;
 using MailKit.Search;
 using Microsoft.Extensions.Options;
 using Serilog;
+using StackExchange.Redis;
 using Web.Promentum.HttpAggregator.Config;
 using Web.Promentum.HttpAggregator.Models;
 using Web.Promentum.HttpAggregator.Models.Enum;
@@ -13,11 +14,13 @@ namespace Web.Promentum.HttpAggregator.Services
     public class NetworkApiClient: INetworkApiClient
     {
         private readonly HttpClient _apiClient;
+        private readonly IDatabase _redisCache;
         private readonly ILogger<NetworkApiClient> _logger;
         private readonly UrlsConfig _urls;
 
-        public NetworkApiClient(HttpClient apiClient, ILogger<NetworkApiClient> logger, IOptions<UrlsConfig> config)
+        public NetworkApiClient(HttpClient apiClient, ILogger<NetworkApiClient> logger, IOptions<UrlsConfig> config, IConnectionMultiplexer redis)
         {
+            _redisCache = redis.GetDatabase();
             _apiClient = apiClient;
             _logger = logger;
             _urls = config.Value;
@@ -49,7 +52,7 @@ namespace Web.Promentum.HttpAggregator.Services
                     Log.Debug("Fetching profile for user ID: {id}", item.Id);
 
                     var userManagementResponse = await _apiClient.GetAsync(userManagementUrl).ConfigureAwait(false);
-                    var status = item.Status;
+                    var status = await _redisCache.KeyExistsAsync(item.Id.ToString()) ? OnlineStatus.Online: OnlineStatus.Away;
                     var lastmessage = item.LastMessage;
                     var lastConversationTime = item.LastConversationTime;
 
@@ -66,7 +69,7 @@ namespace Web.Promentum.HttpAggregator.Services
                         item = userProfileData.Data;
                         item.LastConversationTime = lastConversationTime;
                         item.LastMessage = lastmessage;
-                        item.Status = OnlineStatus.Away;
+                        item.Status = status;
                         userManagementResponse.EnsureSuccessStatusCode();
                     }
 
