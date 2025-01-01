@@ -98,7 +98,8 @@ namespace Network.Infrastructure.Services
 
                 if (result)
                 {
-                    await _networkService.SendMessageAsync(messageDto.ReceiverId.ToString(), messageDto.MessageText);
+                    messageDto.Id = newMessage.Id;
+                    await _networkService.SendMessageAsync(messageDto.ReceiverId.ToString(), messageDto);
                 }
 
                 return new ApiResponse<bool>(result, "Message sent successfully", result);

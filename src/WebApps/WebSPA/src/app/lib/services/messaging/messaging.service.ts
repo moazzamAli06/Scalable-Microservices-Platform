@@ -2,18 +2,16 @@ import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { BehaviorSubject } from 'rxjs';
 import { environment } from '@env/environment';
-import { ConnectedUser, NetworkChatPayload, MessageResponse } from '@lib/interfaces';
+import { ConnectedUser, NetworkChatPayload, MessageResponse, MessagePayload } from '@lib/interfaces';
 import { ApiResponse } from '@lib/interfaces/apiResponse';
 import { Observable } from 'rxjs';
 
-
 @Injectable({
-  providedIn: 'root'
+  providedIn: 'root',
 })
 export class MessagingService {
   constructor(private http: HttpClient) {}
-  private users: ConnectedUser[] = [
-  ];
+  private users: ConnectedUser[] = [];
 
   private activeUser = new BehaviorSubject<ConnectedUser | null>(null);
 
@@ -25,7 +23,7 @@ export class MessagingService {
     this.activeUser.next(user);
   }
 
-  setChatWindowState(){
+  setChatWindowState() {
     this.activeUser.next(null);
   }
 
@@ -34,8 +32,12 @@ export class MessagingService {
   }
 
   getUserMessages(payload: NetworkChatPayload): Observable<MessageResponse> {
-      return this.http.get<MessageResponse>(
-        `${environment.API_BASE_URL}/net/message?userId=${payload.userId}&connectedUserId=${payload.connectedUserId}&pageNumber=${payload.pageNumber}&pageSize=${payload.pageSize}`,
-      );
-    }
+    return this.http.get<MessageResponse>(
+      `${environment.API_BASE_URL}/net/message?userId=${payload.userId}&connectedUserId=${payload.connectedUserId}&pageNumber=${payload.pageNumber}&pageSize=${payload.pageSize}`,
+    );
+  }
+
+  sendMessage(payload: MessagePayload): Observable<boolean> {
+    return this.http.post<boolean>(`${environment.API_BASE_URL}/net/message`, payload);
+  }
 }

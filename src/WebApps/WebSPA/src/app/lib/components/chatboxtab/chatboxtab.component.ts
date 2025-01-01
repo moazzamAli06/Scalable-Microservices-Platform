@@ -1,17 +1,19 @@
 import { AfterViewInit, Component, ElementRef, OnInit, ViewChild } from '@angular/core';
 import { MessagingService, ErrorHandlerService } from '@lib/services';
-import { ConnectedUser,NetworkChatPayload, Message } from '@lib/interfaces';
+import { ConnectedUser, NetworkChatPayload, Message, MessagePayload } from '@lib/interfaces';
+import { SignalrService } from '@lib/services/hubs/signalr.service';
+import { FormsModule } from '@angular/forms';
 import { CommonModule } from '@angular/common';
 import { storage } from '@lib/utils';
 
 @Component({
   selector: 'app-chatboxtab',
   standalone: true,
-  imports: [CommonModule],
+  imports: [CommonModule, FormsModule],
   templateUrl: './chatboxtab.component.html',
-  styleUrl: './chatboxtab.component.css'
+  styleUrl: './chatboxtab.component.css',
 })
-export class ChatboxtabComponent implements OnInit, AfterViewInit{
+export class ChatboxtabComponent implements OnInit, AfterViewInit {
   isLoading = false;
   isCollapsed = true;
   currentPage = 1;
@@ -25,20 +27,34 @@ export class ChatboxtabComponent implements OnInit, AfterViewInit{
   @ViewChild('contentContainer', { static: false }) contentContainer!: ElementRef;
   isContentOverflowing = false;
 
-  constructor(private messagingService: MessagingService,
-    private _errorHandler: ErrorHandlerService
+  constructor(
+    private messagingService: MessagingService,
+    private _errorHandler: ErrorHandlerService,
+    private signalrService: SignalrService,
   ) {}
 
   ngOnInit() {
-    this.messagingService.getActiveUser().subscribe((user) => {
+    // Listen to events from the Network Hub
+    this.signalrService.onNetworkEvent('ReceiveMessage', (message) => {
+      this.chat.push({
+        id: message.id,
+        senderId: message.senderId,
+        receiverId: message.receiverId,
+        messageText: message.messageText,
+        createdAt: message.createdAt,
+        isRead: message.isRead,
+      });
+    });
+
+    this.messagingService.getActiveUser().subscribe(user => {
       this.activeUser = user;
-      if(user){
+      if (user) {
         const payload: NetworkChatPayload = {
-              userId: storage.getUserId(),
-              connectedUserId: user.id,
-              pageNumber: this.currentPage,
-              pageSize: this.itemsPerPage
-            };
+          userId: storage.getUserId(),
+          connectedUserId: user.id,
+          pageNumber: this.currentPage,
+          pageSize: this.itemsPerPage,
+        };
 
         this.messagingService.getUserMessages(payload).subscribe({
           next: response => {
@@ -80,13 +96,33 @@ export class ChatboxtabComponent implements OnInit, AfterViewInit{
 
   onSendMessage() {
     if (this.activeUser && this.newMessage.trim()) {
-      this.chat.unshift({
-        id:'',
-        senderId : this.currentUserId,
-        receiverId: this.activeChatUser.id,
+      const payload: MessagePayload = {
+        senderId: this.currentUserId,
+        receiverId: this.activeUser.id,
         messageText: this.newMessage.trim(),
         createdAt: new Date(),
-        isRead: true
+        isRead: false,
+      };
+
+      this.messagingService.sendMessage(payload).subscribe({
+        next: response => {
+          if (response) {
+            this.chat.push({
+              id: '',
+              senderId: this.currentUserId,
+              receiverId: this.activeChatUser.id,
+              messageText: this.newMessage.trim(),
+              createdAt: new Date(),
+              isRead: true,
+            });
+
+            this.newMessage = '';
+          }
+        },
+        error: err => {
+          this.isLoading = false;
+          this._errorHandler.showMessage({ severity: 'error', summary: '', detail: err.message });
+        },
       });
     }
   }

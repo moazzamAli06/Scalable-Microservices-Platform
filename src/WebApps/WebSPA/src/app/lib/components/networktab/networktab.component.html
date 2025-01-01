@@ -1,5 +1,5 @@
 <div class="fixed bottom-0 right-0 mb-4 mr-36 w-80 rounded-lg bg-white shadow-lg">
-  <div class="flex cursor-pointer items-center justify-between border-b p-4" (click)="toggleCollapse()">
+  <div class="flex cursor-pointer items-center justify-between border-b p-4" [class]="isCollapsed ? 'bg-accent text-white' : ''" (click)="toggleCollapse()">
     <div class="bar--image--wrapper relative flex items-center space-x-2">
       <img
         [src]="
@@ -19,7 +19,7 @@
       <!-- <i [class]="isCollapsed ? 'fas fa-chevron-up' : 'fas fa-chevron-down'"></i>
          <i class="fas fa-times cursor-pointer" (click)="closeMessaging()"></i> -->
       <span
-        [class]="isCollapsed ? 'icon-[tabler--chevron-up]' : 'icon-[tabler--chevron-down]'"
+        [class]="isCollapsed ? 'icon-[tabler--chevron-up] text-white' : 'icon-[tabler--chevron-down]'"
         style="width: 24px; height: 24px"
       ></span>
     </div>

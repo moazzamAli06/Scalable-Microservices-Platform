@@ -23,7 +23,7 @@ namespace Network.Infrastructure.Services
             var connections = _userConnectionManager.GetUserConnections(userId);
             foreach (var connection in connections)
             {
-                await Clients.Client(connection).SendAsync("ReceiveMessage", message);
+                await this.Clients.Client(connection).SendAsync("ReceiveMessage", message);
             }
         }
     }
