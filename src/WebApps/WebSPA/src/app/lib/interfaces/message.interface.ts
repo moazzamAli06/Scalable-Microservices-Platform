@@ -12,6 +12,14 @@ export interface NetworkChatPayload {
   pageSize: number;
 }
 
+export interface MessagePayload {
+  senderId: string; // e.g., user ID or name
+  receiverId: string;
+  messageText: string;
+  createdAt: Date;
+  isRead: boolean;
+}
+
 export interface Message {
   id: string;
   senderId: string; // e.g., user ID or name

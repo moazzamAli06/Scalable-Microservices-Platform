@@ -6,7 +6,6 @@ import { AuthService, UserService } from '@lib/services';
 import { SignalrService } from '@lib/services/hubs/signalr.service';
 import { LogoComponent } from '../logo/logo.component';
 import { storage } from '@lib/utils';
-import { LogoComponent } from '../logo/logo.component';
 import { NotificationComponent } from "../notification/notification.component";
 
 @Component({
@@ -175,11 +174,6 @@ export class NavbarComponent implements OnInit, OnDestroy {
     // Start the connections when the component initializes
     // this.signalrService.startNetworkConnection();
     // this.signalrService.startNotificationConnection();
-
-    // Listen to events from the Network Hub
-    this.signalrService.onNetworkEvent('ReceiveMessage', (message: string) => {
-      console.log('Network Hub Message:', message);
-    });
 
     // Listen to events from the Notification Hub
     this.signalrService.onNotificationEvent('ReceiveNotification', (notification: string) => {

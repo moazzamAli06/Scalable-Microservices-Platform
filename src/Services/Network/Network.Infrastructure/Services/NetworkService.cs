@@ -1,6 +1,7 @@
 ﻿using AutoMapper;
 using Microsoft.AspNetCore.SignalR;
 using Microsoft.Extensions.Logging;
+using Network.Application.Common.Dtos;
 using Network.Persistence;
 using System;
 using System.Collections.Generic;
@@ -29,7 +30,7 @@ namespace Network.Infrastructure.Services
             _networkHubContext = networkHubContext;
         }
 
-        public async Task SendMessageAsync(string userId, string message)
+        public async Task SendMessageAsync(string userId, MessageDto message)
         {
             await _networkHubContext.Clients.User(userId).SendAsync("ReceiveMessage", message);
         }
