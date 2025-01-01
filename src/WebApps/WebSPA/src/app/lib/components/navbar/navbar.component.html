@@ -17,13 +17,16 @@
     <!-- Right side profile and notification -->
     <div class="relative flex items-center space-x-4">
       <!-- Notifications -->
-      <div class="relative pt-1">
+      <!-- <div class="relative pt-1">
         <span
           class="absolute -right-1 -top-1 z-10 h-6 w-6 rounded-full bg-red-500 text-center text-xs leading-6 text-white"
           >2</span
         >
         <span class="icon-[mdi--bell-outline] text-3xl"></span>
-      </div>
+      </div> -->
+
+      <app-notification></app-notification>
+
       <!-- User Profile and Dropdown -->
       <div class="relative">
         <button type="button" (click)="toggleDropdown()" class="flex cursor-pointer items-center space-x-2">

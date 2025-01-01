@@ -1,17 +1,92 @@
 import { CommonModule } from '@angular/common';
 import { ChangeDetectionStrategy, Component, inject, OnInit } from '@angular/core';
 import { Router, RouterModule } from '@angular/router';
-import { AuthService, UserService } from '@lib/services';
-import { LogoComponent } from '../logo/logo.component';
-import { storage } from '@lib/utils';
 import { UserProfile } from '@lib/interfaces';
+import { AuthService, UserService } from '@lib/services';
+import { storage } from '@lib/utils';
+import { LogoComponent } from '../logo/logo.component';
+import { NotificationComponent } from "../notification/notification.component";
 
 @Component({
   selector: 'app-navbar',
   standalone: true,
-  imports: [CommonModule, RouterModule, LogoComponent],
+  imports: [CommonModule, RouterModule, LogoComponent, NotificationComponent],
   templateUrl: './navbar.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
+  styles: [
+    `
+      .notification-tab {
+        width: 100%;
+      }
+
+      .tab-header h3 {
+        margin: 0;
+      }
+
+      .tab-options span {
+        font-size: 14px;
+        font-weight: 500;
+        cursor: pointer;
+      }
+
+      .tab-options span.active {
+        color: black;
+        font-weight: bold;
+      }
+
+      .notification-item {
+        display: flex;
+        gap: 16px;
+        border-bottom: 1px solid #f0f0f0;
+        padding: 8px 0;
+      }
+
+      .notification-item:last-child {
+        border-bottom: none;
+      }
+
+      .notification-item img {
+        flex-shrink: 0;
+        width: 48px;
+        height: 48px;
+        border-radius: 50%;
+        object-fit: cover;
+      }
+
+      .notification-item p {
+        margin: 0;
+        font-size: 14px;
+        line-height: 1.4;
+      }
+
+      .notification-item small {
+        font-size: 12px;
+        color: #888;
+      }
+
+      .notification-item button {
+        padding: 4px 12px;
+        font-size: 12px;
+        cursor: pointer;
+        border: none;
+        border-radius: 4px;
+      }
+
+      .notification-item button:hover {
+        opacity: 0.9;
+      }
+
+      .notification-item button.bg-green-500 {
+        background-color: #38a169;
+        color: white;
+      }
+
+      .notification-item button.bg-red-500 {
+        background-color: #e53e3e;
+        color: white;
+      }
+    `,
+  ],
 })
 export class NavbarComponent implements OnInit {
   private readonly _router = inject(Router);
@@ -20,6 +95,72 @@ export class NavbarComponent implements OnInit {
 
   _userInfo: UserProfile | null = storage.getUserInfo();
   // userInfo: UserProfile;
+
+  isNotificationTabOpen = false;
+  activeTab: 'all' | 'unread' = 'all';
+
+  notifications = [
+    {
+      image: 'assets/images/user1.jpg',
+      message: 'Maria Latin has sent you an invite to chat.',
+      time: 'Just now',
+      actions: true,
+      unread: true,
+    },
+    {
+      image: 'assets/images/user2.jpg',
+      message: 'Albert White has sent you a new message.',
+      time: '12m ago',
+      actions: false,
+      unread: true,
+    },
+    {
+      image: 'assets/images/recommended.jpg',
+      message: 'You have been recommended Modernising the formalities based on your interest.',
+      time: '16h ago',
+      actions: false,
+      unread: false,
+    },
+    {
+      image: 'assets/images/user3.jpg',
+      message: 'You have been assigned an advisor.',
+      time: '2d ago',
+      actions: false,
+      unread: false,
+    },
+    {
+      image: 'assets/images/user4.jpg',
+      message: 'Julia Robert has sent you a new message.',
+      time: '2d ago',
+      actions: false,
+      unread: false,
+    },
+  ];
+
+  get filteredNotifications() {
+    if (this.activeTab === 'all') {
+      return this.notifications;
+    }
+    return this.notifications.filter(n => n.unread);
+  }
+
+  toggleNotificationTab() {
+    this.isNotificationTabOpen = !this.isNotificationTabOpen;
+  }
+
+  setTab(tab: 'all' | 'unread') {
+    this.activeTab = tab;
+  }
+
+  accept(notification: any) {
+    alert(`Accepted: ${notification.message}`);
+    notification.unread = false; // Mark as read
+  }
+
+  reject(notification: any) {
+    alert(`Rejected: ${notification.message}`);
+    notification.unread = false; // Mark as read
+  }
 
   isDropdownOpen = false;
   isMobileMenuOpen = false;
