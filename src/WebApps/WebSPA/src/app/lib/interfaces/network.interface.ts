@@ -8,8 +8,8 @@ export interface NetworkPayload {
   query: string;
   pageNumber: number;
   pageSize: number;
-  orderType: number;
-  searchType: number;
+  orderType: number | null;
+  searchType: number | null;
 }
 
 export interface NetworkResponse {

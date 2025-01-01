@@ -147,6 +147,7 @@ namespace Notification.API
             eventBus.Subscribe<IdentityUserOnboardedIntegrationEvent, IdentityUserOnboardedIntegrationEventHandler>();
             eventBus.Subscribe<UpdateUserNameIntegrationEvent, UpdateUserNameIntegrationEventHandler>();
             eventBus.Subscribe<IdentityUserWelcomeGreetingIntegrationEvent, IdentityUserWelcomeGreetingIntegrationEventHandler>();
+            eventBus.Subscribe<InvitationSentIntegrationEvent, InvitationToConnectIntegrationEventHandler>();
             eventBus.Subscribe<IdentityUserForgotPasswordIntegrationEvent, IdentityUserForgotPasswordIntegrationEventHandler>();
         }
     }

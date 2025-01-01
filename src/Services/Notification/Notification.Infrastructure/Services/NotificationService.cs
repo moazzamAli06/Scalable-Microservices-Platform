@@ -35,14 +35,14 @@ namespace Notification.Infrastructure.Services
             await _notificationHubContext.Clients.User(userId).SendAsync("ReceiveNotification", message);
         }
 
-        public async Task<ApiResponse<IEnumerable<NotificationDto>>> GetNotificationsAsync(int pageNumber, int pageSize)
+        public async Task<ApiResponse<IEnumerable<NotificationDto>>> GetNotificationsAsync(string userId, int pageNumber, int pageSize)
         {
             try
             {
                 _logger.LogInformation("Fetching notifications");
 
                 var notifications = await _context.Notifications
-                    .Where(n => !n.IsDeleted)
+                    .Where(n => n.UserId == new Guid(userId) && !n.IsDeleted)
                     .Skip((pageNumber - 1) * pageSize)
                     .Take(pageSize)
                     .ToListAsync();

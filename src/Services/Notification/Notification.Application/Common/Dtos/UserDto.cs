@@ -31,12 +31,22 @@ namespace Notification.Application.Common.Dtos
         public string Title { get; set; }
         public string Details { get; set; }
         public bool IsRead { get; set; }
-        public int Type { get; set; }
+        public NotificationType Type { get; set; }
         public bool IsActive { get; set; }
         public Guid? CreatedBy { get; set; }
         public DateTimeOffset? CreatedOn { get; set; }
         public Guid? ModifiedBy { get; set; }
         public DateTimeOffset? ModifiedOn { get; set; }
         public bool IsDeleted { get; set; } = false;
+    }
+    public enum NotificationType
+    {
+        WelcomeGreetings,
+        InviteToConnect,
+        IniteAccepted,
+        MessageReceived,
+        AdvisorAssigned,
+        ResourceRecommendation,
+        Recommendation
     }
 }

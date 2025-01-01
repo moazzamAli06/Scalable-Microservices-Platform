@@ -72,7 +72,7 @@ export class NavbarComponent implements OnInit, OnDestroy {
 
   ngOnDestroy(): void {
     // Stop the connections when the component is destroyed
-    // this.signalrService.stopNetworkConnection();
-    // this.signalrService.stopNotificationConnection();
+    //this.signalrService.stopNetworkConnection();
+    //this.signalrService.stopNotificationConnection();
   }
 }

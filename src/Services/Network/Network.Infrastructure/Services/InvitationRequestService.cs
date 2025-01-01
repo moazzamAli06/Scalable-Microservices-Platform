@@ -1,7 +1,6 @@
 ﻿using AutoMapper;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
-using Network.Application.Common.Constant;
 using Network.Application.Common.Contracts;
 using Network.Application.Common.Dtos;
 using Network.Application.Common.Dtos.Response;
@@ -9,6 +8,7 @@ using Network.Domain.Entities;
 using Network.Infrastructure.IntegrationEvents;
 using Network.Infrastructure.IntegrationEvents.Events;
 using Network.Persistence;
+using Promentum.Shared.Common.Constant;
 using Promentum.Shared.Common.Exceptions;
 using System;
 using System.Collections.Generic;
@@ -74,8 +74,8 @@ namespace Network.Infrastructure.Services
             try
             {
                 invitationRequestDto.IsAccepted = false;
-                
-                if(await _context.InvitationRequests.AnyAsync(x => x.SenderId == invitationRequestDto.SenderId && x.ReceiverId == invitationRequestDto.ReceiverId))
+
+                if (await _context.InvitationRequests.AnyAsync(x => x.SenderId == invitationRequestDto.SenderId && x.ReceiverId == invitationRequestDto.ReceiverId))
                 {
                     return new ApiResponse<InvitationRequestDto>(false, "Invitation already sent.", invitationRequestDto);
                 }
@@ -87,7 +87,9 @@ namespace Network.Infrastructure.Services
                 await _context.SaveChangesAsync();
                 var response = _mapper.Map<InvitationRequestDto>(newInvitation);
 
-                var inviationSentIntegrationEvent = new InvitationSentIntegrationEvent(invitationRequestDto.ReceiverId.ToString(), ApplicationConstant.InvitationAccepted);
+                var receiver = await _context.Users.FindAsync(invitationRequestDto.ReceiverId);
+
+                var inviationSentIntegrationEvent = new InvitationSentIntegrationEvent(invitationRequestDto.ReceiverId.ToString(), receiver.Email ?? null, NetworkConstant.InvitationAccepted);
 
                 await _networkIntegrationEventService.SaveEventAndNetworkContextChangesAsync(inviationSentIntegrationEvent);
 
@@ -102,15 +104,19 @@ namespace Network.Infrastructure.Services
             }
         }
 
-        public async Task<ApiResponse<bool>> UpdateInvitationRequestAsync(InvitationRequestDto invitationRequestDto)
+        public async Task<ApiResponse<bool>> UpdateInvitationRequestAsync(Guid userId, InvitationRequestDto invitationRequestDto)
         {
-            _logger.LogInformation(string.Format(ApplicationConstant.UpdatingInvitationRequest, invitationRequestDto.SenderId));
+            _logger.LogInformation(string.Format(NetworkConstant.UpdatingInvitationRequest, invitationRequestDto.SenderId));
             try
             {
                 var existingInvitation = await _context.InvitationRequests.FirstOrDefaultAsync(x => x.SenderId == invitationRequestDto.SenderId && x.ReceiverId == invitationRequestDto.ReceiverId);
-                if (existingInvitation == null) throw new ApiException(ApplicationConstant.InvitationNotFound, 404);
+                if (existingInvitation == null) throw new ApiException(NetworkConstant.InvitationNotFound, 404);
 
-                if(!existingInvitation.IsAccepted && invitationRequestDto.IsAccepted){
+                if(userId != existingInvitation.ReceiverId)
+                    throw new ApiException("Error accepting invitation requests: User not allowed to accept this request", 500);
+
+                if (!existingInvitation.IsAccepted && invitationRequestDto.IsAccepted)
+                {
                     existingInvitation.IsAccepted = invitationRequestDto.IsAccepted;
                     await _context.SaveChangesAsync();
                 }
@@ -134,7 +140,13 @@ namespace Network.Infrastructure.Services
                             IsDeleted = false,
                             CreatedAt = DateTime.UtcNow
                         });
-                    var inviationAcceptedIntegrationEvent = new InvitationAcceptedIntegrationEvent(invitationRequestDto.SenderId.ToString(), ApplicationConstant.InvitationAccepted);
+
+                    var user = await _context.Users.FindAsync(userId);
+
+                    var inviationAcceptedIntegrationEvent = new InvitationAcceptedIntegrationEvent(invitationRequestDto.ReceiverId.ToString(),
+                        user.Name ?? null,
+                        invitationRequestDto.SenderId.ToString(),
+                        NetworkConstant.InvitationAccepted);
 
                     await _networkIntegrationEventService.SaveEventAndNetworkContextChangesAsync(inviationAcceptedIntegrationEvent);
 
@@ -146,11 +158,11 @@ namespace Network.Infrastructure.Services
                 _context.InvitationRequests.Update(existingInvitation);
                 var response = await _context.SaveChangesAsync() > 0 ? true : false;
 
-                return new ApiResponse<bool>(true, ApplicationConstant.InvitationUpdatedSuccessfully, response);
+                return new ApiResponse<bool>(true, NetworkConstant.InvitationUpdatedSuccessfully, response);
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, string.Format(ApplicationConstant.ErrorUpdatingInvitationRequest, invitationRequestDto.SenderId));
+                _logger.LogError(ex, string.Format(NetworkConstant.ErrorUpdatingInvitationRequest, invitationRequestDto.SenderId));
                 throw;
             }
         }

@@ -1,5 +1,6 @@
 import { Interest, UserInterest } from './auth.interface';
 import { Company } from './company.interface';
+import { Message } from '@lib/interfaces';
 
 export interface User {
   name: string;

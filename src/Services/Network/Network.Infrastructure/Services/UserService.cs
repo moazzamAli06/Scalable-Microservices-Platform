@@ -8,6 +8,7 @@ using Network.Application.Common.Dtos.Response;
 using Network.Domain.Entities;
 using Network.Persistence;
 using Org.BouncyCastle.Crypto;
+using Polly;
 using Promentum.Shared.Common.Constant;
 using Promentum.Shared.Common.Exceptions;
 using System;
@@ -158,6 +159,54 @@ namespace Network.Infrastructure.Services
             {
                 _logger.LogError($"Error occurred while searching users: {ex.Message}");
                 throw new ApiException(ResponseMessages.ErrorSearchUser, 500);
+            }
+        }
+        public async Task<PagedResponse<UserDto>> GetConnectedUsersAsync(Guid userId, int pageNumber, int pageSize, string? query)
+        {
+            try
+            {
+                var connectedUsersQuery = _context.Users
+                    .Where(u => u.Id == userId)
+                    .SelectMany(u => u.ConnectedUsers)
+                    .Select(c => new
+                    {
+                        ConnectedUser = c.ConnectedUser,
+                        LastConversation = _context.Messages
+                            .Where(m => (m.SenderId == userId && m.ReceiverId == c.ConnecetedUserId) ||
+                                        (m.SenderId == c.ConnecetedUserId && m.ReceiverId == userId))
+                            .OrderByDescending(m => m.CreatedAt)
+                            .Select(m => new { LastConversationTime = m.CreatedAt, LastConversationMessage = m.MessageText })
+                            .FirstOrDefault() // Last conversation time
+                    });
+
+                // Apply query filter if the query is not null or empty
+                if (!string.IsNullOrEmpty(query))
+                {
+                    connectedUsersQuery = connectedUsersQuery
+                        .Where(c => c.ConnectedUser.Name.Contains(query) || c.ConnectedUser.Email.Contains(query));
+                }
+
+                var connectedUsers = await connectedUsersQuery
+                    .OrderByDescending(c => c.LastConversation.LastConversationTime)
+                    .Select(c => new UserDto
+                    {
+                        Id = c.ConnectedUser.Id,
+                        Name = c.ConnectedUser.Name,
+                        Email = c.ConnectedUser.Email,
+                        LastMessage = c.LastConversation.LastConversationMessage,
+                        LastConversationTime = c.LastConversation.LastConversationTime
+                    })
+                    .ToListAsync();
+
+                var totalRecords = connectedUsers.Count;
+                var pagedUsers = connectedUsers.Skip((pageNumber - 1) * pageSize).Take(pageSize).ToList();
+
+                return new PagedResponse<UserDto>(pagedUsers, pageNumber, pageSize, totalRecords);
+            }
+            catch (Exception ex)
+            {
+                // Handle exception appropriately
+                throw;
             }
         }
         public async Task<PagedResponse<UserDto>> GetUsersAsync(int pageNumber, int pageSize)
