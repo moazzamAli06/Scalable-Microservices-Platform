@@ -1,0 +1,89 @@
+<div class="relative pt-1">
+  <!-- Notifications Icon and Count -->
+  <span
+    class="absolute -right-1 -top-1 z-10 h-6 w-6 rounded-full bg-red-500 text-center text-xs leading-6 text-white"
+    *ngIf="unreadCount > 0"
+  >
+    {{ unreadCount }}
+  </span>
+  <span class="icon-[mdi--bell-outline] cursor-pointer text-3xl" (click)="toggleNotificationTab()"></span>
+
+  <!-- Notification Tab -->
+  <div *ngIf="isNotificationTabOpen" class="absolute right-0 z-30 mt-2 w-96 rounded-lg bg-white text-black shadow-lg">
+    <div class="notification-tab">
+      <!-- Tab Header -->
+      <div class="tab-header flex items-center justify-between p-4">
+        <h3 class="text-lg font-bold">Notifications</h3>
+      </div>
+
+      <!-- All and Unread Buttons with Gray Line -->
+      <div class="tab-options-wrapper">
+        <div class="tab-options flex justify-between relative py-2">
+          <!-- All Tab -->
+          <button
+            (click)="setTab('all')"
+            [class.active-tab]="activeTab === 'all'"
+            class="tab-button"
+          >
+            All
+          </button>
+
+          <!-- Unread Tab -->
+          <button
+            (click)="setTab('unread')"
+            [class.active-tab]="activeTab === 'unread'"
+            class="tab-button"
+          >
+            Unread
+          </button>
+
+          <!-- Active Tab Indicator -->
+          <div
+            class="active-tab-indicator absolute bottom-0 h-1"
+            [ngStyle]="{
+              left: activeTab === 'all' ? '0' : '50%',
+              width: '50%'
+            }"
+          ></div>
+        </div>
+      </div>
+
+      <!-- Notifications List -->
+      <div class="max-h-96 overflow-y-auto p-4">
+        <div *ngFor="let notification of filteredNotifications" class="notification-item border-b p-2 last:border-none">
+          <div class="notification-content flex items-start gap-4">
+            <!-- Image Section -->
+            <img [src]="notification.image" alt="Profile" class="notification-image w-12 h-12 rounded-full object-cover" />
+            <!-- Message Section -->
+            <div class="flex-1">
+              <p class="text-sm">{{ notification.message }}</p>
+              <div *ngIf="notification.actions" class="buttons-container mt-2 flex gap-2">
+                <button class="view-profile rounded px-4 py-1 text-blue-500 border-blue-500 border" (click)="viewProfile(notification)">
+                  <span class="font-semibold">View Profile</span>
+                </button>
+                <button class="accept rounded px-4 py-1 text-green-500 border-green-500 border" (click)="accept(notification)">
+                  <span class="font-semibold">Accept</span>
+                </button>
+                <button class="reject rounded px-4 py-1 text-red-500 border-red-500 border" (click)="reject(notification)"> 
+                  <span class="font-semibold">Reject</span>
+                </button>
+              </div>
+              <div class="time-stamp text-gray-500 text-xs mt-1 text-right">
+                {{ notification.time }}
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Load More -->
+      <div
+        class="load-more text-center py-2 text-blue-500 cursor-pointer hover:underline"
+        *ngIf="filteredNotifications.length < notifications.length"
+        (click)="loadMore()"
+      >
+        Load more
+      </div>
+    </div>
+  </div>
+</div>
