@@ -175,6 +175,10 @@ export class ChatboxtabComponent implements OnInit, AfterViewInit {
 
   toggleCollapse() {
     this.isCollapsed = !this.isCollapsed;
+    // Scroll to the bottom of the chatbox
+    setTimeout(() => {
+      this.scrollToBottom();
+    }, 0);
   }
 
   closeChat() {
