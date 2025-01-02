@@ -15,6 +15,7 @@ using Notification.Application.Common.Contracts;
 using Notification.Infrastructure.Services;
 using Promentum.Shared.Common.Constant;
 using StackExchange.Redis;
+using Microsoft.AspNetCore.SignalR;
 
 namespace Notification.Infrastructure.IntegrationEvents.EventHandling
 {
@@ -23,12 +24,12 @@ namespace Notification.Infrastructure.IntegrationEvents.EventHandling
         private readonly ILogger<InvitationAcceptedIntegrationEventHandler> _logger;
         private readonly IMailManagerService _emailManagerService;
         private readonly NotificationDbContext _context;
-        private readonly INotificationHub _notificationHub;
+        private readonly IHubContext<NotificationHub> _notificationHub;
         private readonly IDatabase _redisCache;
 
         public InvitationAcceptedIntegrationEventHandler(
             NotificationDbContext context,
-            ILogger<InvitationAcceptedIntegrationEventHandler> logger, INotificationHub notificationHub, IConnectionMultiplexer redis, IMailManagerService emailManagerService)
+            ILogger<InvitationAcceptedIntegrationEventHandler> logger, IHubContext<NotificationHub> notificationHub, IConnectionMultiplexer redis, IMailManagerService emailManagerService)
         {
             _context = context;
             _logger = logger ?? throw new ArgumentNullException(nameof(logger));
@@ -39,35 +40,61 @@ namespace Notification.Infrastructure.IntegrationEvents.EventHandling
 
         public async Task Handle(InvitationAcceptedIntegrationEvent @event)
         {
+            using var transation = await _context.Database.BeginTransactionAsync();
+
             using (LogContext.PushProperty("IntegrationEventContext", $"{@event.Id}-{AppDomain.CurrentDomain}"))
             {
 
                 _logger.LogInformation("----- Handling integration event: {IntegrationEventId} at {AppName} - ({@IntegrationEvent})", @event.Id, AppDomain.CurrentDomain, @event);
                 try
                 {
-                    await _notificationHub.SendNotificationToUser(@event.ReceiverId, string.Format(GenericNotifications.InvitationRequestAccepted, @event.Name));
+                    var existingNotifications = _context.Notifications.Where(x => x.SenderId == new Guid(@event.ReceiverId)
+                                                            && x.ReceiverId == new Guid(@event.SenderId) && x.Type == NotificationType.InviteToConnect).ToList();
 
-                    await _context.Notifications.AddAsync(new Domain.Entities.Notification
+                    _context.RemoveRange(existingNotifications);
+                    
+                    var notificationEntity = new Domain.Entities.Notification
                     {
-                        
-                        UserId = new Guid(@event.SenderId),
-                        Title = string.Format(GenericNotifications.InvitationRequestAccepted, @event.Name),
-                        Details = string.Format(GenericNotifications.InvitationRequestAccepted, @event.Name),
+
+                        SenderId = new Guid(@event.SenderId),
+                        ReceiverId = new Guid(@event.ReceiverId),
+                        Title = NetworkConstant.InvitationAccepted,
+                        Details = NetworkConstant.InvitationAccepted,
                         IsDeleted = false,
                         CreatedOn = DateTime.UtcNow,
-                        Type = NotificationType.IniteAccepted,
-                        CreatedBy = new Guid(@event.SenderId),
-                        ModifiedBy = new Guid(@event.SenderId),
+                        Type = NotificationType.InviteAccepted,
+                        CreatedBy = Guid.Empty,
+                        ModifiedBy = Guid.Empty,
+                        IsRead = false,
+                    };
+
+                    await _context.Notifications.AddAsync(notificationEntity);
+                    
+                    await _context.SaveChangesAsync();
+
+                    await _notificationHub.Clients.User(@event.ReceiverId).SendAsync("ReceiveNotification", new Application.Common.Dtos.NotificationDto
+                    {
+                        SenderId = new Guid(@event.SenderId),
+                        ReceiverId = new Guid(@event.ReceiverId),
+                        SenderName = @event.Name,
+                        Title = NetworkConstant.InvitationAccepted,
+                        Details = NetworkConstant.InvitationAccepted,
+                        IsDeleted = false,
+                        CreatedOn = DateTime.UtcNow,
+                        Type = Application.Common.Dtos.NotificationType.InviteAccepted,
+                        CreatedBy = Guid.Empty,
+                        ModifiedBy = Guid.Empty,
                         IsRead = false,
                     });
                     //await _notificationHub.SendNotificationToUser(@event.SenderId, string.Format(GenericNotifications.InvitationRequestAccepted, @event.Name));
                     //await _emailManagerService.SendEmailAsync(new Promentum.Shared.utility.MailRequest { recipientEmail = @event.Email, Body = @event.Content, Subject = GenericNotifications.WelcomeGreeting });
-
+                    await transation.CommitAsync();
                     _logger.LogInformation("User connect eventual consistency complete.");
                 }
                 catch (Exception ex)
                 {
                     _logger.LogError(ex.Message);
+                    await transation.RollbackAsync();
                     throw;
                 }
                

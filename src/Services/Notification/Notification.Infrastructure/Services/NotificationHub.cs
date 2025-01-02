@@ -2,6 +2,7 @@
 using Microsoft.AspNetCore.SignalR;
 using Microsoft.Extensions.Logging;
 using Notification.Application.Common.Contracts;
+using Notification.Application.Common.Dtos;
 using Promentum.SignalR;
 using System;
 using System.Collections.Generic;
@@ -19,12 +20,12 @@ namespace Notification.Infrastructure.Services
         {
         }
 
-        public async Task SendNotificationToUser(string userId, string message)
+        public async Task SendNotificationToUser(string userId, NotificationDto message)
         {
             var connections = _userConnectionManager.GetUserConnections(userId);
             foreach (var connection in connections)
             {
-                await Clients.Client(connection).SendAsync("ReceiveNotification", message);
+                await this.Clients.Client(connection).SendAsync("ReceiveNotification", message);
             }
         }
     }

@@ -245,6 +245,11 @@ public static class ServiceCollectionExtensions
             .AddPolicyHandler(PolicyHelper.GetCircuitBreakerPolicy())
             .AddHttpMessageHandler<HttpClientAuthorizationDelegatingHandler>();
 
+        services.AddHttpClient<INotificationApiClient, NotificationApiClient>()
+            .AddPolicyHandler(PolicyHelper.GetRetryPolicy())
+            .AddPolicyHandler(PolicyHelper.GetCircuitBreakerPolicy())
+            .AddHttpMessageHandler<HttpClientAuthorizationDelegatingHandler>();
+
         return services;
     }
 }

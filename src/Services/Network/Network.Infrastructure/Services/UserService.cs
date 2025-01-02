@@ -83,7 +83,7 @@ namespace Network.Infrastructure.Services
                         .ToListAsync();
 
                     filteredUsers = users
-                        //.Where(u => !u.ConnectedUserIds.Contains(userId) || !u.InvitedUserIds.Contains(userId))
+                         .Where(u => !u.ConnectedUserIds.Contains(userId))
                         .Select(u => new UserDto
                         {
                             Id = u.Id,

@@ -21,11 +21,14 @@ namespace Notification.Infrastructure.IntegrationEvents.EventHandling
     {
         private readonly ILogger<IdentityUserWelcomeGreetingIntegrationEventHandler> _logger;
         private readonly IMailManagerService _emailManagerService;
+        private readonly NotificationDbContext _context;
         private readonly INotificationHub _notificationHub;
         
         public IdentityUserWelcomeGreetingIntegrationEventHandler(
+            NotificationDbContext context,
             ILogger<IdentityUserWelcomeGreetingIntegrationEventHandler> logger, IMailManagerService emailManagerService, INotificationHub notificationHub)
         {
+            _context = context;
             _logger = logger ?? throw new ArgumentNullException(nameof(logger));
             _emailManagerService = emailManagerService;
             _notificationHub = notificationHub;
@@ -33,19 +36,54 @@ namespace Notification.Infrastructure.IntegrationEvents.EventHandling
 
         public async Task Handle(IdentityUserWelcomeGreetingIntegrationEvent @event)
         {
+            using var transation = await _context.Database.BeginTransactionAsync();
+
             using (LogContext.PushProperty("IntegrationEventContext", $"{@event.Id}-{AppDomain.CurrentDomain}"))
             {
 
                 _logger.LogInformation("----- Handling integration event: {IntegrationEventId} at {AppName} - ({@IntegrationEvent})", @event.Id, AppDomain.CurrentDomain, @event);
                 try
                 {
-                    _notificationHub.SendNotificationToUser(@event.UserId, GenericNotifications.WelcomeGreeting);
+
+                    var notificationEntity = new Domain.Entities.Notification
+                    {
+                        SenderId = Guid.Empty,
+                        ReceiverId = new Guid(@event.UserId),
+                        Title = string.Format(GenericNotifications.WelcomeGreeting),
+                        Details = string.Format(GenericNotifications.WelcomeGreeting),
+                        IsDeleted = false,
+                        CreatedOn = DateTime.UtcNow,
+                        Type = NotificationType.WelcomeGreetings,
+                        CreatedBy = Guid.Empty,
+                        ModifiedBy = Guid.Empty,
+                        IsRead = false,
+                    };
+
+                    await _context.Notifications.AddAsync(notificationEntity);
+
+                    await _context.SaveChangesAsync();
+
+                    await _notificationHub.SendNotificationToUser(@event.UserId, new Application.Common.Dtos.NotificationDto
+                    {
+                        SenderId = Guid.Empty,
+                        ReceiverId = new Guid(@event.UserId),
+                        Title = string.Format(GenericNotifications.WelcomeGreeting),
+                        Details = string.Format(GenericNotifications.WelcomeGreeting),
+                        IsDeleted = false,
+                        CreatedOn = DateTime.UtcNow,
+                        Type = Application.Common.Dtos.NotificationType.WelcomeGreetings,
+                        CreatedBy = Guid.Empty,
+                        ModifiedBy = Guid.Empty,
+                        IsRead = false,
+                    });
+                    await transation.CommitAsync();
                     await _emailManagerService.SendEmailAsync(new Promentum.Shared.utility.MailRequest { recipientEmail = @event.Email, Body = @event.Content, Subject = GenericNotifications.WelcomeGreeting });
                     _logger.LogInformation("User onboard eventual consistency complete.");
                 }
                 catch (Exception ex)
                 {
                     _logger.LogError(ex.Message);
+                    await transation.RollbackAsync();
                     throw;
                 }
                

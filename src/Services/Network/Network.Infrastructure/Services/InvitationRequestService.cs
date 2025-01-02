@@ -38,7 +38,7 @@ namespace Network.Infrastructure.Services
             _logger.LogInformation($"Fetching all invitation requests for userId {userId}");
             try
             {
-                var invitations = await _context.InvitationRequests.Where(x => x.ReceiverId == userId && x.IsAccepted == false).ToListAsync();
+                var invitations = await _context.InvitationRequests.Where(x => x.ReceiverId == userId && x.IsAccepted == false).OrderByDescending(x => x.RequestDate).ToListAsync();
                 if (invitations == null) throw new ApiException("Message not found", 404);
 
                 var invitationDtos = _mapper.Map<List<InvitationRequestDto>>(invitations);
@@ -80,7 +80,14 @@ namespace Network.Infrastructure.Services
                     return new ApiResponse<InvitationRequestDto>(false, "Invitation already sent.", invitationRequestDto);
                 }
 
-                var newInvitation = _mapper.Map<InvitationRequest>(invitationRequestDto);
+                var newInvitation = new InvitationRequest
+                {
+                    SenderId = invitationRequestDto.SenderId,
+                    ReceiverId = invitationRequestDto.ReceiverId,
+                    IsAccepted = false,
+                    RequestDate = DateTime.UtcNow,
+                };
+
                 if (newInvitation == null) throw new ApiException("Invitation not found", 404);
 
                 await _context.InvitationRequests.AddAsync(newInvitation);
@@ -89,7 +96,10 @@ namespace Network.Infrastructure.Services
 
                 var receiver = await _context.Users.FindAsync(invitationRequestDto.ReceiverId);
 
-                var inviationSentIntegrationEvent = new InvitationSentIntegrationEvent(invitationRequestDto.ReceiverId.ToString(), receiver.Email ?? null, NetworkConstant.InvitationAccepted);
+                var sender = await _context.Users.FindAsync(invitationRequestDto.SenderId);
+
+                var inviationSentIntegrationEvent = new InvitationSentIntegrationEvent(invitationRequestDto.SenderId.ToString(), 
+                    invitationRequestDto.ReceiverId.ToString(), sender.Name , receiver.Email ?? null, NetworkConstant.InvitationSent);
 
                 await _networkIntegrationEventService.SaveEventAndNetworkContextChangesAsync(inviationSentIntegrationEvent);
 
@@ -153,7 +163,7 @@ namespace Network.Infrastructure.Services
                     await _networkIntegrationEventService.PublishThroughEventBusAsync(inviationAcceptedIntegrationEvent);
                 }
 
-                _mapper.Map(invitationRequestDto, existingInvitation);
+                //_mapper.Map(invitationRequestDto, existingInvitation);
 
                 _context.InvitationRequests.Update(existingInvitation);
                 var response = await _context.SaveChangesAsync() > 0 ? true : false;
@@ -167,22 +177,25 @@ namespace Network.Infrastructure.Services
             }
         }
 
-        public async Task<ApiResponse<bool>> DeleteInvitationRequestAsync(Guid id)
+        public async Task<ApiResponse<bool>> DeleteInvitationRequestAsync(Guid userId, Guid senderId)
         {
-            _logger.LogInformation($"Deleting invitation request with ID: {id}");
+            _logger.LogInformation(string.Format(NetworkConstant.DeletingInvitationRequest, senderId));
             try
             {
-                var invitation = await _context.InvitationRequests.FindAsync(id);
-                if (invitation == null) throw new ApiException("Inviation not found", 404);
+                var existingInvitation = await _context.InvitationRequests.FirstOrDefaultAsync(x => x.SenderId == senderId && x.ReceiverId == userId);
+                if (existingInvitation == null) throw new ApiException(NetworkConstant.InvitationNotFound, 404);
 
-                _context.InvitationRequests.Remove(invitation);
+                if (userId != existingInvitation.ReceiverId)
+                    throw new ApiException("Error accepting invitation requests: User not allowed to accept this request", 500);
+
+                _context.InvitationRequests.Remove(existingInvitation);
                 var response = await _context.SaveChangesAsync() > 0 ? true : false;
 
                 return new ApiResponse<bool>(true, "Invitation deleted successfully", response);
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, $"An error occurred while deleting the invitation request with ID: {id}");
+                _logger.LogError(ex, $"An error occurred while deleting the invitation request with userID: {userId}");
                 throw;
             }
         }

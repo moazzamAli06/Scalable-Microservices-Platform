@@ -27,12 +27,13 @@ namespace Notification.Application.Common.Dtos
     public record NotificationDto
     {
         public Guid Id { get; set; }
-        public Guid UserId { get; set; }
+        public Guid SenderId { get; set; }
+        public Guid ReceiverId { get; set; }
+        public string SenderName { get; set; }
         public string Title { get; set; }
         public string Details { get; set; }
         public bool IsRead { get; set; }
         public NotificationType Type { get; set; }
-        public bool IsActive { get; set; }
         public Guid? CreatedBy { get; set; }
         public DateTimeOffset? CreatedOn { get; set; }
         public Guid? ModifiedBy { get; set; }
@@ -43,7 +44,7 @@ namespace Notification.Application.Common.Dtos
     {
         WelcomeGreetings,
         InviteToConnect,
-        IniteAccepted,
+        InviteAccepted,
         MessageReceived,
         AdvisorAssigned,
         ResourceRecommendation,

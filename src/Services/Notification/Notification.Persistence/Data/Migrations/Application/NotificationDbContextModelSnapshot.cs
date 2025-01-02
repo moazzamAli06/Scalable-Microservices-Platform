@@ -50,6 +50,12 @@ namespace Notification.Persistence.Data.Migrations.Application
                     b.Property<DateTimeOffset?>("ModifiedOn")
                         .HasColumnType("timestamp with time zone");
 
+                    b.Property<Guid>("ReceiverId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("SenderId")
+                        .HasColumnType("uuid");
+
                     b.Property<string>("Title")
                         .IsRequired()
                         .HasColumnType("text");
@@ -57,12 +63,11 @@ namespace Notification.Persistence.Data.Migrations.Application
                     b.Property<int>("Type")
                         .HasColumnType("integer");
 
-                    b.Property<Guid>("UserId")
-                        .HasColumnType("uuid");
-
                     b.HasKey("Id");
 
-                    b.HasIndex("UserId");
+                    b.HasIndex("ReceiverId");
+
+                    b.HasIndex("SenderId");
 
                     b.ToTable("Notifications");
                 });
@@ -103,13 +108,21 @@ namespace Notification.Persistence.Data.Migrations.Application
 
             modelBuilder.Entity("Notification.Domain.Entities.Notification", b =>
                 {
-                    b.HasOne("Notification.Domain.Entities.User", "User")
+                    b.HasOne("Notification.Domain.Entities.User", "ReceiverUser")
                         .WithMany()
-                        .HasForeignKey("UserId")
+                        .HasForeignKey("ReceiverId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.Navigation("User");
+                    b.HasOne("Notification.Domain.Entities.User", "SenderUser")
+                        .WithMany()
+                        .HasForeignKey("SenderId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("ReceiverUser");
+
+                    b.Navigation("SenderUser");
                 });
 #pragma warning restore 612, 618
         }

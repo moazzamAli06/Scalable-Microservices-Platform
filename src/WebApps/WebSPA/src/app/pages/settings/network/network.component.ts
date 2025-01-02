@@ -7,11 +7,11 @@ import { CardComponent } from '@lib/components/shared/card/card.component';
 import { FiltersComponent } from '@lib/components/shared/filters/filters.component';
 import { PaginationComponent } from '@lib/components/shared/pagination/pagination.component';
 import { TranslateModule } from '@ngx-translate/core';
-import { Filter, NetworkItem, NetworkPayload } from '@lib/interfaces';
+import { Filter, InvitePayload, NetworkItem, NetworkPayload } from '@lib/interfaces';
 import { DropdownModule } from 'primeng/dropdown';
 import { SearchType, SortingType } from '@lib/enums/network.enum';
 import { Subject, takeUntil } from 'rxjs';
-import { NetworkService } from '@lib/services/network/network.service';
+import { NetworkService } from '@lib/services';
 import { storage } from '@lib/utils';
 import { SkeletonLoaderComponent } from '@lib/components/shared/skeleton-loader/skeleton-loader.component';
 import { ErrorHandlerService } from '@lib/services';
@@ -91,6 +91,30 @@ export class NetworkComponent implements OnDestroy, OnInit {
             this.totalItems = response.data.totalRecords;
             this.currentPage = response.data.pageNumber;
             this.totalPages = Math.ceil(this.totalItems / this.itemsPerPage);
+            this.isLoading = false;
+          }
+        },
+        error: err => {
+          this.isLoading = false;
+          this._errorHandler.showMessage({ severity: 'error', summary: '', detail: err.message });
+        },
+      });
+  }
+
+  sendInvite(userId: string): void {
+    const payload: InvitePayload = {
+      senderId: storage.getUserId(),
+      receiverId: userId,
+      isAccepted: false
+    };
+    this.isLoading = true;
+    this._networkService
+      .sendInvite(payload)
+      .pipe(takeUntil(this.destroy$))
+      .subscribe({
+        next: response => {
+          if (response) {
+            this._errorHandler.showMessage({ severity: 'success', summary: '', detail: response.message });
             this.isLoading = false;
           }
         },

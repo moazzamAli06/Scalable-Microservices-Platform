@@ -7,7 +7,7 @@ import { Subject, takeUntil } from 'rxjs';
 import { storage } from '@lib/utils';
 import { NetworkPayload, UserProfile } from '@lib/interfaces';
 import { ConnectedUser } from '@lib/interfaces';
-import { NetworkService } from '@lib/services/network/network.service';
+import { NetworkService } from '@lib/services';
 @Component({
   selector: 'app-networktab',
   standalone: true,

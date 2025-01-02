@@ -12,6 +12,19 @@ export interface NetworkPayload {
   searchType: number | null;
 }
 
+export interface InvitePayload {
+  senderId: string;
+  receiverId: string;
+  isAccepted: boolean | false;
+}
+
+export interface Invite {
+  senderId: string;
+  receiverId: string;
+  requestDate: Date | null;
+  isAccepted: boolean | false;
+}
+
 export interface NetworkResponse {
   data: NetworkItem[];
   totalRecords: number;
@@ -44,4 +57,5 @@ export interface NetworkItem {
   createdOn: string;
   modifiedOn: string | null;
   bio: string | null;
+  status: number | null;
 }

@@ -2,9 +2,9 @@
   <!-- Notifications Icon and Count -->
   <span
     class="absolute -right-1 -top-1 z-10 h-6 w-6 rounded-full bg-red-500 text-center text-xs leading-6 text-white"
-    *ngIf="unreadCount > 0"
+    *ngIf="(unreadCount$ | async) > 0"
   >
-    {{ unreadCount }}
+  {{ unreadCount$ | async }}
   </span>
   <span class="icon-[mdi--bell-outline] cursor-pointer text-3xl" (click)="toggleNotificationTab()"></span>
 
@@ -49,16 +49,22 @@
       </div>
 
       <!-- Notifications List -->
-      <div class="max-h-96 overflow-y-auto p-4">
-        <div *ngFor="let notification of filteredNotifications" class="notification-item border-b p-2 last:border-none">
+      <div class="max-h-96 overflow-y-auto">
+        <div *ngFor="let notification of filteredNotifications" class="notification-item border-b p-2 last:border-none" [class]="!notification.isRead ? 'bg-light-blue': ''">
           <div class="notification-content flex items-start gap-4">
             <!-- Image Section -->
-            <img [src]="notification.image" alt="Profile" class="notification-image w-12 h-12 rounded-full object-cover" />
+            <img [src]="" 
+            [src]="
+            notification.senderProfileImageUrl
+                ? notification.senderProfileImageUrl
+                : 'assets/images/user-placeholder.svg'
+            "
+            alt="Profile" class="notification-image w-12 h-12 rounded-full object-cover" />
             <!-- Message Section -->
             <div class="flex-1">
-              <p class="text-sm">{{ notification.message }}</p>
-              <div *ngIf="notification.actions" class="buttons-container mt-2 flex gap-2">
-                <button class="view-profile rounded px-4 py-1 text-blue-500 border-blue-500 border" (click)="viewProfile(notification)">
+              <p class="text-sm"><span class="text-bold" *ngIf="notification.senderName">{{notification.senderName}}</span>&nbsp;<span>{{ notification.title }}</span></p>
+              <div *ngIf="notification.type == 1" class="buttons-container mt-2 flex gap-2">
+                <button class="view-profile rounded px-4 py-1 text-blue-500 border-blue-500 border" (click)="viewProfile(notification.senderId)">
                   <span class="font-semibold">View Profile</span>
                 </button>
                 <button class="accept rounded px-4 py-1 text-green-500 border-green-500 border" (click)="accept(notification)">
@@ -69,7 +75,7 @@
                 </button>
               </div>
               <div class="time-stamp text-gray-500 text-xs mt-1 text-right">
-                {{ notification.time }}
+                {{ notification.createdAt }}
               </div>
             </div>
           </div>
@@ -79,7 +85,6 @@
       <!-- Load More -->
       <div
         class="load-more text-center py-2 text-blue-500 cursor-pointer hover:underline"
-        *ngIf="filteredNotifications.length < notifications.length"
         (click)="loadMore()"
       >
         Load more
