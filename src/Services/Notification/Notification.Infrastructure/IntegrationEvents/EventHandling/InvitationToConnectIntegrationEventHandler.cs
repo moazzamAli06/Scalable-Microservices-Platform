@@ -15,6 +15,7 @@ using Notification.Application.Common.Contracts;
 using Notification.Infrastructure.Services;
 using Promentum.Shared.Common.Constant;
 using StackExchange.Redis;
+using Microsoft.AspNetCore.SignalR;
 
 namespace Notification.Infrastructure.IntegrationEvents.EventHandling
 {
@@ -22,12 +23,15 @@ namespace Notification.Infrastructure.IntegrationEvents.EventHandling
     {
         private readonly ILogger<InvitationToConnectIntegrationEventHandler> _logger;
         private readonly IMailManagerService _emailManagerService;
-        private readonly INotificationHub _notificationHub;
+        private readonly NotificationDbContext _context;
+        private readonly IHubContext<NotificationHub> _notificationHub;
         private readonly IDatabase _redisCache;
 
         public InvitationToConnectIntegrationEventHandler(
-            ILogger<InvitationToConnectIntegrationEventHandler> logger, INotificationHub notificationHub, IConnectionMultiplexer redis, IMailManagerService emailManagerService)
+            NotificationDbContext context,
+            ILogger<InvitationToConnectIntegrationEventHandler> logger, IHubContext<NotificationHub> notificationHub, IConnectionMultiplexer redis, IMailManagerService emailManagerService)
         {
+            _context = context;
             _logger = logger ?? throw new ArgumentNullException(nameof(logger));
             _emailManagerService = emailManagerService;
             _notificationHub = notificationHub;
@@ -38,17 +42,55 @@ namespace Notification.Infrastructure.IntegrationEvents.EventHandling
         {
             using (LogContext.PushProperty("IntegrationEventContext", $"{@event.Id}-{AppDomain.CurrentDomain}"))
             {
+                using var transation = await _context.Database.BeginTransactionAsync();
 
                 _logger.LogInformation("----- Handling integration event: {IntegrationEventId} at {AppName} - ({@IntegrationEvent})", @event.Id, AppDomain.CurrentDomain, @event);
                 try
                 {
-                    _notificationHub.SendNotificationToUser(@event.ConnectedUserId, GenericNotifications.WelcomeGreeting);
+                    
+                    var notificationEntity = new Domain.Entities.Notification
+                    {
+                        SenderId = new Guid(@event.SenderId),
+                        ReceiverId = new Guid(@event.ReceiverId),
+                        Title = NetworkConstant.InvitationSent,
+                        Details = NetworkConstant.InvitationSent,
+                        IsDeleted = false,
+                        CreatedOn = DateTime.UtcNow,
+                        Type = NotificationType.InviteToConnect,
+                        CreatedBy = new Guid(@event.SenderId),
+                        ModifiedBy = new Guid(@event.SenderId),
+                        IsRead = false,
+                    };
+
+                    await _context.Notifications.AddAsync(notificationEntity);
+
+                    await _context.SaveChangesAsync();
+
+                    await _notificationHub.Clients.User(@event.ReceiverId).SendAsync("ReceiveNotification", new Application.Common.Dtos.NotificationDto
+                    {
+                        Id = notificationEntity.Id,
+                        SenderId = new Guid(@event.SenderId),
+                        ReceiverId = new Guid(@event.ReceiverId),
+                        SenderName = @event.Name,
+                        Title = NetworkConstant.InvitationSent,
+                        Details = NetworkConstant.InvitationSent,
+                        IsDeleted = false,
+                        CreatedOn = DateTime.UtcNow,
+                        Type = Application.Common.Dtos.NotificationType.InviteToConnect,
+                        CreatedBy = new Guid(@event.SenderId),
+                        ModifiedBy = new Guid(@event.SenderId),
+                        IsRead = false,
+                    });
+
+                    await transation.CommitAsync();
+
                     await _emailManagerService.SendEmailAsync(new Promentum.Shared.utility.MailRequest { recipientEmail = @event.Email, Body = @event.Content, Subject = GenericNotifications.WelcomeGreeting });
                     _logger.LogInformation("User onboard eventual consistency complete.");
                 }
                 catch (Exception ex)
                 {
                     _logger.LogError(ex.Message);
+                    await transation.RollbackAsync();
                     throw;
                 }
                

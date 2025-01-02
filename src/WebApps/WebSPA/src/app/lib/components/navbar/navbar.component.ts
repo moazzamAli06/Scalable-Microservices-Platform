@@ -103,68 +103,68 @@ export class NavbarComponent implements OnInit, OnDestroy {
   isNotificationTabOpen = false;
   activeTab: 'all' | 'unread' = 'all';
 
-  notifications = [
-    {
-      image: 'assets/images/user1.jpg',
-      message: 'Maria Latin has sent you an invite to chat.',
-      time: 'Just now',
-      actions: true,
-      unread: true,
-    },
-    {
-      image: 'assets/images/user2.jpg',
-      message: 'Albert White has sent you a new message.',
-      time: '12m ago',
-      actions: false,
-      unread: true,
-    },
-    {
-      image: 'assets/images/recommended.jpg',
-      message: 'You have been recommended Modernising the formalities based on your interest.',
-      time: '16h ago',
-      actions: false,
-      unread: false,
-    },
-    {
-      image: 'assets/images/user3.jpg',
-      message: 'You have been assigned an advisor.',
-      time: '2d ago',
-      actions: false,
-      unread: false,
-    },
-    {
-      image: 'assets/images/user4.jpg',
-      message: 'Julia Robert has sent you a new message.',
-      time: '2d ago',
-      actions: false,
-      unread: false,
-    },
-  ];
+  // notifications = [
+  //   {
+  //     image: 'assets/images/user1.jpg',
+  //     message: 'Maria Latin has sent you an invite to chat.',
+  //     time: 'Just now',
+  //     actions: true,
+  //     unread: true,
+  //   },
+  //   {
+  //     image: 'assets/images/user2.jpg',
+  //     message: 'Albert White has sent you a new message.',
+  //     time: '12m ago',
+  //     actions: false,
+  //     unread: true,
+  //   },
+  //   {
+  //     image: 'assets/images/recommended.jpg',
+  //     message: 'You have been recommended Modernising the formalities based on your interest.',
+  //     time: '16h ago',
+  //     actions: false,
+  //     unread: false,
+  //   },
+  //   {
+  //     image: 'assets/images/user3.jpg',
+  //     message: 'You have been assigned an advisor.',
+  //     time: '2d ago',
+  //     actions: false,
+  //     unread: false,
+  //   },
+  //   {
+  //     image: 'assets/images/user4.jpg',
+  //     message: 'Julia Robert has sent you a new message.',
+  //     time: '2d ago',
+  //     actions: false,
+  //     unread: false,
+  //   },
+  // ];
 
-  get filteredNotifications() {
-    if (this.activeTab === 'all') {
-      return this.notifications;
-    }
-    return this.notifications.filter(n => n.unread);
-  }
+  // get filteredNotifications() {
+  //   if (this.activeTab === 'all') {
+  //     return this.notifications;
+  //   }
+  //   return this.notifications.filter(n => n.unread);
+  // }
 
-  toggleNotificationTab() {
-    this.isNotificationTabOpen = !this.isNotificationTabOpen;
-  }
+  // toggleNotificationTab() {
+  //   this.isNotificationTabOpen = !this.isNotificationTabOpen;
+  // }
 
-  setTab(tab: 'all' | 'unread') {
-    this.activeTab = tab;
-  }
+  // setTab(tab: 'all' | 'unread') {
+  //   this.activeTab = tab;
+  // }
 
-  accept(notification: any) {
-    alert(`Accepted: ${notification.message}`);
-    notification.unread = false; // Mark as read
-  }
+  // accept(notification: any) {
+  //   alert(`Accepted: ${notification.message}`);
+  //   notification.unread = false; // Mark as read
+  // }
 
-  reject(notification: any) {
-    alert(`Rejected: ${notification.message}`);
-    notification.unread = false; // Mark as read
-  }
+  // reject(notification: any) {
+  //   alert(`Rejected: ${notification.message}`);
+  //   notification.unread = false; // Mark as read
+  // }
 
   isDropdownOpen = false;
   isMobileMenuOpen = false;

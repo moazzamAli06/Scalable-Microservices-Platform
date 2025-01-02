@@ -92,19 +92,51 @@
                 </div>
               </div>
               <div>
-                @if(networkType === searchType.Community){
+                @if(networkType === searchType.Community){ @switch (item.status) { @case (0) {
                 <app-button
                   [text]="'auth.profile.network.connect' | translate"
+                  [type]="'button'"
+                  [dataCy]="'signup-button'"
+                  (click)="sendInvite(item.id)"
+                  [class]="
+                    'py-1 px-4 font-semibold rounded text-primary outline-1 outline outline-primary btn-primary bg-white/0'
+                  "
+                />
+                } @case (1) {
+                <app-button
+                  [text]="'auth.profile.network.chatBtn' | translate"
                   [type]="'button'"
                   [dataCy]="'signup-button'"
                   [class]="
                     'py-1 px-4 font-semibold rounded text-primary outline-1 outline outline-primary btn-primary bg-white/0'
                   "
                 />
-                }@else {
+
+                } @case(2) {
+                <app-button
+                  [text]="'auth.profile.network.invited' | translate"
+                  [type]="'button'"
+                  [disabled]="true"
+                  [dataCy]="'signup-button'"
+                  [class]="
+                    'py-1 px-4 font-semibold rounded text-primary outline-1 outline outline-primary btn-primary bg-white/0'
+                  "
+                />
+                } @case(3) {
+                <app-button
+                  [text]="'auth.profile.network.inviter' | translate"
+                  [type]="'button'"
+                  [disabled]="true"
+                  [dataCy]="'signup-button'"
+                  [class]="
+                    'py-1 px-4 font-semibold rounded text-primary outline-1 outline outline-primary btn-primary bg-white/0'
+                  "
+                />
+                } } }@else {
                 <app-button
                   [text]="'auth.profile.network.chatBtn' | translate"
                   [type]="'button'"
+                  [disabled]="true"
                   [dataCy]="'signup-button'"
                   [class]="
                     'py-1 px-4 font-semibold rounded text-primary outline-1 outline outline-primary btn-primary bg-white/0'

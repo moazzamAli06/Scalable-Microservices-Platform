@@ -25,6 +25,10 @@ namespace Web.Promentum.HttpAggregator.Config
             public static string GetUserConnectionRequestById(string userId) => $"/api/invitationRequest/user/{userId}";
         }
 
+        public class NotificationOperations
+        {
+            public static string GetNotification(string userId, int? pageNumber, int? pageSize) => $"/api/notification?userId={userId}&pageNumber={pageNumber}&pageSize={pageSize}";
+        }
 
         public string IdentityApi { get; set; }
 

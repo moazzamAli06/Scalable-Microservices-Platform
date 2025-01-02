@@ -10,13 +10,17 @@ namespace Notification.Domain.Entities
 {
     public class Notification:BaseEntity
     {
-        public Guid UserId { get; set; }
+        public Guid SenderId { get; set; }
+        public Guid ReceiverId { get; set; }
         public string Title { get; set; }
         public string Details { get; set; }
         public bool IsRead { get; set; }
         public NotificationType Type { get; set; }
-        [ForeignKey(nameof(UserId))]
-        public virtual User User { get; set; }
+        [ForeignKey(nameof(SenderId))]
+        public virtual User SenderUser { get; set; }
+
+        [ForeignKey(nameof(ReceiverId))]
+        public virtual User ReceiverUser { get; set; }
 
     }
 
@@ -24,7 +28,7 @@ namespace Notification.Domain.Entities
     {
         WelcomeGreetings,
         InviteToConnect,
-        IniteAccepted,
+        InviteAccepted,
         MessageReceived,
         AdvisorAssigned,
         ResourceRecommendation,

@@ -35,21 +35,26 @@ namespace Notification.Infrastructure.Services
             await _notificationHubContext.Clients.User(userId).SendAsync("ReceiveNotification", message);
         }
 
-        public async Task<ApiResponse<IEnumerable<NotificationDto>>> GetNotificationsAsync(string userId, int pageNumber, int pageSize)
+        public async Task<PagedResponse<NotificationDto>> GetNotificationsAsync(string userId, int pageNumber, int pageSize)
         {
             try
             {
-                _logger.LogInformation("Fetching notifications");
+                _logger.LogInformation("Fetching notifications for user {0}", userId);
 
                 var notifications = await _context.Notifications
-                    .Where(n => n.UserId == new Guid(userId) && !n.IsDeleted)
+                    .Where(n => n.ReceiverId == new Guid(userId) && !n.IsDeleted)
+                    .OrderByDescending(n => n.CreatedOn)
                     .Skip((pageNumber - 1) * pageSize)
                     .Take(pageSize)
                     .ToListAsync();
 
-                var notificationDtos = _mapper.Map<IEnumerable<NotificationDto>>(notifications);
+                var totalRecords = notifications.Count;
+                var pagedUsers = notifications.Skip((pageNumber - 1) * pageSize).Take(pageSize).ToList();
 
-                return new ApiResponse<IEnumerable<NotificationDto>>(true, "Notifications retrieved successfully", notificationDtos);
+                var result = _mapper.Map<IEnumerable<NotificationDto>>(pagedUsers);
+
+                return new PagedResponse<NotificationDto>(result, pageNumber, pageSize, totalRecords);
+
             }
             catch (Exception ex)
             {

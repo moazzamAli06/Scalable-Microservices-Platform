@@ -14,6 +14,6 @@ namespace Network.Application.Common.Contracts
         Task<InvitationRequestDto> GetInvitationRequestByIdAsync(Guid id);
         Task<ApiResponse<InvitationRequestDto>> CreateInvitationRequestAsync(InvitationRequestDto invitationRequestDto);
         Task<ApiResponse<bool>> UpdateInvitationRequestAsync(Guid userId, InvitationRequestDto invitationRequestDto);
-        Task<ApiResponse<bool>> DeleteInvitationRequestAsync(Guid id);
+        Task<ApiResponse<bool>> DeleteInvitationRequestAsync(Guid userId, Guid senderId);
     }
 }

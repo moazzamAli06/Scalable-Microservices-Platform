@@ -24,7 +24,7 @@ namespace Notification.API.Controllers
         {
             _logger.LogInformation("Fetching notifications");
             var response = await _notificationService.GetNotificationsAsync(userId, pageNumber, pageSize);
-            return response.Success ? Ok(response) : StatusCode(500, response);
+            return response != null ? Ok(response) : StatusCode(500, response);
         }
 
         [HttpGet("{id:guid}")]
@@ -45,13 +45,13 @@ namespace Notification.API.Controllers
 
             _logger.LogInformation("Creating new notification");
             var response = await _notificationService.CreateNotificationAsync(notificationDto);
-            return response.Success ? CreatedAtAction(nameof(GetNotificationById), new { id = response.Data.UserId }, response) : StatusCode(500, response);
+            return response.Success ? CreatedAtAction(nameof(GetNotificationById), new { id = response.Data.Id }, response) : StatusCode(500, response);
         }
 
         [HttpPut("{id:guid}")]
         public async Task<IActionResult> UpdateNotification(Guid id, [FromBody] NotificationDto notificationDto)
         {
-            if (id != notificationDto.UserId)
+            if (id != notificationDto.Id)
             {
                 return BadRequest("Notification ID mismatch");
             }

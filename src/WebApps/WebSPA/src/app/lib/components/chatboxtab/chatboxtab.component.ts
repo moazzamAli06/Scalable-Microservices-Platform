@@ -1,10 +1,11 @@
 import { AfterViewInit, Component, ElementRef, OnInit, ViewChild } from '@angular/core';
 import { MessagingService, ErrorHandlerService } from '@lib/services';
 import { ConnectedUser, NetworkChatPayload, Message, MessagePayload } from '@lib/interfaces';
-import { SignalrService } from '@lib/services/hubs/signalr.service';
+import { SignalrService } from '@lib/services';
 import { FormsModule } from '@angular/forms';
 import { CommonModule } from '@angular/common';
 import { storage } from '@lib/utils';
+import { BehaviorSubject } from 'rxjs';
 
 @Component({
   selector: 'app-chatboxtab',
@@ -18,35 +19,41 @@ export class ChatboxtabComponent implements OnInit, AfterViewInit {
   isCollapsed = true;
   currentPage = 1;
   itemsPerPage = 12;
-  totalItems = 0; // For example, set the total items count from an API
+  totalItems = 0;
   totalPages = Math.ceil(this.totalItems / this.itemsPerPage);
   currentUserId = storage.getUserId();
   activeUser: ConnectedUser | null = null;
   newMessage: string = '';
-  chat: Message[] = [];
+  private chatSubject = new BehaviorSubject<Message[]>([]);
+  chat$ = this.chatSubject.asObservable();
   @ViewChild('contentContainer', { static: false }) contentContainer!: ElementRef;
   isContentOverflowing = false;
 
   constructor(
     private messagingService: MessagingService,
     private _errorHandler: ErrorHandlerService,
-    private signalrService: SignalrService,
+    private _signalrService: SignalrService,
   ) {}
 
   ngOnInit() {
     // Listen to events from the Network Hub
-    this.signalrService.onNetworkEvent('ReceiveMessage', (message) => {
-      this.chat.push({
-        id: message.id,
-        senderId: message.senderId,
-        receiverId: message.receiverId,
-        messageText: message.messageText,
-        createdAt: message.createdAt,
-        isRead: message.isRead,
-      });
+    this._signalrService.onNetworkEvent('ReceiveMessage', message => {
+      const currentChat = this.chatSubject.getValue();
+      this.chatSubject.next([
+        ...currentChat,
+        {
+          id: message.id,
+          senderId: message.senderId,
+          receiverId: message.receiverId,
+          messageText: message.messageText,
+          createdAt: message.createdAt,
+          isRead: message.isRead,
+        },
+      ]);
     });
 
     this.messagingService.getActiveUser().subscribe(user => {
+      this.chatSubject.next([]);
       this.activeUser = user;
       if (user) {
         const payload: NetworkChatPayload = {
@@ -59,14 +66,16 @@ export class ChatboxtabComponent implements OnInit, AfterViewInit {
         this.messagingService.getUserMessages(payload).subscribe({
           next: response => {
             if (response.data) {
-              response.data.forEach(chatItem => {
-                // Process each chat item here if needed
-                this.chat.unshift(chatItem);
-              });
+              const updatedChat = [...response.data.reverse(), ...this.chatSubject.getValue()];
+              this.chatSubject.next(updatedChat);
               this.totalItems = response.totalRecords;
               this.currentPage = response.pageNumber;
               this.totalPages = Math.ceil(this.totalItems / this.itemsPerPage);
               this.isLoading = false;
+              // Scroll to the bottom of the chatbox
+              setTimeout(() => {
+                this.scrollToBottom();
+              }, 0);
             }
           },
           error: err => {
@@ -90,7 +99,34 @@ export class ChatboxtabComponent implements OnInit, AfterViewInit {
   onScrollUp(event: any): void {
     const scrollTop = event.target.scrollTop;
     if (scrollTop === 0 && !this.isLoading) {
-      //this.loadPreviousMessages();
+      this.loadPreviousMessages();
+    }
+  }
+
+  loadPreviousMessages(): void {
+    if (this.currentPage > 1) {
+      this.isLoading = true;
+      const payload: NetworkChatPayload = {
+        userId: this.currentUserId,
+        connectedUserId: this.activeUser?.id || '',
+        pageNumber: this.currentPage - 1,
+        pageSize: this.itemsPerPage,
+      };
+
+      this.messagingService.getUserMessages(payload).subscribe({
+        next: response => {
+          if (response.data) {
+            const updatedChat = [...response.data, ...this.chatSubject.getValue()];
+            this.chatSubject.next(updatedChat);
+            this.currentPage = response.pageNumber;
+            this.isLoading = false;
+          }
+        },
+        error: err => {
+          this.isLoading = false;
+          this._errorHandler.showMessage({ severity: 'error', summary: '', detail: err.message });
+        },
+      });
     }
   }
 
@@ -106,37 +142,42 @@ export class ChatboxtabComponent implements OnInit, AfterViewInit {
 
       this.messagingService.sendMessage(payload).subscribe({
         next: response => {
-          if (response) {
-            this.chat.push({
+          const currentChat = this.chatSubject.getValue();
+          this.chatSubject.next([
+            ...currentChat,
+            {
               id: '',
               senderId: this.currentUserId,
-              receiverId: this.activeChatUser.id,
-              messageText: this.newMessage.trim(),
-              createdAt: new Date(),
+              receiverId: this.activeUser?.id || '',
+              messageText: payload.messageText,
+              createdAt: payload.createdAt,
               isRead: true,
-            });
-
-            this.newMessage = '';
-          }
+            },
+          ]);
+          this.newMessage = '';
+          // Scroll to the bottom of the chatbox
+          setTimeout(() => {
+            this.scrollToBottom();
+          }, 0);
         },
         error: err => {
-          this.isLoading = false;
           this._errorHandler.showMessage({ severity: 'error', summary: '', detail: err.message });
         },
       });
     }
   }
-
-  activeChatUser: any = {
-    name: 'Albert White',
-  };
+  scrollToBottom(): void {
+    if (this.contentContainer) {
+      const contentElement = this.contentContainer.nativeElement;
+      contentElement.scrollTop = contentElement.scrollHeight;
+    }
+  }
 
   toggleCollapse() {
     this.isCollapsed = !this.isCollapsed;
   }
 
   closeChat() {
-    // console.log('Chat closed');
     this.messagingService.setChatWindowState();
   }
 }
