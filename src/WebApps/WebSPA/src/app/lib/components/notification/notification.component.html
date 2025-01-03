@@ -75,10 +75,13 @@
                 </button>
               </div>
               <div class="time-stamp text-gray-500 text-xs mt-1 text-right">
-                {{ notification.createdAt }}
+                {{ notification.createdOn }}
               </div>
             </div>
           </div>
+        </div>
+        <div *ngIf="isLoading" class="flex justify-center py-2">
+          <span>Loading...</span>
         </div>
       </div>
 

@@ -25,7 +25,10 @@ namespace Network.Infrastructure.Services
         private readonly ILogger<InvitationRequestService> _logger;
         private readonly INetworkIntegrationEventService _networkIntegrationEventService;
 
-        public InvitationRequestService(NetworkDbContext context, IMapper mapper, ILogger<InvitationRequestService> logger, INetworkIntegrationEventService networkIntegrationEventService)
+        public InvitationRequestService(NetworkDbContext context,
+            IMapper mapper,
+            ILogger<InvitationRequestService> logger,
+            INetworkIntegrationEventService networkIntegrationEventService)
         {
             _context = context;
             _mapper = mapper;

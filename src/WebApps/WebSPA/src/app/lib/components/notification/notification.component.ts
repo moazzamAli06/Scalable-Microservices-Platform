@@ -37,7 +37,7 @@ export class NotificationComponent implements OnInit {
 
   ngOnInit() {
     this._signalrService.onNotificationEvent('ReceiveNotification', (notificaiton:Notification) => {
-      this.notifications.push({
+      this.notifications.unshift({
         id: notificaiton.id,
         senderId: notificaiton.senderId,
         receiverId: notificaiton.receiverId,
@@ -53,13 +53,19 @@ export class NotificationComponent implements OnInit {
         modifiedOn: notificaiton.modifiedOn,
         isDeleted: notificaiton.isDeleted
       });
-      this.notifications$.next(this.notifications);
+      const updatedNotification = [...this.notifications, ...this.notifications$.getValue()];
+            this.notifications$.next(updatedNotification);
     });
     // Subscribe to user data
     this.userService.user$.subscribe(user => {
       this._userInfo = user;
     });
+    this.currentPage = 1;
+    
+    this.getNotifications();
+  }
 
+  getNotifications(): void{
     const payload: NotificationPayload = {
       userId: storage.getUserId(),
       pageNumber: this.currentPage,
@@ -70,12 +76,12 @@ export class NotificationComponent implements OnInit {
       .subscribe({
         next: response => {
           if (response.success) {
-            this.notifications = response.data.data;
+            const updatedNotification = [...response.data.data, ...this.notifications$.getValue()];
+            this.notifications$.next(updatedNotification);
             this.totalItems = response.data.totalRecords;
             this.currentPage = response.data.pageNumber;
             this.totalPages = Math.ceil(this.totalItems / this.itemsPerPage);
             this.isLoading = false;
-            this.notifications$.next(this.notifications);
           }
         },
         error: err => {
@@ -84,14 +90,13 @@ export class NotificationComponent implements OnInit {
           this._errorHandler.showMessage({ severity: 'error', summary: '', detail: err.message });
         },
       });
-      
   }
 
   get filteredNotifications() {
     if (this.activeTab === 'all') {
-      return this.notifications;
+      return this.notifications$.getValue();
     }
-    return this.notifications.filter(n => !n.isRead);
+    return this.notifications$.getValue().filter(n => !n.isRead);
   }
 
   toggleNotificationTab() {
@@ -119,9 +124,8 @@ export class NotificationComponent implements OnInit {
       .subscribe({
         next: response => {
           if (response.success) {
-            this.notifications.filter(n => n !== notification);
             this.isLoading = false;
-            this.notifications$.next(this.notifications.filter(n => n !== notification));
+            this.notifications$.next(this.notifications$.getValue().filter(n => n !== notification));
           }
         },
         error: err => {
@@ -147,7 +151,8 @@ export class NotificationComponent implements OnInit {
             this._notificationService.removeNotification(notification.id).subscribe({
               next: response => {
                 if(response.success){
-                  this.notifications$.next(this.notifications.filter(n => n !== notification));
+                  this.isLoading = false;
+                  this.notifications$.next(this.notifications$.getValue().filter(n => n !== notification));
                 }
               },
             })
@@ -162,6 +167,8 @@ export class NotificationComponent implements OnInit {
   }
 
   loadMore() {
-    alert('Load more notifications...');
+    this.isLoading = true;
+    this.currentPage += 1;
+    this.getNotifications();
   }
 }

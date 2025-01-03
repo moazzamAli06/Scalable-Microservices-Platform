@@ -54,6 +54,7 @@ export class ChatboxtabComponent implements OnInit, AfterViewInit {
 
     this.messagingService.getActiveUser().subscribe(user => {
       this.chatSubject.next([]);
+      this.currentPage = 1;
       this.activeUser = user;
       if (user) {
         const payload: NetworkChatPayload = {
@@ -99,6 +100,7 @@ export class ChatboxtabComponent implements OnInit, AfterViewInit {
   onScrollUp(event: any): void {
     const scrollTop = event.target.scrollTop;
     if (scrollTop === 0 && !this.isLoading) {
+      this.currentPage += 1;
       this.loadPreviousMessages();
     }
   }
@@ -109,17 +111,19 @@ export class ChatboxtabComponent implements OnInit, AfterViewInit {
       const payload: NetworkChatPayload = {
         userId: this.currentUserId,
         connectedUserId: this.activeUser?.id || '',
-        pageNumber: this.currentPage - 1,
+        pageNumber: this.currentPage,
         pageSize: this.itemsPerPage,
       };
 
       this.messagingService.getUserMessages(payload).subscribe({
         next: response => {
           if (response.data) {
-            const updatedChat = [...response.data, ...this.chatSubject.getValue()];
-            this.chatSubject.next(updatedChat);
-            this.currentPage = response.pageNumber;
-            this.isLoading = false;
+            const updatedChat = [...response.data.reverse(), ...this.chatSubject.getValue()];
+              this.chatSubject.next(updatedChat);
+              this.totalItems = response.totalRecords;
+              this.currentPage = response.pageNumber;
+              this.totalPages = Math.ceil(this.totalItems / this.itemsPerPage);
+              this.isLoading = false;
           }
         },
         error: err => {

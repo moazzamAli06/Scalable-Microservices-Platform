@@ -24,10 +24,7 @@
   <div id="chatContent" class="collapsible-content" *ngIf="!isCollapsed">
     <hr class="mb-2 mt-3" style="color: #dddddd" />
 
-    <!-- Loader -->
-    <div *ngIf="isLoading" class="flex justify-center py-2">
-      <span>Loading...</span>
-    </div>
+    
     <!-- <div class="px-3 mb-2 mt-3 max-h-[542px] overflow-y-auto rounded-md bg--light--sky text-xs"  #contentContainer>
         
       </div> -->
@@ -37,6 +34,10 @@
       #contentContainer
       (scroll)="onScrollUp($event)"
     >
+    <!-- Loader -->
+    <div *ngIf="isLoading" class="flex justify-center py-2">
+      <span>Loading...</span>
+    </div>
       <div class="flex flex-grow flex-col p-4" *ngFor="let message of chat$ | async">
         <div class="mt-2 flex w-full max-w-xs space-x-3" *ngIf="message.senderId == currentUserId">
           <div class="bg-gray-300 h-10 w-10 flex-shrink-0 rounded-full"></div>

@@ -15,6 +15,7 @@ namespace Promentum.Shared.Common.Constant
     }
     public static class NetworkConstant
     {
+        public const string MessageSent = "has sent you a new message.";
         public const string InvitationNotFound = "Invitation not found";
         public const string InvitationUpdatedSuccessfully = "Invitation updated successfully";
         public const string ErrorUpdatingInvitationRequest = "An error occurred while updating the invitation request with ID: {0}";
