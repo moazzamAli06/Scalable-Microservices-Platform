@@ -2,6 +2,7 @@
 using Amazon.Runtime.Credentials.Internal;
 using MailKit.Search;
 using Microsoft.Extensions.Options;
+using Promentum.Shared.utility;
 using Serilog;
 using StackExchange.Redis;
 using Web.Promentum.HttpAggregator.Config;
@@ -14,13 +15,13 @@ namespace Web.Promentum.HttpAggregator.Services
     public class NetworkApiClient: INetworkApiClient
     {
         private readonly HttpClient _apiClient;
-        private readonly IDatabase _redisCache;
+        private readonly RedisCacheService _redisCache;
         private readonly ILogger<NetworkApiClient> _logger;
         private readonly UrlsConfig _urls;
 
-        public NetworkApiClient(HttpClient apiClient, ILogger<NetworkApiClient> logger, IOptions<UrlsConfig> config, IConnectionMultiplexer redis)
+        public NetworkApiClient(HttpClient apiClient, ILogger<NetworkApiClient> logger, IOptions<UrlsConfig> config, RedisCacheService redis)
         {
-            _redisCache = redis.GetDatabase();
+            _redisCache = redis;
             _apiClient = apiClient;
             _logger = logger;
             _urls = config.Value;
@@ -52,7 +53,7 @@ namespace Web.Promentum.HttpAggregator.Services
                     Log.Debug("Fetching profile for user ID: {id}", item.Id);
 
                     var userManagementResponse = await _apiClient.GetAsync(userManagementUrl).ConfigureAwait(false);
-                    var status = await _redisCache.KeyExistsAsync(item.Id.ToString()) ? OnlineStatus.Online: OnlineStatus.Away;
+                    var status = _redisCache.IsConnectionExist(item.Id.ToString()) ? OnlineStatus.Online: OnlineStatus.Away;
                     var lastmessage = item.LastMessage;
                     var lastConversationTime = item.LastConversationTime;
 

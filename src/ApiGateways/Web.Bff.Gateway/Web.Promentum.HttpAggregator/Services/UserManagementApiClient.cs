@@ -1,4 +1,5 @@
 ﻿using Microsoft.Extensions.Options;
+using Promentum.Shared.utility;
 using Serilog;
 using System.Text.Json;
 using Web.Promentum.HttpAggregator.Config;
@@ -120,6 +121,15 @@ namespace Web.Promentum.HttpAggregator.Services
             }
         }
 
+        public async Task<PagedResponse<UserDto>> GetUsersAsync()
+        {
+            var getUsersUrl = $"{_urls.UserManagementApi}{UrlsConfig.UserManagementOperations.GetUsers(1, 1000)}";
+            HttpResponseMessage response = await _apiClient.GetAsync(getUsersUrl);
+            response.EnsureSuccessStatusCode();
+
+            string content = await response.Content.ReadAsStringAsync();
+            return await DeserializeResponseAsync<PagedResponse<UserDto>>(response) ?? new PagedResponse<UserDto>(null, 0,0,0);
+        }
         // Helper method to deserialize HTTP response content
         private async Task<T> DeserializeResponseAsync<T>(HttpResponseMessage response)
         {

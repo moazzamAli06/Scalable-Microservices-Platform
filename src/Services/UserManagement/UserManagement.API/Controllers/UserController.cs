@@ -30,7 +30,7 @@ namespace UserManagement.API.Controllers
             var result = await _userService.SearchUsersAsync(pageNumber, pageSize, query);
             return Ok(result);
         }
-
+        [AllowAnonymous]
         [HttpGet]
         public async Task<IActionResult> GetUsers(int pageNumber = 1, int pageSize = 10)
         {

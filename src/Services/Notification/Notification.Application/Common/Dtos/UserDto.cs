@@ -30,6 +30,7 @@ namespace Notification.Application.Common.Dtos
         public Guid SenderId { get; set; }
         public Guid ReceiverId { get; set; }
         public string SenderName { get; set; }
+        public string SenderProfileImageUrl { get; set; }
         public string Title { get; set; }
         public string Details { get; set; }
         public bool IsRead { get; set; }

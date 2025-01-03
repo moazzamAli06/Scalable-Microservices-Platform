@@ -3,7 +3,7 @@ using Microsoft.AspNetCore.SignalR;
 using Microsoft.Extensions.Logging;
 using Notification.Application.Common.Contracts;
 using Notification.Application.Common.Dtos;
-using Promentum.SignalR;
+using Promentum.Shared.Common.Contract;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -15,14 +15,14 @@ namespace Notification.Infrastructure.Services
     [Authorize]
     public class NotificationHub : BaseHub, INotificationHub
     {
-        public NotificationHub(IUserConnectionManager userConnectionManager, ILogger<NotificationHub> logger)
+        public NotificationHub(ISignalrRedisCacheService userConnectionManager, ILogger<NotificationHub> logger)
             : base(userConnectionManager, logger)
         {
         }
 
         public async Task SendNotificationToUser(string userId, NotificationDto message)
         {
-            var connections = _userConnectionManager.GetUserConnections(userId);
+            var connections = await _userConnectionManager.GetUserConnections(userId);
             foreach (var connection in connections)
             {
                 await this.Clients.Client(connection).SendAsync("ReceiveNotification", message);
