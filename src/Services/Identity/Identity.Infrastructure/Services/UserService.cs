@@ -21,6 +21,7 @@ using Microsoft.IdentityModel.Tokens;
 using Microsoft.VisualBasic;
 using Newtonsoft.Json;
 using Polly;
+using Promentum.Shared.Common.Contract;
 using Promentum.Shared.Common.Exceptions;
 using Promentum.Shared.Settings;
 using StackExchange.Redis;
@@ -40,7 +41,7 @@ namespace Identity.Infrastructure.Services
 	{
 		private readonly IMapper _mapper;
 		private readonly ApplicationDbContext _context;
-        private readonly IDatabase _redisCache;
+        private readonly IRedisCache _redisCache;
         private readonly ILogger<UserService> _logger;
 		private readonly IJwtHandlerService _jwtHandlerService;
 		private readonly UserManager<ApplicationUser> _userManager;
@@ -51,14 +52,19 @@ namespace Identity.Infrastructure.Services
 			IMapper mapper,
 			ApplicationDbContext applicationDbContext,
 			ILogger<UserService> logger,
-			IJwtHandlerService jwtHandlerService, UserManager<ApplicationUser> userManager, IOptions<ApplicationUrlSettings> applicationUrlSettings, IIdentityIntegrationEventService identityIntegrationEventService, IConnectionMultiplexer redis, IConfiguration configuration)
+			IJwtHandlerService jwtHandlerService, 
+			UserManager<ApplicationUser> userManager, 
+			IOptions<ApplicationUrlSettings> applicationUrlSettings, 
+			IIdentityIntegrationEventService identityIntegrationEventService,
+            IRedisCache redis, 
+			IConfiguration configuration)
 		{
 			_mapper = mapper;
 			_context = applicationDbContext;
 			_logger = logger;
 			_jwtHandlerService = jwtHandlerService;
 			_userManager = userManager;
-            _redisCache = redis.GetDatabase();
+            _redisCache = redis;
 			_configuration = configuration;
             _applicationUrlSettings = applicationUrlSettings.Value;
 			_identityIntegrationEventService = identityIntegrationEventService;
@@ -73,7 +79,7 @@ namespace Identity.Infrastructure.Services
 
                 // Generate a unique session ID and store it in Redis with user information
                 var sessionId = Guid.NewGuid().ToString();
-                await _redisCache.StringSetAsync(sessionId, user.Id.ToString(), TimeSpan.FromMinutes(int.TryParse(_configuration["JwtSettings:SessionTimeStamp"], out var sessionTimeout) ? sessionTimeout : 60));
+                await _redisCache.StringSetAsync(sessionId, user.Id.ToString());
 
                 var jwt = await _jwtHandlerService.GetTokenAsync(user, sessionId);
 
@@ -159,7 +165,7 @@ namespace Identity.Infrastructure.Services
 
                 // Generate a unique session ID and store it in Redis with user information
                 var sessionId = Guid.NewGuid().ToString();
-                await _redisCache.StringSetAsync(sessionId, user.Id.ToString(), TimeSpan.FromMinutes((int.TryParse(_configuration["JwtSettings:SessionTimeStamp"], out var sessionTimeout) ? sessionTimeout : 60)));
+                await _redisCache.StringSetAsync(sessionId, user.Id.ToString());
 
                 var jwt = await _jwtHandlerService.GetTokenAsync(user, sessionId);
 
@@ -229,7 +235,7 @@ namespace Identity.Infrastructure.Services
 				{
 					await AddOrUpdateRefreshTokenAsync(validToken.UserId, jwtResult.RefreshToken);
 				}
-                await _redisCache.StringSetAsync(sessionId, validToken.UserId.ToString(), TimeSpan.FromMinutes((int.TryParse(_configuration["JwtSettings:SessionTimeStamp"], out var sessionTimeout) ? sessionTimeout : 60)));
+                await _redisCache.StringSetAsync(sessionId, validToken.UserId.ToString());
                 return new GenericResponse<LoginResult>()
 				{
 					Data = new LoginResult
@@ -363,7 +369,7 @@ namespace Identity.Infrastructure.Services
 
 		public async Task Logout(string sessionId)
 		{
-			_redisCache.KeyDelete(sessionId);
+			await _redisCache.KeyDeleteAsync(sessionId);
 		}
 		//public Task<bool> IsUserAllowedToLogin(string userName)
 		//{

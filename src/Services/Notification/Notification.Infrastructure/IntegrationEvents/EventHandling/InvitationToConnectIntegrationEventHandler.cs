@@ -25,17 +25,17 @@ namespace Notification.Infrastructure.IntegrationEvents.EventHandling
         private readonly IMailManagerService _emailManagerService;
         private readonly NotificationDbContext _context;
         private readonly IHubContext<NotificationHub> _notificationHub;
-        private readonly IDatabase _redisCache;
+        private readonly IRedisUserManager _redisCache;
 
         public InvitationToConnectIntegrationEventHandler(
             NotificationDbContext context,
-            ILogger<InvitationToConnectIntegrationEventHandler> logger, IHubContext<NotificationHub> notificationHub, IConnectionMultiplexer redis, IMailManagerService emailManagerService)
+            ILogger<InvitationToConnectIntegrationEventHandler> logger, IHubContext<NotificationHub> notificationHub, IRedisUserManager redis, IMailManagerService emailManagerService)
         {
             _context = context;
             _logger = logger ?? throw new ArgumentNullException(nameof(logger));
             _emailManagerService = emailManagerService;
             _notificationHub = notificationHub;
-            _redisCache = redis.GetDatabase();
+            _redisCache = redis;
         }
 
         public async Task Handle(InvitationSentIntegrationEvent @event)
@@ -66,12 +66,15 @@ namespace Notification.Infrastructure.IntegrationEvents.EventHandling
 
                     await _context.SaveChangesAsync();
 
+                    var sender = await _redisCache.GetUserAsync(new Guid(@event.SenderId));
+
                     await _notificationHub.Clients.User(@event.ReceiverId).SendAsync("ReceiveNotification", new Application.Common.Dtos.NotificationDto
                     {
                         Id = notificationEntity.Id,
                         SenderId = new Guid(@event.SenderId),
                         ReceiverId = new Guid(@event.ReceiverId),
                         SenderName = @event.Name,
+                        SenderProfileImageUrl = sender.ImageUrl ?? null,
                         Title = NetworkConstant.InvitationSent,
                         Details = NetworkConstant.InvitationSent,
                         IsDeleted = false,
