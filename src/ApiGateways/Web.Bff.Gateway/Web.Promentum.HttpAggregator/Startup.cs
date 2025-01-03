@@ -249,8 +249,12 @@ public static class ServiceCollectionExtensions
 
         services.AddHttpClient<IUserManagementApiClient, UserManagementApiClient>()
             .AddPolicyHandler(PolicyHelper.GetRetryPolicy())
+            .AddPolicyHandler(PolicyHelper.GetCircuitBreakerPolicy())
+            .AddHttpMessageHandler<HttpClientAuthorizationDelegatingHandler>();
+
+        services.AddHttpClient<IAppDataService, AppDataService>()
+            .AddPolicyHandler(PolicyHelper.GetRetryPolicy())
             .AddPolicyHandler(PolicyHelper.GetCircuitBreakerPolicy());
-            //.AddHttpMessageHandler<HttpClientAuthorizationDelegatingHandler>();
 
         services.AddHttpClient<INotificationApiClient, NotificationApiClient>()
             .AddPolicyHandler(PolicyHelper.GetRetryPolicy())
@@ -291,19 +295,19 @@ public static class PolicyHelper
 
 public class CacheUserStartupService : IHostedService
 {
-    private readonly IUserManagementApiClient _userManagementApiClient;
+    private readonly IAppDataService _appDataService;
     private readonly RedisCacheService _redisCacheService;
 
-    public CacheUserStartupService(IUserManagementApiClient userManagementApiClient, RedisCacheService redisCacheService)
+    public CacheUserStartupService(IAppDataService appDataService, RedisCacheService redisCacheService)
     {
-        _userManagementApiClient = userManagementApiClient;
+        _appDataService = appDataService;
         _redisCacheService = redisCacheService;
     }
 
     public async Task StartAsync(CancellationToken cancellationToken)
     {
         // Fetch users from the UserManagement service
-        var users = await _userManagementApiClient.GetUsersAsync();
+        var users = await _appDataService.GetUsersAsync();
 
         // Save users to Redis cache
         await _redisCacheService.SaveAllUsersAsync(users.Data.ToList());

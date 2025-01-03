@@ -74,7 +74,7 @@ namespace Notification.Infrastructure.IntegrationEvents.EventHandling
                         SenderId = new Guid(@event.SenderId),
                         ReceiverId = new Guid(@event.ReceiverId),
                         SenderName = @event.Name,
-                        SenderProfileImageUrl = sender.ImageUrl ?? null,
+                        SenderProfileImageUrl = sender.ImageUrl ?? string.Empty,
                         Title = NetworkConstant.InvitationSent,
                         Details = NetworkConstant.InvitationSent,
                         IsDeleted = false,
