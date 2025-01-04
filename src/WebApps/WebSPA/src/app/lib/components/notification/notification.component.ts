@@ -32,8 +32,8 @@ export class NotificationComponent implements OnInit {
   notifications: Notification[] = [];
   notifications$ = new BehaviorSubject<Notification[]>([]);
   unreadCount$ = this.notifications$.pipe(
-    map(notifications => notifications.filter(n => !n.isRead).length)
-  );
+    map(notifications => (notifications || []).filter(n => !n.isRead).length || 0)
+  ) || 0;
 
   ngOnInit() {
     this._signalrService.onNotificationEvent('ReceiveNotification', (notificaiton:Notification) => {
