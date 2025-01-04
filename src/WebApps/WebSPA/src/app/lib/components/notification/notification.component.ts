@@ -119,13 +119,13 @@ export class NotificationComponent implements OnInit {
       receiverId: notification.receiverId,
       isAccepted: true
     };
+    this.notifications$.next(this.notifications$.getValue().filter(n => n !== notification));
     this._networkService
       .acceptInvite(payload)
       .subscribe({
         next: response => {
           if (response.success) {
             this.isLoading = false;
-            this.notifications$.next(this.notifications$.getValue().filter(n => n !== notification));
           }
         },
         error: err => {
@@ -142,6 +142,7 @@ export class NotificationComponent implements OnInit {
       receiverId: notification.receiverId,
       isAccepted: false
     };
+    this.notifications$.next(this.notifications$.getValue().filter(n => n !== notification));
     this._networkService
       .rejectInvite(payload)
       .subscribe({
@@ -152,7 +153,7 @@ export class NotificationComponent implements OnInit {
               next: response => {
                 if(response.success){
                   this.isLoading = false;
-                  this.notifications$.next(this.notifications$.getValue().filter(n => n !== notification));
+                  
                 }
               },
             })
