@@ -16,6 +16,7 @@ using Web.Promentum.HttpAggregator.Config;
 using Web.Promentum.HttpAggregator.Infrastructure;
 using Web.Promentum.HttpAggregator.Services;
 using Serilog;
+using Promentum.Shared.utility;
 
 namespace Web.Promentum.HttpAggregator;
 
@@ -45,12 +46,15 @@ public class Startup
             .AddUrlGroup(new Uri(Configuration["SubscriptionUrlHC"]), name: "subscriptionapi-check", tags: new string[] { "subscriptionapi" })
             .AddUrlGroup(new Uri(Configuration["ResourceUrlHC"]), name: "resourceapi-check", tags: new string[] { "resourceapi" });
 
+        
         services.AddCustomMvc(Configuration)
             .ConfigureRedisCache(Environment, Configuration)
             .ConfigureAuthentication(Configuration)
             .ConfigureAuthorization(Configuration)
             .AddSwaggerGen()
             .AddApplicationServices();
+
+        services.AddHostedService<CacheUserStartupService>();
     }
 
     // This method gets called by the runtime. Use this method to configure the HTTP request pipeline.
@@ -226,6 +230,9 @@ public static class ServiceCollectionExtensions
             var connectionMultiplexer = provider.GetRequiredService<IConnectionMultiplexer>();
             return connectionMultiplexer.GetDatabase();
         });
+
+        services.AddSingleton<RedisCacheService>();
+
         return services;
     }
     public static IServiceCollection AddApplicationServices(this IServiceCollection services)
@@ -241,6 +248,15 @@ public static class ServiceCollectionExtensions
         ////register http services
 
         services.AddHttpClient<IUserManagementApiClient, UserManagementApiClient>()
+            .AddPolicyHandler(PolicyHelper.GetRetryPolicy())
+            .AddPolicyHandler(PolicyHelper.GetCircuitBreakerPolicy())
+            .AddHttpMessageHandler<HttpClientAuthorizationDelegatingHandler>();
+
+        services.AddHttpClient<IAppDataService, AppDataService>()
+            .AddPolicyHandler(PolicyHelper.GetRetryPolicy())
+            .AddPolicyHandler(PolicyHelper.GetCircuitBreakerPolicy());
+
+        services.AddHttpClient<INotificationApiClient, NotificationApiClient>()
             .AddPolicyHandler(PolicyHelper.GetRetryPolicy())
             .AddPolicyHandler(PolicyHelper.GetCircuitBreakerPolicy())
             .AddHttpMessageHandler<HttpClientAuthorizationDelegatingHandler>();
@@ -275,4 +291,27 @@ public static class PolicyHelper
                 onReset: () => Log.Information("Circuit breaker reset"),
                 onHalfOpen: () => Log.Information("Circuit breaker is half-open"));
     }
+}
+
+public class CacheUserStartupService : IHostedService
+{
+    private readonly IAppDataService _appDataService;
+    private readonly RedisCacheService _redisCacheService;
+
+    public CacheUserStartupService(IAppDataService appDataService, RedisCacheService redisCacheService)
+    {
+        _appDataService = appDataService;
+        _redisCacheService = redisCacheService;
+    }
+
+    public async Task StartAsync(CancellationToken cancellationToken)
+    {
+        // Fetch users from the UserManagement service
+        var users = await _appDataService.GetUsersAsync();
+
+        // Save users to Redis cache
+        await _redisCacheService.SaveAllUsersAsync(users.Data.ToList());
+    }
+
+    public Task StopAsync(CancellationToken cancellationToken) => Task.CompletedTask;
 }

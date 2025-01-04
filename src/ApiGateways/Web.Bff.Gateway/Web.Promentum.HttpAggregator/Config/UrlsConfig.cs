@@ -10,7 +10,8 @@ namespace Web.Promentum.HttpAggregator.Config
 
             public static string GetUserCompanies(string userId) => $"/api/user/{userId}/company";
             public static string GetCompanyById(string companyId) => $"/api/company/{companyId}";
-            public static string GetUsers(string query, string pageNumber, string pageSize) => $"/api/user?query={query}pageNumber={pageNumber}&pageSize={pageSize}";
+            public static string GetUsers(int pageNumber, int pageSize) => $"/api/user?pageNumber={pageNumber}&pageSize={pageSize}";
+            public static string GetUsers(string query, int pageNumber, int pageSize) => $"/api/user?query={query}&pageNumber={pageNumber}&pageSize={pageSize}";
             public static string GetInterests(int pageNumber, int pageSize) => $"/api/interest?pageNumber={pageNumber}&pageSize={pageSize}";
             public static string GetUserInterestByUserId(string userId) => $"/api/UserInterest/user/{userId}";
             public static string GetIndustries(int pageNumber, int pageSize) => $"/api/Industry?pageNumber={pageNumber}&pageSize={pageSize}";
@@ -19,11 +20,16 @@ namespace Web.Promentum.HttpAggregator.Config
 
         public class NetworkOperations
         {
+            public static string GetConnectedUsers(string userId, string? query, int? pageNumber, int? pageSize) => $"/api/user/{userId}/connectedUsers?query={query}&pageNumber={pageNumber}&pageSize={pageSize}";
             public static string GetUsersBasedOnQuery(string userId, string? query, int? pageNumber, int? pageSize, SortbyOrder orderType, SearchType searchType) => $"/api/user/{userId}?query={query}&pageNumber={pageNumber}&pageSize={pageSize}&orderType={orderType}&searchType={searchType}";
-           public static string GetUserConnectionsById(string userId) => $"/api/connect/{userId}";
-           public static string GetUserConnectionRequestById(string userId) => $"/api/invitationRequest/user/{userId}";
+            public static string GetUserConnectionsById(string userId) => $"/api/connect/{userId}";
+            public static string GetUserConnectionRequestById(string userId) => $"/api/invitationRequest/user/{userId}";
         }
 
+        public class NotificationOperations
+        {
+            public static string GetNotification(string userId, int? pageNumber, int? pageSize) => $"/api/notification?userId={userId}&pageNumber={pageNumber}&pageSize={pageSize}";
+        }
 
         public string IdentityApi { get; set; }
 

@@ -1,0 +1,280 @@
+.relative {
+  position: relative;
+}
+
+.notification-tab {
+  width: 100%;
+}
+
+.tab-header {
+  display: flex;
+  justify-content: space-between;
+  padding: 16px;
+  /* border-bottom: 1px solid #f0f0f0; */
+}
+
+.tab-header h3 {
+  margin: 0;
+  font-size: 16px;
+  font-weight: bold;
+  color: #333;
+}
+.text-bold {
+  font: normal normal 600 15px/23px Poppins;
+  color: #202020;
+}
+.tab-options {
+  display: flex;
+  gap: 16px;
+}
+.bg-light-blue {
+  background: #e8eff7;
+}
+.tab-options span {
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  color: #888;
+  transition: color 0.3s ease-in-out;
+}
+
+.tab-options span.active {
+  color: #000;
+  font-weight: bold;
+  border-bottom: 2px solid #204c93;
+}
+
+.notification-item {
+  padding: 16px;
+  border-bottom: 1px solid #f0f0f0;
+}
+
+.notification-item:last-child {
+  border-bottom: none;
+}
+
+.notification-content {
+  display: flex;
+  gap: 16px;
+  align-items: flex-start;
+}
+
+.notification-item img {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  object-cover: cover;
+  flex-shrink: 0;
+}
+
+.message-content {
+  flex: 1;
+}
+
+.notification-item p {
+  margin: 0;
+  font-size: 14px;
+  color: #333;
+}
+
+.time-stamp {
+  text-align: right;
+  margin-top: 8px;
+  color: #888;
+}
+
+.buttons-container {
+  display: flex;
+  gap: 8px;
+  margin-top: 16px;
+}
+
+.notification-item button {
+  padding: 4px 12px;
+  font-size: 10px;
+  border: solid 1px;
+  border-radius: 5px;
+  cursor: pointer;
+  transition: opacity 0.3s ease;
+}
+
+.notification-item .view-profile {
+  color: #204c93;
+  border-color: #204c93;
+}
+
+.notification-item .view-profile:hover {
+  opacity: 0.9;
+}
+
+.notification-item .accept {
+  color: #3a983a;
+  border-color: #3a983a;
+}
+
+.notification-item .accept:hover {
+  opacity: 0.9;
+}
+
+.notification-item .reject {
+  color: #ed4a4a;
+  border-color: #ed4a4a;
+}
+
+.notification-item .reject:hover {
+  opacity: 0.9;
+}
+
+.load-more {
+  display: block;
+  text-align: center;
+  padding: 12px;
+  font-size: 14px;
+  color: #204c93;
+  cursor: pointer;
+  background-color: #f9f9f9;
+  border-radius: 4px;
+}
+
+.load-more:hover {
+  text-decoration: underline;
+  background-color: #f0f0f0;
+}
+/* Tab Header */
+.tab-header {
+  padding: 16px;
+  /* border-bottom: 1px solid #f0f0f0; */
+}
+
+.tab-header h3 {
+  margin: 0;
+  font-size: 16px;
+  font-weight: bold;
+  color: #333;
+}
+
+/* All and Unread Buttons */
+.tab-options {
+  display: flex;
+  justify-content: center;
+  gap: 16px;
+  margin-top: 8px;
+  margin-bottom: 8px;
+}
+
+.tab-button {
+  padding: 6px 12px;
+  font-size: 14px;
+  font-weight: 500;
+  color: #888;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  transition: color 0.3s, font-weight 0.3s;
+}
+
+.tab-button:hover {
+  color: #;
+}
+
+.tab-button.active-tab {
+  color: #204c93;
+  font-weight: bold;
+}
+/* Wrapper for the tabs and line */
+.tab-options-wrapper {
+  position: relative;
+  padding-bottom: 8px;
+  border-bottom: 1px solid #f0f0f0;
+}
+
+/* Tab Buttons */
+.tab-options {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0 16px;
+  position: relative;
+}
+
+/* Tab Button Styles */
+.tab-button {
+  width: 178px;
+  font-size: 14px;
+  font-weight: 500;
+  color: #888;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  text-align: center;
+  transition: color 0.3s, font-weight 0.3s;
+}
+
+/* Active Tab */
+.tab-button.active-tab {
+  color: #204c93;
+  font-weight: bold;
+}
+
+/* Gray Line */
+.gray-line {
+  width: 100%;
+  height: 1px;
+  background: #d3d3d3; /* Light gray */
+  position: absolute;
+  bottom: 0;
+}
+
+/* Blue Active Tab Indicator */
+.active-tab-indicator {
+  position: absolute;
+  background: #204c93;
+  height: 2px;
+  transition: left 0.3s ease, width 0.3s ease;
+}
+/* Remove border under Notifications */
+.tab-header {
+  padding: 16px 16px 5px 16px;
+}
+
+/* Tab Wrapper */
+.tab-options-wrapper {
+  position: relative;
+  padding-bottom: 8px;
+}
+
+/* Active Tab Indicator */
+.active-tab-indicator {
+  position: absolute;
+  background: #204c93;
+  height: 2px;
+  transition: left 0.3s ease, width 0.3s ease;
+}
+
+/* Overflow Settings for Notifications List */
+.max-h-96 {
+  max-height: 384px; /* 96 * 4 */
+  overflow-y: auto;
+}
+
+.notification-tab {
+  overflow: hidden; /* Prevent horizontal scrolling */
+}
+
+/* Load More */
+.load-more {
+  display: block;
+  text-align: center;
+  padding: 12px;
+  font-size: 14px;
+  color: #204c93;
+  cursor: pointer;
+  background-color: #f9f9f9;
+  border-radius: 4px;
+  padding:30px;
+}
+
+.load-more:hover {
+  text-decoration: underline;
+  background-color: #f0f0f0;
+}

@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Diagnostics.HealthChecks;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.OpenApi.Models;
 using Notification.API.Filters;
+using Notification.Application.Common.Mapping;
 using Notification.Infrastructure.Extensions;
 using Notification.Infrastructure.IntegrationEvents.EventHandling;
 using Notification.Infrastructure.IntegrationEvents.Events;
@@ -56,7 +57,7 @@ namespace Notification.API
             services.ConfigureVersion(ApiVersion.Default, true);
 
             // Configuring Auto mapper
-            services.ConfigureAutoMapper(AppDomain.CurrentDomain.GetAssemblies().GetType());
+            services.ConfigureAutoMapper(typeof(AutoMapperProfile));
 
             // Configuring MediatR
             //services.AddAndConfigureMediatR();
@@ -147,7 +148,10 @@ namespace Notification.API
             eventBus.Subscribe<IdentityUserOnboardedIntegrationEvent, IdentityUserOnboardedIntegrationEventHandler>();
             eventBus.Subscribe<UpdateUserNameIntegrationEvent, UpdateUserNameIntegrationEventHandler>();
             eventBus.Subscribe<IdentityUserWelcomeGreetingIntegrationEvent, IdentityUserWelcomeGreetingIntegrationEventHandler>();
+            eventBus.Subscribe<InvitationSentIntegrationEvent, InvitationToConnectIntegrationEventHandler>();
+            eventBus.Subscribe<InvitationAcceptedIntegrationEvent, InvitationAcceptedIntegrationEventHandler>();
             eventBus.Subscribe<IdentityUserForgotPasswordIntegrationEvent, IdentityUserForgotPasswordIntegrationEventHandler>();
+            eventBus.Subscribe<MessageSentIntegrationEvent, MessageSentIntegrationEventHandler>();
         }
     }
 }

@@ -93,7 +93,7 @@ namespace Network.API.Controllers
 
             _logger.LogInformation("API call: UpdateInvitationRequest with ID: {userId}", userId);
 
-            var result = await _invitationRequestService.UpdateInvitationRequestAsync(invitationRequestDto);
+            var result = await _invitationRequestService.UpdateInvitationRequestAsync(userId, invitationRequestDto);
 
             if (!result.Success)
             {
@@ -104,16 +104,20 @@ namespace Network.API.Controllers
             return Ok(result);
         }
 
-        [HttpDelete("{id:guid}")]
-        public async Task<IActionResult> DeleteInvitationRequest(Guid id)
+        [HttpDelete("{userId:guid}")]
+        public async Task<IActionResult> DeleteInvitationRequest(Guid userId, Guid senderId)
         {
-            _logger.LogInformation("API call: DeleteInvitationRequest with ID: {InvitationRequestId}", id);
+            if (userId ==  Guid.Empty || userId == null)
+            {
+                _logger.LogWarning("API call: DeleteInvitationRequest failed due to ID mismatch. Route ID: {userId}", userId);
+                return BadRequest("Invitation request ID mismatch");
+            }
 
-            var result = await _invitationRequestService.DeleteInvitationRequestAsync(id);
+            var result = await _invitationRequestService.DeleteInvitationRequestAsync(userId, senderId);
 
             if (!result.Success)
             {
-                _logger.LogWarning("DeleteInvitationRequest failed for ID: {InvitationRequestId}, Reason: {Reason}", id, result.Message);
+                _logger.LogWarning("DeleteInvitationRequest failed for ID: {Invitation userId}, Reason: {Reason}", userId, result.Message);
                 return NotFound(result.Message);
             }
 

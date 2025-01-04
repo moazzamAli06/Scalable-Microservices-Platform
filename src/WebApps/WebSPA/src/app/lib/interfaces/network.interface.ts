@@ -8,8 +8,21 @@ export interface NetworkPayload {
   query: string;
   pageNumber: number;
   pageSize: number;
-  orderType: number;
-  searchType: number;
+  orderType: number | null;
+  searchType: number | null;
+}
+
+export interface InvitePayload {
+  senderId: string;
+  receiverId: string;
+  isAccepted: boolean | false;
+}
+
+export interface Invite {
+  senderId: string;
+  receiverId: string;
+  requestDate: Date | null;
+  isAccepted: boolean | false;
 }
 
 export interface NetworkResponse {
@@ -44,4 +57,5 @@ export interface NetworkItem {
   createdOn: string;
   modifiedOn: string | null;
   bio: string | null;
+  status: number | null;
 }

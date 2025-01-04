@@ -5,7 +5,10 @@ using Network.Application.Common.Contracts;
 using Network.Application.Common.Dtos;
 using Network.Application.Common.Dtos.Response;
 using Network.Domain.Entities;
+using Network.Infrastructure.IntegrationEvents;
+using Network.Infrastructure.IntegrationEvents.Events;
 using Network.Persistence;
+using Promentum.Shared.Common.Constant;
 using Promentum.Shared.Common.Exceptions;
 using System;
 using System.Collections.Generic;
@@ -20,13 +23,19 @@ namespace Network.Infrastructure.Services
         private readonly IMapper _mapper;
         private readonly ILogger<MessageService> _logger;
         private readonly NetworkService _networkService;
+        private readonly INetworkIntegrationEventService _networkIntegrationEventService;
 
-        public MessageService(NetworkDbContext context, IMapper mapper, ILogger<MessageService> logger, NetworkService networkService)
+        public MessageService(NetworkDbContext context, 
+            IMapper mapper, 
+            ILogger<MessageService> logger, 
+            NetworkService networkService, 
+            INetworkIntegrationEventService networkIntegrationEventService)
         {
             _context = context;
             _mapper = mapper;
             _logger = logger;
             _networkService = networkService;
+            _networkIntegrationEventService = networkIntegrationEventService;
         }
 
         public async Task<PagedResponse<MessageDto>> GetAllMessagesAsync(Guid userId, Guid senderId, int pageNumber, int pageSize)
@@ -34,7 +43,8 @@ namespace Network.Infrastructure.Services
             _logger.LogInformation("Fetching all messages sent by {SenderId}.", senderId);
             try
             {
-                var query = _context.Messages.Where(x => x.ReceiverId == userId && x.SenderId == senderId);
+                var query = _context.Messages.Where(x => (x.ReceiverId == userId && x.SenderId == senderId) ||
+                            (x.ReceiverId == senderId && x.SenderId == userId)).OrderByDescending(x => x.CreatedAt);
                 var totalRecords = await query.CountAsync();
                 var messages = await query.Skip((pageNumber - 1) * pageSize).Take(pageSize).ToListAsync();
                 var messageDtos = _mapper.Map<IEnumerable<MessageDto>>(messages);
@@ -97,7 +107,17 @@ namespace Network.Infrastructure.Services
 
                 if (result)
                 {
-                    await _networkService.SendMessageAsync(messageDto.ReceiverId.ToString(), messageDto.MessageText);
+                    messageDto.Id = newMessage.Id;
+                    await _networkService.SendMessageAsync(messageDto.ReceiverId.ToString(), messageDto);
+
+                    var sender = await _context.Users.FindAsync(messageDto.SenderId);
+
+                    var messageSentIntegrationEvent = new MessageSentIntegrationEvent(messageDto.SenderId.ToString(),
+                    messageDto.ReceiverId.ToString(), sender.Name, sender.Email ?? null, NetworkConstant.MessageSent);
+
+                    await _networkIntegrationEventService.SaveEventAndNetworkContextChangesAsync(messageSentIntegrationEvent);
+
+                    await _networkIntegrationEventService.PublishThroughEventBusAsync(messageSentIntegrationEvent);
                 }
 
                 return new ApiResponse<bool>(result, "Message sent successfully", result);

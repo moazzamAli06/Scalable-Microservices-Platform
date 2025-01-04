@@ -27,5 +27,13 @@ namespace Network.API.Controllers
             var result = await _userService.SearchUsersAsync(userId, pageNumber, pageSize, query, orderType, searchType);
             return Ok(result);
         }
+
+        [HttpGet("{userId}/connectedUsers")]
+        public async Task<IActionResult> GetConnectedUsers(Guid userId, string? query, int pageNumber = 1, int pageSize = 10)
+        {
+            _logger.LogInformation("API call: Get connected Users based on query");
+            var result = await _userService.GetConnectedUsersAsync(userId, pageNumber, pageSize, query);
+            return Ok(result);
+        }
     }
 }

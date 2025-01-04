@@ -1,7 +1,7 @@
 ﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.SignalR;
 using Microsoft.Extensions.Logging;
-using Promentum.SignalR;
+using Promentum.Shared.Common.Contract;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -13,17 +13,17 @@ namespace Network.Infrastructure.Services
     [Authorize]
     public class NetworkHub : BaseHub
     {
-        public NetworkHub(IUserConnectionManager userConnectionManager, ILogger<NetworkHub> logger)
+        public NetworkHub(ISignalrRedisCacheService userConnectionManager, ILogger<NetworkHub> logger)
             : base(userConnectionManager,logger)
         {
         }
 
         public async Task SendMessageToUser(string userId, string message)
         {
-            var connections = _userConnectionManager.GetUserConnections(userId);
+            var connections = await _userConnectionManager.GetUserConnections(userId);
             foreach (var connection in connections)
             {
-                await Clients.Client(connection).SendAsync("ReceiveMessage", message);
+                await this.Clients.Client(connection).SendAsync("ReceiveMessage", message);
             }
         }
     }

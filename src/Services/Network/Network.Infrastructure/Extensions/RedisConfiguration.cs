@@ -3,7 +3,8 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Network.Infrastructure.Services;
-using Promentum.SignalR;
+using Promentum.Shared.Common.Contract;
+using Promentum.Shared.utility;
 using Serilog;
 using StackExchange.Redis;
 using System;
@@ -69,7 +70,7 @@ namespace Network.Infrastructure.Extensions
             services.AddSignalR()
             .AddStackExchangeRedis(options.ToString());
 
-            services.AddSingleton<IUserConnectionManager, RedisUserConnectionManager>();
+            services.AddSingleton<ISignalrRedisCacheService, RedisCacheService>();
             services.AddScoped<NetworkHub>();
 
             return services;

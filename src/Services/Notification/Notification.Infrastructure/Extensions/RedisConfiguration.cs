@@ -2,8 +2,10 @@
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
+using Notification.Application.Common.Contracts;
 using Notification.Infrastructure.Services;
-using Promentum.SignalR;
+using Promentum.Shared.Common.Contract;
+using Promentum.Shared.utility;
 using Serilog;
 using StackExchange.Redis;
 using System;
@@ -66,8 +68,9 @@ namespace Notification.Infrastructure.Extensions
             services.AddSignalR()
             .AddStackExchangeRedis(options.ToString());
 
-            services.AddSingleton<IUserConnectionManager, RedisUserConnectionManager>();
-            services.AddScoped<NotificationHub>();
+            services.AddSingleton<ISignalrRedisCacheService, RedisCacheService>();
+            services.AddSingleton<IRedisUserManager, RedisCacheService>();
+            services.AddScoped<INotificationHub, NotificationHub>();
 
             return services;
         }

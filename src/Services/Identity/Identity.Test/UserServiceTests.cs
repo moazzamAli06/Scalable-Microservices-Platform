@@ -14,6 +14,7 @@ using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using Moq;
 using Newtonsoft.Json.Linq;
+using Promentum.Shared.Common.Contract;
 using Promentum.Shared.Common.Exceptions;
 using Promentum.Shared.Settings;
 using StackExchange.Redis;
@@ -32,7 +33,7 @@ namespace Identity.Test
 		private readonly Mock<UserManager<ApplicationUser>> _userManagerMock;
 		private readonly Mock<IOptions<ApplicationUrlSettings>> _applicationUrlSettingsMock;
         private readonly Mock<IConfiguration> _configurationMock;
-		private readonly Mock<IConnectionMultiplexer> _redisMock;
+		private readonly Mock<IRedisCache> _redisMock;
 
         private readonly UserService _userService;
 		public UserServiceTests()
@@ -41,7 +42,7 @@ namespace Identity.Test
 			.UseInMemoryDatabase(databaseName: "TestDatabase")
 			.Options;
             _configurationMock = new Mock<IConfiguration>();
-            _redisMock = new Mock<IConnectionMultiplexer>();
+            _redisMock = new Mock<IRedisCache>();
 			_contextMock = new Mock<ApplicationDbContext>(_options);
 			_loggerMock = new Mock<ILogger<UserService>>();
 			_jwtHandlerServiceMock = new Mock<IJwtHandlerService>();

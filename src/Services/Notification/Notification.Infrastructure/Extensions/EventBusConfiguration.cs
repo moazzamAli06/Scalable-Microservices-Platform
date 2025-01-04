@@ -35,7 +35,10 @@ namespace Notification.Infrastructure.Extensions
             services.AddSingleton<IEventBusSubscriptionsManager, InMemoryEventBusSubscriptionsManager>();
             services.AddTransient<IdentityUserOnboardedIntegrationEventHandler>();
             services.AddTransient<IdentityUserWelcomeGreetingIntegrationEventHandler>();
+            services.AddTransient<InvitationToConnectIntegrationEventHandler>();
+            services.AddTransient<InvitationAcceptedIntegrationEventHandler>();
             services.AddTransient<IdentityUserForgotPasswordIntegrationEventHandler>();
+            services.AddTransient<MessageSentIntegrationEventHandler>();
             //services.AddTransient<OrderStatusChangedToAwaitingValidationIntegrationEventHandler>();
             //services.AddTransient<OrderStatusChangedToPaidIntegrationEventHandler>();
 

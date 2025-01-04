@@ -10,7 +10,7 @@ namespace Network.Application.Common.Dtos
     {
         public Guid SenderId { get; set; }
         public Guid ReceiverId { get; set; }
-        public DateTime RequestDate { get; set; }
-        public bool IsAccepted { get; set; }
+        public DateTime? RequestDate { get; set; }
+        public bool IsAccepted { get; set; } = false;
     }
 }

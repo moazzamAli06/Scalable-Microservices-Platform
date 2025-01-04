@@ -1,4 +1,4 @@
-import { Injectable } from '@angular/core';
+import { Injectable, OnDestroy } from '@angular/core';
 import * as signalR from '@microsoft/signalr';
 import { environment } from '@env/environment';
 import { storage } from '@lib/utils';
@@ -6,7 +6,7 @@ import { storage } from '@lib/utils';
 @Injectable({
   providedIn: 'root'
 })
-export class SignalrService {
+export class SignalrService implements OnDestroy {
 
   private networkHubConnection!: signalR.HubConnection;
   private notificationHubConnection!: signalR.HubConnection;
@@ -77,5 +77,9 @@ export class SignalrService {
       .stop()
       .then(() => console.log('Notification Hub SignalR connection stopped.'))
       .catch(err => console.error('Error while stopping Notification Hub SignalR connection:', err));
+  }
+  ngOnDestroy(): void {    
+    this.stopNetworkConnection();
+    this.stopNotificationConnection();
   }
 }

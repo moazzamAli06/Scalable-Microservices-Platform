@@ -34,9 +34,9 @@ export class AppComponent implements OnInit, OnDestroy {
 
   ngOnDestroy(): void {
     // Stop the connections when the component is destroyed
-    if(this.authService.isAuthenticated){
-      this.signalrService.stopNetworkConnection();
-      this.signalrService.stopNotificationConnection();
-    }
+    // if(this.authService.isAuthenticated){
+    //   this.signalrService.stopNetworkConnection();
+    //   this.signalrService.stopNotificationConnection();
+    // }
   }
 }

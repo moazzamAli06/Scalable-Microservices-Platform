@@ -1,0 +1,79 @@
+<div
+  class="fixed bottom-0 right-[calc(30rem+24px)] w-[399px] rounded-lg bg-white p-5 shadow-lg"
+  *ngIf="activeUser"
+>
+  <div id="chatHeader" class="flex cursor-pointer items-center justify-between" (click)="toggleCollapse()">
+    <div class="flex items-center space-x-2">
+      <img
+        alt="User profile picture"
+        class="rounded-full"
+        height="30"
+        [src]="activeUser.imageUrl ? activeUser.imageUrl : 'assets/images/user-placeholder.svg'"
+        width="30"
+      />
+      <span class="text-base font-medium">{{ activeUser?.name }}</span>
+    </div>
+    <div class="flex items-center space-x-2 text-primary">
+      <span
+        [class]="isCollapsed ? 'icon-[tabler--chevron-up]' : 'icon-[tabler--chevron-down]'"
+        style="width: 24px; height: 24px"
+      ></span>
+      <span class="icon-[maki--cross]" style="width: 15px; height: 15px" (click)="closeChat()"></span>
+    </div>
+  </div>
+  <div id="chatContent" class="collapsible-content" *ngIf="!isCollapsed">
+    <hr class="mb-2 mt-3" style="color: #dddddd" />
+
+    
+    <!-- <div class="px-3 mb-2 mt-3 max-h-[542px] overflow-y-auto rounded-md bg--light--sky text-xs"  #contentContainer>
+        
+      </div> -->
+    <!-- Component Start -->
+    <div
+      class="bg--light--sky mb-2 min-h-[348px] mt-3 max-h-[442px] overflow-y-auto rounded-md px-3 text-xs"
+      #contentContainer
+      (scroll)="onScrollUp($event)"
+    >
+    <!-- Loader -->
+    <div *ngIf="isLoading" class="flex justify-center py-2">
+      <span>Loading...</span>
+    </div>
+      <div class="flex flex-grow flex-col p-4" *ngFor="let message of chat$ | async">
+        <div class="mt-2 flex w-full max-w-xs space-x-3" *ngIf="message.senderId == currentUserId">
+          <div class="bg-gray-300 h-10 w-10 flex-shrink-0 rounded-full"></div>
+          <div>
+            <div class="bg-gray-300 bg--light--dutch rounded-r-lg rounded-bl-lg p-3">
+              <p class="text-sm">{{ message.messageText }}</p>
+            </div>
+            <span class="text-gray-500 text-xs leading-none">{{ message.createdAt }}</span>
+          </div>
+        </div>
+        <div class="ml-auto mt-2 flex w-full max-w-xs justify-end space-x-3" *ngIf="message.senderId == activeUser.id">
+          <div>
+            <div class="rounded-l-lg rounded-br-lg bg-white p-3">
+              <p class="text-sm">{{ message.messageText }}</p>
+            </div>
+            <span class="text-gray-500 text-xs leading-none">{{ message.createdAt }}</span>
+          </div>
+          <div class="bg-gray-300 h-10 w-10 flex-shrink-0 rounded-full"></div>
+        </div>
+      </div>
+    </div>
+    <!-- Component End  -->
+
+    <div class="chat--box--search relative mt-4 flex items-center">
+      <input
+        class="bg--light--sky w-full rounded-lg p-2 pr-10 text-sm"
+        placeholder="Type your message here..."
+        type="text"
+        [(ngModel)]="newMessage"
+        (keydown.enter)="onSendMessage()"
+      />
+      <span
+        class="send--icon icon-[bi--send-fill] absolute text-primary"
+        style="width: 16px; height: 16px"
+        (click)="onSendMessage()"
+      ></span>
+    </div>
+  </div>
+</div>
