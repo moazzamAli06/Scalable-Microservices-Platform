@@ -84,6 +84,8 @@
         "connect": "Connect",
         "community": "Community",
         "myNetwork": "My network",
+        "invited": "Invited",
+        "inviter": "Inviter",
         "chatBtn": "Chat"
       }
     },

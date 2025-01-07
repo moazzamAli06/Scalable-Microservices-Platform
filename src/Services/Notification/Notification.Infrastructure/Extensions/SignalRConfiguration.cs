@@ -1,6 +1,5 @@
 ﻿using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
-using Promentum.SignalR;
 using Microsoft.AspNetCore.SignalR.StackExchangeRedis;
 using System;
 using System.Collections.Generic;
@@ -13,6 +12,9 @@ using Notification.Infrastructure.Services;
 using Microsoft.Extensions.Hosting.Internal;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.Extensions.Hosting;
+using Notification.Application.Common.Contracts;
+using Promentum.Shared.Common.Contract;
+using Promentum.Shared.utility;
 
 namespace Notification.Infrastructure.Extensions
 {
@@ -49,8 +51,8 @@ namespace Notification.Infrastructure.Extensions
             services.AddSignalR()
             .AddStackExchangeRedis(sp => ConnectionMultiplexer.Connect(options));
 
-            services.AddSingleton<IUserConnectionManager, RedisUserConnectionManager>();
-            services.AddScoped<NotificationHub>();
+            services.AddSingleton<ISignalrRedisCacheService, RedisCacheService>();
+            services.AddScoped<INotificationHub, NotificationHub>();
 
             return services;
         }

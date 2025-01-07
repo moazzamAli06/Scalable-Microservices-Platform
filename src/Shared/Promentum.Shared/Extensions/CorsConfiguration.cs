@@ -1,5 +1,7 @@
 ﻿using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Newtonsoft.Json;
+using Serilog;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -8,18 +10,24 @@ using System.Threading.Tasks;
 
 namespace Promentum.Shared.Extensions
 {
-	public static class CorsConfiguration
-	{
-		public static IServiceCollection ConfigureCorsPolicy(this IServiceCollection services,
-			IConfiguration configuration, string policyName)
-		{
-			services.AddCors(config =>
-				config.AddPolicy(policyName,
-					p => p.AllowAnyOrigin()
-						.AllowAnyMethod()
-						.AllowAnyHeader()));
+    public static class CorsConfiguration
+    {
+        public static IServiceCollection ConfigureCorsPolicy(this IServiceCollection services,
+            IConfiguration configuration, string policyName)
+        {
+            var allowedOrigins = configuration.GetSection(policyName).Get<string[]>();
+            Log.Information("Strict cross origins: {0}", allowedOrigins);
+            services.AddCors(config =>
+                config.AddPolicy(policyName,
+                    p =>
+                    p.WithOrigins(allowedOrigins)
+                        //p.AllowAnyOrigin()
+                       .AllowAnyHeader()
+                       .AllowAnyMethod()
+                       .AllowCredentials()
+                       ));
 
-			return services;
-		}
-	}
+            return services;
+        }
+    }
 }

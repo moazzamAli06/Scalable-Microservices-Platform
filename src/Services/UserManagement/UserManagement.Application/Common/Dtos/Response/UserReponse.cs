@@ -13,6 +13,8 @@ namespace UserManagement.Application.Common.Dtos.Response
         public string Name { get; set; }
         public string? Headline { get; set; }
         public string? PhoneNumber { get; set; }
+        public string? BusinessCompanyName { get; set; }
+        public string? BusinessCompanyPosition { get; set; }
         public string? LinkedInUrl { get; set; }
         public string? FacebookUrl { get; set; }
         public string? InstaUrl { get; set; }

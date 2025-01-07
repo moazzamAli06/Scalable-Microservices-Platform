@@ -13,7 +13,6 @@ export class CompanyService {
 
   getIndustries(): Observable<ApiResponse<Industry[]>> {
     return this.http.get<ApiResponse<Industry[]>>(`${environment.API_BASE_URL}/us/Industry?pageNumber=1&pageSize=1000`);
-    // /Industry?pageNumber=1&pageSize=50
   }
 
   getCompany(companyId: string): Observable<ApiResponse<Company>> {

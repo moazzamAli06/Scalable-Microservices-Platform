@@ -10,7 +10,7 @@
   display: flex;
   justify-content: space-between;
   padding: 16px;
-  border-bottom: 1px solid #f0f0f0;
+  /* border-bottom: 1px solid #f0f0f0; */
 }
 
 .tab-header h3 {
@@ -19,12 +19,17 @@
   font-weight: bold;
   color: #333;
 }
-
+.text-bold {
+  font: normal normal 600 15px/23px Poppins;
+  color: #202020;
+}
 .tab-options {
   display: flex;
   gap: 16px;
 }
-
+.bg-light-blue {
+  background: #e8eff7;
+}
 .tab-options span {
   font-size: 14px;
   font-weight: 500;
@@ -36,7 +41,7 @@
 .tab-options span.active {
   color: #000;
   font-weight: bold;
-  border-bottom: 2px solid #204C93;
+  border-bottom: 2px solid #204c93;
 }
 
 .notification-item {
@@ -94,8 +99,8 @@
 }
 
 .notification-item .view-profile {
-  color: #204C93;
-  border-color: #204C93;
+  color: #204c93;
+  border-color: #204c93;
 }
 
 .notification-item .view-profile:hover {
@@ -103,8 +108,8 @@
 }
 
 .notification-item .accept {
-  color: #3A983A;
-  border-color: #3A983A;
+  color: #3a983a;
+  border-color: #3a983a;
 }
 
 .notification-item .accept:hover {
@@ -112,8 +117,8 @@
 }
 
 .notification-item .reject {
-  color: #ED4A4A;
-  border-color: #ED4A4A;
+  color: #ed4a4a;
+  border-color: #ed4a4a;
 }
 
 .notification-item .reject:hover {
@@ -125,7 +130,7 @@
   text-align: center;
   padding: 12px;
   font-size: 14px;
-  color: #204C93;
+  color: #204c93;
   cursor: pointer;
   background-color: #f9f9f9;
   border-radius: 4px;
@@ -138,7 +143,7 @@
 /* Tab Header */
 .tab-header {
   padding: 16px;
-  border-bottom: 1px solid #f0f0f0;
+  /* border-bottom: 1px solid #f0f0f0; */
 }
 
 .tab-header h3 {
@@ -169,12 +174,11 @@
 }
 
 .tab-button:hover {
-  color: #
-  
+  color: #;
 }
 
 .tab-button.active-tab {
-  color: #204C93;
+  color: #204c93;
   font-weight: bold;
 }
 /* Wrapper for the tabs and line */
@@ -208,7 +212,7 @@
 
 /* Active Tab */
 .tab-button.active-tab {
-  color: #204C93;
+  color: #204c93;
   font-weight: bold;
 }
 
@@ -224,13 +228,13 @@
 /* Blue Active Tab Indicator */
 .active-tab-indicator {
   position: absolute;
-  background: #204C93;
+  background: #204c93;
   height: 2px;
   transition: left 0.3s ease, width 0.3s ease;
 }
 /* Remove border under Notifications */
 .tab-header {
-  padding: 16px;
+  padding: 16px 16px 5px 16px;
 }
 
 /* Tab Wrapper */
@@ -242,7 +246,7 @@
 /* Active Tab Indicator */
 .active-tab-indicator {
   position: absolute;
-  background: #204C93;
+  background: #204c93;
   height: 2px;
   transition: left 0.3s ease, width 0.3s ease;
 }
@@ -263,14 +267,14 @@
   text-align: center;
   padding: 12px;
   font-size: 14px;
-  color: #204C93;
+  color: #204c93;
   cursor: pointer;
   background-color: #f9f9f9;
   border-radius: 4px;
+  padding:30px;
 }
 
 .load-more:hover {
   text-decoration: underline;
   background-color: #f0f0f0;
 }
-

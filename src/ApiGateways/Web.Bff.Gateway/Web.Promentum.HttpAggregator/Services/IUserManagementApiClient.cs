@@ -1,4 +1,5 @@
-﻿using Web.Promentum.HttpAggregator.Models;
+﻿using Promentum.Shared.utility;
+using Web.Promentum.HttpAggregator.Models;
 
 namespace Web.Promentum.HttpAggregator.Services
 {

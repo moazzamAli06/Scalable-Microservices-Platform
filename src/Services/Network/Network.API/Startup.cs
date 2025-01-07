@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Diagnostics.HealthChecks;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.OpenApi.Models;
 using Network.API.Filters;
+using Network.Application.Common.Mapping;
 using Network.Infrastructure.Extensions;
 using Network.Infrastructure.IntegrationEvents.EventHandling;
 using Network.Infrastructure.IntegrationEvents.Events;
@@ -43,7 +44,7 @@ namespace Network.API
             services.ConfigureRedisCache(Environment, Configuration);
 
             // Configuring CORS policies
-            services.ConfigureCorsPolicy(Configuration, "AllowAll");
+            services.ConfigureCorsPolicy(Configuration, "AllowSpecificOrigins");
 
             services.AddEventBus(Configuration);
 
@@ -55,7 +56,7 @@ namespace Network.API
             services.ConfigureVersion(ApiVersion.Default, true);
 
             // Configuring Auto mapper
-            services.ConfigureAutoMapper(AppDomain.CurrentDomain.GetAssemblies().GetType());
+            services.ConfigureAutoMapper(typeof(AutoMapperProfile));
 
             // Configuring MediatR
             //services.AddAndConfigureMediatR();
@@ -96,7 +97,7 @@ namespace Network.API
         {
             // Using CORS policy
             //app.UseCors(PolicyNames.AllowAll);
-            app.UseCors("AllowAll");
+           
 
 
             // Request logging
@@ -121,7 +122,7 @@ namespace Network.API
 
             // Using routing
             app.UseRouting();
-
+            app.UseCors("AllowSpecificOrigins");
             // Using Authentication and Authorization
             app.UseAuthentication();
             app.UseAuthorization();
@@ -135,8 +136,9 @@ namespace Network.API
                     ResponseWriter = UIResponseWriter.WriteHealthCheckUIResponse
                 });
                 //endpoints.MapGrpcService<UserService>();
+
                 endpoints.MapDefaultControllerRoute();
-                //endpoints.MapHub<NotificationHub>("/notificationHub");
+                endpoints.MapHub<NetworkHub>("/api/networkHub").RequireCors("AllowSpecificOrigins");
             });
             ConfigureEventBus(app);
 
@@ -147,6 +149,7 @@ namespace Network.API
             var eventBus = app.ApplicationServices.GetRequiredService<IEventBus>();
 
             eventBus.Subscribe<IdentityUserOnboardedIntegrationEvent, IdentityUserOnboardedIntegrationEventHandler>();
+            eventBus.Subscribe<UpdateUserNameIntegrationEvent, UpdateUserNameIntegrationEventHandler>();
         }
     }
 }

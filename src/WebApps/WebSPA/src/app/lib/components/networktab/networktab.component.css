@@ -1,0 +1,21 @@
+.search--box .search--icon{
+    right: 28px;
+    top: 22px;
+}
+.bar--image--wrapper .status--icon--active{
+    right: 5.7rem;
+    top: -4px;
+    background: rgb(7, 161, 56);
+}
+
+.status--icon--active{
+    right: 15.7rem;
+    top: -4px;
+    background: rgb(7, 161, 56);
+}
+
+.status--icon--offline{
+    right: 15.7rem;
+    top: 0px;
+    /* border-color: rgb(255 255 255 / var(--tw-border-opacity, 1)); */
+}

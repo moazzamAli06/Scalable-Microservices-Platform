@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component } from '@angular/core';
+import { Component, OnDestroy, OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterModule } from '@angular/router';
 import { ButtonComponent } from '@lib/components/shared/button/button.component';
@@ -7,8 +7,15 @@ import { CardComponent } from '@lib/components/shared/card/card.component';
 import { FiltersComponent } from '@lib/components/shared/filters/filters.component';
 import { PaginationComponent } from '@lib/components/shared/pagination/pagination.component';
 import { TranslateModule } from '@ngx-translate/core';
-import { Filter } from '@lib/interfaces';
+import { Filter, InvitePayload, NetworkItem, NetworkPayload } from '@lib/interfaces';
 import { DropdownModule } from 'primeng/dropdown';
+import { SearchType, SortingType } from '@lib/enums/network.enum';
+import { Subject, takeUntil } from 'rxjs';
+import { NetworkService } from '@lib/services';
+import { storage } from '@lib/utils';
+import { SkeletonLoaderComponent } from '@lib/components/shared/skeleton-loader/skeleton-loader.component';
+import { ErrorHandlerService } from '@lib/services';
+
 @Component({
   selector: 'app-network',
   standalone: true,
@@ -22,39 +29,118 @@ import { DropdownModule } from 'primeng/dropdown';
     RouterModule,
     PaginationComponent,
     DropdownModule,
+    SkeletonLoaderComponent,
   ],
   templateUrl: './network.component.html',
 })
-export class NetworkComponent {
+export class NetworkComponent implements OnDestroy, OnInit {
   sortingOptions = [
-    { name: 'Alphabetically', code: 'AB' },
-    { name: 'Recently Added', code: 'RA' },
-    { name: 'Popularity', code: 'PO' },
-    { name: 'Distance', code: 'DI' },
+    { name: 'Alphabetical desc', code: SortingType.AlphabeticDesc },
+    { name: 'Alphabetical asc', code: SortingType.AlphabeticAsc },
+    { name: 'Recently added', code: SortingType.RecentlyAdded },
   ];
+  isLoading = true;
+  searchType = SearchType;
   selectedFilters: Filter[] = [];
   filters = [
-    { title: 'Type', options: ['Founder', 'Investor', 'Employee', 'Advisor', 'Business Partner'] },
+    // { title: 'Type', options: ['Founder', 'Investor', 'Employee', 'Advisor', 'Business Partner'] },
     { title: 'Position', showInput: true, options: ['CEO', 'CTO', 'Developer'] },
     // { title: 'Location', options: ['New York', 'San Francisco', 'Remote'] },
   ];
-  selectedSort = 'AB';
-  networkType = 'community';
+  selectedSort = this.sortingOptions[0];
+  networkType = SearchType.Community;
   search = '';
+  networkRecords: NetworkItem[] = [];
   currentPage = 1;
-  itemsPerPage = 10;
-  totalItems = 100; // For example, set the total items count from an API
+  itemsPerPage = 12;
+  totalItems = 0; // For example, set the total items count from an API
   totalPages = Math.ceil(this.totalItems / this.itemsPerPage);
+  private destroy$ = new Subject<void>();
 
+  constructor(private _networkService: NetworkService, private _errorHandler: ErrorHandlerService) {}
   onPageChange(page: number): void {
     this.currentPage = page;
-    console.log('Page changed to:', page);
-    // Perform your logic here, e.g., fetch new items for the current page
+    this.getNetworks();
   }
 
   onFilterChange(filter: Filter[]): void {
     this.selectedFilters = filter;
-    console.log('Filter changed to:', filter);
-    // Perform your logic here, e.g., fetch new items based on the selected filters
+  }
+
+  ngOnInit(): void {
+    this.getNetworks();
+  }
+
+  getNetworks(): void {
+    const payload: NetworkPayload = {
+      userId: storage.getUserId(),
+      pageNumber: this.currentPage,
+      pageSize: this.itemsPerPage,
+      query: this.search,
+      searchType: this.networkType,
+      orderType: this.selectedSort.code,
+    };
+    this.isLoading = true;
+    this._networkService
+      .getNetwork(payload)
+      .pipe(takeUntil(this.destroy$))
+      .subscribe({
+        next: response => {
+          if (response.success) {
+            this.networkRecords = response.data.data;
+            this.totalItems = response.data.totalRecords;
+            this.currentPage = response.data.pageNumber;
+            this.totalPages = Math.ceil(this.totalItems / this.itemsPerPage);
+            this.isLoading = false;
+          }
+        },
+        error: err => {
+          this.isLoading = false;
+          this._errorHandler.showMessage({ severity: 'error', summary: '', detail: err.message });
+        },
+      });
+  }
+
+  sendInvite(userId: string): void {
+    const payload: InvitePayload = {
+      senderId: storage.getUserId(),
+      receiverId: userId,
+      isAccepted: false
+    };
+    this.isLoading = true;
+    this._networkService
+      .sendInvite(payload)
+      .pipe(takeUntil(this.destroy$))
+      .subscribe({
+        next: response => {
+          if (response) {
+            this._errorHandler.showMessage({ severity: 'success', summary: '', detail: response.message });
+            this.isLoading = false;
+          }
+        },
+        error: err => {
+          this.isLoading = false;
+          this._errorHandler.showMessage({ severity: 'error', summary: '', detail: err.message });
+        },
+      });
+  }
+
+  onSearch(): void {
+    this.getNetworks();
+  }
+
+  toggleNetworkType(type: number): void {
+    this.networkType = type;
+    this.getNetworks();
+  }
+
+  onSort(event: any): void {
+    this.selectedSort = event.value;
+    this.getNetworks();
+  }
+
+  ngOnDestroy(): void {
+    this.destroy$.next();
+    this.destroy$.complete();
   }
 }

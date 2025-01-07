@@ -1,4 +1,5 @@
 ﻿using Microsoft.Extensions.Options;
+using Promentum.Shared.utility;
 using Serilog;
 using System.Text.Json;
 using Web.Promentum.HttpAggregator.Config;
@@ -119,7 +120,6 @@ namespace Web.Promentum.HttpAggregator.Services
                 return new ApiResponse<UserProfileCollection>(false, "An error occurred while retrieving the user profile", null);
             }
         }
-
         // Helper method to deserialize HTTP response content
         private async Task<T> DeserializeResponseAsync<T>(HttpResponseMessage response)
         {

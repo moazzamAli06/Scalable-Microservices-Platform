@@ -305,6 +305,9 @@ namespace UserManagement.Persistence.Data.Migrations.Application
                     b.Property<string>("TwitterUrl")
                         .HasColumnType("text");
 
+                    b.Property<int>("UserInterestVisibility")
+                        .HasColumnType("integer");
+
                     b.HasKey("Id");
 
                     b.ToTable("Users");

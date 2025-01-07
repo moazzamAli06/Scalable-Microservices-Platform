@@ -1,5 +1,6 @@
 import { Interest, UserInterest } from './auth.interface';
 import { Company } from './company.interface';
+import { Message } from '@lib/interfaces';
 
 export interface User {
   name: string;
@@ -21,6 +22,7 @@ export interface UserProfile {
   profileImageVisibility: number;
   emailVisibility: number;
   phoneNumberVisibility: number;
+  userInterestVisibility: number;
   isBusinessPartner: boolean;
   advisorId: string | null;
   isActive: boolean;

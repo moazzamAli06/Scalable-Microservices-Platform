@@ -17,6 +17,7 @@ import { distinctUntilChanged, Subject, takeUntil, switchMap, of } from 'rxjs';
 import { CompanyIndustry, Industry, Service } from '@lib/interfaces';
 import { ActivatedRoute } from '@angular/router';
 import { ImgCropperComponent } from '@lib/components/shared/image-cropper/image-cropper.component';
+import { FloatLabelModule } from 'primeng/floatlabel';
 
 @Component({
   standalone: true,
@@ -31,6 +32,7 @@ import { ImgCropperComponent } from '@lib/components/shared/image-cropper/image-
     InputComponent,
     DropdownModule,
     ImgCropperComponent,
+    FloatLabelModule,
   ],
   templateUrl: './edit-business.component.html',
 })

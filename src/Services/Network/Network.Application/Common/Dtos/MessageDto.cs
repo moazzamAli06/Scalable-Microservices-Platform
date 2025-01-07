@@ -8,7 +8,7 @@ namespace Network.Application.Common.Dtos
 {
     public class MessageDto
     {
-        public Guid Id { get; set; }
+        public Guid? Id { get; set; }
         public Guid SenderId { get; set; }
         public Guid ReceiverId { get; set; }
         public string MessageText { get; set; }

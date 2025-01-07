@@ -56,6 +56,27 @@ namespace Notification.Infrastructure.Extensions
                         }
                     }
                 };
+                // Allow SignalR to extract token from the query string
+                options.Events = new JwtBearerEvents
+                {
+                    OnMessageReceived = context =>
+                    {
+                        var accessToken = context.Request.Headers["Authorization"].ToString()?.Replace("Bearer ", "");
+
+                        // If the request is for the SignalR hub endpoint, extract the token
+                        //var path = context.HttpContext.Request.Path;
+                        //if (!string.IsNullOrEmpty(accessToken) && path.StartsWithSegments("/api/networkHub"))
+                        //{
+                        //    context.Token = accessToken;
+                        //}
+                        if (!string.IsNullOrEmpty(accessToken) &&
+                                context.HttpContext.Request.Path.StartsWithSegments("/api/notificationHub"))
+                        {
+                            context.Token = accessToken;
+                        }
+                        return Task.CompletedTask;
+                    }
+                };
             });
 
 			return services;

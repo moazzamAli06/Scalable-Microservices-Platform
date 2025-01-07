@@ -2,6 +2,7 @@
 using Microsoft.AspNetCore.Http;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
+using Promentum.Shared.Common.Constant;
 using Promentum.Shared.Common.Contract;
 using Promentum.Shared.Common.Exceptions;
 using Promentum.Shared.Settings;
@@ -15,6 +16,8 @@ using UserManagement.Application.Common.Dtos;
 using UserManagement.Application.Common.Dtos.Request;
 using UserManagement.Application.Common.Dtos.Response;
 using UserManagement.Domain.Entities;
+using UserManagement.Infrastructure.IntegrationEvents;
+using UserManagement.Infrastructure.IntegrationEvents.Events;
 using UserManagement.Persistence;
 
 namespace UserManagement.Infrastructure.Services
@@ -25,26 +28,88 @@ namespace UserManagement.Infrastructure.Services
         private readonly IStorageManagerService _storageManagerService;
         private readonly IMapper _mapper;
         private readonly ILogger<UserService> _logger;
+        private readonly IUserManagementIntegrationEventService _userManagementIntegrationEventService;
 
         public UserService(UserManagementDbContext context,
             IStorageManagerService storageManagerService,
-            IMapper mapper, ILogger<UserService> logger)
+            IMapper mapper, ILogger<UserService> logger,
+            IUserManagementIntegrationEventService userManagementIntegrationEventService)
         {
             _context = context;
             _mapper = mapper;
             _logger = logger;
             _storageManagerService = storageManagerService;
+            _userManagementIntegrationEventService = userManagementIntegrationEventService;
         }
 
+        public async Task<PagedResponse<UserReponse>> SearchUsersAsync(int pageNumber, int pageSize, string? query)
+        {
+            try
+            {
+                _logger.LogInformation("Searching users from database");
+                var users = new List<User>();
+
+                if (!string.IsNullOrEmpty(query))
+                {
+                    users = await _context.Users
+                    .Where(u => u.Name.Contains(query, StringComparison.OrdinalIgnoreCase) ||
+                                u.Email.Contains(query, StringComparison.OrdinalIgnoreCase))
+                    .ToListAsync();
+                }
+                else
+                {
+                    users = await _context.Users.ToListAsync();
+                }
+
+
+                var totalRecords = users.Count;
+                var pagedUsers = users.Skip((pageNumber - 1) * pageSize).Take(pageSize);
+
+                var result = _mapper.Map<IEnumerable<UserReponse>>(pagedUsers);
+
+                foreach (var item in result)
+                {
+                    var businessCompany = pagedUsers
+                        .FirstOrDefault(x => x.Id == item.Id)?
+                        .Companies
+                        .FirstOrDefault(x => x.CompanyType == Domain.Entities.CompanyType.Business);
+                    item.BusinessCompanyName = businessCompany?.Name;
+                    item.BusinessCompanyPosition = businessCompany?.Position;
+                }
+
+                return new PagedResponse<UserReponse>(result, pageNumber, pageSize, totalRecords);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError($"Error occurred while searching users: {ex.Message}");
+                throw new ApiException(ResponseMessages.ErrorSearchUser, 500);
+            }
+        }
         public async Task<PagedResponse<UserReponse>> GetUsersAsync(int pageNumber, int pageSize)
         {
             try
             {
+                var results = new List<UserReponse>();
                 _logger.LogInformation("Getting users from database");
                 var users = await _context.Users.Skip((pageNumber - 1) * pageSize).Take(pageSize).ToListAsync();
                 var totalRecords = await _context.Users.CountAsync();
-                var result = _mapper.Map<IEnumerable<UserReponse>>(users);
-                return new PagedResponse<UserReponse>(result, pageNumber, pageSize, totalRecords);
+                //var result = _mapper.Map<IEnumerable<UserReponse>>(users);
+
+                foreach (var item in users)
+                {
+                    var user = _mapper.Map<UserReponse>(item);
+                    
+                    if(item.Companies != null && item.Companies.Any(x => x.CompanyType == Domain.Entities.CompanyType.Business))
+                    {
+                        var businessCompany = item?.Companies.FirstOrDefault(x => x.CompanyType == Domain.Entities.CompanyType.Business);
+                        user.BusinessCompanyName = businessCompany?.Name;
+                        user.BusinessCompanyPosition = businessCompany?.Position;
+                    }
+                    
+
+                    results.Add(user);
+                }
+                return new PagedResponse<UserReponse>(results, pageNumber, pageSize, totalRecords);
             }
             catch (Exception ex)
             {
@@ -58,7 +123,7 @@ namespace UserManagement.Infrastructure.Services
             try
             {
                 _logger.LogInformation($"Getting user with ID {id}");
-                var user = await _context.Users.Include(x => x.Companies).FirstOrDefaultAsync(x =>x.Id == id);
+                var user = await _context.Users.Include(x => x.Companies).FirstOrDefaultAsync(x => x.Id == id && x.IsActive);
                 if (user == null)
                 {
                     _logger.LogWarning($"User with ID {id} not found");
@@ -66,8 +131,14 @@ namespace UserManagement.Infrastructure.Services
                 }
 
                 var result = _mapper.Map<UserReponse>(user);
-                result.BusinessCompanyId = user.Companies.FirstOrDefault(x => x.CompanyType == Domain.Entities.CompanyType.Business)?.Id;
-                result.HoldingCompanyId = user.Companies.FirstOrDefault(x => x.CompanyType == Domain.Entities.CompanyType.Holding)?.Id;
+
+                var businessCompany = user.Companies.FirstOrDefault(x => x.CompanyType == Domain.Entities.CompanyType.Business);
+                var holdingCompany = user.Companies.FirstOrDefault(x => x.CompanyType == Domain.Entities.CompanyType.Holding);
+
+                result.BusinessCompanyId = businessCompany?.Id ?? null;
+                result.BusinessCompanyName = businessCompany?.Name ?? string.Empty;
+                result.BusinessCompanyPosition = businessCompany?.Position ?? string.Empty;
+                result.HoldingCompanyId = holdingCompany?.Id ?? null;
 
                 return new ApiResponse<UserReponse>(true, ResponseMessages.UserGetSuccessfully, result);
             }
@@ -111,6 +182,17 @@ namespace UserManagement.Infrastructure.Services
                 {
                     _logger.LogWarning($"User with ID {model.Id} not found");
                     throw new ApiException(ResponseMessages.UserNotFound, 404);
+                }
+
+                if (user.Name != model.Name)
+                {
+                    var @event = new UpdateUserNameIntegrationEvent(user.Id.ToString(), user.Email, model.Name);
+
+                    _logger.LogInformation("Going to save event along with status before publishing event");
+                    await _userManagementIntegrationEventService.SaveEventAndIdentityContextChangesAsync(@event);
+
+                    _logger.LogInformation("Going to publish event on after creating new interest in UserManagement");
+                    await _userManagementIntegrationEventService.PublishThroughEventBusAsync(@event);
                 }
 
                 user.Name = model.Name;

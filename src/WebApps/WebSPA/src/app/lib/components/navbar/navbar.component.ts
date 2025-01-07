@@ -1,10 +1,11 @@
 import { CommonModule } from '@angular/common';
-import { ChangeDetectionStrategy, Component, inject, OnInit } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, OnInit, OnDestroy } from '@angular/core';
 import { Router, RouterModule } from '@angular/router';
 import { UserProfile } from '@lib/interfaces';
 import { AuthService, UserService } from '@lib/services';
-import { storage } from '@lib/utils';
+import { SignalrService } from '@lib/services/hubs/signalr.service';
 import { LogoComponent } from '../logo/logo.component';
+import { storage } from '@lib/utils';
 import { NotificationComponent } from "../notification/notification.component";
 
 @Component({
@@ -88,10 +89,13 @@ import { NotificationComponent } from "../notification/notification.component";
     `,
   ],
 })
-export class NavbarComponent implements OnInit {
+export class NavbarComponent implements OnInit, OnDestroy {
   private readonly _router = inject(Router);
   private readonly _authService = inject(AuthService);
   userService = inject(UserService);
+
+  constructor(private signalrService: SignalrService) {}
+
 
   _userInfo: UserProfile | null = storage.getUserInfo();
   // userInfo: UserProfile;
@@ -99,73 +103,83 @@ export class NavbarComponent implements OnInit {
   isNotificationTabOpen = false;
   activeTab: 'all' | 'unread' = 'all';
 
-  notifications = [
-    {
-      image: 'assets/images/user1.jpg',
-      message: 'Maria Latin has sent you an invite to chat.',
-      time: 'Just now',
-      actions: true,
-      unread: true,
-    },
-    {
-      image: 'assets/images/user2.jpg',
-      message: 'Albert White has sent you a new message.',
-      time: '12m ago',
-      actions: false,
-      unread: true,
-    },
-    {
-      image: 'assets/images/recommended.jpg',
-      message: 'You have been recommended Modernising the formalities based on your interest.',
-      time: '16h ago',
-      actions: false,
-      unread: false,
-    },
-    {
-      image: 'assets/images/user3.jpg',
-      message: 'You have been assigned an advisor.',
-      time: '2d ago',
-      actions: false,
-      unread: false,
-    },
-    {
-      image: 'assets/images/user4.jpg',
-      message: 'Julia Robert has sent you a new message.',
-      time: '2d ago',
-      actions: false,
-      unread: false,
-    },
-  ];
+  // notifications = [
+  //   {
+  //     image: 'assets/images/user1.jpg',
+  //     message: 'Maria Latin has sent you an invite to chat.',
+  //     time: 'Just now',
+  //     actions: true,
+  //     unread: true,
+  //   },
+  //   {
+  //     image: 'assets/images/user2.jpg',
+  //     message: 'Albert White has sent you a new message.',
+  //     time: '12m ago',
+  //     actions: false,
+  //     unread: true,
+  //   },
+  //   {
+  //     image: 'assets/images/recommended.jpg',
+  //     message: 'You have been recommended Modernising the formalities based on your interest.',
+  //     time: '16h ago',
+  //     actions: false,
+  //     unread: false,
+  //   },
+  //   {
+  //     image: 'assets/images/user3.jpg',
+  //     message: 'You have been assigned an advisor.',
+  //     time: '2d ago',
+  //     actions: false,
+  //     unread: false,
+  //   },
+  //   {
+  //     image: 'assets/images/user4.jpg',
+  //     message: 'Julia Robert has sent you a new message.',
+  //     time: '2d ago',
+  //     actions: false,
+  //     unread: false,
+  //   },
+  // ];
 
-  get filteredNotifications() {
-    if (this.activeTab === 'all') {
-      return this.notifications;
-    }
-    return this.notifications.filter(n => n.unread);
-  }
+  // get filteredNotifications() {
+  //   if (this.activeTab === 'all') {
+  //     return this.notifications;
+  //   }
+  //   return this.notifications.filter(n => n.unread);
+  // }
 
-  toggleNotificationTab() {
-    this.isNotificationTabOpen = !this.isNotificationTabOpen;
-  }
+  // toggleNotificationTab() {
+  //   this.isNotificationTabOpen = !this.isNotificationTabOpen;
+  // }
 
-  setTab(tab: 'all' | 'unread') {
-    this.activeTab = tab;
-  }
+  // setTab(tab: 'all' | 'unread') {
+  //   this.activeTab = tab;
+  // }
 
-  accept(notification: any) {
-    alert(`Accepted: ${notification.message}`);
-    notification.unread = false; // Mark as read
-  }
+  // accept(notification: any) {
+  //   alert(`Accepted: ${notification.message}`);
+  //   notification.unread = false; // Mark as read
+  // }
 
-  reject(notification: any) {
-    alert(`Rejected: ${notification.message}`);
-    notification.unread = false; // Mark as read
-  }
+  // reject(notification: any) {
+  //   alert(`Rejected: ${notification.message}`);
+  //   notification.unread = false; // Mark as read
+  // }
 
   isDropdownOpen = false;
   isMobileMenuOpen = false;
 
   ngOnInit(): void {
+
+    // Start the connections when the component initializes
+    // this.signalrService.startNetworkConnection();
+    // this.signalrService.startNotificationConnection();
+
+    // Listen to events from the Notification Hub
+    this.signalrService.onNotificationEvent('ReceiveNotification', (notification: string) => {
+      console.log('Notification Hub:', notification);
+    });
+
     // Subscribe to user data
     this.userService.user$.subscribe(user => {
       this._userInfo = user;
@@ -179,6 +193,8 @@ export class NavbarComponent implements OnInit {
 
   onClickSignOut(): void {
     this._authService.logout();
+    this.signalrService.stopNetworkConnection();
+    this.signalrService.stopNotificationConnection();
     this._router.navigate(['/auth/login']);
   }
 
@@ -188,5 +204,11 @@ export class NavbarComponent implements OnInit {
 
   toggleMobileMenu(): void {
     this.isMobileMenuOpen = !this.isMobileMenuOpen;
+  }
+
+  ngOnDestroy(): void {
+    // Stop the connections when the component is destroyed
+    //this.signalrService.stopNetworkConnection();
+    //this.signalrService.stopNotificationConnection();
   }
 }

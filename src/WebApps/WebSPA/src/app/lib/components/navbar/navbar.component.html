@@ -35,7 +35,7 @@
             [src]="
               (userService.user$ | async)?.imageUrl
                 ? (userService.user$ | async)?.imageUrl
-                : 'https://avatar.iran.liara.run/public/boy?username=Ash'
+                : 'assets/images/user-placeholder.svg'
             "
             class="size-10 rounded-full"
           />
@@ -76,7 +76,7 @@
       <nav class="mt-4 flex flex-col space-y-2">
         <a [routerLink]="'/dashboard'" class="hover:text-gray-300 text-white">Dashboard</a>
         <a href="#" class="hover:text-gray-300 text-white">Resources</a>
-        <a href="#" class="hover:text-gray-300 text-white">Network</a>
+        <a [routerLink]="'/settings/network'" class="hover:text-gray-300 text-white">Network</a>
       </nav>
     </div>
   </div>

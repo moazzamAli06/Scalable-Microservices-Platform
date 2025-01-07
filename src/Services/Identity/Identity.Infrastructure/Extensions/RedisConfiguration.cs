@@ -3,6 +3,8 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Options;
+using Promentum.Shared.Common.Contract;
+using Promentum.Shared.utility;
 using StackExchange.Redis;
 using System;
 using System.Collections.Generic;
@@ -45,15 +47,11 @@ namespace Identity.Infrastructure.Extensions
                     ChannelPrefix = RedisChannel.Literal("Promentum")
                 };
             }
-            
 
-            services.AddSingleton<IConnectionMultiplexer>(sp =>
-                ConnectionMultiplexer.Connect(options));
-            services.AddScoped<IDatabase>(provider =>
-            {
-                var connectionMultiplexer = provider.GetRequiredService<IConnectionMultiplexer>();
-                return connectionMultiplexer.GetDatabase();
-            });
+
+            services.AddSingleton<IConnectionMultiplexer>(sp => ConnectionMultiplexer.Connect(options));
+
+            services.AddSingleton<IRedisCache, RedisCacheService>();
             return services;
         }
     }

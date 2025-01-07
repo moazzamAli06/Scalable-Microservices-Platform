@@ -1,0 +1,230 @@
+﻿using AutoMapper;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Logging;
+using Network.Application.Common.Contracts;
+using Network.Application.Common.Dtos;
+using Network.Application.Common.Dtos.Enum;
+using Network.Application.Common.Dtos.Response;
+using Network.Domain.Entities;
+using Network.Persistence;
+using Org.BouncyCastle.Crypto;
+using Polly;
+using Promentum.Shared.Common.Constant;
+using Promentum.Shared.Common.Exceptions;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Runtime.Serialization.Json;
+using System.Text;
+using System.Threading.Tasks;
+
+namespace Network.Infrastructure.Services
+{
+    public class UserService : IUserService
+    {
+        private readonly NetworkDbContext _context;
+        private readonly IMapper _mapper;
+        private readonly ILogger<ConnectService> _logger;
+
+        public UserService(NetworkDbContext context, IMapper mapper, ILogger<ConnectService> logger)
+        {
+            _context = context;
+            _mapper = mapper;
+            _logger = logger;
+        }
+        public async Task<PagedResponse<UserDto>> SearchUsersAsync(Guid userId, int pageNumber, int pageSize, string? query, SortbyOrder orderType, SearchType searchType)
+        {
+            try
+            {
+                _logger.LogInformation("Searching users from database");
+                var queryableUsers = _context.Users.AsQueryable();
+                List<UserDto> filteredUsers = new List<UserDto>(); // Initialize filteredUsers
+
+                if (searchType == SearchType.community)
+                {
+                    // Apply filtering based on the query
+                    if (!string.IsNullOrEmpty(query))
+                    {
+                        var lowerQuery = query.ToLower(); // Convert query to lowercase
+                        queryableUsers = queryableUsers
+                            .Include(x => x.ConnectedUsers)
+                            .Include(x => x.SentInvitationRequests)
+                            .Include(x => x.ReceivedInvitationRequests)
+                            .Where(u => (u.Name.ToLower().Contains(lowerQuery) ||
+                                          u.Email.ToLower().Contains(lowerQuery)) &&
+                                          u.Id != userId &&
+                                          !u.IsDeleted);
+                    }
+                    else
+                    {
+                        queryableUsers = queryableUsers
+                            .Include(x => x.ConnectedUsers)
+                            .Include(x => x.SentInvitationRequests)
+                            .Include(x => x.ReceivedInvitationRequests)
+                            .Where(u => u.Id != userId && !u.IsDeleted);
+                    }
+
+                    // Select only the necessary fields and include ConnectedUsers
+                    var users = await queryableUsers
+                        .Select(u => new
+                        {
+                            u.Id,
+                            u.Name,
+                            u.Email,
+                            CreatedOn = u.CreatedOn,
+                            ConnectedUserIds = u.ConnectedUsers.Select(cu => cu.ConnecetedUserId),
+                            InvitedUserIds = u.SentInvitationRequests
+                                .Where(x => x.IsAccepted == false)
+                                .Select(iu => iu.ReceiverId),
+                            InvitationSenderIds = u.ReceivedInvitationRequests
+                                .Where(x => x.IsAccepted == false)
+                                .Select(iu => iu.SenderId)
+                        })
+                        .ToListAsync();
+
+                    filteredUsers = users
+                         .Where(u => !u.ConnectedUserIds.Contains(userId))
+                        .Select(u => new UserDto
+                        {
+                            Id = u.Id,
+                            Name = u.Name,
+                            Email = u.Email,
+                            CreatedOn = u.CreatedOn,
+                            Status = u.InvitationSenderIds.Contains(userId) ? UserStatus.Invited : (u.InvitedUserIds.Contains(userId) ? UserStatus.Inviter : UserStatus.NotConnected),
+                        })
+                        .ToList();
+                }
+                else if (searchType == SearchType.connections)
+                {
+                    var user = await _context.Users
+                        .Include(x => x.ConnectedUsers)
+                        .FirstOrDefaultAsync(u => u.Id == userId);
+
+                    if (user == null)
+                    {
+                        _logger.LogError("User  not found. {userId}", userId);
+                        return null;
+                    }
+
+                    var connectedUserIds = user.ConnectedUsers.Select(cu => cu.ConnecetedUserId).ToList();
+                    filteredUsers = await _context.Users
+                        .Where(u => connectedUserIds.Contains(u.Id) && !u.IsDeleted)
+                        .Select(u => new UserDto
+                        {
+                            Id = u.Id,
+                            Name = u.Name,
+                            Email = u.Email,
+                            CreatedOn = u.CreatedOn
+                        })
+                        .ToListAsync();
+
+                    if (!string.IsNullOrEmpty(query))
+                    {
+                        var lowerQuery = query.ToLower(); // Convert query to lowercase
+                        filteredUsers = filteredUsers
+                            .Where(u => (u.Name.ToLower().Contains(lowerQuery) ||
+                                          u.Email.ToLower().Contains(lowerQuery)))
+                            .ToList();
+                    }
+
+                    filteredUsers = filteredUsers
+                        .Select(u => new UserDto
+                        {
+                            Id = u.Id,
+                            Name = u.Name,
+                            Email = u.Email,
+                            CreatedOn = u.CreatedOn
+                        })
+                        .ToList();
+                }
+
+                // Apply ordering
+                var orderedUsers = orderType switch
+                {
+                    SortbyOrder.AlphabeticAsc => filteredUsers.OrderBy(u => u.Name).ToList(),
+                    SortbyOrder.AlphabeticDesc => filteredUsers.OrderByDescending(u => u.Name).ToList(),
+                    SortbyOrder.RecentlyAdded => filteredUsers.OrderByDescending(u => u.CreatedOn).ToList(),
+                    _ => filteredUsers // Default case: No specific ordering
+                };
+
+                // Pagination
+                var totalRecords = orderedUsers.Count;
+                var pagedUsers = orderedUsers.Skip((pageNumber - 1) * pageSize).Take(pageSize).ToList();
+
+                var result = _mapper.Map<IEnumerable<UserDto>>(pagedUsers);
+
+                return new PagedResponse<UserDto>(result, pageNumber, pageSize, totalRecords);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError($"Error occurred while searching users: {ex.Message}");
+                throw new ApiException(ResponseMessages.ErrorSearchUser, 500);
+            }
+        }
+        public async Task<PagedResponse<UserDto>> GetConnectedUsersAsync(Guid userId, int pageNumber, int pageSize, string? query)
+        {
+            try
+            {
+                var connectedUsersQuery = _context.Users
+                    .Where(u => u.Id == userId)
+                    .SelectMany(u => u.ConnectedUsers)
+                    .Select(c => new
+                    {
+                        ConnectedUser = c.ConnectedUser,
+                        LastConversation = _context.Messages
+                            .Where(m => (m.SenderId == userId && m.ReceiverId == c.ConnecetedUserId) ||
+                                        (m.SenderId == c.ConnecetedUserId && m.ReceiverId == userId))
+                            .OrderByDescending(m => m.CreatedAt)
+                            .Select(m => new { LastConversationTime = m.CreatedAt, LastConversationMessage = m.MessageText })
+                            .FirstOrDefault() // Last conversation time
+                    });
+
+                // Apply query filter if the query is not null or empty
+                if (!string.IsNullOrEmpty(query))
+                {
+                    connectedUsersQuery = connectedUsersQuery
+                        .Where(c => c.ConnectedUser.Name.Contains(query) || c.ConnectedUser.Email.Contains(query));
+                }
+
+                var connectedUsers = await connectedUsersQuery
+                    .OrderByDescending(c => c.LastConversation.LastConversationTime)
+                    .Select(c => new UserDto
+                    {
+                        Id = c.ConnectedUser.Id,
+                        Name = c.ConnectedUser.Name,
+                        Email = c.ConnectedUser.Email,
+                        LastMessage = c.LastConversation.LastConversationMessage,
+                        LastConversationTime = c.LastConversation.LastConversationTime
+                    })
+                    .ToListAsync();
+
+                var totalRecords = connectedUsers.Count;
+                var pagedUsers = connectedUsers.Skip((pageNumber - 1) * pageSize).Take(pageSize).ToList();
+
+                return new PagedResponse<UserDto>(pagedUsers, pageNumber, pageSize, totalRecords);
+            }
+            catch (Exception ex)
+            {
+                // Handle exception appropriately
+                throw;
+            }
+        }
+        public async Task<PagedResponse<UserDto>> GetUsersAsync(int pageNumber, int pageSize)
+        {
+            try
+            {
+                _logger.LogInformation("Getting users from database");
+                var users = await _context.Users.Skip((pageNumber - 1) * pageSize).Take(pageSize).ToListAsync();
+                var totalRecords = await _context.Users.CountAsync();
+                var result = _mapper.Map<IEnumerable<UserDto>>(users);
+
+                return new PagedResponse<UserDto>(result, pageNumber, pageSize, totalRecords);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError($"Error occurred while getting users: {ex.Message}");
+                throw new ApiException(ResponseMessages.ErrorGetUser, 500);
+            }
+        }
+    }
+}

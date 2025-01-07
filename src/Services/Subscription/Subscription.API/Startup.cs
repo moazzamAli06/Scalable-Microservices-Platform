@@ -41,7 +41,7 @@ namespace Subscription.API
             services.ConfigureRedisCache(Environment, Configuration);
 
             // Configuring CORS policies
-            services.ConfigureCorsPolicy(Configuration, "AllowAll");
+            services.ConfigureCorsPolicy(Configuration, "AllowSpecificOrigins");
 
             services.AddEventBus(Configuration);
 
@@ -86,11 +86,6 @@ namespace Subscription.API
 
 		public void Configure(IApplicationBuilder app)
 		{
-			// Using CORS policy
-			//app.UseCors(PolicyNames.AllowAll);
-			app.UseCors("AllowAll");
-
-
 			// Request logging
 			app.ConfigureRequestLogging();
 
@@ -114,8 +109,12 @@ namespace Subscription.API
 			// Using routing
 			app.UseRouting();
 
-			// Using Authentication and Authorization
-			app.UseAuthentication();
+            // Using CORS policy
+            //app.UseCors(PolicyNames.AllowAll);
+            app.UseCors("AllowSpecificOrigins");
+
+            // Using Authentication and Authorization
+            app.UseAuthentication();
 			app.UseAuthorization();
 			// Using Custom logging middleware
 			app.ConfigureCustomExceptionMiddleware();

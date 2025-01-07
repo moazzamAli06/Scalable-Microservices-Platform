@@ -76,12 +76,12 @@ namespace Network.API.Controllers
             return Ok(result);
         }
 
-        [HttpPut("{id:guid}")]
-        public async Task<IActionResult> UpdateConnection(Guid id, [FromBody] ConnectDto connectDto)
+        [HttpPut("{UserId:guid}")]
+        public async Task<IActionResult> UpdateConnection(Guid UserId, [FromBody] ConnectDto connectDto)
         {
-            if (id != connectDto.Id)
+            if (UserId != connectDto.UserId)
             {
-                _logger.LogWarning("API call: UpdateConnection failed due to ID mismatch. Route ID: {RouteId}, DTO ID: {DtoId}", id, connectDto.Id);
+                _logger.LogWarning("API call: UpdateConnection failed due to ID mismatch. Route ID: {UserId}, DTO ID: {DtoId}", UserId, connectDto.UserId);
                 return BadRequest("Connection ID mismatch");
             }
 
@@ -91,13 +91,13 @@ namespace Network.API.Controllers
                 return BadRequest(ModelState);
             }
 
-            _logger.LogInformation("API call: UpdateConnection with ID: {ConnectionId}", id);
+            _logger.LogInformation("API call: UpdateConnection with ID: {UserId}", UserId);
 
             var result = await _connectService.UpdateConnectionAsync(connectDto);
 
             if (!result.Success)
             {
-                _logger.LogWarning("UpdateConnection failed for ID: {ConnectionId}, Reason: {Reason}", id, result.Message);
+                _logger.LogWarning("UpdateConnection failed for ID: {ConnectionId}, Reason: {Reason}", UserId, result.Message);
                 return NotFound(result.Message);
             }
 

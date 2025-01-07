@@ -26,7 +26,7 @@ export default {
       colors: {
         transparent: 'transparent',
         primary: '#204c93',
-        accent: '#042546',
+        accent: '#193C74',
         lightAccent: '#F2F4F9',
         secondary: '#AD9F7E',
         dark: '#202020',

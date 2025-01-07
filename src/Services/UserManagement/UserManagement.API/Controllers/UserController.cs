@@ -1,5 +1,6 @@
 ﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Promentum.Shared.Common.Constant;
 using Promentum.Shared.Common.Contract;
 using UserManagement.Application.Common.Contracts;
 using UserManagement.Application.Common.Dtos;
@@ -22,6 +23,14 @@ namespace UserManagement.API.Controllers
             _logger = logger;
         }
 
+        [HttpGet("query/")]
+        public async Task<IActionResult> GetUsers(string? query, int pageNumber = 1, int pageSize = 10)
+        {
+            _logger.LogInformation("API call: GetUsers based on query");
+            var result = await _userService.SearchUsersAsync(pageNumber, pageSize, query);
+            return Ok(result);
+        }
+        [AllowAnonymous]
         [HttpGet]
         public async Task<IActionResult> GetUsers(int pageNumber = 1, int pageSize = 10)
         {

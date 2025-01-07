@@ -4,10 +4,11 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace UserManagement.Application.Common.Dtos.Response
+namespace Promentum.Shared.Common.Constant
 {
     public static class ResponseMessages
     {
+        public const string ErrorSearchUser = "Users not found";
         public const string UserNotFound = "User not found";
         public const string UserCreatedSuccessfully = "User created successfully";
         public const string UserUpdatedSuccessfully = "User updated successfully";
