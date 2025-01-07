@@ -3,7 +3,7 @@
     <div class="flex items-center">
       <img src="assets/images/light-logo.png" class="max-w-[120px] md:max-w-[150px] lg:max-w-40" alt="PROMENTUM" />
       <nav class="main-nav ml-16 md:flex md:gap-12">
-        <a [routerLink]="'/'" class="text-white">Dashboard</a>
+        <a [routerLink]="'/dashboard'" class="text-white">Dashboard</a>
         <a href="#" class="hover:text-gray-300 text-white">Resources</a>
         <a
           [routerLink]="'/settings/network'"
@@ -74,7 +74,7 @@
     <!-- Mobile menu -->
     <div *ngIf="isMobileMenuOpen" class="w-full md:hidden">
       <nav class="mt-4 flex flex-col space-y-2">
-        <a [routerLink]="'/'" class="hover:text-gray-300 text-white">Dashboard</a>
+        <a [routerLink]="'/dashboard'" class="hover:text-gray-300 text-white">Dashboard</a>
         <a href="#" class="hover:text-gray-300 text-white">Resources</a>
         <a href="#" class="hover:text-gray-300 text-white">Network</a>
       </nav>

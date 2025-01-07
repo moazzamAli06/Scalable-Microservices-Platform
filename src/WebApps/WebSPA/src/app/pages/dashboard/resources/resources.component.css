@@ -1,0 +1,51 @@
+
+  .resources-box {
+    width: 100%; /* Half screen width */
+    background-color: #ffffff; /* White background */
+    border-radius: 16px; /* Rounded corners */
+    box-shadow: 0px 4px 10px rgba(0, 0, 0, 0.1); /* Subtle shadow */
+    text-align: center;
+    padding: 32px;
+  }
+  
+  .icon-wrapper {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    margin-bottom: 16px;
+  }
+  
+  .icon {
+    color: #204C93;
+    width: 88px; /* Icon size */
+    height: 124px;
+  }
+  
+  .title {
+    font-size: 1.5rem;
+    font-weight: bold;
+    margin: 16px 0;
+    color: #333333; /* Dark text */
+  }
+  
+  .description {
+    font-size: 1rem;
+    color: #666666; /* Muted text */
+    margin-bottom: 24px;
+  }
+  
+  .btn-primary {
+    background-color: #204C93; /* Blue button */
+    color: #ffffff;
+    border: none;
+    padding: 8px 20px;
+    font-size: 1rem;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: background-color 0.3s;
+  }
+  
+  .btn-primary:hover {
+    background-color: #274bb3; /* Darker blue on hover */
+  }
+  
