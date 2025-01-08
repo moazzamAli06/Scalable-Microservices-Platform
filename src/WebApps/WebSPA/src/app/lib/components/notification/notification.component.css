@@ -172,11 +172,6 @@
   cursor: pointer;
   transition: color 0.3s, font-weight 0.3s;
 }
-
-.tab-button:hover {
-  color: #;
-}
-
 .tab-button.active-tab {
   color: #204c93;
   font-weight: bold;

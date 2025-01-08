@@ -1,38 +1,57 @@
-<h5 class="font-semibold mb-3 dull-bg" style="color: #204c93">Community</h5>
+<h5 class="dull-bg font-semibold" style="color: #204c93">Community</h5>
 <div class="community-container">
   <!-- Community Header -->
 
-<div style="color: #204c93;" class="community-header flex flex-row-reverse mb-2">
-  <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="size-6">
-    <path stroke-linecap="round" stroke-linejoin="round" d="M17.25 8.25 21 12m0 0-3.75 3.75M21 12H3" />
-  </svg>
-  <div class="font-semibold mr-2">  Explore all</div>
-   
-</div>
+  <div style="color: #204c93" class="community-header mb-2 flex flex-row-reverse">
+    <svg
+      xmlns="http://www.w3.org/2000/svg"
+      fill="none"
+      viewBox="0 0 24 24"
+      stroke-width="1.5"
+      stroke="currentColor"
+      class="size-6"
+    >
+      <path stroke-linecap="round" stroke-linejoin="round" d="M17.25 8.25 21 12m0 0-3.75 3.75M21 12H3" />
+    </svg>
+    <div class="mr-2 font-semibold">Explore all</div>
+  </div>
 
   <!-- Search Bar -->
   <div class="search-bar">
-    <input style="font-size: 12px;" type="text" placeholder="Search" />
+    <input style="font-size: 12px" type="text" placeholder="Search" />
     <button>
-      <svg style="color: #204c93;" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="size-6">
-        <path stroke-linecap="round" stroke-linejoin="round" d="m21 21-5.197-5.197m0 0A7.5 7.5 0 1 0 5.196 5.196a7.5 7.5 0 0 0 10.607 10.607Z" />
+      <svg
+        style="color: #204c93"
+        xmlns="http://www.w3.org/2000/svg"
+        fill="none"
+        viewBox="0 0 24 24"
+        stroke-width="1.5"
+        stroke="currentColor"
+        class="size-6"
+      >
+        <path
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          d="m21 21-5.197-5.197m0 0A7.5 7.5 0 1 0 5.196 5.196a7.5 7.5 0 0 0 10.607 10.607Z"
+        />
       </svg>
-      
     </button>
   </div>
 
   <!-- All and Unread Buttons with Gray Line -->
   <div class="tab-options-wrapper">
-    <div class="tab-options relative flex py-2">
+    <div class="tab-options relative flex justify-between py-2">
       <!-- All Tab -->
-      <button (click)="setTab('all')" [class.active-tab]="activeTab === 'all'" class="tab-button">My Network</button>
+      <button (click)="setTab('all')" [class.active-tab]="activeTab === 'all'" class="tab-button">My network</button>
 
       <!-- Unread Tab -->
-      <button (click)="setTab('unread')" [class.active-tab]="activeTab === 'unread'" class="tab-button">Others</button>
+      <button (click)="setTab('unread')" [class.active-tab]="activeTab === 'unread'" class="tab-button">
+        Others
+      </button>
 
       <!-- Active Tab Indicator -->
       <div
-        class="active-tab-indicator absolute bottom-0 h-1"
+        class="active-tab-indicator absolute bottom-0 bg-primary h-1 transition-all duration-300"
         [ngStyle]="{
           left: activeTab === 'all' ? '0' : '50%',
           width: '50%'
@@ -40,58 +59,24 @@
       ></div>
     </div>
   </div>
-    <div class="flex-grow rounded-lg bg-lightAccent px-3 py-3 mb-2">
-        <div class="flex flex-row items-center justify-between">
-          <div class="flex flex-row items-center gap-2">
-            <span><img src="https://picsum.photos/200" alt="User Profile" class="h-16 w-16 rounded-full" /></span>
-    
-            <div class="flex flex-col gap-1">
-              <h6 class="m-0 text-[15px] font-semibold text-black">Sussane Christian</h6>
-              <p class="text-sm italic">CEO at <a href="#" class="text-primary">Megasoft</a></p>
-            </div>
-          </div>
-          <div>
-            <app-button
-              [text]="'Message'"
-              [type]="'button'"
-              [dataCy]="'signup-button'"
-              [class]="
-                'py-1 px-4 font-semibold rounded text-primary outline-1 outline outline-primary btn-primary bg-white/0'
-              "
-            />
-          </div>
-        </div>
-    </div>
-    <div class="flex-grow rounded-lg bg-lightAccent px-3 py-3 mb-2">
-        <div class="flex flex-row items-center justify-between">
-          <div class="flex flex-row items-center gap-2">
-            <span><img src="https://picsum.photos/200" alt="User Profile" class="h-16 w-16 rounded-full" /></span>
-    
-            <div class="flex flex-col gap-1">
-              <h6 class="m-0 text-[15px] font-semibold text-black">Sussane Christian</h6>
-              <p class="text-sm italic">CEO at <a href="#" class="text-primary">Megasoft</a></p>
-            </div>
-          </div>
-          <div>
-            <app-button
-              [text]="'Message'"
-              [type]="'button'"
-              [dataCy]="'signup-button'"
-              [class]="
-                'py-1 px-4 font-semibold rounded text-primary outline-1 outline outline-primary btn-primary bg-white/0'
-              "
-            />
-          </div>
-        </div>
-    </div>
-  <div class="flex-grow rounded-lg bg-lightAccent px-3 py-3">
+
+    <app-user-card
+      *ngFor="let user of users"
+      [profileImage]="user.profileImage"
+      [userName]="user.userName"
+      [jobTitle]="user.jobTitle"
+      [companyName]="user.companyName"
+    ></app-user-card>
+  
+
+  <!-- <div class="mb-2 flex-grow rounded-lg bg-lightAccent px-3 py-3">
     <div class="flex flex-row items-center justify-between">
       <div class="flex flex-row items-center gap-2">
         <span><img src="https://picsum.photos/200" alt="User Profile" class="h-16 w-16 rounded-full" /></span>
 
         <div class="flex flex-col gap-1">
-          <h6 class="m-0 text-[15px] font-semibold text-black">Sussane Christian</h6>
-          <p class="text-sm italic">CEO at <a href="#" class="text-primary">Megasoft</a></p>
+          <h6 class="m-0 text-[15px] font-semibold text-black">Susse Chris</h6>
+          <p class="text-sm">CEO at <a href="#">Megasoft</a></p>
         </div>
       </div>
       <div>
@@ -106,4 +91,92 @@
       </div>
     </div>
   </div>
+  <div class="mb-2 flex-grow rounded-lg bg-lightAccent px-3 py-3">
+    <div class="flex flex-row items-center justify-between">
+      <div class="flex flex-row items-center gap-2">
+        <span><img src="https://picsum.photos/200" alt="User Profile" class="h-16 w-16 rounded-full" /></span>
+
+        <div class="flex flex-col gap-1">
+          <h6 class="m-0 text-[15px] font-semibold text-black">Susse Chris</h6>
+          <p class="text-sm">CEO at <a href="#">Megasoft</a></p>
+        </div>
+      </div>
+      <div>
+        <app-button
+          [text]="'Message'"
+          [type]="'button'"
+          [dataCy]="'signup-button'"
+          [class]="
+            'py-1 px-4 font-semibold rounded text-primary outline-1 outline outline-primary btn-primary bg-white/0'
+          "
+        />
+      </div>
+    </div>
+  </div>
+  <div class="mb-2 flex-grow rounded-lg bg-lightAccent px-3 py-3">
+    <div class="flex flex-row items-center justify-between">
+      <div class="flex flex-row items-center gap-2">
+        <span><img src="https://picsum.photos/200" alt="User Profile" class="h-16 w-16 rounded-full" /></span>
+
+        <div class="flex flex-col gap-1">
+          <h6 class="m-0 text-[15px] font-semibold text-black">Susse Chris</h6>
+          <p class="text-sm">CEO at <a href="#">Megasoft</a></p>
+        </div>
+      </div>
+      <div>
+        <app-button
+          [text]="'Message'"
+          [type]="'button'"
+          [dataCy]="'signup-button'"
+          [class]="
+            'py-1 px-4 font-semibold rounded text-primary outline-1 outline outline-primary btn-primary bg-white/0'
+          "
+        />
+      </div>
+    </div>
+  </div>
+  <div class="mb-2 flex-grow rounded-lg bg-lightAccent px-3 py-3">
+    <div class="flex flex-row items-center justify-between">
+      <div class="flex flex-row items-center gap-2">
+        <span><img src="https://picsum.photos/200" alt="User Profile" class="h-16 w-16 rounded-full" /></span>
+
+        <div class="flex flex-col gap-1">
+          <h6 class="m-0 text-[15px] font-semibold text-black">Susse Chris</h6>
+          <p class="text-sm">CEO at <a href="#">Megasoft</a></p>
+        </div>
+      </div>
+      <div>
+        <app-button
+          [text]="'Message'"
+          [type]="'button'"
+          [dataCy]="'signup-button'"
+          [class]="
+            'py-1 px-4 font-semibold rounded text-primary outline-1 outline outline-primary btn-primary bg-white/0'
+          "
+        />
+      </div>
+    </div>
+  </div>
+  <div class="mb-2 flex-grow rounded-lg bg-lightAccent px-3 py-3">
+    <div class="flex flex-row items-center justify-between">
+      <div class="flex flex-row items-center gap-2">
+        <span><img src="https://picsum.photos/200" alt="User Profile" class="h-16 w-16 rounded-full" /></span>
+
+        <div class="flex flex-col gap-1">
+          <h6 class="m-0 text-[15px] font-semibold text-black">Susse Chris</h6>
+          <p class="text-sm">CEO at <a href="#">Megasoft</a></p>
+        </div>
+      </div>
+      <div>
+        <app-button
+          [text]="'Message'"
+          [type]="'button'"
+          [dataCy]="'signup-button'"
+          [class]="
+            'py-1 px-4 font-semibold rounded text-primary outline-1 outline outline-primary btn-primary bg-white/0'
+          "
+        />
+      </div>
+    </div>
+  </div> -->
 </div>

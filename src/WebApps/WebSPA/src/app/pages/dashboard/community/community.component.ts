@@ -1,11 +1,12 @@
 import { CommonModule } from '@angular/common';
 import { Component } from '@angular/core';
 import { ButtonComponent } from "../../../lib/components/shared/button/button.component";
+import { UserCardComponent } from "./user-card/user-card.component";
 
 @Component({
   selector: 'app-community',
   standalone: true,
-    imports: [CommonModule, ButtonComponent],
+  imports: [CommonModule, ButtonComponent, UserCardComponent],
   templateUrl: './community.component.html',
   styleUrls: ['./community.component.css'],
 })
@@ -14,16 +15,31 @@ export class CommunityComponent {
 
   users = [
     {
-      profileImage: 'assets/images/user1.jpg',
-      name: 'Albert White',
-      role: 'CEO at Megasoft',  
+      profileImage: 'https://picsum.photos/200',
+      userName: 'Albert White',
+      jobTitle: 'CEO',
+      companyName: 'Megasoft',
     },
     {
-      profileImage: 'assets/images/user2.jpg',
-      name: 'Maria Latin',
-      role: 'CEO at Megasoft',
+      profileImage: 'https://picsum.photos/200',
+      userName: 'Maria Latin',
+      jobTitle: 'Software Engineer',
+      companyName: 'TechCorp',
+    },
+    {
+      profileImage: 'https://picsum.photos/200',
+      userName: 'Maria Latin',
+      jobTitle: 'Software Engineer',
+      companyName: 'TechCorp',
+    },
+    {
+      profileImage: 'https://picsum.photos/200',
+      userName: 'Maria Latin',
+      jobTitle: 'Software Engineer',
+      companyName: 'TechCorp',
     },
   ];
+
   setTab(tab: 'all' | 'unread') {
     this.activeTab = tab;
   }

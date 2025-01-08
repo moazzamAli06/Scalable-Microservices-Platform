@@ -2,7 +2,7 @@
     display: flex;
     align-items: center;
     background-color: #fff;
-    border-radius: 8px;
+    border-radius: 10px;
     box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
     padding: 15px;
     gap: 15px;
@@ -40,7 +40,7 @@
   }
   
   .action-button {
-    margin: 10px 15px 0 20px;
+    margin: 0 36px;
     padding: 8px 20px;
     background-color: #204C93;
     color: #fff;
