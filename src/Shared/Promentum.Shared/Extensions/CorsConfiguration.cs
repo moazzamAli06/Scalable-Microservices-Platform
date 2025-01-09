@@ -16,7 +16,7 @@ namespace Promentum.Shared.Extensions
         public static IServiceCollection ConfigureCorsPolicy(this IServiceCollection services,
             IWebHostEnvironment hostingEnvironment, string policyName)
         {
-            var origins = Environment.GetEnvironmentVariable("AllowSpecificOrigins");
+            var origins = Environment.GetEnvironmentVariable("AllowSpecificOrigins") ?? "[ 'http://localhost:4200' ]";
             if (!string.IsNullOrEmpty(origins))
             {
                 var allowedOrigins = JsonConvert.DeserializeObject<string[]>(origins);
