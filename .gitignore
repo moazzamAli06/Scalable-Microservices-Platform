@@ -394,3 +394,4 @@ src/Web Apps/WebSPA/Certificate/key.pem
 /src/Services/Resource/Resource.API/Certificate
 /src/Services/Resource/Resource.API/Certificate/localhost.cert.pfx
 /src/ApiGateways/Envoy/certs
+/src/Services/Resource/package-lock.json
