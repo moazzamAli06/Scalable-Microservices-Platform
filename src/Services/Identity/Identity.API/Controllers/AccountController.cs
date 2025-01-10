@@ -79,38 +79,36 @@ namespace Identity.API.Controllers
             }
         }
         [HttpPost("refresh-token")]
-		public async Task<IActionResult> RefreshToken([FromBody] RefreshTokenRequest request)
-		{
-			if (request == null)
-				return BadRequest();
-			try
-			{
-				string accessToken = string.Empty;
-
-                var authorization = Request.Headers["Authorization"].ToString() ?? string.Empty;
+        public async Task<IActionResult> RefreshToken([FromBody] RefreshTokenRequest request)
+        {
+            if (request == null)
+                return BadRequest();
+            try
+            {
+                string accessToken = request.AccessToken ?? string.Empty;
 
                 // If no authorization header found, nothing to process further 
-                if (string.IsNullOrEmpty(authorization))
+                if (string.IsNullOrEmpty(accessToken))
                 {
                     throw new ApiException("access token not found");
                 }
 
-                if (authorization.StartsWith("Bearer ", StringComparison.OrdinalIgnoreCase))
+                if (accessToken.StartsWith("Bearer ", StringComparison.OrdinalIgnoreCase))
                 {
-                    accessToken = authorization.Substring("Bearer ".Length).Trim();
+                    accessToken = accessToken.Substring("Bearer ".Length).Trim();
                 }
 
                 request.AccessToken = !string.IsNullOrEmpty(accessToken) ? accessToken : string.Empty;
-				var response = await _userService.RefreshToken(request);
-				return Ok(response);
-			}
-			catch (Exception ex)
-			{
+                var response = await _userService.RefreshToken(request);
+                return Ok(response);
+            }
+            catch (Exception ex)
+            {
 
-				return StatusCode(500, $"{ex.Message}");
-			}
-		}
-		[HttpPost("request-confirm-email")]
+                return StatusCode(500, $"{ex.Message}");
+            }
+        }
+        [HttpPost("request-confirm-email")]
 		public async Task<IActionResult> RequestConfimrEmail([FromBody] string email)
 		{
 			if (string.IsNullOrEmpty(email))
