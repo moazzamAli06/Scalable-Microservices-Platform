@@ -1,5 +1,4 @@
 import { Component, OnInit, inject } from '@angular/core';
-import { ChatboxtabComponent } from '@lib/components';
 import { CommonModule } from '@angular/common';
 import { MessagingService } from '@lib/services';
 import { ErrorHandlerService, UserService } from '@lib/services';
@@ -34,8 +33,7 @@ export class NetworktabComponent implements OnInit {
     private _errorHandler: ErrorHandlerService,
   ) {}
 
-  ngOnInit() {
-
+  ngOnInit(): void {
     // Subscribe to user data
     this.userService.user$.subscribe(user => {
       this._userInfo = user;
@@ -68,16 +66,16 @@ export class NetworktabComponent implements OnInit {
         },
       });
   }
-  
-  openChat(user: ConnectedUser) {
+
+  openChat(user: ConnectedUser): void {
     this._messagingService.setActiveUser(user);
   }
 
-  toggleCollapse() {
+  toggleCollapse(): void {
     this.isCollapsed = !this.isCollapsed;
   }
 
-  closeMessaging() {
+  closeMessaging(): void {
     console.log('Messaging closed');
   }
 }

@@ -105,7 +105,7 @@ export class NetworkComponent implements OnDestroy, OnInit {
     const payload: InvitePayload = {
       senderId: storage.getUserId(),
       receiverId: userId,
-      isAccepted: false
+      isAccepted: false,
     };
     this.isLoading = true;
     this._networkService
