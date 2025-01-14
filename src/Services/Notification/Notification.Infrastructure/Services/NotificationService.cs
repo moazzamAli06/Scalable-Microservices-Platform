@@ -39,19 +39,24 @@ namespace Notification.Infrastructure.Services
         {
             try
             {
-                _logger.LogInformation("Fetching notifications for user {0}", userId);
+                _logger.LogInformation("Fetching notifications for user {UserId}", userId);
 
-                var notifications = await _context.Notifications
-                    .Where(n => n.ReceiverId == new Guid(userId) && !n.IsDeleted)
+                var userGuid = Guid.Parse(userId); // Avoid parsing inside LINQ for performance.
+                var skipCount = (pageNumber - 1) * pageSize;
+
+                // Fetch paginated data and total records in a single query for efficiency.
+                var notificationsQuery = _context.Notifications
+                    .Where(n => n.ReceiverId == userGuid && !n.IsDeleted);
+
+                var totalRecords = await notificationsQuery.CountAsync();
+
+                var notifications = await notificationsQuery
                     .OrderByDescending(n => n.CreatedOn)
-                    .Skip((pageNumber - 1) * pageSize)
+                    .Skip(skipCount)
                     .Take(pageSize)
                     .ToListAsync();
 
-                var totalRecords = notifications.Count;
-                var pagedUsers = notifications.Skip((pageNumber - 1) * pageSize).Take(pageSize).ToList();
-
-                var result = _mapper.Map<IEnumerable<NotificationDto>>(pagedUsers);
+                var result = _mapper.Map<IEnumerable<NotificationDto>>(notifications);
 
                 return new PagedResponse<NotificationDto>(result, pageNumber, pageSize, totalRecords);
 

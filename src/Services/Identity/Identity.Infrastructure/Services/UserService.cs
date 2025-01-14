@@ -227,6 +227,10 @@ namespace Identity.Infrastructure.Services
 				{
 					jwtResult = await _jwtHandlerService.Refresh(validToken.UserId.ToString(), request.AccessToken, sessionId);
                 }
+				else
+				{
+                    throw new ApiException("refresh token not valid");
+                }
                 // Generate a unique session ID and store it in Redis with user information
                 
                 
