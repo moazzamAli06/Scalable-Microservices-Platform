@@ -5,7 +5,8 @@ import { SignalrService } from '@lib/services';
 import { FormsModule } from '@angular/forms';
 import { CommonModule } from '@angular/common';
 import { storage } from '@lib/utils';
-import { BehaviorSubject } from 'rxjs';
+import { BehaviorSubject, map } from 'rxjs';
+import moment from 'moment';
 
 @Component({
   selector: 'app-chatboxtab',
@@ -23,9 +24,42 @@ export class ChatboxtabComponent implements OnInit, AfterViewInit {
   totalPages = Math.ceil(this.totalItems / this.itemsPerPage);
   currentUserId = storage.getUserId();
   activeUser: ConnectedUser | null = null;
-  newMessage: string = '';
+  newMessage = '';
   private chatSubject = new BehaviorSubject<Message[]>([]);
-  chat$ = this.chatSubject.asObservable();
+  chat$ = this.chatSubject.asObservable().pipe(
+    map(messages => {
+      // Group messages by date
+      const grouped = messages.reduce((acc: any, message) => {
+        const date = moment(message.createdAt).startOf('day').format('YYYY-MM-DD');
+        if (!acc[date]) {
+          acc[date] = [];
+        }
+        acc[date].push(message);
+        return acc;
+      }, {});
+
+      // Convert grouped object into an array with labels
+      return Object.keys(grouped).map(date => {
+        let label;
+        const today = moment().startOf('day');
+        const yesterday = moment().subtract(1, 'days').startOf('day');
+
+        if (moment(date).isSame(today, 'day')) {
+          label = 'Today';
+        } else if (moment(date).isSame(yesterday, 'day')) {
+          label = 'Yesterday';
+        } else {
+          label = moment(date).format('DD MMM YYYY');
+        }
+
+        return {
+          date,
+          label,
+          messages: grouped[date],
+        };
+      });
+    }),
+  );
   @ViewChild('contentContainer', { static: false }) contentContainer!: ElementRef;
   isContentOverflowing = false;
 
@@ -35,7 +69,7 @@ export class ChatboxtabComponent implements OnInit, AfterViewInit {
     private _signalrService: SignalrService,
   ) {}
 
-  ngOnInit() {
+  ngOnInit(): void {
     // Listen to events from the Network Hub
     this._signalrService.onNetworkEvent('ReceiveMessage', message => {
       const currentChat = this.chatSubject.getValue();
@@ -119,11 +153,11 @@ export class ChatboxtabComponent implements OnInit, AfterViewInit {
         next: response => {
           if (response.data) {
             const updatedChat = [...response.data.reverse(), ...this.chatSubject.getValue()];
-              this.chatSubject.next(updatedChat);
-              this.totalItems = response.totalRecords;
-              this.currentPage = response.pageNumber;
-              this.totalPages = Math.ceil(this.totalItems / this.itemsPerPage);
-              this.isLoading = false;
+            this.chatSubject.next(updatedChat);
+            this.totalItems = response.totalRecords;
+            this.currentPage = response.pageNumber;
+            this.totalPages = Math.ceil(this.totalItems / this.itemsPerPage);
+            this.isLoading = false;
           }
         },
         error: err => {
@@ -134,7 +168,7 @@ export class ChatboxtabComponent implements OnInit, AfterViewInit {
     }
   }
 
-  onSendMessage() {
+  onSendMessage(): void {
     if (this.activeUser && this.newMessage.trim()) {
       const payload: MessagePayload = {
         senderId: this.currentUserId,
@@ -145,7 +179,7 @@ export class ChatboxtabComponent implements OnInit, AfterViewInit {
       };
 
       this.messagingService.sendMessage(payload).subscribe({
-        next: response => {
+        next: () => {
           const currentChat = this.chatSubject.getValue();
           this.chatSubject.next([
             ...currentChat,
@@ -177,7 +211,7 @@ export class ChatboxtabComponent implements OnInit, AfterViewInit {
     }
   }
 
-  toggleCollapse() {
+  toggleCollapse(): void {
     this.isCollapsed = !this.isCollapsed;
     // Scroll to the bottom of the chatbox
     setTimeout(() => {
@@ -185,7 +219,7 @@ export class ChatboxtabComponent implements OnInit, AfterViewInit {
     }, 0);
   }
 
-  closeChat() {
+  closeChat(): void {
     this.messagingService.setChatWindowState();
   }
 }
