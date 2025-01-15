@@ -7,7 +7,6 @@
   background-color: #ffffff;
   border-radius: 10px;
   padding: 16px;
-  box-shadow: 0px 4px 10px rgba(0, 0, 0, 0.1);
   position: relative;
 }
 
@@ -86,32 +85,30 @@
 
 /* All and Unread Buttons */
 .tab-options {
-    display: flex;
-    justify-content: center;
-    gap: 16px;
-    margin-top: 8px;
-    margin-bottom: 8px;
-  }
-  
-  .tab-button {
-    padding: 6px 12px;
-    font-size: 14px;
-    font-weight: 500;
-    color: #888;
-    background: transparent;
-    border: none;
-    cursor: pointer;
-    transition: color 0.3s, font-weight 0.3s;
-  }
-  
- 
-  
-  .tab-button.active-tab {
-    color: #204C93;
-    font-weight: bold;
-  }
+  display: flex;
+  justify-content: center;
+  gap: 16px;
+  margin-top: 8px;
+  margin-bottom: 8px;
+}
 
-  /* Wrapper for the tabs and line */
+.tab-button {
+  padding: 6px 12px;
+  font-size: 14px;
+  font-weight: 500;
+  color: #888;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  transition: color 0.3s, font-weight 0.3s;
+}
+
+.tab-button.active-tab {
+  color: #204c93;
+  font-weight: bold;
+}
+
+/* Wrapper for the tabs and line */
 .tab-options-wrapper {
   position: relative;
   padding-bottom: 8px;
@@ -144,7 +141,7 @@
   color: #204c93;
   font-weight: bold;
 }
-  
+
 /* Gray Line */
 .gray-line {
   width: 100%;
