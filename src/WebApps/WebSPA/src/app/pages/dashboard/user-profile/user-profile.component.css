@@ -1,56 +1,54 @@
 .user-profile-card {
-    display: flex;
-    align-items: center;
-    background-color: #fff;
-    border-radius: 10px;
-    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
-    padding: 15px;
-    gap: 15px;
-    width: 100%;
-  }
-  
-  .profile-picture {
-    width: 136px;
-    height: 136px;
-    border-radius: 50%;
-    object-fit: cover;
-  }
-  
-  .user-info {
-    display: flex;
-    flex-direction: column;
-  }
-  
-  .user-info h3 {
-    margin: 0;
-    font-size: 18px;
-    font-weight: 600;
-    color: #333;
-  }
-  
-  .designation {
-    font-size: 14px;
-    color: #666;
-  }
-  
-  .description {
-    margin: 5px 0;
-    font-size: 14px;
-    color: #999;
-  }
-  
-  .action-button {
-    margin: 0 36px;
-    padding: 8px 20px;
-    background-color: #204C93;
-    color: #fff;
-    border: none;
-    border-radius: 10px;
-    cursor: pointer;
-    font-size: 14px;
-  }
-  
-  .action-button:hover {
-    background-color: #163a6b;
-  }
-  
+  display: flex;
+  align-items: center;
+  background-color: #fff;
+  border-radius: 10px;
+  padding: 15px;
+  gap: 15px;
+  width: 100%;
+}
+
+.profile-picture {
+  width: 136px;
+  height: 136px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.user-info {
+  display: flex;
+  flex-direction: column;
+}
+
+.user-info h3 {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 600;
+  color: #333;
+}
+
+.designation {
+  font-size: 14px;
+  color: #666;
+}
+
+.description {
+  margin: 5px 0;
+  font-size: 14px;
+  color: #999;
+}
+
+.action-button {
+  margin: 0 36px;
+  padding: 8px 20px;
+  background-color: #204c93;
+  color: #fff;
+  border: none;
+  border-radius: 10px;
+  cursor: pointer;
+  font-size: 14px;
+}
+
+.action-button:hover {
+  background-color: #163a6b;
+}
