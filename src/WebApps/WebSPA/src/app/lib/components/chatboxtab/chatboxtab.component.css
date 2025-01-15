@@ -1,3 +1,9 @@
-.chat--box--search .send--icon{
-    right: 18px;
+.chat--box--search .send--icon {
+  right: 18px;
+}
+
+.status--icon--active {
+  background: rgb(7, 161, 56);
+  top: -5px;
+  right: -5px;
 }

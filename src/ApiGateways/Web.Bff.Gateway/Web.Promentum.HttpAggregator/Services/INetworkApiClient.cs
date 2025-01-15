@@ -6,6 +6,6 @@ namespace Web.Promentum.HttpAggregator.Services
     public interface INetworkApiClient
     {
         Task<ApiResponse<PagedResponse<UserProfileData>>> GetNetworkBasedOnQueryAsync(string userId, string? query, int? pageNumber, int? pageSize, SortbyOrder orderType, SearchType searchType);
-        Task<ApiResponse<PagedResponse<ConnectedUser>>> GetConnectedUsersAsync(string userId, string? query, int? pageNumber, int? pageSize);
+        Task<ApiResponse<NetworkPagedResponse<ConnectedUser>>> GetConnectedUsersAsync(string userId, string? query, int? pageNumber, int? pageSize);
     }
 }
