@@ -12,6 +12,9 @@ namespace Network.Application.Common.Dtos
         public string Name { get; set; }
         public string Email { get; set; }
         public string LastMessage { get; set; }
+        public Guid? LastMessageSenderId { get; set; }
+        public int UnreadMessageCount { get; set; }
+
         public DateTimeOffset? CreatedOn { get; set; }
         public DateTimeOffset? LastConversationTime { get; set; }
         public UserStatus? Status { get; set; }
