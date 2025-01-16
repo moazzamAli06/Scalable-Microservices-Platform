@@ -58,4 +58,8 @@ export interface NetworkItem {
   modifiedOn: string | null;
   bio: string | null;
   status: number | null;
+  lastConversationTime: string | null;
+  lastMessageSenderId: string;
+  unreadMessageCount: number;
+  lastMessage: string | null;
 }

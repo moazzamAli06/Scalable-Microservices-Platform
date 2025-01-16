@@ -1,9 +1,26 @@
 <div class="user-card">
-    <img [src]="profileImage" [alt]="userName" />
-    <div class="user-info">
-      <h6>{{ userName }}</h6>
-      <p>{{ jobTitle }} at <a href="#">{{ companyName }}</a></p>
-    </div>
-    <button class="message-btn font-semibold">Message</button>
+  <img [src]="user?.imageUrl ? user?.imageUrl : 'assets/images/user-placeholder.svg'" [alt]="user?.name" />
+  <div class="user-info">
+    <h6>{{ user?.name }}</h6>
+    <p>
+      {{ user?.headline }} <a href="#" *ngIf="user?.businessCompanyName">at {{ user?.businessCompanyName }}</a>
+    </p>
   </div>
-  
+  @if(searchType === 1) {
+
+  <app-button
+    [text]="'Chat'"
+    [type]="'button'"
+    [dataCy]="'chat-button'"
+    [class]="
+      'py-1 px-4 font-semibold text-sm outline outline-1 outline-primary bg-transparent rounded-lg text-primary btn-primary'
+    "
+  />}@else{
+  <app-button
+    [text]="'Connect'"
+    [type]="'button'"
+    [dataCy]="'connect-button'"
+    [class]="'py-1 px-4 font-semibold text-sm rounded-lg text-white btn-primary'"
+  />
+  }
+</div>
