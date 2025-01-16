@@ -209,7 +209,8 @@ namespace Network.Infrastructure.Services
         {
             try
             {
-                var messages = await _context.Messages.Where(x => x.ReceiverId == userId && x.SenderId == senderId && !x.IsRead).ToListAsync();
+                var messages = await _context.Messages.Where(x => (x.ReceiverId == userId && x.SenderId == senderId) || 
+                    (x.ReceiverId == senderId && x.SenderId == userId) && !x.IsRead).ToListAsync();
 
                 foreach(var item in messages)
                 {
