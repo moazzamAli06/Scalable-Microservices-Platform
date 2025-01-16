@@ -58,6 +58,8 @@ namespace Notification.Infrastructure.Services
 
                 var result = _mapper.Map<IEnumerable<NotificationDto>>(notifications);
 
+                await MarkReadNotificationsAsync(notifications);
+
                 return new PagedResponse<NotificationDto>(result, pageNumber, pageSize, totalRecords);
 
             }
@@ -162,6 +164,26 @@ namespace Notification.Infrastructure.Services
             {
                 _logger.LogError($"Error occurred while deleting notification with ID {id}: {ex.Message}");
                 throw new ApiException("Error deleting notification", 500);
+            }
+        }
+
+        private async Task<bool> MarkReadNotificationsAsync(List<Notification.Domain.Entities.Notification> notifications)
+        {
+            try
+            {
+                foreach(var item in notifications)
+                {
+                    item.IsRead = true;
+                }
+
+                _context.Notifications.UpdateRange(notifications);
+
+                return await _context.SaveChangesAsync() > 0;
+            }
+            catch (Exception ex)
+            {
+
+                throw;
             }
         }
     }
