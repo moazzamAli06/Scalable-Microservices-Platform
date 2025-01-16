@@ -48,44 +48,44 @@ namespace Notification.Infrastructure.IntegrationEvents.EventHandling
                 try
                 {
                     
-                    var notificationEntity = new Domain.Entities.Notification
-                    {
-                        SenderId = new Guid(@event.SenderId),
-                        ReceiverId = new Guid(@event.ReceiverId),
-                        Title = NetworkConstant.MessageSent,
-                        Details = NetworkConstant.MessageSent,
-                        IsDeleted = false,
-                        CreatedOn = DateTime.UtcNow,
-                        Type = NotificationType.MessageReceived,
-                        CreatedBy = new Guid(@event.SenderId),
-                        ModifiedBy = new Guid(@event.SenderId),
-                        IsRead = false,
-                    };
+                    //var notificationEntity = new Domain.Entities.Notification
+                    //{
+                    //    SenderId = new Guid(@event.SenderId),
+                    //    ReceiverId = new Guid(@event.ReceiverId),
+                    //    Title = NetworkConstant.MessageSent,
+                    //    Details = NetworkConstant.MessageSent,
+                    //    IsDeleted = false,
+                    //    CreatedOn = DateTime.UtcNow,
+                    //    Type = NotificationType.MessageReceived,
+                    //    CreatedBy = new Guid(@event.SenderId),
+                    //    ModifiedBy = new Guid(@event.SenderId),
+                    //    IsRead = false,
+                    //};
 
-                    await _context.Notifications.AddAsync(notificationEntity);
+                    //await _context.Notifications.AddAsync(notificationEntity);
 
-                    await _context.SaveChangesAsync();
+                    //await _context.SaveChangesAsync();
 
-                    var sender = await _redisCache.GetUserAsync(new Guid(@event.SenderId));
+                    //var sender = await _redisCache.GetUserAsync(new Guid(@event.SenderId));
 
-                    await _notificationHub.Clients.User(@event.ReceiverId).SendAsync("ReceiveNotification", new Application.Common.Dtos.NotificationDto
-                    {
-                        Id = notificationEntity.Id,
-                        SenderId = new Guid(@event.SenderId),
-                        ReceiverId = new Guid(@event.ReceiverId),
-                        SenderName = @event.Name,
-                        SenderProfileImageUrl = sender.ImageUrl ?? string.Empty,
-                        Title = NetworkConstant.MessageSent,
-                        Details = NetworkConstant.MessageSent,
-                        IsDeleted = false,
-                        CreatedOn = DateTime.UtcNow,
-                        Type = Application.Common.Dtos.NotificationType.MessageReceived,
-                        CreatedBy = new Guid(@event.SenderId),
-                        ModifiedBy = new Guid(@event.SenderId),
-                        IsRead = false,
-                    });
+                    //await _notificationHub.Clients.User(@event.ReceiverId).SendAsync("ReceiveNotification", new Application.Common.Dtos.NotificationDto
+                    //{
+                    //    Id = notificationEntity.Id,
+                    //    SenderId = new Guid(@event.SenderId),
+                    //    ReceiverId = new Guid(@event.ReceiverId),
+                    //    SenderName = @event.Name,
+                    //    SenderProfileImageUrl = sender.ImageUrl ?? string.Empty,
+                    //    Title = NetworkConstant.MessageSent,
+                    //    Details = NetworkConstant.MessageSent,
+                    //    IsDeleted = false,
+                    //    CreatedOn = DateTime.UtcNow,
+                    //    Type = Application.Common.Dtos.NotificationType.MessageReceived,
+                    //    CreatedBy = new Guid(@event.SenderId),
+                    //    ModifiedBy = new Guid(@event.SenderId),
+                    //    IsRead = false,
+                    //});
 
-                    await transation.CommitAsync();
+                    //await transation.CommitAsync();
 
                     _logger.LogInformation("User onboard eventual consistency complete.");
                 }
