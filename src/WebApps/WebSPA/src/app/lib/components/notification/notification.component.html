@@ -74,17 +74,6 @@
               </p>
             </div>
             <div *ngIf="notification.type == 1" class="mt-2 flex items-center gap-2">
-              <!-- <button
-                class="view-profile text-blue-500 border-blue-500 rounded border px-4 py-1"
-                (click)="viewProfile(notification.senderId)"
-              >
-                <span class="font-semibold">View Profile</span>
-              </button> 
-              <button
-                class="accept text-green-500 border-green-500 rounded border px-4 py-1"
-              >
-                <span class="font-semibold">Accept</span>
-              </button> -->
               <app-button
                 [text]="'Accept'"
                 [type]="'button'"

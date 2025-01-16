@@ -1,46 +1,96 @@
 import { CommonModule } from '@angular/common';
-import { Component } from '@angular/core';
-import { ButtonComponent } from "../../../lib/components/shared/button/button.component";
-import { UserCardComponent } from "./user-card/user-card.component";
+import { Component, OnInit, OnDestroy } from '@angular/core';
+import { UserCardComponent } from './user-card/user-card.component';
+import { debounceTime, distinctUntilChanged, Subject, switchMap, takeUntil } from 'rxjs';
+import { NetworkItem, NetworkPayload } from '@lib/interfaces';
+import { SearchType } from '@lib/enums/network.enum';
+import { NetworkService, ErrorHandlerService } from '@lib/services';
+import { storage } from '@lib/utils';
+import { RouterModule } from '@angular/router';
 
 @Component({
   selector: 'app-community',
   standalone: true,
-  imports: [CommonModule, ButtonComponent, UserCardComponent],
+  imports: [CommonModule, UserCardComponent, RouterModule],
   templateUrl: './community.component.html',
   styleUrls: ['./community.component.css'],
 })
-export class CommunityComponent {
-  activeTab: 'all' | 'unread' = 'all';
+export class CommunityComponent implements OnInit, OnDestroy {
+  constructor(private _networkService: NetworkService, private _errorHandler: ErrorHandlerService) {}
 
-  users = [
-    {
-      profileImage: 'https://picsum.photos/200',
-      userName: 'Albert White',
-      jobTitle: 'CEO',
-      companyName: 'Megasoft',
-    },
-    {
-      profileImage: 'https://picsum.photos/200',
-      userName: 'Maria Latin',
-      jobTitle: 'Software Engineer',
-      companyName: 'TechCorp',
-    },
-    {
-      profileImage: 'https://picsum.photos/200',
-      userName: 'Maria Latin',
-      jobTitle: 'Software Engineer',
-      companyName: 'TechCorp',
-    },
-    {
-      profileImage: 'https://picsum.photos/200',
-      userName: 'Maria Latin',
-      jobTitle: 'Software Engineer',
-      companyName: 'TechCorp',
-    },
-  ];
+  isLoading = true;
+  searchType = SearchType.Connections;
+  search = '';
+  users: NetworkItem[] = [];
+  currentPage = 1;
+  itemsPerPage = 12;
+  totalItems = 0; // For example, set the total items count from an API
+  totalPages = Math.ceil(this.totalItems / this.itemsPerPage);
+  private destroy$ = new Subject<void>();
+  private searchSubject = new Subject<string>(); // Subject for search input
 
-  setTab(tab: 'all' | 'unread') {
-    this.activeTab = tab;
+  setTab(tab: SearchType): void {
+    this.searchType = tab;
+    this.search = '';
+    this.getNetworks();
+    this.searchSubject.next('');
+  }
+
+  ngOnInit(): void {
+    this.getNetworks();
+    this.searchSubject.next(this.search);
+  }
+
+  // Helper to create payload
+  private getPayload(): NetworkPayload {
+    return {
+      userId: storage.getUserId(),
+      pageNumber: this.currentPage,
+      pageSize: this.itemsPerPage,
+      query: this.search,
+      searchType: this.searchType,
+      orderType: 0,
+    };
+  }
+
+  getNetworks(): void {
+    this.isLoading = true;
+    this.searchSubject
+      .pipe(
+        debounceTime(300), // Wait for 300ms after the user stops typing
+        distinctUntilChanged(), // Only emit if the value has changed
+        switchMap(query => {
+          this.search = query;
+          return this._networkService.getNetwork(this.getPayload());
+        }),
+        takeUntil(this.destroy$), // Cleanup when the component is destroyed
+      )
+      .subscribe({
+        next: response => {
+          if (response.success) {
+            this.users = response.data.data;
+            this.totalItems = response.data.totalRecords;
+            this.currentPage = response.data.pageNumber;
+            this.totalPages = Math.ceil(this.totalItems / this.itemsPerPage);
+            this.isLoading = false;
+          }
+        },
+        error: err => {
+          this.isLoading = false;
+          this.users = [];
+          this._errorHandler.showMessage({ severity: 'error', summary: '', detail: err.message });
+        },
+      });
+  }
+
+  // Method to capture input changes
+  onSearchInput(event: Event): void {
+    const input = (event.target as HTMLInputElement).value.trim();
+    this.searchSubject.next(input); // Emit the search query
+  }
+
+  ngOnDestroy(): void {
+    this.destroy$.next();
+    this.destroy$.complete();
   }
 }

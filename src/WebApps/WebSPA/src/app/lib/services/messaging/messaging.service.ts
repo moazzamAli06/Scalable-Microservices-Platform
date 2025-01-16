@@ -20,6 +20,8 @@ export class MessagingService {
   }
 
   setActiveUser(user: ConnectedUser) {
+    console.log('user in service', user);
+
     this.activeUser.next(user);
   }
 
