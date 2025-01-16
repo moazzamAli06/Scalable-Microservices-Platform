@@ -2,6 +2,8 @@
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
+using Promentum.Shared.Common.Contract;
+using Promentum.Shared.utility;
 using StackExchange.Redis;
 using System;
 using System.Collections.Generic;
@@ -50,6 +52,9 @@ namespace UserManagement.Infrastructure.Extensions
                 var connectionMultiplexer = provider.GetRequiredService<IConnectionMultiplexer>();
                 return connectionMultiplexer.GetDatabase();
             });
+
+            services.AddSingleton<IRedisUserManager, RedisCacheService>();
+
             return services;
         }
     }
