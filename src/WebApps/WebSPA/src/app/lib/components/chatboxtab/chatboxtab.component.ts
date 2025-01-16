@@ -17,7 +17,7 @@ import moment from 'moment';
 })
 export class ChatboxtabComponent implements OnInit, AfterViewInit {
   isLoading = false;
-  isCollapsed = true;
+  isCollapsed = false;
   currentPage = 1;
   itemsPerPage = 12;
   totalItems = 0;

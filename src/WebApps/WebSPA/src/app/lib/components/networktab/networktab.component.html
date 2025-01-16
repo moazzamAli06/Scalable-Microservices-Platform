@@ -1,7 +1,7 @@
-<div class="fixed bottom-0 right-0 mr-32 w-80 rounded-lg bg-white shadow-lg">
+<div class="fixed bottom-0 right-0 z-20 mr-32 w-80 rounded-lg bg-white shadow-lg">
   <div
-    class="flex cursor-pointer items-center justify-between rounded-t-xl border-b p-4"
-    [class]="isCollapsed ? 'bg-accent text-white' : ''"
+    class="relative flex cursor-pointer items-center justify-between rounded-t-xl border-b p-4"
+    [class]="unreadCount > 0 ? 'bg-accent text-white' : ''"
     (click)="toggleCollapse()"
   >
     <div class="bar--image--wrapper relative flex items-center space-x-2">
@@ -19,26 +19,33 @@
       <span class="status--icon--active absolute h-4 w-4 rounded-full border-2 border-white"></span>
       <span class="font-normal">Messaging</span>
     </div>
-    <div class="flex items-center space-x-2 text-primary">
-      <!-- <i [class]="isCollapsed ? 'fas fa-chevron-up' : 'fas fa-chevron-down'"></i>
-         <i class="fas fa-times cursor-pointer" (click)="closeMessaging()"></i> -->
+    <div class="flex items-center space-x-2" [class]="unreadCount > 0 ? 'text-white' : 'text-dark'">
       <span
-        [class]="isCollapsed ? 'icon-[tabler--chevron-up] text-white' : 'icon-[tabler--chevron-down]'"
+        [class]="isCollapsed ? 'icon-[tabler--chevron-up]' : 'icon-[tabler--chevron-down]'"
         style="width: 24px; height: 24px"
       ></span>
     </div>
   </div>
   <div *ngIf="!isCollapsed" class="search--box relative p-4">
-    <input type="text" placeholder="Search user" class="bg--gray--400 w-full rounded-lg border-0 p-2 text-sm" />
+    <input
+      type="text"
+      placeholder="Search user"
+      (input)="onSearchInput($event)"
+      class="bg--gray--400 w-full rounded-lg border-0 p-2 text-sm"
+    />
     <span
-      class="search--icon icon-[material-symbols-light--search-rounded] absolute text-primary"
+      class="search--icon icon-[material-symbols-light--search-rounded] absolute"
       style="width: 24px; height: 24px"
     ></span>
   </div>
-  <div *ngIf="!isCollapsed" class="max-h-[500px] min-h-[500px] overflow-y-auto p-4">
+  <div *ngIf="!isCollapsed" class="max-h-[500px] min-h-[500px] overflow-y-auto px-3 py-4">
+    @if(isLoading){
+    <!-- <app-skeleton-loader type="card" for="chat" class="w-full" [count]="4"></app-skeleton-loader> -->
+    <span class="flex items-center justify-center">Loading...</span>
+    }@else { @if(users.length > 0){ @for (user of users; track $index) {
     <div
-      *ngFor="let user of users"
-      class="relative mb-4 flex cursor-pointer items-center space-x-2"
+      id="user-{{ $index }}"
+      class="relative flex cursor-pointer items-center space-x-2 border-b border-slate-200 py-3"
       (click)="openChat(user)"
     >
       <img
@@ -52,12 +59,32 @@
         [class]="user.status == 0 ? 'status--icon--active' : 'status--icon--offline'"
         class="absolute h-4 w-4 rounded-full border-2 border-white"
       ></span>
-      <div>
-        <div class="text-base font-medium capitalize">{{ user.name }}</div>
-        <div class="text-gray-500 h-8 overflow-hidden text-ellipsis text-xs">
+      <div class="relative w-full">
+        <div>
+          <span class="text-base font-medium capitalize" [class]="user.unreadMessageCount > 0 ? 'font-semibold' : ''">{{
+            user.name
+          }}</span>
+          <span
+            *ngIf="user.unreadMessageCount > 0"
+            class="absolute right-0 top-0 flex h-5 w-5 items-center justify-center rounded-full bg-primary text-xs text-white"
+            >{{ user.unreadMessageCount }}</span
+          >
+        </div>
+        <div
+          class="text-gray-500 h-8 overflow-hidden text-ellipsis text-xs"
+          [class]="user.unreadMessageCount > 0 ? 'font-semibold' : ''"
+        >
+          @if(user.lastMessageSenderId === userId){
+          {{ 'You: ' }}
+          }
           {{ user.lastMessage }}
         </div>
       </div>
     </div>
+    } }@else {
+    <div class="flex flex-col items-center justify-center space-y-2">
+      <span class="text-gray-500 text-sm">No chats found</span>
+    </div>
+    } }
   </div>
 </div>

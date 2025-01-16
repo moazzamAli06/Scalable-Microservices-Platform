@@ -1,8 +1,8 @@
-import { Component, OnInit, inject } from '@angular/core';
+import { Component, OnInit, inject, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { MessagingService } from '@lib/services';
 import { ErrorHandlerService, UserService } from '@lib/services';
-import { Subject, takeUntil } from 'rxjs';
+import { debounceTime, distinctUntilChanged, Subject, switchMap, takeUntil } from 'rxjs';
 import { storage } from '@lib/utils';
 import { NetworkPayload, UserProfile } from '@lib/interfaces';
 import { ConnectedUser } from '@lib/interfaces';
@@ -20,17 +20,21 @@ export class NetworktabComponent implements OnInit {
   isLoading = true;
   currentPage = 1;
   itemsPerPage = 12;
+  unreadCount = 0;
   totalItems = 0; // For example, set the total items count from an API
   userService = inject(UserService);
   totalPages = Math.ceil(this.totalItems / this.itemsPerPage);
   private destroy$ = new Subject<void>();
+  searchSubject = new Subject<string>(); // Emits search terms
   users: ConnectedUser[] = [];
+  userId: string = storage.getUserId();
   _userInfo: UserProfile | null = storage.getUserInfo();
 
   constructor(
     private _messagingService: MessagingService,
     private _networkService: NetworkService,
     private _errorHandler: ErrorHandlerService,
+    private cdr: ChangeDetectorRef, // Inject ChangeDetectorRef
   ) {}
 
   ngOnInit(): void {
@@ -38,7 +42,55 @@ export class NetworktabComponent implements OnInit {
     this.userService.user$.subscribe(user => {
       this._userInfo = user;
     });
+    // Handle search input with debounce
+    this.searchSubject
+      .pipe(
+        debounceTime(300), // Wait for 300ms of inactivity
+        distinctUntilChanged(), // Emit only if the search term changes
+        switchMap(searchTerm => {
+          this.search = searchTerm; // Update the search query
+          this.isLoading = true;
+          this.cdr.detectChanges();
+          return this.fetchUsers(); // Fetch users based on the updated query
+        }),
+        takeUntil(this.destroy$),
+      )
+      .subscribe({
+        next: response => {
+          if (response.success) {
+            this.users = response.data.data;
+            this.totalItems = response.data.totalRecords;
+            this.currentPage = response.data.pageNumber;
+            this.unreadCount = response.data.unreadCount;
+            this.totalPages = Math.ceil(this.totalItems / this.itemsPerPage);
+            this.isLoading = false;
+            this.cdr.detectChanges();
+          }
+        },
+        error: err => {
+          this.isLoading = false;
+          this._errorHandler.showMessage({ severity: 'error', summary: '', detail: err.message });
+        },
+      });
 
+    // Initial API call
+    this.fetchUsers()
+      .pipe(takeUntil(this.destroy$))
+      .subscribe({
+        next: response => this.handleApiResponse(response),
+        error: err => this.handleApiError(err),
+      });
+  }
+
+  // Emits search input to the Subject
+  onSearchInput(event: Event): void {
+    const input = (event.target as HTMLInputElement).value;
+    this.searchSubject.next(input);
+  }
+
+  // Fetch users based on current search and pagination
+  // eslint-disable-next-line @typescript-eslint/explicit-function-return-type
+  private fetchUsers() {
     const payload: NetworkPayload = {
       userId: storage.getUserId(),
       pageNumber: this.currentPage,
@@ -47,27 +99,33 @@ export class NetworktabComponent implements OnInit {
       searchType: null,
       orderType: null,
     };
-    this._networkService
-      .getConnectedUserNetwork(payload)
-      .pipe(takeUntil(this.destroy$))
-      .subscribe({
-        next: response => {
-          if (response.success) {
-            this.users = response.data.data;
-            this.totalItems = response.data.totalRecords;
-            this.currentPage = response.data.pageNumber;
-            this.totalPages = Math.ceil(this.totalItems / this.itemsPerPage);
-            this.isLoading = false;
-          }
-        },
-        error: err => {
-          this.isLoading = false;
-          this._errorHandler.showMessage({ severity: 'error', summary: '', detail: err.message });
-        },
-      });
+    return this._networkService.getConnectedUserNetwork(payload);
   }
 
+  // Handle successful API response
+  private handleApiResponse(response: any): void {
+    if (response.success) {
+      this.users = response.data.data;
+      this.totalItems = response.data.totalRecords;
+      this.currentPage = response.data.pageNumber;
+      this.unreadCount = response.data.unreadCount;
+      this.totalPages = Math.ceil(this.totalItems / this.itemsPerPage);
+      this.isLoading = false;
+    }
+  }
+
+  // Handle API error
+  private handleApiError(err: any): void {
+    this.isLoading = false;
+    this._errorHandler.showMessage({ severity: 'error', summary: '', detail: err.message });
+  }
   openChat(user: ConnectedUser): void {
+    this.users.map(u => {
+      if (user.id === u.id && u.unreadMessageCount > 0) {
+        this.unreadCount = this.unreadCount - u.unreadMessageCount;
+        u.unreadMessageCount = 0;
+      }
+    });
     this._messagingService.setActiveUser(user);
   }
 

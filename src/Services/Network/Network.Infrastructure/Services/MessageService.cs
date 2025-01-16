@@ -47,8 +47,9 @@ namespace Network.Infrastructure.Services
                             (x.ReceiverId == senderId && x.SenderId == userId)).OrderByDescending(x => x.CreatedAt);
                 var totalRecords = await query.CountAsync();
                 var messages = await query.Skip((pageNumber - 1) * pageSize).Take(pageSize).ToListAsync();
+                await MarkReadAllMessagesAsync(userId, senderId);
                 var messageDtos = _mapper.Map<IEnumerable<MessageDto>>(messages);
-
+               
                 return new PagedResponse<MessageDto>(messageDtos, pageNumber, pageSize, totalRecords);
             }
             catch (Exception ex)
@@ -201,6 +202,28 @@ namespace Network.Infrastructure.Services
             {
                 _logger.LogError(ex, "An error occurred while marking the message with ID: {MessageId} as read.", id);
                 throw new ApiException("Error marking message as read", 500);
+            }
+        }
+
+        private async Task<bool> MarkReadAllMessagesAsync(Guid userId, Guid senderId)
+        {
+            try
+            {
+                var messages = await _context.Messages.Where(x => (x.ReceiverId == userId && x.SenderId == senderId) || 
+                    (x.ReceiverId == senderId && x.SenderId == userId) && !x.IsRead).ToListAsync();
+
+                foreach(var item in messages)
+                {
+                    item.IsRead = true;
+                }
+
+                _context.Messages.UpdateRange(messages);
+                return await _context.SaveChangesAsync() > 0;
+            }
+            catch (Exception ex)
+            {
+
+                throw;
             }
         }
     }
