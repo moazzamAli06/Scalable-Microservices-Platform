@@ -1,9 +1,16 @@
-import { HttpClient, HttpHeaders } from '@angular/common/http';
+import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { environment } from '@env/environment';
 import { storage } from '@lib/utils/storage/storage.utils';
 import { BehaviorSubject, Observable } from 'rxjs';
-import { AuthResponse, ForgetPasswordResponse, ForgotPassword, InterestResponse, Login, ResetPassword } from '../../interfaces/auth.interface';
+import {
+  AuthResponse,
+  ForgetPasswordResponse,
+  ForgotPassword,
+  InterestResponse,
+  Login,
+  ResetPassword,
+} from '../../interfaces/auth.interface';
 
 import { User } from '../../interfaces/user.interface';
 
@@ -33,19 +40,25 @@ export class AuthService {
   }
 
   forgotPassword(model: ForgotPassword): Observable<ForgetPasswordResponse> {
-    return this.http.post<ForgetPasswordResponse>(`${environment.API_BASE_URL}/auth/Account/forgot-password`,model);
+    return this.http.post<ForgetPasswordResponse>(`${environment.API_BASE_URL}/auth/Account/forgot-password`, model);
   }
 
-  
+  refreshToken(): Observable<{ accessToken: string; refreshToken: string }> {
+    const refreshToken = storage.getItem('appSession')?.refreshToken;
+    return this.http.post<{ accessToken: string; refreshToken: string }>(`${environment.API_BASE_URL}/auth/refresh`, {
+      refreshToken,
+    });
+  }
+
   resetPassword(model: ResetPassword): Observable<ForgetPasswordResponse> {
-    return this.http.post<ForgetPasswordResponse>(`${environment.API_BASE_URL}/auth/Account/reset-password`,model);
+    return this.http.post<ForgetPasswordResponse>(`${environment.API_BASE_URL}/auth/Account/reset-password`, model);
   }
 
   logout(): void {
-    var sessionId = storage.getSessionId();
+    const sessionId = storage.getSessionId();
     storage.removeItem('appSession');
     storage.removeItem('userInfo');
     this.isAuthenticated$.next(false);
-    this.http.post(`${environment.API_BASE_URL}/auth/Account/logout`,{SessionId: sessionId}).subscribe();
+    this.http.post(`${environment.API_BASE_URL}/auth/Account/logout`, { SessionId: sessionId }).subscribe();
   }
 }

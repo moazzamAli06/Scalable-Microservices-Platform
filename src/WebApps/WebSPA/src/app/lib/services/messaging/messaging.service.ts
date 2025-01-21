@@ -2,8 +2,7 @@ import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { BehaviorSubject } from 'rxjs';
 import { environment } from '@env/environment';
-import { ConnectedUser, NetworkChatPayload, MessageResponse, MessagePayload } from '@lib/interfaces';
-import { ApiResponse } from '@lib/interfaces/apiResponse';
+import { ConnectedUser, NetworkChatPayload, MessageResponse, MessagePayload, NetworkItem } from '@lib/interfaces';
 import { Observable } from 'rxjs';
 
 @Injectable({
@@ -13,23 +12,22 @@ export class MessagingService {
   constructor(private http: HttpClient) {}
   private users: ConnectedUser[] = [];
 
-  private activeUser = new BehaviorSubject<ConnectedUser | null>(null);
+  private activeUser = new BehaviorSubject<ConnectedUser | NetworkItem | null>(null);
 
-  getUsers() {
+  getUsers(): ConnectedUser[] {
     return this.users;
   }
 
-  setActiveUser(user: ConnectedUser) {
+  setActiveUser(user: ConnectedUser | NetworkItem): void {
     console.log('user in service', user);
-
     this.activeUser.next(user);
   }
 
-  setChatWindowState() {
+  setChatWindowState(): void {
     this.activeUser.next(null);
   }
 
-  getActiveUser() {
+  getActiveUser(): Observable<ConnectedUser | null | NetworkItem> {
     return this.activeUser.asObservable();
   }
 

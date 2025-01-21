@@ -121,8 +121,8 @@ export class NetworktabComponent implements OnInit {
   }
   openChat(user: ConnectedUser): void {
     this.users.map(u => {
-      if (user.id === u.id && u.unreadMessageCount > 0) {
-        this.unreadCount = this.unreadCount - u.unreadMessageCount;
+      if (user.id === u.id && u?.unreadMessageCount > 0) {
+        this.unreadCount = this.unreadCount - u?.unreadMessageCount;
         u.unreadMessageCount = 0;
       }
     });
