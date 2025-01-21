@@ -62,6 +62,27 @@ namespace Promentum.Shared.utility
             return redisValues.Select(value => value.ToString()).ToList();
         }
 
+        public async Task<List<UserDto>> GetAllUsersAsync()
+        {
+            var server = _redisConnection.Multiplexer.GetServer(_redisConnection.Multiplexer.GetEndPoints().First());
+
+            var users = new List<UserDto>();
+
+            await foreach (var key in server.KeysAsync(pattern: "user:*"))
+            {
+                var userData = await _redisConnection.StringGetAsync(key);
+                if (userData.HasValue)
+                {
+                    var user = DeserializeObject<UserDto>(userData);
+                    if (user != null)
+                    {
+                        users.Add(user);
+                    }
+                }
+            }
+            return users;
+        }
+
         // Save a list of users to Redis
         public Task SaveAllUsersAsync(IEnumerable<UserDto> users)
         {

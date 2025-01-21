@@ -9,6 +9,7 @@ namespace Promentum.Shared.Common.Contract
 {
     public interface IRedisUserManager
     {
+        Task<List<UserDto>> GetAllUsersAsync();
         Task SaveAllUsersAsync(IEnumerable<UserDto> users);
         Task SaveUserAsync(UserDto user);
         Task<UserDto?> GetUserAsync(Guid userId);
