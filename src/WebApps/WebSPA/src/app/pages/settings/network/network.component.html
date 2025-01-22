@@ -98,6 +98,8 @@
                   [type]="'button'"
                   [dataCy]="'signup-button'"
                   (click)="sendInvite(item.id)"
+                  [isLoading]="btnLoadingState[item.id]"
+                  [loaderClass]="'border-primary'"
                   [class]="
                     'py-1 px-4 font-semibold rounded text-primary outline-1 outline outline-primary btn-primary bg-white/0'
                   "
@@ -106,6 +108,7 @@
                 <app-button
                   [text]="'auth.profile.network.chatBtn' | translate"
                   [type]="'button'"
+                  (click)="openChat(item)"
                   [dataCy]="'signup-button'"
                   [class]="
                     'py-1 px-4 font-semibold rounded text-primary outline-1 outline outline-primary btn-primary bg-white/0'
@@ -129,6 +132,7 @@
                     [type]="'button'"
                     [dataCy]="'signup-button'"
                     (click)="accept(item.id)"
+                    [isLoading]="btnLoadingState[item.id]"
                     [class]="'py-2 px-4 font-semibold text-sm rounded-xl text-white btn-primary'"
                   />
                   <span

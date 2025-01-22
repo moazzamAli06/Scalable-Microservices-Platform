@@ -104,12 +104,14 @@ export class RegisterComponent {
           accessToken: response?.data.accessToken,
           refreshToken: response?.data.refreshToken,
         });
-        this._authService.getInterests().subscribe(response => {
+        this._authService.isAuthenticated$.next(true);
+        this._router.navigate(['/']);
+        /* this._authService.getInterests().subscribe(response => {
           if (response.data.length > 0) {
             this.interests = response.data.map(interest => ({ ...interest, imageUrl: 'https://picsum.photos/170' }));
             this.registrationCompleted = true;
           }
-        });
+        }); */
       }
     });
   }

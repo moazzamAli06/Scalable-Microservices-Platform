@@ -1,5 +1,6 @@
 import { HttpErrorResponse, HttpEvent, HttpHandlerFn, HttpInterceptorFn, HttpRequest } from '@angular/common/http';
 import { inject } from '@angular/core';
+import { Router } from '@angular/router';
 import { AuthService } from '@lib/services';
 import { ErrorHandlerService } from '@lib/services/error-handler/error-handler.service';
 import { BehaviorSubject, Observable, catchError, switchMap, throwError } from 'rxjs';
@@ -13,6 +14,8 @@ export const HttpInterceptorService: HttpInterceptorFn = (
 ): Observable<HttpEvent<any>> => {
   const alertService = inject(ErrorHandlerService);
   const authService = inject(AuthService);
+  const router = inject(Router);
+
   return next(req).pipe(
     catchError((error: HttpErrorResponse) => {
       let message = 'An error occurred.';
@@ -25,7 +28,7 @@ export const HttpInterceptorService: HttpInterceptorFn = (
       } else if (error.status >= 400 && error.status !== 401) {
         message = 'You are not authorized to access this resource.';
       } else if (error.status === 401) {
-        if (!req.url.includes('auth/refresh')) {
+        if (!req.url.includes('/auth/Account/refresh-token')) {
           if (!isRefreshing) {
             isRefreshing = true;
             refreshTokenSubject.next(null); // Reset token
@@ -52,6 +55,7 @@ export const HttpInterceptorService: HttpInterceptorFn = (
                   detail: 'Please log in again.',
                 });
                 authService.logout(); // Handle logout
+                router.navigateByUrl('/auth/login');
                 return throwError(() => refreshError);
               }),
             );

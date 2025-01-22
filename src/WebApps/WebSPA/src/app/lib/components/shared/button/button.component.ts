@@ -11,6 +11,8 @@ import { Component, Input } from '@angular/core';
 export class ButtonComponent {
   @Input() text!: string;
   @Input() disabled = false;
+  @Input() isLoading?: boolean = false;
+  @Input() loaderClass?: string = 'border-white';
   @Input() type = 'button';
   @Input() class = ''; // Additional classes
   @Input() dataCy = '';

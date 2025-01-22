@@ -45,9 +45,14 @@ export class AuthService {
 
   refreshToken(): Observable<{ accessToken: string; refreshToken: string }> {
     const refreshToken = storage.getItem('appSession')?.refreshToken;
-    return this.http.post<{ accessToken: string; refreshToken: string }>(`${environment.API_BASE_URL}/auth/refresh`, {
-      refreshToken,
-    });
+    const accessToken = storage.getItem('appSession')?.accessToken;
+    return this.http.post<{ accessToken: string; refreshToken: string }>(
+      `${environment.API_BASE_URL}/auth/Account/refresh-token`,
+      {
+        accessToken,
+        refreshToken,
+      },
+    );
   }
 
   resetPassword(model: ResetPassword): Observable<ForgetPasswordResponse> {
