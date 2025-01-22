@@ -2,6 +2,7 @@
 using Amazon.Runtime.Credentials.Internal;
 using MailKit.Search;
 using Microsoft.Extensions.Options;
+using Promentum.Shared.Common.Contract;
 using Promentum.Shared.utility;
 using Serilog;
 using StackExchange.Redis;
@@ -15,11 +16,11 @@ namespace Web.Promentum.HttpAggregator.Services
     public class NetworkApiClient: INetworkApiClient
     {
         private readonly HttpClient _apiClient;
-        private readonly RedisCacheService _redisCache;
+        private readonly ISignalrRedisCacheService _redisCache;
         private readonly ILogger<NetworkApiClient> _logger;
         private readonly UrlsConfig _urls;
 
-        public NetworkApiClient(HttpClient apiClient, ILogger<NetworkApiClient> logger, IOptions<UrlsConfig> config, RedisCacheService redis)
+        public NetworkApiClient(HttpClient apiClient, ILogger<NetworkApiClient> logger, IOptions<UrlsConfig> config, ISignalrRedisCacheService redis)
         {
             _redisCache = redis;
             _apiClient = apiClient;
