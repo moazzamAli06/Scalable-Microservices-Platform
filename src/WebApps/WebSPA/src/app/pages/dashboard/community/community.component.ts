@@ -17,6 +17,7 @@ import { RouterModule } from '@angular/router';
 })
 export class CommunityComponent implements OnInit, OnDestroy {
   constructor(private _networkService: NetworkService, private _errorHandler: ErrorHandlerService) {}
+  btnLoadingState: Record<string, boolean> = {}; // Track loading by user ID
 
   isLoading = true;
   searchType = SearchType.Connections;
@@ -90,6 +91,7 @@ export class CommunityComponent implements OnInit, OnDestroy {
   }
 
   accept(userId: string): void {
+    this.btnLoadingState[userId] = true;
     const payload: InvitePayload = {
       senderId: userId,
       receiverId: storage.getUserId(),
@@ -102,20 +104,20 @@ export class CommunityComponent implements OnInit, OnDestroy {
         next: response => {
           if (response.success) {
             this._errorHandler.showMessage({ severity: 'success', summary: '', detail: response.message });
-            this.isLoading = true;
             this.getNetworks();
             this.searchSubject.next('');
-            this.isLoading = false;
+            this.btnLoadingState[userId] = false;
           }
         },
         error: err => {
-          this.isLoading = false;
+          this.btnLoadingState[userId] = false;
           this._errorHandler.showMessage({ severity: 'error', summary: '', detail: err.message });
         },
       });
   }
 
   reject(userId: string): void {
+    this.btnLoadingState[userId] = true;
     const payload: InvitePayload = {
       senderId: userId,
       receiverId: storage.getUserId(),
@@ -128,26 +130,30 @@ export class CommunityComponent implements OnInit, OnDestroy {
         next: response => {
           if (response.success) {
             this._errorHandler.showMessage({ severity: 'success', summary: '', detail: response.message });
-            this.isLoading = true;
-            this.getNetworks();
-            this.searchSubject.next('');
-            this.isLoading = false;
+            this.users.map(u => {
+              if (userId === u.id) {
+                u.status = 0;
+              }
+            });
+            /* this.getNetworks();
+            this.searchSubject.next(''); */
+            this.btnLoadingState[userId] = false;
           }
         },
         error: err => {
-          this.isLoading = false;
+          this.btnLoadingState[userId] = false;
           this._errorHandler.showMessage({ severity: 'error', summary: '', detail: err.message });
         },
       });
   }
 
   sendInvite(userId: string): void {
+    this.btnLoadingState[userId] = true;
     const payload: InvitePayload = {
       senderId: storage.getUserId(),
       receiverId: userId,
       isAccepted: false,
     };
-    this.isLoading = true;
     this._networkService
       .sendInvite(payload)
       .pipe(takeUntil(this.destroy$))
@@ -155,14 +161,18 @@ export class CommunityComponent implements OnInit, OnDestroy {
         next: response => {
           if (response) {
             this._errorHandler.showMessage({ severity: 'success', summary: '', detail: response.message });
-            this.isLoading = true;
-            this.getNetworks();
-            this.searchSubject.next('');
-            this.isLoading = false;
+            this.users.map(u => {
+              if (userId === u.id) {
+                u.status = 2;
+              }
+            });
+            /* this.getNetworks();
+            this.searchSubject.next(''); */
+            this.btnLoadingState[userId] = false;
           }
         },
         error: err => {
-          this.isLoading = false;
+          this.btnLoadingState[userId] = false;
           this._errorHandler.showMessage({ severity: 'error', summary: '', detail: err.message });
         },
       });
