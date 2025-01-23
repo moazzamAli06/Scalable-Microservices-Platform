@@ -69,6 +69,7 @@
       [searchType]="searchType"
       (onAccept)="accept($event)"
       (onReject)="reject($event)"
+      [isLoading]="btnLoadingState[user.id]"
       (onConnect)="sendInvite($event)"
     ></app-user-card>
     } }@else {

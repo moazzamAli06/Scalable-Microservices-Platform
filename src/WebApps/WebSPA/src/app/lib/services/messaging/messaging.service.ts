@@ -19,7 +19,6 @@ export class MessagingService {
   }
 
   setActiveUser(user: ConnectedUser | NetworkItem): void {
-    console.log('user in service', user);
     this.activeUser.next(user);
   }
 

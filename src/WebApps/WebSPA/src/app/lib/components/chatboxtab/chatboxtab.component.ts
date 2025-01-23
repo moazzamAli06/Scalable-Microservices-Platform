@@ -1,4 +1,4 @@
-import { AfterViewInit, Component, ElementRef, OnInit, ViewChild } from '@angular/core';
+import { AfterViewInit, ChangeDetectorRef, Component, ElementRef, OnInit, ViewChild } from '@angular/core';
 import { MessagingService, ErrorHandlerService } from '@lib/services';
 import { ConnectedUser, NetworkChatPayload, Message, MessagePayload, NetworkItem } from '@lib/interfaces';
 import { SignalrService } from '@lib/services';
@@ -67,6 +67,7 @@ export class ChatboxtabComponent implements OnInit, AfterViewInit {
     private messagingService: MessagingService,
     private _errorHandler: ErrorHandlerService,
     private _signalrService: SignalrService,
+    private cdr: ChangeDetectorRef, // Inject ChangeDetectorRef
   ) {}
 
   ngOnInit(): void {
@@ -90,7 +91,7 @@ export class ChatboxtabComponent implements OnInit, AfterViewInit {
       this.chatSubject.next([]);
       this.currentPage = 1;
       this.activeUser = user;
-      console.log('getActiveUser', user);
+      this.cdr.detectChanges();
 
       if (user) {
         const payload: NetworkChatPayload = {
@@ -103,8 +104,6 @@ export class ChatboxtabComponent implements OnInit, AfterViewInit {
         this.messagingService.getUserMessages(payload).subscribe({
           next: response => {
             if (response.data) {
-              console.log('getUserMessages', user);
-
               const updatedChat = [...response.data.reverse(), ...this.chatSubject.getValue()];
               this.chatSubject.next(updatedChat);
               this.totalItems = response.totalRecords;

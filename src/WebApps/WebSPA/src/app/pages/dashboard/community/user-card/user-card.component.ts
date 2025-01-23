@@ -16,6 +16,7 @@ import { TranslateModule } from '@ngx-translate/core';
 export class UserCardComponent {
   @Input() user?: NetworkItem; // URL of the profile image
   @Input() searchType?: number;
+  @Input() isLoading?: boolean;
   @Output() onAccept = new EventEmitter<string>();
   @Output() onReject = new EventEmitter<string>();
   @Output() onConnect = new EventEmitter<string>();
