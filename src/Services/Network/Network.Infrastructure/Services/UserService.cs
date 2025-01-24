@@ -200,7 +200,8 @@ namespace Network.Infrastructure.Services
                 var totalRecords = connectedUsers.Count;
                 var pagedUsers = connectedUsers.Skip((pageNumber - 1) * pageSize).Take(pageSize).ToList();
                 var unreadMessageCount = connectedUsers.Sum(x => x.UnreadMessageCount);
-                return new NetworkPagedResponse<UserDto>(pagedUsers, pageNumber, pageSize, totalRecords, unreadMessageCount);
+                
+                return new NetworkPagedResponse<UserDto>(pagedUsers.OrderByDescending(x => x.LastConversationTime), pageNumber, pageSize, totalRecords, unreadMessageCount);
             }
             catch (Exception ex)
             {
