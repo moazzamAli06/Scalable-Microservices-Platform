@@ -54,6 +54,10 @@ namespace Web.Promentum.HttpAggregator.Services
                 {
                     var status = _signalRCache.IsConnectionExist(item.Id.ToString()) ? OnlineStatus.Online : OnlineStatus.Away;
                     var user = await _userCache.GetUserAsync(item.Id);
+                    item.Name = user.Name;
+                    item.Email = user.Email;
+                    item.IsActive = user.IsActive;
+                    item.ImageUrl = user.ImageUrl;
                     item.Status = status;
                     item.BusinessCompanyPosition = user.BusinessCompanyPosition;
                     item.BusinessCompanyName = user.BusinessCompanyName;
@@ -143,6 +147,11 @@ namespace Web.Promentum.HttpAggregator.Services
                 {
                     var user = await _userCache.GetUserAsync(item.Id);
                     item.Status = searchType == SearchType.community ? (UserStatus)item.Status : UserStatus.Connected;
+                    item.Name = user.Name;
+                    item.Email = user.Email;
+                    item.IsActive = user.IsActive;
+                    item.ImageUrl = user.ImageUrl;
+                    item.Status = status;
                     item.BusinessCompanyPosition = user.BusinessCompanyPosition;
                     item.BusinessCompanyName = user.BusinessCompanyName;
 
