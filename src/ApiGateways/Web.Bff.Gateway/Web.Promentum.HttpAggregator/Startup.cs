@@ -244,23 +244,23 @@ public static class ServiceCollectionExtensions
         services.AddSingleton<IHttpContextAccessor, HttpContextAccessor>();
         services.AddHttpClient<INetworkApiClient, NetworkApiClient>()
             .AddPolicyHandler(PolicyHelper.GetRetryPolicy())
-            .AddPolicyHandler(PolicyHelper.GetCircuitBreakerPolicy())
+            //.AddPolicyHandler(PolicyHelper.GetCircuitBreakerPolicy())
             .AddHttpMessageHandler<HttpClientAuthorizationDelegatingHandler>();
 
         ////register http services
 
         services.AddHttpClient<IUserManagementApiClient, UserManagementApiClient>()
             .AddPolicyHandler(PolicyHelper.GetRetryPolicy())
-            .AddPolicyHandler(PolicyHelper.GetCircuitBreakerPolicy())
+            //.AddPolicyHandler(PolicyHelper.GetCircuitBreakerPolicy())
             .AddHttpMessageHandler<HttpClientAuthorizationDelegatingHandler>();
 
         services.AddHttpClient<IAppDataService, AppDataService>()
-            .AddPolicyHandler(PolicyHelper.GetRetryPolicy())
-            .AddPolicyHandler(PolicyHelper.GetCircuitBreakerPolicy());
+            .AddPolicyHandler(PolicyHelper.GetRetryPolicy());
+        //.AddPolicyHandler(PolicyHelper.GetCircuitBreakerPolicy());
 
         services.AddHttpClient<INotificationApiClient, NotificationApiClient>()
             .AddPolicyHandler(PolicyHelper.GetRetryPolicy())
-            .AddPolicyHandler(PolicyHelper.GetCircuitBreakerPolicy())
+            //.AddPolicyHandler(PolicyHelper.GetCircuitBreakerPolicy())
             .AddHttpMessageHandler<HttpClientAuthorizationDelegatingHandler>();
 
         return services;
