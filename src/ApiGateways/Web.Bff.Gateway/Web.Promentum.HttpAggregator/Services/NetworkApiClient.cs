@@ -151,7 +151,6 @@ namespace Web.Promentum.HttpAggregator.Services
                     item.Email = user.Email;
                     item.IsActive = user.IsActive;
                     item.ImageUrl = user.ImageUrl;
-                    item.Status = status;
                     item.BusinessCompanyPosition = user.BusinessCompanyPosition;
                     item.BusinessCompanyName = user.BusinessCompanyName;
 
