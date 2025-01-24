@@ -23,7 +23,7 @@ namespace Web.Promentum.HttpAggregator.Controllers
         [HttpGet]
         [ProducesResponseType((int)HttpStatusCode.BadRequest)]
         [ProducesResponseType(typeof(ApiResponse<PagedResponse<UserProfileData>>), (int)HttpStatusCode.OK)]
-        public async Task<IActionResult> GetUserProfileAsync(Guid userId, string? query, int? pageNumber = 1, int? pageSize = 10, SortbyOrder orderType = SortbyOrder.AlphabeticAsc, SearchType searchType = SearchType.community)
+        public async Task<IActionResult> GetUserNetowrkAsync(Guid userId, string? query, int? pageNumber = 1, int? pageSize = 10, SortbyOrder orderType = SortbyOrder.AlphabeticAsc, SearchType searchType = SearchType.community)
         {
             if (string.IsNullOrWhiteSpace(userId.ToString()))
             {

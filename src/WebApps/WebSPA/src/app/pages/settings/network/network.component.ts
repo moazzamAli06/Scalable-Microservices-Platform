@@ -50,6 +50,7 @@ export class NetworkComponent implements OnDestroy, OnInit {
   selectedSort = this.sortingOptions[0];
   networkType = SearchType.Community;
   search = '';
+  btnLoadingState: Record<string, boolean> = {}; // Track loading by user ID
   networkRecords: NetworkItem[] = [];
   currentPage = 1;
   itemsPerPage = 12;
@@ -106,12 +107,12 @@ export class NetworkComponent implements OnDestroy, OnInit {
   }
 
   sendInvite(userId: string): void {
+    this.btnLoadingState[userId] = true;
     const payload: InvitePayload = {
       senderId: storage.getUserId(),
       receiverId: userId,
       isAccepted: false,
     };
-    this.isLoading = true;
     this._networkService
       .sendInvite(payload)
       .pipe(takeUntil(this.destroy$))
@@ -119,17 +120,23 @@ export class NetworkComponent implements OnDestroy, OnInit {
         next: response => {
           if (response) {
             this._errorHandler.showMessage({ severity: 'success', summary: '', detail: response.message });
-            this.isLoading = false;
+            this.networkRecords.map(u => {
+              if (userId === u.id) {
+                u.status = 2;
+              }
+            });
+            this.btnLoadingState[userId] = false;
           }
         },
         error: err => {
-          this.isLoading = false;
+          this.btnLoadingState[userId] = false;
           this._errorHandler.showMessage({ severity: 'error', summary: '', detail: err.message });
         },
       });
   }
 
   accept(userId: string): void {
+    this.btnLoadingState[userId] = true;
     const payload: InvitePayload = {
       senderId: userId,
       receiverId: storage.getUserId(),
@@ -142,17 +149,19 @@ export class NetworkComponent implements OnDestroy, OnInit {
         next: response => {
           if (response.success) {
             this._errorHandler.showMessage({ severity: 'success', summary: '', detail: response.message });
-            this.isLoading = false;
+            this.getNetworks();
+            this.btnLoadingState[userId] = false;
           }
         },
         error: err => {
-          this.isLoading = false;
+          this.btnLoadingState[userId] = false;
           this._errorHandler.showMessage({ severity: 'error', summary: '', detail: err.message });
         },
       });
   }
 
   reject(userId: string): void {
+    this.btnLoadingState[userId] = true;
     const payload: InvitePayload = {
       senderId: userId,
       receiverId: storage.getUserId(),
@@ -165,11 +174,16 @@ export class NetworkComponent implements OnDestroy, OnInit {
         next: response => {
           if (response.success) {
             this._errorHandler.showMessage({ severity: 'success', summary: '', detail: response.message });
-            this.isLoading = false;
+            this.networkRecords.map(u => {
+              if (userId === u.id) {
+                u.status = 0;
+              }
+            });
+            this.btnLoadingState[userId] = false;
           }
         },
         error: err => {
-          this.isLoading = false;
+          this.btnLoadingState[userId] = false;
           this._errorHandler.showMessage({ severity: 'error', summary: '', detail: err.message });
         },
       });

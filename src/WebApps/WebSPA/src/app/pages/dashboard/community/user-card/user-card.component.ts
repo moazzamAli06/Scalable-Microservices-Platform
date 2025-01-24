@@ -1,21 +1,40 @@
-import { Component, Input } from '@angular/core';
-import { ConnectedUser, NetworkItem } from '@lib/interfaces';
+/* eslint-disable @angular-eslint/no-output-on-prefix */
+import { Component, EventEmitter, Input, Output } from '@angular/core';
+import { NetworkItem } from '@lib/interfaces';
 import { CommonModule } from '@angular/common';
 import { MessagingService } from '@lib/services';
 import { ButtonComponent } from '@lib/components/shared/button/button.component';
+import { TranslateModule } from '@ngx-translate/core';
 
 @Component({
   selector: 'app-user-card',
   standalone: true,
-  imports: [CommonModule, ButtonComponent],
+  imports: [CommonModule, ButtonComponent, TranslateModule],
   templateUrl: './user-card.component.html',
   styleUrls: ['./user-card.component.css'],
 })
 export class UserCardComponent {
   @Input() user?: NetworkItem; // URL of the profile image
   @Input() searchType?: number;
+  @Input() isLoading?: boolean;
+  @Output() onAccept = new EventEmitter<string>();
+  @Output() onReject = new EventEmitter<string>();
+  @Output() onConnect = new EventEmitter<string>();
+
   constructor(private _messagingService: MessagingService) {}
-  openChat(user: ConnectedUser): void {
+  accept(id: string | undefined): void {
+    this.onAccept.emit(id);
+  }
+
+  reject(id: string | undefined): void {
+    this.onReject.emit(id);
+  }
+
+  connect(id: string | undefined): void {
+    this.onConnect.emit(id);
+  }
+
+  openChat(user: any): void {
     this._messagingService.setActiveUser(user);
   }
 }

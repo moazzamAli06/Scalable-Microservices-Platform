@@ -2,7 +2,7 @@ import { CommonModule } from '@angular/common';
 import { Component, OnInit, OnDestroy } from '@angular/core';
 import { UserCardComponent } from './user-card/user-card.component';
 import { debounceTime, distinctUntilChanged, Subject, switchMap, takeUntil } from 'rxjs';
-import { NetworkItem, NetworkPayload } from '@lib/interfaces';
+import { InvitePayload, NetworkItem, NetworkPayload } from '@lib/interfaces';
 import { SearchType } from '@lib/enums/network.enum';
 import { NetworkService, ErrorHandlerService } from '@lib/services';
 import { storage } from '@lib/utils';
@@ -17,6 +17,7 @@ import { RouterModule } from '@angular/router';
 })
 export class CommunityComponent implements OnInit, OnDestroy {
   constructor(private _networkService: NetworkService, private _errorHandler: ErrorHandlerService) {}
+  btnLoadingState: Record<string, boolean> = {}; // Track loading by user ID
 
   isLoading = true;
   searchType = SearchType.Connections;
@@ -87,6 +88,94 @@ export class CommunityComponent implements OnInit, OnDestroy {
   onSearchInput(event: Event): void {
     const input = (event.target as HTMLInputElement).value.trim();
     this.searchSubject.next(input); // Emit the search query
+  }
+
+  accept(userId: string): void {
+    this.btnLoadingState[userId] = true;
+    const payload: InvitePayload = {
+      senderId: userId,
+      receiverId: storage.getUserId(),
+      isAccepted: true,
+    };
+    this._networkService
+      .acceptInvite(payload)
+      .pipe(takeUntil(this.destroy$))
+      .subscribe({
+        next: response => {
+          if (response.success) {
+            this._errorHandler.showMessage({ severity: 'success', summary: '', detail: response.message });
+            this.getNetworks();
+            this.searchSubject.next('');
+            this.btnLoadingState[userId] = false;
+          }
+        },
+        error: err => {
+          this.btnLoadingState[userId] = false;
+          this._errorHandler.showMessage({ severity: 'error', summary: '', detail: err.message });
+        },
+      });
+  }
+
+  reject(userId: string): void {
+    this.btnLoadingState[userId] = true;
+    const payload: InvitePayload = {
+      senderId: userId,
+      receiverId: storage.getUserId(),
+      isAccepted: false,
+    };
+    this._networkService
+      .rejectInvite(payload)
+      .pipe(takeUntil(this.destroy$))
+      .subscribe({
+        next: response => {
+          if (response.success) {
+            this._errorHandler.showMessage({ severity: 'success', summary: '', detail: response.message });
+            this.users.map(u => {
+              if (userId === u.id) {
+                u.status = 0;
+              }
+            });
+            /* this.getNetworks();
+            this.searchSubject.next(''); */
+            this.btnLoadingState[userId] = false;
+          }
+        },
+        error: err => {
+          this.btnLoadingState[userId] = false;
+          this._errorHandler.showMessage({ severity: 'error', summary: '', detail: err.message });
+        },
+      });
+  }
+
+  sendInvite(userId: string): void {
+    this.btnLoadingState[userId] = true;
+    const payload: InvitePayload = {
+      senderId: storage.getUserId(),
+      receiverId: userId,
+      isAccepted: false,
+    };
+    this._networkService
+      .sendInvite(payload)
+      .pipe(takeUntil(this.destroy$))
+      .subscribe({
+        next: response => {
+          if (response) {
+            this._errorHandler.showMessage({ severity: 'success', summary: '', detail: response.message });
+            this.users.map(u => {
+              if (userId === u.id) {
+                u.status = 2;
+              }
+            });
+            /* this.getNetworks();
+            this.searchSubject.next(''); */
+            this.btnLoadingState[userId] = false;
+          }
+        },
+        error: err => {
+          this.btnLoadingState[userId] = false;
+          this._errorHandler.showMessage({ severity: 'error', summary: '', detail: err.message });
+        },
+      });
   }
 
   ngOnDestroy(): void {

@@ -64,7 +64,14 @@
     @if(isLoading){
     <p class="flex items-center justify-center text-center">Loading...</p>
     }@else { @if(users.length > 0) { @for (user of users; track $index) {
-    <app-user-card [user]="user" [searchType]="searchType"></app-user-card>
+    <app-user-card
+      [user]="user"
+      [searchType]="searchType"
+      (onAccept)="accept($event)"
+      (onReject)="reject($event)"
+      [isLoading]="btnLoadingState[user.id]"
+      (onConnect)="sendInvite($event)"
+    ></app-user-card>
     } }@else {
     <p class="flex items-center justify-center text-center">No users found</p>
     } }

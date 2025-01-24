@@ -1,6 +1,6 @@
-import { AfterViewInit, Component, ElementRef, OnInit, ViewChild } from '@angular/core';
+import { AfterViewInit, ChangeDetectorRef, Component, ElementRef, OnInit, ViewChild } from '@angular/core';
 import { MessagingService, ErrorHandlerService } from '@lib/services';
-import { ConnectedUser, NetworkChatPayload, Message, MessagePayload } from '@lib/interfaces';
+import { ConnectedUser, NetworkChatPayload, Message, MessagePayload, NetworkItem } from '@lib/interfaces';
 import { SignalrService } from '@lib/services';
 import { FormsModule } from '@angular/forms';
 import { CommonModule } from '@angular/common';
@@ -23,7 +23,7 @@ export class ChatboxtabComponent implements OnInit, AfterViewInit {
   totalItems = 0;
   totalPages = Math.ceil(this.totalItems / this.itemsPerPage);
   currentUserId = storage.getUserId();
-  activeUser: ConnectedUser | null = null;
+  activeUser: ConnectedUser | NetworkItem | null = null;
   newMessage = '';
   private chatSubject = new BehaviorSubject<Message[]>([]);
   chat$ = this.chatSubject.asObservable().pipe(
@@ -67,6 +67,7 @@ export class ChatboxtabComponent implements OnInit, AfterViewInit {
     private messagingService: MessagingService,
     private _errorHandler: ErrorHandlerService,
     private _signalrService: SignalrService,
+    private cdr: ChangeDetectorRef, // Inject ChangeDetectorRef
   ) {}
 
   ngOnInit(): void {
@@ -90,6 +91,8 @@ export class ChatboxtabComponent implements OnInit, AfterViewInit {
       this.chatSubject.next([]);
       this.currentPage = 1;
       this.activeUser = user;
+      this.cdr.detectChanges();
+
       if (user) {
         const payload: NetworkChatPayload = {
           userId: storage.getUserId(),
@@ -152,6 +155,7 @@ export class ChatboxtabComponent implements OnInit, AfterViewInit {
       this.messagingService.getUserMessages(payload).subscribe({
         next: response => {
           if (response.data) {
+            console.log('getUserMessages', this.activeUser);
             const updatedChat = [...response.data.reverse(), ...this.chatSubject.getValue()];
             this.chatSubject.next(updatedChat);
             this.totalItems = response.totalRecords;
