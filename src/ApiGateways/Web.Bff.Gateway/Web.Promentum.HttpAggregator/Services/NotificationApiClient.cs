@@ -1,4 +1,5 @@
 ﻿using Microsoft.Extensions.Options;
+using Promentum.Shared.Common.Contract;
 using Serilog;
 using StackExchange.Redis;
 using System.Text.Json;
@@ -10,13 +11,13 @@ namespace Web.Promentum.HttpAggregator.Services
     public class NotificationApiClient : INotificationApiClient
     {
         private readonly HttpClient _apiClient;
-        private readonly IDatabase _redisCache;
+        private readonly IRedisUserManager _redisCache;
         private readonly ILogger<NetworkApiClient> _logger;
         private readonly UrlsConfig _urls;
 
-        public NotificationApiClient(HttpClient apiClient, ILogger<NetworkApiClient> logger, IOptions<UrlsConfig> config, IConnectionMultiplexer redis)
+        public NotificationApiClient(HttpClient apiClient, ILogger<NetworkApiClient> logger, IOptions<UrlsConfig> config, IRedisUserManager redisCache)
         {
-            _redisCache = redis.GetDatabase();
+            _redisCache = redisCache;
             _apiClient = apiClient;
             _logger = logger;
             _urls = config.Value;
@@ -45,25 +46,29 @@ namespace Web.Promentum.HttpAggregator.Services
                 {
                     if(item.Type == NotificationType.InviteToConnect || item.Type == NotificationType.MessageReceived || item.Type == NotificationType.InviteAccepted)
                     {
-                        var userManagementUrl = $"{_urls.UserManagementApi}{UrlsConfig.UserManagementOperations.GetUserProfileById(item.SenderId.ToString())}";
-                        Log.Debug("Fetching profile for user ID: {id}", item.Id);
+                        var user = await _redisCache.GetUserAsync(item.SenderId);
 
-                        var userManagementResponse = await _apiClient.GetAsync(userManagementUrl).ConfigureAwait(false);
+                        item.SenderName = user.Name;
+                        item.SenderProfileImageUrl = user.ImageUrl;
+                        //var userManagementUrl = $"{_urls.UserManagementApi}{UrlsConfig.UserManagementOperations.GetUserProfileById(item.SenderId.ToString())}";
+                        //Log.Debug("Fetching profile for user ID: {id}", item.Id);
 
-                        if (!userManagementResponse.IsSuccessStatusCode)
-                        {
-                            var responseContent = await userManagementResponse.Content.ReadAsStringAsync();
-                            Log.Error("Failed to retrieve users. Status Code: {statusCode}, Response: {responseContent}",
-                                      userManagementResponse.StatusCode, responseContent);
-                            throw new HttpRequestException($"Error retrieving users: {responseContent}");
-                        }
-                        else
-                        {
-                            var userProfileData = await DeserializeResponseAsync<ApiResponse<ConnectedUser>>(userManagementResponse).ConfigureAwait(false);
-                            item.SenderName = userProfileData.Data.Name;
-                            item.SenderProfileImageUrl = userProfileData.Data.ImageUrl;
-                            userManagementResponse.EnsureSuccessStatusCode();
-                        }
+                        //var userManagementResponse = await _apiClient.GetAsync(userManagementUrl).ConfigureAwait(false);
+
+                        //if (!userManagementResponse.IsSuccessStatusCode)
+                        //{
+                        //    var responseContent = await userManagementResponse.Content.ReadAsStringAsync();
+                        //    Log.Error("Failed to retrieve users. Status Code: {statusCode}, Response: {responseContent}",
+                        //              userManagementResponse.StatusCode, responseContent);
+                        //    throw new HttpRequestException($"Error retrieving users: {responseContent}");
+                        //}
+                        //else
+                        //{
+                        //    var userProfileData = await DeserializeResponseAsync<ApiResponse<ConnectedUser>>(userManagementResponse).ConfigureAwait(false);
+                        //    item.SenderName = userProfileData.Data.Name;
+                        //    item.SenderProfileImageUrl = userProfileData.Data.ImageUrl;
+                        //    userManagementResponse.EnsureSuccessStatusCode();
+                        //}
 
                         
                         
