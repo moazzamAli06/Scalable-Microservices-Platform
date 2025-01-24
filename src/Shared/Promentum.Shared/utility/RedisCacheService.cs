@@ -155,6 +155,8 @@ namespace Promentum.Shared.utility
         public string Name { get; set; }
         public string? ImageUrl { get; set; }
         public bool IsBusinessPartner { get; set; }
+        public string? BusinessCompanyName { get; set; }
+        public string? BusinessCompanyPosition { get; set; }
         public Guid? AdvisorId { get; set; }
         public bool IsActive { get; set; }
         public Guid? BusinessCompanyId { get; set; }

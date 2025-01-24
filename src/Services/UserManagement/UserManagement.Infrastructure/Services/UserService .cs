@@ -111,6 +111,7 @@ namespace UserManagement.Infrastructure.Services
                     
 
                     results.Add(user);
+
                 }
                 return new PagedResponse<UserReponse>(results, pageNumber, pageSize, totalRecords);
             }
