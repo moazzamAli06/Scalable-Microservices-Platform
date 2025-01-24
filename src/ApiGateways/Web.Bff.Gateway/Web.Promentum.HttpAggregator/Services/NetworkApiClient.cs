@@ -133,28 +133,28 @@ namespace Web.Promentum.HttpAggregator.Services
 
                 var userProfileTasks = networkList.Data.Select(async item =>
                 {
-                    var user = _redisCache.get
-                    //var userManagementUrl = $"{_urls.UserManagementApi}{UrlsConfig.UserManagementOperations.GetUserProfileById(item.Id.ToString())}";
-                    //Log.Debug("Fetching profile for user ID: {id}", item.Id);
 
-                    //var userManagementResponse = await _apiClient.GetAsync(userManagementUrl).ConfigureAwait(false);
-                    //var status = item.Status;
+                    var userManagementUrl = $"{_urls.UserManagementApi}{UrlsConfig.UserManagementOperations.GetUserProfileById(item.Id.ToString())}";
+                    Log.Debug("Fetching profile for user ID: {id}", item.Id);
 
-                    //if (!userManagementResponse.IsSuccessStatusCode)
-                    //{
-                    //    var responseContent = await userManagementResponse.Content.ReadAsStringAsync();
-                    //    Log.Error("Failed to retrieve users. Status Code: {statusCode}, Response: {responseContent}",
-                    //              userManagementResponse.StatusCode, responseContent);
-                    //    throw new HttpRequestException($"Error retrieving users: {responseContent}");
-                    //}
-                    //else
-                    //{
-                    //    var userProfileData = await DeserializeResponseAsync<ApiResponse<UserProfileData>>(userManagementResponse).ConfigureAwait(false);
-                    //    item = userProfileData.Data;
-                    //    item.Status = searchType == SearchType.community ? (UserStatus)status : UserStatus.Connected;
-                    //    userManagementResponse.EnsureSuccessStatusCode();
-                    //}
-                    
+                    var userManagementResponse = await _apiClient.GetAsync(userManagementUrl).ConfigureAwait(false);
+                    var status = item.Status;
+
+                    if (!userManagementResponse.IsSuccessStatusCode)
+                    {
+                        var responseContent = await userManagementResponse.Content.ReadAsStringAsync();
+                        Log.Error("Failed to retrieve users. Status Code: {statusCode}, Response: {responseContent}",
+                                  userManagementResponse.StatusCode, responseContent);
+                        throw new HttpRequestException($"Error retrieving users: {responseContent}");
+                    }
+                    else
+                    {
+                        var userProfileData = await DeserializeResponseAsync<ApiResponse<UserProfileData>>(userManagementResponse).ConfigureAwait(false);
+                        item = userProfileData.Data;
+                        item.Status = searchType == SearchType.community ? (UserStatus)status : UserStatus.Connected;
+                        userManagementResponse.EnsureSuccessStatusCode();
+                    }
+
                     //item.Name = userProfileData.Data.Name;
                     //item.CreatedOn = userProfileData.Data.CreatedOn;
 
@@ -163,7 +163,7 @@ namespace Web.Promentum.HttpAggregator.Services
                     //    item.BusinessCompanyName = userProfileData.Data.BusinessCompanyName;
                     //    item.BusinessCompanyPosition = userProfileData.Data.BusinessCompanyPosition;
                     //}
-                    
+
                     return item;
                 });
 
