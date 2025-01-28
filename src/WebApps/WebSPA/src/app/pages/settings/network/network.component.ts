@@ -198,6 +198,7 @@ export class NetworkComponent implements OnDestroy, OnInit {
   }
 
   toggleNetworkType(type: number): void {
+    this.currentPage = 1;
     this.networkType = type;
     this.getNetworks();
   }

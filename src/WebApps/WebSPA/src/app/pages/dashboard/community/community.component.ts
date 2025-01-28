@@ -7,11 +7,12 @@ import { SearchType } from '@lib/enums/network.enum';
 import { NetworkService, ErrorHandlerService } from '@lib/services';
 import { storage } from '@lib/utils';
 import { RouterModule } from '@angular/router';
+import { ScrollingModule } from '@angular/cdk/scrolling';
 
 @Component({
   selector: 'app-community',
   standalone: true,
-  imports: [CommonModule, UserCardComponent, RouterModule],
+  imports: [CommonModule, UserCardComponent, RouterModule, ScrollingModule],
   templateUrl: './community.component.html',
   styleUrls: ['./community.component.css'],
 })
@@ -24,6 +25,7 @@ export class CommunityComponent implements OnInit, OnDestroy {
   search = '';
   users: NetworkItem[] = [];
   currentPage = 1;
+  hasMoreData = true;
   itemsPerPage = 12;
   totalItems = 0; // For example, set the total items count from an API
   totalPages = Math.ceil(this.totalItems / this.itemsPerPage);
@@ -33,8 +35,15 @@ export class CommunityComponent implements OnInit, OnDestroy {
   setTab(tab: SearchType): void {
     this.searchType = tab;
     this.search = '';
+    this.resetData();
     this.getNetworks();
     this.searchSubject.next('');
+  }
+
+  resetData(): void {
+    this.users = [];
+    this.currentPage = 1;
+    this.hasMoreData = true;
   }
 
   ngOnInit(): void {
@@ -55,6 +64,8 @@ export class CommunityComponent implements OnInit, OnDestroy {
   }
 
   getNetworks(): void {
+    if (!this.hasMoreData) return;
+
     this.isLoading = true;
     this.searchSubject
       .pipe(
@@ -69,12 +80,13 @@ export class CommunityComponent implements OnInit, OnDestroy {
       .subscribe({
         next: response => {
           if (response.success) {
-            this.users = response.data.data;
+            this.users = [...this.users, ...response.data.data];
             this.totalItems = response.data.totalRecords;
+            this.hasMoreData = this.users.length < response.data.totalRecords; // Update based on API response
             this.currentPage = response.data.pageNumber;
             this.totalPages = Math.ceil(this.totalItems / this.itemsPerPage);
-            this.isLoading = false;
           }
+          this.isLoading = false;
         },
         error: err => {
           this.isLoading = false;
@@ -135,8 +147,6 @@ export class CommunityComponent implements OnInit, OnDestroy {
                 u.status = 0;
               }
             });
-            /* this.getNetworks();
-            this.searchSubject.next(''); */
             this.btnLoadingState[userId] = false;
           }
         },
@@ -176,6 +186,21 @@ export class CommunityComponent implements OnInit, OnDestroy {
           this._errorHandler.showMessage({ severity: 'error', summary: '', detail: err.message });
         },
       });
+  }
+
+  onScroll(): void {
+    const viewport = document.querySelector('.viewport') as HTMLElement;
+    const scrollThreshold = 85; // Trigger when 85px from bottom
+    const scrollTop = viewport.scrollTop;
+    const scrollHeight = viewport.scrollHeight;
+    const clientHeight = viewport.clientHeight;
+
+    // Trigger only when scrolling down and near the bottom
+    if (scrollHeight - scrollTop <= clientHeight + scrollThreshold && !this.isLoading && this.hasMoreData) {
+      this.currentPage++;
+      this.getNetworks();
+      this.searchSubject.next('');
+    }
   }
 
   ngOnDestroy(): void {

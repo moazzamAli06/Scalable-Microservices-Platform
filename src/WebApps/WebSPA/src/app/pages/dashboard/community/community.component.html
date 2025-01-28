@@ -60,20 +60,23 @@
     </div>
   </div>
 
-  <div class="flex max-h-96 flex-col overflow-y-auto">
+  <div>
     @if(isLoading){
     <p class="flex items-center justify-center text-center">Loading...</p>
-    }@else { @if(users.length > 0) { @for (user of users; track $index) {
-    <app-user-card
-      [user]="user"
-      [searchType]="searchType"
-      (onAccept)="accept($event)"
-      (onReject)="reject($event)"
-      [isLoading]="btnLoadingState[user.id]"
-      (onConnect)="sendInvite($event)"
-    ></app-user-card>
-    } }@else {
+    } @if(users.length > 0) {
+    <cdk-virtual-scroll-viewport itemSize="85" class="viewport h-96" (scrolledIndexChange)="onScroll()">
+      <app-user-card
+        *cdkVirtualFor="let user of users"
+        [user]="user"
+        [searchType]="searchType"
+        (onAccept)="accept($event)"
+        (onReject)="reject($event)"
+        [isLoading]="btnLoadingState[user.id]"
+        (onConnect)="sendInvite($event)"
+      ></app-user-card>
+    </cdk-virtual-scroll-viewport>
+    } @if(users.length === 0 && !isLoading) {
     <p class="flex items-center justify-center text-center">No users found</p>
-    } }
+    }
   </div>
 </div>
