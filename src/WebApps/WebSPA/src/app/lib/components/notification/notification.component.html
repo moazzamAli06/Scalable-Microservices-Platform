@@ -4,14 +4,17 @@
     class="absolute -right-1 -top-1 z-10 h-6 w-6 rounded-full bg-red-500 text-center text-xs leading-6 text-white"
     *ngIf="unreadCount$ | async as unreadCount"
   >
-    <span  *ngIf="unreadCount > 0">
+    <span *ngIf="unreadCount > 0">
       {{ unreadCount }}
     </span>
   </span>
   <span class="icon-[mdi--bell-outline] cursor-pointer text-3xl" (click)="toggleNotificationTab()"></span>
 
   <!-- Notification Tab -->
-  <div *ngIf="isNotificationTabOpen" class="absolute right-0 z-30 mt-2 w-96 rounded-lg bg-white text-black shadow-lg">
+  <div
+    *ngIf="isNotificationTabOpen"
+    class="absolute right-0 z-30 mt-2 w-[450px] rounded-lg bg-white text-black shadow-lg"
+  >
     <div class="notification-tab">
       <!-- Tab Header -->
       <div class="tab-header flex items-center justify-between p-4">
@@ -44,51 +47,50 @@
       <div class="max-h-96 overflow-y-auto">
         <div
           *ngFor="let notification of filteredNotifications"
-          class="notification-item border-b p-2 last:border-none"
+          class="notification-item p-2"
           [class]="!notification.isRead ? 'bg-light-blue' : ''"
         >
           <div class="notification-content flex items-start gap-4">
             <!-- Image Section -->
             <img
-              [src]=""
               [src]="
                 notification.senderProfileImageUrl
                   ? notification.senderProfileImageUrl
                   : 'assets/images/user-placeholder.svg'
               "
               alt="Profile"
-              class="notification-image h-12 w-12 rounded-full object-cover"
+              class="notification-image h-12 w-12 cursor-pointer rounded-full object-cover"
+              (click)="viewProfile(notification.senderId)"
             />
             <!-- Message Section -->
             <div class="flex-1">
               <p class="text-sm">
-                <span class="text-bold" *ngIf="notification.senderName">{{ notification.senderName }}</span
-                >&nbsp;<span>{{ notification.title }}</span>
-              </p>
-              <div *ngIf="notification.type == 1" class="buttons-container mt-2 flex gap-2">
-                <button
-                  class="view-profile text-blue-500 border-blue-500 rounded border px-4 py-1"
+                <span
+                  class="text-bold cursor-pointer"
                   (click)="viewProfile(notification.senderId)"
-                >
-                  <span class="font-semibold">View Profile</span>
-                </button>
-                <button
-                  class="accept text-green-500 border-green-500 rounded border px-4 py-1"
-                  (click)="accept(notification)"
-                >
-                  <span class="font-semibold">Accept</span>
-                </button>
-                <button
-                  class="reject rounded border border-red-500 px-4 py-1 text-red-500"
-                  (click)="reject(notification)"
-                >
-                  <span class="font-semibold">Reject</span>
-                </button>
-              </div>
-              <div class="time-stamp text-gray-500 mt-1 text-right text-xs">
-                {{ notification.createdOn }}
-              </div>
+                  *ngIf="notification.senderName"
+                  >{{ notification.senderName }}</span
+                ><span class="block">{{ notification.title }}</span>
+              </p>
             </div>
+            <div *ngIf="notification.type == 1" class="mt-2 flex items-center gap-2">
+              <app-button
+                [text]="'Accept'"
+                [type]="'button'"
+                [dataCy]="'signup-button'"
+                (click)="accept(notification)"
+                [class]="'py-2 px-4 font-semibold text-sm rounded-xl text-white btn-primary'"
+              />
+              <span
+                class="icon-[maki--cross] cursor-pointer text-primary"
+                style="width: 15px; height: 15px"
+                (click)="reject(notification)"
+              ></span>
+            </div>
+          </div>
+
+          <div class="time-stamp text-gray-500 mt-1 text-right text-xs">
+            {{ getFormattedTime(notification.createdOn) }}
           </div>
         </div>
         <div *ngIf="isLoading" class="flex justify-center py-2">

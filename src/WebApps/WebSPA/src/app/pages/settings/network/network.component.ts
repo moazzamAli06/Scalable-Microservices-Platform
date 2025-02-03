@@ -7,11 +7,11 @@ import { CardComponent } from '@lib/components/shared/card/card.component';
 import { FiltersComponent } from '@lib/components/shared/filters/filters.component';
 import { PaginationComponent } from '@lib/components/shared/pagination/pagination.component';
 import { TranslateModule } from '@ngx-translate/core';
-import { Filter, InvitePayload, NetworkItem, NetworkPayload } from '@lib/interfaces';
+import { ConnectedUser, Filter, InvitePayload, NetworkItem, NetworkPayload } from '@lib/interfaces';
 import { DropdownModule } from 'primeng/dropdown';
 import { SearchType, SortingType } from '@lib/enums/network.enum';
 import { Subject, takeUntil } from 'rxjs';
-import { NetworkService } from '@lib/services';
+import { MessagingService, NetworkService } from '@lib/services';
 import { storage } from '@lib/utils';
 import { SkeletonLoaderComponent } from '@lib/components/shared/skeleton-loader/skeleton-loader.component';
 import { ErrorHandlerService } from '@lib/services';
@@ -50,6 +50,7 @@ export class NetworkComponent implements OnDestroy, OnInit {
   selectedSort = this.sortingOptions[0];
   networkType = SearchType.Community;
   search = '';
+  btnLoadingState: Record<string, boolean> = {}; // Track loading by user ID
   networkRecords: NetworkItem[] = [];
   currentPage = 1;
   itemsPerPage = 12;
@@ -57,7 +58,11 @@ export class NetworkComponent implements OnDestroy, OnInit {
   totalPages = Math.ceil(this.totalItems / this.itemsPerPage);
   private destroy$ = new Subject<void>();
 
-  constructor(private _networkService: NetworkService, private _errorHandler: ErrorHandlerService) {}
+  constructor(
+    private _networkService: NetworkService,
+    private _errorHandler: ErrorHandlerService,
+    private _messagingService: MessagingService,
+  ) {}
   onPageChange(page: number): void {
     this.currentPage = page;
     this.getNetworks();
@@ -102,12 +107,12 @@ export class NetworkComponent implements OnDestroy, OnInit {
   }
 
   sendInvite(userId: string): void {
+    this.btnLoadingState[userId] = true;
     const payload: InvitePayload = {
       senderId: storage.getUserId(),
       receiverId: userId,
-      isAccepted: false
+      isAccepted: false,
     };
-    this.isLoading = true;
     this._networkService
       .sendInvite(payload)
       .pipe(takeUntil(this.destroy$))
@@ -115,14 +120,77 @@ export class NetworkComponent implements OnDestroy, OnInit {
         next: response => {
           if (response) {
             this._errorHandler.showMessage({ severity: 'success', summary: '', detail: response.message });
-            this.isLoading = false;
+            this.networkRecords.map(u => {
+              if (userId === u.id) {
+                u.status = 2;
+              }
+            });
+            this.btnLoadingState[userId] = false;
           }
         },
         error: err => {
-          this.isLoading = false;
+          this.btnLoadingState[userId] = false;
           this._errorHandler.showMessage({ severity: 'error', summary: '', detail: err.message });
         },
       });
+  }
+
+  accept(userId: string): void {
+    this.btnLoadingState[userId] = true;
+    const payload: InvitePayload = {
+      senderId: userId,
+      receiverId: storage.getUserId(),
+      isAccepted: true,
+    };
+    this._networkService
+      .acceptInvite(payload)
+      .pipe(takeUntil(this.destroy$))
+      .subscribe({
+        next: response => {
+          if (response.success) {
+            this._errorHandler.showMessage({ severity: 'success', summary: '', detail: response.message });
+            this.getNetworks();
+            this.btnLoadingState[userId] = false;
+          }
+        },
+        error: err => {
+          this.btnLoadingState[userId] = false;
+          this._errorHandler.showMessage({ severity: 'error', summary: '', detail: err.message });
+        },
+      });
+  }
+
+  reject(userId: string): void {
+    this.btnLoadingState[userId] = true;
+    const payload: InvitePayload = {
+      senderId: userId,
+      receiverId: storage.getUserId(),
+      isAccepted: false,
+    };
+    this._networkService
+      .rejectInvite(payload)
+      .pipe(takeUntil(this.destroy$))
+      .subscribe({
+        next: response => {
+          if (response.success) {
+            this._errorHandler.showMessage({ severity: 'success', summary: '', detail: response.message });
+            this.networkRecords.map(u => {
+              if (userId === u.id) {
+                u.status = 0;
+              }
+            });
+            this.btnLoadingState[userId] = false;
+          }
+        },
+        error: err => {
+          this.btnLoadingState[userId] = false;
+          this._errorHandler.showMessage({ severity: 'error', summary: '', detail: err.message });
+        },
+      });
+  }
+
+  openChat(user: ConnectedUser): void {
+    this._messagingService.setActiveUser(user);
   }
 
   onSearch(): void {
@@ -130,6 +198,7 @@ export class NetworkComponent implements OnDestroy, OnInit {
   }
 
   toggleNetworkType(type: number): void {
+    this.currentPage = 1;
     this.networkType = type;
     this.getNetworks();
   }

@@ -45,8 +45,8 @@
 }
 
 .notification-item {
-  padding: 16px;
-  border-bottom: 1px solid #f0f0f0;
+  padding: 10px 15px;
+  border-bottom: 1px solid #d3d3d3;
 }
 
 .notification-item:last-child {
@@ -56,7 +56,7 @@
 .notification-content {
   display: flex;
   gap: 16px;
-  align-items: flex-start;
+  align-items: center;
 }
 
 .notification-item img {
@@ -266,7 +266,7 @@
   cursor: pointer;
   background-color: #f9f9f9;
   border-radius: 4px;
-  padding:30px;
+  padding: 30px;
 }
 
 .load-more:hover {

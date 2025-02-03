@@ -98,6 +98,8 @@
                   [type]="'button'"
                   [dataCy]="'signup-button'"
                   (click)="sendInvite(item.id)"
+                  [isLoading]="btnLoadingState[item.id]"
+                  [loaderClass]="'border-primary'"
                   [class]="
                     'py-1 px-4 font-semibold rounded text-primary outline-1 outline outline-primary btn-primary bg-white/0'
                   "
@@ -106,6 +108,7 @@
                 <app-button
                   [text]="'auth.profile.network.chatBtn' | translate"
                   [type]="'button'"
+                  (click)="openChat(item)"
                   [dataCy]="'signup-button'"
                   [class]="
                     'py-1 px-4 font-semibold rounded text-primary outline-1 outline outline-primary btn-primary bg-white/0'
@@ -119,25 +122,31 @@
                   [disabled]="true"
                   [dataCy]="'signup-button'"
                   [class]="
-                    'py-1 px-4 font-semibold rounded text-primary outline-1 outline outline-primary btn-primary bg-white/0'
+                    'py-1 px-4 font-semibold rounded text-gray outline-1 outline outline-gray btn-primary bg-white/0'
                   "
                 />
                 } @case(3) {
-                <app-button
-                  [text]="'auth.profile.network.inviter' | translate"
-                  [type]="'button'"
-                  [disabled]="true"
-                  [dataCy]="'signup-button'"
-                  [class]="
-                    'py-1 px-4 font-semibold rounded text-primary outline-1 outline outline-primary btn-primary bg-white/0'
-                  "
-                />
+                <div class="mt-2 flex items-center gap-2">
+                  <app-button
+                    [text]="'Accept'"
+                    [type]="'button'"
+                    [dataCy]="'signup-button'"
+                    (click)="accept(item.id)"
+                    [isLoading]="btnLoadingState[item.id]"
+                    [class]="'py-2 px-4 font-semibold text-sm rounded-xl text-white btn-primary'"
+                  />
+                  <span
+                    class="icon-[maki--cross] cursor-pointer text-primary"
+                    style="width: 15px; height: 15px"
+                    (click)="reject(item.id)"
+                  ></span>
+                </div>
                 } } }@else {
                 <app-button
                   [text]="'auth.profile.network.chatBtn' | translate"
                   [type]="'button'"
-                  [disabled]="true"
                   [dataCy]="'signup-button'"
+                  (click)="openChat(item)"
                   [class]="
                     'py-1 px-4 font-semibold rounded text-primary outline-1 outline outline-primary btn-primary bg-white/0'
                   "

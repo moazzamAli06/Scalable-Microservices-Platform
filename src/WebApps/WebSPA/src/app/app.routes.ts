@@ -7,11 +7,11 @@ export const routes: Routes = [
     loadChildren: async () => (await import('@pages/auth')).routes,
     canMatch: [authGuard({ requiresAuthentication: false })],
   },
-  {
+  /* {
     path: '',
     loadChildren: async () => (await import('@pages/home')).routes,
     canMatch: [authGuard()],
-  },
+  }, */
   {
     path: 'users/:username',
     loadChildren: async () => (await import('@pages/user')).routes,
@@ -23,7 +23,7 @@ export const routes: Routes = [
     canMatch: [authGuard()],
   },
   {
-    path: 'dashboard',
+    path: '',
     loadComponent: async () => (await import('@pages/dashboard/dashboard/dashboard.component')).DashboardComponent,
     canMatch: [authGuard()],
   },

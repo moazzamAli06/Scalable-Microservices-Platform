@@ -2,6 +2,7 @@
 using Amazon.Runtime.Credentials.Internal;
 using MailKit.Search;
 using Microsoft.Extensions.Options;
+using Promentum.Shared.Common.Contract;
 using Promentum.Shared.utility;
 using Serilog;
 using StackExchange.Redis;
@@ -15,19 +16,21 @@ namespace Web.Promentum.HttpAggregator.Services
     public class NetworkApiClient: INetworkApiClient
     {
         private readonly HttpClient _apiClient;
-        private readonly RedisCacheService _redisCache;
+        private readonly ISignalrRedisCacheService _signalRCache;
+        private readonly IRedisUserManager _userCache;
         private readonly ILogger<NetworkApiClient> _logger;
         private readonly UrlsConfig _urls;
 
-        public NetworkApiClient(HttpClient apiClient, ILogger<NetworkApiClient> logger, IOptions<UrlsConfig> config, RedisCacheService redis)
+        public NetworkApiClient(HttpClient apiClient, ILogger<NetworkApiClient> logger, IOptions<UrlsConfig> config, ISignalrRedisCacheService signalRCache, IRedisUserManager userCache)
         {
-            _redisCache = redis;
+            _signalRCache = signalRCache;
+            _userCache = userCache;
             _apiClient = apiClient;
             _logger = logger;
             _urls = config.Value;
         }
 
-        public async Task<ApiResponse<PagedResponse<ConnectedUser>>> GetConnectedUsersAsync(string userId, string? query, int? pageNumber, int? pageSize)
+        public async Task<ApiResponse<NetworkPagedResponse<ConnectedUser>>> GetConnectedUsersAsync(string userId, string? query, int? pageNumber, int? pageSize)
         {
             var networkUrl = $"{_urls.NetworkApi}{UrlsConfig.NetworkOperations.GetConnectedUsers(userId, query, pageNumber, pageSize)}";
 
@@ -45,43 +48,59 @@ namespace Web.Promentum.HttpAggregator.Services
                     throw new HttpRequestException($"Error retrieving users: {responseContent}");
                 }
 
-                var networkList = await DeserializeResponseAsync<PagedResponse<ConnectedUser>>(networkResponse).ConfigureAwait(false);
+                var networkList = await DeserializeResponseAsync<NetworkPagedResponse<ConnectedUser>>(networkResponse).ConfigureAwait(false);
 
                 var userProfileTasks = networkList.Data.Select(async item =>
                 {
-                    var userManagementUrl = $"{_urls.UserManagementApi}{UrlsConfig.UserManagementOperations.GetUserProfileById(item.Id.ToString())}";
-                    Log.Debug("Fetching profile for user ID: {id}", item.Id);
+                    var status = _signalRCache.IsConnectionExist(item.Id.ToString()) ? OnlineStatus.Online : OnlineStatus.Away;
+                    var user = await _userCache.GetUserAsync(item.Id);
+                    item.Name = user.Name;
+                    item.Email = user.Email;
+                    item.IsActive = user.IsActive;
+                    item.ImageUrl = user.ImageUrl;
+                    item.Status = status;
+                    item.BusinessCompanyPosition = user.BusinessCompanyPosition;
+                    item.BusinessCompanyName = user.BusinessCompanyName;
 
-                    var userManagementResponse = await _apiClient.GetAsync(userManagementUrl).ConfigureAwait(false);
-                    var status = _redisCache.IsConnectionExist(item.Id.ToString()) ? OnlineStatus.Online: OnlineStatus.Away;
-                    var lastmessage = item.LastMessage;
-                    var lastConversationTime = item.LastConversationTime;
+                    //var userManagementUrl = $"{_urls.UserManagementApi}{UrlsConfig.UserManagementOperations.GetUserProfileById(item.Id.ToString())}";
+                    //Log.Debug("Fetching profile for user ID: {id}", item.Id);
 
-                    if (!userManagementResponse.IsSuccessStatusCode)
-                    {
-                        var responseContent = await userManagementResponse.Content.ReadAsStringAsync();
-                        Log.Error("Failed to retrieve users. Status Code: {statusCode}, Response: {responseContent}",
-                                  userManagementResponse.StatusCode, responseContent);
-                        throw new HttpRequestException($"Error retrieving users: {responseContent}");
-                    }
-                    else
-                    {
-                        var userProfileData = await DeserializeResponseAsync<ApiResponse<ConnectedUser>>(userManagementResponse).ConfigureAwait(false);
-                        item = userProfileData.Data;
-                        item.LastConversationTime = lastConversationTime;
-                        item.LastMessage = lastmessage;
-                        item.Status = status;
-                        userManagementResponse.EnsureSuccessStatusCode();
-                    }
+                    //var userManagementResponse = await _apiClient.GetAsync(userManagementUrl).ConfigureAwait(false);
+                    
+                    //var lastmessage = item.LastMessage;
+                    //var lastConversationTime = item.LastConversationTime;
+                    //var lastMessageSenderId = item.LastMessageSenderId;
+                    //var unreadMessageCount = item.UnreadMessageCount;
 
-                    //item.Name = userProfileData.Data.Name;
-                    //item.CreatedOn = userProfileData.Data.CreatedOn;
-
-                    //if(userProfileData.Data.BusinessCompanyId != null)
+                    //if (!userManagementResponse.IsSuccessStatusCode)
                     //{
+                    //    var responseContent = await userManagementResponse.Content.ReadAsStringAsync();
+                    //    Log.Error("Failed to retrieve users. Status Code: {statusCode}, Response: {responseContent}",
+                    //              userManagementResponse.StatusCode, responseContent);
+                    //    throw new HttpRequestException($"Error retrieving users: {responseContent}");
+                    //}
+                    //else
+                    //{
+                    //    var userProfileData = await DeserializeResponseAsync<ApiResponse<ConnectedUser>>(userManagementResponse).ConfigureAwait(false);
+                    //    item = userProfileData.Data;
+                    //    item.LastConversationTime = lastConversationTime;
+                    //    item.LastMessage = lastmessage;
                     //    item.BusinessCompanyName = userProfileData.Data.BusinessCompanyName;
                     //    item.BusinessCompanyPosition = userProfileData.Data.BusinessCompanyPosition;
+                    //    item.LastMessageSenderId = lastMessageSenderId;
+                    //    item.UnreadMessageCount = unreadMessageCount;
+                    //    item.Status = status;
+                    //    userManagementResponse.EnsureSuccessStatusCode();
                     //}
+
+                    ////item.Name = userProfileData.Data.Name;
+                    ////item.CreatedOn = userProfileData.Data.CreatedOn;
+
+                    ////if(userProfileData.Data.BusinessCompanyId != null)
+                    ////{
+                    ////    item.BusinessCompanyName = userProfileData.Data.BusinessCompanyName;
+                    ////    item.BusinessCompanyPosition = userProfileData.Data.BusinessCompanyPosition;
+                    ////}
 
                     return item;
                 });
@@ -89,8 +108,8 @@ namespace Web.Promentum.HttpAggregator.Services
                 var updatedProfiles = await Task.WhenAll(userProfileTasks).ConfigureAwait(false);
 
                 Log.Information("User query results retrieved successfully for User ID: {userId}", userId);
-                return new ApiResponse<PagedResponse<ConnectedUser>>(true, "User profile retrieved successfully",
-                    new PagedResponse<ConnectedUser>(updatedProfiles.Where(x => x.IsActive == true), networkList.PageNumber, networkList.PageSize, networkList.TotalRecords));
+                return new ApiResponse<NetworkPagedResponse<ConnectedUser>>(true, "User connected network retrieved successfully",
+                    new NetworkPagedResponse<ConnectedUser>(updatedProfiles.Where(x => x.IsActive == true), networkList.PageNumber, networkList.PageSize, networkList.TotalRecords, networkList.UnreadCount));
             }
             catch (HttpRequestException httpEx)
             {
@@ -126,36 +145,45 @@ namespace Web.Promentum.HttpAggregator.Services
 
                 var userProfileTasks = networkList.Data.Select(async item =>
                 {
-                    var userManagementUrl = $"{_urls.UserManagementApi}{UrlsConfig.UserManagementOperations.GetUserProfileById(item.Id.ToString())}";
-                    Log.Debug("Fetching profile for user ID: {id}", item.Id);
+                    var user = await _userCache.GetUserAsync(item.Id);
+                    item.Status = searchType == SearchType.community ? (UserStatus)item.Status : UserStatus.Connected;
+                    item.Name = user.Name;
+                    item.Email = user.Email;
+                    item.IsActive = user.IsActive;
+                    item.ImageUrl = user.ImageUrl;
+                    item.BusinessCompanyPosition = user.BusinessCompanyPosition;
+                    item.BusinessCompanyName = user.BusinessCompanyName;
 
-                    var userManagementResponse = await _apiClient.GetAsync(userManagementUrl).ConfigureAwait(false);
-                    var status = item.Status;
+                    //var userManagementUrl = $"{_urls.UserManagementApi}{UrlsConfig.UserManagementOperations.GetUserProfileById(item.Id.ToString())}";
+                    //Log.Debug("Fetching profile for user ID: {id}", item.Id);
 
-                    if (!userManagementResponse.IsSuccessStatusCode)
-                    {
-                        var responseContent = await userManagementResponse.Content.ReadAsStringAsync();
-                        Log.Error("Failed to retrieve users. Status Code: {statusCode}, Response: {responseContent}",
-                                  userManagementResponse.StatusCode, responseContent);
-                        throw new HttpRequestException($"Error retrieving users: {responseContent}");
-                    }
-                    else
-                    {
-                        var userProfileData = await DeserializeResponseAsync<ApiResponse<UserProfileData>>(userManagementResponse).ConfigureAwait(false);
-                        item = userProfileData.Data;
-                        item.Status = searchType == SearchType.community ? (UserStatus)status : UserStatus.Connected;
-                        userManagementResponse.EnsureSuccessStatusCode();
-                    }
-                    
-                    //item.Name = userProfileData.Data.Name;
-                    //item.CreatedOn = userProfileData.Data.CreatedOn;
+                    //var userManagementResponse = await _apiClient.GetAsync(userManagementUrl).ConfigureAwait(false);
+                    //var status = item.Status;
 
-                    //if(userProfileData.Data.BusinessCompanyId != null)
+                    //if (!userManagementResponse.IsSuccessStatusCode)
                     //{
-                    //    item.BusinessCompanyName = userProfileData.Data.BusinessCompanyName;
-                    //    item.BusinessCompanyPosition = userProfileData.Data.BusinessCompanyPosition;
+                    //    var responseContent = await userManagementResponse.Content.ReadAsStringAsync();
+                    //    Log.Error("Failed to retrieve users. Status Code: {statusCode}, Response: {responseContent}",
+                    //              userManagementResponse.StatusCode, responseContent);
+                    //    throw new HttpRequestException($"Error retrieving users: {responseContent}");
                     //}
-                    
+                    //else
+                    //{
+                    //    var userProfileData = await DeserializeResponseAsync<ApiResponse<UserProfileData>>(userManagementResponse).ConfigureAwait(false);
+                    //    item = userProfileData.Data;
+                    //    item.Status = searchType == SearchType.community ? (UserStatus)status : UserStatus.Connected;
+                    //    userManagementResponse.EnsureSuccessStatusCode();
+                    //}
+
+                    ////item.Name = userProfileData.Data.Name;
+                    ////item.CreatedOn = userProfileData.Data.CreatedOn;
+
+                    ////if(userProfileData.Data.BusinessCompanyId != null)
+                    ////{
+                    ////    item.BusinessCompanyName = userProfileData.Data.BusinessCompanyName;
+                    ////    item.BusinessCompanyPosition = userProfileData.Data.BusinessCompanyPosition;
+                    ////}
+
                     return item;
                 });
 

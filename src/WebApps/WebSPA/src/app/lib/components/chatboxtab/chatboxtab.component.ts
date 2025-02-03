@@ -1,11 +1,12 @@
-import { AfterViewInit, Component, ElementRef, OnInit, ViewChild } from '@angular/core';
+import { AfterViewInit, ChangeDetectorRef, Component, ElementRef, OnInit, ViewChild } from '@angular/core';
 import { MessagingService, ErrorHandlerService } from '@lib/services';
-import { ConnectedUser, NetworkChatPayload, Message, MessagePayload } from '@lib/interfaces';
+import { ConnectedUser, NetworkChatPayload, Message, MessagePayload, NetworkItem } from '@lib/interfaces';
 import { SignalrService } from '@lib/services';
 import { FormsModule } from '@angular/forms';
 import { CommonModule } from '@angular/common';
 import { storage } from '@lib/utils';
-import { BehaviorSubject } from 'rxjs';
+import { BehaviorSubject, map } from 'rxjs';
+import moment from 'moment';
 
 @Component({
   selector: 'app-chatboxtab',
@@ -16,16 +17,49 @@ import { BehaviorSubject } from 'rxjs';
 })
 export class ChatboxtabComponent implements OnInit, AfterViewInit {
   isLoading = false;
-  isCollapsed = true;
+  isCollapsed = false;
   currentPage = 1;
   itemsPerPage = 12;
   totalItems = 0;
   totalPages = Math.ceil(this.totalItems / this.itemsPerPage);
   currentUserId = storage.getUserId();
-  activeUser: ConnectedUser | null = null;
-  newMessage: string = '';
+  activeUser: ConnectedUser | NetworkItem | null = null;
+  newMessage = '';
   private chatSubject = new BehaviorSubject<Message[]>([]);
-  chat$ = this.chatSubject.asObservable();
+  chat$ = this.chatSubject.asObservable().pipe(
+    map(messages => {
+      // Group messages by date
+      const grouped = messages.reduce((acc: any, message) => {
+        const date = moment(message.createdAt).startOf('day').format('YYYY-MM-DD');
+        if (!acc[date]) {
+          acc[date] = [];
+        }
+        acc[date].push(message);
+        return acc;
+      }, {});
+
+      // Convert grouped object into an array with labels
+      return Object.keys(grouped).map(date => {
+        let label;
+        const today = moment().startOf('day');
+        const yesterday = moment().subtract(1, 'days').startOf('day');
+
+        if (moment(date).isSame(today, 'day')) {
+          label = 'Today';
+        } else if (moment(date).isSame(yesterday, 'day')) {
+          label = 'Yesterday';
+        } else {
+          label = moment(date).format('DD MMM YYYY');
+        }
+
+        return {
+          date,
+          label,
+          messages: grouped[date],
+        };
+      });
+    }),
+  );
   @ViewChild('contentContainer', { static: false }) contentContainer!: ElementRef;
   isContentOverflowing = false;
 
@@ -33,9 +67,10 @@ export class ChatboxtabComponent implements OnInit, AfterViewInit {
     private messagingService: MessagingService,
     private _errorHandler: ErrorHandlerService,
     private _signalrService: SignalrService,
+    private cdr: ChangeDetectorRef, // Inject ChangeDetectorRef
   ) {}
 
-  ngOnInit() {
+  ngOnInit(): void {
     // Listen to events from the Network Hub
     this._signalrService.onNetworkEvent('ReceiveMessage', message => {
       const currentChat = this.chatSubject.getValue();
@@ -56,6 +91,8 @@ export class ChatboxtabComponent implements OnInit, AfterViewInit {
       this.chatSubject.next([]);
       this.currentPage = 1;
       this.activeUser = user;
+      this.cdr.detectChanges();
+
       if (user) {
         const payload: NetworkChatPayload = {
           userId: storage.getUserId(),
@@ -118,12 +155,13 @@ export class ChatboxtabComponent implements OnInit, AfterViewInit {
       this.messagingService.getUserMessages(payload).subscribe({
         next: response => {
           if (response.data) {
+            console.log('getUserMessages', this.activeUser);
             const updatedChat = [...response.data.reverse(), ...this.chatSubject.getValue()];
-              this.chatSubject.next(updatedChat);
-              this.totalItems = response.totalRecords;
-              this.currentPage = response.pageNumber;
-              this.totalPages = Math.ceil(this.totalItems / this.itemsPerPage);
-              this.isLoading = false;
+            this.chatSubject.next(updatedChat);
+            this.totalItems = response.totalRecords;
+            this.currentPage = response.pageNumber;
+            this.totalPages = Math.ceil(this.totalItems / this.itemsPerPage);
+            this.isLoading = false;
           }
         },
         error: err => {
@@ -134,7 +172,7 @@ export class ChatboxtabComponent implements OnInit, AfterViewInit {
     }
   }
 
-  onSendMessage() {
+  onSendMessage(): void {
     if (this.activeUser && this.newMessage.trim()) {
       const payload: MessagePayload = {
         senderId: this.currentUserId,
@@ -145,7 +183,7 @@ export class ChatboxtabComponent implements OnInit, AfterViewInit {
       };
 
       this.messagingService.sendMessage(payload).subscribe({
-        next: response => {
+        next: () => {
           const currentChat = this.chatSubject.getValue();
           this.chatSubject.next([
             ...currentChat,
@@ -177,7 +215,7 @@ export class ChatboxtabComponent implements OnInit, AfterViewInit {
     }
   }
 
-  toggleCollapse() {
+  toggleCollapse(): void {
     this.isCollapsed = !this.isCollapsed;
     // Scroll to the bottom of the chatbox
     setTimeout(() => {
@@ -185,7 +223,7 @@ export class ChatboxtabComponent implements OnInit, AfterViewInit {
     }, 0);
   }
 
-  closeChat() {
+  closeChat(): void {
     this.messagingService.setChatWindowState();
   }
 }

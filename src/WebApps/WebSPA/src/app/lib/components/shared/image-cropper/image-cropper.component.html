@@ -21,9 +21,10 @@
 
   <!-- Image Cropper Section -->
   @if(imageChangedEvent){
+  <!-- [aspectRatio]="1 / 1" -->
   <image-cropper
     [imageChangedEvent]="imageChangedEvent"
-    [aspectRatio]="1 / 1"
+    class="img-cropper"
     [roundCropper]="true"
     format="png"
     (imageCropped)="onImageCropped($event)"

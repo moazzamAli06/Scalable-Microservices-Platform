@@ -13,8 +13,7 @@ export class NetworkService {
 
   getNetwork(payload: NetworkPayload): Observable<ApiResponse<NetworkResponse>> {
     return this.http.get<ApiResponse<NetworkResponse>>(
-      `${environment.API_BASE_URL}/agg/network/${payload.userId}?query=${payload.query}&pageNumber=${payload.pageNumber}&pageSize=${payload.pageSize}
-      &orderType=${payload.orderType}&searchType=${payload.searchType}`,
+      `${environment.API_BASE_URL}/agg/network/${payload.userId}?query=${payload.query}&pageNumber=${payload.pageNumber}&pageSize=${payload.pageSize}&orderType=${payload.orderType}&searchType=${payload.searchType}`,
     );
   }
 

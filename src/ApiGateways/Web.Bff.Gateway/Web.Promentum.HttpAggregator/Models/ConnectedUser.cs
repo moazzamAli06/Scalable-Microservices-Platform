@@ -6,6 +6,10 @@
         public string Email { get; set; }
         public string Name { get; set; }
         public string? ImageUrl { get; set; }
+        public string? BusinessCompanyName { get; set; }
+        public string? BusinessCompanyPosition { get; set; }
+        public Guid? LastMessageSenderId { get; set; }
+        public int UnreadMessageCount { get; set; }
         public string LastMessage { get; set; }
         public bool IsActive { get; set; }
         public OnlineStatus? Status { get; set; }

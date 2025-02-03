@@ -11,12 +11,6 @@ using Org.BouncyCastle.Crypto;
 using Polly;
 using Promentum.Shared.Common.Constant;
 using Promentum.Shared.Common.Exceptions;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Runtime.Serialization.Json;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace Network.Infrastructure.Services
 {
@@ -161,7 +155,7 @@ namespace Network.Infrastructure.Services
                 throw new ApiException(ResponseMessages.ErrorSearchUser, 500);
             }
         }
-        public async Task<PagedResponse<UserDto>> GetConnectedUsersAsync(Guid userId, int pageNumber, int pageSize, string? query)
+        public async Task<NetworkPagedResponse<UserDto>> GetConnectedUsersAsync(Guid userId, int pageNumber, int pageSize, string? query)
         {
             try
             {
@@ -175,8 +169,11 @@ namespace Network.Infrastructure.Services
                             .Where(m => (m.SenderId == userId && m.ReceiverId == c.ConnecetedUserId) ||
                                         (m.SenderId == c.ConnecetedUserId && m.ReceiverId == userId))
                             .OrderByDescending(m => m.CreatedAt)
-                            .Select(m => new { LastConversationTime = m.CreatedAt, LastConversationMessage = m.MessageText })
-                            .FirstOrDefault() // Last conversation time
+                            .Select(m => new { SenderId = m.SenderId, LastConversationTime = m.CreatedAt, LastConversationMessage = m.MessageText })
+                            .FirstOrDefault(), // Last conversation time
+                        UnreadMessageCount = _context.Messages
+                            .Where(m => (m.SenderId == userId && m.ReceiverId == c.ConnecetedUserId && !m.IsRead) ||
+                                        (m.SenderId == c.ConnecetedUserId && m.ReceiverId == userId && !m.IsRead)).Count()
                     });
 
                 // Apply query filter if the query is not null or empty
@@ -193,15 +190,18 @@ namespace Network.Infrastructure.Services
                         Id = c.ConnectedUser.Id,
                         Name = c.ConnectedUser.Name,
                         Email = c.ConnectedUser.Email,
+                        LastMessageSenderId = c.LastConversation != null ? c.LastConversation.SenderId : null,
                         LastMessage = c.LastConversation.LastConversationMessage,
-                        LastConversationTime = c.LastConversation.LastConversationTime
+                        LastConversationTime = c.LastConversation.LastConversationTime,
+                        UnreadMessageCount = c.UnreadMessageCount
                     })
                     .ToListAsync();
 
                 var totalRecords = connectedUsers.Count;
                 var pagedUsers = connectedUsers.Skip((pageNumber - 1) * pageSize).Take(pageSize).ToList();
-
-                return new PagedResponse<UserDto>(pagedUsers, pageNumber, pageSize, totalRecords);
+                var unreadMessageCount = connectedUsers.Sum(x => x.UnreadMessageCount);
+                
+                return new NetworkPagedResponse<UserDto>(pagedUsers.OrderByDescending(x => x.LastConversationTime), pageNumber, pageSize, totalRecords, unreadMessageCount);
             }
             catch (Exception ex)
             {

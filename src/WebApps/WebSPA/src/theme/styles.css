@@ -16,14 +16,21 @@
 @import './03-utilities/border.css';
 @import './primeng/styles.css';
 
-
 /* color utilities */
-.bg--gray--400{
-  background: #f4f3f3;;
+.bg--gray--400 {
+  background: #f4f3f3;
 }
-.bg--light--sky{
-    background: #9cb6e14e;
+.bg--light--sky {
+  background: #9cb6e14e;
 }
-.bg--light--dutch{
-  background: #E5D6B6;
+.bg--light--dutch {
+  background: #e5d6b6;
+}
+
+.img-cropper .ngx-ic-cropper {
+  margin-left: 0 !important;
+}
+
+.community-container .user-card {
+  height: 85px;
 }

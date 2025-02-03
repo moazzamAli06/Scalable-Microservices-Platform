@@ -3,22 +3,24 @@
   <!-- Community Header -->
 
   <div style="color: #204c93" class="community-header mb-2 flex flex-row-reverse">
-    <svg
-      xmlns="http://www.w3.org/2000/svg"
-      fill="none"
-      viewBox="0 0 24 24"
-      stroke-width="1.5"
-      stroke="currentColor"
-      class="size-6"
-    >
-      <path stroke-linecap="round" stroke-linejoin="round" d="M17.25 8.25 21 12m0 0-3.75 3.75M21 12H3" />
-    </svg>
-    <div class="mr-2 font-semibold">Explore all</div>
+    <a [routerLink]="'/settings/network'" class="flex">
+      <div class="mr-2 font-semibold">Explore all</div>
+      <svg
+        xmlns="http://www.w3.org/2000/svg"
+        fill="none"
+        viewBox="0 0 24 24"
+        stroke-width="1.5"
+        stroke="currentColor"
+        class="size-6"
+      >
+        <path stroke-linecap="round" stroke-linejoin="round" d="M17.25 8.25 21 12m0 0-3.75 3.75M21 12H3" />
+      </svg>
+    </a>
   </div>
 
   <!-- Search Bar -->
   <div class="search-bar">
-    <input style="font-size: 12px" type="text" placeholder="Search" />
+    <input style="font-size: 12px" [value]="search" (input)="onSearchInput($event)" type="text" placeholder="Search" />
     <button>
       <svg
         style="color: #204c93"
@@ -42,141 +44,39 @@
   <div class="tab-options-wrapper">
     <div class="tab-options relative flex justify-between py-2">
       <!-- All Tab -->
-      <button (click)="setTab('all')" [class.active-tab]="activeTab === 'all'" class="tab-button">My network</button>
+      <button (click)="setTab(1)" [class.active-tab]="searchType === 1" class="tab-button">My network</button>
 
       <!-- Unread Tab -->
-      <button (click)="setTab('unread')" [class.active-tab]="activeTab === 'unread'" class="tab-button">
-        Others
-      </button>
+      <button (click)="setTab(0)" [class.active-tab]="searchType === 0" class="tab-button">Others</button>
 
       <!-- Active Tab Indicator -->
       <div
-        class="active-tab-indicator absolute bottom-0 bg-primary h-1 transition-all duration-300"
+        class="active-tab-indicator absolute bottom-0 h-1 bg-primary transition-all duration-300"
         [ngStyle]="{
-          left: activeTab === 'all' ? '0' : '50%',
+          left: searchType === 1 ? '0' : '50%',
           width: '50%'
         }"
       ></div>
     </div>
   </div>
 
-    <app-user-card
-      *ngFor="let user of users"
-      [profileImage]="user.profileImage"
-      [userName]="user.userName"
-      [jobTitle]="user.jobTitle"
-      [companyName]="user.companyName"
-    ></app-user-card>
-  
-
-  <!-- <div class="mb-2 flex-grow rounded-lg bg-lightAccent px-3 py-3">
-    <div class="flex flex-row items-center justify-between">
-      <div class="flex flex-row items-center gap-2">
-        <span><img src="https://picsum.photos/200" alt="User Profile" class="h-16 w-16 rounded-full" /></span>
-
-        <div class="flex flex-col gap-1">
-          <h6 class="m-0 text-[15px] font-semibold text-black">Susse Chris</h6>
-          <p class="text-sm">CEO at <a href="#">Megasoft</a></p>
-        </div>
-      </div>
-      <div>
-        <app-button
-          [text]="'Message'"
-          [type]="'button'"
-          [dataCy]="'signup-button'"
-          [class]="
-            'py-1 px-4 font-semibold rounded text-primary outline-1 outline outline-primary btn-primary bg-white/0'
-          "
-        />
-      </div>
-    </div>
+  <div>
+    @if(isLoading){
+    <p class="flex items-center justify-center text-center">Loading...</p>
+    } @if(users.length > 0) {
+    <cdk-virtual-scroll-viewport itemSize="85" class="viewport h-96" (scrolledIndexChange)="onScroll()">
+      <app-user-card
+        *cdkVirtualFor="let user of users"
+        [user]="user"
+        [searchType]="searchType"
+        (onAccept)="accept($event)"
+        (onReject)="reject($event)"
+        [isLoading]="btnLoadingState[user.id]"
+        (onConnect)="sendInvite($event)"
+      ></app-user-card>
+    </cdk-virtual-scroll-viewport>
+    } @if(users.length === 0 && !isLoading) {
+    <p class="flex items-center justify-center text-center">No users found</p>
+    }
   </div>
-  <div class="mb-2 flex-grow rounded-lg bg-lightAccent px-3 py-3">
-    <div class="flex flex-row items-center justify-between">
-      <div class="flex flex-row items-center gap-2">
-        <span><img src="https://picsum.photos/200" alt="User Profile" class="h-16 w-16 rounded-full" /></span>
-
-        <div class="flex flex-col gap-1">
-          <h6 class="m-0 text-[15px] font-semibold text-black">Susse Chris</h6>
-          <p class="text-sm">CEO at <a href="#">Megasoft</a></p>
-        </div>
-      </div>
-      <div>
-        <app-button
-          [text]="'Message'"
-          [type]="'button'"
-          [dataCy]="'signup-button'"
-          [class]="
-            'py-1 px-4 font-semibold rounded text-primary outline-1 outline outline-primary btn-primary bg-white/0'
-          "
-        />
-      </div>
-    </div>
-  </div>
-  <div class="mb-2 flex-grow rounded-lg bg-lightAccent px-3 py-3">
-    <div class="flex flex-row items-center justify-between">
-      <div class="flex flex-row items-center gap-2">
-        <span><img src="https://picsum.photos/200" alt="User Profile" class="h-16 w-16 rounded-full" /></span>
-
-        <div class="flex flex-col gap-1">
-          <h6 class="m-0 text-[15px] font-semibold text-black">Susse Chris</h6>
-          <p class="text-sm">CEO at <a href="#">Megasoft</a></p>
-        </div>
-      </div>
-      <div>
-        <app-button
-          [text]="'Message'"
-          [type]="'button'"
-          [dataCy]="'signup-button'"
-          [class]="
-            'py-1 px-4 font-semibold rounded text-primary outline-1 outline outline-primary btn-primary bg-white/0'
-          "
-        />
-      </div>
-    </div>
-  </div>
-  <div class="mb-2 flex-grow rounded-lg bg-lightAccent px-3 py-3">
-    <div class="flex flex-row items-center justify-between">
-      <div class="flex flex-row items-center gap-2">
-        <span><img src="https://picsum.photos/200" alt="User Profile" class="h-16 w-16 rounded-full" /></span>
-
-        <div class="flex flex-col gap-1">
-          <h6 class="m-0 text-[15px] font-semibold text-black">Susse Chris</h6>
-          <p class="text-sm">CEO at <a href="#">Megasoft</a></p>
-        </div>
-      </div>
-      <div>
-        <app-button
-          [text]="'Message'"
-          [type]="'button'"
-          [dataCy]="'signup-button'"
-          [class]="
-            'py-1 px-4 font-semibold rounded text-primary outline-1 outline outline-primary btn-primary bg-white/0'
-          "
-        />
-      </div>
-    </div>
-  </div>
-  <div class="mb-2 flex-grow rounded-lg bg-lightAccent px-3 py-3">
-    <div class="flex flex-row items-center justify-between">
-      <div class="flex flex-row items-center gap-2">
-        <span><img src="https://picsum.photos/200" alt="User Profile" class="h-16 w-16 rounded-full" /></span>
-
-        <div class="flex flex-col gap-1">
-          <h6 class="m-0 text-[15px] font-semibold text-black">Susse Chris</h6>
-          <p class="text-sm">CEO at <a href="#">Megasoft</a></p>
-        </div>
-      </div>
-      <div>
-        <app-button
-          [text]="'Message'"
-          [type]="'button'"
-          [dataCy]="'signup-button'"
-          [class]="
-            'py-1 px-4 font-semibold rounded text-primary outline-1 outline outline-primary btn-primary bg-white/0'
-          "
-        />
-      </div>
-    </div>
-  </div> -->
 </div>

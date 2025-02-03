@@ -17,6 +17,7 @@ using Web.Promentum.HttpAggregator.Infrastructure;
 using Web.Promentum.HttpAggregator.Services;
 using Serilog;
 using Promentum.Shared.utility;
+using Promentum.Shared.Common.Contract;
 
 namespace Web.Promentum.HttpAggregator;
 
@@ -231,7 +232,8 @@ public static class ServiceCollectionExtensions
             return connectionMultiplexer.GetDatabase();
         });
 
-        services.AddSingleton<RedisCacheService>();
+        services.AddSingleton<IRedisUserManager, RedisCacheService>();
+        services.AddSingleton<ISignalrRedisCacheService, RedisCacheService>();
 
         return services;
     }
@@ -296,9 +298,9 @@ public static class PolicyHelper
 public class CacheUserStartupService : IHostedService
 {
     private readonly IAppDataService _appDataService;
-    private readonly RedisCacheService _redisCacheService;
+    private readonly IRedisUserManager _redisCacheService;
 
-    public CacheUserStartupService(IAppDataService appDataService, RedisCacheService redisCacheService)
+    public CacheUserStartupService(IAppDataService appDataService, IRedisUserManager redisCacheService)
     {
         _appDataService = appDataService;
         _redisCacheService = redisCacheService;

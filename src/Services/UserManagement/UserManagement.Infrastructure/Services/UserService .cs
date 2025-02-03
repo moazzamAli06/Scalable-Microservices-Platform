@@ -28,16 +28,19 @@ namespace UserManagement.Infrastructure.Services
         private readonly IStorageManagerService _storageManagerService;
         private readonly IMapper _mapper;
         private readonly ILogger<UserService> _logger;
+        private readonly IRedisUserManager _redisCache;
         private readonly IUserManagementIntegrationEventService _userManagementIntegrationEventService;
 
         public UserService(UserManagementDbContext context,
             IStorageManagerService storageManagerService,
             IMapper mapper, ILogger<UserService> logger,
+            IRedisUserManager redis,
             IUserManagementIntegrationEventService userManagementIntegrationEventService)
         {
             _context = context;
             _mapper = mapper;
             _logger = logger;
+            _redisCache = redis;
             _storageManagerService = storageManagerService;
             _userManagementIntegrationEventService = userManagementIntegrationEventService;
         }
@@ -108,6 +111,7 @@ namespace UserManagement.Infrastructure.Services
                     
 
                     results.Add(user);
+
                 }
                 return new PagedResponse<UserReponse>(results, pageNumber, pageSize, totalRecords);
             }
@@ -208,6 +212,19 @@ namespace UserManagement.Infrastructure.Services
                 user.ModifiedBy = model.Id;
 
                 await _context.SaveChangesAsync();
+                await _redisCache.UpdateUserAsync(new Promentum.Shared.utility.UserDto
+                {
+                    Id = user.Id,
+                    Name = model.Name,
+                    Email = model.Email,
+                    AdvisorId = model.AdvisorId,
+                    Bio = model.Bio,
+                    CreatedOn = user.CreatedOn,
+                    ImageUrl = user.ImageUrl,
+                    IsActive = user.IsActive,
+                    ModifiedOn = user.ModifiedOn,
+                    IsBusinessPartner = user.IsBusinessPartner
+                });
 
                 var result = _mapper.Map<UserReponse>(user);
                 return new ApiResponse<UserReponse>(true, ResponseMessages.UserUpdatedSuccessfully, result);
@@ -324,7 +341,13 @@ namespace UserManagement.Infrastructure.Services
                 // Update user's image URL and save changes
                 entity.ImageUrl = url;
                 await _context.SaveChangesAsync();
+                var cacheUser = await _redisCache.GetUserAsync(userId);
+                if (cacheUser != null)
+                {
+                    cacheUser.ImageUrl = entity.ImageUrl;
 
+                    await _redisCache.UpdateUserAsync(cacheUser);
+                }
                 return new ApiResponse<string>(true, "Profile image updated successfully", url);
             }
             catch (Exception ex)
@@ -342,7 +365,13 @@ namespace UserManagement.Infrastructure.Services
             if (entity != null)
             {
                 entity.ImageUrl = await _storageManagerService.DeleteImage(entity.ImageUrl) == true ? string.Empty : entity.ImageUrl;
+                var cacheUser = await _redisCache.GetUserAsync(userId);
+                if (cacheUser != null)
+                {
+                    cacheUser.ImageUrl = entity.ImageUrl;
 
+                    await _redisCache.UpdateUserAsync(cacheUser);
+                }
                 return await _context.SaveChangesAsync() > 0 ? new ApiResponse<bool>(true, "User profile image deleted.", true) : new ApiResponse<bool>(false, "Failed to delete image", false);
             }
             return new ApiResponse<bool>(false, "Failed to delete image", false);
