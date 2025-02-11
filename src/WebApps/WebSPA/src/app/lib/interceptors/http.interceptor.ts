@@ -25,8 +25,8 @@ export const HttpInterceptorService: HttpInterceptorFn = (
         message = 'Network error. Please try again later.';
       } else if (error.status >= 500) {
         message = 'Server error. Please try again later.';
-      } else if (error.status >= 400 && error.status !== 401) {
-        message = 'You are not authorized to access this resource.';
+      } else if (error.status === 409) {
+        message = 'User already exists. Please try again with a different email address.';
       } else if (error.status === 401) {
         if (!req.url.includes('/auth/Account/refresh-token')) {
           if (!isRefreshing) {
@@ -81,6 +81,8 @@ export const HttpInterceptorService: HttpInterceptorFn = (
         } else {
           message = 'You are not authorized to access this resource.';
         }
+      } else if (error.status >= 400 && error.status !== 401) {
+        message = 'You are not authorized to access this resource.';
       }
 
       // Assuming you have an instance of AlertService here; you may need to handle this differently
