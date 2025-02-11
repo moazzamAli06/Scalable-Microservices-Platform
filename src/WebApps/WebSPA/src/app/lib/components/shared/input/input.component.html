@@ -65,4 +65,7 @@
   <small class="block font-medium" *ngIf="controlDir.control?.errors?.['invalidUrl']">
     {{ 'auth.formErrors.invalidUrl' | translate }}
   </small>
+  <small class="block font-medium" *ngIf="controlDir.control?.errors?.['strictEmail']">
+    {{ 'auth.formErrors.invalid' | translate }}
+  </small>
 </div>

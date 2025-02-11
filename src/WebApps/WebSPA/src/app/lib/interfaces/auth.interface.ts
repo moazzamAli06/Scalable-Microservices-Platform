@@ -19,6 +19,7 @@ export interface AuthResponse {
   message: string;
   statusCode: number;
   errors: string[] | null;
+  detail?: string;
   data: {
     accessToken: string;
     refreshToken: string;
