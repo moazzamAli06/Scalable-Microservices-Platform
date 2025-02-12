@@ -41,6 +41,9 @@ FROM node:22.9.0 AS builder
 # Set the working directory
 WORKDIR /app
 
+# Install the Angular CLI globally
+RUN npm install -g @angular/cli
+
 # Copy package.json and lock files to the working directory
 COPY ["src/WebApps/WebSPA/package.json", "src/WebApps/WebSPA/package-lock.json*", "src/WebApps/WebSPA/npm-shrinkwrap.json*", "./"]
 
