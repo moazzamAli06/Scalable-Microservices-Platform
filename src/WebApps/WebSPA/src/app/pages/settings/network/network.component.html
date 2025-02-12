@@ -69,94 +69,96 @@
         @if(isLoading){
         <app-skeleton-loader type="card" for="network" class="w-full" [count]="itemsPerPage"></app-skeleton-loader>
         }@else{ @if(totalItems > 0){
-        <div class="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
-          @for (item of networkRecords; track $index) {
-          <!-- Single Community -->
-          <div class="rounded-lg bg-lightAccent px-3 py-3">
-            <div class="flex flex-row items-center justify-between">
-              <div class="flex flex-row items-center gap-2">
-                <span class="w-16"
-                  ><img
-                    [src]="item.imageUrl ? item.imageUrl : 'assets/images/user-placeholder.svg'"
-                    [alt]="item.name ?? ''"
-                    class="w-full rounded-full"
-                /></span>
+        <div class="w-full">
+          <div class="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
+            @for (item of networkRecords; track $index) {
+            <!-- Single Community -->
+            <div class="rounded-lg bg-lightAccent px-3 py-3">
+              <div class="flex flex-row items-center justify-between">
+                <div class="flex flex-row items-center gap-2">
+                  <span class="w-16"
+                    ><img
+                      [src]="item.imageUrl ? item.imageUrl : 'assets/images/user-placeholder.svg'"
+                      [alt]="item.name ?? ''"
+                      class="w-full rounded-full"
+                  /></span>
 
-                <div class="flex flex-col gap-1 capitalize">
-                  <h6 class="m-0 text-[15px] font-semibold text-black">{{ item.name ?? '' }}</h6>
-                  <p class="text-sm italic">
-                    {{ item.headline }} @if(item.businessCompanyName){ <span class="lowercase">at </span>
-                    <a href="#" class="text-primary">{{ item.businessCompanyName }}</a
-                    >}
-                  </p>
+                  <div class="flex flex-col gap-1 capitalize">
+                    <h6 class="m-0 text-[15px] font-semibold text-black">{{ item.name ?? '' }}</h6>
+                    <p class="text-sm italic">
+                      {{ item.headline }} @if(item.businessCompanyName){ <span class="lowercase">at </span>
+                      <a href="#" class="text-primary">{{ item.businessCompanyName }}</a
+                      >}
+                    </p>
+                  </div>
                 </div>
-              </div>
-              <div>
-                @if(networkType === searchType.Community){ @switch (item.status) { @case (0) {
-                <app-button
-                  [text]="'auth.profile.network.connect' | translate"
-                  [type]="'button'"
-                  [dataCy]="'signup-button'"
-                  (click)="sendInvite(item.id)"
-                  [isLoading]="btnLoadingState[item.id]"
-                  [loaderClass]="'border-primary'"
-                  [class]="
-                    'py-1 px-4 font-semibold rounded text-primary outline-1 outline outline-primary btn-primary bg-white/0'
-                  "
-                />
-                } @case (1) {
-                <app-button
-                  [text]="'auth.profile.network.chatBtn' | translate"
-                  [type]="'button'"
-                  (click)="openChat(item)"
-                  [dataCy]="'signup-button'"
-                  [class]="
-                    'py-1 px-4 font-semibold rounded text-primary outline-1 outline outline-primary btn-primary bg-white/0'
-                  "
-                />
-
-                } @case(2) {
-                <app-button
-                  [text]="'auth.profile.network.invited' | translate"
-                  [type]="'button'"
-                  [disabled]="true"
-                  [dataCy]="'signup-button'"
-                  [class]="
-                    'py-1 px-4 font-semibold rounded text-gray outline-1 outline outline-gray btn-primary bg-white/0'
-                  "
-                />
-                } @case(3) {
-                <div class="mt-2 flex items-center gap-2">
+                <div>
+                  @if(networkType === searchType.Community){ @switch (item.status) { @case (0) {
                   <app-button
-                    [text]="'Accept'"
+                    [text]="'auth.profile.network.connect' | translate"
                     [type]="'button'"
                     [dataCy]="'signup-button'"
-                    (click)="accept(item.id)"
+                    (click)="sendInvite(item.id)"
                     [isLoading]="btnLoadingState[item.id]"
-                    [class]="'py-2 px-4 font-semibold text-sm rounded-xl text-white btn-primary'"
+                    [loaderClass]="'border-primary'"
+                    [class]="
+                      'py-1 px-4 font-semibold rounded text-primary outline-1 outline outline-primary btn-primary bg-white/0'
+                    "
                   />
-                  <span
-                    class="icon-[maki--cross] cursor-pointer text-primary"
-                    style="width: 15px; height: 15px"
-                    (click)="reject(item.id)"
-                  ></span>
+                  } @case (1) {
+                  <app-button
+                    [text]="'auth.profile.network.chatBtn' | translate"
+                    [type]="'button'"
+                    (click)="openChat(item)"
+                    [dataCy]="'signup-button'"
+                    [class]="
+                      'py-1 px-4 font-semibold rounded text-primary outline-1 outline outline-primary btn-primary bg-white/0'
+                    "
+                  />
+
+                  } @case(2) {
+                  <app-button
+                    [text]="'auth.profile.network.invited' | translate"
+                    [type]="'button'"
+                    [disabled]="true"
+                    [dataCy]="'signup-button'"
+                    [class]="
+                      'py-1 px-4 font-semibold rounded text-gray outline-1 outline outline-gray btn-primary bg-white/0'
+                    "
+                  />
+                  } @case(3) {
+                  <div class="mt-2 flex items-center gap-2">
+                    <app-button
+                      [text]="'Accept'"
+                      [type]="'button'"
+                      [dataCy]="'signup-button'"
+                      (click)="accept(item.id)"
+                      [isLoading]="btnLoadingState[item.id]"
+                      [class]="'py-2 px-4 font-semibold text-sm rounded-xl text-white btn-primary'"
+                    />
+                    <span
+                      class="icon-[maki--cross] cursor-pointer text-primary"
+                      style="width: 15px; height: 15px"
+                      (click)="reject(item.id)"
+                    ></span>
+                  </div>
+                  } } }@else {
+                  <app-button
+                    [text]="'auth.profile.network.chatBtn' | translate"
+                    [type]="'button'"
+                    [dataCy]="'signup-button'"
+                    (click)="openChat(item)"
+                    [class]="
+                      'py-1 px-4 font-semibold rounded text-primary outline-1 outline outline-primary btn-primary bg-white/0'
+                    "
+                  />
+                  }
                 </div>
-                } } }@else {
-                <app-button
-                  [text]="'auth.profile.network.chatBtn' | translate"
-                  [type]="'button'"
-                  [dataCy]="'signup-button'"
-                  (click)="openChat(item)"
-                  [class]="
-                    'py-1 px-4 font-semibold rounded text-primary outline-1 outline outline-primary btn-primary bg-white/0'
-                  "
-                />
-                }
               </div>
             </div>
-          </div>
 
-          }
+            }
+          </div>
         </div>
         } @else {
         <p class="w-full text-center">No records found</p>

@@ -45,7 +45,7 @@ WORKDIR /app
 COPY ["src/WebApps/WebSPA/package.json", "src/WebApps/WebSPA/package-lock.json*", "src/WebApps/WebSPA/npm-shrinkwrap.json*", "./"]
 
 # Install dependencies
-RUN npm install
+RUN npm install --legacy-peer-deps
 
 # Copy the Angular workspace configuration files
 COPY ["src/WebApps/WebSPA/angular.json", "src/WebApps/WebSPA/tsconfig.json", "src/WebApps/WebSPA/tsconfig.app.json", "./"]
@@ -62,7 +62,6 @@ RUN if [ "$ENVIRONMENT" = "development" ]; then \
     else \
       npm run build:prod; \
     fi
-
 # ===================================================================================================
 # ===================================================================================================
 # Stage 3: Serve the production build with NGINX

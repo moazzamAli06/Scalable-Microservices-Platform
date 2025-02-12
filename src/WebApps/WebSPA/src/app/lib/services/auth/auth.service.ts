@@ -13,6 +13,7 @@ import {
 } from '../../interfaces/auth.interface';
 
 import { User } from '../../interfaces/user.interface';
+import { UserService } from '../user/user.service';
 
 @Injectable({
   providedIn: 'root',
@@ -20,7 +21,7 @@ import { User } from '../../interfaces/user.interface';
 export class AuthService {
   isAuthenticated$ = new BehaviorSubject<boolean>(!!storage.getItem('appSession'));
 
-  constructor(private http: HttpClient) {}
+  constructor(private http: HttpClient, private userService: UserService) {}
 
   get isAuthenticated(): boolean {
     return this.isAuthenticated$.getValue();
@@ -64,6 +65,7 @@ export class AuthService {
     storage.removeItem('appSession');
     storage.removeItem('userInfo');
     this.isAuthenticated$.next(false);
+    this.userService.userSubject.next(null);
     this.http.post(`${environment.API_BASE_URL}/auth/Account/logout`, { SessionId: sessionId }).subscribe();
   }
 }

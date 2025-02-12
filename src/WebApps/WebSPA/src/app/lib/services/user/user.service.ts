@@ -11,7 +11,7 @@ import { BehaviorSubject, catchError, Observable, of, tap } from 'rxjs';
   providedIn: 'root',
 })
 export class UserService {
-  private userSubject = new BehaviorSubject<UserProfile | null>(null);
+  userSubject = new BehaviorSubject<UserProfile | null>(null);
   user$ = this.userSubject.asObservable();
   constructor(private http: HttpClient) {}
 

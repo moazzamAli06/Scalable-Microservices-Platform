@@ -33,7 +33,12 @@ export class LoginComponent {
   alertMessage = '';
   alertType: 'success' | 'error' | 'warning' = 'success';
 
-  constructor(private _fb: FormBuilder, private _router: Router, private _authService: AuthService, private signalrService: SignalrService) {
+  constructor(
+    private _fb: FormBuilder,
+    private _router: Router,
+    private _authService: AuthService,
+    private signalrService: SignalrService,
+  ) {
     this.loginForm = this._fb.group({
       email: ['', [Validators.required, Validators.email]],
       password: ['', [Validators.required, Validators.maxLength(20)]],
