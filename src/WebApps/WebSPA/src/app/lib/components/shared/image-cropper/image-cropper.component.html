@@ -31,20 +31,20 @@
   ></image-cropper>
   }
 
-  <p-footer class="mt-4 flex flex-row justify-end gap-4">
+  <p-footer class="mt-4 flex flex-row justify-end gap-2 align-middle items-center">
     <app-button
       [text]="'Cancel'"
       [type]="'button'"
       (click)="onClose()"
       [dataCy]="'signup-button'"
-      [class]="'px-7 font-semibold text-primary btn-primary bg-white/0'"
+      [class]="'font-semibold text-primary btn-primary bg-white/0'"
     />
     <app-button
       [text]="'Save'"
       [type]="'butt'"
       (click)="saveCroppedImage()"
       [dataCy]="'signup-button'"
-      [class]="'px-7 font-semibold btn-primary'"
+      [class]="'px-5 py-2 font-semibold btn-primary'"
     />
   </p-footer>
 </p-dialog>

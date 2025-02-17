@@ -1,7 +1,7 @@
+<h5 class="text-2xl font-semibold text-primary mb-4 mt-1">{{ title }}</h5>
 <div [ngClass]="class" class="w-full rounded-lg p-6">
-  <div *ngIf="title || action" class="mb-3 flex justify-between justify-items-start gap-6">
+  <div *ngIf="title || action" class="mb-3 flex justify-end justify-items-start gap-6">
     <ng-container *ngIf="title">
-      <h4 class="mb-0 text-base font-bold text-primary">{{ title }}</h4>
     </ng-container>
     <a *ngIf="action && url" class="text-base text-primary" [routerLink]="url" [queryParams]="queryParams">
       {{ action }}</a
