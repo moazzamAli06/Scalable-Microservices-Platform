@@ -16,6 +16,7 @@
         class="mb-5 h-40 rounded-full border-2 border-black/30 object-cover mx-auto"
       />
       <div class="mt-2 text-center text-base">
+        @if(companyId){
         <button (click)="openImageCropper()" class="me-2 items-center space-x-2 rounded-lg bg-white p-2 shadow-sm">
           <svg
             xmlns="http://www.w3.org/2000/svg"
@@ -32,7 +33,7 @@
             />
           </svg>
         </button>
-        @if(companyProfileImage){
+        } @if(companyProfileImage){
         <button (click)="removeProfileImage()" class="me-2 items-center space-x-2 rounded-lg bg-white p-2 shadow-sm">
           <svg
             xmlns="http://www.w3.org/2000/svg"

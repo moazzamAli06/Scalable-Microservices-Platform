@@ -13,6 +13,7 @@ import { HeaderComponent } from '../header/header.component';
 import { PageTitleComponent } from '../page-title/page-title.component';
 import { Interest } from '@lib/interfaces';
 import { InterestsComponent } from '../interests/interests.component';
+import { MessagesModule } from 'primeng/messages';
 
 @Component({
   standalone: true,
@@ -26,6 +27,7 @@ import { InterestsComponent } from '../interests/interests.component';
     ButtonComponent,
     InputComponent,
     InterestsComponent,
+    MessagesModule,
   ],
   templateUrl: './register.component.html',
 })
@@ -52,7 +54,7 @@ export class RegisterComponent {
       {
         name: ['', [Validators.required, Validators.maxLength(50)]],
         company: ['', [Validators.maxLength(50)]],
-        email: ['', [Validators.required, Validators.email]],
+        email: ['', [Validators.required, formValidations.strictEmailValidator]],
         password: ['', [Validators.required, Validators.maxLength(20), formValidations.passwordValidator()]],
         confirmPassword: ['', Validators.required],
         terms: [false, Validators.requiredTrue],
