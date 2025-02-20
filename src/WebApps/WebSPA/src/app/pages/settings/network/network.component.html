@@ -59,7 +59,7 @@
           </div>
         </div>
       </app-card>
-      <app-card class="flex flex-wrap rounded-lg bg-white sm:shadow-none">
+      <app-card class="flex flex-wrap rounded-xl bg-white sm:shadow-none">
         @if(isLoading){
         <app-skeleton-loader type="card" for="network" class="w-full" [count]="itemsPerPage"></app-skeleton-loader>
         }@else{ @if(totalItems > 0){
@@ -67,7 +67,7 @@
           <div class="grid grid-cols-1 gap-8 md:grid-cols-2 lg:grid-cols-3">
             @for (item of networkRecords; track $index) {
             <!-- Single Community -->
-            <div class="rounded-lg bg-lightAccent px-4 py-4">
+            <div class="rounded-lg bg-lightAccent px-4 py-6">
               <div class="flex flex-row items-center justify-between">
                 <div class="flex flex-row items-center gap-2">
                   <span class="w-14"
@@ -96,7 +96,7 @@
                     [isLoading]="btnLoadingState[item.id]"
                     [loaderClass]="'border-primary'"
                     [class]="
-                      'py-1 px-4 font-semibold rounded text-primary outline-1 outline outline-primary btn-primary bg-white/0'
+                      'py-2 px-5 font-semibold rounded-lg text-primary outline-1 outline outline-primary btn-primary bg-white/0'
                     "
                   />
                   } @case (1) {
@@ -106,7 +106,7 @@
                     (click)="openChat(item)"
                     [dataCy]="'signup-button'"
                     [class]="
-                      'py-1 px-4 font-semibold rounded text-primary outline-1 outline outline-primary btn-primary bg-white/0'
+                      'py-2 px-5 font-semibold rounded-lg text-primary outline-1 outline outline-primary btn-primary bg-white/0'
                     "
                   />
 
@@ -117,7 +117,7 @@
                     [disabled]="true"
                     [dataCy]="'signup-button'"
                     [class]="
-                      'py-1 px-4 font-semibold rounded text-gray outline-1 outline outline-gray btn-primary bg-white/0'
+                      'py-2 px-5 font-semibold rounded-lg text-gray outline-1 outline outline-gray btn-primary bg-white/0'
                     "
                   />
                   } @case(3) {
@@ -128,7 +128,7 @@
                       [dataCy]="'signup-button'"
                       (click)="accept(item.id)"
                       [isLoading]="btnLoadingState[item.id]"
-                      [class]="'py-2 px-4 font-semibold text-sm rounded-xl text-white btn-primary'"
+                      [class]="'py-2 px-5 font-semibold text-sm rounded-lg text-white btn-primary'"
                     />
                     <span
                       class="icon-[maki--cross] cursor-pointer text-primary"
@@ -143,7 +143,7 @@
                     [dataCy]="'signup-button'"
                     (click)="openChat(item)"
                     [class]="
-                      'py-1 px-4 font-semibold rounded text-primary outline-1 outline outline-primary btn-primary bg-white/0'
+                      'py-2 px-5 font-semibold rounded-lg text-primary outline-1 outline outline-primary btn-primary bg-white/0'
                     "
                   />
                   }
@@ -155,7 +155,19 @@
           </div>
         </div>
         } @else {
-        <p class="w-full text-center">No records found</p>
+          <div class="w-full bg-white rounded-lg text-center p-4 h-[500px] flex flex-col justify-center items-center">
+            <div>
+              <h2 class="text-2xl font-bold text-gray-800 my-1">There is no one in your network right now.</h2>
+              <p class="text-sm text-gray-600 mb-6">
+                Start building your network.
+              </p>
+          
+              <button class="bg-[#204C93] text-white border-none px-5 py-2 text-base font-semibold rounded-lg cursor-pointer transition duration-300 hover:bg-[#274bb3]">
+                Find people
+              </button>
+            </div>
+          </div>
+          
         } @if (totalItems > 1 && totalPages > 1){
         <div class="mb-0 mt-14 flex w-full justify-center lg:mb-4">
           <app-pagination
