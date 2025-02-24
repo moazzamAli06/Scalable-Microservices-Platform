@@ -1,7 +1,11 @@
 <header class="bg-accent text-white">
   <div class="container mx-auto flex flex-wrap items-center justify-between p-4">
     <div class="flex items-center">
+      <a [routerLink]="'/'" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }" class="text-white"
+      >
       <img src="assets/images/light-logo.png" class="max-w-[120px] md:max-w-[150px] lg:max-w-40" alt="PROMENTUM" />
+      </a
+    >
       <nav class="main-nav ml-16 md:flex md:gap-12">
         <a [routerLink]="'/'" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }" class="text-white"
           >Dashboard</a
