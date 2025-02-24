@@ -94,7 +94,7 @@ namespace UserManagement.Infrastructure.Services
             {
                 var results = new List<UserReponse>();
                 _logger.LogInformation("Getting users from database");
-                var users = await _context.Users.Skip((pageNumber - 1) * pageSize).Take(pageSize).ToListAsync();
+                var users = await _context.Users.Include(x => x.Companies).Skip((pageNumber - 1) * pageSize).Take(pageSize).ToListAsync();
                 var totalRecords = await _context.Users.CountAsync();
                 //var result = _mapper.Map<IEnumerable<UserReponse>>(users);
 
@@ -108,7 +108,6 @@ namespace UserManagement.Infrastructure.Services
                         user.BusinessCompanyName = businessCompany?.Name;
                         user.BusinessCompanyPosition = businessCompany?.Position;
                     }
-                    
 
                     results.Add(user);
 
