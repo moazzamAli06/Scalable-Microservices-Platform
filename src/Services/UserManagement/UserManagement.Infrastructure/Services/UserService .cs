@@ -22,7 +22,7 @@ using UserManagement.Persistence;
 
 namespace UserManagement.Infrastructure.Services
 {
-    public class UserService : IUserService
+    public class UserService : IUserService, IAdvisorService
     {
         private readonly UserManagementDbContext _context;
         private readonly IStorageManagerService _storageManagerService;
@@ -377,5 +377,35 @@ namespace UserManagement.Infrastructure.Services
             return new ApiResponse<bool>(false, "Failed to delete image", false);
         }
 
+        public async Task<bool> AssignAdvisorAsync(Guid userId, Guid advisorId)
+        {
+            var user = await _context.Users.FindAsync(userId);
+            if (user == null)
+                throw new KeyNotFoundException("User not found.");
+
+            var advisor = await _context.Users
+                .FirstOrDefaultAsync(u => u.Id == advisorId);
+
+            if (advisor == null)
+                throw new InvalidOperationException("Advisor not found or not an advisor.");
+
+            user.AdvisorId = advisorId;
+            await _context.SaveChangesAsync();
+            return true;
+        }
+
+        public async Task<bool> RevokeAdvisorAsync(Guid userId)
+        {
+            var user = await _context.Users.FindAsync(userId);
+            if (user == null)
+                throw new KeyNotFoundException("User not found.");
+
+            if (user.AdvisorId == null)
+                throw new InvalidOperationException("User does not have an assigned advisor.");
+
+            user.AdvisorId = null;
+            await _context.SaveChangesAsync();
+            return true;
+        }
     }
 }

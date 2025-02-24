@@ -29,17 +29,17 @@ namespace Identity.Persistence.Seeds
                 throw new ArgumentException("Plan cannot be null or empty", nameof(plan));
             }
 
-            var role = plan.Split('-').FirstOrDefault();
+            var role = plan;
 
             return role switch
             {
-                nameof(EntrepreneurFree) => nameof(EntrepreneurFree),
-                nameof(EntrepreneurEssential) => nameof(EntrepreneurEssential),
-                nameof(EntrepreneurAdvanced) => nameof(EntrepreneurAdvanced),
-                nameof(EntrepreneurExtensive) => nameof(EntrepreneurExtensive),
-                nameof(Investor) => nameof(Investor),
-                nameof(BusinessPartner) => nameof(BusinessPartner),
-                nameof(Advisor) => nameof(Advisor),
+                var r when r == nameof(EntrepreneurFree).ToLowerInvariant() => nameof(EntrepreneurFree),
+                var r when r == nameof(EntrepreneurEssential).ToLowerInvariant() => nameof(EntrepreneurEssential),
+                var r when r == nameof(EntrepreneurAdvanced).ToLowerInvariant() => nameof(EntrepreneurAdvanced),
+                var r when r == nameof(EntrepreneurExtensive).ToLowerInvariant() => nameof(EntrepreneurExtensive),
+                var r when r == nameof(Investor).ToLowerInvariant() => nameof(Investor),
+                var r when r == nameof(BusinessPartner).ToLowerInvariant() => nameof(BusinessPartner),
+                var r when r == nameof(Advisor).ToLowerInvariant() => nameof(Advisor),
                 _ => throw new KeyNotFoundException($"No role found for the plan: {plan}"),
             };
         }
