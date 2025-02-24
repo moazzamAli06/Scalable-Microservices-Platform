@@ -36,7 +36,7 @@ namespace Notification.Infrastructure.IntegrationEvents.EventHandling
                 try
                 {
                     await _emailManagerService.SendEmailAsync(new Promentum.Shared.utility.MailRequest { recipientEmail = @event.Email, Body = @event.Content, Subject = "Forgot Password - Promentum" });
-                    _logger.LogInformation("User onboard eventual consistency complete.");
+                    _logger.LogInformation("Forgot password email sent.");
                 }
                 catch (Exception ex)
                 {

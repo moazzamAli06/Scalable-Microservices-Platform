@@ -2,6 +2,7 @@
 using HealthChecks.UI.Client;
 using Identity.API.Filters;
 using Identity.Application.Common.Handlers;
+using Identity.Application.Common.Mapping;
 using Identity.Infrastructure.Extensions;
 using Identity.Infrastructure.IntegrationEvents.EventHandling;
 using Identity.Infrastructure.IntegrationEvents.Events;
@@ -57,7 +58,7 @@ namespace Identity.API
             services.ConfigureVersion(ApiVersion.Default, true);
 
             // Configuring Auto mapper
-            services.ConfigureAutoMapper(AppDomain.CurrentDomain.GetAssemblies().GetType());
+            services.ConfigureAutoMapper(typeof(AutoMapperProfile));
 
             services.AddEventBus(Configuration);
             

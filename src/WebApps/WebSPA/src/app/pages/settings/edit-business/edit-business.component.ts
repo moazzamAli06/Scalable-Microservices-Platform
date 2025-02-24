@@ -1,23 +1,24 @@
 /* eslint-disable indent */
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { CommonModule } from '@angular/common';
-import { Component, OnInit, OnDestroy } from '@angular/core';
+import { Component, OnDestroy, OnInit } from '@angular/core';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
-import { RouterModule } from '@angular/router';
+import { ActivatedRoute, RouterModule } from '@angular/router';
 import { ButtonComponent } from '@lib/components/shared/button/button.component';
 import { CardComponent } from '@lib/components/shared/card/card.component';
+import { ImgCropperComponent } from '@lib/components/shared/image-cropper/image-cropper.component';
 import { InputComponent } from '@lib/components/shared/input/input.component';
+import { ViewToggleComponent } from '@lib/components/shared/view-toggle/view-toggle.component';
 import { countries } from '@lib/constants';
+import { CompanyIndustry, Industry, Service } from '@lib/interfaces';
 import { CompanyService, ErrorHandlerService, UserService } from '@lib/services';
 import { formValidations, storage } from '@lib/utils';
 import { TranslateModule } from '@ngx-translate/core';
-import { MultiSelectModule } from 'primeng/multiselect';
 import { DropdownModule } from 'primeng/dropdown';
-import { distinctUntilChanged, Subject, takeUntil, switchMap, of } from 'rxjs';
-import { CompanyIndustry, Industry, Service } from '@lib/interfaces';
-import { ActivatedRoute } from '@angular/router';
-import { ImgCropperComponent } from '@lib/components/shared/image-cropper/image-cropper.component';
 import { FloatLabelModule } from 'primeng/floatlabel';
+import { MultiSelectModule } from 'primeng/multiselect';
+import { distinctUntilChanged, of, Subject, switchMap, takeUntil } from 'rxjs';
+
 
 @Component({
   standalone: true,
@@ -27,6 +28,7 @@ import { FloatLabelModule } from 'primeng/floatlabel';
     MultiSelectModule,
     TranslateModule,
     CardComponent,
+    ViewToggleComponent,
     ReactiveFormsModule,
     ButtonComponent,
     InputComponent,
@@ -60,6 +62,9 @@ export class EditBusinessComponent implements OnInit, OnDestroy {
     this.businessForm = this._fb.group({
       name: ['', [Validators.maxLength(50)]],
       position: ['', [Validators.maxLength(50)]],
+      email: ['', [Validators.required, Validators.email]],
+      phoneNo: ['', [Validators.required, Validators.maxLength(10)]],
+      countryCode: ['+45'],
       address: [''],
       zipcode: ['', [Validators.maxLength(10)]],
       city: ['', [Validators.maxLength(10)]],
