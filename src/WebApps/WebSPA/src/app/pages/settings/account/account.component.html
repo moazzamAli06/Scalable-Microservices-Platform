@@ -362,8 +362,8 @@
       <a class="flex flex-col items-center text-center text-base text-primary" [routerLink]="[editHoldingProfileUrl]">
         <img
           [src]="
-            userProfileData.businessCompany.imageUrl
-              ? userProfileData.businessCompany.imageUrl
+            userProfileData.businessCompany?.imageUrl
+              ? userProfileData.businessCompany?.imageUrl
               : 'assets/images/company-placeholder.svg'
           "
           alt="Business Company Profile"
