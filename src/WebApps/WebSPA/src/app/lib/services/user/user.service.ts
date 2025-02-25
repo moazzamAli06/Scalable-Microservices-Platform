@@ -56,7 +56,16 @@ export class UserService {
     );
   }
 
-  getUserProfile(userId: string): Observable<UserProfileResponse> {
+  getUserProfile(userId: string, isPublicProfile: boolean): Observable<UserProfileResponse> {
+    if (isPublicProfile) {
+      // Otherwise, fetch data from the API and cache it
+      return this.http.get<UserProfileResponse>(`${environment.API_BASE_URL}/agg/userprofile/${userId}`).pipe(
+        catchError(error => {
+          console.error('Error fetching user profile:', error);
+          return of(null as unknown as UserProfileResponse); // Fallback in case of error
+        }),
+      );
+    }
     // Otherwise, fetch data from the API and cache it
     return this.http.get<UserProfileResponse>(`${environment.API_BASE_URL}/agg/userprofile/${userId}`).pipe(
       tap(userData => this.userSubject.next(userData.data.userInfo)), // Cache data
