@@ -68,6 +68,10 @@ function getUserEmail(): string {
   const decodedToken = decodeToken(storage.getItem('appSession')?.accessToken as string);
   return decodedToken['http://schemas.xmlsoap.org/ws/2005/05/identity/claims/emailaddress'];
 }
+function getUserRole(): string {
+  const decodedToken = decodeToken(storage.getItem('appSession')?.accessToken as string);
+  return decodedToken['http://schemas.microsoft.com/ws/2008/06/identity/claims/role'];
+}
 
 function getUserInfo(): UserProfile {
   return storage.getItem('userInfo') as UserProfile;
@@ -83,5 +87,6 @@ export const storage = {
   getUserId,
   getUserName,
   getUserEmail,
-  getUserInfo
+  getUserInfo,
+  getUserRole,
 };

@@ -42,6 +42,7 @@ export default {
         gray: '#8492a6',
         grayLight: '#f7f7f7',
         zinc: '#1e293b',
+        borderGray: '#8A8E95',
       },
     },
   },

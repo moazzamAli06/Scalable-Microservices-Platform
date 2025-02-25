@@ -1,3 +1,10 @@
+@if( userRole === userRoles.Advisor) {
+<div class="dashboard-layout">
+  <div class="community-section">
+    <app-communication-center></app-communication-center>
+  </div>
+</div>
+}@else {
 <div class="user-profile-section mb-5 grid grid-cols-2 gap-4">
   <div class="user-profile">
     <app-user-profile
@@ -30,4 +37,4 @@
     <app-advisor></app-advisor>
   </div>
 </div>
-
+}
