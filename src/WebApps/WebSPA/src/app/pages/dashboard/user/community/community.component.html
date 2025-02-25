@@ -76,10 +76,13 @@
       ></app-user-card>
     </cdk-virtual-scroll-viewport>
     } @if(users.length === 0 && !isLoading) {
-      <div class="flex flex-col items-center justify-center h-96">
-    <p class="flex items-center justify-center text-center mb-2">There is no one in your <br> network right now.</p>
-    <button class="action-button font-semibold">Find people</button>
-  </div>
+    <div class="flex h-96 flex-col items-center justify-center">
+      <p class="mb-2 flex items-center justify-center text-center">
+        There is no one in your <br />
+        network right now.
+      </p>
+      <button class="action-button font-semibold">Find people</button>
+    </div>
     }
   </div>
 </div>

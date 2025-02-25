@@ -12,6 +12,11 @@ export const routes: Routes = [
     loadComponent: async () => (await import('./account/account.component')).AccountComponent,
   },
   {
+    path: 'user/:id',
+    title: 'User Profile',
+    loadComponent: async () => (await import('./account/account.component')).AccountComponent,
+  },
+  {
     path: 'edit-profile',
     title: 'Edit Profile',
     loadComponent: async () => (await import('./edit-profile/edit-profile.component')).EditProfileComponent,

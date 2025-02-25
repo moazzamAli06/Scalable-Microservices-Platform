@@ -24,7 +24,7 @@ export const routes: Routes = [
   },
   {
     path: '',
-    loadComponent: async () => (await import('@pages/dashboard/dashboard/dashboard.component')).DashboardComponent,
+    loadComponent: async () => (await import('@pages/dashboard/user/dashboard/dashboard.component')).DashboardComponent,
     canMatch: [authGuard()],
   },
   {

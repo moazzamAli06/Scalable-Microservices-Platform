@@ -10,6 +10,7 @@ export interface User {
 }
 
 export interface UserProfile {
+  id: string;
   email: string;
   name: string;
   headline: string | null;
@@ -31,6 +32,7 @@ export interface UserProfile {
   createdOn: string;
   modifiedOn: string;
   bio: string | null;
+  status: number | null;
 }
 export interface UserProfileData {
   userInfo: UserProfile;
