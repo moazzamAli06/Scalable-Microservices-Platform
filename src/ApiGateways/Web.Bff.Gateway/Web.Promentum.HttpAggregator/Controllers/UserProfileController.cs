@@ -39,5 +39,24 @@ namespace Web.Promentum.HttpAggregator.Controllers
 
             return Ok(userProfileCollection);
         }
+        [HttpGet("currentUserId/{currentUserId}/userId/{userId}")]
+        [ProducesResponseType((int)HttpStatusCode.BadRequest)]
+        [ProducesResponseType(typeof(UserProfileCollection), (int)HttpStatusCode.OK)]
+        public async Task<IActionResult> GetUserPublicProfileAsync(Guid currentUserId, Guid userId)
+        {
+            if (string.IsNullOrWhiteSpace(currentUserId.ToString()) || string.IsNullOrWhiteSpace(userId.ToString()))
+            {
+                return BadRequest("Need a valid userId");
+            }
+            // Get the basket data and build a order draft based on it
+            var userProfileCollection = await _userManagementApiClient.GetUserPublicProfileAsync(currentUserId.ToString(),userId.ToString());
+
+            if (userProfileCollection == null)
+            {
+                return BadRequest($"No user found for id {userId}");
+            }
+
+            return Ok(userProfileCollection);
+        }
     }
 }
