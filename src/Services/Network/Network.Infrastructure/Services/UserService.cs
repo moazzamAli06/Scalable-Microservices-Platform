@@ -11,6 +11,7 @@ using Org.BouncyCastle.Crypto;
 using Polly;
 using Promentum.Shared.Common.Constant;
 using Promentum.Shared.Common.Exceptions;
+using static Microsoft.EntityFrameworkCore.DbLoggerCategory;
 
 namespace Network.Infrastructure.Services
 {
@@ -200,7 +201,7 @@ namespace Network.Infrastructure.Services
                 var totalRecords = connectedUsers.Count;
                 var pagedUsers = connectedUsers.Skip((pageNumber - 1) * pageSize).Take(pageSize).ToList();
                 var unreadMessageCount = connectedUsers.Sum(x => x.UnreadMessageCount);
-                
+
                 return new NetworkPagedResponse<UserDto>(pagedUsers.OrderByDescending(x => x.LastConversationTime), pageNumber, pageSize, totalRecords, unreadMessageCount);
             }
             catch (Exception ex)
@@ -224,6 +225,33 @@ namespace Network.Infrastructure.Services
             {
                 _logger.LogError($"Error occurred while getting users: {ex.Message}");
                 throw new ApiException(ResponseMessages.ErrorGetUser, 500);
+            }
+        }
+
+        public async Task<UserStatus> UserConnectionStatus(Guid currentUserId, Guid userId)
+        {
+            try
+            {
+                _logger.LogInformation("Checking user connection status.");
+
+                var result = await _context.InvitationRequests
+                    .FirstOrDefaultAsync(u =>
+                        (u.SenderId == userId && u.ReceiverId == currentUserId) ||
+                        (u.SenderId == currentUserId && u.ReceiverId == userId));
+
+                return result switch
+                {
+                    null => UserStatus.NotConnected,
+                    { IsAccepted: true } => UserStatus.Connected,
+                    { SenderId: var sender, ReceiverId: var receiver } when sender == currentUserId && receiver == userId => UserStatus.Invited,
+                    { SenderId: var sender, ReceiverId: var receiver } when receiver == currentUserId && sender == userId => UserStatus.Inviter,
+                    _ => UserStatus.NotConnected
+                };
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError($"Error occurred while checking user connection status: {ex.Message}");
+                throw new ApiException(ResponseMessages.ErrorSearchUser, 500);
             }
         }
     }
