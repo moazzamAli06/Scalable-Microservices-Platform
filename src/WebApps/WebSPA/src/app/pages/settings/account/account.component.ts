@@ -1,10 +1,8 @@
 import { CommonModule } from '@angular/common';
 import { Component, OnInit, OnDestroy } from '@angular/core';
-import { InterestsComponent } from '../../auth/interests/interests.component';
 import { CardComponent } from '@lib/components/shared/card/card.component';
-import { ViewToggleComponent } from '@lib/components/shared/view-toggle/view-toggle.component';
 import { UserProfile, Interest, UserProfileData, InvitePayload } from '@lib/interfaces';
-import { ErrorHandlerService, NetworkService, UserService } from '@lib/services';
+import { ErrorHandlerService, MessagingService, NetworkService, UserService } from '@lib/services';
 import { storage } from '@lib/utils';
 import { Observable, Subject, takeUntil } from 'rxjs';
 import { ActivatedRoute, RouterModule } from '@angular/router';
@@ -16,16 +14,7 @@ import { TranslateModule } from '@ngx-translate/core';
 
 @Component({
   standalone: true,
-  imports: [
-    CommonModule,
-    InterestsComponent,
-    CardComponent,
-    ViewToggleComponent,
-    RouterModule,
-    SkeletonLoaderComponent,
-    ButtonComponent,
-    TranslateModule,
-  ],
+  imports: [CommonModule, CardComponent, RouterModule, SkeletonLoaderComponent, ButtonComponent, TranslateModule],
   templateUrl: './account.component.html',
 })
 export class AccountComponent implements OnInit, OnDestroy {
@@ -44,6 +33,7 @@ export class AccountComponent implements OnInit, OnDestroy {
     private _notificationService: ErrorHandlerService,
     private route: ActivatedRoute,
     private _networkService: NetworkService,
+    private _messagingService: MessagingService,
   ) {}
 
   ngOnInit(): void {
@@ -51,15 +41,33 @@ export class AccountComponent implements OnInit, OnDestroy {
       const userId = params.get('id');
       if (userId) {
         this.isPublicProfile = true;
-        this.accountDetails(userId);
+        this.userPublicProfile(userId);
       } else {
         this.accountDetails(storage.getUserId());
       }
     });
   }
+
+  userPublicProfile(userId: string): void {
+    this._userService
+      .getUserPublicProfile(userId)
+      .pipe(takeUntil(this.destroy$))
+      .subscribe({
+        next: response => {
+          if (response.success) {
+            this.userProfileData = response.data;
+            this.isProfileLoaded = true;
+          }
+        },
+        error: err => {
+          console.error('Error fetching user profile:', err);
+        },
+      });
+  }
+
   accountDetails(userId: string): void {
     this._userService
-      .getUserProfile(userId, this.isPublicProfile)
+      .getUserProfile(userId)
       .pipe(takeUntil(this.destroy$))
       .subscribe({
         next: response => {
@@ -194,6 +202,10 @@ export class AccountComponent implements OnInit, OnDestroy {
           this._notificationService.showMessage({ severity: 'error', summary: '', detail: err.message });
         },
       });
+  }
+
+  openChat(user: any): void {
+    this._messagingService.setActiveUser(user);
   }
 
   ngOnDestroy(): void {
