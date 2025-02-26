@@ -43,7 +43,7 @@
               </div>
             </div>
           </div>
-          <div class="mt-2 flex w-full max-w-xs justify-end space-x-3" *ngIf="message.senderId == currentUserId">
+          <div class="mt-2 flex w-full justify-end space-x-3" *ngIf="message.senderId == currentUserId">
             <div class="max-w-64">
               <div class="bg-gray-300 bg--light--dutch flex flex-col content-end gap-1 rounded-xl p-3">
                 <p class="text-xs" style="line-break: anywhere">{{ message.messageText }}</p>
