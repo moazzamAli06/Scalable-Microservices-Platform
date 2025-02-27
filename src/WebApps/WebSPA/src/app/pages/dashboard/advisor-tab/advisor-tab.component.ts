@@ -1,13 +1,12 @@
 import { CommonModule } from '@angular/common';
 import { Component } from '@angular/core';
-
 @Component({
-  selector: 'app-advisor',
+  selector: 'app-advisor-tab',
   standalone: true,
   imports: [CommonModule],
-  templateUrl: './advisor.component.html',
-  styleUrls: ['./advisor.component.css']
+  templateUrl: './advisor-tab.component.html',
+  styleUrl: './advisor-tab.component.css'
 })
-export class AdvisorComponent {
+export class AdvisorTabComponent {
   authenticatedUser: boolean = true;
 }
