@@ -1,4 +1,6 @@
-﻿namespace Web.Promentum.HttpAggregator.Models
+﻿using Promentum.Shared.utility;
+
+namespace Web.Promentum.HttpAggregator.Models
 {
     public class ConnectedUser
     {
@@ -21,10 +23,5 @@
         Online,
         Away,
         Offline
-    }
-    public enum SubscriptionType
-    {
-        Freemium,
-        Premium
     }
 }

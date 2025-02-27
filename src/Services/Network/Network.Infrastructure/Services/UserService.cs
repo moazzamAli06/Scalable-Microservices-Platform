@@ -12,7 +12,9 @@ using Network.Persistence;
 using Org.BouncyCastle.Crypto;
 using Polly;
 using Promentum.Shared.Common.Constant;
+using Promentum.Shared.Common.Contract;
 using Promentum.Shared.Common.Exceptions;
+using Promentum.Shared.utility;
 using static Microsoft.EntityFrameworkCore.DbLoggerCategory;
 
 namespace Network.Infrastructure.Services
@@ -22,23 +24,26 @@ namespace Network.Infrastructure.Services
         private readonly NetworkDbContext _context;
         private readonly IMapper _mapper;
         private readonly ILogger<ConnectService> _logger;
+        private readonly ISubscriptionPlanCacheService _subscriptionPlanCacheService;
         private readonly INetworkIntegrationEventService _networkIntegrationEventService;
 
         public UserService(NetworkDbContext context, IMapper mapper, ILogger<ConnectService> logger,
+            ISubscriptionPlanCacheService subscriptionPlanCacheService,
             INetworkIntegrationEventService networkIntegrationEventService)
         {
             _context = context;
             _mapper = mapper;
             _logger = logger;
+            _subscriptionPlanCacheService = subscriptionPlanCacheService;
             _networkIntegrationEventService = networkIntegrationEventService;
         }
-        public async Task<PagedResponse<UserDto>> SearchUsersAsync(Guid userId, int pageNumber, int pageSize, string? query, SortbyOrder orderType, SearchType searchType)
+        public async Task<PagedResponse<Application.Common.Dtos.UserDto>> SearchUsersAsync(Guid userId, int pageNumber, int pageSize, string? query, SortbyOrder orderType, SearchType searchType)
         {
             try
             {
                 _logger.LogInformation("Searching users from database");
                 var queryableUsers = _context.Users.AsQueryable();
-                List<UserDto> filteredUsers = new List<UserDto>(); // Initialize filteredUsers
+                List<Application.Common.Dtos.UserDto> filteredUsers = new List<Application.Common.Dtos.UserDto>(); // Initialize filteredUsers
 
                 if (searchType == SearchType.community)
                 {
@@ -84,7 +89,7 @@ namespace Network.Infrastructure.Services
 
                     filteredUsers = users
                          .Where(u => !u.ConnectedUserIds.Contains(userId))
-                        .Select(u => new UserDto
+                        .Select(u => new Application.Common.Dtos.UserDto
                         {
                             Id = u.Id,
                             Name = u.Name,
@@ -109,7 +114,7 @@ namespace Network.Infrastructure.Services
                     var connectedUserIds = user.ConnectedUsers.Select(cu => cu.ConnecetedUserId).ToList();
                     filteredUsers = await _context.Users
                         .Where(u => connectedUserIds.Contains(u.Id) && !u.IsDeleted)
-                        .Select(u => new UserDto
+                        .Select(u => new Application.Common.Dtos.UserDto
                         {
                             Id = u.Id,
                             Name = u.Name,
@@ -128,7 +133,7 @@ namespace Network.Infrastructure.Services
                     }
 
                     filteredUsers = filteredUsers
-                        .Select(u => new UserDto
+                        .Select(u => new Application.Common.Dtos.UserDto
                         {
                             Id = u.Id,
                             Name = u.Name,
@@ -151,9 +156,9 @@ namespace Network.Infrastructure.Services
                 var totalRecords = orderedUsers.Count;
                 var pagedUsers = orderedUsers.Skip((pageNumber - 1) * pageSize).Take(pageSize).ToList();
 
-                var result = _mapper.Map<IEnumerable<UserDto>>(pagedUsers);
+                var result = _mapper.Map<IEnumerable<Application.Common.Dtos.UserDto>>(pagedUsers);
 
-                return new PagedResponse<UserDto>(result, pageNumber, pageSize, totalRecords);
+                return new PagedResponse<Application.Common.Dtos.UserDto>(result, pageNumber, pageSize, totalRecords);
             }
             catch (Exception ex)
             {
@@ -161,7 +166,7 @@ namespace Network.Infrastructure.Services
                 throw new ApiException(ResponseMessages.ErrorSearchUser, 500);
             }
         }
-        public async Task<NetworkPagedResponse<UserDto>> GetConnectedUsersAsync(Guid userId, int pageNumber, int pageSize, string? query)
+        public async Task<NetworkPagedResponse<Application.Common.Dtos.UserDto>> GetConnectedUsersAsync(Guid userId, int pageNumber, int pageSize, string? query)
         {
             try
             {
@@ -192,7 +197,7 @@ namespace Network.Infrastructure.Services
 
                 var connectedUsers = await connectedUsersQuery
                     .OrderByDescending(c => c.LastConversation.LastConversationTime)
-                    .Select(c => new UserDto
+                    .Select(c => new Application.Common.Dtos.UserDto
                     {
                         Id = c.ConnectedUser.Id,
                         Name = c.ConnectedUser.Name,
@@ -208,7 +213,7 @@ namespace Network.Infrastructure.Services
                 var pagedUsers = connectedUsers.Skip((pageNumber - 1) * pageSize).Take(pageSize).ToList();
                 var unreadMessageCount = connectedUsers.Sum(x => x.UnreadMessageCount);
 
-                return new NetworkPagedResponse<UserDto>(pagedUsers.OrderByDescending(x => x.LastConversationTime), pageNumber, pageSize, totalRecords, unreadMessageCount);
+                return new NetworkPagedResponse<Application.Common.Dtos.UserDto>(pagedUsers.OrderByDescending(x => x.LastConversationTime), pageNumber, pageSize, totalRecords, unreadMessageCount);
             }
             catch (Exception ex)
             {
@@ -216,16 +221,16 @@ namespace Network.Infrastructure.Services
                 throw;
             }
         }
-        public async Task<PagedResponse<UserDto>> GetUsersAsync(int pageNumber, int pageSize)
+        public async Task<PagedResponse<Application.Common.Dtos.UserDto>> GetUsersAsync(int pageNumber, int pageSize)
         {
             try
             {
                 _logger.LogInformation("Getting users from database");
                 var users = await _context.Users.Skip((pageNumber - 1) * pageSize).Take(pageSize).ToListAsync();
                 var totalRecords = await _context.Users.CountAsync();
-                var result = _mapper.Map<IEnumerable<UserDto>>(users);
+                var result = _mapper.Map<IEnumerable<Application.Common.Dtos.UserDto>>(users);
 
-                return new PagedResponse<UserDto>(result, pageNumber, pageSize, totalRecords);
+                return new PagedResponse<Application.Common.Dtos.UserDto>(result, pageNumber, pageSize, totalRecords);
             }
             catch (Exception ex)
             {
@@ -328,7 +333,7 @@ namespace Network.Infrastructure.Services
             
         }
 
-        public async Task<NetworkPagedResponse<UserDto>> GetAdvisorAssignedUsersAsync(Guid userId, int pageNumber, int pageSize, string? query)
+        public async Task<NetworkPagedResponse<Application.Common.Dtos.UserDto>> GetAdvisorAssignedUsersAsync(Guid userId, int pageNumber, int pageSize, string? query)
         {
             try
             {
@@ -358,7 +363,7 @@ namespace Network.Infrastructure.Services
 
                 var connectedUsers = await connectedUsersQuery
                     .OrderByDescending(c => c.LastConversation.LastConversationTime)
-                    .Select(c => new UserDto
+                    .Select(c => new Application.Common.Dtos.UserDto
                     {
                         Id = c.ConnectedUser.Id,
                         Name = c.ConnectedUser.Name,
@@ -374,7 +379,7 @@ namespace Network.Infrastructure.Services
                 var pagedUsers = connectedUsers.Skip((pageNumber - 1) * pageSize).Take(pageSize).ToList();
                 var unreadMessageCount = connectedUsers.Sum(x => x.UnreadMessageCount);
 
-                return new NetworkPagedResponse<UserDto>(pagedUsers.OrderByDescending(x => x.LastConversationTime), pageNumber, pageSize, totalRecords, unreadMessageCount);
+                return new NetworkPagedResponse<Application.Common.Dtos.UserDto>(pagedUsers.OrderByDescending(x => x.LastConversationTime), pageNumber, pageSize, totalRecords, unreadMessageCount);
             }
             catch (Exception ex)
             {
@@ -382,5 +387,99 @@ namespace Network.Infrastructure.Services
                 throw;
             }
         }
+
+
+        public async Task<List<Application.Common.Dtos.UserDto>> GetUncontactedAdvisorUsersAsync(Guid advisorId)
+        {
+            try
+            {
+                var uncontactedUsers = await _context.Users
+                    .Where(u => u.AdvisorId == advisorId &&
+                                !_context.Messages.Any(m => (m.SenderId == u.Id && m.ReceiverId == advisorId) ||
+                                                            (m.SenderId == advisorId && m.ReceiverId == u.Id)))
+                    .Select(u => new Application.Common.Dtos.UserDto
+                    {
+                        Id = u.Id,
+                        Name = u.Name,
+                        Email = u.Email
+                    })
+                    .ToListAsync();
+
+                return uncontactedUsers;
+            }
+            catch (Exception ex)
+            {
+                // Log the exception properly in real-world scenarios
+                throw;
+            }
+        }
+
+
+        public async Task<PagedResponse<Application.Common.Dtos.UserDto>> GetAssignedUsersBasedOnSubscriptionAsync(Guid userId, int pageNumber, int pageSize, string? query, SubscriptionType subscriptionType)
+        {
+            try
+            {
+                var connectedUsersQuery = _context.Users
+                    .Where(u => u.AdvisorId == userId)
+                    .Select(c => new
+                    {
+                        ConnectedUser = c,
+                        LastConversation = _context.Messages
+                            .Where(m => (m.SenderId == c.Id && m.ReceiverId == userId) ||
+                                        (m.SenderId == userId && m.ReceiverId == c.Id))
+                            .OrderByDescending(m => m.CreatedAt)
+                            .Select(m => new { SenderId = m.SenderId, LastConversationTime = m.CreatedAt, LastConversationMessage = m.MessageText })
+                            .FirstOrDefault(), // Last conversation time
+                        UnreadMessageCount = _context.Messages
+                            .Where(m => (m.SenderId == c.Id && m.ReceiverId == userId && !m.IsRead) ||
+                                        (m.SenderId == userId && m.ReceiverId == c.Id && !m.IsRead)).Count()
+                    });
+
+                // Apply query filter if the query is not null or empty
+                if (!string.IsNullOrEmpty(query))
+                {
+                    query = query.ToLower();
+                    connectedUsersQuery = connectedUsersQuery
+                        .Where(c => c.ConnectedUser.Name.ToLower().Contains(query) || c.ConnectedUser.Email.ToLower().Contains(query));
+                }
+
+                var connectedUsers = await connectedUsersQuery
+                    .OrderByDescending(c => c.LastConversation.LastConversationTime)
+                    .Select(c => new Application.Common.Dtos.UserDto
+                    {
+                        Id = c.ConnectedUser.Id,
+                        Name = c.ConnectedUser.Name,
+                        Email = c.ConnectedUser.Email,
+                        LastMessageSenderId = c.LastConversation != null ? c.LastConversation.SenderId : null,
+                        LastMessage = c.LastConversation.LastConversationMessage,
+                        LastConversationTime = c.LastConversation.LastConversationTime,
+                        UnreadMessageCount = c.UnreadMessageCount
+                    })
+                    .ToListAsync();
+
+                // Filter users based on subscription type
+                var filteredUsers = new List<Application.Common.Dtos.UserDto>();
+                foreach (var user in connectedUsers)
+                {
+                    if (subscriptionType == await _subscriptionPlanCacheService.GetSubscription(user.Id))
+                    {
+                        filteredUsers.Add(user);
+                    }
+                }
+
+                int totalRecords = filteredUsers.Count;
+                var pagedUsers = filteredUsers.Skip((pageNumber - 1) * pageSize).Take(pageSize).ToList();
+
+                return new PagedResponse<Application.Common.Dtos.UserDto>(
+                    pagedUsers.OrderByDescending(x => x.LastConversationTime), pageNumber, pageSize, totalRecords);
+            }
+            catch (Exception ex)
+            {
+                // Handle exception appropriately
+                throw;
+            }
+        }
+
+        
     }
 }

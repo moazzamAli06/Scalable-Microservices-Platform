@@ -14,7 +14,7 @@ namespace Promentum.Shared.Common.Contract
         Task<SubscriptionPlanDto?> GetSubscriptionPlanAsync(Guid planId);
         Task SaveSubscriptionPlanAsync(SubscriptionPlanDto subscriptionPlan);
         Task<bool> DeleteSubscriptionPlanAsync(Guid planId);
-
+        Task<SubscriptionType> GetSubscription(Guid userId);
 
         Task SaveAllUserSubscriptionAsync(IEnumerable<UserSubscriptionDto> userSubscription);
         Task<List<UserSubscriptionDto>> GetAllUserSubscriptionsAsync();
