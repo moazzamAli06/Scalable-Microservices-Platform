@@ -1,0 +1,229 @@
+import { CommonModule } from '@angular/common';
+import { ChangeDetectorRef, Component, ElementRef, ViewChild } from '@angular/core';
+import { FormsModule } from '@angular/forms';
+import { ButtonComponent } from '@lib/components/shared/button/button.component';
+import { ConnectedUser, NetworkChatPayload, Message, MessagePayload, NetworkItem } from '@lib/interfaces';
+import { MessagingService, ErrorHandlerService, SignalrService } from '@lib/services';
+import { storage } from '@lib/utils';
+import moment from 'moment';
+import { BehaviorSubject, map } from 'rxjs';
+
+@Component({
+  selector: 'app-advisor-chatbox',
+  standalone: true,
+  imports: [ButtonComponent, CommonModule, FormsModule],
+  templateUrl: './advisor-chatbox.component.html',
+  styleUrl: './advisor-chatbox.component.css',
+})
+export class AdvisorChatboxComponent {
+  isLoading = false;
+  isCollapsed = false;
+  currentPage = 1;
+  itemsPerPage = 12;
+  totalItems = 0;
+  totalPages = Math.ceil(this.totalItems / this.itemsPerPage);
+  currentUserId = storage.getUserId();
+  activeUser: ConnectedUser | NetworkItem | null = null;
+  newMessage = '';
+  private chatSubject = new BehaviorSubject<Message[]>([]);
+  chat$ = this.chatSubject.asObservable().pipe(
+    map(messages => {
+      // Group messages by date
+      const grouped = messages.reduce((acc: any, message) => {
+        const date = moment(message.createdAt).startOf('day').format('YYYY-MM-DD');
+        if (!acc[date]) {
+          acc[date] = [];
+        }
+        acc[date].push(message);
+        return acc;
+      }, {});
+
+      // Convert grouped object into an array with labels
+      return Object.keys(grouped).map(date => {
+        let label;
+        const today = moment().startOf('day');
+        const yesterday = moment().subtract(1, 'days').startOf('day');
+
+        if (moment(date).isSame(today, 'day')) {
+          label = 'Today';
+        } else if (moment(date).isSame(yesterday, 'day')) {
+          label = 'Yesterday';
+        } else {
+          label = moment(date).format('DD MMM YYYY');
+        }
+
+        return {
+          date,
+          label,
+          messages: grouped[date],
+        };
+      });
+    }),
+  );
+  @ViewChild('contentContainer', { static: false }) contentContainer!: ElementRef;
+  isContentOverflowing = false;
+
+  constructor(
+    private messagingService: MessagingService,
+    private _errorHandler: ErrorHandlerService,
+    private _signalrService: SignalrService,
+    private cdr: ChangeDetectorRef, // Inject ChangeDetectorRef
+  ) {}
+
+  ngOnInit(): void {
+    // Listen to events from the Network Hub
+    this._signalrService.onNetworkEvent('ReceiveMessage', message => {
+      const currentChat = this.chatSubject.getValue();
+      this.chatSubject.next([
+        ...currentChat,
+        {
+          id: message.id,
+          senderId: message.senderId,
+          receiverId: message.receiverId,
+          messageText: message.messageText,
+          createdAt: message.createdAt,
+          isRead: message.isRead,
+        },
+      ]);
+    });
+
+    this.messagingService.getActiveUser().subscribe(user => {
+      this.chatSubject.next([]);
+      this.currentPage = 1;
+      this.activeUser = user;
+      this.cdr.detectChanges();
+
+      if (user) {
+        const payload: NetworkChatPayload = {
+          userId: storage.getUserId(),
+          connectedUserId: user.id,
+          pageNumber: this.currentPage,
+          pageSize: this.itemsPerPage,
+        };
+
+        this.messagingService.getUserMessages(payload).subscribe({
+          next: response => {
+            if (response.data) {
+              const updatedChat = [...response.data.reverse(), ...this.chatSubject.getValue()];
+              this.chatSubject.next(updatedChat);
+              this.totalItems = response.totalRecords;
+              this.currentPage = response.pageNumber;
+              this.totalPages = Math.ceil(this.totalItems / this.itemsPerPage);
+              this.isLoading = false;
+              // Scroll to the bottom of the chatbox
+              setTimeout(() => {
+                this.scrollToBottom();
+              }, 0);
+            }
+          },
+          error: err => {
+            this.isLoading = false;
+            this._errorHandler.showMessage({ severity: 'error', summary: '', detail: err.message });
+          },
+        });
+      }
+    });
+  }
+
+  ngAfterViewInit(): void {
+    this.checkContentOverflow();
+  }
+
+  checkContentOverflow(): void {
+    const contentElement = this.contentContainer.nativeElement;
+    this.isContentOverflowing = contentElement.scrollHeight > contentElement.clientHeight;
+  }
+
+  onScrollUp(event: any): void {
+    const scrollTop = event.target.scrollTop;
+    if (scrollTop === 0 && !this.isLoading) {
+      this.currentPage += 1;
+      this.loadPreviousMessages();
+    }
+  }
+
+  loadPreviousMessages(): void {
+    if (this.currentPage > 1) {
+      this.isLoading = true;
+      const payload: NetworkChatPayload = {
+        userId: this.currentUserId,
+        connectedUserId: this.activeUser?.id || '',
+        pageNumber: this.currentPage,
+        pageSize: this.itemsPerPage,
+      };
+
+      this.messagingService.getUserMessages(payload).subscribe({
+        next: response => {
+          if (response.data) {
+            console.log('getUserMessages', this.activeUser);
+            const updatedChat = [...response.data.reverse(), ...this.chatSubject.getValue()];
+            this.chatSubject.next(updatedChat);
+            this.totalItems = response.totalRecords;
+            this.currentPage = response.pageNumber;
+            this.totalPages = Math.ceil(this.totalItems / this.itemsPerPage);
+            this.isLoading = false;
+          }
+        },
+        error: err => {
+          this.isLoading = false;
+          this._errorHandler.showMessage({ severity: 'error', summary: '', detail: err.message });
+        },
+      });
+    }
+  }
+
+  onSendMessage(): void {
+    if (this.activeUser && this.newMessage.trim()) {
+      const payload: MessagePayload = {
+        senderId: this.currentUserId,
+        receiverId: this.activeUser.id,
+        messageText: this.newMessage.trim(),
+        createdAt: new Date(),
+        isRead: false,
+      };
+
+      this.messagingService.sendMessage(payload).subscribe({
+        next: () => {
+          const currentChat = this.chatSubject.getValue();
+          this.chatSubject.next([
+            ...currentChat,
+            {
+              id: '',
+              senderId: this.currentUserId,
+              receiverId: this.activeUser?.id || '',
+              messageText: payload.messageText,
+              createdAt: payload.createdAt,
+              isRead: true,
+            },
+          ]);
+          this.newMessage = '';
+          // Scroll to the bottom of the chatbox
+          setTimeout(() => {
+            this.scrollToBottom();
+          }, 0);
+        },
+        error: err => {
+          this._errorHandler.showMessage({ severity: 'error', summary: '', detail: err.message });
+        },
+      });
+    }
+  }
+  scrollToBottom(): void {
+    if (this.contentContainer) {
+      const contentElement = this.contentContainer.nativeElement;
+      contentElement.scrollTop = contentElement.scrollHeight;
+    }
+  }
+
+  toggleCollapse(): void {
+    this.isCollapsed = !this.isCollapsed;
+    // Scroll to the bottom of the chatbox
+    setTimeout(() => {
+      this.scrollToBottom();
+    }, 0);
+  }
+
+  closeChat(): void {
+    this.messagingService.setChatWindowState();
+  }
+}

@@ -1,7 +1,11 @@
 <div class="user-card">
-  <img [src]="user?.imageUrl ? user?.imageUrl : 'assets/images/user-placeholder.svg'" [alt]="user?.name" />
+  <a [routerLink]="['/settings/user', user?.id]">
+    <img [src]="user?.imageUrl ? user?.imageUrl : 'assets/images/user-placeholder.svg'" [alt]="user?.name" />
+  </a>
   <div class="user-info">
-    <h6 class="capitalize">{{ user?.name }}</h6>
+    <a [routerLink]="['/settings/user', user?.id]">
+      <h6 class="capitalize">{{ user?.name }}</h6></a
+    >
     <p>
       {{ user?.headline }} <a href="#" *ngIf="user?.businessCompanyName">at {{ user?.businessCompanyName }}</a>
     </p>

@@ -5,11 +5,12 @@ import { CommonModule } from '@angular/common';
 import { MessagingService } from '@lib/services';
 import { ButtonComponent } from '@lib/components/shared/button/button.component';
 import { TranslateModule } from '@ngx-translate/core';
+import { RouterModule } from '@angular/router';
 
 @Component({
   selector: 'app-user-card',
   standalone: true,
-  imports: [CommonModule, ButtonComponent, TranslateModule],
+  imports: [CommonModule, ButtonComponent, TranslateModule, RouterModule],
   templateUrl: './user-card.component.html',
   styleUrls: ['./user-card.component.css'],
 })

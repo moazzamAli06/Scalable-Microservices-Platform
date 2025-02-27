@@ -29,17 +29,17 @@ namespace Identity.Persistence.Seeds
                 throw new ArgumentException("Plan cannot be null or empty", nameof(plan));
             }
 
-            var role = plan;
+            var role = plan.Split('-').FirstOrDefault();
 
-            return role switch
+            return plan switch
             {
-                var r when r == nameof(EntrepreneurFree).ToLowerInvariant() => nameof(EntrepreneurFree),
-                var r when r == nameof(EntrepreneurEssential).ToLowerInvariant() => nameof(EntrepreneurEssential),
-                var r when r == nameof(EntrepreneurAdvanced).ToLowerInvariant() => nameof(EntrepreneurAdvanced),
-                var r when r == nameof(EntrepreneurExtensive).ToLowerInvariant() => nameof(EntrepreneurExtensive),
-                var r when r == nameof(Investor).ToLowerInvariant() => nameof(Investor),
-                var r when r == nameof(BusinessPartner).ToLowerInvariant() => nameof(BusinessPartner),
-                var r when r == nameof(Advisor).ToLowerInvariant() => nameof(Advisor),
+                var r when r.Equals(EntrepreneurFree, StringComparison.OrdinalIgnoreCase) => EntrepreneurFree,
+                var r when r.Equals(EntrepreneurEssential, StringComparison.OrdinalIgnoreCase) => EntrepreneurEssential,
+                var r when r.Equals(EntrepreneurAdvanced, StringComparison.OrdinalIgnoreCase) => EntrepreneurAdvanced,
+                var r when r.Equals(EntrepreneurExtensive, StringComparison.OrdinalIgnoreCase) => EntrepreneurExtensive,
+                var r when r.Equals(Investor, StringComparison.OrdinalIgnoreCase) => Investor,
+                var r when r.Equals(BusinessPartner, StringComparison.OrdinalIgnoreCase) => BusinessPartner,
+                var r when r.Equals(Advisor, StringComparison.OrdinalIgnoreCase) => Advisor,
                 _ => throw new KeyNotFoundException($"No role found for the plan: {plan}"),
             };
         }

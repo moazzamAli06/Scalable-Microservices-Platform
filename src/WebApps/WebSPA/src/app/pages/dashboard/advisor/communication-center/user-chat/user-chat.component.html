@@ -1,0 +1,95 @@
+<!-- <div class="user-card">
+  <a [routerLink]="['/settings/user', user?.id]">
+    <img [src]="user?.imageUrl ? user?.imageUrl : 'assets/images/user-placeholder.svg'" [alt]="user?.name" />
+  </a>
+  <div class="user-info">
+    <a [routerLink]="['/settings/user', user?.id]">
+      <h6 class="capitalize">{{ user?.name }}</h6></a
+    >
+    <p>
+      {{ user?.headline }} <a href="#" *ngIf="user?.businessCompanyName">at {{ user?.businessCompanyName }}</a>
+    </p>
+  </div>
+  @if(searchType === 1) {
+
+  <app-button
+    [text]="'Chat'"
+    (click)="openChat(user)"
+    [type]="'button'"
+    [dataCy]="'chat-button'"
+    [class]="
+      'py-1 px-4 font-semibold text-sm outline outline-1 outline-primary bg-transparent rounded-lg text-primary btn-primary'
+    "
+  />}@else{ @if(user?.status === 3) {
+  <div class="mt-2 flex items-center gap-2">
+    <app-button
+      [text]="'Accept'"
+      [type]="'button'"
+      [isLoading]="isLoading"
+      [dataCy]="'signup-button'"
+      (click)="accept(user?.id)"
+      [class]="'py-2 px-4 font-semibold text-sm rounded-xl text-white btn-primary'"
+    />
+    <span
+      class="icon-[maki--cross] cursor-pointer text-primary"
+      style="width: 15px; height: 15px"
+      (click)="reject(user?.id)"
+    ></span>
+  </div>
+  }@else if(user?.status === 2){
+  <app-button
+    [text]="'auth.profile.network.invited' | translate"
+    [type]="'button'"
+    [disabled]="true"
+    [isLoading]="isLoading"
+    [dataCy]="'signup-button'"
+    [class]="
+      'py-1 px-4 font-semibold rounded-lg text-sm text-gray outline-1 outline outline-gray btn-primary bg-white/0'
+    "
+  />
+  }@else {
+  <app-button
+    [text]="'Connect'"
+    (click)="connect(user?.id)"
+    [isLoading]="isLoading"
+    [type]="'button'"
+    [dataCy]="'connect-button'"
+    [class]="'py-1 px-4 font-semibold text-sm rounded-lg text-white btn-primary'"
+  />
+  } }
+</div> -->
+
+<div id="user-{{ 1 }}" class="active-chat relative bg-[#5793F2] bg-opacity-10" (click)="openChat(user)">
+  <div class="mx-3 flex cursor-pointer items-center gap-3 border-b border-[#8A8E95] py-3">
+    <div class="relative flex h-11 w-11 items-center">
+      <img
+        [src]="'assets/images/user-placeholder.svg'"
+        [alt]="'junaid'"
+        class="rounded-full border-2 border-[#AD9F7E]"
+        width="42"
+        height="42"
+      />
+      <span
+        [class]="0 === 0 ? 'status--icon--active' : 'status--icon--offline'"
+        class="absolute h-4 w-4 rounded-full border-2 border-white"
+      ></span>
+    </div>
+    <div class="relative w-full">
+      <div>
+        <span class="text-base font-medium capitalize" [class]="'font-semibold'">{{ 'junaid' }}</span>
+        <!-- *ngIf="user.unreadMessageCount > 0" -->
+        <span
+          class="absolute right-0 top-0 flex h-5 w-5 items-center justify-center rounded-full bg-primary text-xs text-white"
+          >10</span
+        >
+        <!-- user.unreadMessageCount -->
+      </div>
+      <div class="h-8 overflow-hidden text-ellipsis text-xs text-gray">
+        <!-- @if(user.lastMessageSenderId === userId){ -->
+        {{ 'You: Please have a look on this resource, it will really on this resource, it will really…' }}
+        <!-- } -->
+        <!-- {{ user.lastMessage }} -->
+      </div>
+    </div>
+  </div>
+</div>
