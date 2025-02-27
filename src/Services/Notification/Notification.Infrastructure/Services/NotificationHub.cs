@@ -22,7 +22,7 @@ namespace Notification.Infrastructure.Services
 
         public async Task SendNotificationToUser(string userId, NotificationDto message)
         {
-            var connections = await _userConnectionManager.GetUserConnections(userId);
+            var connections = await _userConnectionManager.GetUserConnectionsAsync(userId);
             foreach (var connection in connections)
             {
                 await this.Clients.Client(connection).SendAsync("ReceiveNotification", message);

@@ -33,6 +33,7 @@ namespace UserManagement.Infrastructure.Extensions
 
             services.AddSingleton<IEventBusSubscriptionsManager, InMemoryEventBusSubscriptionsManager>();
             services.AddTransient<IdentityUserOnboardedIntegrationEventHandler>();
+            services.AddTransient<AssignAdvisorIntegrationEventHandler>();
             return services;
         }
     }
