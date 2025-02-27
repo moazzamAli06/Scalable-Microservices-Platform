@@ -210,6 +210,34 @@ namespace Promentum.Shared.utility
 
         // Helper method to deserialize objects
         private static T? DeserializeObject<T>(string json) => JsonSerializer.Deserialize<T>(json);
+
+
+
+        public async Task<SubscriptionType> GetSubscription(Guid userId)
+        {
+            var userSubscriptionPlan = await GetUserSubscriptionAsync(userId);
+            if (userSubscriptionPlan is null)
+            {
+                return SubscriptionType.Freemium;
+            }
+
+            var subscriptionPlans = await GetAllSubscriptionPlansAsync();
+            var subscriptionPlan = subscriptionPlans.SingleOrDefault(x => x.Id == userSubscriptionPlan.PlanId);
+
+            if (subscriptionPlan is not null && PremiumPlans.Contains(subscriptionPlan.Name))
+            {
+                return SubscriptionType.Premium;
+            }
+
+            return SubscriptionType.Freemium;
+        }
+
+        private static readonly HashSet<string> PremiumPlans = new(StringComparer.OrdinalIgnoreCase)
+        {
+            "Entrepreneur-Essential",
+            "Entrepreneur-Advanced",
+            "Entrepreneur-Extensive"
+        };
     }
 
     public class UserDto
@@ -222,6 +250,7 @@ namespace Promentum.Shared.utility
         public string? BusinessCompanyName { get; set; }
         public string? BusinessCompanyPosition { get; set; }
         public Guid? AdvisorId { get; set; }
+        public SubscriptionType SubscriptionType { get; set; }
         public bool IsActive { get; set; }
         public Guid? BusinessCompanyId { get; set; }
         public Guid? HoldingCompanyId { get; set; }
@@ -248,5 +277,10 @@ namespace Promentum.Shared.utility
     {
         public Guid UserId { get; set; }
         public Guid PlanId { get; set; }
+    }
+    public enum SubscriptionType
+    {
+        Freemium,
+        Premium
     }
 }
