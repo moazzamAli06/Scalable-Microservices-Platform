@@ -1,17 +1,17 @@
 ﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using UserManagement.Application.Common.Contracts;
+using Network.Application.Common.Contracts;
 
-namespace UserManagement.API.Controllers
+namespace Network.API.Controllers
 {
     [ApiController]
     [Route("api/[controller]")]
     [Authorize]
     public class AdvisorController : ControllerBase
     {
-        private readonly ILogger<CompanyController> _logger;
+        private readonly ILogger<AdvisorController> _logger;
         private readonly IAdvisorService _advisorService;
-        public AdvisorController(IAdvisorService advisorService, ILogger<CompanyController> logger)
+        public AdvisorController(IAdvisorService advisorService, ILogger<AdvisorController> logger)
         {
             _advisorService = advisorService;
             _logger = logger;
@@ -50,5 +50,19 @@ namespace UserManagement.API.Controllers
                 return BadRequest(new { Message = ex.Message });
             }
         }
+        [HttpGet("{userId}/entrepreneurs")]
+        public async Task<IActionResult> GetAllAssignedUsersAsync(Guid userId, string? query, int pageNumber = 1, int pageSize = 10)
+        {
+            try
+            {
+                var result = await _advisorService.GetAdvisorAssignedUsersAsync(userId,pageNumber, pageSize, query);
+                return Ok(result);
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(new { Message = ex.Message });
+            }
+        }
+
     }
 }

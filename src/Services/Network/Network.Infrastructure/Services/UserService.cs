@@ -6,6 +6,8 @@ using Network.Application.Common.Dtos;
 using Network.Application.Common.Dtos.Enum;
 using Network.Application.Common.Dtos.Response;
 using Network.Domain.Entities;
+using Network.Infrastructure.IntegrationEvents;
+using Network.Infrastructure.IntegrationEvents.Events;
 using Network.Persistence;
 using Org.BouncyCastle.Crypto;
 using Polly;
@@ -15,17 +17,20 @@ using static Microsoft.EntityFrameworkCore.DbLoggerCategory;
 
 namespace Network.Infrastructure.Services
 {
-    public class UserService : IUserService
+    public class UserService : IUserService, IAdvisorService
     {
         private readonly NetworkDbContext _context;
         private readonly IMapper _mapper;
         private readonly ILogger<ConnectService> _logger;
+        private readonly INetworkIntegrationEventService _networkIntegrationEventService;
 
-        public UserService(NetworkDbContext context, IMapper mapper, ILogger<ConnectService> logger)
+        public UserService(NetworkDbContext context, IMapper mapper, ILogger<ConnectService> logger,
+            INetworkIntegrationEventService networkIntegrationEventService)
         {
             _context = context;
             _mapper = mapper;
             _logger = logger;
+            _networkIntegrationEventService = networkIntegrationEventService;
         }
         public async Task<PagedResponse<UserDto>> SearchUsersAsync(Guid userId, int pageNumber, int pageSize, string? query, SortbyOrder orderType, SearchType searchType)
         {
@@ -252,6 +257,128 @@ namespace Network.Infrastructure.Services
             {
                 _logger.LogError($"Error occurred while checking user connection status: {ex.Message}");
                 throw new ApiException(ResponseMessages.ErrorSearchUser, 500);
+            }
+        }
+
+        public async Task<bool> AssignAdvisorAsync(Guid userId, Guid advisorId)
+        {
+            try
+            {
+                _logger.LogInformation($"Going to assign advisor {advisorId} to user {userId}");
+
+                var user = await _context.Users.FindAsync(userId);
+                if (user == null)
+                    throw new KeyNotFoundException("User not found.");
+
+                var advisor = await _context.Users
+                    .FirstOrDefaultAsync(u => u.Id == advisorId);
+
+                if (advisor == null)
+                    throw new InvalidOperationException("Advisor not found or not an advisor.");
+
+                user.AdvisorId = advisorId;
+                if (await _context.SaveChangesAsync() > 0)
+                {
+                    _logger.LogInformation($"Going create event to assign advisor {advisorId} to user {userId}");
+
+                    AdvisorAssignedEvent @event = new AdvisorAssignedEvent(userId.ToString(), advisorId.ToString());
+                    await _networkIntegrationEventService.SaveEventAndNetworkContextChangesAsync(@event);
+
+                    await _networkIntegrationEventService.PublishThroughEventBusAsync(@event);
+                }
+                return true;
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError($"Error: {ex.Message}");
+                throw;
+            }
+        }
+
+        public async Task<bool> RevokeAdvisorAsync(Guid userId)
+        {
+            try
+            {
+                _logger.LogInformation($"Going revoke advisor to user {userId}");
+
+                var user = await _context.Users.FindAsync(userId);
+                if (user == null)
+                    throw new KeyNotFoundException("User not found.");
+
+                if (user.AdvisorId == null)
+                    throw new InvalidOperationException("User does not have an assigned advisor.");
+
+                user.AdvisorId = null;
+
+                if (await _context.SaveChangesAsync() > 0)
+                {
+                    AdvisorRevokedEvent @event = new AdvisorRevokedEvent(userId.ToString());
+                    await _networkIntegrationEventService.SaveEventAndNetworkContextChangesAsync(@event);
+
+                    await _networkIntegrationEventService.PublishThroughEventBusAsync(@event);
+                }
+                return true;
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError($"Error: {ex.Message}");
+                throw;
+            }
+            
+        }
+
+        public async Task<NetworkPagedResponse<UserDto>> GetAdvisorAssignedUsersAsync(Guid userId, int pageNumber, int pageSize, string? query)
+        {
+            try
+            {
+                var connectedUsersQuery = _context.Users
+                    .Where(u => u.Id == userId)
+                    .SelectMany(u => u.Advisees)
+                    .Select(c => new
+                    {
+                        ConnectedUser = _context.Users.First(x =>x.AdvisorId == userId),
+                        LastConversation = _context.Messages
+                            .Where(m => (m.SenderId == c.Id && m.ReceiverId == c.AdvisorId) ||
+                                        (m.SenderId == c.AdvisorId && m.ReceiverId == c.Id))
+                            .OrderByDescending(m => m.CreatedAt)
+                            .Select(m => new { SenderId = m.SenderId, LastConversationTime = m.CreatedAt, LastConversationMessage = m.MessageText })
+                            .FirstOrDefault(), // Last conversation time
+                        UnreadMessageCount = _context.Messages
+                            .Where(m => (m.SenderId == c.Id && m.ReceiverId == c.AdvisorId && !m.IsRead) ||
+                                        (m.SenderId == c.AdvisorId && m.ReceiverId == c.Id && !m.IsRead)).Count()
+                    });
+
+                // Apply query filter if the query is not null or empty
+                if (!string.IsNullOrEmpty(query))
+                {
+                    connectedUsersQuery = connectedUsersQuery
+                        .Where(c => c.ConnectedUser.Name.Contains(query) || c.ConnectedUser.Email.Contains(query));
+                }
+
+                var connectedUsers = await connectedUsersQuery
+                    .OrderByDescending(c => c.LastConversation.LastConversationTime)
+                    .Select(c => new UserDto
+                    {
+                        Id = c.ConnectedUser.Id,
+                        Name = c.ConnectedUser.Name,
+                        Email = c.ConnectedUser.Email,
+                        LastMessageSenderId = c.LastConversation != null ? c.LastConversation.SenderId : null,
+                        LastMessage = c.LastConversation.LastConversationMessage,
+                        LastConversationTime = c.LastConversation.LastConversationTime,
+                        UnreadMessageCount = c.UnreadMessageCount
+                    })
+                    .ToListAsync();
+
+                var totalRecords = connectedUsers.Count;
+                var pagedUsers = connectedUsers.Skip((pageNumber - 1) * pageSize).Take(pageSize).ToList();
+                var unreadMessageCount = connectedUsers.Sum(x => x.UnreadMessageCount);
+
+                return new NetworkPagedResponse<UserDto>(pagedUsers.OrderByDescending(x => x.LastConversationTime), pageNumber, pageSize, totalRecords, unreadMessageCount);
+            }
+            catch (Exception ex)
+            {
+                // Handle exception appropriately
+                throw;
             }
         }
     }

@@ -11,7 +11,10 @@ namespace Network.Domain.Entities
     {
         public string Name { get; set; }
         public string Email { get; set; }
-
+        // Self-referencing relationship for advisor
+        public Guid? AdvisorId { get; set; }
+        public virtual User Advisor { get; set; }
+        public virtual ICollection<User> Advisees { get; set; } = new List<User>();
         public virtual ICollection<Connect> ConnectedUsers { get; set; }
         public virtual ICollection<Message> SentMessages { get; set; }
         public virtual ICollection<Message> ReceivedMessages { get; set; }
