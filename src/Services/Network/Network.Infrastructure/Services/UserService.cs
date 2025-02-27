@@ -185,8 +185,9 @@ namespace Network.Infrastructure.Services
                 // Apply query filter if the query is not null or empty
                 if (!string.IsNullOrEmpty(query))
                 {
+                    query = query.ToLower();
                     connectedUsersQuery = connectedUsersQuery
-                        .Where(c => c.ConnectedUser.Name.Contains(query) || c.ConnectedUser.Email.Contains(query));
+                        .Where(c => c.ConnectedUser.Name.ToLower().Contains(query) || c.ConnectedUser.Email.ToLower().Contains(query));
                 }
 
                 var connectedUsers = await connectedUsersQuery
@@ -332,27 +333,27 @@ namespace Network.Infrastructure.Services
             try
             {
                 var connectedUsersQuery = _context.Users
-                    .Where(u => u.Id == userId)
-                    .SelectMany(u => u.Advisees)
+                    .Where(u => u.AdvisorId == userId)
                     .Select(c => new
                     {
-                        ConnectedUser = _context.Users.First(x =>x.AdvisorId == userId),
+                        ConnectedUser = c,
                         LastConversation = _context.Messages
-                            .Where(m => (m.SenderId == c.Id && m.ReceiverId == c.AdvisorId) ||
-                                        (m.SenderId == c.AdvisorId && m.ReceiverId == c.Id))
+                            .Where(m => (m.SenderId == c.Id && m.ReceiverId == userId) ||
+                                        (m.SenderId == userId && m.ReceiverId == c.Id))
                             .OrderByDescending(m => m.CreatedAt)
                             .Select(m => new { SenderId = m.SenderId, LastConversationTime = m.CreatedAt, LastConversationMessage = m.MessageText })
                             .FirstOrDefault(), // Last conversation time
                         UnreadMessageCount = _context.Messages
-                            .Where(m => (m.SenderId == c.Id && m.ReceiverId == c.AdvisorId && !m.IsRead) ||
-                                        (m.SenderId == c.AdvisorId && m.ReceiverId == c.Id && !m.IsRead)).Count()
+                            .Where(m => (m.SenderId == c.Id && m.ReceiverId == userId && !m.IsRead) ||
+                                        (m.SenderId == userId && m.ReceiverId == c.Id && !m.IsRead)).Count()
                     });
 
                 // Apply query filter if the query is not null or empty
                 if (!string.IsNullOrEmpty(query))
                 {
+                    query = query.ToLower();
                     connectedUsersQuery = connectedUsersQuery
-                        .Where(c => c.ConnectedUser.Name.Contains(query) || c.ConnectedUser.Email.Contains(query));
+                        .Where(c => c.ConnectedUser.Name.ToLower().Contains(query) || c.ConnectedUser.Email.ToLower().Contains(query));
                 }
 
                 var connectedUsers = await connectedUsersQuery

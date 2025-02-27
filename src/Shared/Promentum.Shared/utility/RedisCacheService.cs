@@ -247,6 +247,6 @@ namespace Promentum.Shared.utility
     public class UserSubscriptionDto
     {
         public Guid UserId { get; set; }
-        public Guid PlainId { get; set; }
+        public Guid PlanId { get; set; }
     }
 }

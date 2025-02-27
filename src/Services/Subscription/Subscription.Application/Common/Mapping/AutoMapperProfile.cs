@@ -65,22 +65,22 @@ namespace Subscription.Application.Common.Mapping
                 .ReverseMap();
 
             CreateMap<UserSubscription, UserSubscriptionDto>()
-                .ForMember(des => des.PlainId, opt => opt.MapFrom(src => src.PlainId))
+                .ForMember(des => des.PlanId, opt => opt.MapFrom(src => src.PlanId))
                 .ForMember(des => des.UserId, opt => opt.MapFrom(src => src.UserId))
                 .ReverseMap();
 
             CreateMap<UserSubscriptionDto, UserSubscription>()
-                .ForMember(des => des.PlainId, opt => opt.MapFrom(src => src.PlainId))
+                .ForMember(des => des.PlanId, opt => opt.MapFrom(src => src.PlanId))
                 .ForMember(des => des.UserId, opt => opt.MapFrom(src => src.UserId))
                 .ReverseMap();
 
             CreateMap<UserSubscriptionDto, Promentum.Shared.utility.UserSubscriptionDto>()
-                .ForMember(des => des.PlainId, opt => opt.MapFrom(src => src.PlainId))
+                .ForMember(des => des.PlanId, opt => opt.MapFrom(src => src.PlanId))
                 .ForMember(des => des.UserId, opt => opt.MapFrom(src => src.UserId))
                 .ReverseMap();
 
             CreateMap<Promentum.Shared.utility.UserSubscriptionDto, UserSubscriptionDto>()
-               .ForMember(des => des.PlainId, opt => opt.MapFrom(src => src.PlainId))
+               .ForMember(des => des.PlanId, opt => opt.MapFrom(src => src.PlanId))
                .ForMember(des => des.UserId, opt => opt.MapFrom(src => src.UserId))
                .ReverseMap();
         }

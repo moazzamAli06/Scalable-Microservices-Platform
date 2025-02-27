@@ -3,6 +3,7 @@ using Amazon.Runtime.Credentials.Internal;
 using MailKit.Search;
 using Microsoft.Extensions.Options;
 using Promentum.Shared.Common.Contract;
+using Promentum.Shared.Settings;
 using Promentum.Shared.utility;
 using Serilog;
 using StackExchange.Redis;
@@ -13,21 +14,25 @@ using static System.Net.WebRequestMethods;
 
 namespace Web.Promentum.HttpAggregator.Services
 {
-    public class NetworkApiClient: INetworkApiClient
+    public class NetworkApiClient : INetworkApiClient
     {
         private readonly HttpClient _apiClient;
         private readonly ISignalrRedisCacheService _signalRCache;
         private readonly IRedisUserManager _userCache;
+        private readonly ISubscriptionPlanCacheService _subscriptionPlanCacheService;
         private readonly ILogger<NetworkApiClient> _logger;
         private readonly UrlsConfig _urls;
 
-        public NetworkApiClient(HttpClient apiClient, ILogger<NetworkApiClient> logger, IOptions<UrlsConfig> config, ISignalrRedisCacheService signalRCache, IRedisUserManager userCache)
+        public NetworkApiClient(HttpClient apiClient, ILogger<NetworkApiClient> logger, IOptions<UrlsConfig> config, ISignalrRedisCacheService signalRCache,
+            IRedisUserManager userCache,
+            ISubscriptionPlanCacheService subscriptionPlanCacheService)
         {
             _signalRCache = signalRCache;
             _userCache = userCache;
             _apiClient = apiClient;
             _logger = logger;
             _urls = config.Value;
+            _subscriptionPlanCacheService = subscriptionPlanCacheService;
         }
 
         public async Task<ApiResponse<NetworkPagedResponse<ConnectedUser>>> GetConnectedUsersAsync(string userId, string? query, int? pageNumber, int? pageSize)
@@ -66,7 +71,7 @@ namespace Web.Promentum.HttpAggregator.Services
                     //Log.Debug("Fetching profile for user ID: {id}", item.Id);
 
                     //var userManagementResponse = await _apiClient.GetAsync(userManagementUrl).ConfigureAwait(false);
-                    
+
                     //var lastmessage = item.LastMessage;
                     //var lastConversationTime = item.LastConversationTime;
                     //var lastMessageSenderId = item.LastMessageSenderId;
@@ -190,8 +195,8 @@ namespace Web.Promentum.HttpAggregator.Services
                 var updatedProfiles = await Task.WhenAll(userProfileTasks).ConfigureAwait(false);
 
                 Log.Information("User query results retrieved successfully for User ID: {userId}", userId);
-                return new ApiResponse<PagedResponse<UserProfileData>>(true, "User profile retrieved successfully", 
-                    new PagedResponse<UserProfileData>(updatedProfiles.Where(x =>x.IsActive == true), networkList.PageNumber, networkList.PageSize, networkList.TotalRecords));
+                return new ApiResponse<PagedResponse<UserProfileData>>(true, "User profile retrieved successfully",
+                    new PagedResponse<UserProfileData>(updatedProfiles.Where(x => x.IsActive == true), networkList.PageNumber, networkList.PageSize, networkList.TotalRecords));
             }
             catch (HttpRequestException httpEx)
             {
@@ -214,6 +219,7 @@ namespace Web.Promentum.HttpAggregator.Services
 
             try
             {
+
                 var networkResponse = await _apiClient.GetAsync(networkUrl).ConfigureAwait(false);
 
                 if (!networkResponse.IsSuccessStatusCode)
@@ -242,6 +248,12 @@ namespace Web.Promentum.HttpAggregator.Services
 
                 var updatedProfiles = await Task.WhenAll(userProfileTasks).ConfigureAwait(false);
 
+                foreach (var item in updatedProfiles)
+                {
+                    var subscriptionplan = await _subscriptionPlanCacheService.GetUserSubscriptionAsync(item.Id);
+                    item.SubscriptionType = await GetSubscription(subscriptionplan.PlanId);
+                }
+
                 Log.Information("User query results retrieved successfully for User ID: {userId}", userId);
                 return new ApiResponse<NetworkPagedResponse<ConnectedUser>>(true, "User connected network retrieved successfully",
                     new NetworkPagedResponse<ConnectedUser>(updatedProfiles.Where(x => x.IsActive == true), networkList.PageNumber, networkList.PageSize, networkList.TotalRecords, networkList.UnreadCount));
@@ -263,6 +275,19 @@ namespace Web.Promentum.HttpAggregator.Services
             response.EnsureSuccessStatusCode();
             var responseData = await response.Content.ReadAsStringAsync();
             return JsonSerializer.Deserialize<T>(responseData, new JsonSerializerOptions { PropertyNameCaseInsensitive = true });
+        }
+
+        private async Task<SubscriptionType> GetSubscription(Guid planId)
+        {
+            var subscriptionPlans = await _subscriptionPlanCacheService.GetAllSubscriptionPlansAsync();
+            var subscriptionPlan = subscriptionPlans.SingleOrDefault(x => x.Id == planId);
+            if (subscriptionPlan.Name.ToLowerInvariant().Equals("Entrepreneur-Essential".ToLowerInvariant()) ||
+                subscriptionPlan.Name.ToLowerInvariant().Equals("Entrepreneur-Advanced".ToLowerInvariant()) ||
+                    subscriptionPlan.Name.ToLowerInvariant().Equals("Entrepreneur-Extensive".ToLowerInvariant()))
+            {
+                return SubscriptionType.Premium;
+            }
+            return SubscriptionType.Freemium;
         }
     }
 }
