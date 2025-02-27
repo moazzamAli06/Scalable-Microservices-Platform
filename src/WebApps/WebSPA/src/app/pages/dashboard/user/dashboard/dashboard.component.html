@@ -1,7 +1,13 @@
 @if( userRole === userRoles.Advisor) {
 <div class="dashboard-layout">
-  <div class="community-section">
-    <app-communication-center></app-communication-center>
+  <div class="grid gap-4">
+    <div class="grid-cols-4">
+      <app-new-assigned-user></app-new-assigned-user>
+      <app-entrepreneur></app-entrepreneur>
+    </div>
+    <div class="community-section grid-cols-8">
+      <app-communication-center></app-communication-center>
+    </div>
   </div>
 </div>
 }@else { @if(userProfiles.length > 0){

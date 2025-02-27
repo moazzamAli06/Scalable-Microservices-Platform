@@ -1,14 +1,16 @@
 import { Component, OnDestroy, OnInit } from '@angular/core';
+import { UserRole } from '@lib/enums/user-role.enum';
+import { storage } from '@lib/utils';
+import { EntrepreneurComponent } from '@pages/advisor/entrepreneur/entrepreneur.component';
+import { NewAssignedUserComponent } from '@pages/advisor/new-assigned-user/new-assigned-user.component';
+import { CommunicationCenterComponent } from '../../advisor/communication-center/communication-center.component';
 import { AdvisorComponent } from '../advisor/advisor.component';
 import { CommunityComponent } from '../community/community.component';
 import { ResourcesComponent } from '../resources/resources.component';
 import { UserProfileComponent } from '../user-profile/user-profile.component';
-import { storage } from '@lib/utils';
-import { UserRole } from '@lib/enums/user-role.enum';
-import { CommunicationCenterComponent } from '../../advisor/communication-center/communication-center.component';
 import { NetworkService } from '@lib/services';
 import { Subject, takeUntil } from 'rxjs';
-import { ConnectedUser, NetworkItem } from '@lib/interfaces';
+import { NetworkItem } from '@lib/interfaces';
 
 @Component({
   selector: 'app-dashboard',
@@ -16,9 +18,11 @@ import { ConnectedUser, NetworkItem } from '@lib/interfaces';
   imports: [
     ResourcesComponent,
     CommunityComponent,
-    AdvisorComponent,
     UserProfileComponent,
+    AdvisorComponent,
     CommunicationCenterComponent,
+    NewAssignedUserComponent,
+    EntrepreneurComponent,
   ],
   templateUrl: './dashboard.component.html',
   styleUrl: './dashboard.component.css',
