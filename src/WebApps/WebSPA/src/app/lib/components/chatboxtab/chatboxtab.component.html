@@ -1,4 +1,8 @@
-<div class="fixed bottom-0 right-[calc(30rem+24px)] w-[399px] rounded-t-xl bg-white p-5 shadow-lg" *ngIf="activeUser">
+<div
+  class="fixed bottom-0 w-[399px] rounded-t-xl bg-white p-5 shadow-lg"
+  *ngIf="activeUser"
+  [ngClass]="userRole === userRoles.Advisor ? 'right-32' : 'right-[calc(30rem+24px)]'"
+>
   <div id="chatHeader" class="flex cursor-pointer items-center justify-between" (click)="toggleCollapse()">
     <div class="flex items-center space-x-2">
       <div class="relative h-8 w-8">

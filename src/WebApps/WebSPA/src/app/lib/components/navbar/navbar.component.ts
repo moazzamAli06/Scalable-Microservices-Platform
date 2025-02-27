@@ -6,7 +6,7 @@ import { AuthService, UserService } from '@lib/services';
 import { SignalrService } from '@lib/services/hubs/signalr.service';
 import { LogoComponent } from '../logo/logo.component';
 import { storage } from '@lib/utils';
-import { NotificationComponent } from "../notification/notification.component";
+import { NotificationComponent } from '../notification/notification.component';
 
 @Component({
   selector: 'app-navbar',
@@ -90,12 +90,9 @@ import { NotificationComponent } from "../notification/notification.component";
   ],
 })
 export class NavbarComponent implements OnInit, OnDestroy {
-  private readonly _router = inject(Router);
-  private readonly _authService = inject(AuthService);
   userService = inject(UserService);
 
-  constructor(private signalrService: SignalrService) {}
-
+  constructor(private signalrService: SignalrService, private _router: Router, private _authService: AuthService) {}
 
   _userInfo: UserProfile | null = storage.getUserInfo();
   // userInfo: UserProfile;
@@ -170,7 +167,6 @@ export class NavbarComponent implements OnInit, OnDestroy {
   isMobileMenuOpen = false;
 
   ngOnInit(): void {
-
     // Start the connections when the component initializes
     // this.signalrService.startNetworkConnection();
     // this.signalrService.startNotificationConnection();

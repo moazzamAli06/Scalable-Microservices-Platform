@@ -7,6 +7,7 @@ import { CommonModule } from '@angular/common';
 import { storage } from '@lib/utils';
 import { BehaviorSubject, map } from 'rxjs';
 import moment from 'moment';
+import { UserRole } from '@lib/enums/user-role.enum';
 
 @Component({
   selector: 'app-chatboxtab',
@@ -21,6 +22,8 @@ export class ChatboxtabComponent implements OnInit, AfterViewInit {
   currentPage = 1;
   itemsPerPage = 12;
   totalItems = 0;
+  userRoles = UserRole;
+  userRole = storage.getUserRole();
   totalPages = Math.ceil(this.totalItems / this.itemsPerPage);
   currentUserId = storage.getUserId();
   activeUser: ConnectedUser | NetworkItem | null = null;
@@ -130,8 +133,8 @@ export class ChatboxtabComponent implements OnInit, AfterViewInit {
   }
 
   checkContentOverflow(): void {
-    const contentElement = this.contentContainer.nativeElement;
-    this.isContentOverflowing = contentElement.scrollHeight > contentElement.clientHeight;
+    const contentElement = this.contentContainer?.nativeElement;
+    this.isContentOverflowing = contentElement?.scrollHeight > contentElement?.clientHeight;
   }
 
   onScrollUp(event: any): void {
@@ -155,7 +158,6 @@ export class ChatboxtabComponent implements OnInit, AfterViewInit {
       this.messagingService.getUserMessages(payload).subscribe({
         next: response => {
           if (response.data) {
-            console.log('getUserMessages', this.activeUser);
             const updatedChat = [...response.data.reverse(), ...this.chatSubject.getValue()];
             this.chatSubject.next(updatedChat);
             this.totalItems = response.totalRecords;
@@ -211,7 +213,7 @@ export class ChatboxtabComponent implements OnInit, AfterViewInit {
   scrollToBottom(): void {
     if (this.contentContainer) {
       const contentElement = this.contentContainer.nativeElement;
-      contentElement.scrollTop = contentElement.scrollHeight;
+      contentElement.scrollTop = contentElement?.scrollHeight;
     }
   }
 
