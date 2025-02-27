@@ -13,6 +13,7 @@
         public string LastMessage { get; set; }
         public bool IsActive { get; set; }
         public OnlineStatus? Status { get; set; }
+        public SubscriptionType SubscriptionType { get; set; }
         public DateTimeOffset? LastConversationTime { get; set; }
     }
     public enum OnlineStatus
@@ -20,5 +21,10 @@
         Online,
         Away,
         Offline
+    }
+    public enum SubscriptionType
+    {
+        Freemium,
+        Premium
     }
 }

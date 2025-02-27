@@ -61,13 +61,13 @@ namespace Subscription.Infrastructure.IntegrationEvents.EventHandling
                         await _context.UserSubscriptions.AddAsync(new Domain.Entities.UserSubscription
                         {
                             UserId = new Guid(@event.UserId),
-                            PlainId = subscriptionPlan.Id
+                            PlanId = subscriptionPlan.Id
                         });
 
                         await _context.SaveChangesAsync();
 
                         await _redisCache.SaveUserSubscriptionAsync(_mapper.Map<Promentum.Shared.utility.UserSubscriptionDto>
-                                (new UserSubscriptionDto { PlainId = subscriptionPlan.Id, UserId = new Guid(@event.UserId) }));
+                                (new UserSubscriptionDto { PlanId = subscriptionPlan.Id, UserId = new Guid(@event.UserId) }));
                     }
                     await transation.CommitAsync();
 

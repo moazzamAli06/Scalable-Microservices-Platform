@@ -9,6 +9,6 @@ namespace Subscription.Application.Common.Dtos
     public class UserSubscriptionDto
     {
         public Guid UserId { get; set; }
-        public Guid PlainId { get; set; }
+        public Guid PlanId { get; set; }
     }
 }
