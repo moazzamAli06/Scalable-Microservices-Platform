@@ -3,8 +3,8 @@ import { CommonModule } from '@angular/common';
 import { Component } from '@angular/core';
 import { RouterModule } from '@angular/router';
 import { SearchType } from '@lib/enums/network.enum';
-import { NetworkItem, NetworkPayload } from '@lib/interfaces';
-import { NetworkService, ErrorHandlerService } from '@lib/services';
+import { ConnectedUser, NetworkItem, NetworkPayload } from '@lib/interfaces';
+import { NetworkService, ErrorHandlerService, MessagingService } from '@lib/services';
 import { storage } from '@lib/utils';
 import { Subject, debounceTime, distinctUntilChanged, switchMap, takeUntil } from 'rxjs';
 import { UserChatComponent } from './user-chat/user-chat.component';
@@ -18,13 +18,17 @@ import { AdvisorChatboxComponent } from './advisor-chatbox/advisor-chatbox.compo
   styleUrl: './communication-center.component.css',
 })
 export class CommunicationCenterComponent {
-  constructor(private _networkService: NetworkService, private _errorHandler: ErrorHandlerService) {}
+  constructor(
+    private _networkService: NetworkService,
+    private _errorHandler: ErrorHandlerService,
+    private _messagingService: MessagingService,
+  ) {}
   btnLoadingState: Record<string, boolean> = {}; // Track loading by user ID
 
   isLoading = true;
   searchType = SearchType.Connections;
   search = '';
-  users: NetworkItem[] = [];
+  users: ConnectedUser[] = [];
   currentPage = 1;
   hasMoreData = true;
   itemsPerPage = 12;
@@ -37,8 +41,7 @@ export class CommunicationCenterComponent {
     this.searchType = tab;
     this.search = '';
     this.resetData();
-    this.getNetworks();
-    this.searchSubject.next('');
+    this.searchSubject.next(`${this.searchType}-${this.search}`);
   }
 
   resetData(): void {
@@ -48,8 +51,48 @@ export class CommunicationCenterComponent {
   }
 
   ngOnInit(): void {
-    this.getNetworks();
-    this.searchSubject.next(this.search);
+    if (!this.hasMoreData) return;
+
+    this.isLoading = true;
+    this.searchSubject
+      .pipe(
+        debounceTime(300), // Wait for 300ms after the user stops typing
+        distinctUntilChanged(), // Only emit if the value has changed
+        switchMap(query => {
+          this.search = query.split('-')[1] || '';
+          if (this.searchType === SearchType.Connections) {
+            return this._networkService.getAdvisorEntrepreneurs(this.getPayload());
+          } else {
+            return this._networkService.getConnectedUserNetwork(this.getPayload());
+          }
+        }),
+        takeUntil(this.destroy$), // Cleanup when the component is destroyed
+      )
+      .subscribe({
+        next: response => {
+          if (response.success) {
+            if (this.currentPage === 1) {
+              // If it's a new search, replace the existing users
+              this.users = response.data.data;
+            } else {
+              // Otherwise, append for pagination
+              this.users = [...this.users, ...response.data.data];
+            }
+            this.totalItems = response.data.totalRecords;
+            this.hasMoreData = this.users.length < response.data.totalRecords; // Update based on API response
+            this.currentPage = response.data.pageNumber;
+            this.totalPages = Math.ceil(this.totalItems / this.itemsPerPage);
+            this._messagingService.setActiveUser(this.users[0]);
+          }
+          this.isLoading = false;
+        },
+        error: err => {
+          this.isLoading = false;
+          this.users = [];
+          this._errorHandler.showMessage({ severity: 'error', summary: '', detail: err.message });
+        },
+      });
+    this.searchSubject.next(`${this.searchType}-${this.search}`);
   }
 
   // Helper to create payload
@@ -64,34 +107,24 @@ export class CommunicationCenterComponent {
     };
   }
 
-  getNetworks(): void {
+  loadMoreData(): void {
     if (!this.hasMoreData) return;
 
     this.isLoading = true;
-    this.searchSubject
-      .pipe(
-        debounceTime(300), // Wait for 300ms after the user stops typing
-        distinctUntilChanged(), // Only emit if the value has changed
-        switchMap(query => {
-          this.search = query;
-          return this._networkService.getNetwork(this.getPayload());
-        }),
-        takeUntil(this.destroy$), // Cleanup when the component is destroyed
-      )
+    this._networkService
+      .getNetwork(this.getPayload())
+      .pipe(takeUntil(this.destroy$))
       .subscribe({
         next: response => {
           if (response.success) {
             this.users = [...this.users, ...response.data.data];
-            this.totalItems = response.data.totalRecords;
-            this.hasMoreData = this.users.length < response.data.totalRecords; // Update based on API response
+            this.hasMoreData = this.users.length < response.data.totalRecords;
             this.currentPage = response.data.pageNumber;
-            this.totalPages = Math.ceil(this.totalItems / this.itemsPerPage);
           }
           this.isLoading = false;
         },
         error: err => {
           this.isLoading = false;
-          this.users = [];
           this._errorHandler.showMessage({ severity: 'error', summary: '', detail: err.message });
         },
       });
@@ -100,7 +133,7 @@ export class CommunicationCenterComponent {
   // Method to capture input changes
   onSearchInput(event: Event): void {
     const input = (event.target as HTMLInputElement).value.trim();
-    this.searchSubject.next(input); // Emit the search query
+    this.searchSubject.next(`${this.searchType}-${input}`); // Emit the search query
   }
 
   onScroll(): void {
@@ -113,8 +146,7 @@ export class CommunicationCenterComponent {
     // Trigger only when scrolling down and near the bottom
     if (scrollHeight - scrollTop <= clientHeight + scrollThreshold && !this.isLoading && this.hasMoreData) {
       this.currentPage++;
-      this.getNetworks();
-      this.searchSubject.next('');
+      this.loadMoreData();
     }
   }
 

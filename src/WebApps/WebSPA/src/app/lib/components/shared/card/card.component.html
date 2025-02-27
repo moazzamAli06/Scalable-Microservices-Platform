@@ -1,4 +1,4 @@
-<h5 class="mb-4 mt-1 text-2xl font-semibold text-primary">{{ title }}</h5>
+<h5 class="mb-4 mt-1 text-2xl font-semibold text-primary" *ngIf="title">{{ title }}</h5>
 <div [ngClass]="class" class="w-full rounded-lg px-7 py-6">
   @if (action) {
   <div class="mb-3 flex justify-end justify-items-start gap-6">

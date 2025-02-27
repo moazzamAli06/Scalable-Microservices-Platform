@@ -1,17 +1,23 @@
 <div class="flex flex-col items-center py-5">
+  @if(activeUser){
   <div class="flex w-full items-center justify-between border-b border-borderGray px-4 pb-5">
     <h4 class="m-0 font-semibold text-primary">
-      Albert White
+      {{ activeUser.name }}
+      @if(activeUser.businessCompanyPosition && activeUser.businessCompanyName){
       <span class="text-base font-normal text-grayDark"
-        >(CEO at <span class="text-primary underline">Megasoft</span>)</span
+        >({{ activeUser.businessCompanyPosition }} at
+        <span class="text-primary underline">{{ activeUser.businessCompanyName }}</span
+        >)</span
       >
+      }
     </h4>
     <app-button
       [text]="'View profile'"
-      [url]="'/'"
+      [url]="'/settings/user/' + activeUser.id"
       [class]="'font-semibold text-sm rounded-lg border px-3 py-2 text-primary border-primary'"
     />
   </div>
+  }
   <div id="chatContent" class="collapsible-content w-full px-4" *ngIf="!isCollapsed">
     <!-- Component Start -->
     <div

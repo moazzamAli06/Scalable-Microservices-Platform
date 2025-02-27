@@ -23,7 +23,7 @@ export class AdvisorChatboxComponent {
   totalItems = 0;
   totalPages = Math.ceil(this.totalItems / this.itemsPerPage);
   currentUserId = storage.getUserId();
-  activeUser: ConnectedUser | NetworkItem | null = null;
+  activeUser: NetworkItem | null = null;
   newMessage = '';
   private chatSubject = new BehaviorSubject<Message[]>([]);
   chat$ = this.chatSubject.asObservable().pipe(
@@ -90,7 +90,7 @@ export class AdvisorChatboxComponent {
     this.messagingService.getActiveUser().subscribe(user => {
       this.chatSubject.next([]);
       this.currentPage = 1;
-      this.activeUser = user;
+      this.activeUser = user as NetworkItem;
       this.cdr.detectChanges();
 
       if (user) {

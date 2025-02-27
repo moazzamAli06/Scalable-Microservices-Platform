@@ -59,12 +59,17 @@
   } }
 </div> -->
 
-<div id="user-{{ 1 }}" class="active-chat relative bg-[#5793F2] bg-opacity-10" (click)="openChat(user)">
+<div
+  id="user-{{ user?.id }}"
+  class="relative"
+  [class]="user?.id === activeUser?.id ? 'bg-[#5793F2] active-chat bg-opacity-10' : ''"
+  (click)="openChat(user)"
+>
   <div class="mx-3 flex cursor-pointer items-center gap-3 border-b border-[#8A8E95] py-3">
     <div class="relative flex h-11 w-11 items-center">
       <img
-        [src]="'assets/images/user-placeholder.svg'"
-        [alt]="'junaid'"
+        [src]="user?.imageUrl ? user?.imageUrl : 'assets/images/user-placeholder.svg'"
+        [alt]="user?.name"
         class="rounded-full border-2 border-[#AD9F7E]"
         width="42"
         height="42"
@@ -76,19 +81,16 @@
     </div>
     <div class="relative w-full">
       <div>
-        <span class="text-base font-medium capitalize" [class]="'font-semibold'">{{ 'junaid' }}</span>
-        <!-- *ngIf="user.unreadMessageCount > 0" -->
+        <span class="text-base font-medium capitalize" [class]="'font-semibold'">{{ user?.name }}</span>
         <span
+          *ngIf="user && user.unreadMessageCount > 0"
           class="absolute right-0 top-0 flex h-5 w-5 items-center justify-center rounded-full bg-primary text-xs text-white"
-          >10</span
+          >{{ user.unreadMessageCount }}</span
         >
-        <!-- user.unreadMessageCount -->
       </div>
       <div class="h-8 overflow-hidden text-ellipsis text-xs text-gray">
-        <!-- @if(user.lastMessageSenderId === userId){ -->
-        {{ 'You: Please have a look on this resource, it will really on this resource, it will really…' }}
-        <!-- } -->
-        <!-- {{ user.lastMessage }} -->
+        @if(user?.lastMessageSenderId === userId){ }
+        {{ user?.lastMessage }}
       </div>
     </div>
   </div>
