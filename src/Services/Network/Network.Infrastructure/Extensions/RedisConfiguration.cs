@@ -52,25 +52,12 @@ namespace Network.Infrastructure.Extensions
                 };
             }
 
-
-            // services.AddSingleton<IConnectionMultiplexer>(sp =>
-            //     ConnectionMultiplexer.Connect(options));
-            // services.AddScoped<IDatabase>(provider =>
-            // {
-            //     var connectionMultiplexer = provider.GetRequiredService<IConnectionMultiplexer>();
-            //     return connectionMultiplexer.GetDatabase();
-            // });
-            // services.AddSignalR()
-            //.AddStackExchangeRedis(sp => ConnectionMultiplexer.Connect(options));
-
-            // services.AddSingleton<IUserConnectionManager, RedisUserConnectionManager>();
-            // services.AddScoped<NetworkHub>();
-
             services.AddSingleton<IConnectionMultiplexer>(sp => ConnectionMultiplexer.Connect(options));
             services.AddSignalR()
             .AddStackExchangeRedis(options.ToString());
 
             services.AddSingleton<ISignalrRedisCacheService, RedisCacheService>();
+            services.AddSingleton<ISubscriptionPlanCacheService, RedisCacheService>();
             services.AddScoped<NetworkHub>();
 
             return services;

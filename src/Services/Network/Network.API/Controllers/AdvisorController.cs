@@ -1,6 +1,7 @@
 ﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Network.Application.Common.Contracts;
+using Promentum.Shared.utility;
 
 namespace Network.API.Controllers
 {
@@ -50,12 +51,26 @@ namespace Network.API.Controllers
                 return BadRequest(new { Message = ex.Message });
             }
         }
-        [HttpGet("{userId}/entrepreneurs")]
-        public async Task<IActionResult> GetAllAssignedUsersAsync(Guid userId, string? query, int pageNumber = 1, int pageSize = 10)
+        [HttpGet("{userId}/uncontacted-entrepreneurs")]
+        public async Task<IActionResult> GetUncontactedUsersAsync(Guid userId)
         {
             try
             {
-                var result = await _advisorService.GetAdvisorAssignedUsersAsync(userId,pageNumber, pageSize, query);
+                var result = await _advisorService.GetUncontactedAdvisorUsersAsync(userId);
+                return Ok(result);
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(new { Message = ex.Message });
+            }
+        }
+
+        [HttpGet("{userId}/assigned-users")]
+        public async Task<IActionResult> GetAssignedUsersBySubscriptionAsync(Guid userId, string? query, SubscriptionType subscriptionType = SubscriptionType.Premium, int pageNumber = 1, int pageSize = 10)
+        {
+            try
+            {
+                var result = await _advisorService.GetAssignedUsersBasedOnSubscriptionAsync(userId, pageNumber, pageSize, query, subscriptionType);
                 return Ok(result);
             }
             catch (Exception ex)
