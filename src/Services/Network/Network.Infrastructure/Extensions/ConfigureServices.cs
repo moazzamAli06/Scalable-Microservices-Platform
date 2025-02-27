@@ -26,6 +26,7 @@ namespace Network.Infrastructure.Extensions
 			services.AddScoped<INetworkIntegrationEventService, NetworkIntegrationEventService>();
 			services.AddScoped<NetworkService>();
 			services.AddScoped<IMessageService, MessageService>();
+			services.AddScoped<IAdvisorService, UserService>();
 
 			return services;
 		}

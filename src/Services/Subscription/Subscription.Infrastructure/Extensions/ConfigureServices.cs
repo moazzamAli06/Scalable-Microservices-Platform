@@ -1,6 +1,10 @@
 ﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.Extensions.DependencyInjection;
+using Promentum.Shared.Common.Contract;
+using Promentum.Shared.utility;
+using Subscription.Application.Common.Contracts;
+using Subscription.Infrastructure.Services;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -13,7 +17,8 @@ namespace Subscription.Infrastructure.Extensions
 	{
 		public static IServiceCollection ConfigureService(this IServiceCollection services)
 		{
-			//services.AddScoped<IMailManagerService, SmtpService>();
+			services.AddScoped<IUserSubscriptionService, UserSubscriptionService>();
+			services.AddScoped<ISubscriptionPlanService, SubscriptionPlanService>();
 			//services.AddScoped<IUserService, UserService>();
 			//services.AddScoped<ICacheManagerService, CacheManagerService>();
 			//services.AddScoped<IStorageManagerService, StorageManagerService>();

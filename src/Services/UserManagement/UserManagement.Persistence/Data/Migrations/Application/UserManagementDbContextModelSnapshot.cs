@@ -310,6 +310,8 @@ namespace UserManagement.Persistence.Data.Migrations.Application
 
                     b.HasKey("Id");
 
+                    b.HasIndex("AdvisorId");
+
                     b.ToTable("Users");
                 });
 
@@ -428,6 +430,15 @@ namespace UserManagement.Persistence.Data.Migrations.Application
                     b.Navigation("Industry");
                 });
 
+            modelBuilder.Entity("UserManagement.Domain.Entities.User", b =>
+                {
+                    b.HasOne("UserManagement.Domain.Entities.User", "Advisor")
+                        .WithMany("Advisees")
+                        .HasForeignKey("AdvisorId");
+
+                    b.Navigation("Advisor");
+                });
+
             modelBuilder.Entity("UserManagement.Domain.Entities.UserGroup", b =>
                 {
                     b.HasOne("UserManagement.Domain.Entities.Group", "Group")
@@ -500,6 +511,8 @@ namespace UserManagement.Persistence.Data.Migrations.Application
 
             modelBuilder.Entity("UserManagement.Domain.Entities.User", b =>
                 {
+                    b.Navigation("Advisees");
+
                     b.Navigation("BusinessPartnerRequests");
 
                     b.Navigation("Companies");

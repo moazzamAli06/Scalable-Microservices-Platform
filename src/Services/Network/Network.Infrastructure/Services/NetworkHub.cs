@@ -20,7 +20,7 @@ namespace Network.Infrastructure.Services
 
         public async Task SendMessageToUser(string userId, string message)
         {
-            var connections = await _userConnectionManager.GetUserConnections(userId);
+            var connections = await _userConnectionManager.GetUserConnectionsAsync(userId);
             foreach (var connection in connections)
             {
                 await this.Clients.Client(connection).SendAsync("ReceiveMessage", message);

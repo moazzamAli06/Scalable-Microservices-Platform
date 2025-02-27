@@ -11,6 +11,7 @@ using Notification.Infrastructure.IntegrationEvents.Events;
 using Notification.Infrastructure.Services;
 using Notification.Persistence.Seeds;
 using Promentum.Shared.Extensions;
+using UserManagement.Infrastructure.IntegrationEvents.EventHandling;
 
 namespace Notification.API
 {
@@ -152,6 +153,7 @@ namespace Notification.API
             eventBus.Subscribe<InvitationAcceptedIntegrationEvent, InvitationAcceptedIntegrationEventHandler>();
             eventBus.Subscribe<IdentityUserForgotPasswordIntegrationEvent, IdentityUserForgotPasswordIntegrationEventHandler>();
             eventBus.Subscribe<MessageSentIntegrationEvent, MessageSentIntegrationEventHandler>();
+            eventBus.Subscribe<AdvisorAssignedEvent, AssignAdvisorIntegrationEventHandler>();
         }
     }
 }

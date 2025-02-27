@@ -6,6 +6,8 @@ using Network.Application.Common.Dtos;
 using Network.Application.Common.Dtos.Enum;
 using Network.Application.Common.Dtos.Response;
 using Network.Domain.Entities;
+using Network.Infrastructure.IntegrationEvents;
+using Network.Infrastructure.IntegrationEvents.Events;
 using Network.Persistence;
 using Org.BouncyCastle.Crypto;
 using Polly;
@@ -15,17 +17,20 @@ using static Microsoft.EntityFrameworkCore.DbLoggerCategory;
 
 namespace Network.Infrastructure.Services
 {
-    public class UserService : IUserService
+    public class UserService : IUserService, IAdvisorService
     {
         private readonly NetworkDbContext _context;
         private readonly IMapper _mapper;
         private readonly ILogger<ConnectService> _logger;
+        private readonly INetworkIntegrationEventService _networkIntegrationEventService;
 
-        public UserService(NetworkDbContext context, IMapper mapper, ILogger<ConnectService> logger)
+        public UserService(NetworkDbContext context, IMapper mapper, ILogger<ConnectService> logger,
+            INetworkIntegrationEventService networkIntegrationEventService)
         {
             _context = context;
             _mapper = mapper;
             _logger = logger;
+            _networkIntegrationEventService = networkIntegrationEventService;
         }
         public async Task<PagedResponse<UserDto>> SearchUsersAsync(Guid userId, int pageNumber, int pageSize, string? query, SortbyOrder orderType, SearchType searchType)
         {
@@ -252,6 +257,91 @@ namespace Network.Infrastructure.Services
             {
                 _logger.LogError($"Error occurred while checking user connection status: {ex.Message}");
                 throw new ApiException(ResponseMessages.ErrorSearchUser, 500);
+            }
+        }
+
+        public async Task<bool> AssignAdvisorAsync(Guid userId, Guid advisorId)
+        {
+            try
+            {
+                _logger.LogInformation($"Going to assign advisor {advisorId} to user {userId}");
+
+                var user = await _context.Users.FindAsync(userId);
+                if (user == null)
+                    throw new KeyNotFoundException("User not found.");
+
+                var advisor = await _context.Users
+                    .FirstOrDefaultAsync(u => u.Id == advisorId);
+
+                if (advisor == null)
+                    throw new InvalidOperationException("Advisor not found or not an advisor.");
+
+                user.AdvisorId = advisorId;
+                if (await _context.SaveChangesAsync() > 0)
+                {
+                    _logger.LogInformation($"Going create event to assign advisor {advisorId} to user {userId}");
+
+                    AdvisorAssignedEvent @event = new AdvisorAssignedEvent(userId.ToString(), advisorId.ToString());
+                    await _networkIntegrationEventService.SaveEventAndNetworkContextChangesAsync(@event);
+
+                    await _networkIntegrationEventService.PublishThroughEventBusAsync(@event);
+                }
+                return true;
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError($"Error: {ex.Message}");
+                throw;
+            }
+        }
+
+        public async Task<bool> RevokeAdvisorAsync(Guid userId)
+        {
+            try
+            {
+                _logger.LogInformation($"Going revoke advisor to user {userId}");
+
+                var user = await _context.Users.FindAsync(userId);
+                if (user == null)
+                    throw new KeyNotFoundException("User not found.");
+
+                if (user.AdvisorId == null)
+                    throw new InvalidOperationException("User does not have an assigned advisor.");
+
+                user.AdvisorId = null;
+
+                if (await _context.SaveChangesAsync() > 0)
+                {
+                    AdvisorRevokedEvent @event = new AdvisorRevokedEvent(userId.ToString());
+                    await _networkIntegrationEventService.SaveEventAndNetworkContextChangesAsync(@event);
+
+                    await _networkIntegrationEventService.PublishThroughEventBusAsync(@event);
+                }
+                return true;
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError($"Error: {ex.Message}");
+                throw;
+            }
+            
+        }
+
+        public async Task<IEnumerable<UserDto>> GetAdvisorAssignedUsersAsync(Guid userId)
+        {
+            try
+            {
+                _logger.LogInformation($"Getting users assgined to advisor: {userId} from database.");
+                var result = await _context.Users.Where(x => x.AdvisorId == userId).ToListAsync();
+
+                var users = _mapper.Map<IEnumerable<UserDto>>(result);
+
+                return users;
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError($"Error occurred while getting users: {ex.Message}");
+                throw new ApiException(ResponseMessages.ErrorGetUser, 500);
             }
         }
     }
