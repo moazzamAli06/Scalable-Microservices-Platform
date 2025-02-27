@@ -327,21 +327,58 @@ namespace Network.Infrastructure.Services
             
         }
 
-        public async Task<IEnumerable<UserDto>> GetAdvisorAssignedUsersAsync(Guid userId)
+        public async Task<NetworkPagedResponse<UserDto>> GetAdvisorAssignedUsersAsync(Guid userId, int pageNumber, int pageSize, string? query)
         {
             try
             {
-                _logger.LogInformation($"Getting users assgined to advisor: {userId} from database.");
-                var result = await _context.Users.Where(x => x.AdvisorId == userId).ToListAsync();
+                var connectedUsersQuery = _context.Users
+                    .Where(u => u.Id == userId)
+                    .SelectMany(u => u.Advisees)
+                    .Select(c => new
+                    {
+                        ConnectedUser = _context.Users.First(x =>x.AdvisorId == userId),
+                        LastConversation = _context.Messages
+                            .Where(m => (m.SenderId == c.Id && m.ReceiverId == c.AdvisorId) ||
+                                        (m.SenderId == c.AdvisorId && m.ReceiverId == c.Id))
+                            .OrderByDescending(m => m.CreatedAt)
+                            .Select(m => new { SenderId = m.SenderId, LastConversationTime = m.CreatedAt, LastConversationMessage = m.MessageText })
+                            .FirstOrDefault(), // Last conversation time
+                        UnreadMessageCount = _context.Messages
+                            .Where(m => (m.SenderId == c.Id && m.ReceiverId == c.AdvisorId && !m.IsRead) ||
+                                        (m.SenderId == c.AdvisorId && m.ReceiverId == c.Id && !m.IsRead)).Count()
+                    });
 
-                var users = _mapper.Map<IEnumerable<UserDto>>(result);
+                // Apply query filter if the query is not null or empty
+                if (!string.IsNullOrEmpty(query))
+                {
+                    connectedUsersQuery = connectedUsersQuery
+                        .Where(c => c.ConnectedUser.Name.Contains(query) || c.ConnectedUser.Email.Contains(query));
+                }
 
-                return users;
+                var connectedUsers = await connectedUsersQuery
+                    .OrderByDescending(c => c.LastConversation.LastConversationTime)
+                    .Select(c => new UserDto
+                    {
+                        Id = c.ConnectedUser.Id,
+                        Name = c.ConnectedUser.Name,
+                        Email = c.ConnectedUser.Email,
+                        LastMessageSenderId = c.LastConversation != null ? c.LastConversation.SenderId : null,
+                        LastMessage = c.LastConversation.LastConversationMessage,
+                        LastConversationTime = c.LastConversation.LastConversationTime,
+                        UnreadMessageCount = c.UnreadMessageCount
+                    })
+                    .ToListAsync();
+
+                var totalRecords = connectedUsers.Count;
+                var pagedUsers = connectedUsers.Skip((pageNumber - 1) * pageSize).Take(pageSize).ToList();
+                var unreadMessageCount = connectedUsers.Sum(x => x.UnreadMessageCount);
+
+                return new NetworkPagedResponse<UserDto>(pagedUsers.OrderByDescending(x => x.LastConversationTime), pageNumber, pageSize, totalRecords, unreadMessageCount);
             }
             catch (Exception ex)
             {
-                _logger.LogError($"Error occurred while getting users: {ex.Message}");
-                throw new ApiException(ResponseMessages.ErrorGetUser, 500);
+                // Handle exception appropriately
+                throw;
             }
         }
     }

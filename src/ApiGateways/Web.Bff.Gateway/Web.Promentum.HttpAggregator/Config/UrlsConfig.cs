@@ -22,6 +22,7 @@ namespace Web.Promentum.HttpAggregator.Config
         {
             public static string GetConnectedUsers(string userId, string? query, int? pageNumber, int? pageSize) => $"/api/user/{userId}/connectedUsers?query={query}&pageNumber={pageNumber}&pageSize={pageSize}";
             public static string GetUsersBasedOnQuery(string userId, string? query, int? pageNumber, int? pageSize, SortbyOrder orderType, SearchType searchType) => $"/api/user/{userId}?query={query}&pageNumber={pageNumber}&pageSize={pageSize}&orderType={orderType}&searchType={searchType}";
+            public static string GetAllAssignedUsersAsync(string userId, string? query, int? pageNumber, int? pageSize) => $"/api/advisor/{userId}/entrepreneurs?query={query}&pageNumber={pageNumber}&pageSize={pageSize}";
             public static string GetUserConnectionsById(string userId) => $"/api/connect/{userId}";
             public static string GetUserConnectionStatusById(string currentUserId, string userId) => $"/api/user/currentUserId/{currentUserId}/userId/{userId}";
             public static string GetUserConnectionRequestById(string userId) => $"/api/invitationRequest/user/{userId}";
