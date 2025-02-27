@@ -29,7 +29,7 @@ namespace Identity.Persistence.Seeds
                 throw new ArgumentException("Plan cannot be null or empty", nameof(plan));
             }
 
-            var role = plan;
+            var role = plan.Split('-').FirstOrDefault();
 
             return role switch
             {
