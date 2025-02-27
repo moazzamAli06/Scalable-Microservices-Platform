@@ -36,8 +36,7 @@ export class CommunityComponent implements OnInit, OnDestroy {
     this.searchType = tab;
     this.search = '';
     this.resetData();
-    this.getNetworks();
-    this.searchSubject.next('');
+    this.searchSubject.next(`${this.searchType}-${this.search}`);
   }
 
   resetData(): void {
@@ -47,8 +46,43 @@ export class CommunityComponent implements OnInit, OnDestroy {
   }
 
   ngOnInit(): void {
-    this.getNetworks();
-    this.searchSubject.next(this.search);
+    if (!this.hasMoreData) return;
+
+    this.isLoading = true;
+    this.searchSubject
+      .pipe(
+        debounceTime(300), // Wait for 300ms after the user stops typing
+        distinctUntilChanged(), // Only emit if the value has changed
+        switchMap(query => {
+          this.search = query.split('-')[1] || '';
+          return this._networkService.getNetwork(this.getPayload());
+        }),
+        takeUntil(this.destroy$), // Cleanup when the component is destroyed
+      )
+      .subscribe({
+        next: response => {
+          if (response.success) {
+            if (this.currentPage === 1) {
+              // If it's a new search, replace the existing users
+              this.users = response.data.data;
+            } else {
+              // Otherwise, append for pagination
+              this.users = [...this.users, ...response.data.data];
+            }
+            this.totalItems = response.data.totalRecords;
+            this.hasMoreData = this.users.length < response.data.totalRecords; // Update based on API response
+            this.currentPage = response.data.pageNumber;
+            this.totalPages = Math.ceil(this.totalItems / this.itemsPerPage);
+          }
+          this.isLoading = false;
+        },
+        error: err => {
+          this.isLoading = false;
+          this.users = [];
+          this._errorHandler.showMessage({ severity: 'error', summary: '', detail: err.message });
+        },
+      });
+    this.searchSubject.next(`${this.searchType}-${this.search}`);
   }
 
   // Helper to create payload
@@ -63,34 +97,24 @@ export class CommunityComponent implements OnInit, OnDestroy {
     };
   }
 
-  getNetworks(): void {
+  loadMoreData(): void {
     if (!this.hasMoreData) return;
 
     this.isLoading = true;
-    this.searchSubject
-      .pipe(
-        debounceTime(300), // Wait for 300ms after the user stops typing
-        distinctUntilChanged(), // Only emit if the value has changed
-        switchMap(query => {
-          this.search = query;
-          return this._networkService.getNetwork(this.getPayload());
-        }),
-        takeUntil(this.destroy$), // Cleanup when the component is destroyed
-      )
+    this._networkService
+      .getNetwork(this.getPayload())
+      .pipe(takeUntil(this.destroy$))
       .subscribe({
         next: response => {
           if (response.success) {
             this.users = [...this.users, ...response.data.data];
-            this.totalItems = response.data.totalRecords;
-            this.hasMoreData = this.users.length < response.data.totalRecords; // Update based on API response
+            this.hasMoreData = this.users.length < response.data.totalRecords;
             this.currentPage = response.data.pageNumber;
-            this.totalPages = Math.ceil(this.totalItems / this.itemsPerPage);
           }
           this.isLoading = false;
         },
         error: err => {
           this.isLoading = false;
-          this.users = [];
           this._errorHandler.showMessage({ severity: 'error', summary: '', detail: err.message });
         },
       });
@@ -99,7 +123,7 @@ export class CommunityComponent implements OnInit, OnDestroy {
   // Method to capture input changes
   onSearchInput(event: Event): void {
     const input = (event.target as HTMLInputElement).value.trim();
-    this.searchSubject.next(input); // Emit the search query
+    this.searchSubject.next(`${this.searchType}-${input}`); // Emit the search query
   }
 
   accept(userId: string): void {
@@ -116,8 +140,8 @@ export class CommunityComponent implements OnInit, OnDestroy {
         next: response => {
           if (response.success) {
             this._errorHandler.showMessage({ severity: 'success', summary: '', detail: response.message });
-            this.getNetworks();
-            this.searchSubject.next('');
+            this.resetData();
+            this.loadMoreData();
             this.btnLoadingState[userId] = false;
           }
         },
@@ -176,8 +200,6 @@ export class CommunityComponent implements OnInit, OnDestroy {
                 u.status = 2;
               }
             });
-            /* this.getNetworks();
-            this.searchSubject.next(''); */
             this.btnLoadingState[userId] = false;
           }
         },
@@ -198,8 +220,7 @@ export class CommunityComponent implements OnInit, OnDestroy {
     // Trigger only when scrolling down and near the bottom
     if (scrollHeight - scrollTop <= clientHeight + scrollThreshold && !this.isLoading && this.hasMoreData) {
       this.currentPage++;
-      this.getNetworks();
-      this.searchSubject.next('');
+      this.loadMoreData();
     }
   }
 
