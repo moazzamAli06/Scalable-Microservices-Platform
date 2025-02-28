@@ -388,6 +388,34 @@ namespace Network.Infrastructure.Services
             }
         }
 
+        public async Task<IEnumerable<Application.Common.Dtos.UserDto>> GetUncontactedUsersAsync(Guid userId, int pageNumber = 1, int pageSize = 2)
+        {
+            try
+            {
+                var uncontactedUsers = await _context.Users
+                    .Where(u => u.Id != userId &&
+                                !_context.Messages.Any(m => (m.SenderId == u.Id && m.ReceiverId == userId) ||
+                                                            (m.SenderId == userId && m.ReceiverId == u.Id)) &&
+                                !_context.InvitationRequests.Any(m => (m.SenderId == u.Id && m.ReceiverId == userId) ||
+                                                            (m.SenderId == userId && m.ReceiverId == u.Id)) &&
+                                !_context.Connects.Any(m => (m.ConnecetedUserId == u.Id && m.UserId == userId) ||
+                                                            (m.ConnecetedUserId == userId && m.UserId == u.Id)))
+                    .Select(u => new Application.Common.Dtos.UserDto
+                    {
+                        Id = u.Id,
+                        Name = u.Name,
+                        Email = u.Email
+                    })
+                    .Skip((pageNumber - 1) * pageSize).Take(pageSize).ToListAsync();
+
+                return uncontactedUsers;
+            }
+            catch (Exception ex)
+            {
+                // Log the exception properly in real-world scenarios
+                throw;
+            }
+        }
 
         public async Task<List<Application.Common.Dtos.UserDto>> GetUncontactedAdvisorUsersAsync(Guid advisorId)
         {
