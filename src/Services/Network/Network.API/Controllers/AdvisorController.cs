@@ -51,6 +51,21 @@ namespace Network.API.Controllers
                 return BadRequest(new { Message = ex.Message });
             }
         }
+
+        [HttpGet("{userId}/entrepreneurs")]
+        public async Task<IActionResult> GetAllAssignedUsersAsync(Guid userId, string? query, int pageNumber = 1, int pageSize = 10)
+        {
+            try
+            {
+                var result = await _advisorService.GetAdvisorAssignedUsersAsync(userId, pageNumber, pageSize, query);
+                return Ok(result);
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(new { Message = ex.Message });
+            }
+        }
+
         [HttpGet("{userId}/uncontacted-entrepreneurs")]
         public async Task<IActionResult> GetUncontactedUsersAsync(Guid userId)
         {
