@@ -1,4 +1,6 @@
-﻿namespace Web.Promentum.HttpAggregator.Models
+﻿using Promentum.Shared.utility;
+
+namespace Web.Promentum.HttpAggregator.Models
 {
     public class ConnectedUser
     {
@@ -13,6 +15,7 @@
         public string LastMessage { get; set; }
         public bool IsActive { get; set; }
         public OnlineStatus? Status { get; set; }
+        public SubscriptionType SubscriptionType { get; set; }
         public DateTimeOffset? LastConversationTime { get; set; }
     }
     public enum OnlineStatus

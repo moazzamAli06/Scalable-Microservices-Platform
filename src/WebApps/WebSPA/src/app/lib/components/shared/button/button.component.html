@@ -1,5 +1,5 @@
 @if (url) {
-<a [attr.data-cy]="dataCy" [class]="class" [href]="url">{{ text }}</a>
+<a [attr.data-cy]="dataCy" [class]="class" [routerLink]="url">{{ text }}</a>
 } @else {
 <button [attr.data-cy]="dataCy" [type]="type" [class]="class" [disabled]="disabled" (click)="(click)">
   @if (isLoading) {

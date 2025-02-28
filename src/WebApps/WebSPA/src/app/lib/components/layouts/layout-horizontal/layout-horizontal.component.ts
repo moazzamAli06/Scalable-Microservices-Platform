@@ -1,6 +1,8 @@
 import { CommonModule } from '@angular/common';
 import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { FooterComponent, NavbarComponent, NetworktabComponent, ChatboxtabComponent } from '@lib/components';
+import { UserRole } from '@lib/enums/user-role.enum';
+import { storage } from '@lib/utils';
 
 @Component({
   selector: 'app-layout-horizontal',
@@ -9,4 +11,7 @@ import { FooterComponent, NavbarComponent, NetworktabComponent, ChatboxtabCompon
   templateUrl: './layout-horizontal.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class LayoutHorizontalComponent {}
+export class LayoutHorizontalComponent {
+  userRoles = UserRole;
+  userRole = storage.getUserRole();
+}

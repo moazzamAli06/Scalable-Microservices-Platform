@@ -1,41 +1,43 @@
 <div class="container">
   <div class="mb-5 flex items-center gap-2 text-xl font-semibold text-primary">
-    <span>
-      <svg xmlns="http://www.w3.org/2000/svg" width="24.975" height="16.376" viewBox="0 0 24.975 16.376">
-        <g id="_021__arrow2_left" data-name="021__arrow2_left" transform="translate(-13.45 -15.55)">
-          <g id="Group_8545" data-name="Group 8545" transform="translate(13.45 15.55)">
-            <g id="Group_8544" data-name="Group 8544">
-              <g id="Group_8542" data-name="Group 8542">
-                <path
-                  id="Path_8764"
-                  data-name="Path 8764"
-                  d="M21.043,31.926a1.1,1.1,0,0,1-.732-.183L14.273,25.7a2.653,2.653,0,0,1,0-3.842l6.038-6.038a.906.906,0,0,1,1.281,1.281l-6.038,6.038a.884.884,0,0,0,0,1.281l6.038,6.038a.884.884,0,0,1,0,1.281A.672.672,0,0,1,21.043,31.926Z"
-                  transform="translate(-13.45 -15.55)"
-                  fill="#204c93"
-                />
-              </g>
-              <g id="Group_8543" data-name="Group 8543" transform="translate(1.189 7.227)">
-                <path
-                  id="Path_8765"
-                  data-name="Path 8765"
-                  d="M36.971,21.33H15.015a.915.915,0,0,1,0-1.83H36.971a.864.864,0,0,1,.915.915A.98.98,0,0,1,36.971,21.33Z"
-                  transform="translate(-14.1 -19.5)"
-                  fill="#204c93"
-                />
+    <a [routerLink]="'/'" class="flex items-center gap-2">
+      <span>
+        <svg xmlns="http://www.w3.org/2000/svg" width="24.975" height="16.376" viewBox="0 0 24.975 16.376">
+          <g id="_021__arrow2_left" data-name="021__arrow2_left" transform="translate(-13.45 -15.55)">
+            <g id="Group_8545" data-name="Group 8545" transform="translate(13.45 15.55)">
+              <g id="Group_8544" data-name="Group 8544">
+                <g id="Group_8542" data-name="Group 8542">
+                  <path
+                    id="Path_8764"
+                    data-name="Path 8764"
+                    d="M21.043,31.926a1.1,1.1,0,0,1-.732-.183L14.273,25.7a2.653,2.653,0,0,1,0-3.842l6.038-6.038a.906.906,0,0,1,1.281,1.281l-6.038,6.038a.884.884,0,0,0,0,1.281l6.038,6.038a.884.884,0,0,1,0,1.281A.672.672,0,0,1,21.043,31.926Z"
+                    transform="translate(-13.45 -15.55)"
+                    fill="#204c93"
+                  />
+                </g>
+                <g id="Group_8543" data-name="Group 8543" transform="translate(1.189 7.227)">
+                  <path
+                    id="Path_8765"
+                    data-name="Path 8765"
+                    d="M36.971,21.33H15.015a.915.915,0,0,1,0-1.83H36.971a.864.864,0,0,1,.915.915A.98.98,0,0,1,36.971,21.33Z"
+                    transform="translate(-14.1 -19.5)"
+                    fill="#204c93"
+                  />
+                </g>
               </g>
             </g>
           </g>
-        </g>
-      </svg>
-    </span>
-    <span> Back </span>
+        </svg>
+      </span>
+      <span> Back </span>
+    </a>
   </div>
   @if(userProfileData && isProfileLoaded){
   <div class="mb-6 grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
     <app-card
       [title]="'Personal info'"
-      [action]="'Edit'"
-      [url]="'/settings/edit-profile'"
+      [action]="!isPublicProfile ? 'Edit' : ''"
+      [url]="!isPublicProfile ? '/settings/edit-profile' : ''"
       [class]="'h-full text-sm bg-white'"
     >
       <div class="relative mx-auto max-w-40">
@@ -216,13 +218,59 @@
         <span class="font-semibold">Short Bio:</span>
         <p class="w-3/4">{{ userProfileData.userInfo.bio }}</p>
       </div>
-      }
+      } @if (isPublicProfile) { @if(userProfileData.userInfo.status === 3) {
+      <div class="mt-2 flex items-center gap-2">
+        <app-button
+          [text]="'Accept'"
+          [type]="'button'"
+          [isLoading]="btnLoadingState"
+          [dataCy]="'signup-button'"
+          (click)="accept(userProfileData.userInfo.id)"
+          [class]="'py-3 mt-3 font-semibold w-full text-sm rounded-xl text-white btn-primary'"
+        />
+        <span
+          class="icon-[maki--cross] cursor-pointer text-primary"
+          style="width: 15px; height: 15px"
+          (click)="reject(userProfileData.userInfo.id)"
+        ></span>
+      </div>
+      }@else if(userProfileData.userInfo.status === 2){
+      <app-button
+        [text]="'auth.profile.network.invited' | translate"
+        [type]="'button'"
+        [disabled]="true"
+        [isLoading]="btnLoadingState"
+        [dataCy]="'signup-button'"
+        [class]="
+          'py-3 mt-3 font-semibold w-full rounded-lg text-sm text-gray outline-1 outline outline-gray btn-primary bg-white/0'
+        "
+      />
+      }@else if(userProfileData.userInfo.status === 1){
+      <app-button
+        [text]="'Chat'"
+        (click)="openChat(userProfileData.userInfo)"
+        [type]="'button'"
+        [dataCy]="'chat-button'"
+        [class]="
+          'py-3 mt-3 font-semibold w-full rounded-lg text-sm text-primary outline-1 outline outline-primary btn-primary bg-white/0'
+        "
+      />
+      }@else {
+      <app-button
+        [text]="'Connect'"
+        (click)="sendInvite(userProfileData.userInfo.id)"
+        [isLoading]="btnLoadingState"
+        [type]="'button'"
+        [dataCy]="'connect-button'"
+        [class]="'py-3 mt-3 font-semibold w-full text-sm rounded-lg text-white btn-primary'"
+      />
+      } }
     </app-card>
     @if(userProfileData.businessCompany) {
     <app-card
       [title]="'Business company'"
-      [action]="'Edit'"
-      [url]="editBusinessProfileUrl"
+      [action]="!isPublicProfile ? 'Edit' : ''"
+      [url]="!isPublicProfile ? editBusinessProfileUrl : ''"
       [class]="'h-full text-sm bg-white'"
     >
       <div class="relative mx-auto max-w-40">
@@ -267,7 +315,7 @@
         >
       </div>
       <div
-       class="flex flex-wrap content-center items-start justify-start justify-items-center gap-2 leading-8"
+        class="flex flex-wrap content-center items-start justify-start justify-items-center gap-2 leading-8"
         *ngIf="userProfileData.businessCompany.companyIndustries"
       >
         <!-- <span>{{ userProfileData.phoneNumber }}</span> -->
@@ -280,24 +328,9 @@
         </span>
         } }
       </div>
-      <!-- <div class="mb-2 flex flex-wrap content-center items-start justify-start justify-items-center gap-2 leading-8">
-        <strong
-          class="max-w-20 font-bold leading-tight"
-          *ngIf="userProfileData.businessCompany && userProfileData.businessCompany.companyIndustries"
-          >Services:</strong
-        >
-        @if(userProfileData && userProfileData.businessCompany) { @for (industries of
-        userProfileData.businessCompany.companyIndustries; track $index) { @for (service of industries.companyServices;
-        track $index){
-        <span class="max-w-80 leading-tight"
-          >{{ service.title }}
-          @if($index < industries.companyServices.length - 1){,}
-        </span>
-        } } }
-      </div> -->
     </app-card>
     } @else{
-    <app-card [class]="'h-full flex justify-center items-center content-center bg-white'">
+    <app-card [class]="'h-full flex justify-center items-center content-center bg-white'" [title]="'Business company'">
       <a class="text-center text-base text-primary" [routerLink]="[editBusinessProfileUrl]">
         <strong
           class="mx-auto mb-3 flex h-40 w-40 content-center items-center justify-center rounded-full border-4 border-primary"
@@ -317,7 +350,11 @@
       </a>
     </app-card>
     } @if(userProfileData.holdingCompany) {
-    <app-card [title]="'Holding company'" [url]="editHoldingProfileUrl" [class]="'h-full text-sm bg-white'">
+    <app-card
+      [title]="'Holding company'"
+      [url]="!isPublicProfile ? editHoldingProfileUrl : ''"
+      [class]="'h-full text-sm bg-white'"
+    >
       <div class="relative mx-auto max-w-40">
         <img
           [src]="

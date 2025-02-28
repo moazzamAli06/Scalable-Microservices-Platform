@@ -1,6 +1,8 @@
 import { CommonModule } from '@angular/common';
 import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { RouterModule } from '@angular/router';
+import { UserRole } from '@lib/enums/user-role.enum';
+import { storage } from '@lib/utils';
 
 @Component({
   selector: 'app-logo',
@@ -9,4 +11,7 @@ import { RouterModule } from '@angular/router';
   templateUrl: './logo.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class LogoComponent {}
+export class LogoComponent {
+  userRoles = UserRole;
+  userRole = storage.getUserRole();
+}

@@ -11,6 +11,7 @@ namespace Network.Application.Common.Dtos
         public Guid Id { get; set; }
         public string Name { get; set; }
         public string Email { get; set; }
+        public Guid? AdvisorId { get; set; }
         public string LastMessage { get; set; }
         public Guid? LastMessageSenderId { get; set; }
         public int UnreadMessageCount { get; set; }

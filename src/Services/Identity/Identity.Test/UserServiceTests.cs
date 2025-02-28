@@ -31,7 +31,8 @@ namespace Identity.Test
 		private readonly Mock<IJwtHandlerService> _jwtHandlerServiceMock;
 		private readonly Mock<IIdentityIntegrationEventService> _identityIntegrationEventService;
 		private readonly Mock<UserManager<ApplicationUser>> _userManagerMock;
-		private readonly Mock<IOptions<ApplicationUrlSettings>> _applicationUrlSettingsMock;
+		private readonly Mock<RoleManager<ApplicationRole>> _roleManagerMock;
+        private readonly Mock<IOptions<ApplicationUrlSettings>> _applicationUrlSettingsMock;
         private readonly Mock<IConfiguration> _configurationMock;
 		private readonly Mock<IRedisCache> _redisMock;
 
@@ -49,8 +50,9 @@ namespace Identity.Test
 			_identityIntegrationEventService = new Mock<IIdentityIntegrationEventService>();
             var store = new Mock<IUserStore<ApplicationUser>>();
 			_userManagerMock = new Mock<UserManager<ApplicationUser>>(store.Object, null, null, null, null, null, null, null, null);
+            _roleManagerMock = new Mock<RoleManager<ApplicationRole>>(store.Object, null, null, null, null, null, null, null, null);
 
-			_mapperMock = new Mock<IMapper>();
+            _mapperMock = new Mock<IMapper>();
 			_loggerMock = new Mock<ILogger<UserService>>();
 			_jwtSettingsMock = new Mock<IOptions<JwtSettings>>();
 			_jwtSettingsMock.Setup(a => a.Value).Returns(new JwtSettings
@@ -77,6 +79,7 @@ namespace Identity.Test
 				_loggerMock.Object,
 				_jwtHandlerServiceMock.Object,
 				_userManagerMock.Object,
+				_roleManagerMock.Object,
 				_applicationUrlSettingsMock.Object,
                 _identityIntegrationEventService.Object,
                 _redisMock.Object,

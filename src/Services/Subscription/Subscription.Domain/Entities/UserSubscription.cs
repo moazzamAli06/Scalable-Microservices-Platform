@@ -11,10 +11,10 @@ namespace Subscription.Domain.Entities
 	public class UserSubscription
 	{
         public Guid UserId { get; set; }
-		public Guid PlainId { get; set; }
+		public Guid PlanId { get; set; }
 		[ForeignKey(nameof(UserId))]
 		public virtual ApplicationUser User { get; set; }
-		[ForeignKey(nameof(PlainId))]
-		public virtual SubscriptionPlan Plan { get; set; }
+		[ForeignKey(nameof(PlanId))]
+		public virtual SubscriptionPlan SubscriptionPlan { get; set; }
     }
 }

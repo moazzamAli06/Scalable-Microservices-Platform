@@ -222,6 +222,9 @@ namespace Network.Persistence.Data.Migrations.Application
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uuid");
 
+                    b.Property<Guid?>("AdvisorId")
+                        .HasColumnType("uuid");
+
                     b.Property<Guid?>("CreatedBy")
                         .HasColumnType("uuid");
 
@@ -246,6 +249,8 @@ namespace Network.Persistence.Data.Migrations.Application
                         .HasColumnType("text");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("AdvisorId");
 
                     b.ToTable("Users");
                 });
@@ -356,6 +361,15 @@ namespace Network.Persistence.Data.Migrations.Application
                     b.Navigation("SenderUser");
                 });
 
+            modelBuilder.Entity("Network.Domain.Entities.User", b =>
+                {
+                    b.HasOne("Network.Domain.Entities.User", "Advisor")
+                        .WithMany("Advisees")
+                        .HasForeignKey("AdvisorId");
+
+                    b.Navigation("Advisor");
+                });
+
             modelBuilder.Entity("Network.Domain.Entities.Group", b =>
                 {
                     b.Navigation("Members");
@@ -365,6 +379,8 @@ namespace Network.Persistence.Data.Migrations.Application
 
             modelBuilder.Entity("Network.Domain.Entities.User", b =>
                 {
+                    b.Navigation("Advisees");
+
                     b.Navigation("ConnectedUsers");
 
                     b.Navigation("CreatedGroups");

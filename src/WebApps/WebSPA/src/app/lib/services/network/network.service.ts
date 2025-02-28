@@ -23,14 +23,25 @@ export class NetworkService {
     );
   }
 
+  getAdvisorEntrepreneurs(payload: NetworkPayload): Observable<ApiResponse<ConnectedUserNetworkResponse>> {
+    return this.http.get<ApiResponse<ConnectedUserNetworkResponse>>(
+      `${environment.API_BASE_URL}/agg/advisor/${payload.userId}/entrepreneurs?query=${payload.query}&pageNumber=${payload.pageNumber}&pageSize=${payload.pageSize}`,
+    );
+  }
+
   sendInvite(payload: InvitePayload): Observable<ApiResponse<Invite>> {
     return this.http.post<ApiResponse<Invite>>(`${environment.API_BASE_URL}/net/invitationRequest`, payload);
   }
 
   acceptInvite(payload: InvitePayload): Observable<ApiResponse<boolean>> {
-    return this.http.put<ApiResponse<boolean>>(`${environment.API_BASE_URL}/net/invitationRequest/${payload.receiverId}`, payload);
+    return this.http.put<ApiResponse<boolean>>(
+      `${environment.API_BASE_URL}/net/invitationRequest/${payload.receiverId}`,
+      payload,
+    );
   }
   rejectInvite(payload: InvitePayload): Observable<ApiResponse<boolean>> {
-    return this.http.delete<ApiResponse<boolean>>(`${environment.API_BASE_URL}/net/invitationRequest/${payload.receiverId}?senderId=${payload.senderId}`);
+    return this.http.delete<ApiResponse<boolean>>(
+      `${environment.API_BASE_URL}/net/invitationRequest/${payload.receiverId}?senderId=${payload.senderId}`,
+    );
   }
 }

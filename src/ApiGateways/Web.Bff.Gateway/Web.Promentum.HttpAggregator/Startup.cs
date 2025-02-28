@@ -232,6 +232,7 @@ public static class ServiceCollectionExtensions
 
         services.AddSingleton<IRedisUserManager, RedisCacheService>();
         services.AddSingleton<ISignalrRedisCacheService, RedisCacheService>();
+        services.AddSingleton<ISubscriptionPlanCacheService, RedisCacheService>();
 
         return services;
     }

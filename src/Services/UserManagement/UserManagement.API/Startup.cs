@@ -137,6 +137,8 @@ namespace UserManagement.API
             var eventBus = app.ApplicationServices.GetRequiredService<IEventBus>();
 
             eventBus.Subscribe<IdentityUserOnboardedIntegrationEvent, IdentityUserOnboardedIntegrationEventHandler>();
+            eventBus.Subscribe<AdvisorAssignedEvent, AssignAdvisorIntegrationEventHandler>();
+            eventBus.Subscribe<AdvisorRevokedEvent, AdvisorRevokedIntegrationEventHandler>();
         }
     }
 
@@ -162,7 +164,7 @@ namespace UserManagement.API
                 var userService = scope.ServiceProvider.GetRequiredService<IUserService>();
 
                 // Call the required method in IUserService
-                var userList = await userService.GetUsersAsync(1, 1000);
+                var userList = await userService.GetUsersAsync(1, 10000);
 
                 if(userList.Data is not null)
                 {

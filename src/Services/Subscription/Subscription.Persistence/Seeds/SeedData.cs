@@ -57,7 +57,7 @@ namespace Subscription.Persistence.Seeds
                                 CreatedOn = DateTimeOffset.UtcNow,
                                 Price = 0,
                                 DurationInDays = 30,
-                                IsDeleted = true
+                                IsDeleted = false
                             });
                             await applicationDbContext.SaveChangesAsync();
                         }
