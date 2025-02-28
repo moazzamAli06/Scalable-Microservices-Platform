@@ -469,6 +469,7 @@ namespace Identity.Infrastructure.Services
                 if (validUserRefreshToken.Expires > DateTime.UtcNow)
                 {
                     validUserRefreshToken.Token = refreshToken.TokenString;
+                    validUserRefreshToken.Created = DateTime.UtcNow;
                     validUserRefreshToken.Expires = refreshToken.ExpireAt;
                     validUserRefreshToken.Revoked = null;
                 }
