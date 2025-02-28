@@ -20,7 +20,6 @@ namespace Web.Promentum.HttpAggregator.Controllers
         }
 
         [HttpGet("{userId}/entrepreneurs")]
-        [HttpGet]
         [ProducesResponseType((int)HttpStatusCode.BadRequest)]
         [ProducesResponseType(typeof(ApiResponse<NetworkPagedResponse<ConnectedUser>>), (int)HttpStatusCode.OK)]
         public async Task<IActionResult> GetAllAssignedUsersAsync(Guid userId, string? query, int? pageNumber = 1, int? pageSize = 10)
@@ -41,7 +40,6 @@ namespace Web.Promentum.HttpAggregator.Controllers
         }
 
         [HttpGet("{userId}/uncontacted-entrepreneurs")]
-        [HttpGet]
         [ProducesResponseType((int)HttpStatusCode.BadRequest)]
         [ProducesResponseType(typeof(ApiResponse<IEnumerable<ConnectedUser>>), (int)HttpStatusCode.OK)]
         public async Task<IActionResult> GetUncontactedAdvisorUsersAsync(Guid userId)
@@ -62,7 +60,6 @@ namespace Web.Promentum.HttpAggregator.Controllers
         }
 
         [HttpGet("{userId}/assigned-users")]
-        [HttpGet]
         [ProducesResponseType((int)HttpStatusCode.BadRequest)]
         [ProducesResponseType(typeof(ApiResponse<PagedResponse<ConnectedUser>>), (int)HttpStatusCode.OK)]
         public async Task<IActionResult> GetAssignedUsersBySubscriptionAsync(Guid userId, string? query, SubscriptionType subscriptionType = SubscriptionType.Premium, int pageNumber = 1, int pageSize = 10)
