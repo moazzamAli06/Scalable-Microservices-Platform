@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Mvc;
 using Web.Promentum.HttpAggregator.Models;
 using Web.Promentum.HttpAggregator.Models.Enum;
 using Web.Promentum.HttpAggregator.Services;
+using Promentum.Shared.utility;
 
 namespace Web.Promentum.HttpAggregator.Controllers
 {
@@ -52,6 +53,27 @@ namespace Web.Promentum.HttpAggregator.Controllers
             }
             // Get the basket data and build a order draft based on it
             var networkCollection = await _networkApiClient.GetConnectedUsersAsync(userId.ToString(), query, pageNumber, pageSize);
+
+            if (networkCollection == null)
+            {
+                return BadRequest($"No user found for id {userId}");
+            }
+
+            return Ok(networkCollection);
+        }
+
+        [Route("{userId:guid}/unconnectedUsers")]
+        [HttpGet]
+        [ProducesResponseType((int)HttpStatusCode.BadRequest)]
+        [ProducesResponseType(typeof(ApiResponse<IEnumerable<UserDto>>), (int)HttpStatusCode.OK)]
+        public async Task<IActionResult> GetUnConnectedUsersAsync(Guid userId, int? pageNumber = 1, int? pageSize = 2)
+        {
+            if (string.IsNullOrWhiteSpace(userId.ToString()))
+            {
+                return BadRequest("Need a valid userId");
+            }
+            // Get the basket data and build a order draft based on it
+            var networkCollection = await _networkApiClient.GetUnConnectedUsersAsync(userId.ToString(), pageNumber, pageSize);
 
             if (networkCollection == null)
             {
