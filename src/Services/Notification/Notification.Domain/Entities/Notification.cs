@@ -31,6 +31,7 @@ namespace Notification.Domain.Entities
         InviteAccepted,
         MessageReceived,
         AdvisorAssigned,
+        AdvisorRevoked,
         ResourceRecommendation,
         Recommendation
     }

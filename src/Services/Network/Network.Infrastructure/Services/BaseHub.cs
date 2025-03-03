@@ -27,11 +27,11 @@ namespace Network.Infrastructure.Services
             _logger.LogInformation("Try to connect networkhub. {0}", Context.User?.Identity?.Name);
             var userId = Context.UserIdentifier;
             //var userId = Context.User?.Identity?.Name; // Access authenticated user's identity
-            _userConnectionManager.AddUserConnection(userId, Context.ConnectionId);
+            await _userConnectionManager.AddUserConnectionAsync(userId, Context.ConnectionId);
             await base.OnConnectedAsync();
         }
 
-        public override async Task OnDisconnectedAsync(Exception exception)
+        public override async Task OnDisconnectedAsync(Exception? exception)
         {
             var userId = Context.UserIdentifier;
             _userConnectionManager.RemoveUserConnection(userId, Context.ConnectionId);

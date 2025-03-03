@@ -35,5 +35,27 @@ namespace Network.API.Controllers
             var result = await _userService.GetConnectedUsersAsync(userId, pageNumber, pageSize, query);
             return Ok(result);
         }
+
+        [HttpGet("currentUserId/{currentUserId}/userId/{userId}")]
+        public async Task<IActionResult> GetConnectedUsers(Guid currentUserId, Guid userId)
+        {
+            _logger.LogInformation("API call: Get connected Users based on query");
+            var result = await _userService.UserConnectionStatus(currentUserId, userId);
+            return Ok(result);
+        }
+
+        [HttpGet("{userId}/unconnected-users")]
+        public async Task<IActionResult> GetUncontactedUsersAsync(Guid userId, int pageNumber = 1, int pageSize = 2)
+        {
+            try
+            {
+                var result = await _userService.GetUncontactedUsersAsync(userId, pageNumber, pageSize);
+                return Ok(result);
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(new { Message = ex.Message });
+            }
+        }
     }
 }

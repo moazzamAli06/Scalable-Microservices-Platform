@@ -8,9 +8,10 @@ namespace Promentum.Shared.Common.Contract
 {
     public interface ISignalrRedisCacheService
     {
-        void AddUserConnection(string userId, string connectionId);
+        Task AddUserConnectionAsync(string userId, string connectionId);
+        Task<bool> RemoveUserConnectionAsync(string userId);
         void RemoveUserConnection(string userId, string connectionId);
-        Task<List<string>> GetUserConnections(string userId);
+        Task<List<string>> GetUserConnectionsAsync(string userId);
         bool IsConnectionExist(string userId);
     }
 }

@@ -1,7 +1,10 @@
-﻿using EventBus.Abstractions;
+﻿using AutoMapper;
+using EventBus.Abstractions;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
+using Promentum.Shared.Common.Contract;
 using Serilog.Context;
+using Subscription.Application.Common.Dtos;
 using Subscription.Domain.Entities;
 using Subscription.Infrastructure.IntegrationEvents.Events;
 using Subscription.Persistence;
@@ -16,14 +19,20 @@ namespace Subscription.Infrastructure.IntegrationEvents.EventHandling
     public class IdentityUserOnboardedIntegrationEventHandler : IIntegrationEventHandler<IdentityUserOnboardedIntegrationEvent>
     {
         private readonly ILogger<IdentityUserOnboardedIntegrationEventHandler> _logger;
+        private readonly IMapper _mapper;
         private readonly SubscriptionDbContext _context;
+        private readonly ISubscriptionPlanCacheService _redisCache;
 
         public IdentityUserOnboardedIntegrationEventHandler(
+            IMapper mapper,
             ILogger<IdentityUserOnboardedIntegrationEventHandler> logger,
+            ISubscriptionPlanCacheService subscriptionPlanCacheService,
             SubscriptionDbContext context)
         {
+            _mapper = mapper;
             _logger = logger ?? throw new ArgumentNullException(nameof(logger));
             _context = context ?? throw new ArgumentNullException(nameof(context));
+            _redisCache = subscriptionPlanCacheService ?? throw new ArgumentNullException(nameof(_redisCache));
         }
 
         public async Task Handle(IdentityUserOnboardedIntegrationEvent @event)
@@ -52,12 +61,17 @@ namespace Subscription.Infrastructure.IntegrationEvents.EventHandling
                         await _context.UserSubscriptions.AddAsync(new Domain.Entities.UserSubscription
                         {
                             UserId = new Guid(@event.UserId),
-                            PlainId = subscriptionPlan.Id
+                            PlanId = subscriptionPlan.Id
                         });
 
                         await _context.SaveChangesAsync();
+
+                        await _redisCache.SaveUserSubscriptionAsync(_mapper.Map<Promentum.Shared.utility.UserSubscriptionDto>
+                                (new UserSubscriptionDto { PlanId = subscriptionPlan.Id, UserId = new Guid(@event.UserId) }));
                     }
                     await transation.CommitAsync();
+
+                    
                     _logger.LogInformation("User onboard eventual consistency complete.");
                 }
                 catch (Exception ex)

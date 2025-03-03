@@ -5,7 +5,7 @@ using System.Text.Json;
 
 namespace Promentum.Shared.utility
 {
-    public class RedisCacheService: IRedisCache, IRedisUserManager, ISignalrRedisCacheService
+    public class RedisCacheService: IRedisCache, IRedisUserManager, ISignalrRedisCacheService, ISubscriptionPlanCacheService
     {
         private readonly IDatabase _redisConnection;
         private readonly IConfiguration _configuration;
@@ -27,39 +27,104 @@ namespace Promentum.Shared.utility
         // Delete a key from Redis
         public Task<bool> KeyDeleteAsync(RedisKey key) => _redisConnection.KeyDeleteAsync(key);
 
-        public bool IsConnectionExist(string userId)
-        {
-            var userKey = GetSignalRUserCacheKey(new Guid(userId));
+        //////////////////////////////////////////////////////////////////////////////////////////////////////
+        // SignalR User Management
+        public bool IsConnectionExist(string userId) => _redisConnection.KeyExists(GetSignalRUserCacheKey(new Guid(userId)));
+        public Task AddUserConnectionAsync(string userId, string connectionId) => _redisConnection.StringSetAsync(GetSignalRUserCacheKey(new Guid(userId)), connectionId, TimeSpan.FromMinutes(int.TryParse(_configuration["JwtSettings:SessionTimeStamp"], out var sessionTimeout) ? sessionTimeout : 60));
 
-            return _redisConnection.KeyExists(userKey);
-        }
-        public void AddUserConnection(string userId, string connectionId)
-        {
-            var userKey = GetSignalRUserCacheKey(new Guid(userId));
-
-            _redisConnection.StringSetAsync(userKey, connectionId, TimeSpan.FromMinutes(int.TryParse(_configuration["JwtSettings:SessionTimeStamp"], out var sessionTimeout) ? sessionTimeout : 60));
-        }
-
+        public Task<bool> RemoveUserConnectionAsync(string userId) => _redisConnection.KeyDeleteAsync(GetSignalRUserCacheKey(new Guid(userId)));
         public void RemoveUserConnection(string userId, string connectionId)
         {
             var userKey = GetSignalRUserCacheKey(new Guid(userId));
 
             _redisConnection.SetRemove(userKey, connectionId);
         }
-
-        public async Task<List<string>> GetUserConnections(string userId)
+        public async Task<List<string>> GetUserConnectionsAsync(string userId)
         {
-            if (string.IsNullOrWhiteSpace(userId))
-                throw new ArgumentException("User ID cannot be null or empty.", nameof(userId));
-
-            if (!Guid.TryParse(userId, out var userGuid))
-                throw new ArgumentException("Invalid User ID format.", nameof(userId));
-
-            var userKey = GetSignalRUserCacheKey(userGuid);
-            var redisValues = await _redisConnection.SetMembersAsync(userKey);
-
-            // Convert RedisValue[] to List<string>
+            var redisValues = await _redisConnection.SetMembersAsync(GetSignalRUserCacheKey(new Guid(userId)));
             return redisValues.Select(value => value.ToString()).ToList();
+        }
+        /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+        //////////////////////////////////////////////////////////////////////////////////////////////////////
+        // Subscription Plan Management
+        public async Task<IEnumerable<SubscriptionPlanDto>> GetAllSubscriptionPlansAsync()
+        {
+            var data = await _redisConnection.StringGetAsync(GetSubscriptionPlanCacheKey());
+            return data.HasValue ? DeserializeObject<IEnumerable<SubscriptionPlanDto>>(data) ?? [] : [];
+        }
+
+        public Task SaveAllSubscriptionPlansAsync(IEnumerable<SubscriptionPlanDto> subscriptionPlans)
+        {
+            var data = SerializeObject(subscriptionPlans);
+            return _redisConnection.StringSetAsync(GetSubscriptionPlanCacheKey(), data);
+        }
+
+        public async Task<SubscriptionPlanDto?> GetSubscriptionPlanAsync(Guid planId)
+        {
+            var data = await _redisConnection.StringGetAsync(GetSubscriptionPlanKey(planId));
+            return data.HasValue ? DeserializeObject<SubscriptionPlanDto>(data) : null;
+        }
+
+        public Task SaveSubscriptionPlanAsync(SubscriptionPlanDto subscriptionPlan)
+        {
+            var data = SerializeObject(subscriptionPlan);
+            return _redisConnection.StringSetAsync(GetSubscriptionPlanKey(subscriptionPlan.Id), data);
+        }
+
+        public Task<bool> DeleteSubscriptionPlanAsync(Guid planId) => _redisConnection.KeyDeleteAsync(GetSubscriptionPlanKey(planId));
+        /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+        //////////////////////////////////////////////////////////////////////////////////////////////////////
+        // User Subscription Management
+        public async Task<List<UserSubscriptionDto>> GetAllUserSubscriptionsAsync()
+        {
+            var server = _redisConnection.Multiplexer.GetServer(_redisConnection.Multiplexer.GetEndPoints().First());
+
+            var userSubscriptions = new List<UserSubscriptionDto>();
+
+            await foreach (var key in server.KeysAsync(pattern: "userSubscription:*"))
+            {
+                var subscriptionData = await _redisConnection.StringGetAsync(key);
+                if (subscriptionData.HasValue)
+                {
+                    var subscription = DeserializeObject<UserSubscriptionDto>(subscriptionData);
+                    if (subscription != null)
+                    {
+                        userSubscriptions.Add(subscription);
+                    }
+                }
+            }
+
+            return userSubscriptions;
+        }
+
+        public Task SaveAllUserSubscriptionAsync(IEnumerable<UserSubscriptionDto> userSubscription)
+        {
+            var tasks = userSubscription.Select(SaveUserSubscriptionAsync);
+            return Task.WhenAll(tasks);
+        }
+        public Task SaveUserSubscriptionAsync(UserSubscriptionDto userSubscription)
+        {
+            var data = SerializeObject(userSubscription);
+            return _redisConnection.StringSetAsync(GetUserSubscriptionCacheKey(userSubscription.UserId), data);
+        }
+
+        public async Task<UserSubscriptionDto?> GetUserSubscriptionAsync(Guid userId)
+        {
+            var data = await _redisConnection.StringGetAsync(GetUserSubscriptionCacheKey(userId));
+            return data.HasValue ? DeserializeObject<UserSubscriptionDto>(data) : null;
+        }
+
+        public Task<bool> DeleteUserSubscriptionAsync(Guid userId) => _redisConnection.KeyDeleteAsync(GetUserSubscriptionCacheKey(userId));
+
+
+        /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+        // User Management
+        public Task SaveAllUsersAsync(IEnumerable<UserDto> users)
+        {
+            var tasks = users.Select(SaveUserAsync);
+            return Task.WhenAll(tasks);
         }
 
         public async Task<List<UserDto>> GetAllUsersAsync()
@@ -81,13 +146,6 @@ namespace Promentum.Shared.utility
                 }
             }
             return users;
-        }
-
-        // Save a list of users to Redis
-        public Task SaveAllUsersAsync(IEnumerable<UserDto> users)
-        {
-            var tasks = users.Select(SaveUserAsync);
-            return Task.WhenAll(tasks);
         }
 
         // Save a single user to Redis
@@ -132,9 +190,15 @@ namespace Promentum.Shared.utility
             var userKey = GetUserCacheKey(userId);
             return _redisConnection.KeyDeleteAsync(userKey);
         }
+        /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
 
         // Helper method to construct Redis key for a user
         private static string GetUserCacheKey(Guid userId) => $"user:{userId}";
+
+        private static string GetSubscriptionPlanCacheKey() => "subscriptionPlans";
+        private static string GetSubscriptionPlanKey(Guid planId) => $"subscriptionPlan:{planId}";
+        private static string GetUserSubscriptionCacheKey(Guid userId) => $"userSubscription:{userId}";
 
         private static string GetSignalRUserCacheKey(Guid userId) => $"signalr:user:{userId}";
 
@@ -146,6 +210,34 @@ namespace Promentum.Shared.utility
 
         // Helper method to deserialize objects
         private static T? DeserializeObject<T>(string json) => JsonSerializer.Deserialize<T>(json);
+
+
+
+        public async Task<SubscriptionType> GetSubscription(Guid userId)
+        {
+            var userSubscriptionPlan = await GetUserSubscriptionAsync(userId);
+            if (userSubscriptionPlan is null)
+            {
+                return SubscriptionType.Freemium;
+            }
+
+            var subscriptionPlans = await GetAllSubscriptionPlansAsync();
+            var subscriptionPlan = subscriptionPlans.SingleOrDefault(x => x.Id == userSubscriptionPlan.PlanId);
+
+            if (subscriptionPlan is not null && PremiumPlans.Contains(subscriptionPlan.Name))
+            {
+                return SubscriptionType.Premium;
+            }
+
+            return SubscriptionType.Freemium;
+        }
+
+        private static readonly HashSet<string> PremiumPlans = new(StringComparer.OrdinalIgnoreCase)
+        {
+            "Entrepreneur-Essential",
+            "Entrepreneur-Advanced",
+            "Entrepreneur-Extensive"
+        };
     }
 
     public class UserDto
@@ -158,11 +250,37 @@ namespace Promentum.Shared.utility
         public string? BusinessCompanyName { get; set; }
         public string? BusinessCompanyPosition { get; set; }
         public Guid? AdvisorId { get; set; }
+        public SubscriptionType SubscriptionType { get; set; }
         public bool IsActive { get; set; }
         public Guid? BusinessCompanyId { get; set; }
         public Guid? HoldingCompanyId { get; set; }
         public DateTimeOffset? CreatedOn { get; set; }
         public DateTimeOffset? ModifiedOn { get; set; }
         public string? Bio { get; set; }
+    }
+
+    public class SubscriptionPlanDto
+    {
+        public Guid Id { get; set; }
+        public string Name { get; set; }
+        public decimal Price { get; set; }
+        public string Description { get; set; }
+        public int DurationInDays { get; set; }
+        public Guid? CreatedBy { get; set; }
+        public DateTimeOffset? CreatedOn { get; set; }
+        public Guid? ModifiedBy { get; set; }
+        public DateTimeOffset? ModifiedOn { get; set; }
+        public bool IsDeleted { get; set; } = false;
+    }
+
+    public class UserSubscriptionDto
+    {
+        public Guid UserId { get; set; }
+        public Guid PlanId { get; set; }
+    }
+    public enum SubscriptionType
+    {
+        Freemium,
+        Premium
     }
 }

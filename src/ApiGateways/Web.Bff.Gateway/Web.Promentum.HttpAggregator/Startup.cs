@@ -54,8 +54,6 @@ public class Startup
             .ConfigureAuthorization(Configuration)
             .AddSwaggerGen()
             .AddApplicationServices();
-
-        services.AddHostedService<CacheUserStartupService>();
     }
 
     // This method gets called by the runtime. Use this method to configure the HTTP request pipeline.
@@ -234,6 +232,7 @@ public static class ServiceCollectionExtensions
 
         services.AddSingleton<IRedisUserManager, RedisCacheService>();
         services.AddSingleton<ISignalrRedisCacheService, RedisCacheService>();
+        services.AddSingleton<ISubscriptionPlanCacheService, RedisCacheService>();
 
         return services;
     }
@@ -293,27 +292,4 @@ public static class PolicyHelper
                 onReset: () => Log.Information("Circuit breaker reset"),
                 onHalfOpen: () => Log.Information("Circuit breaker is half-open"));
     }
-}
-
-public class CacheUserStartupService : IHostedService
-{
-    private readonly IAppDataService _appDataService;
-    private readonly IRedisUserManager _redisCacheService;
-
-    public CacheUserStartupService(IAppDataService appDataService, IRedisUserManager redisCacheService)
-    {
-        _appDataService = appDataService;
-        _redisCacheService = redisCacheService;
-    }
-
-    public async Task StartAsync(CancellationToken cancellationToken)
-    {
-        // Fetch users from the UserManagement service
-        var users = await _appDataService.GetUsersAsync();
-
-        // Save users to Redis cache
-        await _redisCacheService.SaveAllUsersAsync(users.Data.ToList());
-    }
-
-    public Task StopAsync(CancellationToken cancellationToken) => Task.CompletedTask;
 }

@@ -12,6 +12,10 @@ using HealthChecks.UI.Client;
 using UserManagement.Application.Common.Mapping;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Promentum.Shared.Common.Contract;
+using UserManagement.Application.Common.Contracts;
+using AutoMapper;
+using System;
 namespace UserManagement.API
 {
     public class Startup
@@ -75,6 +79,8 @@ namespace UserManagement.API
             // Configuring Cache
             //services.ConfigureCacheLayer(Environment, Configuration);
 
+            services.AddHostedService<CacheUserStartupService>();
+
             services.AddSwaggerGen(c =>
             {
                 c.SwaggerDoc("v1", new OpenApiInfo { Title = "UserManagement Backend.API", Version = "v1" });
@@ -131,6 +137,46 @@ namespace UserManagement.API
             var eventBus = app.ApplicationServices.GetRequiredService<IEventBus>();
 
             eventBus.Subscribe<IdentityUserOnboardedIntegrationEvent, IdentityUserOnboardedIntegrationEventHandler>();
+            eventBus.Subscribe<AdvisorAssignedEvent, AssignAdvisorIntegrationEventHandler>();
+            eventBus.Subscribe<AdvisorRevokedEvent, AdvisorRevokedIntegrationEventHandler>();
         }
+    }
+
+    public class CacheUserStartupService : IHostedService
+    {
+        private readonly IMapper _mapper;
+        private readonly IRedisUserManager _redisCacheService;
+        private readonly IServiceProvider _serviceProvider;
+        public CacheUserStartupService(
+            IServiceProvider serviceProvider,
+            IMapper mapper,
+            IRedisUserManager redisCacheService)
+        {
+            _serviceProvider = serviceProvider;
+            _mapper = mapper;
+            _redisCacheService = redisCacheService;
+        }
+
+        public async Task StartAsync(CancellationToken cancellationToken)
+        {
+            using (var scope = _serviceProvider.CreateScope())
+            {
+                var userService = scope.ServiceProvider.GetRequiredService<IUserService>();
+
+                // Call the required method in IUserService
+                var userList = await userService.GetUsersAsync(1, 10000);
+
+                if(userList.Data is not null)
+                {
+                    var users = _mapper.Map<IEnumerable<Promentum.Shared.utility.UserDto>>(userList.Data);
+                    // Save users to Redis cache
+                    await _redisCacheService.SaveAllUsersAsync(users);
+                }
+                
+            }
+            
+        }
+
+        public Task StopAsync(CancellationToken cancellationToken) => Task.CompletedTask;
     }
 }

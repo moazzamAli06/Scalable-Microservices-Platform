@@ -89,6 +89,7 @@ export class RegisterComponent {
         'Entrepreneur-Extensive',
         'Investor',
         'Advisor',
+        'advisor',
       ].includes(this.plan)
     ) {
       this.isValidPlan = false;

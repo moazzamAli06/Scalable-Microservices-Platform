@@ -5,6 +5,7 @@ import { environment } from '@env/environment';
 import { SensitiveProfileFields } from '@lib/enums/fields-visibility.enum';
 import { InterestResponse, UserInterestResponse, UserProfile, UserProfileResponse } from '@lib/interfaces';
 import { ApiResponse } from '@lib/interfaces/apiResponse';
+import { storage } from '@lib/utils';
 import { BehaviorSubject, catchError, Observable, of, tap } from 'rxjs';
 
 @Injectable({
@@ -62,6 +63,15 @@ export class UserService {
       tap(userData => this.userSubject.next(userData.data.userInfo)), // Cache data
       catchError(error => {
         console.error('Error fetching user profile:', error);
+        return of(null as unknown as UserProfileResponse); // Fallback in case of error
+      }),
+    );
+  }
+
+  getUserPublicProfile(userId: string): Observable<UserProfileResponse> {
+    return this.http.get<UserProfileResponse>(`${environment.API_BASE_URL}/agg/userprofile/currentUserId/${storage.getUserId()}/userId/${userId}`).pipe(
+      catchError(error => {
+        console.error('Error fetching user public profile:', error);
         return of(null as unknown as UserProfileResponse); // Fallback in case of error
       }),
     );

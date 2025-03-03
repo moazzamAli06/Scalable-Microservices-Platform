@@ -26,6 +26,7 @@ namespace Identity.Application.Common.Contracts
 		//Task<bool> IsUserAllowedToLogin(string userName);
 		Task<bool> IsUserActive(string userName);
 		Task Logout(string sessionId);
+		Task<PagedResponse<UserDto>> GetAllAdvisorsAsync(int pageNumber, int pageSize);
         //Task CheckAndDeleteUsers(CancellationToken cancellationToken);
         //Task<string> GetUserEmail(string userId);
     }

@@ -1,27 +1,20 @@
 import { CommonModule } from '@angular/common';
 import { Component, OnInit, OnDestroy } from '@angular/core';
-import { InterestsComponent } from '../../auth/interests/interests.component';
 import { CardComponent } from '@lib/components/shared/card/card.component';
-import { ViewToggleComponent } from '@lib/components/shared/view-toggle/view-toggle.component';
-import { UserProfile, Interest, UserProfileData } from '@lib/interfaces';
-import { ErrorHandlerService, UserService } from '@lib/services';
+import { UserProfile, Interest, UserProfileData, InvitePayload } from '@lib/interfaces';
+import { ErrorHandlerService, MessagingService, NetworkService, UserService } from '@lib/services';
 import { storage } from '@lib/utils';
 import { Observable, Subject, takeUntil } from 'rxjs';
-import { RouterModule } from '@angular/router';
+import { ActivatedRoute, RouterModule } from '@angular/router';
 import { countries } from '@lib/constants';
 import { SensitiveProfileFields } from '@lib/enums/fields-visibility.enum';
 import { SkeletonLoaderComponent } from '@lib/components/shared/skeleton-loader/skeleton-loader.component';
+import { ButtonComponent } from '@lib/components/shared/button/button.component';
+import { TranslateModule } from '@ngx-translate/core';
 
 @Component({
   standalone: true,
-  imports: [
-    CommonModule,
-    InterestsComponent,
-    CardComponent,
-    ViewToggleComponent,
-    RouterModule,
-    SkeletonLoaderComponent,
-  ],
+  imports: [CommonModule, CardComponent, RouterModule, SkeletonLoaderComponent, ButtonComponent, TranslateModule],
   templateUrl: './account.component.html',
 })
 export class AccountComponent implements OnInit, OnDestroy {
@@ -33,15 +26,48 @@ export class AccountComponent implements OnInit, OnDestroy {
   selectedInterestIds: string[] = []; // Tracks selected interest IDs
   userProfileData: UserProfileData | null = null;
   private destroy$ = new Subject<void>();
-
-  constructor(private _userService: UserService, private _notificationService: ErrorHandlerService) {}
+  isPublicProfile = false;
+  btnLoadingState = false;
+  constructor(
+    private _userService: UserService,
+    private _notificationService: ErrorHandlerService,
+    private route: ActivatedRoute,
+    private _networkService: NetworkService,
+    private _messagingService: MessagingService,
+  ) {}
 
   ngOnInit(): void {
-    this.accountDetails();
+    this.route.paramMap.subscribe(params => {
+      const userId = params.get('id');
+      if (userId) {
+        this.isPublicProfile = true;
+        this.userPublicProfile(userId);
+      } else {
+        this.accountDetails(storage.getUserId());
+      }
+    });
   }
-  accountDetails(): void {
+
+  userPublicProfile(userId: string): void {
     this._userService
-      .getUserProfile(storage.getUserId())
+      .getUserPublicProfile(userId)
+      .pipe(takeUntil(this.destroy$))
+      .subscribe({
+        next: response => {
+          if (response.success) {
+            this.userProfileData = response.data;
+            this.isProfileLoaded = true;
+          }
+        },
+        error: err => {
+          console.error('Error fetching user profile:', err);
+        },
+      });
+  }
+
+  accountDetails(userId: string): void {
+    this._userService
+      .getUserProfile(userId)
       .pipe(takeUntil(this.destroy$))
       .subscribe({
         next: response => {
@@ -96,6 +122,90 @@ export class AccountComponent implements OnInit, OnDestroy {
           this._notificationService.showMessage({ severity: 'error', summary: '', detail: response.message });
         }
       });
+  }
+
+  sendInvite(userId: string): void {
+    this.btnLoadingState = true;
+    const payload: InvitePayload = {
+      senderId: storage.getUserId(),
+      receiverId: userId,
+      isAccepted: false,
+    };
+    this._networkService
+      .sendInvite(payload)
+      .pipe(takeUntil(this.destroy$))
+      .subscribe({
+        next: response => {
+          if (response) {
+            this._notificationService.showMessage({ severity: 'success', summary: '', detail: response.message });
+            if (this.userProfileData) {
+              this.userProfileData.userInfo.status = 2;
+            }
+            this.btnLoadingState = false;
+          }
+        },
+        error: err => {
+          this.btnLoadingState = false;
+          this._notificationService.showMessage({ severity: 'error', summary: '', detail: err.message });
+        },
+      });
+  }
+
+  accept(userId: string): void {
+    this.btnLoadingState = true;
+    const payload: InvitePayload = {
+      senderId: userId,
+      receiverId: storage.getUserId(),
+      isAccepted: true,
+    };
+    this._networkService
+      .acceptInvite(payload)
+      .pipe(takeUntil(this.destroy$))
+      .subscribe({
+        next: response => {
+          if (response.success) {
+            this._notificationService.showMessage({ severity: 'success', summary: '', detail: response.message });
+            // this.getNetworks();
+            // this.searchSubject.next('');
+            this.btnLoadingState = false;
+          }
+        },
+        error: err => {
+          this.btnLoadingState = false;
+          this._notificationService.showMessage({ severity: 'error', summary: '', detail: err.message });
+        },
+      });
+  }
+
+  reject(userId: string): void {
+    this.btnLoadingState = true;
+    const payload: InvitePayload = {
+      senderId: userId,
+      receiverId: storage.getUserId(),
+      isAccepted: false,
+    };
+    this._networkService
+      .rejectInvite(payload)
+      .pipe(takeUntil(this.destroy$))
+      .subscribe({
+        next: response => {
+          if (response.success) {
+            this._notificationService.showMessage({ severity: 'success', summary: '', detail: response.message });
+            if (this.userProfileData) {
+              this.userProfileData.userInfo.status = 0;
+            }
+            this.btnLoadingState = false;
+          }
+        },
+        error: err => {
+          this.btnLoadingState = false;
+          this._notificationService.showMessage({ severity: 'error', summary: '', detail: err.message });
+        },
+      });
+  }
+
+  openChat(user: any): void {
+    this._messagingService.setActiveUser(user);
   }
 
   ngOnDestroy(): void {

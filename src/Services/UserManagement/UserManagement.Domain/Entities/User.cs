@@ -25,6 +25,8 @@ namespace UserManagement.Domain.Entities
         public Guid? AdvisorId { get; set; }
         public bool IsActive { get; set; }
         public string? Bio { get; set; }
+        public virtual User Advisor { get; set; }
+        public virtual ICollection<User> Advisees { get; set; } = new List<User>();
         public virtual ICollection<UserGroup> UserGroups { get; set; }
         public virtual ICollection<Company> Companies { get; set; }
         public virtual ICollection<UserInterest> UserInterests { get; set; }
