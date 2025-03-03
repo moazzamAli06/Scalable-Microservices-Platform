@@ -82,7 +82,11 @@ export class CommunicationCenterComponent {
             this.hasMoreData = this.users.length < response.data.totalRecords; // Update based on API response
             this.currentPage = response.data.pageNumber;
             this.totalPages = Math.ceil(this.totalItems / this.itemsPerPage);
-            this._messagingService.setActiveUser(this.users[0]);
+            if (response.data.data.length > 0) {
+              this._messagingService.setActiveUser(response.data.data[0]);
+            } else {
+              this._messagingService.setActiveUser(null as any);
+            }
           }
           this.isLoading = false;
         },

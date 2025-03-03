@@ -9,6 +9,7 @@ import {
   ForgotPassword,
   InterestResponse,
   Login,
+  RefreshTokenResponse,
   ResetPassword,
 } from '../../interfaces/auth.interface';
 
@@ -44,16 +45,13 @@ export class AuthService {
     return this.http.post<ForgetPasswordResponse>(`${environment.API_BASE_URL}/auth/Account/forgot-password`, model);
   }
 
-  refreshToken(): Observable<{ accessToken: string; refreshToken: string }> {
+  refreshToken(): Observable<RefreshTokenResponse> {
     const refreshToken = storage.getItem('appSession')?.refreshToken;
     const accessToken = storage.getItem('appSession')?.accessToken;
-    return this.http.post<{ accessToken: string; refreshToken: string }>(
-      `${environment.API_BASE_URL}/auth/Account/refresh-token`,
-      {
-        accessToken,
-        refreshToken,
-      },
-    );
+    return this.http.post<RefreshTokenResponse>(`${environment.API_BASE_URL}/auth/Account/refresh-token`, {
+      accessToken,
+      refreshToken,
+    });
   }
 
   resetPassword(model: ResetPassword): Observable<ForgetPasswordResponse> {

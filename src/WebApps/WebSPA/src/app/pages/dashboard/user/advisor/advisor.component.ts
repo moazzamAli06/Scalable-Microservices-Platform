@@ -82,11 +82,11 @@ export class AdvisorComponent implements OnInit, OnDestroy, AfterViewInit {
         if (user?.advisorId) {
           this.advisorId = user.advisorId;
           this.userService
-            .getUserPublicProfile(user.advisorId)
+            .getOtherUserProfile(user.advisorId)
             .pipe(takeUntil(this.destroy$))
             .subscribe(advisor => {
               if (advisor.success) {
-                this.advisorDetails = advisor.data.userInfo;
+                this.advisorDetails = advisor.data as unknown as UserProfile;
               }
             });
           this.getMessages(user.advisorId);

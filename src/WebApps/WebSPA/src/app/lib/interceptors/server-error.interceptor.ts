@@ -21,7 +21,8 @@ export const serverErrorInterceptor: HttpInterceptorFn = (request, next) => {
   return next(request).pipe(
     catchError((error: HttpErrorResponse) => {
       switch (error.status) {
-        case HttpStatusCode.Unauthorized:
+        // commented this section because it is forcing the user to logout while refreshing the token
+        // case HttpStatusCode.Unauthorized:
         case HttpStatusCode.Forbidden:
           authService.logout();
           router.navigateByUrl('/auth/login');

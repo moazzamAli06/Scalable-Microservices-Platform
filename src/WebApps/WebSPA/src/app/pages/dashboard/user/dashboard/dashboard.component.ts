@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, OnDestroy, OnInit } from '@angular/core';
 import { AdvisorComponent } from '../advisor/advisor.component';
 import { CommunityComponent } from '../community/community.component';
 import { ResourcesComponent } from '../resources/resources.component';
@@ -6,6 +6,9 @@ import { UserProfileComponent } from '../user-profile/user-profile.component';
 import { storage } from '@lib/utils';
 import { UserRole } from '@lib/enums/user-role.enum';
 import { CommunicationCenterComponent } from '../../advisor/communication-center/communication-center.component';
+import { NetworkService } from '@lib/services';
+import { Subject, takeUntil } from 'rxjs';
+import { ConnectedUser, NetworkItem } from '@lib/interfaces';
 
 @Component({
   selector: 'app-dashboard',
@@ -20,10 +23,39 @@ import { CommunicationCenterComponent } from '../../advisor/communication-center
   templateUrl: './dashboard.component.html',
   styleUrl: './dashboard.component.css',
 })
-export class DashboardComponent {
+export class DashboardComponent implements OnInit, OnDestroy {
   userRole = storage.getUserRole();
   userRoles = UserRole;
-  constructor() {
+  userProfiles: NetworkItem[] = [];
+  destroy$ = new Subject<void>();
+  constructor(private _networkService: NetworkService) {
     console.log(storage.getUserRole());
+  }
+
+  ngOnInit(): void {
+    this.getUnconnectedUsers();
+    console.log(this.userRole);
+  }
+
+  getUnconnectedUsers(): void {
+    this._networkService
+      .getUnconnectedUserNetwork({
+        userId: storage.getUserId(),
+        pageNumber: 1,
+        pageSize: 2,
+        query: '',
+      })
+      .pipe(takeUntil(this.destroy$))
+      .subscribe(response => {
+        if (response.success) {
+          console.log(response.data);
+          this.userProfiles = response.data as unknown as NetworkItem[];
+        }
+      });
+  }
+
+  ngOnDestroy(): void {
+    this.destroy$.next();
+    this.destroy$.complete();
   }
 }
