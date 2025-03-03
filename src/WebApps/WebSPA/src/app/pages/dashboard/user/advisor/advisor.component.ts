@@ -2,7 +2,7 @@ import { CommonModule } from '@angular/common';
 import { AfterViewInit, Component, ElementRef, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { UserRole } from '@lib/enums/user-role.enum';
-import { ConnectedUser, Message, MessagePayload, NetworkChatPayload, NetworkItem, UserProfile } from '@lib/interfaces';
+import { Message, MessagePayload, NetworkChatPayload, NetworkItem, UserProfile } from '@lib/interfaces';
 import { ErrorHandlerService, MessagingService, SignalrService, UserService } from '@lib/services';
 import { storage } from '@lib/utils/storage/storage.utils';
 import moment from 'moment';
@@ -82,11 +82,11 @@ export class AdvisorComponent implements OnInit, OnDestroy, AfterViewInit {
         if (user?.advisorId) {
           this.advisorId = user.advisorId;
           this.userService
-            .getUserPublicProfile(user.advisorId)
+            .getOtherUserProfile(user.advisorId)
             .pipe(takeUntil(this.destroy$))
             .subscribe(advisor => {
               if (advisor.success) {
-                this.advisorDetails = advisor.data.userInfo;
+                this.advisorDetails = advisor.data as unknown as UserProfile;
               }
             });
           this.getMessages(user.advisorId);

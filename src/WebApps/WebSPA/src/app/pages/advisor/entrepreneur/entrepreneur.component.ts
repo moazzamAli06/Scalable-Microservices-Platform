@@ -6,16 +6,15 @@ import { SearchType } from '@lib/enums/network.enum';
 import { InvitePayload, NetworkItem, NetworkPayload } from '@lib/interfaces';
 import { ErrorHandlerService, NetworkService } from '@lib/services';
 import { storage } from '@lib/utils';
-import { UserCardComponent } from '@pages/dashboard/community/user-card/user-card.component';
+import { UserCardComponent } from '@pages/dashboard/user/community/user-card/user-card.component';
 import { debounceTime, distinctUntilChanged, Subject, switchMap, takeUntil } from 'rxjs';
-
 
 @Component({
   selector: 'app-entrepreneur',
   standalone: true,
   imports: [CommonModule, RouterModule, ScrollingModule, UserCardComponent],
   templateUrl: './entrepreneur.component.html',
-  styleUrls: ['./entrepreneur.component.css']
+  styleUrls: ['./entrepreneur.component.css'],
 })
 export class EntrepreneurComponent implements OnInit, OnDestroy {
   constructor(private _networkService: NetworkService, private _errorHandler: ErrorHandlerService) {}
@@ -75,7 +74,7 @@ export class EntrepreneurComponent implements OnInit, OnDestroy {
           this.search = query;
           return this._networkService.getNetwork(this.getPayload());
         }),
-        takeUntil(this.destroy$)
+        takeUntil(this.destroy$),
       )
       .subscribe({
         next: response => {
@@ -108,7 +107,8 @@ export class EntrepreneurComponent implements OnInit, OnDestroy {
       receiverId: storage.getUserId(),
       isAccepted: true,
     };
-    this._networkService.acceptInvite(payload)
+    this._networkService
+      .acceptInvite(payload)
       .pipe(takeUntil(this.destroy$))
       .subscribe({
         next: response => {
@@ -133,13 +133,14 @@ export class EntrepreneurComponent implements OnInit, OnDestroy {
       receiverId: storage.getUserId(),
       isAccepted: false,
     };
-    this._networkService.rejectInvite(payload)
+    this._networkService
+      .rejectInvite(payload)
       .pipe(takeUntil(this.destroy$))
       .subscribe({
         next: response => {
           if (response.success) {
             this._errorHandler.showMessage({ severity: 'success', summary: '', detail: response.message });
-            this.users = this.users.map(u => u.id === userId ? { ...u, status: 0 } : u);
+            this.users = this.users.map(u => (u.id === userId ? { ...u, status: 0 } : u));
             this.btnLoadingState[userId] = false;
           }
         },
@@ -157,13 +158,14 @@ export class EntrepreneurComponent implements OnInit, OnDestroy {
       receiverId: userId,
       isAccepted: false,
     };
-    this._networkService.sendInvite(payload)
+    this._networkService
+      .sendInvite(payload)
       .pipe(takeUntil(this.destroy$))
       .subscribe({
         next: response => {
           if (response) {
             this._errorHandler.showMessage({ severity: 'success', summary: '', detail: response.message });
-            this.users = this.users.map(u => u.id === userId ? { ...u, status: 2 } : u);
+            this.users = this.users.map(u => (u.id === userId ? { ...u, status: 2 } : u));
             this.btnLoadingState[userId] = false;
           }
         },

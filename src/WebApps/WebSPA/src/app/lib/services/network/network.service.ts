@@ -23,6 +23,12 @@ export class NetworkService {
     );
   }
 
+  getUnconnectedUserNetwork(payload: NetworkPayload): Observable<ApiResponse<NetworkResponse>> {
+    return this.http.get<ApiResponse<NetworkResponse>>(
+      `${environment.API_BASE_URL}/agg/network/${payload.userId}/unconnectedUsers?query=${payload.query}&pageNumber=${payload.pageNumber}&pageSize=${payload.pageSize}`,
+    );
+  }
+
   getAdvisorEntrepreneurs(payload: NetworkPayload): Observable<ApiResponse<ConnectedUserNetworkResponse>> {
     return this.http.get<ApiResponse<ConnectedUserNetworkResponse>>(
       `${environment.API_BASE_URL}/agg/advisor/${payload.userId}/entrepreneurs?query=${payload.query}&pageNumber=${payload.pageNumber}&pageSize=${payload.pageSize}`,
