@@ -1,10 +1,4 @@
-.advisor-box {
-  width: 100%; /* Half screen width */
-  background-color: #ffffff; /* White background */
-  border-radius: 10px; /* Rounded corners */
-  text-align: center;
-  padding: 10px;
-}
+
 .icon-wrapper {
   display: flex;
   justify-content: center;
