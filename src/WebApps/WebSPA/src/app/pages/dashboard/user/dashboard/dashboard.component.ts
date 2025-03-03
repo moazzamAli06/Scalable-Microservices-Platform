@@ -3,7 +3,6 @@ import { UserRole } from '@lib/enums/user-role.enum';
 import { storage } from '@lib/utils';
 import { EntrepreneurComponent } from '@pages/advisor/entrepreneur/entrepreneur.component';
 import { NewAssignedUserComponent } from '@pages/advisor/new-assigned-user/new-assigned-user.component';
-import { CommunicationCenterComponent } from '../../advisor/communication-center/communication-center.component';
 import { AdvisorComponent } from '../advisor/advisor.component';
 import { CommunityComponent } from '../community/community.component';
 import { ResourcesComponent } from '../resources/resources.component';
@@ -11,6 +10,7 @@ import { UserProfileComponent } from '../user-profile/user-profile.component';
 import { NetworkService } from '@lib/services';
 import { Subject, takeUntil } from 'rxjs';
 import { NetworkItem } from '@lib/interfaces';
+import { CommunicationCenterComponent } from '@pages/dashboard/advisor/communication-center/communication-center.component';
 
 @Component({
   selector: 'app-dashboard',
