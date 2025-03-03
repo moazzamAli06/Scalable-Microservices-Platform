@@ -2,7 +2,7 @@ import { CommonModule } from '@angular/common';
 import { AfterViewInit, Component, ElementRef, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { UserRole } from '@lib/enums/user-role.enum';
-import { ConnectedUser, Message, MessagePayload, NetworkChatPayload, NetworkItem, UserProfile } from '@lib/interfaces';
+import { Message, MessagePayload, NetworkChatPayload, NetworkItem, UserProfile } from '@lib/interfaces';
 import { ErrorHandlerService, MessagingService, SignalrService, UserService } from '@lib/services';
 import { storage } from '@lib/utils/storage/storage.utils';
 import moment from 'moment';

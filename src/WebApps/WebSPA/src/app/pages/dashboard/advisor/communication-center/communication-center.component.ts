@@ -3,7 +3,7 @@ import { CommonModule } from '@angular/common';
 import { Component } from '@angular/core';
 import { RouterModule } from '@angular/router';
 import { SearchType } from '@lib/enums/network.enum';
-import { ConnectedUser, NetworkItem, NetworkPayload } from '@lib/interfaces';
+import { ConnectedUser, NetworkPayload } from '@lib/interfaces';
 import { NetworkService, ErrorHandlerService, MessagingService } from '@lib/services';
 import { storage } from '@lib/utils';
 import { Subject, debounceTime, distinctUntilChanged, switchMap, takeUntil } from 'rxjs';
