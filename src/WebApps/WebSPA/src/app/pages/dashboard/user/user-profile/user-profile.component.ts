@@ -5,14 +5,12 @@ import { Component, Input } from '@angular/core';
   standalone: true,
   imports: [],
   templateUrl: './user-profile.component.html',
-  styleUrl: './user-profile.component.css'
+  styleUrl: './user-profile.component.css',
 })
 export class UserProfileComponent {
-
-@Input() name!: string;
-@Input() designation!: string;
-@Input() description!: string;
-@Input() imageUrl!: string;
-@Input() buttonLabel: string = 'Connect';
-
+  @Input() name!: string | null;
+  @Input() designation!: string | null;
+  @Input() description!: string | null;
+  @Input() imageUrl!: string | null;
+  @Input() buttonLabel: string = 'Connect';
 }
