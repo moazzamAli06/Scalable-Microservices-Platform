@@ -1,11 +1,11 @@
 @if( userRole === userRoles.Advisor) {
 <div class="dashboard-layout">
-  <div class="grid gap-4">
-    <div class="grid-cols-4">
+  <div class="grid grid-cols-12 gap-4">
+    <div class="col-span-3">
       <app-new-assigned-user></app-new-assigned-user>
       <app-entrepreneur></app-entrepreneur>
     </div>
-    <div class="community-section grid-cols-8">
+    <div class="community-section col-span-9">
       <app-communication-center></app-communication-center>
     </div>
   </div>

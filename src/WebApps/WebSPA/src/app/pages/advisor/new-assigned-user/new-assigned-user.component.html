@@ -1,80 +1,78 @@
 <!-- First Section -->
-<div *ngIf="!isExpanded" class="my-5 rounded-lg bg-white transition-all duration-300">
-    <div class="pb-2 pl-5 pt-5 text-lg font-semibold">New assigned users</div>
-    <div class="pl-5 text-5xl font-semibold">03</div>
-    <div class="mt-4 rounded-b-lg bg-[#5793F2] bg-opacity-10 p-2 text-center text-primary">
-      <button 
-        class="text-blue-600 flex w-full items-center justify-center font-medium"
-        (click)="toggleSection()">
-        Users breakdown
-        <svg 
-          class="ml-1 h-6 w-4 transition-transform duration-300"
-          [class.rotate-180]="isExpanded"
-          fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"></path>
-        </svg>
-      </button>
+<div *ngIf="!isExpanded" class="mb-5 rounded-lg bg-white transition-all duration-300">
+  <div class="pb-2 pl-5 pt-5 text-lg font-semibold">New assigned users</div>
+  <div class="pl-5 text-5xl font-semibold">03</div>
+  <div class="mt-4 rounded-b-lg bg-[#5793F2] bg-opacity-10 p-2 text-center text-primary">
+    <button class="text-blue-600 flex w-full items-center justify-center font-medium" (click)="toggleSection()">
+      Users breakdown
+      <svg
+        class="ml-1 h-6 w-4 transition-transform duration-300"
+        [class.rotate-180]="isExpanded"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        viewBox="0 0 24 24"
+      >
+        <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"></path>
+      </svg>
+    </button>
+  </div>
+</div>
+
+<!-- Expanded Section -->
+<div *ngIf="isExpanded" class="mb-5 rounded-lg bg-white transition-all duration-300">
+  <div class="flex items-center justify-between p-5">
+    <div class="text-lg font-semibold">New assigned users</div>
+    <div class="pl-5 text-4xl font-semibold">03</div>
+  </div>
+  <div class="px-5">
+    <div class="grid grid-cols-3 pb-1">
+      <div class="grid-cols-1 text-lg">Premium</div>
+      <div class="grid-cols-1 text-center text-lg">02</div>
+      <div class="grid-rows-1 text-primary">
+        <button class="text-blue-600 flex w-full items-center justify-center font-medium">
+          see users
+          <svg class="ml-1 h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"></path>
+          </svg>
+        </button>
+      </div>
+    </div>
+    <div class="mx-auto mt-2 w-11/12 border-b border-[#8A8E95]"></div>
+  </div>
+  <p-panel header="header" [toggleable]="true">
+    <p class="m-0">
+      <app-user-card>dfd</app-user-card>
+    </p>
+  </p-panel>
+  <div class="px-5 pt-3">
+    <div class="grid grid-cols-3 pb-1">
+      <div class="grid-cols-1 text-lg">Freemium</div>
+      <div class="grid-cols-1 text-center text-lg">02</div>
+      <div class="grid-rows-1 text-primary">
+        <button class="text-blue-600 flex w-full items-center justify-center font-medium">
+          see users
+
+          <svg class="ml-1 h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"></path>
+          </svg>
+        </button>
+      </div>
     </div>
   </div>
-  
-  <!-- Expanded Section -->
-  <div *ngIf="isExpanded" class="my-5 rounded-lg bg-white transition-all duration-300">
-    <div class="flex items-center justify-between p-5">
-      <div class="text-lg font-semibold">New assigned users</div>
-      <div class="pl-5 text-4xl font-semibold">03</div>
-    </div>
-    <div class="px-5">
-      <div class="pb-1 grid grid-cols-3">
-        <div class="text-lg grid-cols-1">Premium</div>
-        <div class="text-lg grid-cols-1 text-center">02</div>
-        <div class="text-primary grid-rows-1">
-          <button class="text-blue-600 flex w-full items-center justify-center font-medium">
-            see users
-            <svg class="ml-1 h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"></path>
-            </svg>
-          </button>
-        </div>
-      </div>
-      <div class="mx-auto mt-2 w-11/12 border-b border-[#8A8E95]"></div>
-    </div>
-    <p-panel header="header" [toggleable]="true">
-      <p class="m-0">
-        <app-user-card
-        >dfd</app-user-card>
-      </p>
-  </p-panel>
-    <div class="px-5 pt-3">
-      <div class="pb-1 grid grid-cols-3">
-        <div class="text-lg grid-cols-1">Freemium</div>
-        <div class="text-lg grid-cols-1 text-center">02</div>
-        <div class="text-primary grid-rows-1">
-          <button class="text-blue-600 flex w-full items-center justify-center font-medium">
-            see users
-          
-            <svg class="ml-1 h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"></path>
-            </svg>
-          </button>
-        </div>
-      </div>
-    </div>
-  
-    <div class="mt-4 rounded-b-lg bg-[#5793F2] bg-opacity-10 p-2 text-center text-primary">
-      <button 
-        class="text-blue-600 flex w-full items-center justify-center font-medium"
-        (click)="toggleSection()">
-        Users breakdown
-        <svg
+
+  <div class="mt-4 rounded-b-lg bg-[#5793F2] bg-opacity-10 p-2 text-center text-primary">
+    <button class="text-blue-600 flex w-full items-center justify-center font-medium" (click)="toggleSection()">
+      Users breakdown
+      <svg
         class="ml-1 h-12 w-4 rotate-180 transition-transform duration-300"
         fill="none"
         stroke="currentColor"
         stroke-width="2"
         viewBox="0 0 24 24"
-        >
+      >
         <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"></path>
-        </svg>
-      </button>
-    </div>
+      </svg>
+    </button>
   </div>
-  
+</div>
