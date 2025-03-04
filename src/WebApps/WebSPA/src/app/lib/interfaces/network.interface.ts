@@ -46,6 +46,7 @@ export interface NetworkItem {
   twitterUrl: string | null;
   imageUrl: string | null;
   profileImageVisibility: number;
+  subscriptionType: number | null;
   emailVisibility: number;
   phoneNumberVisibility: number;
   userInterestVisibility: number;
