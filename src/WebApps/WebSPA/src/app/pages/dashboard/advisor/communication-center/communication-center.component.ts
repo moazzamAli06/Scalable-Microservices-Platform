@@ -84,8 +84,6 @@ export class CommunicationCenterComponent {
             this.totalPages = Math.ceil(this.totalItems / this.itemsPerPage);
             if (response.data.data.length > 0) {
               this._messagingService.setActiveUser(response.data.data[0]);
-            } else {
-              this._messagingService.setActiveUser(null as any);
             }
           }
           this.isLoading = false;

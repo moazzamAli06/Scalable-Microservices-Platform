@@ -35,6 +35,12 @@ export class NetworkService {
     );
   }
 
+  getAdvisorUncontectedEntrepreneurs(userId: string): Observable<ApiResponse<ConnectedUserNetworkResponse>> {
+    return this.http.get<ApiResponse<ConnectedUserNetworkResponse>>(
+      `${environment.API_BASE_URL}/agg/advisor/${userId}/uncontacted-entrepreneurs`,
+    );
+  }
+
   sendInvite(payload: InvitePayload): Observable<ApiResponse<Invite>> {
     return this.http.post<ApiResponse<Invite>>(`${environment.API_BASE_URL}/net/invitationRequest`, payload);
   }

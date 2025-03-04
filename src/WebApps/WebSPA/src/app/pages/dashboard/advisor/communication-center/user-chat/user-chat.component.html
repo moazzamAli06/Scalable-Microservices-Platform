@@ -70,7 +70,12 @@
       <img
         [src]="user?.imageUrl ? user?.imageUrl : 'assets/images/user-placeholder.svg'"
         [alt]="user?.name"
-        class="rounded-full border-2 border-[#AD9F7E]"
+        class="rounded-full"
+        [ngClass]="
+          user?.subscriptionType && user?.subscriptionType === subscriptionType.Premium
+            ? 'border-2 border-[#AD9F7E]'
+            : ''
+        "
         width="42"
         height="42"
       />

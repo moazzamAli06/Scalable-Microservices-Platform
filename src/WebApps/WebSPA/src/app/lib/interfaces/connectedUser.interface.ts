@@ -12,10 +12,14 @@ export interface ConnectedUser {
   name: string | null;
   imageUrl: string | null;
   lastMessage: string | null;
+  businessCompanyPosition: string;
+  businessCompanyName: string;
+  headline: string | null;
   status: number | null;
   isActive: boolean;
   createdOn: string;
   lastConversationTime: string | null;
   lastMessageSenderId: string;
   unreadMessageCount: number;
+  subscriptionType?: number | null;
 }

@@ -8,3 +8,8 @@ export enum SearchType {
   Community = 0,
   Connections = 1,
 }
+
+export enum SubscriptionType {
+  Freemium = 0,
+  Premium = 1,
+}
