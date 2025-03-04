@@ -352,6 +352,7 @@
     } @if(userProfileData.holdingCompany) {
     <app-card
       [title]="'Holding company'"
+      [action]="!isPublicProfile ? 'Edit' : ''"
       [url]="!isPublicProfile ? editHoldingProfileUrl : ''"
       [class]="'h-full text-sm bg-white'"
     >

@@ -6,7 +6,7 @@ import { SearchType } from '@lib/enums/network.enum';
 import { InvitePayload, NetworkItem, NetworkPayload } from '@lib/interfaces';
 import { ErrorHandlerService, NetworkService } from '@lib/services';
 import { storage } from '@lib/utils';
-import { UserCardComponent } from '@pages/dashboard/community/user-card/user-card.component';
+import { UserCardComponent } from '@pages/dashboard/user/community/user-card/user-card.component';
 import { debounceTime, distinctUntilChanged, Subject, switchMap, takeUntil } from 'rxjs';
 
 
