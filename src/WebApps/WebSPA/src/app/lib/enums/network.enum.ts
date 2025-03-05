@@ -7,6 +7,7 @@ export enum SortingType {
 export enum SearchType {
   Community = 0,
   Connections = 1,
+  Entrepreneur = 2,
 }
 
 export enum SubscriptionType {

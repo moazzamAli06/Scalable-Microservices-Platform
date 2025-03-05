@@ -10,7 +10,7 @@
         class="font-semibold transition-all duration-300"
         [ngClass]="{ 'text-5xl': !isExpanded, 'text-3xl': isExpanded }"
       >
-        {{ totalRecords }}
+        {{ totalRecords > 0 ? totalRecords.toString().padStart(2, '0') : 0 }}
       </div>
     </div>
 
@@ -27,7 +27,7 @@
                 <div class="flex items-center justify-between pb-1">
                   <h6 class="text-base font-normal text-black">Premium</h6>
                   <p class="text-base font-normal text-black">
-                    {{ premiumUsers.length > 0 ? premiumUsers.length : 0 }}
+                    {{ premiumUsers.length > 0 ? premiumUsers.length.toString().padStart(2, '0') : 0 }}
                   </p>
                   <div class="text-primary">
                     <button class="text-blue-600 flex w-full items-center justify-center font-medium">
@@ -60,7 +60,7 @@
                 <div class="flex items-center justify-between pb-1">
                   <h6 class="text-base font-normal text-black">Freemium</h6>
                   <p class="text-base font-normal text-black">
-                    {{ freemiumUsers.length > 0 ? freemiumUsers.length : 0 }}
+                    {{ freemiumUsers.length > 0 ? freemiumUsers.length.toString().padStart(2, '0') : 0 }}
                   </p>
                   <div class="text-primary">
                     <button class="text-blue-600 flex w-full items-center justify-center font-medium">

@@ -26,29 +26,37 @@
       </svg>
     </div>
   </div>
-  <div class="flex flex-col gap-5 lg:flex-row">
-    <div class="w-full lg:w-1/4">
+  <div class="flex flex-col">
+    <!-- <div class="w-full lg:w-1/4">
       <app-filters
         [filters]="filters"
         [selectedFilters]="selectedFilters"
         (filterChange)="onFilterChange($event)"
       ></app-filters>
-    </div>
-    <div class="w-ful flex flex-col gap-5 lg:w-3/4">
+    </div> -->
+    <div class="w-ful flex flex-col gap-5">
       <app-card class="rounded-lg bg-white sm:shadow-none">
         <div class="flex flex-row justify-between">
           <div class="flex gap-10">
+            @if(userRole === userRoles.Advisor) {
             <span
-              [ngClass]="{ active: networkType === searchType.Community }"
+              [ngClass]="{ active: networkType === searchType.Entrepreneur }"
               class="cursor-pointer"
-              (click)="toggleNetworkType(searchType.Community)"
-              >{{ 'auth.profile.network.community' | translate }}</span
+              (click)="toggleNetworkType(searchType.Entrepreneur)"
+              >{{ 'auth.profile.network.myEntrepreneur' | translate }}</span
             >
+            }
             <span
               [ngClass]="{ active: networkType === searchType.Connections }"
               class="cursor-pointer"
               (click)="toggleNetworkType(searchType.Connections)"
               >{{ 'auth.profile.network.myNetwork' | translate }}</span
+            >
+            <span
+              [ngClass]="{ active: networkType === searchType.Community }"
+              class="cursor-pointer"
+              (click)="toggleNetworkType(searchType.Community)"
+              >{{ 'auth.profile.network.community' | translate }}</span
             >
           </div>
           <div class="flex gap-3">
