@@ -15,6 +15,7 @@ import { MessagingService, NetworkService } from '@lib/services';
 import { storage } from '@lib/utils';
 import { SkeletonLoaderComponent } from '@lib/components/shared/skeleton-loader/skeleton-loader.component';
 import { ErrorHandlerService } from '@lib/services';
+import { UserRole } from '@lib/enums/user-role.enum';
 
 @Component({
   selector: 'app-network',
@@ -48,14 +49,16 @@ export class NetworkComponent implements OnDestroy, OnInit {
     // { title: 'Location', options: ['New York', 'San Francisco', 'Remote'] },
   ];
   selectedSort = this.sortingOptions[0];
-  networkType = SearchType.Community;
+  networkType = SearchType.Connections;
   search = '';
   btnLoadingState: Record<string, boolean> = {}; // Track loading by user ID
-  networkRecords: NetworkItem[] = [];
+  networkRecords: NetworkItem[] | ConnectedUser[] = [];
   currentPage = 1;
   itemsPerPage = 12;
   totalItems = 0; // For example, set the total items count from an API
   totalPages = Math.ceil(this.totalItems / this.itemsPerPage);
+  userRoles = UserRole;
+  userRole = storage.getUserRole();
   private destroy$ = new Subject<void>();
 
   constructor(
@@ -73,6 +76,9 @@ export class NetworkComponent implements OnDestroy, OnInit {
   }
 
   ngOnInit(): void {
+    if (this.userRole === this.userRoles.Advisor) {
+      this.networkType = SearchType.Entrepreneur;
+    }
     this.getNetworks();
   }
 
@@ -86,24 +92,45 @@ export class NetworkComponent implements OnDestroy, OnInit {
       orderType: this.selectedSort.code,
     };
     this.isLoading = true;
-    this._networkService
-      .getNetwork(payload)
-      .pipe(takeUntil(this.destroy$))
-      .subscribe({
-        next: response => {
-          if (response.success) {
-            this.networkRecords = response.data.data;
-            this.totalItems = response.data.totalRecords;
-            this.currentPage = response.data.pageNumber;
-            this.totalPages = Math.ceil(this.totalItems / this.itemsPerPage);
+    if (this.networkType === this.searchType.Entrepreneur) {
+      this._networkService
+        .getAdvisorEntrepreneurs(payload)
+        .pipe(takeUntil(this.destroy$))
+        .subscribe({
+          next: response => {
+            if (response.success) {
+              this.networkRecords = response.data.data;
+              this.totalItems = response.data.totalRecords;
+              this.currentPage = response.data.pageNumber;
+              this.totalPages = Math.ceil(this.totalItems / this.itemsPerPage);
+              this.isLoading = false;
+            }
+          },
+          error: err => {
             this.isLoading = false;
-          }
-        },
-        error: err => {
-          this.isLoading = false;
-          this._errorHandler.showMessage({ severity: 'error', summary: '', detail: err.message });
-        },
-      });
+            this._errorHandler.showMessage({ severity: 'error', summary: '', detail: err.message });
+          },
+        });
+    } else {
+      this._networkService
+        .getNetwork(payload)
+        .pipe(takeUntil(this.destroy$))
+        .subscribe({
+          next: response => {
+            if (response.success) {
+              this.networkRecords = response.data.data;
+              this.totalItems = response.data.totalRecords;
+              this.currentPage = response.data.pageNumber;
+              this.totalPages = Math.ceil(this.totalItems / this.itemsPerPage);
+              this.isLoading = false;
+            }
+          },
+          error: err => {
+            this.isLoading = false;
+            this._errorHandler.showMessage({ severity: 'error', summary: '', detail: err.message });
+          },
+        });
+    }
   }
 
   sendInvite(userId: string): void {
@@ -199,6 +226,7 @@ export class NetworkComponent implements OnDestroy, OnInit {
 
   toggleNetworkType(type: number): void {
     this.currentPage = 1;
+    this.search = '';
     this.networkType = type;
     this.getNetworks();
   }

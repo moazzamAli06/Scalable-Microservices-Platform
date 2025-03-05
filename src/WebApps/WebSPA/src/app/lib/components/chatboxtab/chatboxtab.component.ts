@@ -74,6 +74,9 @@ export class ChatboxtabComponent implements OnInit, AfterViewInit {
   ) {}
 
   ngOnInit(): void {
+    if (this.userRole === this.userRoles.Advisor) {
+      this.isCollapsed = true;
+    }
     // Listen to events from the Network Hub
     this._signalrService.onNetworkEvent('ReceiveMessage', message => {
       const currentChat = this.chatSubject.getValue();

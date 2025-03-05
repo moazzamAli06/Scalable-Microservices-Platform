@@ -28,7 +28,7 @@
         ></div>
       </div>
     </div>
-    <div class="h-fit">
+    <div>
       <!-- Search Bar -->
       <div class="search-bar">
         <input
@@ -60,7 +60,7 @@
       @if(isLoading){
       <p class="flex items-center justify-center text-center">Loading...</p>
       } @if(users.length > 0) {
-      <cdk-virtual-scroll-viewport itemSize="85" class="viewport h-96" (scrolledIndexChange)="onScroll()">
+      <cdk-virtual-scroll-viewport itemSize="85" class="viewport min-h-[542px]" (scrolledIndexChange)="onScroll()">
         <app-user-chat
           *cdkVirtualFor="let user of users"
           [user]="user"
