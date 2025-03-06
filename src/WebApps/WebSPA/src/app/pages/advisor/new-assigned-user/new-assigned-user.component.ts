@@ -23,14 +23,6 @@ export class NewAssignedUserComponent implements OnInit, OnDestroy {
   freemiumUsers: ConnectedUser[] = [];
   premiumUsers: ConnectedUser[] = [];
 
-  user: any = {
-    id: '1',
-    email: 'test@gmail.com',
-    name: 'Chloe Tyron',
-    headline: 'CEO',
-    businessCompanyName: 'Facebook',
-  };
-
   constructor(private _networkService: NetworkService) {}
 
   ngOnInit(): void {

@@ -33,7 +33,9 @@
         >
       </div>
       <div class="h-8 overflow-hidden text-ellipsis text-xs text-gray">
-        @if(user?.lastMessageSenderId === userId){ }
+        @if(user?.lastMessageSenderId === userId){
+        {{ 'You: ' }}
+        }
         {{ user?.lastMessage }}
       </div>
     </div>

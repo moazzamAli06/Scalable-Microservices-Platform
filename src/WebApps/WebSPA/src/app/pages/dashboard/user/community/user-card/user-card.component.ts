@@ -16,7 +16,7 @@ import { RouterModule } from '@angular/router';
 })
 export class UserCardComponent {
   @Input() user?: NetworkItem | ConnectedUser; // URL of the profile image
-  @Input() searchType?: number;
+  @Input() searchType?: number | null = null;
   @Input() isLoading?: boolean;
   @Input() advisorDashboard?: boolean;
   @Output() onAccept = new EventEmitter<string>();

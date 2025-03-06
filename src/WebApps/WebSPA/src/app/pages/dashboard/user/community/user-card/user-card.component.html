@@ -21,7 +21,7 @@
     />
     }
   </div>
-  @if(!advisorDashboard) { @if(searchType === 1) {
+  @if(!advisorDashboard) { @if(searchType === 1 || searchType === null) {
   <app-button
     [text]="'Chat'"
     (click)="openChat(user)"
