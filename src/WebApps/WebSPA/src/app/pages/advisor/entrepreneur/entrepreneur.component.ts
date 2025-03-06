@@ -2,7 +2,7 @@ import { ScrollingModule } from '@angular/cdk/scrolling';
 import { CommonModule } from '@angular/common';
 import { Component, OnDestroy, OnInit } from '@angular/core';
 import { RouterModule } from '@angular/router';
-import { SearchType } from '@lib/enums/network.enum';
+import { SearchType, SubscriptionType } from '@lib/enums/network.enum';
 import { InvitePayload, NetworkItem, NetworkPayload } from '@lib/interfaces';
 import { ErrorHandlerService, NetworkService } from '@lib/services';
 import { storage } from '@lib/utils';
@@ -21,7 +21,7 @@ export class EntrepreneurComponent implements OnInit, OnDestroy {
 
   btnLoadingState: Record<string, boolean> = {};
   isLoading = true;
-  searchType = SearchType.Connections;
+  searchType = SubscriptionType.Premium;
   search = '';
   users: NetworkItem[] = [];
   currentPage = 1;
@@ -32,7 +32,7 @@ export class EntrepreneurComponent implements OnInit, OnDestroy {
   private destroy$ = new Subject<void>();
   private searchSubject = new Subject<string>();
 
-  setTab(tab: SearchType): void {
+  setTab(tab: SubscriptionType): void {
     this.searchType = tab;
     this.search = '';
     this.resetData();
@@ -72,16 +72,22 @@ export class EntrepreneurComponent implements OnInit, OnDestroy {
         distinctUntilChanged(),
         switchMap(query => {
           this.search = query;
-          return this._networkService.getNetwork(this.getPayload());
+          return this._networkService.getAdvisorAssignedUsers(this.getPayload());
         }),
         takeUntil(this.destroy$),
       )
       .subscribe({
         next: response => {
           if (response.success) {
-            this.users = [...this.users, ...response.data.data];
+            if (this.currentPage === 1) {
+              // If it's a new search, replace the existing users
+              this.users = response.data.data;
+            } else {
+              // Otherwise, append for pagination
+              this.users = [...this.users, ...response.data.data];
+            }
             this.totalItems = response.data.totalRecords;
-            this.hasMoreData = this.users.length < response.data.totalRecords;
+            this.hasMoreData = this.users.length < response.data.totalRecords; // Update based on API response
             this.currentPage = response.data.pageNumber;
             this.totalPages = Math.ceil(this.totalItems / this.itemsPerPage);
           }

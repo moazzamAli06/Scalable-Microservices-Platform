@@ -48,11 +48,13 @@
                 <div class="mx-auto mt-2 w-11/12 border-b border-[#8A8E95]"></div>
               </div>
             </ng-template>
-            <p class="m-0 max-h-44 overflow-y-auto">
+            @if(premiumUsers.length > 0) {
+            <div class="m-0 max-h-44 overflow-y-auto">
               @for (user of premiumUsers; track $index) {
               <app-user-card [user]="user" [advisorDashboard]="true" />
               }
-            </p>
+            </div>
+            }
           </p-accordionTab>
           <p-accordionTab>
             <ng-template pTemplate="header">
@@ -81,11 +83,13 @@
                 <div class="mx-auto mt-2 w-11/12 border-b border-[#8A8E95]"></div>
               </div>
             </ng-template>
-            <p class="m-0 max-h-44 overflow-y-auto">
+            @if(freemiumUsers.length > 0) {
+            <div class="m-0 max-h-44 overflow-y-auto">
               @for (user of freemiumUsers; track $index) {
               <app-user-card [user]="user" [advisorDashboard]="true" />
               }
-            </p>
+            </div>
+            }
           </p-accordionTab>
         </p-accordion>
       </div>

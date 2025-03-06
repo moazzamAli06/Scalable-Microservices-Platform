@@ -41,6 +41,12 @@ export class NetworkService {
     );
   }
 
+  getAdvisorAssignedUsers(payload: NetworkPayload): Observable<ApiResponse<NetworkResponse>> {
+    return this.http.get<ApiResponse<NetworkResponse>>(
+      `${environment.API_BASE_URL}/agg/advisor/${payload.userId}/assigned-users?subscriptionType=${payload.searchType}&pageNumber=${payload.pageNumber}&pageSize=${payload.pageSize}&query=${payload.query}`,
+    );
+  }
+
   sendInvite(payload: InvitePayload): Observable<ApiResponse<Invite>> {
     return this.http.post<ApiResponse<Invite>>(`${environment.API_BASE_URL}/net/invitationRequest`, payload);
   }
