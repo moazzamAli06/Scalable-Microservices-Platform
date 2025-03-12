@@ -3,10 +3,10 @@ import { Component, EventEmitter, Input, Output } from '@angular/core';
 import { ConnectedUser, NetworkItem } from '@lib/interfaces';
 import { CommonModule } from '@angular/common';
 import { MessagingService } from '@lib/services';
-import { ButtonComponent } from '@lib/components/shared/button/button.component';
 import { TranslateModule } from '@ngx-translate/core';
 import { RouterModule } from '@angular/router';
 import { storage } from '@lib/utils';
+import { SubscriptionType } from '@lib/enums/network.enum';
 
 @Component({
   selector: 'app-user-chat',
@@ -20,6 +20,7 @@ export class UserChatComponent {
   @Input() searchType?: number;
   @Input() isLoading?: boolean;
   userId = storage.getUserId();
+  subscriptionType = SubscriptionType;
   activeUser: ConnectedUser | null = null;
 
   constructor(private _messagingService: MessagingService) {}

@@ -3,7 +3,7 @@ import { CommonModule } from '@angular/common';
 import { Component } from '@angular/core';
 import { RouterModule } from '@angular/router';
 import { SearchType } from '@lib/enums/network.enum';
-import { ConnectedUser, NetworkItem, NetworkPayload } from '@lib/interfaces';
+import { ConnectedUser, NetworkPayload } from '@lib/interfaces';
 import { NetworkService, ErrorHandlerService, MessagingService } from '@lib/services';
 import { storage } from '@lib/utils';
 import { Subject, debounceTime, distinctUntilChanged, switchMap, takeUntil } from 'rxjs';
@@ -82,7 +82,9 @@ export class CommunicationCenterComponent {
             this.hasMoreData = this.users.length < response.data.totalRecords; // Update based on API response
             this.currentPage = response.data.pageNumber;
             this.totalPages = Math.ceil(this.totalItems / this.itemsPerPage);
-            this._messagingService.setActiveUser(this.users[0]);
+            if (response.data.data.length > 0) {
+              this._messagingService.setActiveUser(response.data.data[0]);
+            }
           }
           this.isLoading = false;
         },

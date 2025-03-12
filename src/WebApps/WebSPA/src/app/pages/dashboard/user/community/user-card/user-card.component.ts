@@ -1,6 +1,6 @@
 /* eslint-disable @angular-eslint/no-output-on-prefix */
 import { Component, EventEmitter, Input, Output } from '@angular/core';
-import { NetworkItem } from '@lib/interfaces';
+import { ConnectedUser, NetworkItem } from '@lib/interfaces';
 import { CommonModule } from '@angular/common';
 import { MessagingService } from '@lib/services';
 import { ButtonComponent } from '@lib/components/shared/button/button.component';
@@ -15,9 +15,10 @@ import { RouterModule } from '@angular/router';
   styleUrls: ['./user-card.component.css'],
 })
 export class UserCardComponent {
-  @Input() user?: NetworkItem; // URL of the profile image
-  @Input() searchType?: number;
+  @Input() user?: NetworkItem | ConnectedUser; // URL of the profile image
+  @Input() searchType?: number | null = null;
   @Input() isLoading?: boolean;
+  @Input() advisorDashboard?: boolean;
   @Output() onAccept = new EventEmitter<string>();
   @Output() onReject = new EventEmitter<string>();
   @Output() onConnect = new EventEmitter<string>();

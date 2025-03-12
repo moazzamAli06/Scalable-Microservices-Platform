@@ -118,3 +118,11 @@ p-messages.p-element {
   @apply left-5 text-base text-grayDark transition-all duration-300 ease-in-out;
   line-height: 1rem;
 }
+
+.new-assigned-user-count-section .p-accordion-header-link .p-accordion-toggle-icon {
+  display: none;
+}
+
+.new-assigned-user-count-section .p-accordion-content {
+  padding: 10px 0;
+}

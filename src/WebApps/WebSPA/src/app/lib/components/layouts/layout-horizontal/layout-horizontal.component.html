@@ -5,6 +5,8 @@
   @if(userRole !== userRoles.Advisor){
   <app-networktab></app-networktab>
   <app-chatboxtab></app-chatboxtab>
+  } @if(userRole === userRoles.Advisor && isNotHomePage){
+  <app-chatboxtab></app-chatboxtab>
   }
 </main>
 

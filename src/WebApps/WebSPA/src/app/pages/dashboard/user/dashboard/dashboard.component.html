@@ -1,31 +1,30 @@
 @if( userRole === userRoles.Advisor) {
 <div class="dashboard-layout">
-  <div class="community-section">
-    <app-communication-center></app-communication-center>
+  <div class="grid grid-cols-12 gap-4">
+    <div class="col-span-3">
+      <app-new-assigned-user></app-new-assigned-user>
+      <app-entrepreneur></app-entrepreneur>
+    </div>
+    <div class="community-section col-span-9">
+      <app-communication-center></app-communication-center>
+    </div>
   </div>
 </div>
-}@else {
+}@else { @if(userProfiles.length > 0){
 <div class="user-profile-section mb-5 grid grid-cols-2 gap-4">
+  @for (user of userProfiles; track $index) {
   <div class="user-profile">
     <app-user-profile
-      name="John Doe"
-      designation="CEO at Megasoft"
-      description="is the simplest, most easily understandable investment asset is the simplest, most easily understandable is the simplest, most easily understandable."
-      imageUrl="https://picsum.photos/200"
-      buttonLabel="Connect"
+      [name]="user.name"
+      [designation]="user.businessCompanyPosition"
+      [description]="user.bio"
+      [imageUrl]="user.imageUrl"
+      [buttonLabel]="'Connect'"
     ></app-user-profile>
   </div>
-  <div class="user-profile">
-    <app-user-profile
-      name="Albert White"
-      designation="CEO at Megasoft"
-      description="is the simplest, most easily understandable investment asset is the simplest, most easily understandable is the simplest, most easily understandable."
-      imageUrl="https://picsum.photos/200"
-      buttonLabel="Connect"
-    ></app-user-profile>
-  </div>
+  }
 </div>
-
+}
 <div class="dashboard-layout grid grid-cols-4 gap-4">
   <div class="resources-section col-span-2">
     <app-resources></app-resources>

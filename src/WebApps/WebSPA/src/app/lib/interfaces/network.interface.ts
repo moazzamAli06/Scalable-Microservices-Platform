@@ -8,8 +8,8 @@ export interface NetworkPayload {
   query: string;
   pageNumber: number;
   pageSize: number;
-  orderType: number | null;
-  searchType: number | null;
+  orderType?: number | null;
+  searchType?: number | null;
 }
 
 export interface InvitePayload {
@@ -46,6 +46,7 @@ export interface NetworkItem {
   twitterUrl: string | null;
   imageUrl: string | null;
   profileImageVisibility: number;
+  subscriptionType: number | null;
   emailVisibility: number;
   phoneNumberVisibility: number;
   userInterestVisibility: number;

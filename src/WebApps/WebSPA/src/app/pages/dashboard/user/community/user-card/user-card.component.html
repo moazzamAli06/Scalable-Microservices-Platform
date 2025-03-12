@@ -7,11 +7,21 @@
       <h6 class="capitalize">{{ user?.name }}</h6></a
     >
     <p>
-      {{ user?.headline }} <a href="#" *ngIf="user?.businessCompanyName">at {{ user?.businessCompanyName }}</a>
+      {{ user?.headline || user?.businessCompanyPosition }}
+      <a href="#" *ngIf="user?.businessCompanyName">at {{ user?.businessCompanyName }}</a>
     </p>
-  </div>
-  @if(searchType === 1) {
 
+    @if (advisorDashboard) {
+    <app-button
+      [text]="'Click here to send a welcome message!'"
+      (click)="openChat(user)"
+      [type]="'button'"
+      [dataCy]="'chat-button'"
+      [class]="'py-1 text-xs underline text-left bg-transparent rounded-lg text-primary'"
+    />
+    }
+  </div>
+  @if(!advisorDashboard) { @if(searchType === 1 || searchType === null) {
   <app-button
     [text]="'Chat'"
     (click)="openChat(user)"
@@ -56,5 +66,5 @@
     [dataCy]="'connect-button'"
     [class]="'py-1 px-4 font-semibold text-sm rounded-lg text-white btn-primary'"
   />
-  } }
+  } } }
 </div>

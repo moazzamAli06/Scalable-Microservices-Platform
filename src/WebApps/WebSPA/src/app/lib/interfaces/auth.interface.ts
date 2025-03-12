@@ -76,3 +76,11 @@ export interface IndustryResponse {
   totalRecords: number;
   data: Industry[];
 }
+
+export interface RefreshTokenResponse {
+  succeeded: boolean;
+  data: { accessToken: string; refreshToken: string } | null;
+  message: string;
+  statusCode: number;
+  errors: string[] | null;
+}
