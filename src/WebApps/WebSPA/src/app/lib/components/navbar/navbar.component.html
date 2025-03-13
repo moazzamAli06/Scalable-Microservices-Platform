@@ -37,12 +37,16 @@
             [src]="
               (userService.user$ | async)?.imageUrl
                 ? (userService.user$ | async)?.imageUrl
+                : _userInfo?.imageUrl
+                ? _userInfo?.imageUrl
                 : 'assets/images/user-placeholder.svg'
             "
             class="size-10 rounded-full"
           />
           <span class="hidden md:inline-block">{{
-            (userService.user$ | async)?.name ?? (userService.user$ | async)?.email
+            (userService.user$ | async)?.name ||
+              (_userInfo?.name ?? (userService.user$ | async)?.email) ||
+              _userInfo?.email
           }}</span>
           <svg class="text-gray-400 -mr-1 h-5 w-5" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
             <path
