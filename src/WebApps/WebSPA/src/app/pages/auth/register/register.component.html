@@ -8,7 +8,7 @@
       [titleClass]="'md:text-4xl'"
       class="max-w-[500px]"
     >
-      {{ 'auth.signup.description.content' | translate : { plan: plan ? plan : '', price: '2.500' } }}
+      {{ 'auth.signup.description.content' | translate : { plan: planToDisplay ? planToDisplay : '', price: '2.500' } }}
       <a href="{{ 'auth.signup.description.buttonUrl' | translate }}" class="text-primary underline">{{
         'auth.signup.description.button' | translate
       }}</a>

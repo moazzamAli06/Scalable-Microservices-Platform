@@ -1,11 +1,11 @@
 /* eslint-disable @typescript-eslint/no-empty-function */
 import { CommonModule } from '@angular/common';
-import { Component } from '@angular/core';
+import { Component, OnDestroy } from '@angular/core';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import { ButtonComponent } from '@lib/components/shared/button/button.component';
 import { InputComponent } from '@lib/components/shared/input/input.component';
-import { AuthService, UserService } from '@lib/services';
+import { AuthService, SignalrService, UserService } from '@lib/services';
 import { formValidations, storage } from '@lib/utils';
 import { TranslateModule } from '@ngx-translate/core';
 import { PlanType, User } from '../../../lib/interfaces/user.interface';
@@ -14,6 +14,7 @@ import { PageTitleComponent } from '../page-title/page-title.component';
 import { Interest } from '@lib/interfaces';
 import { InterestsComponent } from '../interests/interests.component';
 import { MessagesModule } from 'primeng/messages';
+import { Subject, takeUntil } from 'rxjs';
 
 @Component({
   standalone: true,
@@ -31,24 +32,26 @@ import { MessagesModule } from 'primeng/messages';
   ],
   templateUrl: './register.component.html',
 })
-export class RegisterComponent {
+export class RegisterComponent implements OnDestroy {
   signupForm: FormGroup;
   hidePassword = true;
   hideConfirmPassword = true;
   registrationCompleted = false;
   plan = '';
+  planToDisplay = '';
   isValidPlan = true;
 
   interests: Interest[] = [];
   selectedInterestIds: Set<string> = new Set<string>();
   selectedInterests: string[] = [];
-
+  destroy$ = new Subject<void>();
   constructor(
     private _fb: FormBuilder,
     private _router: Router,
     private _activatedRoute: ActivatedRoute,
     private _authService: AuthService,
     private _userService: UserService,
+    private signalrService: SignalrService,
   ) {
     this.signupForm = this._fb.group(
       {
@@ -63,6 +66,7 @@ export class RegisterComponent {
     );
     this._activatedRoute.queryParams.subscribe(params => {
       this.plan = params['plan'];
+      this.planToDisplay = this.plan[0].toUpperCase() + this.plan.slice(1);
     });
   }
 
@@ -81,14 +85,13 @@ export class RegisterComponent {
     }
     if (
       ![
-        'BusinessPartner',
-        'Promentum',
-        'Entrepreneur-free',
-        'Entrepreneur-Essential',
-        'Entrepreneur-Advanced',
-        'Entrepreneur-Extensive',
-        'Investor',
-        'Advisor',
+        'businesspartner',
+        'promentum',
+        'entrepreneur-free',
+        'entrepreneur-essential',
+        'entrepreneur-advanced',
+        'entrepreneur-extensive',
+        'investor',
         'advisor',
       ].includes(this.plan)
     ) {
@@ -101,22 +104,32 @@ export class RegisterComponent {
       password: this.signupForm.value.password,
       plan: this.plan as PlanType,
     };
-    this._authService.register(User).subscribe(response => {
-      if (response.succeeded) {
-        storage.setItem('appSession', {
-          accessToken: response?.data.accessToken,
-          refreshToken: response?.data.refreshToken,
-        });
-        this._authService.isAuthenticated$.next(true);
-        this._router.navigate(['/']);
-        /* this._authService.getInterests().subscribe(response => {
+    this._authService
+      .register(User)
+      .pipe(takeUntil(this.destroy$))
+      .subscribe(response => {
+        if (response.succeeded) {
+          storage.setItem('appSession', {
+            accessToken: response?.data.accessToken,
+            refreshToken: response?.data.refreshToken,
+          });
+
+          this._authService.isAuthenticated$.next(true);
+          this._userService.getUserProfileInfo(storage.getUserId()).subscribe(response => {
+            if (response.success) {
+              this.signalrService.startNetworkConnection();
+              this.signalrService.startNotificationConnection();
+              this._router.navigate(['/']);
+            }
+          });
+          /* this._authService.getInterests().subscribe(response => {
           if (response.data.length > 0) {
             this.interests = response.data.map(interest => ({ ...interest, imageUrl: 'https://picsum.photos/170' }));
             this.registrationCompleted = true;
           }
         }); */
-      }
-    });
+        }
+      });
   }
 
   onSelectedInterests(interestsIds: string[]): void {
@@ -142,5 +155,10 @@ export class RegisterComponent {
   onSkip(): void {
     this._authService.isAuthenticated$.next(true);
     this._router.navigate(['/']);
+  }
+
+  ngOnDestroy(): void {
+    this.destroy$.next();
+    this.destroy$.complete();
   }
 }

@@ -32,13 +32,10 @@ export class DashboardComponent implements OnInit, OnDestroy {
   userRoles = UserRole;
   userProfiles: NetworkItem[] = [];
   destroy$ = new Subject<void>();
-  constructor(private _networkService: NetworkService) {
-    console.log(storage.getUserRole());
-  }
+  constructor(private _networkService: NetworkService) {}
 
   ngOnInit(): void {
     this.getUnconnectedUsers();
-    console.log(this.userRole);
   }
 
   getUnconnectedUsers(): void {
