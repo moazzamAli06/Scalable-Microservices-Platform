@@ -40,6 +40,7 @@ export class RegisterComponent implements OnDestroy {
   plan = '';
   planToDisplay = '';
   isValidPlan = true;
+  isLoading = false;
 
   interests: Interest[] = [];
   selectedInterestIds: Set<string> = new Set<string>();
@@ -98,6 +99,7 @@ export class RegisterComponent implements OnDestroy {
       this.isValidPlan = false;
       return;
     }
+    this.isLoading = true;
     const User: User = {
       name: this.signupForm.value.name,
       email: this.signupForm.value.email,
@@ -119,6 +121,7 @@ export class RegisterComponent implements OnDestroy {
             if (response.success) {
               this.signalrService.startNetworkConnection();
               this.signalrService.startNotificationConnection();
+              this.isLoading = false;
               this._router.navigate(['/']);
             }
           });
@@ -129,6 +132,7 @@ export class RegisterComponent implements OnDestroy {
           }
         }); */
         }
+        this.isLoading = false;
       });
   }
 

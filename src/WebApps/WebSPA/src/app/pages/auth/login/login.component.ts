@@ -31,6 +31,7 @@ export class LoginComponent {
   loginForm: FormGroup;
   hidePassword = true;
   alertMessage = '';
+  isLoading = false;
   alertType: 'success' | 'error' | 'warning' = 'success';
 
   constructor(
@@ -54,7 +55,7 @@ export class LoginComponent {
       this.loginForm.markAllAsTouched();
       return;
     }
-    console.log('Form Submitted', this.loginForm.value);
+    this.isLoading = true;
     this._authService
       .login({ email: this.loginForm.value.email, password: this.loginForm.value.password })
       .subscribe(response => {
@@ -66,8 +67,10 @@ export class LoginComponent {
           this._authService.isAuthenticated$.next(true);
           this.signalrService.startNetworkConnection();
           this.signalrService.startNotificationConnection();
+          this.isLoading = false;
           this._router.navigate(['/']);
         }
+        this.isLoading = false;
       });
   }
 }
