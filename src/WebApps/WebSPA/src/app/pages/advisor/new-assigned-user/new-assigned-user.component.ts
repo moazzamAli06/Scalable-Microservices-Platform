@@ -16,8 +16,8 @@ import { SubscriptionType } from '@lib/enums/network.enum';
   styleUrls: ['./new-assigned-user.component.css'],
 })
 export class NewAssignedUserComponent implements OnInit, OnDestroy {
-  isExpanded: boolean = false;
-  activeIndex: number | undefined = undefined;
+  isExpanded: boolean = true;
+  activeIndex: number | undefined = 0;
   destroy$ = new Subject<void>();
   totalRecords: number = 0;
   freemiumUsers: ConnectedUser[] = [];
