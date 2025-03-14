@@ -165,11 +165,11 @@ namespace Identity.Infrastructure.Services
 
                 var emailContent = await GenerateConfirmEmail(user.Email, EmailTemplateType.OnBoardGreetings);
 
-                var welcomeGreetingEvent = new IdentityUserWelcomeGreetingIntegrationEvent(user.Id.ToString(), user.Email, emailContent);
+                //var welcomeGreetingEvent = new IdentityUserWelcomeGreetingIntegrationEvent(user.Id.ToString(), user.Email, emailContent);
 
-                await _identityIntegrationEventService.SaveEventAndIdentityContextChangesAsync(welcomeGreetingEvent);
+                //await _identityIntegrationEventService.SaveEventAndIdentityContextChangesAsync(welcomeGreetingEvent);
 
-                await _identityIntegrationEventService.PublishThroughEventBusAsync(welcomeGreetingEvent);
+                //await _identityIntegrationEventService.PublishThroughEventBusAsync(welcomeGreetingEvent);
 
                 //await transaction.CommitAsync();
 
