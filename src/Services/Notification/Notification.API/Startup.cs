@@ -136,7 +136,7 @@ namespace Notification.API
                 });
 
                 endpoints.MapDefaultControllerRoute();
-                endpoints.MapHub<NotificationHub>("/api/notificationHub").RequireCors("AllowSpecificOrigins");
+                endpoints.MapHub<NotificationHub>("/api/notificationHub");
             });
             ConfigureEventBus(app);
 

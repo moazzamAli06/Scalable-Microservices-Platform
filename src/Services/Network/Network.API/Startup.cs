@@ -138,7 +138,7 @@ namespace Network.API
                 //endpoints.MapGrpcService<UserService>();
 
                 endpoints.MapDefaultControllerRoute();
-                endpoints.MapHub<NetworkHub>("/api/networkHub").RequireCors("AllowSpecificOrigins");
+                endpoints.MapHub<NetworkHub>("/api/networkHub");
             });
             ConfigureEventBus(app);
 
