@@ -136,9 +136,9 @@ namespace Network.API
                     ResponseWriter = UIResponseWriter.WriteHealthCheckUIResponse
                 });
                 //endpoints.MapGrpcService<UserService>();
-                endpoints.MapHub<NetworkHub>("/api/networkHub");
+
                 endpoints.MapDefaultControllerRoute();
-                
+                endpoints.MapHub<NetworkHub>("/api/networkHub").RequireCors("AllowSpecificOrigins");
             });
             ConfigureEventBus(app);
 
