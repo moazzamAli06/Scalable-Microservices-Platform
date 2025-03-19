@@ -13,11 +13,11 @@
 </div>
 <div class="grid grid-cols-1 gap-4 md:grid-cols-[auto_1fr]">
   <div class="w-auto py-4 md:w-72">
-    <div class="relative max-w-60 py-6 bg-slate-100">
+    <div class="relative max-w-60 bg-slate-100 py-6">
       <img
         [src]="userProfileImage ? userProfileImage : 'assets/images/user-placeholder.svg'"
         [alt]=""
-        class="mb-5 h-40 rounded-full border-2 border-black/30 object-cover mx-auto"
+        class="mx-auto mb-5 h-40 rounded-full border-2 border-black/30 object-cover"
       />
       <div class="mt-2 text-center text-base">
         <button (click)="openImageCropper()" class="me-2 items-center space-x-2 rounded-lg bg-white p-2 shadow-sm">
@@ -163,14 +163,14 @@
           />
         </div>
       </app-card>
-      <div class="mt-4 flex flex-row justify-end gap-2 text-right align-middle items-center">
+      <div class="mt-4 flex flex-row items-center justify-end gap-2 text-right align-middle">
         <app-button
-          [text]="'Cancel' | translate"
-          [type]="'button'"
+          [text]="'Back' | translate"
+          [url]="'/settings/account'"
           [dataCy]="'signup-button'"
           [class]="' font-semibold text-primary btn-primary bg-white/0'"
         />
-        <app-button 
+        <app-button
           [text]="'Save' | translate"
           [type]="'submit'"
           [dataCy]="'signup-button'"

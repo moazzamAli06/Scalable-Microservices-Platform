@@ -11,6 +11,7 @@ import { HeaderComponent } from '../header/header.component';
 import { PageTitleComponent } from '../page-title/page-title.component';
 import { MessagesModule } from 'primeng/messages';
 import { SignalrService } from '@lib/services/hubs/signalr.service';
+import { catchError, throwError } from 'rxjs';
 
 @Component({
   standalone: true,
@@ -58,19 +59,29 @@ export class LoginComponent {
     this.isLoading = true;
     this._authService
       .login({ email: this.loginForm.value.email, password: this.loginForm.value.password })
-      .subscribe(response => {
-        if (response.succeeded) {
-          storage.setItem('appSession', {
-            accessToken: response?.data.accessToken,
-            refreshToken: response?.data.refreshToken,
-          });
-          this._authService.isAuthenticated$.next(true);
-          this.signalrService.startNetworkConnection();
-          this.signalrService.startNotificationConnection();
+      .pipe(
+        catchError(error => {
           this.isLoading = false;
-          this._router.navigate(['/']);
-        }
-        this.isLoading = false;
+          return throwError(() => error); // Rethrow the error if needed
+        }),
+      )
+      .subscribe({
+        next: response => {
+          if (response.succeeded) {
+            storage.setItem('appSession', {
+              accessToken: response?.data.accessToken,
+              refreshToken: response?.data.refreshToken,
+            });
+            this._authService.isAuthenticated$.next(true);
+            this.signalrService.startNetworkConnection();
+            this.signalrService.startNotificationConnection();
+            this._router.navigate(['/']);
+          }
+          this.isLoading = false;
+        },
+        error: err => {
+          this.isLoading = false;
+        },
       });
   }
 }
