@@ -4,10 +4,9 @@ import { environment } from '@env/environment';
 import { storage } from '@lib/utils';
 
 @Injectable({
-  providedIn: 'root'
+  providedIn: 'root',
 })
 export class SignalrService implements OnDestroy {
-
   private networkHubConnection!: signalR.HubConnection;
   private notificationHubConnection!: signalR.HubConnection;
 
@@ -18,13 +17,9 @@ export class SignalrService implements OnDestroy {
     const token = storage.getItem('appSession')?.accessToken;
 
     this.networkHubConnection = new signalR.HubConnectionBuilder()
-      .withUrl(
-        `${environment.API_BASE_URL}/net/networkHub`,
-        {
-          accessTokenFactory: () => token || '',
-          transport: signalR.HttpTransportType.LongPolling
-        }
-      )
+      .withUrl(`${environment.API_BASE_URL}/net/networkHub`, {
+        accessTokenFactory: () => token || '',
+      })
       .withAutomaticReconnect([0, 2000, 5000, 10000]) // Retry at increasing intervals
       .configureLogging(signalR.LogLevel.Information)
       .build();
@@ -40,13 +35,10 @@ export class SignalrService implements OnDestroy {
     const token = storage.getItem('appSession')?.accessToken;
 
     this.notificationHubConnection = new signalR.HubConnectionBuilder()
-      .withUrl(
-        `${environment.API_BASE_URL}/notif/notificationHub`,
-        {
-          accessTokenFactory: () => token || '',
-          transport: signalR.HttpTransportType.LongPolling
-        }
-      )
+      .withUrl(`${environment.API_BASE_URL}/notif/notificationHub`, {
+        accessTokenFactory: () => token || '',
+        transport: signalR.HttpTransportType.LongPolling,
+      })
       .withAutomaticReconnect([0, 2000, 5000, 10000]) // Retry at increasing intervals
       .configureLogging(signalR.LogLevel.Information)
       .build();
@@ -82,7 +74,7 @@ export class SignalrService implements OnDestroy {
       .then(() => console.log('Notification Hub SignalR connection stopped.'))
       .catch(err => console.error('Error while stopping Notification Hub SignalR connection:', err));
   }
-  ngOnDestroy(): void {    
+  ngOnDestroy(): void {
     this.stopNetworkConnection();
     this.stopNotificationConnection();
   }
