@@ -160,6 +160,8 @@ namespace UserManagement.Infrastructure.Services
                 {
                     UserId = model.UserId,
                     Name = model.Name,
+                    Email = model.Email,
+                    PhoneNumber = model.PhoneNumber,
                     ImageUrl = model.ImageUrl,
                     Position = model.Position,
                     Address = model.Address,
@@ -245,6 +247,8 @@ namespace UserManagement.Infrastructure.Services
                 }
 
                 company.Name = model.Name;
+                company.Email = model.Email;
+                company.PhoneNumber = model.PhoneNumber;
                 company.Address = model.Address;
                 company.City = model.City;
                 company.Country = model.Country;

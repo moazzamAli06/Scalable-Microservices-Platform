@@ -54,10 +54,7 @@ namespace Network.Infrastructure.Extensions
 
             services.AddSingleton<IConnectionMultiplexer>(sp => ConnectionMultiplexer.Connect(options));
             services.AddSignalR()
-            .AddStackExchangeRedis(options.ToString()).AddJsonProtocol(options =>
-            {
-                options.PayloadSerializerOptions.PropertyNamingPolicy = null;
-            });
+            .AddStackExchangeRedis(options.ToString());
 
             services.AddSingleton<ISignalrRedisCacheService, RedisCacheService>();
             services.AddSingleton<ISubscriptionPlanCacheService, RedisCacheService>();
