@@ -134,9 +134,9 @@ namespace Notification.API
                     Predicate = _ => true,
                     ResponseWriter = UIResponseWriter.WriteHealthCheckUIResponse
                 });
-
-                endpoints.MapDefaultControllerRoute();
                 endpoints.MapHub<NotificationHub>("/api/notificationHub");
+                endpoints.MapDefaultControllerRoute();
+                
             });
             ConfigureEventBus(app);
 
