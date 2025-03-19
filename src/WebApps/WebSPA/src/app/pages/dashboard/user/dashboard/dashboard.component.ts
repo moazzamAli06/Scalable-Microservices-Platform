@@ -49,7 +49,6 @@ export class DashboardComponent implements OnInit, OnDestroy {
       .pipe(takeUntil(this.destroy$))
       .subscribe(response => {
         if (response.success) {
-          console.log(response.data);
           this.userProfiles = response.data as unknown as NetworkItem[];
         }
       });
