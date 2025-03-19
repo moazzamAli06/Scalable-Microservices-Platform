@@ -25,6 +25,7 @@ export class SignalrService implements OnDestroy {
           transport: signalR.HttpTransportType.LongPolling
         }
       )
+      .withAutomaticReconnect([0, 2000, 5000, 10000]) // Retry at increasing intervals
       .configureLogging(signalR.LogLevel.Information)
       .build();
 
@@ -46,6 +47,7 @@ export class SignalrService implements OnDestroy {
           transport: signalR.HttpTransportType.LongPolling
         }
       )
+      .withAutomaticReconnect([0, 2000, 5000, 10000]) // Retry at increasing intervals
       .configureLogging(signalR.LogLevel.Information)
       .build();
 
