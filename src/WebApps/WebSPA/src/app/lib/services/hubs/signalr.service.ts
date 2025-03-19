@@ -21,7 +21,8 @@ export class SignalrService implements OnDestroy {
       .withUrl(
         `${environment.API_BASE_URL}/net/networkHub`,
         {
-          accessTokenFactory: () => token || ''
+          accessTokenFactory: () => token || '',
+          transport: signalR.HttpTransportType.LongPolling
         }
       )
       .configureLogging(signalR.LogLevel.Information)
