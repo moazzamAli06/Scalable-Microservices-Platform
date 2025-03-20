@@ -19,7 +19,7 @@
         height="42"
       />
       <span
-        [class]="0 === 0 ? 'status--icon--active' : 'status--icon--offline'"
+        [class]="user?.status === 0 ? 'status--icon--active' : 'status--icon--offline'"
         class="absolute h-4 w-4 rounded-full border-2 border-white"
       ></span>
     </div>
