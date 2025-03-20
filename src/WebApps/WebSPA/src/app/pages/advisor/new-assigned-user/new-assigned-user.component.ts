@@ -17,6 +17,7 @@ import { SubscriptionType } from '@lib/enums/network.enum';
 })
 export class NewAssignedUserComponent implements OnInit, OnDestroy {
   isExpanded: boolean = true;
+  activeTab: SubscriptionType = SubscriptionType.Premium;
   activeIndex: number | undefined = 0;
   destroy$ = new Subject<void>();
   totalRecords: number = 0;
@@ -37,6 +38,10 @@ export class NewAssignedUserComponent implements OnInit, OnDestroy {
           this.premiumUsers = data.filter(user => user.subscriptionType === SubscriptionType.Premium);
         }
       });
+  }
+
+  setTab(tab: SubscriptionType): void {
+    this.activeTab = tab;
   }
 
   toggleSection() {

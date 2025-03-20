@@ -26,6 +26,7 @@ export class ChatboxtabComponent implements OnInit, AfterViewInit {
   userRole = storage.getUserRole();
   totalPages = Math.ceil(this.totalItems / this.itemsPerPage);
   currentUserId = storage.getUserId();
+  newMessageRecieved = false;
   activeUser: ConnectedUser | NetworkItem | null = null;
   newMessage = '';
   private chatSubject = new BehaviorSubject<Message[]>([]);
@@ -79,6 +80,7 @@ export class ChatboxtabComponent implements OnInit, AfterViewInit {
     }
     // Listen to events from the Network Hub
     this._signalrService.onNetworkEvent('ReceiveMessage', message => {
+      this.newMessageRecieved = true;
       const currentChat = this.chatSubject.getValue();
       this.chatSubject.next([
         ...currentChat,
@@ -91,6 +93,11 @@ export class ChatboxtabComponent implements OnInit, AfterViewInit {
           isRead: message.isRead,
         },
       ]);
+      this.cdr.detectChanges();
+      // Scroll to the bottom of the chatbox
+      setTimeout(() => {
+        this.scrollToBottom();
+      }, 0);
     });
 
     this.messagingService.getActiveUser().subscribe(user => {
@@ -222,6 +229,7 @@ export class ChatboxtabComponent implements OnInit, AfterViewInit {
 
   toggleCollapse(): void {
     this.isCollapsed = !this.isCollapsed;
+    this.newMessageRecieved = false;
     // Scroll to the bottom of the chatbox
     setTimeout(() => {
       this.scrollToBottom();

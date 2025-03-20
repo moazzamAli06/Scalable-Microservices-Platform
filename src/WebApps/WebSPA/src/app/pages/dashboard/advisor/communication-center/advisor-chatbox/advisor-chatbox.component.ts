@@ -85,6 +85,9 @@ export class AdvisorChatboxComponent {
           isRead: message.isRead,
         },
       ]);
+      setTimeout(() => {
+        this.scrollToBottom();
+      }, 0);
     });
 
     this.messagingService.getActiveUser().subscribe(user => {

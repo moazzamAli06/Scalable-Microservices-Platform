@@ -30,6 +30,7 @@ import { catchError, throwError } from 'rxjs';
 export class LoginComponent {
   @Input() returnUrl!: string;
   loginForm: FormGroup;
+  isAuthenticated$ = this._authService.isAuthenticated$;
   hidePassword = true;
   alertMessage = '';
   isLoading = false;
@@ -72,9 +73,9 @@ export class LoginComponent {
               accessToken: response?.data.accessToken,
               refreshToken: response?.data.refreshToken,
             });
-            this._authService.isAuthenticated$.next(true);
             this.signalrService.startNetworkConnection();
             this.signalrService.startNotificationConnection();
+            this._authService.isAuthenticated$.next(true);
             this._router.navigate(['/']);
           }
           this.isLoading = false;
