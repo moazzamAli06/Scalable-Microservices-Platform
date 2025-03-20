@@ -19,7 +19,6 @@ import { FloatLabelModule } from 'primeng/floatlabel';
 import { MultiSelectModule } from 'primeng/multiselect';
 import { distinctUntilChanged, of, Subject, switchMap, takeUntil } from 'rxjs';
 
-
 @Component({
   standalone: true,
   imports: [
@@ -63,7 +62,7 @@ export class EditBusinessComponent implements OnInit, OnDestroy {
       name: ['', [Validators.maxLength(50)]],
       position: ['', [Validators.maxLength(50)]],
       email: ['', [Validators.required, Validators.email]],
-      phoneNo: ['', [Validators.required, Validators.maxLength(10)]],
+      phoneNumber: ['', [Validators.required, Validators.maxLength(10)]],
       countryCode: ['+45'],
       address: [''],
       zipcode: ['', [Validators.maxLength(10)]],
