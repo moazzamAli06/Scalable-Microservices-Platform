@@ -2,7 +2,7 @@ import { CommonModule } from '@angular/common';
 import { ChangeDetectionStrategy, Component, inject, OnInit, OnDestroy } from '@angular/core';
 import { Router, RouterModule } from '@angular/router';
 import { UserProfile } from '@lib/interfaces';
-import { AuthService, UserService } from '@lib/services';
+import { AuthService, MessagingService, UserService } from '@lib/services';
 import { SignalrService } from '@lib/services/hubs/signalr.service';
 import { LogoComponent } from '../logo/logo.component';
 import { storage } from '@lib/utils';
@@ -97,6 +97,7 @@ export class NavbarComponent implements OnInit, OnDestroy {
     private _router: Router,
     private _authService: AuthService,
     private _userService: UserService,
+    private _messagingService: MessagingService,
   ) {}
 
   _userInfo: UserProfile | null = storage.getUserInfo();
@@ -131,6 +132,7 @@ export class NavbarComponent implements OnInit, OnDestroy {
   onClickSignOut(): void {
     this._authService.isAuthenticated$.next(false);
     this._userService.userSubject.next(null);
+    this._messagingService.setChatWindowState();
     this.signalrService.stopNetworkConnection();
     this.signalrService.stopNotificationConnection();
     this._authService.logout();

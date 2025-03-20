@@ -1,9 +1,17 @@
 <div
-  class="fixed bottom-0 w-[399px] rounded-t-xl bg-white p-5 shadow-lg"
+  class="fixed bottom-0 w-[399px] rounded-t-xl bg-white shadow-lg"
   *ngIf="activeUser"
-  [ngClass]="userRole === userRoles.Advisor ? 'right-32' : 'right-[calc(30rem+24px)]'"
+  [ngClass]="{
+    'right-32': userRole === userRoles.Advisor,
+    'right-[calc(30rem+24px)]': userRole !== userRoles.Advisor
+  }"
 >
-  <div id="chatHeader" class="flex cursor-pointer items-center justify-between" (click)="toggleCollapse()">
+  <div
+    id="chatHeader"
+    class="flex cursor-pointer items-center justify-between rounded-t-xl p-5"
+    [ngClass]="newMessageRecieved && isCollapsed ? 'bg-primary text-white' : ''"
+    (click)="toggleCollapse()"
+  >
     <div class="flex items-center space-x-2">
       <div class="relative h-8 w-8">
         <img
@@ -15,12 +23,16 @@
         />
         <span
           [class]="activeUser.status == 0 ? 'status--icon--active' : 'status--icon--offline'"
-          class="absolute h-4 w-4 rounded-full border-2 border-white"
+          class="absolute h-4 w-4 rounded-full border-2"
+          [ngClass]="newMessageRecieved && isCollapsed ? 'text-primary' : 'border-white'"
         ></span>
       </div>
       <span class="text-base font-medium capitalize">{{ activeUser.name }}</span>
     </div>
-    <div class="flex items-center space-x-2 text-primary">
+    <div
+      class="flex items-center space-x-2"
+      [ngClass]="newMessageRecieved && isCollapsed ? 'text-white' : 'text-primary'"
+    >
       <span
         [class]="isCollapsed ? 'icon-[tabler--chevron-up]' : 'icon-[tabler--chevron-down]'"
         style="width: 24px; height: 24px"
@@ -28,7 +40,7 @@
       <span class="icon-[maki--cross]" style="width: 15px; height: 15px" (click)="closeChat()"></span>
     </div>
   </div>
-  <div id="chatContent" class="collapsible-content" *ngIf="!isCollapsed">
+  <div id="chatContent" class="collapsible-content p-5 pt-0" *ngIf="!isCollapsed">
     <hr class="mb-2 mt-3" style="color: #dddddd" />
     <!-- Component Start -->
     <div

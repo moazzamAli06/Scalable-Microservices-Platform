@@ -4,10 +4,9 @@ import { environment } from '@env/environment';
 import { storage } from '@lib/utils';
 
 @Injectable({
-  providedIn: 'root'
+  providedIn: 'root',
 })
 export class SignalrService implements OnDestroy {
-
   private networkHubConnection!: signalR.HubConnection;
   private notificationHubConnection!: signalR.HubConnection;
 
@@ -82,7 +81,7 @@ export class SignalrService implements OnDestroy {
       .then(() => console.log('Notification Hub SignalR connection stopped.'))
       .catch(err => console.error('Error while stopping Notification Hub SignalR connection:', err));
   }
-  ngOnDestroy(): void {    
+  ngOnDestroy(): void {
     this.stopNetworkConnection();
     this.stopNotificationConnection();
   }
