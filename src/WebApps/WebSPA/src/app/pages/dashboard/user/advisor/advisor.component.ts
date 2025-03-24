@@ -100,12 +100,12 @@ export class AdvisorComponent implements OnInit, OnDestroy, AfterViewInit {
       this.chatSubject.next([
         ...currentChat,
         {
-          id: message.id,
-          senderId: message.senderId,
-          receiverId: message.receiverId,
-          messageText: message.messageText,
-          createdAt: message.createdAt,
-          isRead: message.isRead,
+          id: message.Id,
+          senderId: message.SenderId,
+          receiverId: message.ReceiverId,
+          messageText: message.MessageText,
+          createdAt: message.CreatedAt,
+          isRead: message.IsRead,
         },
       ]);
     });
