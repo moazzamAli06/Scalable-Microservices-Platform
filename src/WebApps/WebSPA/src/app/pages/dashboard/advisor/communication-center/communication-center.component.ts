@@ -97,6 +97,26 @@ export class CommunicationCenterComponent {
     this.searchSubject.next(`${this.searchType}-${this.search}`);
   }
 
+  onMessageSent(receiverId: string): void {
+    const index = this.users.findIndex(user => user.id === receiverId);
+
+    if (index !== -1) {
+      const [receiver] = this.users.splice(index, 1);
+      this.users = [receiver, ...this.users];
+
+      setTimeout(() => {
+        this.scrollToTop();
+      }, 0);
+    }
+  }
+
+  scrollToTop(): void {
+    const viewport = document.querySelector('.viewport') as HTMLElement;
+    if (viewport) {
+      viewport.scrollTop = 0;
+    }
+  }
+
   // Helper to create payload
   private getPayload(): NetworkPayload {
     return {

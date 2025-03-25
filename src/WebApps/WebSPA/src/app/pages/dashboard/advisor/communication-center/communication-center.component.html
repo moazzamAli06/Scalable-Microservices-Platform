@@ -79,6 +79,6 @@
     </div>
   </div>
   <div class="w-2/3 rounded-lg bg-grayLight">
-    <app-advisor-chatbox />
+    <app-advisor-chatbox (messageSent)="onMessageSent($event)"></app-advisor-chatbox>
   </div>
 </div>

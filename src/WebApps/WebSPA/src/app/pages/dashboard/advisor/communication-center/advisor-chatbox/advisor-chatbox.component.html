@@ -2,7 +2,7 @@
   @if(activeUser){
   <div class="flex w-full items-center justify-between border-b border-borderGray px-4 pb-5">
     <h4 class="m-0 font-semibold text-primary">
-      {{ activeUser.name }}
+      <span class="capitalize">{{ activeUser.name }}</span>
       @if(activeUser.businessCompanyPosition && activeUser.businessCompanyName){
       <span class="text-base font-normal text-grayDark"
         >({{ activeUser.businessCompanyPosition }} at

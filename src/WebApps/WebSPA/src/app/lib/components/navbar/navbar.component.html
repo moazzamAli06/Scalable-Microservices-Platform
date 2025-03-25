@@ -6,7 +6,7 @@
         <a [routerLink]="'/'" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }" class="text-white"
           >Dashboard</a
         >
-        <a href="#" class="hover:text-gray-300 text-white">Resources</a>
+        <!-- <a href="#" class="hover:text-gray-300 text-white">Resources</a> -->
         <a
           [routerLink]="'/settings/network'"
           routerLinkActive="active"
@@ -60,12 +60,12 @@
           <a (click)="toggleDropdown()" [routerLink]="'/settings/account'" class="hover:bg-gray-200 block px-4 py-2"
             >Profile</a
           >
-          <a
+          <!-- <a
             (click)="toggleDropdown()"
             [routerLink]="'/settings/accessibility'"
             class="hover:bg-gray-200 block px-4 py-2"
             >Settings</a
-          >
+          > -->
           <a href="javascript:void(0)" class="hover:bg-gray-200 block px-4 py-2" (click)="onClickSignOut()">Logout</a>
         </div>
       </div>
