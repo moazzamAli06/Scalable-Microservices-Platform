@@ -14,7 +14,7 @@
     @if (advisorDashboard) {
     <app-button
       [text]="'Send welcome message!'"
-      (click)="openChat(user)"
+      (click)="openChat(user, true)"
       [type]="'button'"
       [dataCy]="'chat-button'"
       [class]="'py-1 text-xs underline text-left bg-transparent rounded-lg text-primary'"

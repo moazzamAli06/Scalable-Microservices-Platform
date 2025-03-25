@@ -199,7 +199,7 @@ export class AdvisorComponent implements OnInit, OnDestroy, AfterViewInit {
 
   onScrollUp(event: any): void {
     const scrollTop = event.target.scrollTop;
-    if (scrollTop === 0 && !this.isLoading) {
+    if (scrollTop === 0 && !this.isLoading && this.currentPage < this.totalPages) {
       this.currentPage += 1;
       this.loadPreviousMessages();
     }

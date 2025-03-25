@@ -36,7 +36,10 @@ export class UserCardComponent {
     this.onConnect.emit(id);
   }
 
-  openChat(user: any): void {
+  openChat(user: any, isWelcomeMessage: boolean = false): void {
+    if (isWelcomeMessage) {
+      this._messagingService.setSendWelcomeMessage(true);
+    }
     this._messagingService.setActiveUser(user);
   }
 }
