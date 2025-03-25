@@ -74,6 +74,7 @@ export class AdvisorComponent implements OnInit, OnDestroy, AfterViewInit {
   ) {}
 
   ngOnInit() {
+    this.receiveMessages();
     this.userService.user$
       .pipe(
         takeUntil(this.destroy$), // Cleanup when the component is destroyed
@@ -108,6 +109,9 @@ export class AdvisorComponent implements OnInit, OnDestroy, AfterViewInit {
           isRead: message.IsRead,
         },
       ]);
+      setTimeout(() => {
+        this.scrollToBottom();
+      }, 0);
     });
   }
 
@@ -195,7 +199,7 @@ export class AdvisorComponent implements OnInit, OnDestroy, AfterViewInit {
 
   onScrollUp(event: any): void {
     const scrollTop = event.target.scrollTop;
-    if (scrollTop === 0 && !this.isLoading) {
+    if (scrollTop === 0 && !this.isLoading && this.currentPage < this.totalPages) {
       this.currentPage += 1;
       this.loadPreviousMessages();
     }

@@ -12,7 +12,11 @@ export class MessagingService {
   constructor(private http: HttpClient) {}
   private users: ConnectedUser[] = [];
 
+  private welcomeMessageUserSubject = new BehaviorSubject<string | null>(null);
+  isMessageSent$ = this.welcomeMessageUserSubject.asObservable();
+
   private activeUser = new BehaviorSubject<ConnectedUser | NetworkItem | null>(null);
+  private sendWelcomeMessage = new BehaviorSubject<boolean>(false);
 
   getUsers(): ConnectedUser[] {
     return this.users;
@@ -38,5 +42,17 @@ export class MessagingService {
 
   sendMessage(payload: MessagePayload): Observable<boolean> {
     return this.http.post<boolean>(`${environment.API_BASE_URL}/net/message`, payload);
+  }
+
+  setSendWelcomeMessage(payload: boolean): void {
+    this.sendWelcomeMessage.next(payload);
+  }
+
+  welcomeMessageSent(userId: string) {
+    this.welcomeMessageUserSubject.next(userId);
+  }
+
+  getSendWelcomeMessage(): Observable<boolean> {
+    return this.sendWelcomeMessage.asObservable();
   }
 }
