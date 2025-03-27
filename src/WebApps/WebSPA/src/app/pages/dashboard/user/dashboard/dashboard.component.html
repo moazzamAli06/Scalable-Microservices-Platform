@@ -15,76 +15,11 @@
   @for (user of userProfiles; track $index) {
   <div class="user-profile">
     <app-user-profile
-      [name]="user.name"
-      [designation]="user.businessCompanyPosition"
-      [description]="user.bio"
-      [imageUrl]="user.imageUrl"
+      [user]="user"
       [buttonLabel]="'Connect'"
+      [isLoading]="btnLoadingState[user.id]"
+      (onConnect)="sendInvite(user.id)"
     ></app-user-profile>
-    <!-- <div class="user-profile-card">
-      <div class="flex items-start justify-center gap-4">
-        <img
-          [src]="user.imageUrl ? user.imageUrl : 'assets/images/user-placeholder.svg'"
-          alt="Profile Picture"
-          class="profile-picture"
-        />
-        <div class="user-info">
-          <h3 class="mb-0" style="color: #204c93">{{ user.name }}</h3>
-          <p class="designation mb-3" style="color: #202020">{{ user.businessCompanyPosition }}</p>
-          <p class="description" style="color: #202020">{{ user.bio }}</p>
-        </div>
-      </div>
-      @switch (user.status) { @case (0) {
-        <app-button
-          [text]="'auth.profile.network.connect' | translate"
-          [type]="'button'"
-          [dataCy]="'signup-button'"
-          (click)="sendInvite(user.id)"
-          [isLoading]="btnLoadingState[user.id]"
-          [loaderClass]="'border-primary'"
-          [class]="
-            'py-2 px-5 font-semibold rounded-lg text-primary outline-1 outline outline-primary btn-primary bg-white/0'
-          "
-        />
-        } @case (1) {
-        <app-button
-          [text]="'auth.profile.network.chatBtn' | translate"
-          [type]="'button'"
-          (click)="openChat(user)"
-          [dataCy]="'signup-button'"
-          [class]="
-            'py-2 px-5 font-semibold rounded-lg text-primary outline-1 outline outline-primary btn-primary bg-white/0'
-          "
-        />
-
-        } @case(2) {
-        <app-button
-          [text]="'auth.profile.network.invited' | translate"
-          [type]="'button'"
-          [disabled]="true"
-          [dataCy]="'signup-button'"
-          [class]="
-            'py-2 px-5 font-semibold rounded-lg text-gray outline-1 outline outline-gray btn-primary bg-white/0'
-          "
-        />
-        } @case(3) {
-        <div class="mt-2 flex items-center gap-2">
-          <app-button
-            [text]="'Accept'"
-            [type]="'button'"
-            [dataCy]="'signup-button'"
-            (click)="accept(user.id)"
-            [isLoading]="btnLoadingState[user.id]"
-            [class]="'py-2 px-5 font-semibold text-sm rounded-lg text-white btn-primary'"
-          />
-          <span
-            class="icon-[maki--cross] cursor-pointer text-primary"
-            style="width: 15px; height: 15px"
-            (click)="reject(user.id)"
-          ></span>
-        </div>
-        } }
-    </div> -->
   </div>
   }
 </div>

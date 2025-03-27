@@ -8,9 +8,10 @@ type StorageObjectMap = {
   };
   appTheme: AppTheme;
   userInfo: UserProfile;
+  rememberUser: string;
 };
 
-export type StorageObjectType = 'appSession' | 'appTheme' | 'userInfo';
+export type StorageObjectType = 'appSession' | 'appTheme' | 'userInfo' | 'rememberUser';
 
 export type StorageObjectData<T extends StorageObjectType> = {
   type: T;

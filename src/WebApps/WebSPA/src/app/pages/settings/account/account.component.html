@@ -247,7 +247,7 @@
       />
       }@else if(userProfileData.userInfo.status === 1){
       <app-button
-        [text]="'Chat'"
+        [text]="'Message'"
         (click)="openChat(userProfileData.userInfo)"
         [type]="'button'"
         [dataCy]="'chat-button'"
@@ -330,24 +330,40 @@
       </div>
     </app-card>
     } @else{
-    <app-card [class]="'h-full flex justify-center items-center content-center bg-white'" [title]="'Business company'">
-      <a class="text-center text-base text-primary" [routerLink]="[editBusinessProfileUrl]">
-        <strong
-          class="mx-auto mb-3 flex h-40 w-40 content-center items-center justify-center rounded-full border-4 border-primary"
-        >
-          <svg
-            xmlns="http://www.w3.org/2000/svg"
-            fill="none"
-            viewBox="0 0 24 24"
-            stroke-width="1.5"
-            stroke="currentColor"
-            class="size-12"
+    <app-card
+      [class]="'h-full flex justify-center flex-col items-center bg-white'"
+      [title]="'Business company'"
+      [url]="isPublicProfile ? editBusinessProfileUrl : ''"
+    >
+      <div class="flex flex-col items-center text-center text-base text-primary">
+        @if(isPublicProfile){
+        <img
+          [src]="'assets/images/company-placeholder.svg'"
+          alt="Business Company Profile"
+          class="mb-5 h-40 rounded-full border-2 border-black/30 object-cover"
+        />
+        }@else {
+        <a [routerLink]="editBusinessProfileUrl">
+          <strong
+            class="mx-auto mb-3 flex h-40 w-40 content-center items-center justify-center rounded-full border-4 border-primary"
           >
-            <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
-          </svg>
-        </strong>
-        <span class="block text-base font-semibold text-black">Add your business company</span>
-      </a>
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              fill="none"
+              viewBox="0 0 24 24"
+              stroke-width="1.5"
+              stroke="currentColor"
+              class="size-12"
+            >
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
+            </svg>
+          </strong>
+        </a>
+        }
+        <span class="block text-base font-semibold text-black">
+          {{ isPublicProfile ? 'No business company yet' : 'Add your business company' }}
+        </span>
+      </div>
     </app-card>
     } @if(userProfileData.holdingCompany) {
     <app-card
@@ -396,20 +412,41 @@
       </div>
     </app-card>
     } @else{
-    <app-card [title]="'Holding company'" [class]="'h-full flex flex-col justify-center items-center bg-white'">
-      <a class="flex flex-col items-center text-center text-base text-primary" [routerLink]="[editHoldingProfileUrl]">
+    <app-card
+      [title]="'Holding company'"
+      [class]="'h-full flex flex-col justify-center items-center bg-white'"
+      [url]="isPublicProfile ? editHoldingProfileUrl : ''"
+    >
+      <div class="flex flex-col items-center text-center text-base text-primary">
+        @if(isPublicProfile){
         <img
-          [src]="
-            userProfileData.businessCompany?.imageUrl
-              ? userProfileData.businessCompany?.imageUrl
-              : 'assets/images/company-placeholder.svg'
-          "
+          [src]="'assets/images/company-placeholder.svg'"
           alt="Business Company Profile"
           class="mb-5 h-40 rounded-full border-2 border-black/30 object-cover"
         />
+        }@else {
+        <a [routerLink]="editHoldingProfileUrl">
+          <strong
+            class="mx-auto mb-3 flex h-40 w-40 content-center items-center justify-center rounded-full border-4 border-primary"
+          >
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              fill="none"
+              viewBox="0 0 24 24"
+              stroke-width="1.5"
+              stroke="currentColor"
+              class="size-12"
+            >
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
+            </svg>
+          </strong>
+        </a>
+        }
 
-        <span class="block text-base font-semibold text-black"> No holding company yet </span>
-      </a>
+        <span class="block text-base font-semibold text-black">
+          {{ isPublicProfile ? 'No holding company yet' : 'Add your holding company' }}
+        </span>
+      </div>
     </app-card>
 
     }

@@ -1,15 +1,18 @@
 <div class="mb-4 mt-5 text-lg">
   <span class="active me-4">Personal information</span>
+  @if(businessCompanyId){
   <a
     class="me-4 inline-block text-black/50"
     [routerLink]="businessCompanyId ? ['/settings/edit-business', businessCompanyId] : ['/settings/add-business']"
     >Business company</a
   >
+  } @if(holdingCompanyId){
   <a
     class="inline-block text-black/50"
     [routerLink]="holdingCompanyId ? ['/settings/edit-holding', holdingCompanyId] : ['/settings/add-holding']"
     >Holding company</a
   >
+  }
 </div>
 <div class="grid grid-cols-1 gap-4 md:grid-cols-[auto_1fr]">
   <div class="w-auto py-4 md:w-72">
