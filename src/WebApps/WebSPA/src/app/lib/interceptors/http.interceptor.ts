@@ -1,7 +1,6 @@
 import { HttpErrorResponse, HttpEvent, HttpHandlerFn, HttpInterceptorFn, HttpRequest } from '@angular/common/http';
 import { inject } from '@angular/core';
 import { Router } from '@angular/router';
-import { RefreshTokenResponse } from '@lib/interfaces';
 import { AuthService } from '@lib/services';
 import { ErrorHandlerService } from '@lib/services/error-handler/error-handler.service';
 import { storage } from '@lib/utils';

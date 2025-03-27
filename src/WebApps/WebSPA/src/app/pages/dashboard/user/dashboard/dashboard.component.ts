@@ -76,12 +76,13 @@ export class DashboardComponent implements OnInit, OnDestroy {
       .subscribe({
         next: response => {
           if (response) {
-            this._errorHandler.showMessage({ severity: 'success', summary: '', detail: response.message });
+            /* this._errorHandler.showMessage({ severity: 'success', summary: '', detail: response.message });
             this.userProfiles.map(u => {
               if (userId === u.id) {
                 u.status = 2;
               }
-            });
+            }); */
+            this.getUnconnectedUsers();
             this.btnLoadingState[userId] = false;
           }
         },

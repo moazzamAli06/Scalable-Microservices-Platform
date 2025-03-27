@@ -102,7 +102,7 @@
   padding: 6px 12px;
   font-size: 14px;
   font-weight: 500;
-  color: #888;
+  color: #8a8e95;
   background: transparent;
   border: none;
   cursor: pointer;
@@ -110,8 +110,7 @@
 }
 
 .tab-button.active-tab {
-  color: #000;
-  font-weight: bold;
+  color: #202020;
 }
 
 /* Wrapper for the tabs and line */
@@ -135,7 +134,7 @@
   width: 178px;
   font-size: 14px;
   font-weight: 500;
-  color: #888;
+  color: #8a8e95;
   background: transparent;
   border: none;
   cursor: pointer;
@@ -163,7 +162,7 @@
 
 .inactive-tab-indicator {
   position: absolute;
-  background: #7e84a3;
+  background: #8a8e95;
   height: 1px;
   bottom: -3px;
   transition: left 0.3s ease, width 0.3s ease;
@@ -178,4 +177,12 @@
   border-radius: 10px;
   cursor: pointer;
   font-size: 14px;
+}
+
+.user-chats .single-user-chat {
+  border-top: 1px;
+}
+
+.user-chats .single-user-chat:first-child {
+  border-top: none;
 }

@@ -8,7 +8,33 @@
       {{ unreadCount }}
     </span>
   </span>
-  <span class="icon-[mdi--bell-outline] cursor-pointer text-3xl" (click)="toggleNotificationTab()"></span>
+  <span class="cursor-pointer" (click)="toggleNotificationTab()">
+    <svg id="ic-bell" xmlns="http://www.w3.org/2000/svg" width="27.826" height="27.826" viewBox="0 0 27.826 27.826">
+      <path id="Path_401" data-name="Path 401" d="M0,0H27.826V27.826H0Z" fill="none" />
+      <path
+        id="Path_402"
+        data-name="Path 402"
+        d="M10.957,5.319a2.319,2.319,0,1,1,4.638,0,8.116,8.116,0,0,1,4.638,6.957v3.478a4.638,4.638,0,0,0,2.319,3.478H4a4.638,4.638,0,0,0,2.319-3.478V12.275a8.116,8.116,0,0,1,4.638-6.957"
+        transform="translate(0.638 0.478)"
+        fill="none"
+        stroke="#fff"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        stroke-width="2"
+      />
+      <path
+        id="Path_403"
+        data-name="Path 403"
+        d="M9,17v1.159a3.478,3.478,0,1,0,6.957,0V17"
+        transform="translate(1.435 2.71)"
+        fill="none"
+        stroke="#fff"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        stroke-width="2"
+      />
+    </svg>
+  </span>
 
   <!-- Notification Tab -->
   <div
