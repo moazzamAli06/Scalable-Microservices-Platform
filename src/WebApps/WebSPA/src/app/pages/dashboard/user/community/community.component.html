@@ -3,7 +3,7 @@
   <!-- Community Header -->
 
   <div style="color: #204c93" class="community-header mb-2 flex flex-row-reverse">
-    <a [routerLink]="'/settings/network'" class="flex">
+    <a [routerLink]="'/settings/network'" class="flex items-center">
       <div class="mr-2 font-semibold">Explore all</div>
       <svg xmlns="http://www.w3.org/2000/svg" width="19" height="12.55" viewBox="0 0 19 12.55">
         <g id="_022__arrow2_right" data-name="022__arrow2_right" transform="translate(-12.9 -15.55)">
@@ -35,8 +35,15 @@
   </div>
 
   <!-- Search Bar -->
-  <div class="search-bar">
-    <input style="font-size: 12px" [value]="search" (input)="onSearchInput($event)" type="text" placeholder="Search" />
+  <div class="search-bar bg-[#f4f4f4]">
+    <input
+      style="font-size: 12px"
+      [value]="search"
+      (input)="onSearchInput($event)"
+      type="text"
+      placeholder="Search"
+      class="bg-[#f4f4f4]"
+    />
     <button>
       <svg
         style="color: #204c93"
@@ -57,21 +64,32 @@
   </div>
 
   <!-- All and Unread Buttons with Gray Line -->
-  <div class="tab-options-wrapper">
-    <div class="tab-options relative flex justify-between py-2">
-      <!-- All Tab -->
-      <button (click)="setTab(1)" [class.active-tab]="searchType === 1" class="tab-button">My network</button>
+  <div class="relative pb-6">
+    <div class="relative flex justify-between border-b border-[#8A8E95] border-opacity-50 py-2">
+      <!-- Premium Tab -->
+      <button
+        (click)="setTab(1)"
+        [class.active-tab]="searchType === 1"
+        class="w-1/2 text-sm font-medium transition-all duration-300"
+        [ngClass]="searchType === 1 ? 'text-dark' : 'text-[#8A8E95]'"
+      >
+        My network
+      </button>
 
-      <!-- Unread Tab -->
-      <button (click)="setTab(0)" [class.active-tab]="searchType === 0" class="tab-button">Others</button>
+      <!-- Freemium Tab -->
+      <button
+        (click)="setTab(0)"
+        [class.active-tab]="searchType === 0"
+        class="w-1/2 text-sm font-medium transition-all duration-300"
+        [ngClass]="searchType === 0 ? 'text-dark' : 'text-[#8A8E95]'"
+      >
+        Others
+      </button>
 
       <!-- Active Tab Indicator -->
       <div
-        class="active-tab-indicator absolute bottom-0 h-1 bg-primary transition-all duration-300"
-        [ngStyle]="{
-          left: searchType === 1 ? '0' : '50%',
-          width: '50%'
-        }"
+        class="absolute -bottom-[2px] h-1 rounded-full bg-[#204c93] transition-all duration-300"
+        [ngStyle]="{ left: searchType === 1 ? '0' : '50%', width: '50%' }"
       ></div>
     </div>
   </div>
