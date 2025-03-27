@@ -42,10 +42,11 @@ export class LoginComponent {
     private _authService: AuthService,
     private signalrService: SignalrService,
   ) {
+    const savedUser = JSON.parse(storage.getItem('rememberUser') as string);
     this.loginForm = this._fb.group({
-      email: ['', [Validators.required, Validators.email]],
-      password: ['', [Validators.required, Validators.maxLength(20)]],
-      remember: [false],
+      email: [savedUser ? savedUser.email : '', [Validators.required, Validators.email]],
+      password: [savedUser ? savedUser.password : '', [Validators.required, Validators.maxLength(20)]],
+      remember: [savedUser ? true : false],
     });
   }
 
@@ -56,6 +57,11 @@ export class LoginComponent {
     if (this.loginForm.invalid) {
       this.loginForm.markAllAsTouched();
       return;
+    }
+    if (this.loginForm.value.remember) {
+      storage.setItem('rememberUser', JSON.stringify(this.loginForm.value));
+    } else {
+      storage.removeItem('rememberUser');
     }
     this.isLoading = true;
     this._authService

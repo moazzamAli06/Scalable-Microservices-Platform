@@ -4,7 +4,10 @@
   [class]="user?.id === activeUser?.id ? 'bg-[#5793F2] active-chat bg-opacity-10' : ''"
   (click)="openChat(user)"
 >
-  <div class="mx-3 flex cursor-pointer items-center gap-3 border-b border-[#8A8E95] py-3">
+  <div
+    class="mx-3 flex cursor-pointer items-center gap-3 border-[#8A8E95] border-opacity-50 py-3"
+    [class]="user?.id !== activeUser?.id ? 'border-b' : ''"
+  >
     <div class="relative flex h-11 w-11 items-center">
       <img
         [src]="user?.imageUrl ? user?.imageUrl : 'assets/images/user-placeholder.svg'"
@@ -32,7 +35,10 @@
           >{{ user.unreadMessageCount }}</span
         >
       </div>
-      <div class="h-8 overflow-hidden text-ellipsis text-xs text-gray">
+      <div
+        class="h-8 overflow-hidden text-ellipsis text-xs"
+        [class]="user?.id === activeUser?.id ? 'text-dark' : 'text-gray'"
+      >
         @if(user?.lastMessageSenderId === userId){
         {{ 'You: ' }}
         }

@@ -85,7 +85,7 @@
             </div>
             <div class="mt-2 flex w-full max-w-xs justify-end space-x-3" *ngIf="message.senderId == currentUserId">
               <div class="max-w-64">
-                <div class="bg-gray-300 bg--light--dutch flex flex-col content-end gap-1 rounded-xl p-3">
+                <div class="bg-gray-300 bg--light--dutch flex flex-col content-end gap-1 rounded-lg p-2">
                   <p class="text-xs" style="line-break: anywhere">{{ message.messageText }}</p>
                   <span class="text-gray-500 text-right text-[10px] leading-none">{{
                     message.createdAt | date : 'h:mm'
