@@ -1,5 +1,14 @@
 import { CommonModule } from '@angular/common';
-import { ChangeDetectionStrategy, Component, inject, OnInit, OnDestroy } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  inject,
+  OnInit,
+  OnDestroy,
+  HostListener,
+  ElementRef,
+  ViewChild,
+} from '@angular/core';
 import { Router, RouterModule } from '@angular/router';
 import { UserProfile } from '@lib/interfaces';
 import { AuthService, MessagingService, UserService } from '@lib/services';
@@ -91,7 +100,7 @@ import { NotificationComponent } from '../notification/notification.component';
 })
 export class NavbarComponent implements OnInit, OnDestroy {
   userService = inject(UserService);
-
+  @ViewChild('dropdownMenu') dropdownMenu!: ElementRef;
   constructor(
     private signalrService: SignalrService,
     private _router: Router,
@@ -101,9 +110,6 @@ export class NavbarComponent implements OnInit, OnDestroy {
   ) {}
 
   _userInfo: UserProfile | null = storage.getUserInfo();
-
-  isNotificationTabOpen = false;
-  activeTab: 'all' | 'unread' = 'all';
 
   isDropdownOpen = false;
   isMobileMenuOpen = false;
@@ -145,6 +151,20 @@ export class NavbarComponent implements OnInit, OnDestroy {
 
   toggleMobileMenu(): void {
     this.isMobileMenuOpen = !this.isMobileMenuOpen;
+  }
+
+  @HostListener('document:click', ['$event'])
+  onClickOutside(event: Event): void {
+    if ((this.isDropdownOpen || this.isMobileMenuOpen) && !this.dropdownMenu.nativeElement.contains(event.target)) {
+      this.isMobileMenuOpen = false;
+      this.isDropdownOpen = false;
+    }
+  }
+
+  @HostListener('document:keydown.escape', ['$event'])
+  onEscapePress(event: KeyboardEvent): void {
+    this.isMobileMenuOpen = false;
+    this.isDropdownOpen = false;
   }
 
   ngOnDestroy(): void {

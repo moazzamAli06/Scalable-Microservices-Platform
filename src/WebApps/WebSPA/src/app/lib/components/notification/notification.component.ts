@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, OnInit, inject } from '@angular/core';
+import { Component, ElementRef, HostListener, OnInit, inject } from '@angular/core';
 import { storage } from '@lib/utils';
 import { BehaviorSubject } from 'rxjs';
 import { map } from 'rxjs/operators';
@@ -7,11 +7,12 @@ import { NotificationService, ErrorHandlerService, UserService, NetworkService, 
 import { NotificationPayload, Notification, UserProfile, InvitePayload } from '@lib/interfaces';
 import moment from 'moment';
 import { ButtonComponent } from '../shared/button/button.component';
+import { RouterModule } from '@angular/router';
 
 @Component({
   selector: 'app-notification',
   standalone: true,
-  imports: [CommonModule, ButtonComponent],
+  imports: [CommonModule, ButtonComponent, RouterModule],
   templateUrl: './notification.component.html',
   styleUrls: ['./notification.component.css'],
 })
@@ -21,10 +22,11 @@ export class NotificationComponent implements OnInit {
     private _signalrService: SignalrService,
     private _networkService: NetworkService,
     private _errorHandler: ErrorHandlerService,
+    private eRef: ElementRef,
   ) {}
 
-  isNotificationTabOpen = false;
-  activeTab: 'all' | 'unread' = 'all';
+  isNotificationTabOpen: boolean = false;
+  activeTab: 'all' | 'unread' = 'unread';
   isLoading = true;
   currentPage = 1;
   itemsPerPage = 12;
@@ -104,15 +106,26 @@ export class NotificationComponent implements OnInit {
     this.isNotificationTabOpen = !this.isNotificationTabOpen;
   }
 
+  @HostListener('document:click', ['$event'])
+  onClickOutside(event: Event): void {
+    if (this.isNotificationTabOpen && !this.eRef.nativeElement.contains(event.target)) {
+      this.isNotificationTabOpen = false;
+    }
+  }
+
+  @HostListener('document:keydown.escape', ['$event'])
+  onEscapePress(event: KeyboardEvent): void {
+    this.isNotificationTabOpen = false;
+  }
+
   setTab(tab: 'all' | 'unread'): void {
     this.activeTab = tab;
   }
 
-  viewProfile(notification: any): void {
-    alert(`Viewing profile: ${notification.message}`);
+  /* viewProfile(notification: any): void {
     notification.unread = false; // Mark as read
     this.notifications$.next(this.notifications);
-  }
+  } */
 
   accept(notification: Notification): void {
     const payload: InvitePayload = {
