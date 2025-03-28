@@ -39,6 +39,12 @@
   font-size: 12px;
 }
 
+.search-bar input:focus,
+.search-bar input:active {
+  outline: none;
+  box-shadow: none;
+}
+
 .search-bar button {
   background: none;
   border: none;

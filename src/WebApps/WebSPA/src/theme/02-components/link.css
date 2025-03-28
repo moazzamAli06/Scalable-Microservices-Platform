@@ -10,7 +10,7 @@ a.link:hover {
 
 a.active,
 span.active {
-  @apply border-b-2 border-primary pb-2 font-bold text-primary;
+  @apply border-b-2 border-primary pb-1 font-bold text-primary;
 }
 
 .main-nav > a {
