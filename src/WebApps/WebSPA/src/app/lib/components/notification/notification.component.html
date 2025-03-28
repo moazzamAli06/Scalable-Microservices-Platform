@@ -39,67 +39,70 @@
   <!-- Notification Tab -->
   <div
     *ngIf="isNotificationTabOpen"
-    class="absolute right-0 z-30 mt-2 w-[450px] rounded-lg bg-white text-black shadow-lg"
+    class="notification-section absolute right-0 z-30 mt-2 w-[475px] rounded-lg bg-grayLight text-black shadow-lg"
   >
     <div class="notification-tab">
-      <!-- Tab Header -->
       <div class="tab-header flex items-center justify-between p-4">
         <h3 class="text-lg font-bold">Notifications</h3>
       </div>
 
       <!-- All and Unread Buttons with Gray Line -->
-      <div class="tab-options-wrapper">
-        <div class="tab-options relative flex justify-between py-2">
-          <!-- All Tab -->
-          <button (click)="setTab('all')" [class.active-tab]="activeTab === 'all'" class="tab-button">All</button>
-
-          <!-- Unread Tab -->
-          <button (click)="setTab('unread')" [class.active-tab]="activeTab === 'unread'" class="tab-button">
+      <div class="relative mx-4 pb-5">
+        <div class="relative flex justify-between border-b border-[#8A8E95] border-opacity-50 py-2">
+          <!-- Freemium Tab -->
+          <button
+            (click)="setTab('unread')"
+            [class.active-tab]="activeTab === 'unread'"
+            class="w-1/2 text-sm font-medium transition-all duration-300"
+          >
             Unread
+          </button>
+
+          <!-- All Tab -->
+          <button
+            (click)="setTab('all')"
+            [class.active-tab]="activeTab === 'all'"
+            class="w-1/2 text-sm font-medium transition-all duration-300"
+          >
+            All
           </button>
 
           <!-- Active Tab Indicator -->
           <div
-            class="active-tab-indicator absolute bottom-0 h-1"
-            [ngStyle]="{
-              left: activeTab === 'all' ? '0' : '50%',
-              width: '50%'
-            }"
+            class="absolute -bottom-[2px] h-1 rounded-full bg-[#204c93] transition-all duration-300"
+            [ngStyle]="{ left: activeTab === 'unread' ? '0' : '50%', width: '50%' }"
           ></div>
         </div>
       </div>
 
-      <!-- Notifications List -->
       <div class="max-h-96 overflow-y-auto">
+        @if(!isLoading && filteredNotifications.length > 0){
         <div
           *ngFor="let notification of filteredNotifications"
           class="notification-item p-2"
-          [class]="!notification.isRead ? 'bg-light-blue' : ''"
+          [class]="!notification.isRead ? 'bg--light--sky' : 'bg-white'"
         >
-          <div class="notification-content flex items-start gap-4">
-            <!-- Image Section -->
-            <img
-              [src]="
-                notification.senderProfileImageUrl
-                  ? notification.senderProfileImageUrl
-                  : 'assets/images/user-placeholder.svg'
-              "
-              alt="Profile"
-              class="notification-image h-12 w-12 cursor-pointer rounded-full object-cover"
-              (click)="viewProfile(notification.senderId)"
-            />
-            <!-- Message Section -->
-            <div class="flex-1">
-              <p class="text-sm">
-                <span
-                  class="text-bold cursor-pointer"
-                  (click)="viewProfile(notification.senderId)"
-                  *ngIf="notification.senderName"
-                  >{{ notification.senderName }}</span
-                ><span class="block">{{ notification.title }}</span>
-              </p>
-            </div>
-            <div *ngIf="notification.type == 1" class="mt-2 flex items-center gap-2">
+          <div class="notification-content flex items-center gap-1">
+            <a [routerLink]="['/settings/user', notification.senderId]">
+              <img
+                [src]="
+                  notification.senderProfileImageUrl
+                    ? notification.senderProfileImageUrl
+                    : 'assets/images/user-placeholder.svg'
+                "
+                alt="Profile"
+                class="notification-image h-12 w-12 rounded-full object-cover"
+              />
+            </a>
+            <a [routerLink]="['/settings/user', notification.senderId]">
+              <div class="flex-1">
+                <p class="text-sm">
+                  <span class="text-bold" *ngIf="notification.senderName">{{ notification.senderName }}</span
+                  ><span class="block">{{ notification.title }}</span>
+                </p>
+              </div>
+            </a>
+            <div *ngIf="notification.type == 1" class="mt-2 flex items-center gap-4">
               <app-button
                 [text]="'Accept'"
                 [type]="'button'"
@@ -119,13 +122,21 @@
             {{ getFormattedTime(notification.createdOn) }}
           </div>
         </div>
+        }@else {
+        <div class="flex items-center justify-center pb-5">
+          <small>No notifications found!</small>
+        </div>
+        }
         <div *ngIf="isLoading" class="flex justify-center py-2">
           <span>Loading...</span>
         </div>
       </div>
 
-      <!-- Load More -->
-      <div class="load-more text-blue-500 cursor-pointer py-2 text-center hover:underline" (click)="loadMore()">
+      <div
+        *ngIf="filteredNotifications.length > 0"
+        class="load-more text-blue-500 cursor-pointer rounded-b-lg py-2 text-center"
+        (click)="loadMore()"
+      >
         Load more
       </div>
     </div>

@@ -1,19 +1,20 @@
 <div class="flex flex-col justify-start gap-5">
-  <div class="form-control relative">
+  <div class="form-control relative flex items-center gap-2 rounded-lg bg-white px-5 py-5">
     <input
-      type="text"
+      type="search"
       name="search"
       id="search"
       [placeholder]="'auth.profile.network.searchPlaceholder' | translate"
-      [(ngModel)]="search"
-      class="peer block w-full appearance-none rounded-lg border-0 bg-white px-5 py-5 text-dark placeholder:text-gray focus:border-transparent focus:outline-none focus:ring-0 sm:text-sm sm:leading-6 md:text-base"
+      [value]="search"
+      (input)="onSearchInput($event)"
+      class="peer block flex-1 appearance-none border-0 p-0 text-dark placeholder:text-gray focus:border-transparent focus:outline-none focus:ring-0 sm:text-sm sm:leading-6 md:text-base"
     />
-    <div class="absolute inset-y-0 right-0 flex items-center">
+    <div class="flex items-center">
       <svg
         xmlns="http://www.w3.org/2000/svg"
         width="1.5em"
         height="1.5em"
-        class="mr-14 cursor-pointer"
+        class="cursor-pointer"
         (click)="onSearch()"
         viewBox="0 0 16 16"
       >
@@ -41,26 +42,26 @@
             @if(userRole === userRoles.Advisor) {
             <span
               [ngClass]="{ active: networkType === searchType.Entrepreneur }"
-              class="cursor-pointer"
+              class="cursor-pointer p-0"
               (click)="toggleNetworkType(searchType.Entrepreneur)"
               >{{ 'auth.profile.network.myEntrepreneur' | translate }}</span
             >
             }
             <span
               [ngClass]="{ active: networkType === searchType.Connections }"
-              class="cursor-pointer"
+              class="cursor-pointer p-0"
               (click)="toggleNetworkType(searchType.Connections)"
               >{{ 'auth.profile.network.myNetwork' | translate }}</span
             >
             <span
               [ngClass]="{ active: networkType === searchType.Community }"
-              class="cursor-pointer"
+              class="cursor-pointer p-0"
               (click)="toggleNetworkType(searchType.Community)"
               >{{ 'auth.profile.network.community' | translate }}</span
             >
           </div>
           <div class="flex gap-3">
-            <h6 class="text-primary">Sort:</h6>
+            <h6 class="mb-0 text-primary">Sort:</h6>
             <p-dropdown
               [options]="sortingOptions"
               [(ngModel)]="selectedSort"

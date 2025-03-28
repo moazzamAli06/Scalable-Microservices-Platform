@@ -18,19 +18,10 @@
     </div>
     <!-- Right side profile and notification -->
     <div class="relative flex items-center space-x-6">
-      <!-- Notifications -->
-      <!-- <div class="relative pt-1">
-        <span
-          class="absolute -right-1 -top-1 z-10 h-6 w-6 rounded-full bg-red-500 text-center text-xs leading-6 text-white"
-          >2</span
-        >
-        <span class="icon-[mdi--bell-outline] text-3xl"></span>
-      </div> -->
-
       <app-notification></app-notification>
 
       <!-- User Profile and Dropdown -->
-      <div class="relative">
+      <div class="relative" #dropdownMenu>
         <button type="button" (click)="toggleDropdown()" class="flex cursor-pointer items-center space-x-2">
           <img
             alt="User Profile"
@@ -41,9 +32,9 @@
                 ? _userInfo?.imageUrl
                 : 'assets/images/user-placeholder.svg'
             "
-            class="size-10 rounded-full"
+            class="size-9 rounded-full"
           />
-          <span class="hidden md:inline-block">{{
+          <span class="hidden capitalize md:inline-block">{{
             (userService.user$ | async)?.name ||
               (_userInfo?.name ?? (userService.user$ | async)?.email) ||
               _userInfo?.email
@@ -56,8 +47,11 @@
             />
           </svg>
         </button>
-        <div *ngIf="isDropdownOpen" class="absolute right-0 z-20 mt-2 w-48 rounded-lg bg-white text-black shadow-lg">
-          <a (click)="toggleDropdown()" [routerLink]="'/settings/account'" class="hover:bg-gray-200 block px-4 py-2"
+        <div
+          *ngIf="isDropdownOpen"
+          class="absolute right-0 z-20 mt-2 w-52 rounded-lg bg-white py-5 text-black shadow-lg"
+        >
+          <a [routerLink]="'/settings/account'" (click)="toggleDropdown()" class="block px-4 py-2 hover:bg-grayLight"
             >Profile</a
           >
           <!-- <a
@@ -66,7 +60,7 @@
             class="hover:bg-gray-200 block px-4 py-2"
             >Settings</a
           > -->
-          <a href="javascript:void(0)" class="hover:bg-gray-200 block px-4 py-2" (click)="onClickSignOut()">Logout</a>
+          <a href="javascript:void(0)" class="block px-4 py-2 hover:bg-grayLight" (click)="onClickSignOut()">Logout</a>
         </div>
       </div>
       <div class="flex items-center md:hidden">

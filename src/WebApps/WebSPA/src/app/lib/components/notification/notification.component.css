@@ -9,16 +9,9 @@
 .tab-header {
   display: flex;
   justify-content: space-between;
-  padding: 16px;
   /* border-bottom: 1px solid #f0f0f0; */
 }
 
-.tab-header h3 {
-  margin: 0;
-  font-size: 16px;
-  font-weight: bold;
-  color: #333;
-}
 .text-bold {
   font: normal normal 600 15px/23px Poppins;
   color: #202020;
@@ -53,17 +46,10 @@
   border-bottom: none;
 }
 
-.notification-content {
-  display: flex;
-  gap: 16px;
-  align-items: center;
-}
-
 .notification-item img {
-  width: 48px;
-  height: 48px;
+  width: 60px;
+  height: 60px;
   border-radius: 50%;
-  object-cover: cover;
   flex-shrink: 0;
 }
 
@@ -126,24 +112,32 @@
 }
 
 .load-more {
-  display: block;
+  position: relative;
   text-align: center;
   padding: 12px;
   font-size: 14px;
   color: #204c93;
   cursor: pointer;
-  background-color: #f9f9f9;
-  border-radius: 4px;
 }
 
-.load-more:hover {
-  text-decoration: underline;
-  background-color: #f0f0f0;
+.load-more:before {
+  width: 35%;
+  height: 1px;
+  content: '';
+  border: 1px dashed #888;
+  position: absolute;
+  top: 50%;
+  left: 15px;
 }
-/* Tab Header */
-.tab-header {
-  padding: 16px;
-  /* border-bottom: 1px solid #f0f0f0; */
+
+.load-more:after {
+  width: 35%;
+  content: '';
+  height: 1px;
+  border: 1px dashed #888;
+  position: absolute;
+  top: 50%;
+  right: 15px;
 }
 
 .tab-header h3 {
@@ -163,16 +157,15 @@
 }
 
 .tab-button {
-  padding: 6px 12px;
   font-size: 14px;
   font-weight: 500;
-  color: #888;
+  color: #8a8e95;
   background: transparent;
   border: none;
   cursor: pointer;
   transition: color 0.3s, font-weight 0.3s;
 }
-.tab-button.active-tab {
+.active-tab {
   color: #204c93;
   font-weight: bold;
 }
@@ -180,7 +173,6 @@
 .tab-options-wrapper {
   position: relative;
   padding-bottom: 8px;
-  border-bottom: 1px solid #f0f0f0;
 }
 
 /* Tab Buttons */
@@ -188,27 +180,8 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 0 16px;
+  margin: 0 20px;
   position: relative;
-}
-
-/* Tab Button Styles */
-.tab-button {
-  width: 178px;
-  font-size: 14px;
-  font-weight: 500;
-  color: #888;
-  background: transparent;
-  border: none;
-  cursor: pointer;
-  text-align: center;
-  transition: color 0.3s, font-weight 0.3s;
-}
-
-/* Active Tab */
-.tab-button.active-tab {
-  color: #204c93;
-  font-weight: bold;
 }
 
 /* Gray Line */
@@ -227,15 +200,9 @@
   height: 2px;
   transition: left 0.3s ease, width 0.3s ease;
 }
-/* Remove border under Notifications */
+
 .tab-header {
   padding: 16px 16px 5px 16px;
-}
-
-/* Tab Wrapper */
-.tab-options-wrapper {
-  position: relative;
-  padding-bottom: 8px;
 }
 
 /* Active Tab Indicator */
@@ -254,22 +221,4 @@
 
 .notification-tab {
   overflow: hidden; /* Prevent horizontal scrolling */
-}
-
-/* Load More */
-.load-more {
-  display: block;
-  text-align: center;
-  padding: 12px;
-  font-size: 14px;
-  color: #204c93;
-  cursor: pointer;
-  background-color: #f9f9f9;
-  border-radius: 4px;
-  padding: 30px;
-}
-
-.load-more:hover {
-  text-decoration: underline;
-  background-color: #f0f0f0;
 }
