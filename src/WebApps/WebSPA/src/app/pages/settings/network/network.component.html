@@ -99,7 +99,8 @@
                       </a>
                     </h6>
                     <p class="text-sm italic">
-                      {{ item.headline }} @if(item.businessCompanyName){ <span class="lowercase">at </span>
+                      {{ item.businessCompanyPosition }} @if(item.businessCompanyName){
+                      <span class="lowercase">at </span>
                       <a href="#" class="text-primary">{{ item.businessCompanyName }}</a
                       >}
                     </p>
@@ -115,7 +116,7 @@
                     [isLoading]="btnLoadingState[item.id]"
                     [loaderClass]="'border-primary'"
                     [class]="
-                      'py-2 px-5 font-semibold rounded-lg text-primary outline-1 outline outline-primary btn-primary bg-white/0'
+                      'py-2 px-5 font-semibold rounded-lg text-primary border-1 border border-primary btn-primary bg-white/0'
                     "
                   />
                   } @case (1) {
@@ -125,7 +126,7 @@
                     (click)="openChat(item)"
                     [dataCy]="'signup-button'"
                     [class]="
-                      'py-2 px-5 font-semibold rounded-lg text-primary outline-1 outline outline-primary btn-primary bg-white/0'
+                      'py-2 px-5 font-semibold rounded-lg text-primary border-1 border border-primary btn-primary bg-white/0'
                     "
                   />
 
@@ -136,7 +137,7 @@
                     [disabled]="true"
                     [dataCy]="'signup-button'"
                     [class]="
-                      'py-2 px-5 font-semibold rounded-lg text-gray outline-1 outline outline-gray btn-primary bg-white/0'
+                      'py-2 px-5 font-semibold rounded-lg text-gray border-1 border border-gray btn-primary bg-white/0'
                     "
                   />
                   } @case(3) {
@@ -162,7 +163,7 @@
                     [dataCy]="'signup-button'"
                     (click)="openChat(item)"
                     [class]="
-                      'py-2 px-5 font-semibold rounded-lg text-primary outline-1 outline outline-primary btn-primary bg-white/0'
+                      'py-2 px-5 font-semibold rounded-lg text-primary border-1 border border-primary btn-primary bg-white/0'
                     "
                   />
                   }
@@ -178,12 +179,12 @@
           <div>
             <h2 class="text-gray-800 my-1 text-2xl font-bold">There is no one in your network right now.</h2>
             <p class="text-gray-600 mb-6 text-sm">Start building your network.</p>
-
-            <button
-              class="cursor-pointer rounded-lg border-none bg-[#204C93] px-5 py-2 text-base font-semibold text-white transition duration-300 hover:bg-[#274bb3]"
-            >
-              Find people
-            </button>
+            <app-button
+              [class]="'py-2 px-4 font-semibold text-sm rounded-lg btn-primary'"
+              [url]="'/settings/network'"
+              [text]="'Find people'"
+              [dataCy]="'find-people-button'"
+            />
           </div>
         </div>
 

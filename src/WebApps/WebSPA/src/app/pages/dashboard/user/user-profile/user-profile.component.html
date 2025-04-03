@@ -2,7 +2,9 @@
   <div class="flex items-start justify-center gap-4">
     <a [routerLink]="['/settings/user', user.id]">
       <img
-        [src]="user.imageUrl ? user.imageUrl : 'assets/images/user-placeholder.svg'"
+        [src]="
+          user.imageUrl && common.shouldShowImage(user, true) ? user.imageUrl : 'assets/images/user-placeholder.svg'
+        "
         alt="Profile Picture"
         class="profile-picture"
       />
@@ -15,12 +17,12 @@
       <p class="description">{{ user.bio }}</p>
     </div>
   </div>
-  <button class="action-button font-semibold" (click)="connect()">
-    @if (isLoading) {
-    <div
-      class="spinner-border h-5 w-5 animate-spin rounded-full border-2 border-solid border-white border-t-transparent"
-    ></div>
-    } @else {
-    {{ buttonLabel }} }
-  </button>
+  <app-button
+    [class]="'py-2 px-4 font-semibold text-sm rounded-lg btn-primary'"
+    [type]="'button'"
+    [isLoading]="isLoading"
+    [text]="buttonLabel"
+    [dataCy]="'connect-button'"
+    (click)="connect()"
+  />
 </div>

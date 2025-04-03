@@ -48,7 +48,7 @@ export class EditProfileComponent implements OnInit, OnDestroy {
   ) {
     this.profileForm = this._fb.group({
       name: ['', [Validators.required, Validators.maxLength(50)]],
-      headline: ['', [Validators.maxLength(50)]],
+      // headline: ['', [Validators.maxLength(50)]],
       email: ['', [Validators.required, Validators.email]],
       phoneNo: ['', [Validators.required, Validators.maxLength(10)]],
       countryCode: ['+45'],

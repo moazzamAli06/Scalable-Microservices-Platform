@@ -109,18 +109,61 @@
               <label for="float-label">{{ 'auth.profile.businessForm.country' | translate }}</label>
             </p-floatLabel>
             <app-input
+              [name]="'phoneNumber'"
+              formControlName="phoneNumber"
+              [label]="'auth.profile.form.phone' | translate"
+              [type]="'number'"
+              class="phone-number-input"
+            >
+              <div class="absolute inset-y-0 flex items-center">
+                <select
+                  formControlName="countryCode"
+                  class="light h-full rounded-lg rounded-r-none border-0 bg-primary text-light outline-none focus:border-none focus:outline-none focus:ring-0 active:border-none active:outline-none active:ring-0"
+                >
+                  <option value="+45">+45</option>
+                  <option value="+92">+92</option>
+                  <option value="+93">+93</option>
+                </select>
+              </div>
+            </app-input>
+            <app-input
+              [name]="'email'"
+              formControlName="email"
+              [label]="'auth.signup.form.email' | translate"
+              [type]="'text'"
+            />
+            <app-input
               [name]="'websiteUrl'"
               formControlName="websiteUrl"
               [label]="'auth.profile.businessForm.website' | translate"
               [type]="'text'"
             ></app-input>
           </div>
-          <div class="align-center flex w-full flex-col justify-center gap-4 text-left">
-            <img
+          <div class="flex w-full flex-col gap-4 text-left">
+            <!-- <img
               [src]="companyProfileImage ? companyProfileImage : 'assets/images/company-placeholder.svg'"
               alt="company Profile"
               class="m-auto h-96 rounded-full object-cover opacity-60 shadow-lg"
+            /> -->
+            <app-input
+              class="w-full"
+              [name]="'companyDescription'"
+              formControlName="companyDescription"
+              [label]="'Company Description' | translate"
+              [type]="'textarea'"
             />
+            <p-floatLabel>
+              <p-multiSelect
+                [options]="industries"
+                formControlName="industry"
+                [maxSelectedLabels]="1000"
+                [filter]="true"
+                optionLabel="title"
+                (onChange)="onChangeIndustries($event)"
+                display="chip"
+              />
+              <label for="float-label">{{ 'auth.profile.businessForm.industory' | translate }}</label>
+            </p-floatLabel>
           </div>
         </div>
       </app-card>
