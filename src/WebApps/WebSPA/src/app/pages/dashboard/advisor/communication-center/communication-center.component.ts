@@ -3,7 +3,7 @@ import { CommonModule } from '@angular/common';
 import { Component } from '@angular/core';
 import { RouterModule } from '@angular/router';
 import { SearchType } from '@lib/enums/network.enum';
-import { ConnectedUser, NetworkPayload } from '@lib/interfaces';
+import { ConnectedUser, NetworkItem, NetworkPayload } from '@lib/interfaces';
 import { NetworkService, ErrorHandlerService, MessagingService } from '@lib/services';
 import { storage } from '@lib/utils';
 import { Subject, debounceTime, distinctUntilChanged, switchMap, takeUntil } from 'rxjs';
@@ -28,7 +28,7 @@ export class CommunicationCenterComponent {
   isLoading = true;
   searchType = SearchType.Connections;
   search = '';
-  users: ConnectedUser[] = [];
+  users: NetworkItem[] = [];
   currentPage = 1;
   hasMoreData = true;
   itemsPerPage = 12;
@@ -73,10 +73,10 @@ export class CommunicationCenterComponent {
           if (response.success) {
             if (this.currentPage === 1) {
               // If it's a new search, replace the existing users
-              this.users = response.data.data;
+              this.users = response.data.data as NetworkItem[];
             } else {
               // Otherwise, append for pagination
-              this.users = [...this.users, ...response.data.data];
+              this.users = [...this.users, ...response.data.data] as NetworkItem[];
             }
             this.totalItems = response.data.totalRecords;
             this.hasMoreData = this.users.length < response.data.totalRecords; // Update based on API response

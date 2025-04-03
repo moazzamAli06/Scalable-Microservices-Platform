@@ -3,7 +3,7 @@ import { Component, OnInit, OnDestroy } from '@angular/core';
 import { CardComponent } from '@lib/components/shared/card/card.component';
 import { UserProfile, Interest, UserProfileData, InvitePayload } from '@lib/interfaces';
 import { ErrorHandlerService, MessagingService, NetworkService, UserService } from '@lib/services';
-import { storage } from '@lib/utils';
+import { common, storage } from '@lib/utils';
 import { Observable, Subject, takeUntil } from 'rxjs';
 import { ActivatedRoute, RouterModule } from '@angular/router';
 import { countries } from '@lib/constants';
@@ -28,6 +28,7 @@ export class AccountComponent implements OnInit, OnDestroy {
   private destroy$ = new Subject<void>();
   isPublicProfile = false;
   btnLoadingState = false;
+  commonUtils = common;
   constructor(
     private _userService: UserService,
     private _notificationService: ErrorHandlerService,
@@ -46,6 +47,10 @@ export class AccountComponent implements OnInit, OnDestroy {
         this.accountDetails(storage.getUserId());
       }
     });
+  }
+
+  goBack(): void {
+    window.history.back();
   }
 
   userPublicProfile(userId: string): void {

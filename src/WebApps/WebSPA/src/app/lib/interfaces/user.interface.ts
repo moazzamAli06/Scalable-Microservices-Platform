@@ -1,6 +1,6 @@
 import { Interest, UserInterest } from './auth.interface';
 import { Company } from './company.interface';
-import { Message } from '@lib/interfaces';
+import { NetworkItem } from '@lib/interfaces';
 
 export interface User {
   name: string;
@@ -27,8 +27,9 @@ export interface UserProfile {
   isBusinessPartner: boolean;
   advisorId: string | null;
   isActive: boolean;
-  businessCompanyId: string;
-  holdingCompanyId: string;
+  businessCompanyId?: string;
+  businessCompanyPosition?: string;
+  holdingCompanyId?: string;
   createdOn: string;
   modifiedOn: string;
   bio: string | null;

@@ -8,11 +8,12 @@ import { ErrorHandlerService, NetworkService } from '@lib/services';
 import { storage } from '@lib/utils';
 import { debounceTime, distinctUntilChanged, Subject, switchMap, takeUntil } from 'rxjs';
 import { UserCardComponent } from './user-card/user-card.component';
+import { ButtonComponent } from '@lib/components/shared/button/button.component';
 
 @Component({
   selector: 'app-community',
   standalone: true,
-  imports: [CommonModule, UserCardComponent, RouterModule, ScrollingModule],
+  imports: [CommonModule, UserCardComponent, RouterModule, ScrollingModule, ButtonComponent],
   templateUrl: './community.component.html',
   styleUrls: ['./community.component.css'],
 })
