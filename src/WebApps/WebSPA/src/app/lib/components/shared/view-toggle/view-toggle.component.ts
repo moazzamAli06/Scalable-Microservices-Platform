@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, Input, Output, EventEmitter, OnInit } from '@angular/core';
+import { Component, Input, Output, EventEmitter, OnInit, HostListener, ElementRef } from '@angular/core';
 import { FieldsVisibility, SensitiveProfileFields } from '@lib/enums/fields-visibility.enum';
 
 @Component({
@@ -17,6 +17,7 @@ export class ViewToggleComponent implements OnInit {
   @Input() dropdownClass = '';
   dropdownOpen = false;
   fieldsVisibility = FieldsVisibility;
+  constructor(private eRef: ElementRef) {}
   ngOnInit(): void {
     this.class = this.for === SensitiveProfileFields.Email ? ' bg-transparent ' : ' bg-white ';
   }
@@ -40,5 +41,17 @@ export class ViewToggleComponent implements OnInit {
     this.selectedOption = option;
     this.optionSelected.emit({ option: option, for: this.for });
     this.dropdownOpen = false; // Close the dropdown after selection
+  }
+
+  @HostListener('document:click', ['$event'])
+  onClickOutside(event: Event): void {
+    if (this.dropdownOpen && !this.eRef.nativeElement.contains(event.target)) {
+      this.dropdownOpen = false;
+    }
+  }
+
+  @HostListener('document:keydown.escape', ['$event'])
+  onEscapePress(event: KeyboardEvent): void {
+    this.dropdownOpen = false;
   }
 }
