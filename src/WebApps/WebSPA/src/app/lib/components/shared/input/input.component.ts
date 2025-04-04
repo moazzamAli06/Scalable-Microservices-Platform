@@ -17,6 +17,7 @@ export class InputComponent implements ControlValueAccessor, OnInit {
   @Input() class = '';
   @Input() label = '';
   @Input() name = '';
+  @Input() rows = 4;
   // eslint-disable-next-line @angular-eslint/no-output-native
   @Output() blur: EventEmitter<void> = new EventEmitter<void>();
   @Input() placeholder?: string;
