@@ -45,8 +45,8 @@ export interface NetworkItem {
   instaUrl: string | null;
   twitterUrl: string | null;
   imageUrl: string | null;
-  profileImageVisibility: number;
   subscriptionType: number | null;
+  profileImageVisibility: number;
   emailVisibility: number;
   phoneNumberVisibility: number;
   userInterestVisibility: number;

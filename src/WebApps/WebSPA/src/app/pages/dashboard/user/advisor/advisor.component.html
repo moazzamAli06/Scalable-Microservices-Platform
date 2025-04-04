@@ -1,4 +1,4 @@
-<h5 class="dull-bg font-semibold text-primary">My Advisor</h5>
+<h5 class="dull-bg text-2xl font-semibold text-primary">My Advisor</h5>
 <div class="advisor-container">
   <div class="rounded-xl bg-white p-3">
     @if(!advisorId){
@@ -29,22 +29,35 @@
     } @if(advisorDetails){
     <div class="flex items-center gap-3">
       <!-- Profile Image -->
-      <img
-        class="h-24 w-24 rounded-full object-cover"
-        [src]="advisorDetails.imageUrl ? advisorDetails.imageUrl : 'assets/images/user-placeholder.svg'"
-        [alt]="advisorDetails.name"
-      />
+      <a [routerLink]="['/settings/user', advisorDetails.id]">
+        <img
+          class="h-24 w-24 rounded-full object-cover"
+          [src]="
+            advisorDetails.imageUrl && commonUtils.shouldShowImage(advisorDetails, true)
+              ? advisorDetails.imageUrl
+              : 'assets/images/user-placeholder.svg'
+          "
+          [alt]="advisorDetails.name"
+        />
+      </a>
 
       <!-- User Info -->
       <div class="flex flex-col items-start">
-        <h5 class="mb-0 text-base capitalize">{{ advisorDetails.name }}</h5>
-        <p class="text-sm">{{ advisorDetails.headline }}</p>
-        <a href="tel:{{ advisorDetails.phoneNumber }}" class="text-sm font-medium text-primary hover:underline">{{
-          advisorDetails.phoneNumber
-        }}</a>
-        <a href="mail:{{ advisorDetails.email }}" class="text-sm text-primary hover:underline">
+        <a [routerLink]="['/settings/user', advisorDetails.id]"
+          ><h5 class="mb-0 text-base capitalize">{{ advisorDetails.name }}</h5></a
+        >
+        <p class="text-sm">{{ advisorDetails.headline || advisorDetails.businessCompanyPosition }}</p>
+        @if(commonUtils.shouldShowPhoneNumber(advisorDetails, true)){
+        <a
+          href="tel:{{ advisorDetails.phoneNumber }}"
+          class="text-sm font-medium text-primary underline hover:no-underline"
+          >{{ advisorDetails.phoneNumber }}</a
+        >
+        } @if(commonUtils.shouldShowEmail(advisorDetails, true)){
+        <a href="mail:{{ advisorDetails.email }}" class="text-sm text-primary underline hover:no-underline">
           {{ advisorDetails.email }}
         </a>
+        }
       </div>
     </div>
     } @if(advisorId){
@@ -100,17 +113,22 @@
 
       <div class="chat--box--search relative mt-4 flex items-center">
         <input
-          class="bg--light--sky w-full rounded-lg p-2 pr-10 text-sm"
+          class="bg--light--sky w-full rounded-lg border-none p-4 pr-10 text-sm focus:outline-none focus:ring-0 active:outline-none active:ring-0"
           placeholder="Type your message here..."
           type="text"
           [(ngModel)]="newMessage"
           (keydown.enter)="onSendMessage()"
         />
-        <span
-          class="send--icon icon-[bi--send-fill] absolute text-primary"
-          style="width: 16px; height: 16px"
-          (click)="onSendMessage()"
-        ></span>
+        <span class="send--icon absolute" (click)="onSendMessage()">
+          <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 28 28">
+            <path
+              id="send-hor-svgrepo-com"
+              d="M2.622,6.829l.741,1.3a3.728,3.728,0,0,1,.708,1.691,3.728,3.728,0,0,1-.708,1.691h0l-.741,1.3C.512,16.5-.543,18.345.28,19.261s2.771.063,6.668-1.642l10.7-4.679c3.06-1.339,4.59-2.008,4.59-3.123s-1.53-1.784-4.59-3.123L6.948,2.015C3.051.31,1.1-.542.28.373S.512,3.136,2.622,6.829Z"
+              transform="translate(0 19.255) rotate(-60)"
+              fill="#204c93"
+            />
+          </svg>
+        </span>
       </div>
     </div>
     }

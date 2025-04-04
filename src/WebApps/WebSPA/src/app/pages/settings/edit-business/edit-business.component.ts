@@ -27,7 +27,6 @@ import { distinctUntilChanged, of, Subject, switchMap, takeUntil } from 'rxjs';
     MultiSelectModule,
     TranslateModule,
     CardComponent,
-    ViewToggleComponent,
     ReactiveFormsModule,
     ButtonComponent,
     InputComponent,
@@ -69,8 +68,9 @@ export class EditBusinessComponent implements OnInit, OnDestroy {
       city: ['', [Validators.maxLength(10)]],
       country: ['', Validators.required],
       industry: [[]],
-      services: [[]],
+      // services: [[]],
       websiteUrl: ['', formValidations.urlValidator()],
+      companyDescription: [''],
     });
   }
 
@@ -118,6 +118,8 @@ export class EditBusinessComponent implements OnInit, OnDestroy {
             {
               ...response.data,
               country: countries.find(x => x.code === response.data.country),
+              countryCode: response.data.phoneNumber && response.data.phoneNumber.split(' ')[0],
+              phoneNumber: response.data.phoneNumber && response.data.phoneNumber.split(' ')[1],
             },
             { emitEvent: false }, // Prevent form control events
           );
@@ -136,14 +138,15 @@ export class EditBusinessComponent implements OnInit, OnDestroy {
       ...this.businessForm.value,
       id: this.companyId,
       companyType: 1,
+      phoneNumber: `${this.businessForm.value.countryCode} ${this.businessForm.value.phoneNumber}`,
       country: this.businessForm.value.country.code,
       imageUrl: this.companyProfileImage,
       userId: storage.getUserId(),
       companyIndustries: this.getSelectedCompanyIndustries(),
     };
-    const selectedServices =
-      formData.services.length > 0 ? formData.services.map((service: { id: string }) => service.id) : [];
-    formData.services = selectedServices;
+    /* const selectedServices =
+      formData.services.length > 0 ? formData.services.map((service: { id: string }) => service.id) : []; 
+    formData.services = selectedServices; */
     const selectedIndustries =
       formData.industry.length > 0 ? formData.industry.map((industry: { id: string }) => industry.id) : [];
     formData.industry = selectedIndustries;
@@ -179,32 +182,32 @@ export class EditBusinessComponent implements OnInit, OnDestroy {
     if (this.selectedIndustries.length) {
       return this.selectedIndustries.map(industryId => {
         // Filter services related to the current industry
-        const selectedServices =
+        /*         const selectedServices =
           this.businessForm.value.services.length > 0
             ? this.businessForm.value.services.filter(
                 (service: { industryId: string }) => service.industryId === industryId,
               )
             : [];
-
+ */
         if (this.companyId) {
           return {
             industryId: industryId,
             companyId: this.companyId,
-            companyServices: selectedServices.map((service: { id: string }) => ({
+            /* companyServices: selectedServices.map((service: { id: string }) => ({
               industryId: industryId,
               serviceId: service.id,
               companyId: this.companyId,
-            })),
+            })), */
           };
         } else {
           return {
             industryId: industryId,
             companyId: null,
-            companyServices: selectedServices.map((service: { id: string }) => ({
+            /*  companyServices: selectedServices.map((service: { id: string }) => ({
               industryId: industryId,
               serviceId: service.id,
               companyId: null,
-            })),
+            })), */
           };
         }
         // Return the correct format for the industry
@@ -245,7 +248,7 @@ export class EditBusinessComponent implements OnInit, OnDestroy {
     // Update the form controls with the selected industries and services
     this.businessForm.patchValue({
       industry: selectedIndustries, // Set the selected industries
-      services: this.selectedServices, // Set the selected services
+      // services: this.selectedServices, // Set the selected services
     });
   }
 
@@ -256,7 +259,7 @@ export class EditBusinessComponent implements OnInit, OnDestroy {
         .flat();
       this.selectedIndustries = e.value.map((x: { id: string }) => x.id);
       this.showServices = true;
-      this.onChangeServices(e);
+      // this.onChangeServices(e);
     }
     if (!e.value.length) {
       this.showServices = !this.showServices;

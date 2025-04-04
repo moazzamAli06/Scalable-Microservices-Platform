@@ -1,7 +1,7 @@
 <div class="flex flex-col items-center py-5">
   @if(activeUser){
   <div class="flex w-full items-center justify-between border-b border-borderGray px-4 pb-5">
-    <h4 class="m-0 font-semibold text-primary">
+    <h5 class="m-0 font-semibold text-primary">
       <span class="capitalize">{{ activeUser.name }}</span>
       @if(activeUser.businessCompanyPosition && activeUser.businessCompanyName){
       <span class="text-base font-normal text-grayDark"
@@ -10,11 +10,11 @@
         >)</span
       >
       }
-    </h4>
+    </h5>
     <app-button
       [text]="'View profile'"
       [url]="'/settings/user/' + activeUser.id"
-      [class]="'font-semibold text-sm rounded-lg border px-3 py-2 text-primary border-primary'"
+      [class]="'font-semibold text-sm rounded-lg border px-5 py-2 text-primary border-primary'"
     />
   </div>
   }
@@ -66,17 +66,22 @@
 
     <div class="chat--box--search relative mt-4 flex items-center">
       <input
-        class="bg--light--sky w-full rounded-lg border-none p-2 pr-10 text-sm focus:outline-none focus:ring-0 active:outline-none active:ring-0"
+        class="bg--light--sky w-full rounded-lg border-none p-4 pr-10 text-sm focus:outline-none focus:ring-0 active:outline-none active:ring-0"
         placeholder="Type your message here..."
         type="text"
         [(ngModel)]="newMessage"
         (keydown.enter)="onSendMessage()"
       />
-      <span
-        class="send--icon icon-[bi--send-fill] absolute text-primary"
-        style="width: 16px; height: 16px"
-        (click)="onSendMessage()"
-      ></span>
+      <span class="send--icon absolute" (click)="onSendMessage()">
+        <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 28 28">
+          <path
+            id="send-hor-svgrepo-com"
+            d="M2.622,6.829l.741,1.3a3.728,3.728,0,0,1,.708,1.691,3.728,3.728,0,0,1-.708,1.691h0l-.741,1.3C.512,16.5-.543,18.345.28,19.261s2.771.063,6.668-1.642l10.7-4.679c3.06-1.339,4.59-2.008,4.59-3.123s-1.53-1.784-4.59-3.123L6.948,2.015C3.051.31,1.1-.542.28.373S.512,3.136,2.622,6.829Z"
+            transform="translate(0 19.255) rotate(-60)"
+            fill="#204c93"
+          />
+        </svg>
+      </span>
     </div>
   </div>
 </div>
