@@ -9,9 +9,9 @@
   >
   }
 </div>
-<div class="grid grid-cols-1 gap-4 md:grid-cols-[auto_1fr]">
+<div class="grid grid-cols-2 gap-3 md:grid-cols-[auto_2fr]">
   <div class="w-auto py-4 md:w-72">
-    <div class="relative max-w-60 bg-slate-100 py-6">
+    <div class="relative bg-slate-100 py-6">
       <img
         [src]="companyProfileImage ? companyProfileImage : 'assets/images/company-placeholder.svg'"
         alt="company Profile"
@@ -59,7 +59,7 @@
   <div class="p-4">
     <form [formGroup]="businessForm" (ngSubmit)="onSubmit()">
       <app-card [class]="'h-full text-sm bg-slate-100'">
-        <div class="grid grid-cols-1 gap-4 lg:grid-cols-2">
+        <div class="grid grid-cols-1 sm:gap-6 md:gap-36 lg:grid-cols-2">
           <div class="flex w-full flex-col gap-4 text-left">
             <app-input
               [name]="'name'"
@@ -147,6 +147,7 @@
               formControlName="companyDescription"
               [label]="'Company Description' | translate"
               [type]="'textarea'"
+              [rows]="4"
             />
             <p-floatLabel>
               <p-multiSelect

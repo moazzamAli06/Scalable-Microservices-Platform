@@ -60,7 +60,7 @@ export class EditBusinessComponent implements OnInit, OnDestroy {
     this.businessForm = this._fb.group({
       name: ['', [Validators.maxLength(50)]],
       position: ['', [Validators.maxLength(50)]],
-      email: ['', [Validators.required, Validators.email]],
+      email: ['', [formValidations.strictEmailValidator]],
       phoneNumber: ['', [Validators.required, Validators.maxLength(10)]],
       countryCode: ['+45'],
       address: [''],
