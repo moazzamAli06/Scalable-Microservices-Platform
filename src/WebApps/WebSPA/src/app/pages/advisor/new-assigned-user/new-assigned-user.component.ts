@@ -6,7 +6,7 @@ import { AccordionModule } from 'primeng/accordion';
 import { NetworkService, MessagingService } from '@lib/services';
 import { Subject, takeUntil } from 'rxjs';
 import { storage } from '@lib/utils';
-import { ConnectedUser } from '@lib/interfaces';
+import { NetworkItem } from '@lib/interfaces';
 import { SubscriptionType } from '@lib/enums/network.enum';
 
 @Component({
@@ -22,8 +22,8 @@ export class NewAssignedUserComponent implements OnInit, OnDestroy {
   activeIndex: number | undefined = 0;
   destroy$ = new Subject<void>();
   totalRecords: number = 0;
-  freemiumUsers: ConnectedUser[] = [];
-  premiumUsers: ConnectedUser[] = [];
+  freemiumUsers: NetworkItem[] = [];
+  premiumUsers: NetworkItem[] = [];
 
   constructor(private _networkService: NetworkService, private _messageService: MessagingService) {}
 
@@ -43,7 +43,7 @@ export class NewAssignedUserComponent implements OnInit, OnDestroy {
       .pipe(takeUntil(this.destroy$))
       .subscribe(response => {
         if (response.success) {
-          const data = response.data as unknown as ConnectedUser[];
+          const data = response.data as unknown as NetworkItem[];
           this.totalRecords = data.length;
           this.freemiumUsers = data.filter(user => user.subscriptionType === SubscriptionType.Freemium);
           this.premiumUsers = data.filter(user => user.subscriptionType === SubscriptionType.Premium);
