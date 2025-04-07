@@ -1,11 +1,11 @@
 /* eslint-disable @angular-eslint/no-output-on-prefix */
-import { Component, EventEmitter, Input, Output } from '@angular/core';
+import { Component, Input } from '@angular/core';
 import { ConnectedUser, NetworkItem } from '@lib/interfaces';
 import { CommonModule } from '@angular/common';
 import { MessagingService } from '@lib/services';
 import { TranslateModule } from '@ngx-translate/core';
 import { RouterModule } from '@angular/router';
-import { storage } from '@lib/utils';
+import { common, storage } from '@lib/utils';
 import { SubscriptionType } from '@lib/enums/network.enum';
 
 @Component({
@@ -16,9 +16,10 @@ import { SubscriptionType } from '@lib/enums/network.enum';
   styleUrls: ['./user-chat.component.css'],
 })
 export class UserChatComponent {
-  @Input() user?: NetworkItem | ConnectedUser; // URL of the profile image
+  @Input() user!: NetworkItem; // URL of the profile image
   @Input() searchType?: number;
   @Input() isLoading?: boolean;
+  commonUtils = common;
   userId = storage.getUserId();
   subscriptionType = SubscriptionType;
   activeUser: ConnectedUser | null = null;

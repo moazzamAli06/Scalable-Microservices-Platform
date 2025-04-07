@@ -1,12 +1,12 @@
 import { CommonModule } from '@angular/common';
-import { ChangeDetectorRef, Component, ElementRef, ViewChild } from '@angular/core';
+import { ChangeDetectorRef, Component, ElementRef, EventEmitter, Output, ViewChild } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ButtonComponent } from '@lib/components/shared/button/button.component';
 import { ConnectedUser, NetworkChatPayload, Message, MessagePayload, NetworkItem } from '@lib/interfaces';
 import { MessagingService, ErrorHandlerService, SignalrService } from '@lib/services';
 import { storage } from '@lib/utils';
 import moment from 'moment';
-import { BehaviorSubject, map } from 'rxjs';
+import { BehaviorSubject, distinctUntilChanged, map, Subject, take, takeUntil } from 'rxjs';
 
 @Component({
   selector: 'app-advisor-chatbox',
@@ -26,6 +26,8 @@ export class AdvisorChatboxComponent {
   activeUser: NetworkItem | null = null;
   newMessage = '';
   private chatSubject = new BehaviorSubject<Message[]>([]);
+  @Output() messageSent = new EventEmitter<string>(); // Define Output event
+  destroy$ = new Subject<void>();
   chat$ = this.chatSubject.asObservable().pipe(
     map(messages => {
       // Group messages by date
@@ -62,6 +64,7 @@ export class AdvisorChatboxComponent {
   );
   @ViewChild('contentContainer', { static: false }) contentContainer!: ElementRef;
   isContentOverflowing = false;
+  private hasWelcomeMessageBeenSent = new Map<string, boolean>(); // Store sent messages by user ID
 
   constructor(
     private messagingService: MessagingService,
@@ -77,52 +80,89 @@ export class AdvisorChatboxComponent {
       this.chatSubject.next([
         ...currentChat,
         {
-          id: message.id,
-          senderId: message.senderId,
-          receiverId: message.receiverId,
-          messageText: message.messageText,
-          createdAt: message.createdAt,
-          isRead: message.isRead,
+          id: message.Id,
+          senderId: message.SenderId,
+          receiverId: message.ReceiverId,
+          messageText: message.MessageText,
+          createdAt: message.CreatedAt,
+          isRead: message.IsRead,
         },
       ]);
+      setTimeout(() => {
+        this.scrollToBottom();
+      }, 0);
     });
 
-    this.messagingService.getActiveUser().subscribe(user => {
-      this.chatSubject.next([]);
-      this.currentPage = 1;
-      this.activeUser = user as NetworkItem;
-      this.cdr.detectChanges();
+    this.getActiveUser();
+  }
 
-      if (user) {
-        const payload: NetworkChatPayload = {
-          userId: storage.getUserId(),
-          connectedUserId: user.id,
-          pageNumber: this.currentPage,
-          pageSize: this.itemsPerPage,
-        };
+  getActiveUser(): void {
+    this.messagingService
+      .getActiveUser()
+      .pipe(takeUntil(this.destroy$), distinctUntilChanged())
+      .subscribe(user => {
+        this.chatSubject.next([]);
+        this.currentPage = 1;
+        this.activeUser = user as NetworkItem;
+        this.cdr.detectChanges();
 
-        this.messagingService.getUserMessages(payload).subscribe({
-          next: response => {
-            if (response.data) {
-              const updatedChat = [...response.data.reverse(), ...this.chatSubject.getValue()];
-              this.chatSubject.next(updatedChat);
-              this.totalItems = response.totalRecords;
-              this.currentPage = response.pageNumber;
-              this.totalPages = Math.ceil(this.totalItems / this.itemsPerPage);
-              this.isLoading = false;
+        if (user) {
+          const payload: NetworkChatPayload = {
+            userId: storage.getUserId(),
+            connectedUserId: user.id,
+            pageNumber: this.currentPage,
+            pageSize: this.itemsPerPage,
+          };
+
+          // Check if welcome message was already sent
+          if (!this.hasWelcomeMessageBeenSent.get(user.id)) {
+            this.sendWelcomeMessage(user.id);
+          }
+          this.getUserMessages(payload);
+        }
+      });
+  }
+
+  sendWelcomeMessage(userId: string): void {
+    this.messagingService
+      .getSendWelcomeMessage()
+      .pipe(take(1), takeUntil(this.destroy$))
+      .subscribe(sendWelcomeMessage => {
+        if (sendWelcomeMessage) {
+          this.newMessage = "Hi there! I'm here to help you with your business. Let's chat!";
+          this.onSendWelcomeMessage();
+          this.messagingService.setSendWelcomeMessage(false);
+          this.hasWelcomeMessageBeenSent.set(userId, true); // Mark welcome message as sent
+        }
+      });
+  }
+
+  getUserMessages(payload: NetworkChatPayload, isPreviousMessages: boolean = false): void {
+    this.messagingService
+      .getUserMessages(payload)
+      .pipe(takeUntil(this.destroy$))
+      .subscribe({
+        next: response => {
+          if (response.data) {
+            const updatedChat = [...response.data.reverse(), ...this.chatSubject.getValue()];
+            this.chatSubject.next(updatedChat);
+            this.totalItems = response.totalRecords;
+            this.currentPage = response.pageNumber;
+            this.totalPages = Math.ceil(this.totalItems / this.itemsPerPage);
+            this.isLoading = false;
+            if (!isPreviousMessages) {
               // Scroll to the bottom of the chatbox
               setTimeout(() => {
                 this.scrollToBottom();
               }, 0);
             }
-          },
-          error: err => {
-            this.isLoading = false;
-            this._errorHandler.showMessage({ severity: 'error', summary: '', detail: err.message });
-          },
-        });
-      }
-    });
+          }
+        },
+        error: err => {
+          this.isLoading = false;
+          this._errorHandler.showMessage({ severity: 'error', summary: '', detail: err.message });
+        },
+      });
   }
 
   ngAfterViewInit(): void {
@@ -136,7 +176,7 @@ export class AdvisorChatboxComponent {
 
   onScrollUp(event: any): void {
     const scrollTop = event.target.scrollTop;
-    if (scrollTop === 0 && !this.isLoading) {
+    if (scrollTop === 0 && !this.isLoading && this.currentPage < this.totalPages) {
       this.currentPage += 1;
       this.loadPreviousMessages();
     }
@@ -152,23 +192,37 @@ export class AdvisorChatboxComponent {
         pageSize: this.itemsPerPage,
       };
 
-      this.messagingService.getUserMessages(payload).subscribe({
-        next: response => {
-          if (response.data) {
-            console.log('getUserMessages', this.activeUser);
-            const updatedChat = [...response.data.reverse(), ...this.chatSubject.getValue()];
-            this.chatSubject.next(updatedChat);
-            this.totalItems = response.totalRecords;
-            this.currentPage = response.pageNumber;
-            this.totalPages = Math.ceil(this.totalItems / this.itemsPerPage);
-            this.isLoading = false;
-          }
-        },
-        error: err => {
-          this.isLoading = false;
-          this._errorHandler.showMessage({ severity: 'error', summary: '', detail: err.message });
-        },
-      });
+      this.getUserMessages(payload, true);
+    }
+  }
+
+  onSendWelcomeMessage(): void {
+    if (this.activeUser && this.newMessage.trim()) {
+      const payload: MessagePayload = {
+        senderId: this.currentUserId,
+        receiverId: this.activeUser.id,
+        messageText: this.newMessage.trim(),
+        createdAt: new Date(),
+        isRead: false,
+      };
+
+      this.messagingService
+        .sendMessage(payload)
+        .pipe(takeUntil(this.destroy$))
+        .subscribe({
+          next: () => {
+            this.newMessage = '';
+            this.messageSent.emit(payload.receiverId);
+            this.messagingService.welcomeMessageSent(payload.receiverId);
+            // Scroll to the bottom of the chatbox
+            setTimeout(() => {
+              this.scrollToBottom();
+            }, 0);
+          },
+          error: err => {
+            this._errorHandler.showMessage({ severity: 'error', summary: '', detail: err.message });
+          },
+        });
     }
   }
 
@@ -182,30 +236,35 @@ export class AdvisorChatboxComponent {
         isRead: false,
       };
 
-      this.messagingService.sendMessage(payload).subscribe({
-        next: () => {
-          const currentChat = this.chatSubject.getValue();
-          this.chatSubject.next([
-            ...currentChat,
-            {
-              id: '',
-              senderId: this.currentUserId,
-              receiverId: this.activeUser?.id || '',
-              messageText: payload.messageText,
-              createdAt: payload.createdAt,
-              isRead: true,
-            },
-          ]);
-          this.newMessage = '';
-          // Scroll to the bottom of the chatbox
-          setTimeout(() => {
-            this.scrollToBottom();
-          }, 0);
-        },
-        error: err => {
-          this._errorHandler.showMessage({ severity: 'error', summary: '', detail: err.message });
-        },
-      });
+      this.messagingService
+        .sendMessage(payload)
+        .pipe(takeUntil(this.destroy$))
+        .subscribe({
+          next: () => {
+            const currentChat = this.chatSubject.getValue();
+            this.messageSent.emit(payload.receiverId);
+            this.messagingService.welcomeMessageSent(payload.receiverId);
+            this.chatSubject.next([
+              ...currentChat,
+              {
+                id: '',
+                senderId: this.currentUserId,
+                receiverId: this.activeUser?.id || '',
+                messageText: payload.messageText,
+                createdAt: payload.createdAt,
+                isRead: true,
+              },
+            ]);
+            this.newMessage = '';
+            // Scroll to the bottom of the chatbox
+            setTimeout(() => {
+              this.scrollToBottom();
+            }, 0);
+          },
+          error: err => {
+            this._errorHandler.showMessage({ severity: 'error', summary: '', detail: err.message });
+          },
+        });
     }
   }
   scrollToBottom(): void {
@@ -225,5 +284,10 @@ export class AdvisorChatboxComponent {
 
   closeChat(): void {
     this.messagingService.setChatWindowState();
+  }
+
+  ngOnDestroy(): void {
+    this.destroy$.next();
+    this.destroy$.complete();
   }
 }

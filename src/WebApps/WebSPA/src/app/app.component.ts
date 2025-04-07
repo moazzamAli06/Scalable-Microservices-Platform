@@ -18,15 +18,19 @@ export class AppComponent implements OnInit, OnDestroy {
   alertMessage: string | null = null;
   alertType: 'success' | 'error' | 'warning' = 'success';
 
-  constructor(private readonly _translateService: TranslateService, private authService: AuthService, private signalrService: SignalrService) {
+  constructor(
+    private readonly _translateService: TranslateService,
+    private authService: AuthService,
+    private signalrService: SignalrService,
+  ) {
     this._translateService.setDefaultLang('en');
   }
   private readonly _themeService = inject(ThemeService);
 
   ngOnInit(): void {
-    this._themeService.init(); // Initialize theme
+    // this._themeService.init(); // Initialize theme
 
-      if(this.authService.isAuthenticated){
+    if (this.authService.isAuthenticated) {
       this.signalrService.startNetworkConnection();
       this.signalrService.startNotificationConnection();
     }

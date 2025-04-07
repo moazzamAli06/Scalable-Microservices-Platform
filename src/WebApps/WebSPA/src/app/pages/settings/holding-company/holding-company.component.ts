@@ -13,10 +13,11 @@ import { formValidations, storage } from '@lib/utils';
 import { TranslateModule } from '@ngx-translate/core';
 import { MultiSelectModule } from 'primeng/multiselect';
 import { DropdownModule } from 'primeng/dropdown';
-import { Subject, takeUntil } from 'rxjs';
+import { distinctUntilChanged, of, Subject, switchMap, takeUntil } from 'rxjs';
 import { ActivatedRoute } from '@angular/router';
 import { ImgCropperComponent } from '@lib/components/shared/image-cropper/image-cropper.component';
 import { FloatLabelModule } from 'primeng/floatlabel';
+import { CompanyIndustry, Industry } from '@lib/interfaces';
 
 @Component({
   selector: 'app-holding-company',
@@ -47,6 +48,9 @@ export class HoldingCompanyComponent implements OnInit, OnDestroy {
   imageChangedEvent: any = null;
   companyProfileImage: any = null;
   countries: { name: string; code: string }[] = countries;
+  industries: Industry[] = [];
+  selectedIndustries: string[] = [];
+
   constructor(
     private route: ActivatedRoute,
     private _fb: FormBuilder,
@@ -57,11 +61,16 @@ export class HoldingCompanyComponent implements OnInit, OnDestroy {
     this.businessForm = this._fb.group({
       name: ['', [Validators.maxLength(50)]],
       position: ['', [Validators.maxLength(50)]],
+      email: ['', [formValidations.strictEmailValidator]],
+      phoneNumber: ['', [Validators.required, Validators.maxLength(10)]],
+      countryCode: ['+45'],
       address: [''],
       zipcode: ['', [Validators.maxLength(10)]],
       city: ['', [Validators.maxLength(10)]],
       country: ['', Validators.required],
+      industry: [[]],
       websiteUrl: ['', formValidations.urlValidator()],
+      companyDescription: [''],
     });
   }
 
@@ -69,7 +78,8 @@ export class HoldingCompanyComponent implements OnInit, OnDestroy {
     // Retrieve the 'id' parameter from the route
     if (this.route.snapshot.paramMap) this.companyId = this.route.snapshot.paramMap.get('id') || '';
     this.getUser();
-    if (this.companyId) {
+    this.getIndustriesAndCompany();
+    /* if (this.companyId) {
       this._companyService
         .getCompany(this.companyId)
         .pipe(takeUntil(this.destroy$))
@@ -85,7 +95,42 @@ export class HoldingCompanyComponent implements OnInit, OnDestroy {
             this.companyProfileImage = response.data.imageUrl;
           }
         });
-    }
+    } */
+  }
+
+  getIndustriesAndCompany(): void {
+    this._companyService
+      .getIndustries()
+      .pipe(
+        distinctUntilChanged(),
+        takeUntil(this.destroy$),
+        switchMap(industries => {
+          if (industries.data.length > 0) {
+            this.industries = industries.data;
+          }
+          // Call getCompany only after industries are fetched
+          if (this.companyId) {
+            return this._companyService.getCompany(this.companyId);
+          } else {
+            return of(null);
+          }
+        }),
+      )
+      .subscribe(response => {
+        if (response) {
+          this.businessForm.patchValue(
+            {
+              ...response.data,
+              country: countries.find(x => x.code === response.data.country),
+              countryCode: response.data.phoneNumber && response.data.phoneNumber.split(' ')[0],
+              phoneNumber: response.data.phoneNumber && response.data.phoneNumber.split(' ')[1],
+            },
+            { emitEvent: false }, // Prevent form control events
+          );
+          this.setSelectedCompanyIndustries(response.data.companyIndustries);
+          this.companyProfileImage = response.data.imageUrl;
+        }
+      });
   }
 
   getUser(): void {
@@ -110,9 +155,11 @@ export class HoldingCompanyComponent implements OnInit, OnDestroy {
       ...this.businessForm.value,
       id: this.companyId,
       companyType: 0,
+      phoneNumber: `${this.businessForm.value.countryCode} ${this.businessForm.value.phoneNumber}`,
       country: this.businessForm.value.country.code,
       imageUrl: this.companyProfileImage,
       userId: storage.getUserId(),
+      companyIndustries: this.getSelectedCompanyIndustries(),
     };
     if (this.companyId) {
       this._companyService
@@ -179,6 +226,51 @@ export class HoldingCompanyComponent implements OnInit, OnDestroy {
           this._errorHandler.showMessage({ severity: 'error', summary: '', detail: response.message });
         }
       });
+  }
+
+  onChangeIndustries(e: any): void {
+    if (e.value.length) {
+      this.selectedIndustries = e.value.map((x: { id: string }) => x.id);
+    }
+  }
+
+  setSelectedCompanyIndustries(companyIndustries: CompanyIndustry[]): void {
+    if (!companyIndustries.length) {
+      return;
+    }
+
+    // Map the selected industries
+    const selectedIndustries = companyIndustries.map(
+      (industry: any) => this.industries.find((x: Industry) => x.id === industry.industryId), // Check if the industry exists in the list
+    ); // Map the selected industries
+    this.selectedIndustries = selectedIndustries.map((x: any) => x.id);
+    if (selectedIndustries.length > 0) {
+      this.showServices = true;
+    }
+    // Update the form controls with the selected industries and services
+    this.businessForm.patchValue({
+      industry: selectedIndustries, // Set the selected industries
+    });
+  }
+
+  getSelectedCompanyIndustries(): any {
+    if (this.selectedIndustries.length) {
+      return this.selectedIndustries.map(industryId => {
+        if (this.companyId) {
+          return {
+            industryId: industryId,
+            companyId: this.companyId,
+          };
+        } else {
+          return {
+            industryId: industryId,
+            companyId: null,
+          };
+        }
+        // Return the correct format for the industry
+      });
+    }
+    return []; // Return an empty array if no industries are selected
   }
 
   ngOnDestroy(): void {

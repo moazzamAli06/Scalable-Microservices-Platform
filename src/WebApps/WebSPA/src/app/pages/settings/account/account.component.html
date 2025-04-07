@@ -1,6 +1,6 @@
 <div class="container">
   <div class="mb-5 flex items-center gap-2 text-xl font-semibold text-primary">
-    <a [routerLink]="'/'" class="flex items-center gap-2">
+    <button type="button" (click)="goBack()" class="flex items-center gap-2">
       <span>
         <svg xmlns="http://www.w3.org/2000/svg" width="24.975" height="16.376" viewBox="0 0 24.975 16.376">
           <g id="_021__arrow2_left" data-name="021__arrow2_left" transform="translate(-13.45 -15.55)">
@@ -30,7 +30,7 @@
         </svg>
       </span>
       <span> Back </span>
-    </a>
+    </button>
   </div>
   @if(userProfileData && isProfileLoaded){
   <div class="mb-6 grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
@@ -43,11 +43,14 @@
       <div class="relative mx-auto max-w-40">
         <img
           [src]="
-            userProfileData.userInfo.imageUrl ? userProfileData.userInfo.imageUrl : 'assets/images/user-placeholder.svg'
+            userProfileData.userInfo.imageUrl && commonUtils.shouldShowImage(userProfileData.userInfo, isPublicProfile)
+              ? userProfileData.userInfo.imageUrl
+              : 'assets/images/user-placeholder.svg'
           "
           [alt]="userProfileData.userInfo.name"
           class="mb-5 h-40 w-full rounded-full border-2 border-black/30 object-cover"
         />
+        @if(!isPublicProfile){
         <div class="absolute inset-0 flex h-40 content-end items-end justify-center rounded-full bg-black/50 p-4">
           @switch (userProfileData.userInfo.profileImageVisibility) { @case (0) {
           <span class="icon-[mdi--lock-outline] size-6 text-white"></span>
@@ -60,12 +63,16 @@
           <span class="icon-[mdi--eye-outline] size-6 text-white"></span>
           } }
         </div>
-        <h4 class="mt-2 text-center text-base font-bold">
+        }
+        <h4 class="mt-2 text-center text-base font-bold capitalize">
           {{ userProfileData.userInfo.name }}
-          <small class="text-gray-400 block text-sm font-normal">{{ userProfileData.userInfo.headline }}</small>
+          <small class="text-gray-400 block text-sm font-normal">{{
+            userProfileData.userInfo.businessCompanyPosition
+          }}</small>
         </h4>
       </div>
       <div class="flex flex-wrap content-center items-center justify-start justify-items-center gap-2 leading-8">
+        @if(commonUtils.shouldShowEmail(userProfileData.userInfo, isPublicProfile)){
         <svg
           id="email"
           class="text-primary"
@@ -98,7 +105,7 @@
           </g>
         </svg>
         <span>{{ userProfileData.userInfo.email }}</span>
-        @switch (userProfileData.userInfo.emailVisibility) { @case (0) {
+        } @if(!isPublicProfile){ @switch (userProfileData.userInfo.emailVisibility) { @case (0) {
         <span class="icon-[mdi--lock-outline]"></span>
         } @case (1) {
         <span class="icon-[mingcute--group-3-line] size-4"></span>
@@ -106,10 +113,11 @@
         <span class="icon-[bi--globe-americas]"></span>
         } @default {
         <span class="icon-[mdi--eye-outline]"></span>
-        } }
+        } } }
       </div>
       @if(userProfileData.userInfo.phoneNumber){
       <div class="flex flex-wrap content-center items-center justify-start justify-items-center gap-2 leading-8">
+        @if(commonUtils.shouldShowPhoneNumber(userProfileData.userInfo, isPublicProfile)){
         <svg
           id="call"
           class="text-primary"
@@ -129,7 +137,7 @@
         </svg>
 
         <span>{{ userProfileData.userInfo.phoneNumber }}</span>
-        @switch (userProfileData.userInfo.phoneNumberVisibility) { @case (0) {
+        } @if(!isPublicProfile){ @switch (userProfileData.userInfo.phoneNumberVisibility) { @case (0) {
         <span class="icon-[mdi--lock-outline]"></span>
         } @case (1) {
         <span class="icon-[mingcute--group-3-line] size-4"></span>
@@ -137,7 +145,7 @@
         <span class="icon-[bi--globe-americas]"></span>
         } @default {
         <span class="icon-[mdi--eye-outline]"></span>
-        } }
+        } } }
       </div>
       } @if(userProfileData.userInfo.linkedInUrl){
       <div class="flex flex-wrap content-center items-center justify-start justify-items-center gap-2 leading-8">
@@ -152,12 +160,11 @@
           </svg>
         </span>
         <a
-          class="ellipsis w-3/4 text-primary hover:underline"
+          class="ellipsis w-3/4 text-primary underline hover:no-underline"
           [href]="userProfileData.userInfo.linkedInUrl"
           target="_blank"
-          ><u>
-            {{ userProfileData.userInfo.linkedInUrl }}
-          </u>
+        >
+          {{ userProfileData.userInfo.linkedInUrl }}
         </a>
         <span class="icon-[bi--globe-americas]"></span>
       </div>
@@ -181,21 +188,19 @@
           </svg>
         </span>
         <a
-          class="ellipsis w-3/4 text-primary hover:underline"
+          class="ellipsis w-3/4 text-primary underline hover:no-underline"
           [href]="userProfileData.userInfo.twitterUrl"
           target="_blank"
         >
-          <u>
-            {{ userProfileData.userInfo.twitterUrl }}
-          </u>
+          {{ userProfileData.userInfo.twitterUrl }}
         </a>
         <span class="icon-[bi--globe-americas]"></span>
       </div>
       } @if(userProfileData.userInfo.facebookUrl){
       <div class="flex flex-wrap content-center items-center justify-start justify-items-center gap-2 leading-8">
-        <span class="icon-[lineicons--facebook] w-5 text-primary"></span>
+        <span class="icon-[lineicons--facebook] size-5 text-primary"></span>
         <a
-          class="ellipsis w-3/4 text-primary hover:underline"
+          class="ellipsis w-3/4 text-primary underline hover:no-underline"
           [href]="userProfileData.userInfo.facebookUrl"
           target="_blank"
           >{{ userProfileData.userInfo.facebookUrl }}</a
@@ -204,9 +209,9 @@
       </div>
       } @if(userProfileData.userInfo.instaUrl){
       <div class="flex flex-wrap content-center items-center justify-start justify-items-center gap-2 leading-8">
-        <span class="icon-[line-md--instagram] w-5 text-primary"></span>
+        <span class="icon-[line-md--instagram] size-5 text-primary"></span>
         <a
-          class="ellipsis w-3/4 text-primary hover:underline"
+          class="ellipsis w-3/4 text-primary underline hover:no-underline"
           [href]="userProfileData.userInfo.instaUrl"
           target="_blank"
           >{{ userProfileData.userInfo.instaUrl }}</a
@@ -242,17 +247,17 @@
         [isLoading]="btnLoadingState"
         [dataCy]="'signup-button'"
         [class]="
-          'py-3 mt-3 font-semibold w-full rounded-lg text-sm text-gray outline-1 outline outline-gray btn-primary bg-white/0'
+          'py-3 mt-3 font-semibold w-full rounded-lg text-sm text-gray border-1 border border-gray btn-primary bg-white/0'
         "
       />
       }@else if(userProfileData.userInfo.status === 1){
       <app-button
-        [text]="'Chat'"
+        [text]="'Message'"
         (click)="openChat(userProfileData.userInfo)"
         [type]="'button'"
         [dataCy]="'chat-button'"
         [class]="
-          'py-3 mt-3 font-semibold w-full rounded-lg text-sm text-primary outline-1 outline outline-primary btn-primary bg-white/0'
+          'py-3 mt-3 font-semibold w-full rounded-lg text-sm text-primary border-1 border border-primary btn-primary bg-white/0'
         "
       />
       }@else {
@@ -305,14 +310,12 @@
         <span class="icon-[bi--globe-americas] size-4 text-primary"></span>
         <a
           *ngIf="userProfileData.businessCompany.websiteUrl"
-          class="ellipsis w-3/4 text-primary hover:underline"
+          class="ellipsis w-3/4 text-primary underline hover:no-underline"
           [href]="userProfileData.businessCompany.websiteUrl"
           target="_blank"
         >
-          <u>
-            {{ userProfileData.businessCompany.websiteUrl }}
-          </u></a
-        >
+          {{ userProfileData.businessCompany.websiteUrl }}
+        </a>
       </div>
       <div
         class="flex flex-wrap content-center items-start justify-start justify-items-center gap-2 leading-8"
@@ -330,24 +333,40 @@
       </div>
     </app-card>
     } @else{
-    <app-card [class]="'h-full flex justify-center items-center content-center bg-white'" [title]="'Business company'">
-      <a class="text-center text-base text-primary" [routerLink]="[editBusinessProfileUrl]">
-        <strong
-          class="mx-auto mb-3 flex h-40 w-40 content-center items-center justify-center rounded-full border-4 border-primary"
-        >
-          <svg
-            xmlns="http://www.w3.org/2000/svg"
-            fill="none"
-            viewBox="0 0 24 24"
-            stroke-width="1.5"
-            stroke="currentColor"
-            class="size-12"
+    <app-card
+      [class]="'h-full flex justify-center flex-col items-center bg-white'"
+      [title]="'Business company'"
+      [url]="isPublicProfile ? editBusinessProfileUrl : ''"
+    >
+      <div class="flex flex-col items-center text-center text-base text-primary">
+        @if(isPublicProfile){
+        <img
+          [src]="'assets/images/company-placeholder.svg'"
+          alt="Business Company Profile"
+          class="mb-5 h-40 rounded-full border-2 border-black/30 object-cover"
+        />
+        }@else {
+        <a [routerLink]="editBusinessProfileUrl">
+          <strong
+            class="mx-auto mb-3 flex h-40 w-40 content-center items-center justify-center rounded-full border-4 border-primary"
           >
-            <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
-          </svg>
-        </strong>
-        <span class="block text-base font-semibold text-black">Add your business company</span>
-      </a>
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              fill="none"
+              viewBox="0 0 24 24"
+              stroke-width="1.5"
+              stroke="currentColor"
+              class="size-12"
+            >
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
+            </svg>
+          </strong>
+        </a>
+        }
+        <span class="block text-base font-semibold text-black">
+          {{ isPublicProfile ? 'No business company yet' : 'Add your business company' }}
+        </span>
+      </div>
     </app-card>
     } @if(userProfileData.holdingCompany) {
     <app-card
@@ -388,7 +407,7 @@
         <span class="icon-[bi--globe-americas] size-4 text-primary"></span>
         <a
           *ngIf="userProfileData.holdingCompany.websiteUrl"
-          class="ellipsis w-3/4 text-primary hover:underline"
+          class="ellipsis w-3/4 text-primary underline hover:no-underline"
           [href]="userProfileData.holdingCompany.websiteUrl"
           target="_blank"
           >{{ userProfileData.holdingCompany.websiteUrl }}</a
@@ -396,20 +415,41 @@
       </div>
     </app-card>
     } @else{
-    <app-card [title]="'Holding company'" [class]="'h-full flex flex-col justify-center items-center bg-white'">
-      <a class="flex flex-col items-center text-center text-base text-primary" [routerLink]="[editHoldingProfileUrl]">
+    <app-card
+      [title]="'Holding company'"
+      [class]="'h-full flex flex-col justify-center items-center bg-white'"
+      [url]="isPublicProfile ? editHoldingProfileUrl : ''"
+    >
+      <div class="flex flex-col items-center text-center text-base text-primary">
+        @if(isPublicProfile){
         <img
-          [src]="
-            userProfileData.businessCompany?.imageUrl
-              ? userProfileData.businessCompany?.imageUrl
-              : 'assets/images/company-placeholder.svg'
-          "
+          [src]="'assets/images/company-placeholder.svg'"
           alt="Business Company Profile"
           class="mb-5 h-40 rounded-full border-2 border-black/30 object-cover"
         />
+        }@else {
+        <a [routerLink]="editHoldingProfileUrl">
+          <strong
+            class="mx-auto mb-3 flex h-40 w-40 content-center items-center justify-center rounded-full border-4 border-primary"
+          >
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              fill="none"
+              viewBox="0 0 24 24"
+              stroke-width="1.5"
+              stroke="currentColor"
+              class="size-12"
+            >
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
+            </svg>
+          </strong>
+        </a>
+        }
 
-        <span class="block text-base font-semibold text-black"> No holding company yet </span>
-      </a>
+        <span class="block text-base font-semibold text-black">
+          {{ isPublicProfile ? 'No holding company yet' : 'Add your holding company' }}
+        </span>
+      </div>
     </app-card>
 
     }

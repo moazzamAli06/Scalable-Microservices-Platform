@@ -30,6 +30,7 @@ import { catchError, throwError } from 'rxjs';
 export class LoginComponent {
   @Input() returnUrl!: string;
   loginForm: FormGroup;
+  isAuthenticated$ = this._authService.isAuthenticated$;
   hidePassword = true;
   alertMessage = '';
   isLoading = false;
@@ -41,10 +42,11 @@ export class LoginComponent {
     private _authService: AuthService,
     private signalrService: SignalrService,
   ) {
+    const savedUser = JSON.parse(storage.getItem('rememberUser') as string);
     this.loginForm = this._fb.group({
-      email: ['', [Validators.required, Validators.email]],
-      password: ['', [Validators.required, Validators.maxLength(20)]],
-      remember: [false],
+      email: [savedUser ? savedUser.email : '', [Validators.required, Validators.email]],
+      password: [savedUser ? savedUser.password : '', [Validators.required, Validators.maxLength(20)]],
+      remember: [savedUser ? true : false],
     });
   }
 
@@ -55,6 +57,11 @@ export class LoginComponent {
     if (this.loginForm.invalid) {
       this.loginForm.markAllAsTouched();
       return;
+    }
+    if (this.loginForm.value.remember) {
+      storage.setItem('rememberUser', JSON.stringify(this.loginForm.value));
+    } else {
+      storage.removeItem('rememberUser');
     }
     this.isLoading = true;
     this._authService
@@ -72,9 +79,9 @@ export class LoginComponent {
               accessToken: response?.data.accessToken,
               refreshToken: response?.data.refreshToken,
             });
-            this._authService.isAuthenticated$.next(true);
             this.signalrService.startNetworkConnection();
             this.signalrService.startNotificationConnection();
+            this._authService.isAuthenticated$.next(true);
             this._router.navigate(['/']);
           }
           this.isLoading = false;

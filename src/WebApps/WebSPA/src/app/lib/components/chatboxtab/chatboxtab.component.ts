@@ -26,6 +26,7 @@ export class ChatboxtabComponent implements OnInit, AfterViewInit {
   userRole = storage.getUserRole();
   totalPages = Math.ceil(this.totalItems / this.itemsPerPage);
   currentUserId = storage.getUserId();
+  newMessageRecieved = false;
   activeUser: ConnectedUser | NetworkItem | null = null;
   newMessage = '';
   private chatSubject = new BehaviorSubject<Message[]>([]);
@@ -79,18 +80,24 @@ export class ChatboxtabComponent implements OnInit, AfterViewInit {
     }
     // Listen to events from the Network Hub
     this._signalrService.onNetworkEvent('ReceiveMessage', message => {
+      this.newMessageRecieved = true;
       const currentChat = this.chatSubject.getValue();
       this.chatSubject.next([
         ...currentChat,
         {
-          id: message.id,
-          senderId: message.senderId,
-          receiverId: message.receiverId,
-          messageText: message.messageText,
-          createdAt: message.createdAt,
-          isRead: message.isRead,
+          id: message.Id,
+          senderId: message.SenderId,
+          receiverId: message.ReceiverId,
+          messageText: message.MessageText,
+          createdAt: message.CreatedAt,
+          isRead: message.IsRead,
         },
       ]);
+      this.cdr.detectChanges();
+      // Scroll to the bottom of the chatbox
+      setTimeout(() => {
+        this.scrollToBottom();
+      }, 0);
     });
 
     this.messagingService.getActiveUser().subscribe(user => {
@@ -142,7 +149,7 @@ export class ChatboxtabComponent implements OnInit, AfterViewInit {
 
   onScrollUp(event: any): void {
     const scrollTop = event.target.scrollTop;
-    if (scrollTop === 0 && !this.isLoading) {
+    if (scrollTop === 0 && !this.isLoading && this.currentPage < this.totalPages) {
       this.currentPage += 1;
       this.loadPreviousMessages();
     }
@@ -222,6 +229,7 @@ export class ChatboxtabComponent implements OnInit, AfterViewInit {
 
   toggleCollapse(): void {
     this.isCollapsed = !this.isCollapsed;
+    this.newMessageRecieved = false;
     // Scroll to the bottom of the chatbox
     setTimeout(() => {
       this.scrollToBottom();

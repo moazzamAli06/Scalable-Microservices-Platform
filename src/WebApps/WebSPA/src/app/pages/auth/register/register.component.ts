@@ -137,7 +137,6 @@ export class RegisterComponent implements OnDestroy {
   }
 
   onSelectedInterests(interestsIds: string[]): void {
-    console.log('interestsIds', interestsIds);
     this.selectedInterests = interestsIds;
     /* const index = this.selectedInterests.findIndex(x => x === interest.id);
     if (index === -1) {

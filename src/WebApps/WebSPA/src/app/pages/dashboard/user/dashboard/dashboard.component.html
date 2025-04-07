@@ -15,11 +15,10 @@
   @for (user of userProfiles; track $index) {
   <div class="user-profile">
     <app-user-profile
-      [name]="user.name"
-      [designation]="user.businessCompanyPosition"
-      [description]="user.bio"
-      [imageUrl]="user.imageUrl"
+      [user]="user"
       [buttonLabel]="'Connect'"
+      [isLoading]="btnLoadingState[user.id]"
+      (onConnect)="sendInvite(user.id)"
     ></app-user-profile>
   </div>
   }

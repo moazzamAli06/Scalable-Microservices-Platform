@@ -1,19 +1,22 @@
 <div class="mb-4 mt-5 text-lg">
   <span class="active me-4">Personal information</span>
+  @if(businessCompanyId){
   <a
     class="me-4 inline-block text-black/50"
     [routerLink]="businessCompanyId ? ['/settings/edit-business', businessCompanyId] : ['/settings/add-business']"
     >Business company</a
   >
+  } @if(holdingCompanyId){
   <a
     class="inline-block text-black/50"
     [routerLink]="holdingCompanyId ? ['/settings/edit-holding', holdingCompanyId] : ['/settings/add-holding']"
     >Holding company</a
   >
+  }
 </div>
-<div class="grid grid-cols-1 gap-4 md:grid-cols-[auto_1fr]">
+<div class="grid grid-cols-2 gap-3 md:grid-cols-[auto_2fr]">
   <div class="w-auto py-4 md:w-72">
-    <div class="relative max-w-60 bg-slate-100 py-6">
+    <div class="relative bg-slate-100 py-6">
       <img
         [src]="userProfileImage ? userProfileImage : 'assets/images/user-placeholder.svg'"
         [alt]=""
@@ -67,7 +70,7 @@
   <div class="p-4">
     <form [formGroup]="profileForm" (ngSubmit)="onSubmit()">
       <app-card [class]="'h-full text-sm bg-slate-100'">
-        <div class="grid grid-cols-1 gap-4 lg:grid-cols-2">
+        <div class="grid grid-cols-1 sm:gap-6 md:gap-36 lg:grid-cols-2">
           <div class="flex w-full flex-col gap-4 text-left">
             <app-input
               [name]="'name'"
@@ -75,12 +78,12 @@
               [label]="'auth.signup.form.name' | translate"
               [type]="'text'"
             ></app-input>
-            <app-input
+            <!-- <app-input
               [name]="'headline'"
               formControlName="headline"
               [label]="'auth.profile.form.headline' | translate"
               [type]="'text'"
-            ></app-input>
+            ></app-input> -->
             <app-input
               [name]="'email'"
               formControlName="email"
@@ -125,6 +128,14 @@
                 ></app-view-toggle>
               </div>
             </app-input>
+            <app-input
+              class="w-full"
+              [name]="'bio'"
+              formControlName="bio"
+              [label]="'auth.profile.form.about' | translate"
+              [type]="'textarea'"
+              [rows]="4"
+            />
           </div>
           <div class="flex w-full flex-col gap-4 text-left">
             <app-input
@@ -152,15 +163,6 @@
               [type]="'text'"
             />
           </div>
-        </div>
-        <div class="mt-4 flex w-full flex-col">
-          <app-input
-            class="w-full"
-            [name]="'bio'"
-            formControlName="bio"
-            [label]="'auth.profile.form.about' | translate"
-            [type]="'textarea'"
-          />
         </div>
       </app-card>
       <div class="mt-4 flex flex-row items-center justify-end gap-2 text-right align-middle">

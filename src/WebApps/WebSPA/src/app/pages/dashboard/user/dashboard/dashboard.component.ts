@@ -7,10 +7,12 @@ import { AdvisorComponent } from '../advisor/advisor.component';
 import { CommunityComponent } from '../community/community.component';
 import { ResourcesComponent } from '../resources/resources.component';
 import { UserProfileComponent } from '../user-profile/user-profile.component';
-import { NetworkService } from '@lib/services';
+import { ErrorHandlerService, MessagingService, NetworkService } from '@lib/services';
 import { Subject, takeUntil } from 'rxjs';
-import { NetworkItem } from '@lib/interfaces';
+import { ConnectedUser, InvitePayload, NetworkItem } from '@lib/interfaces';
 import { CommunicationCenterComponent } from '@pages/dashboard/advisor/communication-center/communication-center.component';
+import { ButtonComponent } from '@lib/components/shared/button/button.component';
+import { TranslateModule } from '@ngx-translate/core';
 
 @Component({
   selector: 'app-dashboard',
@@ -23,6 +25,8 @@ import { CommunicationCenterComponent } from '@pages/dashboard/advisor/communica
     CommunicationCenterComponent,
     NewAssignedUserComponent,
     EntrepreneurComponent,
+    ButtonComponent,
+    TranslateModule,
   ],
   templateUrl: './dashboard.component.html',
   styleUrl: './dashboard.component.css',
@@ -31,8 +35,13 @@ export class DashboardComponent implements OnInit, OnDestroy {
   userRole = storage.getUserRole();
   userRoles = UserRole;
   userProfiles: NetworkItem[] = [];
+  btnLoadingState: Record<string, boolean> = {}; // Track loading by user ID
   destroy$ = new Subject<void>();
-  constructor(private _networkService: NetworkService) {}
+  constructor(
+    private _networkService: NetworkService,
+    private _errorHandler: ErrorHandlerService,
+    private _messagingService: MessagingService,
+  ) {}
 
   ngOnInit(): void {
     this.getUnconnectedUsers();
@@ -52,6 +61,94 @@ export class DashboardComponent implements OnInit, OnDestroy {
           this.userProfiles = response.data as unknown as NetworkItem[];
         }
       });
+  }
+
+  sendInvite(userId: string): void {
+    this.btnLoadingState[userId] = true;
+    const payload: InvitePayload = {
+      senderId: storage.getUserId(),
+      receiverId: userId,
+      isAccepted: false,
+    };
+    this._networkService
+      .sendInvite(payload)
+      .pipe(takeUntil(this.destroy$))
+      .subscribe({
+        next: response => {
+          if (response) {
+            /* this._errorHandler.showMessage({ severity: 'success', summary: '', detail: response.message });
+            this.userProfiles.map(u => {
+              if (userId === u.id) {
+                u.status = 2;
+              }
+            }); */
+            this.getUnconnectedUsers();
+            this.btnLoadingState[userId] = false;
+          }
+        },
+        error: err => {
+          this.btnLoadingState[userId] = false;
+          this._errorHandler.showMessage({ severity: 'error', summary: '', detail: err.message });
+        },
+      });
+  }
+
+  accept(userId: string): void {
+    this.btnLoadingState[userId] = true;
+    const payload: InvitePayload = {
+      senderId: userId,
+      receiverId: storage.getUserId(),
+      isAccepted: true,
+    };
+    this._networkService
+      .acceptInvite(payload)
+      .pipe(takeUntil(this.destroy$))
+      .subscribe({
+        next: response => {
+          if (response.success) {
+            this._errorHandler.showMessage({ severity: 'success', summary: '', detail: response.message });
+            this.getUnconnectedUsers();
+            this.btnLoadingState[userId] = false;
+          }
+        },
+        error: err => {
+          this.btnLoadingState[userId] = false;
+          this._errorHandler.showMessage({ severity: 'error', summary: '', detail: err.message });
+        },
+      });
+  }
+
+  reject(userId: string): void {
+    this.btnLoadingState[userId] = true;
+    const payload: InvitePayload = {
+      senderId: userId,
+      receiverId: storage.getUserId(),
+      isAccepted: false,
+    };
+    this._networkService
+      .rejectInvite(payload)
+      .pipe(takeUntil(this.destroy$))
+      .subscribe({
+        next: response => {
+          if (response.success) {
+            this._errorHandler.showMessage({ severity: 'success', summary: '', detail: response.message });
+            this.userProfiles.map(u => {
+              if (userId === u.id) {
+                u.status = 0;
+              }
+            });
+            this.btnLoadingState[userId] = false;
+          }
+        },
+        error: err => {
+          this.btnLoadingState[userId] = false;
+          this._errorHandler.showMessage({ severity: 'error', summary: '', detail: err.message });
+        },
+      });
+  }
+
+  openChat(user: ConnectedUser): void {
+    this._messagingService.setActiveUser(user);
   }
 
   ngOnDestroy(): void {

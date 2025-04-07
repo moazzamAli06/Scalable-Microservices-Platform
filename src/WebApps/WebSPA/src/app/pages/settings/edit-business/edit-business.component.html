@@ -1,15 +1,17 @@
 <div class="mb-4 mt-5 text-lg">
   <a class="me-4 inline-block text-black/50" [routerLink]="'/settings/edit-profile'">Personal information</a>
   <span class="active me-4">Business company</span>
+  @if(holdingCompanyId){
   <a
     class="me-4 inline-block text-black/50"
     [routerLink]="holdingCompanyId ? ['/settings/edit-holding', holdingCompanyId] : ['/settings/add-holding']"
     >Holding company</a
   >
+  }
 </div>
-<div class="grid grid-cols-1 gap-4 md:grid-cols-[auto_1fr]">
+<div class="grid grid-cols-2 gap-3 md:grid-cols-[auto_2fr]">
   <div class="w-auto py-4 md:w-72">
-    <div class="relative max-w-60 bg-slate-100 py-6">
+    <div class="relative bg-slate-100 py-6">
       <img
         [src]="companyProfileImage ? companyProfileImage : 'assets/images/company-placeholder.svg'"
         alt="company Profile"
@@ -57,7 +59,7 @@
   <div class="p-4">
     <form [formGroup]="businessForm" (ngSubmit)="onSubmit()">
       <app-card [class]="'h-full text-sm bg-slate-100'">
-        <div class="grid grid-cols-1 gap-4 lg:grid-cols-2">
+        <div class="grid grid-cols-1 sm:gap-6 md:gap-36 lg:grid-cols-2">
           <div class="flex w-full flex-col gap-4 text-left">
             <app-input
               [name]="'name'"
@@ -70,51 +72,7 @@
               formControlName="position"
               [label]="'auth.profile.businessForm.position' | translate"
               [type]="'text'"
-            ></app-input>
-            <app-input
-              [name]="'email'"
-              formControlName="email"
-              [readOnly]="true"
-              [label]="'auth.signup.form.email' | translate"
-              [type]="'text'"
-            >
-              <div class="absolute inset-y-0 right-1 flex items-center">
-                <!-- <app-view-toggle
-                [class]="'shadow-none'"
-                [for]="sensitiveFields.Email"
-                (optionSelected)="onSelectedOption($event)"
-                [selectedOption]="userData?.emailVisibility ?? -1"
-                [dropdownClass]="'text-left'"
-              ></app-view-toggle> -->
-              </div>
-            </app-input>
-            <app-input
-              [name]="'phoneNo'"
-              formControlName="phoneNo"
-              [label]="'auth.profile.form.phone' | translate"
-              [type]="'number'"
-              class="phone-number-input"
-            >
-              <div class="absolute inset-y-0 flex items-center">
-                <select
-                  formControlName="countryCode"
-                  class="light h-full rounded-lg rounded-r-none border-0 bg-primary text-light outline-none focus:border-none focus:outline-none focus:ring-0 active:border-none active:outline-none active:ring-0"
-                >
-                  <option value="+45">+45</option>
-                  <option value="+92">+92</option>
-                  <option value="+93">+93</option>
-                </select>
-              </div>
-              <div class="absolute inset-y-0 right-1 flex items-center">
-                <!-- <app-view-toggle
-                [class]="'shadow-none'"
-                (optionSelected)="onSelectedOption($event)"
-                [for]="sensitiveFields.PhoneNumber"
-                [selectedOption]="userData?.phoneNumberVisibility ?? -1"
-                [dropdownClass]="'text-left'"
-              ></app-view-toggle> -->
-              </div>
-            </app-input>
+            />
             <app-input
               [name]="'address'"
               formControlName="address"
@@ -152,6 +110,30 @@
               <label for="float-label">{{ 'auth.profile.businessForm.country' | translate }}</label>
             </p-floatLabel>
             <app-input
+              [name]="'phoneNumber'"
+              formControlName="phoneNumber"
+              [label]="'auth.profile.form.phone' | translate"
+              [type]="'number'"
+              class="phone-number-input"
+            >
+              <div class="absolute inset-y-0 flex items-center">
+                <select
+                  formControlName="countryCode"
+                  class="light h-full rounded-lg rounded-r-none border-0 bg-primary text-light outline-none focus:border-none focus:outline-none focus:ring-0 active:border-none active:outline-none active:ring-0"
+                >
+                  <option value="+45">+45</option>
+                  <option value="+92">+92</option>
+                  <option value="+93">+93</option>
+                </select>
+              </div>
+            </app-input>
+            <app-input
+              [name]="'email'"
+              formControlName="email"
+              [label]="'auth.signup.form.email' | translate"
+              [type]="'text'"
+            />
+            <app-input
               [name]="'websiteUrl'"
               formControlName="websiteUrl"
               [label]="'auth.profile.businessForm.website' | translate"
@@ -159,6 +141,14 @@
             ></app-input>
           </div>
           <div class="flex w-full flex-col gap-4 text-left">
+            <app-input
+              class="w-full"
+              [name]="'companyDescription'"
+              formControlName="companyDescription"
+              [label]="'Company Description' | translate"
+              [type]="'textarea'"
+              [rows]="4"
+            />
             <p-floatLabel>
               <p-multiSelect
                 [options]="industries"
@@ -171,7 +161,7 @@
               />
               <label for="float-label">{{ 'auth.profile.businessForm.industory' | translate }}</label>
             </p-floatLabel>
-            @if(showServices){
+            <!-- @if(showServices){
             <p-floatLabel>
               <p-multiSelect
                 [options]="services"
@@ -186,7 +176,7 @@
               />
               <label for="float-label">{{ 'auth.profile.businessForm.services' | translate }}</label>
             </p-floatLabel>
-            }
+            } -->
           </div>
         </div>
       </app-card>

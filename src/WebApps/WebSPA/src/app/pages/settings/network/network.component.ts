@@ -10,7 +10,7 @@ import { TranslateModule } from '@ngx-translate/core';
 import { ConnectedUser, Filter, InvitePayload, NetworkItem, NetworkPayload } from '@lib/interfaces';
 import { DropdownModule } from 'primeng/dropdown';
 import { SearchType, SortingType } from '@lib/enums/network.enum';
-import { Subject, takeUntil } from 'rxjs';
+import { debounceTime, distinctUntilChanged, Subject, switchMap, takeUntil } from 'rxjs';
 import { MessagingService, NetworkService } from '@lib/services';
 import { storage } from '@lib/utils';
 import { SkeletonLoaderComponent } from '@lib/components/shared/skeleton-loader/skeleton-loader.component';
@@ -36,9 +36,9 @@ import { UserRole } from '@lib/enums/user-role.enum';
 })
 export class NetworkComponent implements OnDestroy, OnInit {
   sortingOptions = [
-    { name: 'Alphabetical desc', code: SortingType.AlphabeticDesc },
-    { name: 'Alphabetical asc', code: SortingType.AlphabeticAsc },
-    { name: 'Recently added', code: SortingType.RecentlyAdded },
+    { name: 'Descending', code: SortingType.AlphabeticDesc },
+    { name: 'Ascending', code: SortingType.AlphabeticAsc },
+    { name: 'Joined', code: SortingType.RecentlyAdded },
   ];
   isLoading = true;
   searchType = SearchType;
@@ -60,6 +60,7 @@ export class NetworkComponent implements OnDestroy, OnInit {
   userRoles = UserRole;
   userRole = storage.getUserRole();
   private destroy$ = new Subject<void>();
+  private searchSubject = new Subject<NetworkPayload>();
 
   constructor(
     private _networkService: NetworkService,
@@ -69,6 +70,7 @@ export class NetworkComponent implements OnDestroy, OnInit {
   onPageChange(page: number): void {
     this.currentPage = page;
     this.getNetworks();
+    this.searchSubject.next(this.getPayload());
   }
 
   onFilterChange(filter: Filter[]): void {
@@ -79,11 +81,47 @@ export class NetworkComponent implements OnDestroy, OnInit {
     if (this.userRole === this.userRoles.Advisor) {
       this.networkType = SearchType.Entrepreneur;
     }
+    this.searchSubject
+      .pipe(
+        debounceTime(300),
+        distinctUntilChanged(),
+        switchMap(query => {
+          this.isLoading = true;
+          this.search = query.query || '';
+          if (this.networkType === SearchType.Entrepreneur) {
+            return this._networkService.getAdvisorEntrepreneurs(this.getPayload());
+          } else {
+            return this._networkService.getNetwork(this.getPayload());
+          }
+        }),
+        takeUntil(this.destroy$),
+      )
+      .subscribe({
+        next: response => {
+          if (response.success) {
+            this.networkRecords = response.data.data;
+            this.totalItems = response.data.totalRecords;
+            this.currentPage = response.data.pageNumber;
+            this.totalPages = Math.ceil(this.totalItems / this.itemsPerPage);
+            this.isLoading = false;
+          }
+          this.isLoading = false;
+        },
+        error: err => {
+          this.isLoading = false;
+          this.networkRecords = [];
+          this._errorHandler.showMessage({ severity: 'error', summary: '', detail: err.message });
+        },
+      });
     this.getNetworks();
   }
 
   getNetworks(): void {
-    const payload: NetworkPayload = {
+    this.searchSubject.next(this.getPayload());
+  }
+
+  private getPayload(): NetworkPayload {
+    return {
       userId: storage.getUserId(),
       pageNumber: this.currentPage,
       pageSize: this.itemsPerPage,
@@ -91,46 +129,6 @@ export class NetworkComponent implements OnDestroy, OnInit {
       searchType: this.networkType,
       orderType: this.selectedSort.code,
     };
-    this.isLoading = true;
-    if (this.networkType === this.searchType.Entrepreneur) {
-      this._networkService
-        .getAdvisorEntrepreneurs(payload)
-        .pipe(takeUntil(this.destroy$))
-        .subscribe({
-          next: response => {
-            if (response.success) {
-              this.networkRecords = response.data.data;
-              this.totalItems = response.data.totalRecords;
-              this.currentPage = response.data.pageNumber;
-              this.totalPages = Math.ceil(this.totalItems / this.itemsPerPage);
-              this.isLoading = false;
-            }
-          },
-          error: err => {
-            this.isLoading = false;
-            this._errorHandler.showMessage({ severity: 'error', summary: '', detail: err.message });
-          },
-        });
-    } else {
-      this._networkService
-        .getNetwork(payload)
-        .pipe(takeUntil(this.destroy$))
-        .subscribe({
-          next: response => {
-            if (response.success) {
-              this.networkRecords = response.data.data;
-              this.totalItems = response.data.totalRecords;
-              this.currentPage = response.data.pageNumber;
-              this.totalPages = Math.ceil(this.totalItems / this.itemsPerPage);
-              this.isLoading = false;
-            }
-          },
-          error: err => {
-            this.isLoading = false;
-            this._errorHandler.showMessage({ severity: 'error', summary: '', detail: err.message });
-          },
-        });
-    }
   }
 
   sendInvite(userId: string): void {
@@ -228,12 +226,20 @@ export class NetworkComponent implements OnDestroy, OnInit {
     this.currentPage = 1;
     this.search = '';
     this.networkType = type;
+    this.searchSubject.next(this.getPayload());
     this.getNetworks();
   }
 
   onSort(event: any): void {
     this.selectedSort = event.value;
+    this.searchSubject.next(this.getPayload());
     this.getNetworks();
+  }
+
+  onSearchInput(event: Event): void {
+    const input = (event.target as HTMLInputElement).value.trim();
+    this.search = input;
+    this.searchSubject.next(this.getPayload());
   }
 
   ngOnDestroy(): void {

@@ -1,15 +1,28 @@
 <div class="user-profile-card">
   <div class="flex items-start justify-center gap-4">
-    <img
-      [src]="imageUrl ? imageUrl : 'assets/images/user-placeholder.svg'"
-      alt="Profile Picture"
-      class="profile-picture"
-    />
+    <a [routerLink]="['/settings/user', user.id]">
+      <img
+        [src]="
+          user.imageUrl && common.shouldShowImage(user, true) ? user.imageUrl : 'assets/images/user-placeholder.svg'
+        "
+        alt="Profile Picture"
+        class="profile-picture"
+      />
+    </a>
     <div class="user-info">
-      <h3 class="mb-0" style="color: #204c93">{{ name }}</h3>
-      <p class="designation mb-3" style="color: #202020">{{ designation }}</p>
-      <p class="description" style="color: #202020">{{ description }}</p>
+      <a [routerLink]="['/settings/user', user.id]"
+        ><h3 class="mb-0 text-primary">{{ user.name }}</h3></a
+      >
+      <p class="designation mb-3">{{ user.businessCompanyPosition }}</p>
+      <p class="description">{{ user.bio }}</p>
     </div>
   </div>
-  <button class="action-button font-semibold">{{ buttonLabel }}</button>
+  <app-button
+    [class]="'py-2 px-4 font-semibold text-sm rounded-lg btn-primary'"
+    [type]="'button'"
+    [isLoading]="isLoading"
+    [text]="buttonLabel"
+    [dataCy]="'connect-button'"
+    (click)="connect()"
+  />
 </div>

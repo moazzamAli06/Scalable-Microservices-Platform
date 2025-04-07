@@ -88,6 +88,9 @@ p-messages.p-element {
 
 .p-multiselect-token {
   margin-bottom: 0.5rem;
+  border-radius: 5px;
+  color: #000;
+  background: #ddd;
 }
 
 .p-multiselect-token-label {

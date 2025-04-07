@@ -1,3 +1,4 @@
+@if(!(isAuthenticated$ | async)){
 <main>
   <app-auth-header></app-auth-header>
   <div class="container flex max-w-[500px] flex-col items-center justify-center pt-10 text-center">
@@ -89,3 +90,4 @@
     </p>
   </div>
 </main>
+}

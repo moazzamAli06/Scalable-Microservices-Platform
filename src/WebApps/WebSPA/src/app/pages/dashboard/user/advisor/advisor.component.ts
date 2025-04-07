@@ -1,9 +1,11 @@
 import { CommonModule } from '@angular/common';
 import { AfterViewInit, Component, ElementRef, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { RouterModule } from '@angular/router';
 import { UserRole } from '@lib/enums/user-role.enum';
 import { Message, MessagePayload, NetworkChatPayload, NetworkItem, UserProfile } from '@lib/interfaces';
 import { ErrorHandlerService, MessagingService, SignalrService, UserService } from '@lib/services';
+import { common } from '@lib/utils';
 import { storage } from '@lib/utils/storage/storage.utils';
 import moment from 'moment';
 import { BehaviorSubject, map, Subject, takeUntil } from 'rxjs';
@@ -11,17 +13,18 @@ import { BehaviorSubject, map, Subject, takeUntil } from 'rxjs';
 @Component({
   selector: 'app-advisor',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, RouterModule],
   templateUrl: './advisor.component.html',
   styleUrls: ['./advisor.component.css'],
 })
 export class AdvisorComponent implements OnInit, OnDestroy, AfterViewInit {
   private destroy$ = new Subject<void>();
-  advisorDetails: UserProfile | null = null;
+  advisorDetails: NetworkItem | null = null;
   isLoading = false;
   currentPage = 1;
   itemsPerPage = 12;
   totalItems = 0;
+  commonUtils = common;
   userRoles = UserRole;
   userRole = storage.getUserRole();
   totalPages = Math.ceil(this.totalItems / this.itemsPerPage);
@@ -74,6 +77,7 @@ export class AdvisorComponent implements OnInit, OnDestroy, AfterViewInit {
   ) {}
 
   ngOnInit() {
+    this.receiveMessages();
     this.userService.user$
       .pipe(
         takeUntil(this.destroy$), // Cleanup when the component is destroyed
@@ -86,7 +90,7 @@ export class AdvisorComponent implements OnInit, OnDestroy, AfterViewInit {
             .pipe(takeUntil(this.destroy$))
             .subscribe(advisor => {
               if (advisor.success) {
-                this.advisorDetails = advisor.data as unknown as UserProfile;
+                this.advisorDetails = advisor.data as unknown as NetworkItem;
               }
             });
           this.getMessages(user.advisorId);
@@ -100,14 +104,17 @@ export class AdvisorComponent implements OnInit, OnDestroy, AfterViewInit {
       this.chatSubject.next([
         ...currentChat,
         {
-          id: message.id,
-          senderId: message.senderId,
-          receiverId: message.receiverId,
-          messageText: message.messageText,
-          createdAt: message.createdAt,
-          isRead: message.isRead,
+          id: message.Id,
+          senderId: message.SenderId,
+          receiverId: message.ReceiverId,
+          messageText: message.MessageText,
+          createdAt: message.CreatedAt,
+          isRead: message.IsRead,
         },
       ]);
+      setTimeout(() => {
+        this.scrollToBottom();
+      }, 0);
     });
   }
 
@@ -195,7 +202,7 @@ export class AdvisorComponent implements OnInit, OnDestroy, AfterViewInit {
 
   onScrollUp(event: any): void {
     const scrollTop = event.target.scrollTop;
-    if (scrollTop === 0 && !this.isLoading) {
+    if (scrollTop === 0 && !this.isLoading && this.currentPage < this.totalPages) {
       this.currentPage += 1;
       this.loadPreviousMessages();
     }

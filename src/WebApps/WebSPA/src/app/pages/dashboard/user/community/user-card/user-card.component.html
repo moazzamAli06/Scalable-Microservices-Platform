@@ -1,20 +1,23 @@
 <div class="user-card">
-  <a [routerLink]="['/settings/user', user?.id]">
-    <img [src]="user?.imageUrl ? user?.imageUrl : 'assets/images/user-placeholder.svg'" [alt]="user?.name" />
+  <a [routerLink]="['/settings/user', user.id]">
+    <img
+      [src]="user.imageUrl && common.shouldShowImage(user, true) ? user.imageUrl : 'assets/images/user-placeholder.svg'"
+      [alt]="user.name"
+    />
   </a>
   <div class="user-info">
-    <a [routerLink]="['/settings/user', user?.id]">
-      <h6 class="capitalize">{{ user?.name }}</h6></a
+    <a [routerLink]="['/settings/user', user.id]">
+      <h6 class="capitalize">{{ user.name }}</h6></a
     >
     <p>
-      {{ user?.headline || user?.businessCompanyPosition }}
-      <a href="#" *ngIf="user?.businessCompanyName">at {{ user?.businessCompanyName }}</a>
+      {{ user.headline || user.businessCompanyPosition }}
+      <a href="#" *ngIf="user.businessCompanyName">at {{ user.businessCompanyName }}</a>
     </p>
 
     @if (advisorDashboard) {
     <app-button
       [text]="'Send welcome message!'"
-      (click)="openChat(user)"
+      (click)="openChat(user, true)"
       [type]="'button'"
       [dataCy]="'chat-button'"
       [class]="'py-1 text-xs underline text-left bg-transparent rounded-lg text-primary'"
@@ -23,48 +26,46 @@
   </div>
   @if(!advisorDashboard) { @if(searchType === 1 || searchType === null) {
   <app-button
-    [text]="'Chat'"
+    [text]="'Message'"
     (click)="openChat(user)"
     [type]="'button'"
     [dataCy]="'chat-button'"
     [class]="
-      'py-1 px-4 font-semibold text-sm outline outline-1 outline-primary bg-transparent rounded-lg text-primary btn-primary'
+      'py-2 px-4 font-semibold text-sm border border-1 border-primary bg-transparent rounded-lg text-primary btn-primary'
     "
-  />}@else{ @if(user?.status === 3) {
+  />}@else{ @if(user.status === 3) {
   <div class="mt-2 flex items-center gap-2">
     <app-button
       [text]="'Accept'"
       [type]="'button'"
       [isLoading]="isLoading"
       [dataCy]="'signup-button'"
-      (click)="accept(user?.id)"
+      (click)="accept(user.id)"
       [class]="'py-2 px-4 font-semibold text-sm rounded-xl text-white btn-primary'"
     />
     <span
       class="icon-[maki--cross] cursor-pointer text-primary"
       style="width: 15px; height: 15px"
-      (click)="reject(user?.id)"
+      (click)="reject(user.id)"
     ></span>
   </div>
-  }@else if(user?.status === 2){
+  }@else if(user.status === 2){
   <app-button
     [text]="'auth.profile.network.invited' | translate"
     [type]="'button'"
     [disabled]="true"
     [isLoading]="isLoading"
     [dataCy]="'signup-button'"
-    [class]="
-      'py-1 px-4 font-semibold rounded-lg text-sm text-gray outline-1 outline outline-gray btn-primary bg-white/0'
-    "
+    [class]="'py-2 px-4 font-semibold rounded-lg text-sm text-gray border-1 border border-gray btn-primary bg-white/0'"
   />
   }@else {
   <app-button
     [text]="'Connect'"
-    (click)="connect(user?.id)"
+    (click)="connect(user.id)"
     [isLoading]="isLoading"
     [type]="'button'"
     [dataCy]="'connect-button'"
-    [class]="'py-1 px-4 font-semibold text-sm rounded-lg text-white btn-primary'"
+    [class]="'py-2 px-4 font-semibold text-sm rounded-lg text-white btn-primary'"
   />
   } } }
 </div>

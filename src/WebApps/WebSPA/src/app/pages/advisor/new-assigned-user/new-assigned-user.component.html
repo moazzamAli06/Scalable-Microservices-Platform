@@ -1,114 +1,55 @@
-<!-- First Section -->
-<div class="new-assigned-user-count-section mb-5 rounded-lg bg-white">
-  <div class="p-5">
-    <div
-      class="flex transition-all duration-300"
-      [ngClass]="{ 'flex-col justify-start': !isExpanded, 'mb-5 flex-row justify-between': isExpanded }"
-    >
-      <div class="pb-2 text-lg font-semibold">New assigned users</div>
-      <div
-        class="font-semibold transition-all duration-300"
-        [ngClass]="{ 'text-5xl': !isExpanded, 'text-3xl': isExpanded }"
-      >
-        {{ totalRecords > 0 ? totalRecords.toString().padStart(2, '0') : 0 }}
+<div class="new-assigned-user-count-section mb-7">
+  <h5 class="mb-2 text-2xl font-semibold text-primary">New assigned users</h5>
+
+  <div class="rounded-lg bg-white p-2">
+    <!-- All and Unread Buttons with Gray Line -->
+    <div class="relative pb-2">
+      <div class="relative flex justify-between border-b border-[#8A8E95] border-opacity-50 py-2">
+        <!-- Premium Tab -->
+        <button
+          (click)="setTab(1)"
+          [class.active-tab]="activeTab === 1"
+          class="w-1/2 text-sm transition-all duration-300"
+          [ngClass]="activeTab === 1 ? 'text-dark' : 'text-[#8A8E95]'"
+        >
+          Premium ({{ premiumUsers.length > 0 ? premiumUsers.length.toString().padStart(2, '0') : 0 }})
+        </button>
+
+        <!-- Freemium Tab -->
+        <button
+          (click)="setTab(0)"
+          [class.active-tab]="activeTab === 0"
+          class="w-1/2 text-sm transition-all duration-300"
+          [ngClass]="activeTab === 0 ? 'text-dark' : 'text-[#8A8E95]'"
+        >
+          Freemium ({{ freemiumUsers.length > 0 ? freemiumUsers.length.toString().padStart(2, '0') : 0 }})
+        </button>
+
+        <!-- Active Tab Indicator -->
+        <div
+          class="absolute -bottom-[2px] h-1 rounded-full bg-[#204c93] transition-all duration-300"
+          [ngStyle]="{ left: activeTab === 1 ? '0' : '50%', width: '50%' }"
+        ></div>
       </div>
     </div>
 
-    <!-- Content with transition -->
-    <div
-      class="overflow-hidden transition-[max-height] duration-300 ease-in-out"
-      [ngClass]="{ 'max-h-0': !isExpanded, 'max-h-96': isExpanded }"
-    >
-      <div class="mb-5 rounded-lg bg-white">
-        <p-accordion (activeIndexChange)="activeIndexChange($event)" [activeIndex]="activeIndex">
-          <p-accordionTab>
-            <ng-template pTemplate="header">
-              <div class="flex w-full flex-col">
-                <div class="flex items-center justify-between pb-1">
-                  <h6 class="text-base font-normal text-black">Premium</h6>
-                  <p class="text-base font-normal text-black">
-                    {{ premiumUsers.length > 0 ? premiumUsers.length.toString().padStart(2, '0') : 0 }}
-                  </p>
-                  <div class="text-primary">
-                    <button class="text-blue-600 flex w-full items-center justify-center font-medium">
-                      See users
-                      <svg
-                        class="ml-1 h-4 w-4"
-                        fill="none"
-                        stroke="currentColor"
-                        [class.rotate-180]="activeIndex === 0"
-                        stroke-width="2"
-                        viewBox="0 0 24 24"
-                      >
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"></path>
-                      </svg>
-                    </button>
-                  </div>
-                </div>
-                <div class="mx-auto mt-2 w-11/12 border-b border-[#8A8E95]"></div>
-              </div>
-            </ng-template>
-            @if(premiumUsers.length > 0) {
-            <div class="m-0 max-h-44 overflow-y-auto">
-              @for (user of premiumUsers; track $index) {
-              <app-user-card [user]="user" [advisorDashboard]="true" />
-              }
-            </div>
-            }
-          </p-accordionTab>
-          <p-accordionTab>
-            <ng-template pTemplate="header">
-              <div class="flex w-full flex-col">
-                <div class="flex items-center justify-between pb-1">
-                  <h6 class="text-base font-normal text-black">Freemium</h6>
-                  <p class="text-base font-normal text-black">
-                    {{ freemiumUsers.length > 0 ? freemiumUsers.length.toString().padStart(2, '0') : 0 }}
-                  </p>
-                  <div class="text-primary">
-                    <button class="text-blue-600 flex w-full items-center justify-center font-medium">
-                      See users
-                      <svg
-                        class="ml-1 h-4 w-4"
-                        fill="none"
-                        stroke="currentColor"
-                        [class.rotate-180]="activeIndex === 1"
-                        stroke-width="2"
-                        viewBox="0 0 24 24"
-                      >
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"></path>
-                      </svg>
-                    </button>
-                  </div>
-                </div>
-                <div class="mx-auto mt-2 w-11/12 border-b border-[#8A8E95]"></div>
-              </div>
-            </ng-template>
-            @if(freemiumUsers.length > 0) {
-            <div class="m-0 max-h-44 overflow-y-auto">
-              @for (user of freemiumUsers; track $index) {
-              <app-user-card [user]="user" [advisorDashboard]="true" />
-              }
-            </div>
-            }
-          </p-accordionTab>
-        </p-accordion>
+    <!-- User List -->
+    <div>
+      @if(premiumUsers.length > 0 && activeTab === 1) {
+      <div class="m-0 max-h-44 overflow-y-auto">
+        @for (user of premiumUsers; track $index) {
+        <app-user-card [user]="user" [advisorDashboard]="true" />
+        }
       </div>
+      }@else if (activeTab === 0 && freemiumUsers.length > 0) { @for (user of freemiumUsers; track $index) {
+      <div class="m-0 max-h-44 overflow-y-auto">
+        <app-user-card [user]="user" [advisorDashboard]="true" />
+      </div>
+      } } @else {
+      <div class="flex min-h-28 flex-col items-center justify-center">
+        <small class="mb-2 text-center"> No users in your network right now. </small>
+      </div>
+      }
     </div>
-  </div>
-  <!-- Toggle Button -->
-  <div class="rounded-b-lg bg-[#5793F2] bg-opacity-10 p-2 text-center text-primary">
-    <button class="text-blue-600 flex w-full items-center justify-center font-medium" (click)="toggleSection()">
-      Users breakdown
-      <svg
-        class="ml-1 h-6 w-4 transition-transform duration-300"
-        [class.rotate-180]="isExpanded"
-        fill="none"
-        stroke="currentColor"
-        stroke-width="2"
-        viewBox="0 0 24 24"
-      >
-        <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"></path>
-      </svg>
-    </button>
   </div>
 </div>
