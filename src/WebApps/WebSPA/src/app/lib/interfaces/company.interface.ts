@@ -27,5 +27,5 @@ export interface Company {
   isActive: boolean;
   companyType: number;
   companyIndustries: CompanyIndustry[];
-  companyDescription: string;
+  description: string;
 }
