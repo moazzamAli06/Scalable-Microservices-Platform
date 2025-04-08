@@ -75,6 +75,12 @@ export class AdvisorChatboxComponent {
 
   ngOnInit(): void {
     // Listen to events from the Network Hub
+    this.receiveMessage();
+    this.getActiveUser();
+  }
+
+  receiveMessage(): void {
+    // this.chatSubject.next([]);
     this._signalrService.onNetworkEvent('ReceiveMessage', message => {
       const currentChat = this.chatSubject.getValue();
       this.chatSubject.next([
@@ -92,8 +98,6 @@ export class AdvisorChatboxComponent {
         this.scrollToBottom();
       }, 0);
     });
-
-    this.getActiveUser();
   }
 
   getActiveUser(): void {

@@ -51,7 +51,9 @@
           class="mb-5 h-40 w-full rounded-full border-2 border-black/30 object-cover"
         />
         @if(!isPublicProfile){
-        <div class="absolute inset-0 flex h-40 content-end items-end justify-center rounded-full bg-black/50 p-4">
+        <div
+          class="absolute inset-0 flex h-40 content-end items-end justify-center rounded-full bg-gradient-to-t from-black to-50% p-4"
+        >
           @switch (userProfileData.userInfo.profileImageVisibility) { @case (0) {
           <span class="icon-[mdi--lock-outline] size-6 text-white"></span>
           } @case (1) {
@@ -331,6 +333,12 @@
         </span>
         } }
       </div>
+      <!-- @if(userProfileData.businessCompany.description) {
+      <div class="flex flex-wrap gap-2 leading-8">
+        <span class="font-semibold">Description</span>
+        <p class="w-3/4">{{ userProfileData.businessCompany.description }}</p>
+      </div>
+      } -->
     </app-card>
     } @else{
     <app-card

@@ -2,7 +2,7 @@
   class="fixed bottom-0 w-[399px] rounded-t-xl bg-white shadow-lg"
   *ngIf="activeUser"
   [ngClass]="{
-    'right-32': userRole === userRoles.Advisor,
+    'right-24': userRole === userRoles.Advisor,
     'right-[calc(30rem+24px)]': userRole !== userRoles.Advisor
   }"
 >
@@ -61,7 +61,7 @@
           <span>{{ group.label }}</span>
         </div>
         }
-        <div class="flex flex-col p-2" *ngFor="let message of group.messages">
+        <div class="flex flex-col last:mb-2" *ngFor="let message of group.messages">
           <div class="mt-2 flex w-full max-w-xs justify-start space-x-3" *ngIf="message.senderId == activeUser.id">
             <div class="max-w-64">
               <div class="flex flex-col content-end gap-1 rounded-xl bg-white p-3">

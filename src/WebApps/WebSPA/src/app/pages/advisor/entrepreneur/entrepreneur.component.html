@@ -97,8 +97,8 @@
     } @if(users.length === 0) {
     <div class="flex h-96 flex-col items-center justify-center">
       <p class="mb-2 text-center">
-        There is no one in your <br />
-        network right now.
+        Currently there are no <br />
+        {{ searchType === 1 ? 'premium' : 'freemium' }} entrepreneurs assigned to you.
       </p>
     </div>
     }
