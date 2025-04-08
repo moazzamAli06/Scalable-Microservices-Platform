@@ -70,7 +70,7 @@ export class HoldingCompanyComponent implements OnInit, OnDestroy {
       country: ['', Validators.required],
       industry: [[]],
       websiteUrl: ['', formValidations.urlValidator()],
-      companyDescription: [''],
+      description: [''],
     });
   }
 

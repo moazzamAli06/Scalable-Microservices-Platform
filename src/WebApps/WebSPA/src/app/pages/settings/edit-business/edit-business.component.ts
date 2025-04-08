@@ -70,7 +70,7 @@ export class EditBusinessComponent implements OnInit, OnDestroy {
       industry: [[]],
       // services: [[]],
       websiteUrl: ['', formValidations.urlValidator()],
-      companyDescription: [''],
+      description: [''],
     });
   }
 

@@ -42,6 +42,7 @@ namespace UserManagement.Application.Common.Dtos
         public string? PhoneNumber { get; set; }
         public string? ImageUrl { get; set; }
         public int? Position { get; set; }
+        public string? Description { get; set; }
         public string? Address { get; set; }
         public string? Zipcode { get; set; }
         public string? City { get; set; }
@@ -81,7 +82,7 @@ namespace UserManagement.Application.Common.Dtos
     {
         public Guid? CompanyId { get; set; }
         public Guid IndustryId { get; set; }
-        public ICollection<CompanyServiceRequest>? CompanyServices { get; set; }
+        //public ICollection<CompanyServiceRequest>? CompanyServices { get; set; }
     }
     public record CompanyIndustryDto
     {
