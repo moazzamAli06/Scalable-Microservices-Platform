@@ -164,6 +164,7 @@ namespace UserManagement.Infrastructure.Services
                     PhoneNumber = model.PhoneNumber,
                     ImageUrl = model.ImageUrl,
                     Position = model.Position,
+                    Description = model.Description,
                     Address = model.Address,
                     Zipcode = model.Zipcode,
                     City = model.City,
@@ -191,22 +192,22 @@ namespace UserManagement.Infrastructure.Services
                             };
                             companyIndustries.Add(companyIndustry);
 
-                            foreach (var innerItem in item.CompanyServices)
-                            {
-                                // Avoid duplicate tracking
-                                if (!_context.CompanyServices.Any(cs => cs.CompanyId == company.Id
-                                                                        && cs.IndustryId == item.IndustryId
-                                                                        && cs.ServiceId == innerItem.ServiceId))
-                                {
-                                    var companyService = new Domain.Entities.CompanyService
-                                    {
-                                        IndustryId = item.IndustryId,
-                                        CompanyId = company.Id,
-                                        ServiceId = innerItem.ServiceId
-                                    };
-                                    companyServices.Add(companyService);
-                                }
-                            }
+                            //foreach (var innerItem in item.CompanyServices)
+                            //{
+                            //    // Avoid duplicate tracking
+                            //    if (!_context.CompanyServices.Any(cs => cs.CompanyId == company.Id
+                            //                                            && cs.IndustryId == item.IndustryId
+                            //                                            && cs.ServiceId == innerItem.ServiceId))
+                            //    {
+                            //        var companyService = new Domain.Entities.CompanyService
+                            //        {
+                            //            IndustryId = item.IndustryId,
+                            //            CompanyId = company.Id,
+                            //            ServiceId = innerItem.ServiceId
+                            //        };
+                            //        companyServices.Add(companyService);
+                            //    }
+                            //}
                         }
                     }
                 }
@@ -216,8 +217,8 @@ namespace UserManagement.Infrastructure.Services
                 if (companyIndustries.Any())
                     await _context.CompanyIndustries.AddRangeAsync(companyIndustries);
 
-                if (companyServices.Any())
-                    await _context.CompanyServices.AddRangeAsync(companyServices);
+                //if (companyServices.Any())
+                //    await _context.CompanyServices.AddRangeAsync(companyServices);
 
                 await _context.SaveChangesAsync();
                 await transaction.CommitAsync(); // Commit the transaction
@@ -254,6 +255,7 @@ namespace UserManagement.Infrastructure.Services
                 company.Country = model.Country;
                 company.ImageUrl = model.ImageUrl;
                 company.Position = model.Position;
+                company.Description = model.Description;
                 company.Zipcode = model.Zipcode;
                 company.WebsiteUrl = model.WebsiteUrl;
                 company.CompanyType = model.CompanyType == Application.Common.Dtos.CompanyType.Business ? Domain.Entities.CompanyType.Business : Domain.Entities.CompanyType.Holding;
@@ -283,15 +285,15 @@ namespace UserManagement.Infrastructure.Services
                             CompanyId = item.CompanyId,
                             IndustryId = item.IndustryId
                         });
-                        foreach (var innerItem in item.CompanyServices)
-                        {
-                            await _context.CompanyServices.AddAsync(new Domain.Entities.CompanyService
-                            {
-                                CompanyId = innerItem.CompanyId,
-                                IndustryId = item.IndustryId,
-                                ServiceId = innerItem.ServiceId
-                            });
-                        }
+                        //foreach (var innerItem in item.CompanyServices)
+                        //{
+                        //    await _context.CompanyServices.AddAsync(new Domain.Entities.CompanyService
+                        //    {
+                        //        CompanyId = innerItem.CompanyId,
+                        //        IndustryId = item.IndustryId,
+                        //        ServiceId = innerItem.ServiceId
+                        //    });
+                        //}
                     }
                 }
                 await _context.SaveChangesAsync();
