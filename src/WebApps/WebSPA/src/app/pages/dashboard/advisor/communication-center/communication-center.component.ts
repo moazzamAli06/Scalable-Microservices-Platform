@@ -3,12 +3,21 @@ import { CommonModule } from '@angular/common';
 import { Component } from '@angular/core';
 import { RouterModule } from '@angular/router';
 import { SearchType } from '@lib/enums/network.enum';
-import { ConnectedUser, NetworkItem, NetworkPayload } from '@lib/interfaces';
+import { NetworkItem } from '@lib/interfaces';
 import { NetworkService, ErrorHandlerService, MessagingService } from '@lib/services';
 import { storage } from '@lib/utils';
-import { Subject, debounceTime, distinctUntilChanged, switchMap, takeUntil } from 'rxjs';
+import { BehaviorSubject, Subject, debounceTime, distinctUntilChanged, switchMap, takeUntil } from 'rxjs';
 import { UserChatComponent } from './user-chat/user-chat.component';
 import { AdvisorChatboxComponent } from './advisor-chatbox/advisor-chatbox.component';
+
+type TabData = {
+  users: NetworkItem[];
+  currentPage: number;
+  hasMoreData: boolean;
+  totalItems: number;
+  totalPages: number;
+  search: string;
+};
 
 @Component({
   selector: 'app-communication-center',
@@ -23,86 +32,159 @@ export class CommunicationCenterComponent {
     private _errorHandler: ErrorHandlerService,
     private _messagingService: MessagingService,
   ) {}
-  btnLoadingState: Record<string, boolean> = {}; // Track loading by user ID
 
-  isLoading = true;
+  btnLoadingState: Record<string, boolean> = {}; // Track loading by user ID
+  isLoading = false;
   searchType = SearchType.Connections;
-  search = '';
-  users: NetworkItem[] = [];
-  currentPage = 1;
-  hasMoreData = true;
-  itemsPerPage = 12;
-  totalItems = 0; // For example, set the total items count from an API
-  totalPages = Math.ceil(this.totalItems / this.itemsPerPage);
   private destroy$ = new Subject<void>();
-  private searchSubject = new Subject<string>(); // Subject for search input
+  private searchSubject = new BehaviorSubject<{ type: SearchType; search: string }>({
+    type: SearchType.Connections,
+    search: '',
+  });
+
+  tabData: {
+    [SearchType.Connections]: TabData;
+    [SearchType.Community]: TabData;
+    [SearchType.Entrepreneur]: TabData;
+  } = {
+    [SearchType.Connections]: {
+      users: [],
+      currentPage: 1,
+      hasMoreData: true,
+      totalItems: 0,
+      totalPages: 0,
+      search: '',
+    },
+    [SearchType.Community]: { users: [], currentPage: 1, hasMoreData: true, totalItems: 0, totalPages: 0, search: '' },
+    [SearchType.Entrepreneur]: {
+      users: [],
+      currentPage: 1,
+      hasMoreData: true,
+      totalItems: 0,
+      totalPages: 0,
+      search: '',
+    },
+  };
+
+  // Convenience getter for active tab state
+  get activeTabState() {
+    return this.tabData[this.searchType];
+  }
 
   setTab(tab: SearchType): void {
     this.searchType = tab;
-    this.search = '';
-    this.resetData();
-    this.searchSubject.next(`${this.searchType}-${this.search}`);
-  }
+    const state = this.tabData[tab];
 
-  resetData(): void {
-    this.users = [];
-    this.currentPage = 1;
-    this.hasMoreData = true;
+    // Only fetch data if it's the first time switching to a tab
+    if (!state.users.length) {
+      this.fetchData(true, tab);
+    } else {
+      if (state.users.length > 0) {
+        this._messagingService.setActiveUser(state.users[0]);
+      }
+    }
   }
 
   ngOnInit(): void {
-    if (!this.hasMoreData) return;
+    // Initial load for both tabs
+    this.fetchData(true, SearchType.Connections);
+    this.fetchData(true, SearchType.Community);
 
-    this.isLoading = true;
     this.searchSubject
       .pipe(
-        debounceTime(300), // Wait for 300ms after the user stops typing
-        distinctUntilChanged(), // Only emit if the value has changed
-        switchMap(query => {
-          this.search = query.split('-')[1] || '';
+        debounceTime(300),
+        distinctUntilChanged(),
+        switchMap(({ search }) => {
+          const state = this.tabData[this.searchType];
+          state.search = search;
+
+          const payload = this.getPayload(state);
+
+          // Switch the API call based on the current tab type
           if (this.searchType === SearchType.Connections) {
-            return this._networkService.getAdvisorEntrepreneurs(this.getPayload());
+            return this._networkService.getAdvisorEntrepreneurs(payload);
           } else {
-            return this._networkService.getConnectedUserNetwork(this.getPayload());
+            return this._networkService.getConnectedUserNetwork(payload);
           }
         }),
-        takeUntil(this.destroy$), // Cleanup when the component is destroyed
+        takeUntil(this.destroy$),
       )
       .subscribe({
         next: response => {
+          const state = this.tabData[this.searchType];
+
           if (response.success) {
-            if (this.currentPage === 1) {
-              // If it's a new search, replace the existing users
-              this.users = response.data.data as NetworkItem[];
+            const data = response.data.data as NetworkItem[];
+
+            if (state.currentPage === 1) {
+              state.users = data;
             } else {
-              // Otherwise, append for pagination
-              this.users = [...this.users, ...response.data.data] as NetworkItem[];
+              state.users = [...state.users, ...data];
             }
-            this.totalItems = response.data.totalRecords;
-            this.hasMoreData = this.users.length < response.data.totalRecords; // Update based on API response
-            this.currentPage = response.data.pageNumber;
-            this.totalPages = Math.ceil(this.totalItems / this.itemsPerPage);
-            if (response.data.data.length > 0) {
-              this._messagingService.setActiveUser(response.data.data[0]);
-            }
+
+            state.totalItems = response.data.totalRecords;
+            state.hasMoreData = state.users.length < response.data.totalRecords;
+            state.currentPage = response.data.pageNumber;
+            state.totalPages = Math.ceil(state.totalItems / 12);
+            this._messagingService.getActiveUser().subscribe(user => {
+              if (data.length > 0 && state.currentPage === 1 && !user) {
+                this._messagingService.setActiveUser(data[0]);
+              }
+            });
           }
           this.isLoading = false;
         },
         error: err => {
           this.isLoading = false;
-          this.users = [];
+          this.tabData[this.searchType].users = [];
           this._errorHandler.showMessage({ severity: 'error', summary: '', detail: err.message });
         },
       });
-    this.searchSubject.next(`${this.searchType}-${this.search}`);
+
+    this._messagingService.switchAdvisorTab$.pipe(takeUntil(this.destroy$)).subscribe(isChanged => {
+      if (isChanged) {
+        this.setTab(1);
+      }
+    });
+  }
+
+  private fetchData(isInitial = false, type: SearchType = this.searchType): void {
+    const state = this.tabData[type];
+    if (!state.hasMoreData && !isInitial) return;
+
+    this.searchSubject.next({ type, search: state.search });
+  }
+
+  onScroll(): void {
+    const viewport = document.querySelector('.viewport') as HTMLElement;
+    const scrollThreshold = 85;
+    const { scrollTop, scrollHeight, clientHeight } = viewport;
+
+    if (
+      scrollHeight - scrollTop <= clientHeight + scrollThreshold &&
+      !this.isLoading &&
+      this.activeTabState.hasMoreData
+    ) {
+      this.activeTabState.currentPage++;
+      this.searchSubject.next({ type: this.searchType, search: this.activeTabState.search });
+    }
+  }
+
+  onSearchInput(event: Event): void {
+    const input = (event.target as HTMLInputElement).value.trim();
+    this.activeTabState.search = input;
+    this.activeTabState.currentPage = 1;
+    this.activeTabState.hasMoreData = true;
+    this.searchSubject.next({ type: this.searchType, search: input });
   }
 
   onMessageSent(receiverId: string): void {
-    const index = this.users.findIndex(user => user.id === receiverId);
+    const state = this.activeTabState;
+    const index = state.users.findIndex(user => user.id === receiverId);
 
     if (index !== -1) {
-      const [receiver] = this.users.splice(index, 1);
-      this.users = [receiver, ...this.users];
+      const [receiver] = state.users.splice(index, 1);
+      state.users = [receiver, ...state.users];
 
       setTimeout(() => {
         this.scrollToTop();
@@ -117,59 +199,15 @@ export class CommunicationCenterComponent {
     }
   }
 
-  // Helper to create payload
-  private getPayload(): NetworkPayload {
+  private getPayload(state: { currentPage: number; search: string }) {
     return {
       userId: storage.getUserId(),
-      pageNumber: this.currentPage,
-      pageSize: this.itemsPerPage,
-      query: this.search,
+      pageNumber: state.currentPage,
+      pageSize: 12,
+      query: state.search,
       searchType: this.searchType,
       orderType: 0,
     };
-  }
-
-  loadMoreData(): void {
-    if (!this.hasMoreData) return;
-
-    this.isLoading = true;
-    this._networkService
-      .getNetwork(this.getPayload())
-      .pipe(takeUntil(this.destroy$))
-      .subscribe({
-        next: response => {
-          if (response.success) {
-            this.users = [...this.users, ...response.data.data];
-            this.hasMoreData = this.users.length < response.data.totalRecords;
-            this.currentPage = response.data.pageNumber;
-          }
-          this.isLoading = false;
-        },
-        error: err => {
-          this.isLoading = false;
-          this._errorHandler.showMessage({ severity: 'error', summary: '', detail: err.message });
-        },
-      });
-  }
-
-  // Method to capture input changes
-  onSearchInput(event: Event): void {
-    const input = (event.target as HTMLInputElement).value.trim();
-    this.searchSubject.next(`${this.searchType}-${input}`); // Emit the search query
-  }
-
-  onScroll(): void {
-    const viewport = document.querySelector('.viewport') as HTMLElement;
-    const scrollThreshold = 85; // Trigger when 85px from bottom
-    const scrollTop = viewport.scrollTop;
-    const scrollHeight = viewport.scrollHeight;
-    const clientHeight = viewport.clientHeight;
-
-    // Trigger only when scrolling down and near the bottom
-    if (scrollHeight - scrollTop <= clientHeight + scrollThreshold && !this.isLoading && this.hasMoreData) {
-      this.currentPage++;
-      this.loadMoreData();
-    }
   }
 
   ngOnDestroy(): void {

@@ -20,6 +20,7 @@ export class UserCardComponent {
   @Input() searchType?: number | null = null;
   @Input() isLoading?: boolean;
   @Input() advisorDashboard?: boolean;
+  @Input() isEntrepreneur?: boolean = false;
   @Output() onAccept = new EventEmitter<string>();
   @Output() onReject = new EventEmitter<string>();
   @Output() onConnect = new EventEmitter<string>();
@@ -38,9 +39,13 @@ export class UserCardComponent {
   }
 
   openChat(user: any, isWelcomeMessage: boolean = false): void {
+    let activeUser = user;
     if (isWelcomeMessage) {
       this._messagingService.setSendWelcomeMessage(true);
     }
-    this._messagingService.setActiveUser(user);
+    if (this.isEntrepreneur) {
+      this._messagingService.triggerAdvisorChatTab();
+    }
+    this._messagingService.setActiveUser(activeUser);
   }
 }

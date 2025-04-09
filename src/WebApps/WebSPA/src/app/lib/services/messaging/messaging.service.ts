@@ -13,7 +13,9 @@ export class MessagingService {
   private users: ConnectedUser[] = [];
 
   private welcomeMessageUserSubject = new BehaviorSubject<string | null>(null);
+  private communicationCenterTabsHandlingSubject = new BehaviorSubject<boolean>(false);
   isMessageSent$ = this.welcomeMessageUserSubject.asObservable();
+  switchAdvisorTab$ = this.communicationCenterTabsHandlingSubject.asObservable();
 
   private activeUser = new BehaviorSubject<ConnectedUser | NetworkItem | null>(null);
   private sendWelcomeMessage = new BehaviorSubject<boolean>(false);
@@ -54,5 +56,13 @@ export class MessagingService {
 
   getSendWelcomeMessage(): Observable<boolean> {
     return this.sendWelcomeMessage.asObservable();
+  }
+
+  triggerAdvisorChatTab() {
+    this.communicationCenterTabsHandlingSubject.next(true);
+  }
+
+  isTabChanged(): Observable<boolean> {
+    return this.communicationCenterTabsHandlingSubject.asObservable();
   }
 }

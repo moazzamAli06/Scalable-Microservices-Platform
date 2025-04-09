@@ -29,6 +29,7 @@ export class ChatboxtabComponent implements OnInit, AfterViewInit {
   newMessageRecieved = false;
   activeUser: ConnectedUser | NetworkItem | null = null;
   newMessage = '';
+  isSending = false;
   private chatSubject = new BehaviorSubject<Message[]>([]);
   chat$ = this.chatSubject.asObservable().pipe(
     map(messages => {
@@ -75,9 +76,9 @@ export class ChatboxtabComponent implements OnInit, AfterViewInit {
   ) {}
 
   ngOnInit(): void {
-    if (this.userRole === this.userRoles.Advisor) {
+    /*     if (this.userRole === this.userRoles.Advisor) {
       this.isCollapsed = true;
-    }
+    } */
     // Listen to events from the Network Hub
     this._signalrService.onNetworkEvent('ReceiveMessage', message => {
       this.newMessageRecieved = true;
@@ -104,6 +105,7 @@ export class ChatboxtabComponent implements OnInit, AfterViewInit {
       this.chatSubject.next([]);
       this.currentPage = 1;
       this.activeUser = user;
+      this.newMessage = '';
       this.cdr.detectChanges();
 
       if (user) {
@@ -185,6 +187,9 @@ export class ChatboxtabComponent implements OnInit, AfterViewInit {
   }
 
   onSendMessage(): void {
+    if (this.isSending) {
+      return;
+    }
     if (this.activeUser && this.newMessage.trim()) {
       const payload: MessagePayload = {
         senderId: this.currentUserId,
@@ -194,8 +199,12 @@ export class ChatboxtabComponent implements OnInit, AfterViewInit {
         isRead: false,
       };
 
+      this.isSending = true;
+
       this.messagingService.sendMessage(payload).subscribe({
         next: () => {
+          this.newMessage = '';
+          this.isSending = false;
           const currentChat = this.chatSubject.getValue();
           this.chatSubject.next([
             ...currentChat,
@@ -208,7 +217,6 @@ export class ChatboxtabComponent implements OnInit, AfterViewInit {
               isRead: true,
             },
           ]);
-          this.newMessage = '';
           // Scroll to the bottom of the chatbox
           setTimeout(() => {
             this.scrollToBottom();

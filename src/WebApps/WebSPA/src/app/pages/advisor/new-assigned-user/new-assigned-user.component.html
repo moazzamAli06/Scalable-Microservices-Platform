@@ -43,11 +43,13 @@
       </div>
       }@else if (activeTab === 0 && freemiumUsers.length > 0) { @for (user of freemiumUsers; track $index) {
       <div class="m-0 max-h-44 overflow-y-auto">
-        <app-user-card [user]="user" [advisorDashboard]="true" />
+        <app-user-card [user]="user" [advisorDashboard]="true" [isEntrepreneur]="true" />
       </div>
       } } @else {
       <div class="flex min-h-28 flex-col items-center justify-center">
-        <small class="mb-2 text-center"> No users in your network right now. </small>
+        <small class="mb-2 text-center">
+          Currently there are no new {{ activeTab === 1 ? 'premium' : 'freemium' }} entrepreneurs assigned to you.
+        </small>
       </div>
       }
     </div>

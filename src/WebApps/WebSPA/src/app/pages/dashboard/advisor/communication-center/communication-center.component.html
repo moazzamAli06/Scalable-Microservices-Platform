@@ -37,8 +37,8 @@
       <div class="search-bar">
         <input
           style="font-size: 12px"
-          [value]="search"
-          [disabled]="!search && users.length === 0"
+          [value]="activeTabState.search"
+          [disabled]="!activeTabState.search && activeTabState.users.length === 0"
           (input)="onSearchInput($event)"
           type="search"
           placeholder="Search"
@@ -63,20 +63,20 @@
       </div>
       @if(isLoading){
       <p class="flex items-center justify-center text-center">Loading...</p>
-      } @if(users.length > 0) {
+      } @if(activeTabState.users.length > 0) {
       <cdk-virtual-scroll-viewport itemSize="85" class="viewport min-h-[542px]" (scrolledIndexChange)="onScroll()">
         <app-user-chat
-          *cdkVirtualFor="let user of users"
+          *cdkVirtualFor="let user of activeTabState.users"
           [user]="user"
           [searchType]="searchType"
           [isLoading]="btnLoadingState[user.id]"
         ></app-user-chat>
       </cdk-virtual-scroll-viewport>
-      } @if(users.length === 0 && !isLoading) {
+      } @if(activeTabState.users.length === 0 && !isLoading) {
       <div class="flex h-96 flex-col items-center justify-center">
         <p class="mb-2 flex items-center justify-center text-center">
-          There is no chat in your <br />
-          chatbox right now.
+          There are no chats in your <br />
+          chatbox.
         </p>
       </div>
       }
