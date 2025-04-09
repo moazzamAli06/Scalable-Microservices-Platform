@@ -92,7 +92,7 @@
     } -->
     @if(users.length > 0) {
     <cdk-virtual-scroll-viewport itemSize="85" class="h-96 overflow-auto" (scrolledIndexChange)="onScroll()">
-      <app-user-card *cdkVirtualFor="let user of users" [user]="user"></app-user-card>
+      <app-user-card *cdkVirtualFor="let user of users" [user]="user" [isEntrepreneur]="true"></app-user-card>
     </cdk-virtual-scroll-viewport>
     } @if(users.length === 0) {
     <div class="flex h-96 flex-col items-center justify-center">

@@ -333,12 +333,12 @@
         </span>
         } }
       </div>
-      <!-- @if(userProfileData.businessCompany.description) {
+      @if(userProfileData.businessCompany.description) {
       <div class="flex flex-wrap gap-2 leading-8">
         <span class="font-semibold">Description</span>
         <p class="w-3/4">{{ userProfileData.businessCompany.description }}</p>
       </div>
-      } -->
+      }
     </app-card>
     } @else{
     <app-card
@@ -421,6 +421,12 @@
           >{{ userProfileData.holdingCompany.websiteUrl }}</a
         >
       </div>
+      @if(userProfileData.holdingCompany.description) {
+      <div class="flex flex-wrap gap-2 leading-8">
+        <span class="font-semibold">Description</span>
+        <p class="w-3/4">{{ userProfileData.holdingCompany.description }}</p>
+      </div>
+      }
     </app-card>
     } @else{
     <app-card

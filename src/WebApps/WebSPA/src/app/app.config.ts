@@ -1,6 +1,6 @@
 import { HttpClient, provideHttpClient, withInterceptors } from '@angular/common/http';
 import { ApplicationConfig, importProvidersFrom } from '@angular/core';
-import { provideRouter, withComponentInputBinding } from '@angular/router';
+import { PreloadAllModules, provideRouter, withComponentInputBinding, withPreloading } from '@angular/router';
 import { HttpInterceptorService, jwtInterceptor, serverErrorInterceptor } from '@lib/interceptors';
 import { ErrorHandlerService } from '@lib/services/error-handler/error-handler.service';
 import { TranslateLoader, TranslateModule } from '@ngx-translate/core';
@@ -15,7 +15,7 @@ export function httpLoaderFactory(http: HttpClient): TranslateHttpLoader {
 
 export const appConfig: ApplicationConfig = {
   providers: [
-    provideRouter(routes, withComponentInputBinding()),
+    provideRouter(routes, withComponentInputBinding(), withPreloading(PreloadAllModules)),
     importProvidersFrom(
       // External modules
       TranslateModule.forRoot({
