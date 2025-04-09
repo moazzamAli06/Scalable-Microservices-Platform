@@ -2,11 +2,11 @@ import { CommonModule } from '@angular/common';
 import { ChangeDetectorRef, Component, ElementRef, EventEmitter, Output, ViewChild } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ButtonComponent } from '@lib/components/shared/button/button.component';
-import { ConnectedUser, NetworkChatPayload, Message, MessagePayload, NetworkItem } from '@lib/interfaces';
+import { NetworkChatPayload, Message, MessagePayload, NetworkItem } from '@lib/interfaces';
 import { MessagingService, ErrorHandlerService, SignalrService } from '@lib/services';
 import { storage } from '@lib/utils';
 import moment from 'moment';
-import { BehaviorSubject, distinctUntilChanged, map, Subject, take, takeUntil } from 'rxjs';
+import { BehaviorSubject, debounceTime, distinctUntilChanged, map, Subject, take, takeUntil } from 'rxjs';
 
 @Component({
   selector: 'app-advisor-chatbox',
@@ -25,6 +25,7 @@ export class AdvisorChatboxComponent {
   currentUserId = storage.getUserId();
   activeUser: NetworkItem | null = null;
   newMessage = '';
+  isSending = false;
   private chatSubject = new BehaviorSubject<Message[]>([]);
   @Output() messageSent = new EventEmitter<string>(); // Define Output event
   destroy$ = new Subject<void>();
@@ -75,6 +76,12 @@ export class AdvisorChatboxComponent {
 
   ngOnInit(): void {
     // Listen to events from the Network Hub
+    this.receiveMessage();
+    this.getActiveUser();
+  }
+
+  receiveMessage(): void {
+    // this.chatSubject.next([]);
     this._signalrService.onNetworkEvent('ReceiveMessage', message => {
       const currentChat = this.chatSubject.getValue();
       this.chatSubject.next([
@@ -92,8 +99,6 @@ export class AdvisorChatboxComponent {
         this.scrollToBottom();
       }, 0);
     });
-
-    this.getActiveUser();
   }
 
   getActiveUser(): void {
@@ -103,6 +108,7 @@ export class AdvisorChatboxComponent {
       .subscribe(user => {
         this.chatSubject.next([]);
         this.currentPage = 1;
+        this.newMessage = '';
         this.activeUser = user as NetworkItem;
         this.cdr.detectChanges();
 
@@ -197,6 +203,9 @@ export class AdvisorChatboxComponent {
   }
 
   onSendWelcomeMessage(): void {
+    if (this.isSending) {
+      return;
+    }
     if (this.activeUser && this.newMessage.trim()) {
       const payload: MessagePayload = {
         senderId: this.currentUserId,
@@ -205,6 +214,7 @@ export class AdvisorChatboxComponent {
         createdAt: new Date(),
         isRead: false,
       };
+      this.isSending = true;
 
       this.messagingService
         .sendMessage(payload)
@@ -212,6 +222,7 @@ export class AdvisorChatboxComponent {
         .subscribe({
           next: () => {
             this.newMessage = '';
+            this.isSending = false;
             this.messageSent.emit(payload.receiverId);
             this.messagingService.welcomeMessageSent(payload.receiverId);
             // Scroll to the bottom of the chatbox
@@ -227,6 +238,9 @@ export class AdvisorChatboxComponent {
   }
 
   onSendMessage(): void {
+    if (this.isSending) {
+      return;
+    }
     if (this.activeUser && this.newMessage.trim()) {
       const payload: MessagePayload = {
         senderId: this.currentUserId,
@@ -236,11 +250,15 @@ export class AdvisorChatboxComponent {
         isRead: false,
       };
 
+      this.isSending = true;
+
       this.messagingService
         .sendMessage(payload)
         .pipe(takeUntil(this.destroy$))
         .subscribe({
           next: () => {
+            this.newMessage = '';
+            this.isSending = false;
             const currentChat = this.chatSubject.getValue();
             this.messageSent.emit(payload.receiverId);
             this.messagingService.welcomeMessageSent(payload.receiverId);
@@ -255,7 +273,6 @@ export class AdvisorChatboxComponent {
                 isRead: true,
               },
             ]);
-            this.newMessage = '';
             // Scroll to the bottom of the chatbox
             setTimeout(() => {
               this.scrollToBottom();

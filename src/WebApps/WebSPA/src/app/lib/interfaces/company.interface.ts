@@ -15,6 +15,7 @@ export interface Company {
   id: string;
   userId: string;
   name: string;
+  email: string;
   imageUrl: string | null;
   position: number;
   address: string;

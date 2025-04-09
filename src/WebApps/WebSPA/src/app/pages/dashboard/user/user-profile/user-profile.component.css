@@ -13,6 +13,7 @@
   height: 136px;
   border-radius: 50%;
   object-fit: cover;
+  max-width: 136px;
 }
 
 .user-info {
@@ -24,18 +25,19 @@
   margin: 0;
   font-size: 18px;
   font-weight: 600;
+  line-height: 22px;
   text-transform: capitalize;
 }
 
 .designation {
   font-size: 14px;
-  color: #666;
+  color: #202020;
 }
 
 .description {
   margin: 5px 0;
   font-size: 14px;
-  color: #999;
+  color: #202020;
 }
 
 .action-button {

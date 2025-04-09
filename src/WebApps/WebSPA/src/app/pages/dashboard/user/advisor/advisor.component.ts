@@ -30,6 +30,7 @@ export class AdvisorComponent implements OnInit, OnDestroy, AfterViewInit {
   totalPages = Math.ceil(this.totalItems / this.itemsPerPage);
   currentUserId = storage.getUserId();
   newMessage = '';
+  isSending = false;
   advisorId = '';
   @ViewChild('contentContainer', { static: false }) contentContainer!: ElementRef;
   isContentOverflowing = false;
@@ -148,6 +149,9 @@ export class AdvisorComponent implements OnInit, OnDestroy, AfterViewInit {
   }
 
   onSendMessage(): void {
+    if (this.isSending) {
+      return;
+    }
     if (this.advisorDetails && this.newMessage.trim()) {
       const payload: MessagePayload = {
         senderId: this.currentUserId,
@@ -157,8 +161,12 @@ export class AdvisorComponent implements OnInit, OnDestroy, AfterViewInit {
         isRead: false,
       };
 
+      this.isSending = true;
+
       this.messagingService.sendMessage(payload).subscribe({
         next: () => {
+          this.newMessage = '';
+          this.isSending = false;
           const currentChat = this.chatSubject.getValue();
           this.chatSubject.next([
             ...currentChat,
@@ -171,7 +179,6 @@ export class AdvisorComponent implements OnInit, OnDestroy, AfterViewInit {
               isRead: true,
             },
           ]);
-          this.newMessage = '';
           // Scroll to the bottom of the chatbox
           setTimeout(() => {
             this.scrollToBottom();
