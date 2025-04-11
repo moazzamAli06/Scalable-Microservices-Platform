@@ -6,7 +6,19 @@ import { NetworkChatPayload, Message, MessagePayload, NetworkItem } from '@lib/i
 import { MessagingService, ErrorHandlerService, SignalrService } from '@lib/services';
 import { storage } from '@lib/utils';
 import moment from 'moment';
-import { BehaviorSubject, debounceTime, distinctUntilChanged, map, Subject, take, takeUntil } from 'rxjs';
+import {
+  BehaviorSubject,
+  catchError,
+  debounceTime,
+  distinctUntilChanged,
+  EMPTY,
+  map,
+  Subject,
+  switchMap,
+  take,
+  takeUntil,
+  tap,
+} from 'rxjs';
 
 @Component({
   selector: 'app-advisor-chatbox',
@@ -27,6 +39,8 @@ export class AdvisorChatboxComponent {
   newMessage = '';
   isSending = false;
   private chatSubject = new BehaviorSubject<Message[]>([]);
+  private userMessagesTrigger$ = new Subject<{ payload: NetworkChatPayload; isPreviousMessages: boolean }>();
+
   @Output() messageSent = new EventEmitter<string>(); // Define Output event
   destroy$ = new Subject<void>();
   chat$ = this.chatSubject.asObservable().pipe(
@@ -78,6 +92,40 @@ export class AdvisorChatboxComponent {
     // Listen to events from the Network Hub
     this.receiveMessage();
     this.getActiveUser();
+    this.userMessagesTrigger$
+      .pipe(
+        takeUntil(this.destroy$),
+        tap(() => (this.isLoading = true)),
+        switchMap(({ payload, isPreviousMessages }) =>
+          this.messagingService.getUserMessages(payload).pipe(
+            catchError(err => {
+              this.isLoading = false;
+              this._errorHandler.showMessage({ severity: 'error', summary: '', detail: err.message });
+              return EMPTY; // Stop further flow on error
+            }),
+            map(response => ({ response, isPreviousMessages })),
+          ),
+        ),
+      )
+      .subscribe(({ response, isPreviousMessages }) => {
+        if (response.data) {
+          const updatedChat = [...response.data, ...this.chatSubject.getValue()];
+          const sortedChat = updatedChat.sort(
+            (a, b) => new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime(),
+          );
+          this.chatSubject.next(sortedChat);
+
+          this.totalItems = response.totalRecords;
+          this.currentPage = response.pageNumber;
+          this.totalPages = Math.ceil(this.totalItems / this.itemsPerPage);
+        }
+
+        this.isLoading = false;
+
+        if (!isPreviousMessages) {
+          setTimeout(() => this.scrollToBottom(), 0);
+        }
+      });
   }
 
   receiveMessage(): void {
@@ -144,31 +192,7 @@ export class AdvisorChatboxComponent {
   }
 
   getUserMessages(payload: NetworkChatPayload, isPreviousMessages: boolean = false): void {
-    this.messagingService
-      .getUserMessages(payload)
-      .pipe(takeUntil(this.destroy$))
-      .subscribe({
-        next: response => {
-          if (response.data) {
-            const updatedChat = [...response.data.reverse(), ...this.chatSubject.getValue()];
-            this.chatSubject.next(updatedChat);
-            this.totalItems = response.totalRecords;
-            this.currentPage = response.pageNumber;
-            this.totalPages = Math.ceil(this.totalItems / this.itemsPerPage);
-            this.isLoading = false;
-            if (!isPreviousMessages) {
-              // Scroll to the bottom of the chatbox
-              setTimeout(() => {
-                this.scrollToBottom();
-              }, 0);
-            }
-          }
-        },
-        error: err => {
-          this.isLoading = false;
-          this._errorHandler.showMessage({ severity: 'error', summary: '', detail: err.message });
-        },
-      });
+    this.userMessagesTrigger$.next({ payload, isPreviousMessages });
   }
 
   ngAfterViewInit(): void {
@@ -189,7 +213,7 @@ export class AdvisorChatboxComponent {
   }
 
   loadPreviousMessages(): void {
-    if (this.currentPage > 1) {
+    if (this.currentPage > 1 && this.activeUser?.id) {
       this.isLoading = true;
       const payload: NetworkChatPayload = {
         userId: this.currentUserId,
