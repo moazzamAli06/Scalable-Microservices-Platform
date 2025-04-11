@@ -37,6 +37,7 @@ export class CommunityComponent implements OnInit, OnDestroy {
     this.searchType = tab;
     this.search = '';
     this.resetData();
+    this.isLoading = true;
     this.searchSubject.next(`${this.searchType}-${this.search}`);
   }
 

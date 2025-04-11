@@ -126,11 +126,15 @@ export class CommunicationCenterComponent {
             state.hasMoreData = state.users.length < response.data.totalRecords;
             state.currentPage = response.data.pageNumber;
             state.totalPages = Math.ceil(state.totalItems / 12);
-            this._messagingService.getActiveUser().subscribe(user => {
-              if (data.length > 0 && state.currentPage === 1 && !user) {
-                this._messagingService.setActiveUser(data[0]);
-              }
-            });
+            if (state.users.length > 0 && state.currentPage === 1) {
+              // this._messagingService.getActiveUser().subscribe(user => {
+              // if (this.tabData[this.searchType].users.length > 0) {
+              this._messagingService.setActiveUser(data[0]);
+              // }
+              // });
+            } else if (state.users.length === 0 && state.currentPage === 1) {
+              this._messagingService.setActiveUser(null);
+            }
           }
           this.isLoading = false;
         },

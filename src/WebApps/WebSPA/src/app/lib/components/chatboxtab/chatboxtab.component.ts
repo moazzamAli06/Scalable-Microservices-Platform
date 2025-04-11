@@ -107,7 +107,7 @@ export class ChatboxtabComponent implements OnInit, AfterViewInit {
       this.activeUser = user;
       this.newMessage = '';
       this.cdr.detectChanges();
-
+      this.isCollapsed = false;
       if (user) {
         const payload: NetworkChatPayload = {
           userId: storage.getUserId(),
@@ -119,8 +119,12 @@ export class ChatboxtabComponent implements OnInit, AfterViewInit {
         this.messagingService.getUserMessages(payload).subscribe({
           next: response => {
             if (response.data) {
-              const updatedChat = [...response.data.reverse(), ...this.chatSubject.getValue()];
-              this.chatSubject.next(updatedChat);
+              this.chatSubject.next([]);
+              const updatedChat = [...response.data, ...this.chatSubject.getValue()];
+              const sortedChat = updatedChat.sort(
+                (a, b) => new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime(),
+              );
+              this.chatSubject.next(sortedChat);
               this.totalItems = response.totalRecords;
               this.currentPage = response.pageNumber;
               this.totalPages = Math.ceil(this.totalItems / this.itemsPerPage);
@@ -170,8 +174,11 @@ export class ChatboxtabComponent implements OnInit, AfterViewInit {
       this.messagingService.getUserMessages(payload).subscribe({
         next: response => {
           if (response.data) {
-            const updatedChat = [...response.data.reverse(), ...this.chatSubject.getValue()];
-            this.chatSubject.next(updatedChat);
+            const updatedChat = [...response.data, ...this.chatSubject.getValue()];
+            const sortedChat = updatedChat.sort(
+              (a, b) => new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime(),
+            );
+            this.chatSubject.next(sortedChat);
             this.totalItems = response.totalRecords;
             this.currentPage = response.pageNumber;
             this.totalPages = Math.ceil(this.totalItems / this.itemsPerPage);

@@ -1,4 +1,4 @@
-<div class="fixed bottom-0 right-0 z-20 mr-24 w-80 rounded-lg bg-white shadow-lg">
+<div class="fixed bottom-0 right-0 z-20 mr-24 w-80 rounded-t-xl bg-white shadow-lg">
   <div
     class="relative flex cursor-pointer items-center justify-between rounded-t-xl border-b p-4"
     [class]="unreadCount > 0 ? 'bg-accent text-white' : ''"
@@ -41,7 +41,11 @@
   <div *ngIf="!isCollapsed" class="max-h-[500px] min-h-[500px] overflow-y-auto px-3 py-4">
     @if(isLoading){
     <!-- <app-skeleton-loader type="card" for="chat" class="w-full" [count]="4"></app-skeleton-loader> -->
-    <span class="flex items-center justify-center">Loading...</span>
+    <span class="flex items-center justify-center">
+      <span
+        class="spinner-border h-5 w-5 animate-spin rounded-full border-2 border-dashed border-[#204c93] border-t-transparent"
+      ></span>
+    </span>
     }@else { @if(users.length > 0){ @for (user of users; track $index) {
     <div
       id="user-{{ $index }}"

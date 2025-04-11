@@ -24,7 +24,7 @@ export class MessagingService {
     return this.users;
   }
 
-  setActiveUser(user: ConnectedUser | NetworkItem): void {
+  setActiveUser(user: ConnectedUser | NetworkItem | null): void {
     this.activeUser.next(user);
   }
 

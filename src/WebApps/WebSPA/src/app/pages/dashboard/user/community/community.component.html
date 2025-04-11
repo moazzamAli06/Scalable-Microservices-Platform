@@ -96,7 +96,11 @@
 
   <div>
     @if(isLoading){
-    <p class="flex items-center justify-center text-center">Loading...</p>
+    <p class="flex items-center justify-center text-center">
+      <span
+        class="spinner-border h-5 w-5 animate-spin rounded-full border-2 border-dashed border-[#204c93] border-t-transparent"
+      ></span>
+    </p>
     } @if(users.length > 0) {
     <cdk-virtual-scroll-viewport itemSize="85" class="viewport h-96" (scrolledIndexChange)="onScroll()">
       <app-user-card
