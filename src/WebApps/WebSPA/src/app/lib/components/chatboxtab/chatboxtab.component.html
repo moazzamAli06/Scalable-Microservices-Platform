@@ -19,7 +19,9 @@
           [alt]="activeUser.name"
           class="rounded-full"
           height="100%"
-          [src]="activeUser.imageUrl ? activeUser.imageUrl : 'assets/images/user-placeholder.svg'"
+          [src]="
+            activeUser.imageUrl ? activeUser.imageUrl : commonUtils.getAvatarUrl(activeUser.name || activeUser.email)
+          "
           width="100%"
         />
         <span

@@ -91,7 +91,7 @@
                   [src]="
                     notification.senderProfileImageUrl
                       ? notification.senderProfileImageUrl
-                      : 'assets/images/user-placeholder.svg'
+                      : commonUtils.getAvatarUrl(notification.senderName)
                   "
                   alt="Profile"
                   class="notification-image h-12 w-12 rounded-full object-cover"

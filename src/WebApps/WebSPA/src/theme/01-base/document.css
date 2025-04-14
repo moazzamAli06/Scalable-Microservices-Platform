@@ -21,7 +21,11 @@ a {
 
 body {
   @apply bg-grayLight;
-  @apply text-dark;
+  @apply relative text-dark;
+}
+
+body.sticky-header {
+  @apply top-20;
 }
 
 body.dark {

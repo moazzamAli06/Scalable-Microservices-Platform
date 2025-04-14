@@ -14,7 +14,7 @@ import { UserProfile } from '@lib/interfaces';
 import { AuthService, MessagingService, UserService } from '@lib/services';
 import { SignalrService } from '@lib/services/hubs/signalr.service';
 import { LogoComponent } from '../logo/logo.component';
-import { storage } from '@lib/utils';
+import { storage, common } from '@lib/utils';
 import { NotificationComponent } from '../notification/notification.component';
 
 @Component({
@@ -22,84 +22,12 @@ import { NotificationComponent } from '../notification/notification.component';
   standalone: true,
   imports: [CommonModule, RouterModule, LogoComponent, NotificationComponent],
   templateUrl: './navbar.component.html',
+  styleUrl: './navbar.component.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  styles: [
-    `
-      .notification-tab {
-        width: 100%;
-      }
-
-      .tab-header h3 {
-        margin: 0;
-      }
-
-      .tab-options span {
-        font-size: 14px;
-        font-weight: 500;
-        cursor: pointer;
-      }
-
-      .tab-options span.active {
-        color: black;
-        font-weight: bold;
-      }
-
-      .notification-item {
-        display: flex;
-        gap: 16px;
-        border-bottom: 1px solid #f0f0f0;
-        padding: 8px 0;
-      }
-
-      .notification-item:last-child {
-        border-bottom: none;
-      }
-
-      .notification-item img {
-        flex-shrink: 0;
-        width: 48px;
-        height: 48px;
-        border-radius: 50%;
-        object-fit: cover;
-      }
-
-      .notification-item p {
-        margin: 0;
-        font-size: 14px;
-        line-height: 1.4;
-      }
-
-      .notification-item small {
-        font-size: 12px;
-        color: #888;
-      }
-
-      .notification-item button {
-        padding: 4px 12px;
-        font-size: 12px;
-        cursor: pointer;
-        border: none;
-        border-radius: 4px;
-      }
-
-      .notification-item button:hover {
-        opacity: 0.9;
-      }
-
-      .notification-item button.bg-green-500 {
-        background-color: #38a169;
-        color: white;
-      }
-
-      .notification-item button.bg-red-500 {
-        background-color: #e53e3e;
-        color: white;
-      }
-    `,
-  ],
 })
 export class NavbarComponent implements OnInit, OnDestroy {
   userService = inject(UserService);
+  commonUtils = common;
   @ViewChild('dropdownMenu') dropdownMenu!: ElementRef;
   constructor(
     private signalrService: SignalrService,

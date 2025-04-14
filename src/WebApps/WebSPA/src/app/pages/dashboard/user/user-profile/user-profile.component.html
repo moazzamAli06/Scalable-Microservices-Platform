@@ -3,7 +3,9 @@
     <a [routerLink]="['/settings/user', user.id]">
       <img
         [src]="
-          user.imageUrl && common.shouldShowImage(user, true) ? user.imageUrl : 'assets/images/user-placeholder.svg'
+          user.imageUrl && common.shouldShowImage(user, true)
+            ? user.imageUrl
+            : common.getAvatarUrl(user.name || user.email)
         "
         alt="Profile Picture"
         class="profile-picture"

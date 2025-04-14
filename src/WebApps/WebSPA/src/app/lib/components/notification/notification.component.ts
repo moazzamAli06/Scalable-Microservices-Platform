@@ -1,6 +1,6 @@
 import { CommonModule } from '@angular/common';
 import { Component, ElementRef, HostListener, OnInit, inject } from '@angular/core';
-import { storage } from '@lib/utils';
+import { storage, common } from '@lib/utils';
 import { BehaviorSubject } from 'rxjs';
 import { map } from 'rxjs/operators';
 import { NotificationService, ErrorHandlerService, UserService, NetworkService, SignalrService } from '@lib/services';
@@ -24,7 +24,7 @@ export class NotificationComponent implements OnInit {
     private _errorHandler: ErrorHandlerService,
     private eRef: ElementRef,
   ) {}
-
+  commonUtils = common;
   isNotificationTabOpen: boolean = false;
   activeTab: 'all' | 'unread' = 'unread';
   isLoading = true;

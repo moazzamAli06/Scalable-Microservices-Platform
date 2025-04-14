@@ -8,7 +8,7 @@ import { ViewToggleComponent } from '@lib/components/shared/view-toggle/view-tog
 import { InputComponent } from '@lib/components/shared/input/input.component';
 import { TranslateModule } from '@ngx-translate/core';
 import { ButtonComponent } from '@lib/components/shared/button/button.component';
-import { formValidations, storage } from '@lib/utils';
+import { formValidations, storage, common } from '@lib/utils';
 import { ImgCropperComponent } from '@lib/components/shared/image-cropper/image-cropper.component';
 import { distinctUntilChanged, Subject, takeUntil } from 'rxjs';
 import { UserProfile } from '@lib/interfaces';
@@ -30,6 +30,7 @@ import { SensitiveProfileFields } from '@lib/enums/fields-visibility.enum';
   templateUrl: './edit-profile.component.html',
 })
 export class EditProfileComponent implements OnInit, OnDestroy {
+  commonUtils = common;
   @Input() returnUrl!: string;
   profileForm: FormGroup;
   isCropperVisible = false;
@@ -74,7 +75,9 @@ export class EditProfileComponent implements OnInit, OnDestroy {
             {
               ...user.data,
               phoneNo: user.data.phoneNumber ? user.data.phoneNumber.replace('undefined ', '').split(' ')[1] : null,
-              countryCode: user.data.phoneNumber ? user.data.phoneNumber.replace('undefined ', '').split(' ')[0] : null,
+              countryCode: user.data.phoneNumber
+                ? user.data.phoneNumber.replace('undefined ', '').split(' ')[0]
+                : '+45',
             },
             { emitEvent: false },
           ); // Prevent form control events

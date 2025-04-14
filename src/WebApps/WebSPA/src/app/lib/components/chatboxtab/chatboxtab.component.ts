@@ -4,7 +4,7 @@ import { ConnectedUser, NetworkChatPayload, Message, MessagePayload, NetworkItem
 import { SignalrService } from '@lib/services';
 import { FormsModule } from '@angular/forms';
 import { CommonModule } from '@angular/common';
-import { storage } from '@lib/utils';
+import { storage, common } from '@lib/utils';
 import { BehaviorSubject, map } from 'rxjs';
 import moment from 'moment';
 import { UserRole } from '@lib/enums/user-role.enum';
@@ -24,6 +24,7 @@ export class ChatboxtabComponent implements OnInit, AfterViewInit {
   totalItems = 0;
   userRoles = UserRole;
   userRole = storage.getUserRole();
+  commonUtils = common;
   totalPages = Math.ceil(this.totalItems / this.itemsPerPage);
   currentUserId = storage.getUserId();
   newMessageRecieved = false;

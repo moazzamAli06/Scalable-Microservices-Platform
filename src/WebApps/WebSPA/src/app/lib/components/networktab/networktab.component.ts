@@ -3,7 +3,7 @@ import { CommonModule } from '@angular/common';
 import { MessagingService } from '@lib/services';
 import { ErrorHandlerService, UserService } from '@lib/services';
 import { debounceTime, distinctUntilChanged, Subject, switchMap, takeUntil } from 'rxjs';
-import { storage } from '@lib/utils';
+import { storage, common } from '@lib/utils';
 import { NetworkPayload, UserProfile } from '@lib/interfaces';
 import { ConnectedUser } from '@lib/interfaces';
 import { NetworkService } from '@lib/services';
@@ -16,6 +16,7 @@ import { NetworkService } from '@lib/services';
 })
 export class NetworktabComponent implements OnInit {
   isCollapsed = true;
+  commonUtils = common;
   search = '';
   isLoading = true;
   currentPage = 1;
