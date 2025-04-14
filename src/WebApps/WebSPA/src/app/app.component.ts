@@ -7,6 +7,7 @@ import { TranslateService } from '@ngx-translate/core';
 import { MessagesModule } from 'primeng/messages';
 import { SignalrService } from '@lib/services/hubs/signalr.service';
 import { LayoutHorizontalComponent } from './lib/components/layouts/layout-horizontal/layout-horizontal.component';
+import { Subject, takeUntil } from 'rxjs';
 @Component({
   selector: 'app-root',
   standalone: true,
@@ -17,6 +18,7 @@ export class AppComponent implements OnInit, OnDestroy {
   isAuthenticated$ = inject(AuthService).isAuthenticated$;
   alertMessage: string | null = null;
   alertType: 'success' | 'error' | 'warning' = 'success';
+  destroy$ = new Subject<void>();
 
   constructor(
     private readonly _translateService: TranslateService,
@@ -29,7 +31,13 @@ export class AppComponent implements OnInit, OnDestroy {
 
   ngOnInit(): void {
     // this._themeService.init(); // Initialize theme
-
+    this.authService.isAuthenticated$.pipe(takeUntil(this.destroy$)).subscribe(isAuthenticated => {
+      if (isAuthenticated) {
+        document.querySelector('body')?.classList.add('sticky-header');
+      } else {
+        document.querySelector('body')?.classList.remove('sticky-header');
+      }
+    });
     if (this.authService.isAuthenticated) {
       this.signalrService.startNetworkConnection();
       this.signalrService.startNotificationConnection();
@@ -37,6 +45,8 @@ export class AppComponent implements OnInit, OnDestroy {
   }
 
   ngOnDestroy(): void {
+    this.destroy$.next();
+    this.destroy$.complete();
     // Stop the connections when the component is destroyed
     // if(this.authService.isAuthenticated){
     //   this.signalrService.stopNetworkConnection();

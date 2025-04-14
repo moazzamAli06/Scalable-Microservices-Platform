@@ -12,7 +12,7 @@ import { DropdownModule } from 'primeng/dropdown';
 import { SearchType, SortingType } from '@lib/enums/network.enum';
 import { debounceTime, distinctUntilChanged, Subject, switchMap, takeUntil } from 'rxjs';
 import { MessagingService, NetworkService } from '@lib/services';
-import { storage } from '@lib/utils';
+import { storage, common } from '@lib/utils';
 import { SkeletonLoaderComponent } from '@lib/components/shared/skeleton-loader/skeleton-loader.component';
 import { ErrorHandlerService } from '@lib/services';
 import { UserRole } from '@lib/enums/user-role.enum';
@@ -49,7 +49,7 @@ export class NetworkComponent implements OnDestroy, OnInit {
     // { title: 'Location', options: ['New York', 'San Francisco', 'Remote'] },
   ];
   selectedSort = this.sortingOptions[0];
-  networkType = SearchType.Connections;
+  networkType = SearchType.Community;
   search = '';
   btnLoadingState: Record<string, boolean> = {}; // Track loading by user ID
   networkRecords: NetworkItem[] | ConnectedUser[] = [];
@@ -59,6 +59,7 @@ export class NetworkComponent implements OnDestroy, OnInit {
   totalPages = Math.ceil(this.totalItems / this.itemsPerPage);
   userRoles = UserRole;
   userRole = storage.getUserRole();
+  commonUtils = common;
   private destroy$ = new Subject<void>();
   private searchSubject = new Subject<NetworkPayload>();
 

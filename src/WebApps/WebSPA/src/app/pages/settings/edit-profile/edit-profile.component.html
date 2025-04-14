@@ -18,7 +18,7 @@
   <div class="w-auto py-4 md:w-72">
     <div class="relative bg-slate-100 py-6">
       <img
-        [src]="userProfileImage ? userProfileImage : 'assets/images/user-placeholder.svg'"
+        [src]="userProfileImage ? userProfileImage : commonUtils.getAvatarUrl(userData?.name || userData?.email)"
         [alt]=""
         class="mx-auto mb-5 h-40 rounded-full border-2 border-black/30 object-cover"
       />
@@ -115,7 +115,12 @@
                 >
                   <option value="+45">+45</option>
                   <option value="+92">+92</option>
-                  <option value="+93">+93</option>
+                  <option value="+46">+46</option>
+                  <option value="+47">+47</option>
+                  <option value="+358">+358</option>
+                  <option value="+354">+354</option>
+                  <option value="+298">+298</option>
+                  <option value="+299">+299</option>
                 </select>
               </div>
               <div class="absolute inset-y-0 right-1 flex items-center">

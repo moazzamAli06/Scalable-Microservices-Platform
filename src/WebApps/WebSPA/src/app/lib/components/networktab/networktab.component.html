@@ -9,7 +9,7 @@
         [src]="
           (userService.user$ | async)?.imageUrl
             ? (userService.user$ | async)?.imageUrl
-            : 'assets/images/user-placeholder.svg'
+            : commonUtils.getAvatarUrl(_userInfo?.name || _userInfo?.email)
         "
         alt="User profile picture"
         class="rounded-full"
@@ -54,7 +54,7 @@
     >
       <div class="relative h-9 w-9">
         <img
-          [src]="user.imageUrl ? user.imageUrl : 'assets/images/user-placeholder.svg'"
+          [src]="user.imageUrl ? user.imageUrl : commonUtils.getAvatarUrl(user.name || user.email)"
           [alt]="user.name"
           class="rounded-full"
           width="36"

@@ -118,7 +118,7 @@ export class EditBusinessComponent implements OnInit, OnDestroy {
             {
               ...response.data,
               country: countries.find(x => x.code === response.data.country),
-              countryCode: response.data.phoneNumber && response.data.phoneNumber.split(' ')[0],
+              countryCode: response.data.phoneNumber ? response.data.phoneNumber.split(' ')[0] : '+45',
               phoneNumber: response.data.phoneNumber && response.data.phoneNumber.split(' ')[1],
             },
             { emitEvent: false }, // Prevent form control events

@@ -13,12 +13,14 @@
         [src]="
           user.imageUrl && commonUtils.shouldShowImage(user, true)
             ? user.imageUrl
-            : 'assets/images/user-placeholder.svg'
+            : commonUtils.getAvatarUrl(user.name || user.email)
         "
         [alt]="user.name"
         class="rounded-full"
         [ngClass]="
-          user.subscriptionType && user.subscriptionType === subscriptionType.Premium ? 'border-2 border-[#AD9F7E]' : ''
+          user.subscriptionType && user.subscriptionType === subscriptionType.Premium
+            ? 'border-2 border-[#AD9F7E]'
+            : 'border border-neutral-300'
         "
         width="42"
         height="42"
