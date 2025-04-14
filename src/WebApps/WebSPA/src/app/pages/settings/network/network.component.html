@@ -48,16 +48,16 @@
             >
             }
             <span
-              [ngClass]="{ active: networkType === searchType.Connections }"
-              class="cursor-pointer p-0"
-              (click)="toggleNetworkType(searchType.Connections)"
-              >{{ 'auth.profile.network.myNetwork' | translate }}</span
-            >
-            <span
               [ngClass]="{ active: networkType === searchType.Community }"
               class="cursor-pointer p-0"
               (click)="toggleNetworkType(searchType.Community)"
               >{{ 'auth.profile.network.community' | translate }}</span
+            >
+            <span
+              [ngClass]="{ active: networkType === searchType.Connections }"
+              class="cursor-pointer p-0"
+              (click)="toggleNetworkType(searchType.Connections)"
+              >{{ 'auth.profile.network.myNetwork' | translate }}</span
             >
           </div>
           <div class="flex gap-3">
@@ -86,7 +86,7 @@
                   <span class="w-14">
                     <a [routerLink]="['/settings/user', item?.id]">
                       <img
-                        [src]="item.imageUrl ? item.imageUrl : 'assets/images/user-placeholder.svg'"
+                        [src]="item.imageUrl ? item.imageUrl : commonUtils.getAvatarUrl(item.name || item.email)"
                         [alt]="item.name ?? ''"
                         class="w-full rounded-full"
                       />

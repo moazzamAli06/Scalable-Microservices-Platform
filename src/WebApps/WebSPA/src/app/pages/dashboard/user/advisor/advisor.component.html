@@ -35,7 +35,7 @@
           [src]="
             advisorDetails.imageUrl && commonUtils.shouldShowImage(advisorDetails, true)
               ? advisorDetails.imageUrl
-              : 'assets/images/user-placeholder.svg'
+              : commonUtils.getAvatarUrl(advisorDetails.name || advisorDetails.email)
           "
           [alt]="advisorDetails.name"
         />

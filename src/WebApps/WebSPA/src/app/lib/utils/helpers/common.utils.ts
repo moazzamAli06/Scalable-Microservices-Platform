@@ -49,8 +49,15 @@ function shouldShowImage(user: NetworkItem | UserProfile, isPublicProfile: boole
   }
 }
 
+function getAvatarUrl(nameOrEmail?: string): string {
+  const encoded = encodeURIComponent(nameOrEmail || 'User');
+  // return `https://api.dicebear.com/7.x/initials/svg?seed=${encoded}`;
+  return `https://ui-avatars.com/api/?name=${encoded}&background=f7f7f7&color=204c93`;
+}
+
 export const common = {
   shouldShowImage,
   shouldShowEmail,
   shouldShowPhoneNumber,
+  getAvatarUrl,
 };

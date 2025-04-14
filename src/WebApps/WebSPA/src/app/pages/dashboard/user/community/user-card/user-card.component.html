@@ -1,7 +1,11 @@
 <div class="user-card">
   <a [routerLink]="['/settings/user', user.id]">
     <img
-      [src]="user.imageUrl && common.shouldShowImage(user, true) ? user.imageUrl : 'assets/images/user-placeholder.svg'"
+      [src]="
+        user.imageUrl && common.shouldShowImage(user, true)
+          ? user.imageUrl
+          : common.getAvatarUrl(user.name || user.email)
+      "
       [alt]="user.name"
     />
   </a>
