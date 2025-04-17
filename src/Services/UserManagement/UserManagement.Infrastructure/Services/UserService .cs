@@ -211,6 +211,16 @@ namespace UserManagement.Infrastructure.Services
                 user.ModifiedBy = model.Id;
 
                 await _context.SaveChangesAsync();
+
+                if(model.Image != null && model.Image.Length > 0)
+                {
+                    var response = await this.UpdateProfileImage(user.Id, model.Image);
+                    user.ImageUrl = response.Data;
+
+                    await _context.SaveChangesAsync();
+                }
+
+
                 await _redisCache.UpdateUserAsync(new Promentum.Shared.utility.UserDto
                 {
                     Id = user.Id,
