@@ -175,6 +175,14 @@ namespace UserManagement.Infrastructure.Services
                 await _context.Companies.AddAsync(company);
                 await _context.SaveChangesAsync();
 
+                if (model.Image != null && model.Image.Length > 0)
+                {
+                    var response = await this.UpdateProfileImage(company.Id, model.Image);
+                    company.ImageUrl = response.Data;
+
+                    await _context.SaveChangesAsync();
+                }
+
                 var companyIndustries = new List<CompanyIndustry>();
                 var companyServices = new List<Domain.Entities.CompanyService>();
 

@@ -159,11 +159,33 @@ namespace Web.Promentum.HttpAggregator.Services
 
                 // Populate UserProfileCollection with the retrieved data
                 userProfileCollection.UserInfo = userProfile.Data ?? null;
+                userProfileCollection.UserInterests = userInterestList.Data?.ToList();
+
+                if (userProfileCollection.UserInfo.ProfileImageVisibility == Visibility.OnlyMe)
+                    userProfileCollection.UserInfo.ImageUrl = null;
+                else if (userProfileCollection.UserInfo.ProfileImageVisibility == Visibility.OnlyConnects && userStatus != UserStatus.Connected)
+                    userProfileCollection.UserInfo.ImageUrl = null;
+
+                if (userProfileCollection.UserInfo.EmailVisibility == Visibility.OnlyMe)
+                    userProfileCollection.UserInfo.Email = null;
+                else if (userProfileCollection.UserInfo.EmailVisibility == Visibility.OnlyConnects && userStatus != UserStatus.Connected)
+                    userProfileCollection.UserInfo.Email = null;
+
+                if (userProfileCollection.UserInfo.PhoneNumberVisibility == Visibility.OnlyMe)
+                    userProfileCollection.UserInfo.PhoneNumber = null;
+                else if (userProfileCollection.UserInfo.PhoneNumberVisibility == Visibility.OnlyConnects && userStatus != UserStatus.Connected)
+                    userProfileCollection.UserInfo.PhoneNumber = null;
+
+                if (userProfileCollection.UserInfo.UserInterestVisibility == Visibility.OnlyMe)
+                    userProfileCollection.UserInterests = null;
+                else if (userProfileCollection.UserInfo.UserInterestVisibility == Visibility.OnlyConnects && userStatus != UserStatus.Connected)
+                    userProfileCollection.UserInterests = null;
+
                 userProfileCollection.HoldingCompany = companyList.Data?.SingleOrDefault(x => x.CompanyType == CompanyType.Holding);
                 userProfileCollection.BusinessCompany = companyList.Data?.SingleOrDefault(x => x.CompanyType == CompanyType.Business);
                 userProfileCollection.Interests = interestList.Data?.Where(x => x.IsActive == true && x.IsDeleted == false).ToList();
                 userProfileCollection.Industries = industryList.Data?.ToList();
-                userProfileCollection.UserInterests = userInterestList.Data?.ToList();
+                
                 userProfileCollection.UserInfo.Status = userStatus;
                 // Log successful retrieval
                 Log.Information("User profile retrieved successfully for User ID: {UserId}", userId);
