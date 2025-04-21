@@ -38,7 +38,7 @@ export class NetworkComponent implements OnDestroy, OnInit {
   sortingOptions = [
     { name: 'Descending', code: SortingType.AlphabeticDesc },
     { name: 'Ascending', code: SortingType.AlphabeticAsc },
-    { name: 'Joined', code: SortingType.RecentlyAdded },
+    { name: 'Recent', code: SortingType.RecentlyAdded },
   ];
   isLoading = true;
   searchType = SearchType;

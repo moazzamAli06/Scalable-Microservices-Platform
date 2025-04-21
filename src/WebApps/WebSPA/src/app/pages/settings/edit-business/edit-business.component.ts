@@ -61,8 +61,8 @@ export class EditBusinessComponent implements OnInit, OnDestroy {
       name: ['', [Validators.maxLength(50)]],
       position: ['', [Validators.maxLength(50)]],
       email: ['', [formValidations.strictEmailValidator]],
-      phoneNumber: ['', [Validators.required, Validators.maxLength(10)]],
-      countryCode: ['+45'],
+      phoneNumber: ['', [Validators.required, Validators.maxLength(13)]],
+      // countryCode: ['+45'],
       address: [''],
       zipcode: ['', [Validators.maxLength(10)]],
       city: ['', [Validators.maxLength(10)]],
@@ -70,7 +70,7 @@ export class EditBusinessComponent implements OnInit, OnDestroy {
       industry: [[]],
       // services: [[]],
       websiteUrl: ['', formValidations.urlValidator()],
-      description: [''],
+      description: ['', Validators.maxLength(150)],
     });
   }
 
@@ -118,7 +118,7 @@ export class EditBusinessComponent implements OnInit, OnDestroy {
             {
               ...response.data,
               country: countries.find(x => x.code === response.data.country),
-              countryCode: response.data.phoneNumber ? response.data.phoneNumber.split(' ')[0] : '+45',
+              // countryCode: response.data.phoneNumber ? response.data.phoneNumber.split(' ')[0] : '+45',
               phoneNumber: response.data.phoneNumber && response.data.phoneNumber.split(' ')[1],
             },
             { emitEvent: false }, // Prevent form control events
@@ -138,7 +138,7 @@ export class EditBusinessComponent implements OnInit, OnDestroy {
       ...this.businessForm.value,
       id: this.companyId,
       companyType: 1,
-      phoneNumber: `${this.businessForm.value.countryCode} ${this.businessForm.value.phoneNumber}`,
+      // phoneNumber: `${this.businessForm.value.countryCode} ${this.businessForm.value.phoneNumber}`,
       country: this.businessForm.value.country.code,
       imageUrl: this.companyProfileImage,
       userId: storage.getUserId(),
