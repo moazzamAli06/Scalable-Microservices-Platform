@@ -9,11 +9,11 @@
 }
 
 .profile-picture {
-  width: 136px;
-  height: 136px;
+  width: 120px;
+  height: 120px;
   border-radius: 50%;
   object-fit: cover;
-  max-width: 136px;
+  max-width: 120px;
 }
 
 .user-info {

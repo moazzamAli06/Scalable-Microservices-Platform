@@ -1,17 +1,17 @@
-<h5 class="mb-4 mt-1 text-2xl font-semibold text-primary" *ngIf="title">{{ title }}</h5>
-<div [ngClass]="class" class="w-full rounded-lg px-7 py-6">
-  @if (action) {
-  <div class="mb-3 flex justify-end justify-items-start gap-6">
-    <ng-container *ngIf="title"> </ng-container>
-    <a *ngIf="action && url" class="text-base text-primary" [routerLink]="url" [queryParams]="queryParams">
-      {{ action }}</a
-    >
-  </div>
-  }
-  <ng-container *ngIf="text">
+<div class="flex h-full w-full flex-col">
+  <!-- Heading Section -->
+  @if (title || action) { @if (title) {
+  <h5 class="text-lg font-semibold text-primary">{{ title }}</h5>
+  } @if (action && url) {
+  <a class="text-base text-primary hover:underline" [routerLink]="url" [queryParams]="queryParams">
+    {{ action }}
+  </a>
+  } }
+  <!-- Content Section -->
+  <div [ngClass]="class" class="flex-grow rounded-b-lg p-5">
+    @if (text) {
     <p class="mb-0 text-base">{{ text }}</p>
-  </ng-container>
-  <ng-container>
+    }
     <ng-content></ng-content>
-  </ng-container>
+  </div>
 </div>

@@ -1,3 +1,4 @@
+import { CommonModule } from '@angular/common';
 import { Component, EventEmitter, Input, Output } from '@angular/core';
 import { RouterModule } from '@angular/router';
 import { ButtonComponent } from '@lib/components/shared/button/button.component';
@@ -7,7 +8,7 @@ import { common } from '@lib/utils';
 @Component({
   selector: 'app-user-profile',
   standalone: true,
-  imports: [RouterModule, ButtonComponent],
+  imports: [RouterModule, ButtonComponent, CommonModule],
   templateUrl: './user-profile.component.html',
   styleUrl: './user-profile.component.css',
 })

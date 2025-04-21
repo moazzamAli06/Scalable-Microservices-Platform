@@ -1,5 +1,5 @@
 <div class="user-profile-card">
-  <div class="flex items-start justify-center gap-4">
+  <div class="flex items-center justify-center gap-4">
     <a [routerLink]="['/settings/user', user.id]">
       <img
         [src]="
@@ -15,8 +15,8 @@
       <a [routerLink]="['/settings/user', user.id]"
         ><h3 class="mb-0 text-primary">{{ user.name }}</h3></a
       >
-      <p class="designation">{{ user.businessCompanyPosition }}</p>
-      <p class="description">{{ user.bio }}</p>
+      <p class="designation" *ngIf="user.businessCompanyPosition">{{ user.businessCompanyPosition }}</p>
+      <p class="description" *ngIf="user.bio">{{ user.bio }}</p>
     </div>
   </div>
   <app-button
