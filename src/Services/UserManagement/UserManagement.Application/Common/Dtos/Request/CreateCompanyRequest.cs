@@ -1,4 +1,5 @@
-﻿using System;
+﻿using Microsoft.AspNetCore.Http;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -21,6 +22,7 @@ namespace UserManagement.Application.Common.Dtos.Request
         public string? Country { get; set; }
         public string? WebsiteUrl { get; set; }
         public bool IsActive { get; set; }
+        public IFormFile? Image { get; set; }
         public CompanyType? CompanyType { get; set; }
         //public ICollection<CompanyServiceDto> CompanySerivces { get; set; }
         public ICollection<CompanyIndustryRequest>? CompanyIndustries { get; set; }

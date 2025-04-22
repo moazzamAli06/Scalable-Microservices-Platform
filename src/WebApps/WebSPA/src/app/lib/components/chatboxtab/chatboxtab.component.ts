@@ -5,9 +5,11 @@ import { SignalrService } from '@lib/services';
 import { FormsModule } from '@angular/forms';
 import { CommonModule } from '@angular/common';
 import { storage, common } from '@lib/utils';
-import { BehaviorSubject, map } from 'rxjs';
+import { BehaviorSubject, filter, map } from 'rxjs';
 import moment from 'moment';
 import { UserRole } from '@lib/enums/user-role.enum';
+import { NavigationEnd, NavigationStart, Router } from '@angular/router';
+import { NavigationService } from '@lib/services/navigation/navigation.service';
 
 @Component({
   selector: 'app-chatboxtab',
@@ -31,6 +33,7 @@ export class ChatboxtabComponent implements OnInit, AfterViewInit {
   activeUser: ConnectedUser | NetworkItem | null = null;
   newMessage = '';
   isSending = false;
+  cameFromDashboard = false;
   private chatSubject = new BehaviorSubject<Message[]>([]);
   chat$ = this.chatSubject.asObservable().pipe(
     map(messages => {
@@ -73,13 +76,20 @@ export class ChatboxtabComponent implements OnInit, AfterViewInit {
     private messagingService: MessagingService,
     private _errorHandler: ErrorHandlerService,
     private _signalrService: SignalrService,
+    private navigationService: NavigationService,
+    private router: Router,
     private cdr: ChangeDetectorRef, // Inject ChangeDetectorRef
   ) {}
 
   ngOnInit(): void {
-    /*     if (this.userRole === this.userRoles.Advisor) {
-      this.isCollapsed = true;
-    } */
+    const prevRoute = this.navigationService.previousUrl;
+    if (prevRoute && prevRoute.includes('/')) {
+      this.cameFromDashboard = true;
+    }
+    this.router.events.pipe(filter(event => event instanceof NavigationStart)).subscribe(() => {
+      this.isCollapsed = true; // Collapse chatbox on any navigation
+      this.cdr.detectChanges(); // Ensure UI updates
+    });
     // Listen to events from the Network Hub
     this._signalrService.onNetworkEvent('ReceiveMessage', message => {
       this.newMessageRecieved = true;
@@ -108,7 +118,7 @@ export class ChatboxtabComponent implements OnInit, AfterViewInit {
       this.activeUser = user;
       this.newMessage = '';
       this.cdr.detectChanges();
-      this.isCollapsed = false;
+
       if (user) {
         const payload: NetworkChatPayload = {
           userId: storage.getUserId(),
@@ -116,7 +126,12 @@ export class ChatboxtabComponent implements OnInit, AfterViewInit {
           pageNumber: this.currentPage,
           pageSize: this.itemsPerPage,
         };
-
+        if (this.cameFromDashboard && this.userRole === this.userRoles.Advisor) {
+          this.isCollapsed = true;
+          this.cameFromDashboard = false;
+        } else {
+          this.isCollapsed = false;
+        }
         this.messagingService.getUserMessages(payload).subscribe({
           next: response => {
             if (response.data) {

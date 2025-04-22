@@ -1,21 +1,21 @@
-<div class="mb-4 mt-5 text-lg">
-  <span class="active me-4">Personal information</span>
+<div class="mt-5 flex items-center gap-10 text-lg">
+  <span class="active">Personal information</span>
   @if(businessCompanyId){
   <a
-    class="me-4 inline-block text-black/50"
+    class="text-black/50"
     [routerLink]="businessCompanyId ? ['/settings/edit-business', businessCompanyId] : ['/settings/add-business']"
     >Business company</a
   >
   } @if(holdingCompanyId){
   <a
-    class="inline-block text-black/50"
+    class="text-black/50"
     [routerLink]="holdingCompanyId ? ['/settings/edit-holding', holdingCompanyId] : ['/settings/add-holding']"
     >Holding company</a
   >
   }
 </div>
-<div class="grid grid-cols-2 gap-3 md:grid-cols-[auto_2fr]">
-  <div class="w-auto py-4 md:w-72">
+<div class="grid grid-cols-12 gap-3 md:grid-cols-12 lg:grid-cols-12">
+  <div class="col-span-12 w-auto py-4 md:col-span-4 md:w-72 lg:col-span-3">
     <div class="relative bg-slate-100 py-6">
       <img
         [src]="userProfileImage ? userProfileImage : commonUtils.getAvatarUrl(userData?.name || userData?.email)"
@@ -67,10 +67,10 @@
       </div>
     </div>
   </div>
-  <div class="p-4">
+  <div class="col-span-12 p-4 md:col-span-8 lg:col-span-9">
     <form [formGroup]="profileForm" (ngSubmit)="onSubmit()">
       <app-card [class]="'h-full text-sm bg-slate-100'">
-        <div class="grid grid-cols-1 sm:gap-6 md:gap-36 lg:grid-cols-2">
+        <div class="grid grid-cols-1 sm:gap-6 lg:grid-cols-2">
           <div class="flex w-full flex-col gap-4 text-left">
             <app-input
               [name]="'name'"
@@ -102,13 +102,12 @@
               </div>
             </app-input>
             <app-input
-              [name]="'phoneNo'"
-              formControlName="phoneNo"
+              [name]="'phoneNumber'"
+              formControlName="phoneNumber"
               [label]="'auth.profile.form.phone' | translate"
               [type]="'number'"
-              class="phone-number-input"
             >
-              <div class="absolute inset-y-0 flex items-center">
+              <!-- <div class="absolute inset-y-0 flex items-center">
                 <select
                   formControlName="countryCode"
                   class="light h-full rounded-lg rounded-r-none border-0 bg-primary text-light outline-none focus:border-none focus:outline-none focus:ring-0 active:border-none active:outline-none active:ring-0"
@@ -122,7 +121,7 @@
                   <option value="+298">+298</option>
                   <option value="+299">+299</option>
                 </select>
-              </div>
+              </div> -->
               <div class="absolute inset-y-0 right-1 flex items-center">
                 <app-view-toggle
                   [class]="'shadow-none'"
@@ -139,7 +138,7 @@
               formControlName="bio"
               [label]="'auth.profile.form.about' | translate"
               [type]="'textarea'"
-              [rows]="4"
+              [rows]="8"
             />
           </div>
           <div class="flex w-full flex-col gap-4 text-left">

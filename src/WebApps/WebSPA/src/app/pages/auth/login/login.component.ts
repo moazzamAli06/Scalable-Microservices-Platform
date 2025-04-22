@@ -1,7 +1,7 @@
 import { CommonModule } from '@angular/common';
 import { Component, Input } from '@angular/core';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
-import { Router } from '@angular/router';
+import { Router, RouterModule } from '@angular/router';
 import { ButtonComponent } from '@lib/components/shared/button/button.component';
 import { InputComponent } from '@lib/components/shared/input/input.component';
 import { AuthService } from '@lib/services';
@@ -24,6 +24,7 @@ import { catchError, throwError } from 'rxjs';
     InputComponent,
     ButtonComponent,
     MessagesModule,
+    RouterModule,
   ],
   templateUrl: './login.component.html',
 })

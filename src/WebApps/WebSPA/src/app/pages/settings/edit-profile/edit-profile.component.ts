@@ -51,8 +51,8 @@ export class EditProfileComponent implements OnInit, OnDestroy {
       name: ['', [Validators.required, Validators.maxLength(50)]],
       // headline: ['', [Validators.maxLength(50)]],
       email: ['', [Validators.required, Validators.email]],
-      phoneNo: ['', [Validators.required, Validators.maxLength(10)]],
-      countryCode: ['+45'],
+      phoneNumber: ['', [Validators.required, Validators.maxLength(13)]],
+      // countryCode: ['+45'],
       linkedInUrl: ['', formValidations.urlValidator()],
       facebookUrl: ['', formValidations.urlValidator()],
       instaUrl: ['', formValidations.urlValidator()],
@@ -71,13 +71,15 @@ export class EditProfileComponent implements OnInit, OnDestroy {
       .pipe(distinctUntilChanged(), takeUntil(this.destroy$))
       .subscribe(user => {
         if (user) {
+          console.log(user.data.phoneNumber);
+
           this.profileForm.patchValue(
             {
               ...user.data,
-              phoneNo: user.data.phoneNumber ? user.data.phoneNumber.replace('undefined ', '').split(' ')[1] : null,
-              countryCode: user.data.phoneNumber
+              // phoneNumber: user.data.phoneNumber ? user.data.phoneNumber.replace('undefined ', '').split(' ')[1] : null,
+              /* countryCode: user.data.phoneNumber
                 ? user.data.phoneNumber.replace('undefined ', '').split(' ')[0]
-                : '+45',
+                : '+45', */
             },
             { emitEvent: false },
           ); // Prevent form control events
@@ -95,15 +97,15 @@ export class EditProfileComponent implements OnInit, OnDestroy {
       return;
     }
 
-    const countryCode = this.profileForm.get('countryCode')?.value;
-    const phone = this.profileForm.get('phoneNo')?.value;
+    // const countryCode = this.profileForm.get('countryCode')?.value;
+    const phone = this.profileForm.get('phoneNumber')?.value;
 
     // Update the phone value in the form
     this.profileForm = this._fb.group({
       ...this.profileForm.controls,
-      phoneNumber: `${countryCode} ${phone}`,
+      phoneNumber: `${phone}`,
     });
-    this.profileForm.removeControl('countryCode');
+    // this.profileForm.removeControl('countryCode');
     this._userService
       .updateProfile(storage.getUserId(), this.profileForm.value)
       .pipe(takeUntil(this.destroy$))

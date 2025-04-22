@@ -1,4 +1,5 @@
-﻿using System;
+﻿using Microsoft.AspNetCore.Http;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -18,6 +19,7 @@ namespace UserManagement.Application.Common.Dtos.Request
         public string? InstaUrl { get; set; }
         public string? TwitterUrl { get; set; }
         public string? ImageUrl { get; set; }
+        public IFormFile? Image { get; set; }
         public Visibility ProfileImageVisibility { get; set; } = Visibility.Anyone;
         public Visibility EmailVisibility { get; set; } = Visibility.Anyone;
         public Visibility PhoneNumberVisibility { get; set; } = Visibility.Anyone;

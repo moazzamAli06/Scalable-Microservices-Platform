@@ -1,4 +1,4 @@
-<h5 class="dull-bg text-2xl font-semibold text-primary">My Advisor</h5>
+<h5 class="dull-bg tex-lg custom-lg-size font-semibold text-primary">My Advisor</h5>
 <div class="advisor-container">
   <div class="rounded-lg bg-white p-2">
     @if(!advisorId){
@@ -31,7 +31,7 @@
       <!-- Profile Image -->
       <a [routerLink]="['/settings/user', advisorDetails.id]">
         <img
-          class="h-24 w-24 rounded-full object-cover"
+          class="h-20 w-20 rounded-full object-cover"
           [src]="
             advisorDetails.imageUrl && commonUtils.shouldShowImage(advisorDetails, true)
               ? advisorDetails.imageUrl
@@ -62,7 +62,7 @@
     </div>
     } @if(advisorId){
     <div id="chatContent" class="collapsible-content">
-      <hr class="mb-2 mt-3" style="color: #dddddd" />
+      <hr class="mb-2 mt-3 text-[#ddd]" />
       <!-- Component Start -->
       <div
         class="bg--light--sky mb-2 mt-3 max-h-[400px] min-h-[348px] overflow-y-auto rounded-md px-3 text-xs"

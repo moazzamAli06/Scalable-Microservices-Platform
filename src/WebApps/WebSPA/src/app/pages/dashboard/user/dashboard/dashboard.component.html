@@ -11,9 +11,9 @@
   </div>
 </div>
 }@else { @if(userProfiles.length > 0){
-<div class="user-profile-section mb-5 grid grid-cols-2 gap-4">
+<div class="user-profile-section mb-5 grid grid-cols-12 gap-4 md:grid-cols-2">
   @for (user of userProfiles; track $index) {
-  <div class="user-profile">
+  <div class="user-profile col-span-12 md:col-span-1">
     <app-user-profile
       [user]="user"
       [buttonLabel]="'Connect'"
@@ -24,15 +24,19 @@
   }
 </div>
 }
-<div class="dashboard-layout grid grid-cols-4 gap-4">
-  <div class="resources-section col-span-2">
+<div class="dashboard-layout grid grid-cols-12 gap-4">
+  <div class="resources-section col-span-12 lg:col-span-5">
     <app-resources></app-resources>
   </div>
-  <div class="community-section col-span-1">
-    <app-community></app-community>
-  </div>
-  <div class="advisor-section col-span-1">
-    <app-advisor></app-advisor>
+  <div class="col-span-12 md:col-span-12 lg:col-span-7">
+    <div class="grid grid-cols-12 gap-4 md:col-span-12 lg:grid-cols-4">
+      <div class="community-section col-span-12 md:col-span-6 lg:col-span-2">
+        <app-community></app-community>
+      </div>
+      <div class="advisor-section col-span-12 md:col-span-6 lg:col-span-2">
+        <app-advisor></app-advisor>
+      </div>
+    </div>
   </div>
 </div>
 }
