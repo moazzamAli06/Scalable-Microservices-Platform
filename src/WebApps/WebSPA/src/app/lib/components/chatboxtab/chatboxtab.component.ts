@@ -8,7 +8,8 @@ import { storage, common } from '@lib/utils';
 import { BehaviorSubject, filter, map } from 'rxjs';
 import moment from 'moment';
 import { UserRole } from '@lib/enums/user-role.enum';
-import { NavigationStart, Router } from '@angular/router';
+import { NavigationEnd, NavigationStart, Router } from '@angular/router';
+import { NavigationService } from '@lib/services/navigation/navigation.service';
 
 @Component({
   selector: 'app-chatboxtab',
@@ -75,12 +76,16 @@ export class ChatboxtabComponent implements OnInit, AfterViewInit {
     private messagingService: MessagingService,
     private _errorHandler: ErrorHandlerService,
     private _signalrService: SignalrService,
+    private navigationService: NavigationService,
     private router: Router,
     private cdr: ChangeDetectorRef, // Inject ChangeDetectorRef
   ) {}
 
   ngOnInit(): void {
-    this.cameFromDashboard = document.referrer.includes('/'); // this.router.url.includes('dashboard');
+    const prevRoute = this.navigationService.previousUrl;
+    if (prevRoute && prevRoute.includes('/')) {
+      this.cameFromDashboard = true;
+    }
     this.router.events.pipe(filter(event => event instanceof NavigationStart)).subscribe(() => {
       this.isCollapsed = true; // Collapse chatbox on any navigation
       this.cdr.detectChanges(); // Ensure UI updates
