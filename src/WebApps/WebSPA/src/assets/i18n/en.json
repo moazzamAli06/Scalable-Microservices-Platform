@@ -65,17 +65,17 @@
         "facebook": "Facebook",
         "instagram": "Instagram",
         "twitter": "Twitter",
-        "about": "Short Bio"
+        "about": "Short bio"
       },
       "businessForm": {
-        "companyName": "Company Name",
+        "companyName": "Company name",
         "position": "Position",
         "address": "Address line",
         "zip": "Zip",
         "city": "City",
-        "country": "Select Country",
-        "industory": "Select Industry",
-        "services": "Select Services",
+        "country": "Select country",
+        "industory": "Select industry",
+        "services": "Select services",
         "website": "Website"
       },
       "network": {
