@@ -22,17 +22,15 @@ export class ViewToggleComponent implements OnInit {
     this.class = this.for === SensitiveProfileFields.Email ? ' bg-transparent ' : ' bg-white ';
   }
   options = [
-    { value: FieldsVisibility.OnlyMe, label: 'Myself', description: 'Only you can see this.', icon: 'lock' },
+    { value: FieldsVisibility.OnlyMe, label: 'Only you', icon: 'lock' },
     {
       value: FieldsVisibility.OnlyConnects,
-      label: 'Contacts',
-      description: 'Connections from this platform.',
+      label: 'Your connections',
       icon: 'group',
     },
     {
       value: FieldsVisibility.Anyone,
-      label: 'All',
-      description: 'Anyone on or off from this platform.',
+      label: 'Anyone',
       icon: 'globe',
     },
   ];

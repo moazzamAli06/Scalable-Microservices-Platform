@@ -15,6 +15,10 @@
   margin-top: 2rem;
 }
 
+.icon-wrapper svg {
+  height: 100px;
+}
+
 .icon {
   color: #204c93;
   width: 88px; /* Icon size */

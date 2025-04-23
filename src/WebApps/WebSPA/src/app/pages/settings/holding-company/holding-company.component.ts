@@ -106,7 +106,7 @@ export class HoldingCompanyComponent implements OnInit, OnDestroy {
         takeUntil(this.destroy$),
         switchMap(industries => {
           if (industries.data.length > 0) {
-            this.industries = industries.data;
+            this.industries = industries.data.sort((a, b) => a.title.localeCompare(b.title));
           }
           // Call getCompany only after industries are fetched
           if (this.companyId) {
@@ -123,7 +123,7 @@ export class HoldingCompanyComponent implements OnInit, OnDestroy {
               ...response.data,
               country: countries.find(x => x.code === response.data.country),
               // countryCode: response.data.phoneNumber ? response.data.phoneNumber.split(' ')[0] : '+45',
-              phoneNumber: response.data.phoneNumber && response.data.phoneNumber.split(' ')[1],
+              // phoneNumber: response.data.phoneNumber && response.data.phoneNumber.split(' ')[1],
             },
             { emitEvent: false }, // Prevent form control events
           );
