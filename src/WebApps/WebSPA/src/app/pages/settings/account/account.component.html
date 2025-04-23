@@ -30,7 +30,7 @@
           </g>
         </svg>
       </span>
-      <span> Back </span>
+      <span class="text-base"> Back </span>
     </button>
   </div>
 
@@ -233,7 +233,7 @@
             </div>
             } @if(userProfileData.userInfo.bio) {
             <div class="flex flex-wrap gap-2">
-              <span class="font-semibold">Short Bio:</span>
+              <span class="font-semibold">{{ 'auth.profile.form.about' | translate }}</span>
               <p class="w-3/4">{{ userProfileData.userInfo.bio }}</p>
             </div>
             }

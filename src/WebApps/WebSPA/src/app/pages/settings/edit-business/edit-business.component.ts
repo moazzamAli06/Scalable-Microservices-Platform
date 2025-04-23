@@ -8,7 +8,6 @@ import { ButtonComponent } from '@lib/components/shared/button/button.component'
 import { CardComponent } from '@lib/components/shared/card/card.component';
 import { ImgCropperComponent } from '@lib/components/shared/image-cropper/image-cropper.component';
 import { InputComponent } from '@lib/components/shared/input/input.component';
-import { ViewToggleComponent } from '@lib/components/shared/view-toggle/view-toggle.component';
 import { countries } from '@lib/constants';
 import { CompanyIndustry, Industry, Service } from '@lib/interfaces';
 import { CompanyService, ErrorHandlerService, UserService } from '@lib/services';
@@ -101,9 +100,7 @@ export class EditBusinessComponent implements OnInit, OnDestroy {
         distinctUntilChanged(),
         takeUntil(this.destroy$),
         switchMap(industries => {
-          if (industries.data.length > 0) {
-            this.industries = industries.data;
-          }
+          this.industries = industries.data.sort((a, b) => a.title.localeCompare(b.title));
           // Call getCompany only after industries are fetched
           if (this.companyId) {
             return this._companyService.getCompany(this.companyId);
@@ -119,7 +116,7 @@ export class EditBusinessComponent implements OnInit, OnDestroy {
               ...response.data,
               country: countries.find(x => x.code === response.data.country),
               // countryCode: response.data.phoneNumber ? response.data.phoneNumber.split(' ')[0] : '+45',
-              phoneNumber: response.data.phoneNumber && response.data.phoneNumber.split(' ')[1],
+              // phoneNumber: response.data.phoneNumber && response.data.phoneNumber.split(' ')[1],
             },
             { emitEvent: false }, // Prevent form control events
           );
