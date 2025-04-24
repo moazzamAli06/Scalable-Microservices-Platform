@@ -166,7 +166,7 @@
               } } }
             </div>
             } } @if(userProfileData.userInfo.linkedInUrl){
-            <div class="flex flex-wrap content-center items-center justify-start justify-items-center gap-4">
+            <div class="flex flex-wrap content-center items-center justify-start justify-items-center gap-2">
               <span class="w-5">
                 <svg class="text-primary" xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 15 15">
                   <path
@@ -187,7 +187,7 @@
               <span class="icon-[bi--globe-americas]"></span>
             </div>
             } @if(userProfileData.userInfo.twitterUrl){
-            <div class="flex flex-wrap content-center items-center justify-start justify-items-center gap-4">
+            <div class="flex flex-wrap content-center items-center justify-start justify-items-center gap-2">
               <span class="w-5">
                 <svg
                   class="text-primary"
@@ -215,7 +215,7 @@
               <span class="icon-[bi--globe-americas]"></span>
             </div>
             } @if(userProfileData.userInfo.facebookUrl){
-            <div class="flex flex-wrap content-center items-center justify-start justify-items-center gap-4">
+            <div class="flex flex-wrap content-center items-center justify-start justify-items-center gap-2">
               <span class="icon-[lineicons--facebook] size-5 text-primary"></span>
               <a
                 class="ellipsis w-3/4 text-primary underline hover:no-underline"
@@ -226,7 +226,7 @@
               <span class="icon-[bi--globe-americas]"></span>
             </div>
             } @if(userProfileData.userInfo.instaUrl){
-            <div class="flex flex-wrap content-center items-center justify-start justify-items-center gap-4">
+            <div class="flex flex-wrap content-center items-center justify-start justify-items-center gap-2">
               <span class="icon-[line-md--instagram] size-5 text-primary"></span>
               <a
                 class="ellipsis w-3/4 text-primary underline hover:no-underline"
@@ -333,8 +333,8 @@
             >
           </div>
           <div class="flex flex-col gap-2">
-            @if(userProfileData.businessCompany.phoneNumber){
-            <div class="flex flex-wrap content-center items-center justify-start justify-items-center gap-4">
+            @if(userProfileData.businessCompany.email){
+            <div class="flex flex-wrap content-center items-center justify-start justify-items-center gap-2">
               <svg
                 id="email"
                 class="text-primary"
@@ -369,7 +369,7 @@
               <span>{{ userProfileData.businessCompany.email }}</span>
             </div>
             } @if(userProfileData.businessCompany.phoneNumber){
-            <div class="flex flex-wrap content-center items-center justify-start justify-items-center gap-4">
+            <div class="flex flex-wrap content-center items-center justify-start justify-items-center gap-2">
               <svg
                 id="call"
                 class="text-primary"
@@ -391,7 +391,7 @@
             </div>
             }
             <div
-              class="flex flex-wrap content-center items-start justify-start justify-items-center gap-4"
+              class="flex flex-wrap content-center items-start justify-start justify-items-center gap-2"
               *ngIf="userProfileData.businessCompany.address"
             >
               <span class="text-primary">
@@ -423,7 +423,7 @@
             </div>
             <div
               *ngIf="userProfileData.businessCompany.websiteUrl"
-              class="mb-2 flex flex-wrap content-center items-center justify-start justify-items-center gap-4"
+              class="mb-2 flex flex-wrap content-center items-center justify-start justify-items-center gap-2"
             >
               <span class="size-4">
                 <svg xmlns="http://www.w3.org/2000/svg" width="14.999" height="14.999" viewBox="0 0 14.999 14.999">
@@ -547,8 +547,8 @@
             >
           </div>
           <div class="flex flex-col gap-2">
-            @if(userProfileData.holdingCompany.phoneNumber){
-            <div class="flex flex-wrap content-center items-center justify-start justify-items-center gap-4">
+            @if(userProfileData.holdingCompany.email){
+            <div class="flex flex-wrap content-center items-center justify-start justify-items-center gap-2">
               <svg
                 id="email"
                 class="text-primary"
@@ -583,7 +583,7 @@
               <span>{{ userProfileData.holdingCompany.email }}</span>
             </div>
             } @if(userProfileData.holdingCompany.phoneNumber){
-            <div class="flex flex-wrap content-center items-center justify-start justify-items-center gap-4">
+            <div class="flex flex-wrap content-center items-center justify-start justify-items-center gap-2">
               <svg
                 id="call"
                 class="text-primary"
@@ -605,7 +605,7 @@
             </div>
             }
             <div
-              class="flex flex-wrap content-center items-start justify-start justify-items-center gap-4"
+              class="flex flex-wrap content-center items-start justify-start justify-items-center gap-2"
               *ngIf="userProfileData.holdingCompany.address"
             >
               <span class="text-primary">
@@ -637,7 +637,7 @@
             </div>
             <div
               *ngIf="userProfileData.holdingCompany.websiteUrl"
-              class="flex flex-wrap content-center items-center justify-start justify-items-center gap-4"
+              class="flex flex-wrap content-center items-center justify-start justify-items-center gap-2"
             >
               <span class="size-4">
                 <svg xmlns="http://www.w3.org/2000/svg" width="14.999" height="14.999" viewBox="0 0 14.999 14.999">
