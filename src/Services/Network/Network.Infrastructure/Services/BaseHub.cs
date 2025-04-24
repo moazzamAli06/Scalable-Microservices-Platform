@@ -1,9 +1,11 @@
 ﻿using Microsoft.AspNetCore.SignalR;
 using Microsoft.Extensions.Logging;
+using Polly;
 using Promentum.Shared.Common.Contract;
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Runtime.CompilerServices;
 using System.Security.Claims;
 using System.Text;
 using System.Threading.Tasks;
@@ -23,19 +25,64 @@ namespace Network.Infrastructure.Services
 
         public override async Task OnConnectedAsync()
         {
-            //var userId = Context.UserIdentifier;
-            _logger.LogInformation("Try to connect networkhub. {0}", Context.User?.Identity?.Name);
+            // Get the authenticated user's ID
             var userId = Context.UserIdentifier;
-            //var userId = Context.User?.Identity?.Name; // Access authenticated user's identity
-            await _userConnectionManager.AddUserConnectionAsync(userId, Context.ConnectionId);
+
+            // Add the user connection
+            await ConnectionAsync(userId);
+
+            // Notify all clients that the user is online
+            //await IsOnlineAsync(userId);
+
+            // Call the base method
             await base.OnConnectedAsync();
         }
 
         public override async Task OnDisconnectedAsync(Exception? exception)
         {
+            // Get the authenticated user's ID
             var userId = Context.UserIdentifier;
-            _userConnectionManager.RemoveUserConnection(userId, Context.ConnectionId);
+
+            // Remove the user connection
+            await RemoveConnectionAsync(userId);
+
+            // Notify all clients that the user is offline
+            //await IsOfflineAsync(userId);
+
+            // Call the base method
             await base.OnDisconnectedAsync(exception);
+        }
+
+        private async Task ConnectionAsync(string? userId)
+        {
+            if (userId != null)
+            {
+                await _userConnectionManager.AddUserConnectionAsync(userId, Context.ConnectionId);
+            }
+        }
+
+        private async Task RemoveConnectionAsync(string? userId)
+        {
+            if (userId != null)
+            {
+                await _userConnectionManager.RemoveUserConnection(userId, Context.ConnectionId);
+            }
+        }
+
+        private async Task IsOnlineAsync(string? userId)
+        {
+            if (userId != null)
+            {
+                await Clients.All.SendAsync("UserIsOnline", userId);
+            }
+        }
+
+        private async Task IsOfflineAsync(string? userId)
+        {
+            if (userId != null)
+            {
+                await Clients.All.SendAsync("UserIsOffline", userId);
+            }
         }
     }
 
