@@ -1,4 +1,4 @@
-<div class="user-card">
+<div class="user-card rounded-md p-3">
   <a [routerLink]="['/settings/user', user.id]">
     <img
       [src]="
@@ -34,7 +34,7 @@
     (click)="openChat(user)"
     [type]="'button'"
     [dataCy]="'chat-button'"
-    [class]="'py-2 px-3 font-semibold text-sm bg-transparent rounded-lg text-primary btn-primary'"
+    [class]="'py-2 font-semibold text-sm bg-transparent rounded-lg text-primary btn-primary'"
   >
     <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 28 28">
       <path
@@ -76,7 +76,9 @@
     [isLoading]="isLoading"
     [type]="'button'"
     [dataCy]="'connect-button'"
-    [class]="'py-2 px-4 font-semibold text-sm rounded-lg text-white btn-primary'"
+    [class]="
+      'py-2 px-4 font-semibold text-sm rounded-lg bg-white/0 border border-1 border-primary text-primary btn-primary'
+    "
   />
   } } }
 </div>

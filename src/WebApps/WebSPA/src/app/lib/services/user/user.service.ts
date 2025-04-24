@@ -41,8 +41,8 @@ export class UserService {
     );
   }
 
-  getUserProfileInfo(userId: string): Observable<ApiResponse<UserProfile>> {
-    if (this.userSubject.value) {
+  getUserProfileInfo(userId: string, forceCall: boolean = false): Observable<ApiResponse<UserProfile>> {
+    if (this.userSubject.value && !forceCall) {
       return of({
         success: true,
         data: this.userSubject.value,

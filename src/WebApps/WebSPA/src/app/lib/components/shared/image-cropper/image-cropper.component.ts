@@ -14,7 +14,8 @@ import { ButtonComponent } from '../button/button.component';
 })
 export class ImgCropperComponent {
   @Input() visible = false;
-  @Output() croppedFile = new EventEmitter<File>();
+  @Input() roundCropper = false;
+  @Output() croppedFile = new EventEmitter<{ file: File; base64Image: string }>();
   @Output() closeModal = new EventEmitter<void>();
 
   @Input() imageChangedEvent: any = null; // Holds the event for the selected image
@@ -45,7 +46,7 @@ export class ImgCropperComponent {
   saveCroppedImage(): void {
     if (this.croppedImage) {
       const file = this.base64ToFile(this.croppedImage, this.fileName);
-      this.croppedFile.emit(file); // Emit the cropped file for API upload
+      this.croppedFile.emit({ file, base64Image: this.croppedImage }); // Emit the cropped file for API upload
     }
     this.onClose();
   }
