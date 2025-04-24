@@ -9,8 +9,6 @@
   align-items: center;
   background-color: #eff4fe;
   gap: 8px;
-  border-radius: 5px;
-  padding: 12px;
   box-shadow: 0px 2px 5px rgba(0, 0, 0, 0.1);
 }
 
@@ -48,6 +46,6 @@
   border: solid 1px #1e3a8a;
   padding: 8px 20px;
   font-size: 1rem;
-  border-radius: 10px;
+  border-radius: 8px;
   cursor: pointer;
 }

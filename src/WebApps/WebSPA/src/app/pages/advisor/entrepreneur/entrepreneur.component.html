@@ -1,6 +1,6 @@
 <h5 class="mb-2 font-semibold text-primary">My entrepreneurs</h5>
 
-<div class="rounded-lg bg-white p-2">
+<div class="rounded-lg bg-white p-3">
   <div class="mb-2 flex flex-row-reverse text-primary">
     <a [routerLink]="'/settings/network'" class="flex items-center">
       <div class="mr-2 text-sm font-semibold">Explore all</div>
@@ -99,7 +99,7 @@
     </cdk-virtual-scroll-viewport>
     } @if(users.length === 0 && !isLoading) {
     <div class="flex h-96 flex-col items-center justify-center">
-      <small class="mb-2 text-center">
+      <small class="mb-2 text-center text-sm">
         Currently there are no <br />
         {{ searchType === 1 ? 'premium' : 'freemium' }} entrepreneurs assigned to you.
       </small>

@@ -67,12 +67,10 @@ export class EditProfileComponent implements OnInit, OnDestroy {
 
   setFormValues(): void {
     this._userService
-      .getUserProfileInfo(storage.getUserId())
-      .pipe(distinctUntilChanged(), takeUntil(this.destroy$))
+      .getUserProfileInfo(storage.getUserId(), true)
+      .pipe(takeUntil(this.destroy$))
       .subscribe(user => {
         if (user) {
-          console.log(user.data.phoneNumber);
-
           this.profileForm.patchValue(
             {
               ...user.data,
@@ -140,7 +138,7 @@ export class EditProfileComponent implements OnInit, OnDestroy {
     this.openImageCropper();
   }
 
-  handleCroppedFile(file: File): void {
+  handleCroppedFile(file: File, base64Image: string): void {
     if (file) {
       this._userService
         .updateProfileWithImage(storage.getUserId(), file)

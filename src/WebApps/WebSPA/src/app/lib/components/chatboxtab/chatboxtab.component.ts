@@ -20,7 +20,7 @@ import { NavigationService } from '@lib/services/navigation/navigation.service';
 })
 export class ChatboxtabComponent implements OnInit, AfterViewInit {
   isLoading = false;
-  isCollapsed = false;
+  isCollapsed = true;
   currentPage = 1;
   itemsPerPage = 12;
   totalItems = 0;
@@ -83,7 +83,7 @@ export class ChatboxtabComponent implements OnInit, AfterViewInit {
 
   ngOnInit(): void {
     const prevRoute = this.navigationService.previousUrl;
-    if (prevRoute && prevRoute.includes('/')) {
+    if ((prevRoute && prevRoute.includes('/')) || prevRoute === null) {
       this.cameFromDashboard = true;
     }
     this.router.events.pipe(filter(event => event instanceof NavigationStart)).subscribe(() => {

@@ -1,6 +1,6 @@
 <h5 class="dull-bg font-semibold text-primary">My advisor</h5>
 <div class="advisor-container">
-  <div class="rounded-lg bg-white p-2">
+  <div class="rounded-lg bg-white p-3">
     @if(!advisorId){
     <div class="text-center">
       <div class="icon-wrapper">
@@ -23,8 +23,8 @@
           </g>
         </svg>
       </div>
-      <h2 class="title">Hang in there!</h2>
-      <p class="description">We’re carefully matching you with the best advisor.</p>
+      <h2 class="title text-md">Hang in there!</h2>
+      <p class="description text-sm">We’re carefully matching you with the best advisor.</p>
     </div>
     } @if(advisorDetails){
     <div class="flex items-center gap-3">
@@ -112,7 +112,7 @@
 
       <div class="chat--box--search relative mt-4 flex items-center">
         <input
-          class="bg--light--sky w-full rounded-lg border-none p-4 pr-10 text-sm focus:outline-none focus:ring-0 active:outline-none active:ring-0"
+          class="bg--light--sky w-full rounded-lg border-none p-4 pr-8 text-sm focus:outline-none focus:ring-0 active:outline-none active:ring-0"
           placeholder="Type your message here..."
           type="text"
           [(ngModel)]="newMessage"

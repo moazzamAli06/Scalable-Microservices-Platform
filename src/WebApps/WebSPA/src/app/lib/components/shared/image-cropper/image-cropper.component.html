@@ -25,13 +25,14 @@
   <image-cropper
     [imageChangedEvent]="imageChangedEvent"
     class="img-cropper"
-    [roundCropper]="true"
+    [roundCropper]="roundCropper"
+    [maintainAspectRatio]="roundCropper ? true : false"
     format="png"
     (imageCropped)="onImageCropped($event)"
   ></image-cropper>
   }
 
-  <p-footer class="mt-4 flex flex-row justify-end gap-2 align-middle items-center">
+  <p-footer class="mt-4 flex flex-row items-center justify-end gap-2 align-middle">
     <app-button
       [text]="'Cancel'"
       [type]="'button'"

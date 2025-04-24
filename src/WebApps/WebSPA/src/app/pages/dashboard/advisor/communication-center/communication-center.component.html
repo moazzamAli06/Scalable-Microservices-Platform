@@ -1,5 +1,5 @@
 <h5 class="dull-bg mb-2 font-semibold text-primary">Communication center</h5>
-<div class="community-container flex justify-center gap-4">
+<div class="community-container flex justify-center gap-4 p-3">
   <div class="w-1/3 rounded-lg bg-grayLight py-3">
     <!-- All and Unread Buttons with Gray Line -->
     <div class="relative mx-4 pb-2">
@@ -78,7 +78,7 @@
       </cdk-virtual-scroll-viewport>
       } @if(activeTabState.users.length === 0 && !isLoading) {
       <div class="flex h-96 flex-col items-center justify-center">
-        <small class="mb-2 flex items-center justify-center text-center">
+        <small class="mb-2 flex items-center justify-center text-center text-sm">
           There are no chats in your <br />
           chatbox.
         </small>
