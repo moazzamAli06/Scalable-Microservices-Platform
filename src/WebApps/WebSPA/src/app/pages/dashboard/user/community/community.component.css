@@ -34,6 +34,7 @@
   border: none;
   outline: none;
   flex: 1;
+  padding-left: 0;
   background-color: transparent;
   font-size: 12px;
 }

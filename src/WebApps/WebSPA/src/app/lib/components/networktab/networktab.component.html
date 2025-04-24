@@ -31,7 +31,7 @@
       </div>
     </div>
   </div>
-  <div *ngIf="!isCollapsed" class="search--box relative p-4">
+  <!-- <div *ngIf="!isCollapsed" class="search--box relative p-4">
     <input
       type="text"
       placeholder="Search user"
@@ -42,6 +42,28 @@
       class="search--icon icon-[material-symbols-light--search-rounded] absolute"
       style="width: 24px; height: 24px"
     ></span>
+  </div> -->
+  <div class="px-4 py-2" *ngIf="!isCollapsed">
+    <div class="search-bar bg-[#f4f4f4]">
+      <input [value]="search" (input)="onSearchInput($event)" type="search" placeholder="Search" class="bg-[#f4f4f4]" />
+      <button>
+        <svg
+          style="color: #204c93"
+          xmlns="http://www.w3.org/2000/svg"
+          fill="none"
+          viewBox="0 0 24 24"
+          stroke-width="1.5"
+          stroke="currentColor"
+          class="size-6"
+        >
+          <path
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            d="m21 21-5.197-5.197m0 0A7.5 7.5 0 1 0 5.196 5.196a7.5 7.5 0 0 0 10.607 10.607Z"
+          />
+        </svg>
+      </button>
+    </div>
   </div>
   <div *ngIf="!isCollapsed" class="h-[400px] overflow-y-auto px-3 py-4 xl:h-[450px]">
     @if(isLoading){
@@ -54,7 +76,7 @@
     }@else { @if(users.length > 0){ @for (user of users; track $index) {
     <div
       id="user-{{ $index }}"
-      class="flex cursor-pointer items-center space-x-2 border-b border-slate-200 py-3 last:border-b-0"
+      class="flex cursor-pointer items-center space-x-2 border-b border-slate-200 py-3 first:pt-0 last:border-b-0"
       (click)="openChat(user)"
     >
       <div class="relative h-9 w-9">
