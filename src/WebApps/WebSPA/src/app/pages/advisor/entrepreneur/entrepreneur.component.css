@@ -12,6 +12,7 @@
   outline: none;
   flex: 1;
   font-size: 12px;
+  padding-left: 0;
 }
 
 .search-bar input:focus,
