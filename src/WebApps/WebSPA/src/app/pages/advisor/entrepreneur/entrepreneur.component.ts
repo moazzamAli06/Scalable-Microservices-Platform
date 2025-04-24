@@ -8,6 +8,7 @@ import { ErrorHandlerService, NetworkService } from '@lib/services';
 import { storage } from '@lib/utils';
 import { UserCardComponent } from '@pages/dashboard/user/community/user-card/user-card.component';
 import { debounceTime, distinctUntilChanged, Subject, switchMap, takeUntil } from 'rxjs';
+import { SignalrService } from '@lib/services';
 
 @Component({
   selector: 'app-entrepreneur',
@@ -17,7 +18,9 @@ import { debounceTime, distinctUntilChanged, Subject, switchMap, takeUntil } fro
   styleUrls: ['./entrepreneur.component.css'],
 })
 export class EntrepreneurComponent implements OnInit, OnDestroy {
-  constructor(private _networkService: NetworkService, private _errorHandler: ErrorHandlerService) {}
+  constructor(private _networkService: NetworkService,
+    private _signalrService: SignalrService,
+    private _errorHandler: ErrorHandlerService) {}
 
   btnLoadingState: Record<string, boolean> = {};
   isLoading = true;
@@ -49,6 +52,29 @@ export class EntrepreneurComponent implements OnInit, OnDestroy {
   ngOnInit(): void {
     this.getNetworks();
     this.searchSubject.next(this.search);
+
+    this._signalrService.onNetworkEvent('UserIsOnline', (userId: string) => {
+      const users = this.users;
+      
+      users.map(u => {
+        if (userId === u.id) {
+          u.status = 0;
+        }
+      });
+
+      this.users = users;
+      // Update your application state here
+    });
+
+    this._signalrService.onNetworkEvent('UserIsOffline', (userId: string) => {
+      const users = this.users;
+      this.users.map(u => {
+        if (userId === u.id) {
+          u.status = 2;
+        }
+      });
+      this.users = users;
+    });
   }
 
   private getPayload(): NetworkPayload {

@@ -44,6 +44,11 @@ export default {
         zinc: '#1e293b',
         borderGray: '#8A8E95',
       },
+      fontSize: {
+        // override the default 'text-sm'
+        sm: ['0.75rem', { lineHeight: '1rem' }],
+        md: ['0.875rem', { lineHeight: '1.25rem' }],
+      },
     },
   },
   plugins: [...TAILWIND_PLUGINS, ...CUSTOM_PLUGINS],

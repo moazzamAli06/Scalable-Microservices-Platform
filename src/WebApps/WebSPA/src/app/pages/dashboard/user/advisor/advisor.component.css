@@ -4,25 +4,21 @@
   align-items: center;
 }
 
-.icon {
-  color: #204c93;
-  width: 60px; /* Icon size */
-  height: 71px;
+svg {
+  width: 50px; /* Icon size */
 }
 
 .title {
-  font-size: 1.5rem;
   font-weight: bold;
   margin: 4px 0;
   color: #333333; /* Dark text */
 }
 
 .description {
-  font-size: 1rem;
   color: #666666; /* Muted text */
-  margin-bottom: 24px;
+  margin-bottom: 20px;
 }
 
 .chat--box--search .send--icon {
-  right: 10px;
+  right: 0;
 }

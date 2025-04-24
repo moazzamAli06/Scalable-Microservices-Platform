@@ -44,10 +44,10 @@
     </div>
   </div>
   <div id="chatContent" class="collapsible-content p-5 pt-0" *ngIf="!isCollapsed">
-    <hr class="mb-2 mt-3 text-[#ddd]" />
+    <hr class="mb-2 text-[#ddd]" />
     <!-- Component Start -->
     <div
-      class="bg--light--sky mb-2 mt-3 h-96 overflow-y-auto rounded-md px-3 text-xs"
+      class="bg--light--sky mb-2 mt-3 h-80 overflow-y-auto rounded-md px-3 text-xs xl:h-96"
       #contentContainer
       (scroll)="onScrollUp($event)"
     >

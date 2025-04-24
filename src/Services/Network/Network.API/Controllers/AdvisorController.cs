@@ -12,9 +12,13 @@ namespace Network.API.Controllers
     {
         private readonly ILogger<AdvisorController> _logger;
         private readonly IAdvisorService _advisorService;
-        public AdvisorController(IAdvisorService advisorService, ILogger<AdvisorController> logger)
+        private readonly IConnectService _connectService;
+        public AdvisorController(IAdvisorService advisorService,
+            IConnectService connectService,
+            ILogger<AdvisorController> logger)
         {
             _advisorService = advisorService;
+            _connectService = connectService;
             _logger = logger;
         }
 
@@ -25,7 +29,11 @@ namespace Network.API.Controllers
             {
                 var result = await _advisorService.AssignAdvisorAsync(userId, advisorId);
                 if (result)
+                {
+                    await _connectService.CreateConnectionAsync(new Application.Common.Dtos.ConnectDto { UserId = advisorId, ConnecetedUserId = userId, CreatedAt = DateTime.UtcNow, IsActive = true, IsDeleted = false });
                     return Ok(new { Message = "Advisor assigned successfully." });
+                }
+
 
                 return BadRequest(new { Message = "Failed to assign advisor." });
             }
