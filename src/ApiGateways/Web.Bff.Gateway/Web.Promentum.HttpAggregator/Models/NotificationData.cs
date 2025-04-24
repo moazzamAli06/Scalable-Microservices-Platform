@@ -1,4 +1,6 @@
-﻿namespace Web.Promentum.HttpAggregator.Models
+﻿using Promentum.Shared.utility;
+
+namespace Web.Promentum.HttpAggregator.Models
 {
     public class NotificationData
     {
@@ -10,6 +12,10 @@
         public string Title { get; set; }
         public string Details { get; set; }
         public bool IsRead { get; set; }
+        public Visibility ProfileImageVisibility { get; set; } = Visibility.Anyone;
+        public Visibility EmailVisibility { get; set; } = Visibility.Anyone;
+        public Visibility PhoneNumberVisibility { get; set; } = Visibility.Anyone;
+        public Visibility UserInterestVisibility { get; set; } = Visibility.Anyone;
         public NotificationType Type { get; set; }
         public Guid? CreatedBy { get; set; }
         public DateTimeOffset? CreatedOn { get; set; }

@@ -50,6 +50,10 @@ namespace Web.Promentum.HttpAggregator.Services
 
                         item.SenderName = user.Name;
                         item.SenderProfileImageUrl = user.ImageUrl;
+                        item.ProfileImageVisibility = user.ProfileImageVisibility;
+                        item.EmailVisibility = user.EmailVisibility;
+                        item.PhoneNumberVisibility = user.PhoneNumberVisibility;
+                        item.UserInterestVisibility = user.UserInterestVisibility;
                         //var userManagementUrl = $"{_urls.UserManagementApi}{UrlsConfig.UserManagementOperations.GetUserProfileById(item.SenderId.ToString())}";
                         //Log.Debug("Fetching profile for user ID: {id}", item.Id);
 
@@ -70,8 +74,8 @@ namespace Web.Promentum.HttpAggregator.Services
                         //    userManagementResponse.EnsureSuccessStatusCode();
                         //}
 
-                        
-                        
+
+
                     }
                     return item;
                 });

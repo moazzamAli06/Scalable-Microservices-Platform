@@ -164,11 +164,11 @@ namespace UserManagement.API
                 var userService = scope.ServiceProvider.GetRequiredService<IUserService>();
 
                 // Call the required method in IUserService
-                var userList = await userService.GetUsersAsync(1, 10000);
+                var userList = await userService.GetUsersAsync();
 
-                if(userList.Data is not null)
+                if(userList is not null)
                 {
-                    var users = _mapper.Map<IEnumerable<Promentum.Shared.utility.UserDto>>(userList.Data);
+                    var users = _mapper.Map<IEnumerable<Promentum.Shared.utility.UserDto>>(userList);
                     // Save users to Redis cache
                     await _redisCacheService.SaveAllUsersAsync(users);
                 }

@@ -14,6 +14,7 @@ namespace UserManagement.Application.Common.Contracts
     {
         Task<PagedResponse<UserReponse>> SearchUsersAsync(int pageNumber, int pageSize, string? query);
         Task<PagedResponse<UserReponse>> GetUsersAsync(int pageNumber, int pageSize);
+        Task<IList<UserReponse>> GetUsersAsync();
         Task<ApiResponse<UserReponse>> GetUserByIdAsync(Guid id);
         Task<ApiResponse<UserReponse>> CreateUserAsync(UserRequest model);
         Task<ApiResponse<UserReponse>> UpdateUserAsync(UserRequest model);

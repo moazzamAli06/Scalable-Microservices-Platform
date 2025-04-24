@@ -121,6 +121,38 @@ namespace UserManagement.Infrastructure.Services
             }
         }
 
+        public async Task<IList<UserReponse>> GetUsersAsync()
+        {
+            try
+            {
+                var results = new List<UserReponse>();
+                _logger.LogInformation("Getting users from database");
+                var users = await _context.Users.Include(x => x.Companies).ToListAsync();
+                //var result = _mapper.Map<IEnumerable<UserReponse>>(users);
+
+                foreach (var item in users)
+                {
+                    var user = _mapper.Map<UserReponse>(item);
+
+                    if (item.Companies != null && item.Companies.Any(x => x.CompanyType == Domain.Entities.CompanyType.Business))
+                    {
+                        var businessCompany = item?.Companies.FirstOrDefault(x => x.CompanyType == Domain.Entities.CompanyType.Business);
+                        user.BusinessCompanyName = businessCompany?.Name;
+                        user.BusinessCompanyPosition = businessCompany?.Position;
+                    }
+
+                    results.Add(user);
+
+                }
+                return results;
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError($"Error occurred while getting users: {ex.Message}");
+                throw new ApiException(ResponseMessages.ErrorGetUser, 500);
+            }
+        }
+
         public async Task<ApiResponse<UserReponse>> GetUserByIdAsync(Guid id)
         {
             try
@@ -231,7 +263,11 @@ namespace UserManagement.Infrastructure.Services
                     ImageUrl = user.ImageUrl,
                     IsActive = user.IsActive,
                     ModifiedOn = user.ModifiedOn,
-                    IsBusinessPartner = user.IsBusinessPartner
+                    IsBusinessPartner = user.IsBusinessPartner,
+                    ProfileImageVisibility = (Promentum.Shared.utility.Visibility)user.ProfileImageVisibility,
+                    EmailVisibility = (Promentum.Shared.utility.Visibility)user.EmailVisibility,
+                    PhoneNumberVisibility = (Promentum.Shared.utility.Visibility)user.PhoneNumberVisibility,
+                    UserInterestVisibility = (Promentum.Shared.utility.Visibility)user.UserInterestVisibility
                 });
 
                 var result = _mapper.Map<UserReponse>(user);
@@ -277,6 +313,16 @@ namespace UserManagement.Infrastructure.Services
 
                 await _context.SaveChangesAsync();
 
+                var cacheUser = await _redisCache.GetUserAsync(userId);
+                if (cacheUser != null)
+                {
+                    cacheUser.ProfileImageVisibility = (Promentum.Shared.utility.Visibility)user.ProfileImageVisibility;
+                    cacheUser.EmailVisibility = (Promentum.Shared.utility.Visibility)user.EmailVisibility;
+                    cacheUser.PhoneNumberVisibility = (Promentum.Shared.utility.Visibility)user.PhoneNumberVisibility;
+                    cacheUser.UserInterestVisibility = (Promentum.Shared.utility.Visibility)user.UserInterestVisibility;
+                    await _redisCache.UpdateUserAsync(cacheUser);
+                }
+
                 return new ApiResponse<bool>(true, $"Profile field {sensitiveProfileFields} visibility updated", true);
             }
             catch (ApiException ex)
@@ -303,7 +349,7 @@ namespace UserManagement.Infrastructure.Services
 
                 _context.Users.Remove(user);
                 await _context.SaveChangesAsync();
-
+                await _redisCache.DeleteUserAsync(user.Id);
                 return new ApiResponse<bool>(true, ResponseMessages.UserDeletedSuccessfully, true);
             }
             catch (ApiException ex)
@@ -376,7 +422,7 @@ namespace UserManagement.Infrastructure.Services
                 var cacheUser = await _redisCache.GetUserAsync(userId);
                 if (cacheUser != null)
                 {
-                    cacheUser.ImageUrl = entity.ImageUrl;
+                    cacheUser.ImageUrl = null;
 
                     await _redisCache.UpdateUserAsync(cacheUser);
                 }
