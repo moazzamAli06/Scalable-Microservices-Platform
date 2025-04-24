@@ -31,18 +31,6 @@
       </div>
     </div>
   </div>
-  <!-- <div *ngIf="!isCollapsed" class="search--box relative p-4">
-    <input
-      type="text"
-      placeholder="Search user"
-      (input)="onSearchInput($event)"
-      class="bg--gray--400 w-full rounded-lg border-0 p-2 text-sm"
-    />
-    <span
-      class="search--icon icon-[material-symbols-light--search-rounded] absolute"
-      style="width: 24px; height: 24px"
-    ></span>
-  </div> -->
   <div class="px-4 py-2" *ngIf="!isCollapsed">
     <div class="search-bar bg-[#f4f4f4]">
       <input [value]="search" (input)="onSearchInput($event)" type="search" placeholder="Search" class="bg-[#f4f4f4]" />
