@@ -66,6 +66,10 @@ namespace Web.Promentum.HttpAggregator.Services
                     item.Status = status;
                     item.BusinessCompanyPosition = user.BusinessCompanyPosition;
                     item.BusinessCompanyName = user.BusinessCompanyName;
+                    item.ProfileImageVisibility = user.ProfileImageVisibility;
+                    item.EmailVisibility = user.EmailVisibility;
+                    item.PhoneNumberVisibility = user.PhoneNumberVisibility;
+                    item.UserInterestVisibility = user.UserInterestVisibility;
 
                     return item;
                 });
@@ -118,6 +122,10 @@ namespace Web.Promentum.HttpAggregator.Services
                     item.Bio = user.Bio;
                     item.BusinessCompanyPosition = user.BusinessCompanyPosition;
                     item.BusinessCompanyName = user.BusinessCompanyName;
+                    item.ProfileImageVisibility = user.ProfileImageVisibility;
+                    item.EmailVisibility = user.EmailVisibility;
+                    item.PhoneNumberVisibility = user.PhoneNumberVisibility;
+                    item.UserInterestVisibility = user.UserInterestVisibility;
 
                     return item;
                 });
@@ -169,6 +177,10 @@ namespace Web.Promentum.HttpAggregator.Services
                     item.ImageUrl = user.ImageUrl;
                     item.BusinessCompanyPosition = user.BusinessCompanyPosition;
                     item.BusinessCompanyName = user.BusinessCompanyName;
+                    item.ProfileImageVisibility = user.ProfileImageVisibility;
+                    item.EmailVisibility = user.EmailVisibility;
+                    item.PhoneNumberVisibility = user.PhoneNumberVisibility;
+                    item.UserInterestVisibility = user.UserInterestVisibility;
 
                     return item;
                 });
@@ -224,6 +236,10 @@ namespace Web.Promentum.HttpAggregator.Services
                     item.Status = status;
                     item.BusinessCompanyPosition = user.BusinessCompanyPosition;
                     item.BusinessCompanyName = user.BusinessCompanyName;
+                    item.ProfileImageVisibility = user.ProfileImageVisibility;
+                    item.EmailVisibility = user.EmailVisibility;
+                    item.PhoneNumberVisibility = user.PhoneNumberVisibility;
+                    item.UserInterestVisibility = user.UserInterestVisibility;
                     return item;
                 });
 
@@ -276,6 +292,10 @@ namespace Web.Promentum.HttpAggregator.Services
                 item.ImageUrl = user.ImageUrl;
                 item.BusinessCompanyPosition = user.BusinessCompanyPosition;
                 item.BusinessCompanyName = user.BusinessCompanyName;
+                item.ProfileImageVisibility = user.ProfileImageVisibility;
+                item.EmailVisibility = user.EmailVisibility;
+                item.PhoneNumberVisibility = user.PhoneNumberVisibility;
+                item.UserInterestVisibility = user.UserInterestVisibility;
 
                 return item;
             });
@@ -317,7 +337,10 @@ namespace Web.Promentum.HttpAggregator.Services
                 item.ImageUrl = user.ImageUrl;
                 item.BusinessCompanyPosition = user.BusinessCompanyPosition;
                 item.BusinessCompanyName = user.BusinessCompanyName;
-
+                item.ProfileImageVisibility = user.ProfileImageVisibility;
+                item.EmailVisibility = user.EmailVisibility;
+                item.PhoneNumberVisibility = user.PhoneNumberVisibility;
+                item.UserInterestVisibility = user.UserInterestVisibility;
                 return item;
             });
 

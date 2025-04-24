@@ -260,6 +260,10 @@ namespace Promentum.Shared.utility
         public string? BusinessCompanyPosition { get; set; }
         public Guid? AdvisorId { get; set; }
         public SubscriptionType SubscriptionType { get; set; }
+        public Visibility ProfileImageVisibility { get; set; } = Visibility.Anyone;
+        public Visibility EmailVisibility { get; set; } = Visibility.Anyone;
+        public Visibility PhoneNumberVisibility { get; set; } = Visibility.Anyone;
+        public Visibility UserInterestVisibility { get; set; } = Visibility.Anyone;
         public bool IsActive { get; set; }
         public Guid? BusinessCompanyId { get; set; }
         public Guid? HoldingCompanyId { get; set; }
@@ -291,5 +295,11 @@ namespace Promentum.Shared.utility
     {
         Freemium,
         Premium
+    }
+    public enum Visibility
+    {
+        OnlyMe,
+        OnlyConnects,
+        Anyone
     }
 }

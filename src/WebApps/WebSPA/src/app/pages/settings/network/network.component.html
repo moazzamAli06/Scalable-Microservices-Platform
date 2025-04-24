@@ -93,7 +93,7 @@
                     </a>
                   </span>
                   <div class="flex flex-col gap-1 capitalize">
-                    <h6 class="m-0 text-md font-semibold text-black">
+                    <h6 class="m-0 text-md font-semibold">
                       <a [routerLink]="['/settings/user', item?.id]">
                         {{ item.name ?? '' }}
                       </a>
@@ -101,7 +101,7 @@
                     <p class="text-sm italic">
                       {{ item.businessCompanyPosition }} @if(item.businessCompanyName){
                       <span class="lowercase">at </span>
-                      <a href="#" class="text-primary">{{ item.businessCompanyName }}</a
+                      <span>{{ item.businessCompanyName }}</span
                       >}
                     </p>
                   </div>

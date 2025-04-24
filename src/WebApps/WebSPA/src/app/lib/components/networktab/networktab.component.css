@@ -1,7 +1,3 @@
-.search--box .search--icon {
-  right: 28px;
-  top: 22px;
-}
 .bar--image--wrapper .status--icon--active {
   right: 5rem;
   top: -4px;
@@ -17,4 +13,32 @@
 .status--icon--offline {
   right: 15.9rem;
   top: 0px;
+}
+
+/* Search Bar */
+.search-bar {
+  display: flex;
+  align-items: center;
+  padding: 0 10px;
+  border-radius: 8px;
+}
+
+.search-bar input {
+  border: none;
+  outline: none;
+  flex: 1;
+  font-size: 12px;
+  padding-left: 0;
+}
+
+.search-bar input:focus,
+.search-bar input:active {
+  outline: none;
+  box-shadow: none;
+}
+
+.search-bar button {
+  background: none;
+  border: none;
+  cursor: pointer;
 }

@@ -17,6 +17,10 @@ namespace Web.Promentum.HttpAggregator.Models
         public OnlineStatus? Status { get; set; }
         public SubscriptionType SubscriptionType { get; set; }
         public DateTimeOffset? LastConversationTime { get; set; }
+        public Visibility ProfileImageVisibility { get; set; } = Visibility.Anyone;
+        public Visibility EmailVisibility { get; set; } = Visibility.Anyone;
+        public Visibility PhoneNumberVisibility { get; set; } = Visibility.Anyone;
+        public Visibility UserInterestVisibility { get; set; } = Visibility.Anyone;
     }
     public enum OnlineStatus
     {

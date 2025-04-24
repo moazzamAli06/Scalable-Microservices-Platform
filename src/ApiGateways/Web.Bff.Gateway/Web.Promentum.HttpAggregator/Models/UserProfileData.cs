@@ -1,4 +1,6 @@
-﻿namespace Web.Promentum.HttpAggregator.Models
+﻿using Promentum.Shared.utility;
+
+namespace Web.Promentum.HttpAggregator.Models
 {
     public class UserProfileData
     {
@@ -35,12 +37,6 @@
         Connected,
         Invited,
         Inviter
-    }
-    public enum Visibility
-    {
-        OnlyMe,
-        OnlyConnects,
-        Anyone
     }
     public enum CompanyType
     {
