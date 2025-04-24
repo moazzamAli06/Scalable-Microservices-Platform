@@ -33,11 +33,20 @@ namespace Promentum.Shared.utility
         public Task AddUserConnectionAsync(string userId, string connectionId) => _redisConnection.StringSetAsync(GetSignalRUserCacheKey(new Guid(userId)), connectionId, TimeSpan.FromMinutes(int.TryParse(_configuration["JwtSettings:SessionTimeStamp"], out var sessionTimeout) ? sessionTimeout : 60));
 
         public Task<bool> RemoveUserConnectionAsync(string userId) => _redisConnection.KeyDeleteAsync(GetSignalRUserCacheKey(new Guid(userId)));
-        public void RemoveUserConnection(string userId, string connectionId)
+        public async Task RemoveUserConnection(string userId, string connectionId)
         {
-            var userKey = GetSignalRUserCacheKey(new Guid(userId));
+            try
+            {
+                var userKey = GetSignalRUserCacheKey(new Guid(userId));
 
-            _redisConnection.SetRemove(userKey, connectionId);
+                await _redisConnection.KeyDeleteAsync(userKey);
+            }
+            catch (Exception ex)
+            {
+
+                throw;
+            }
+            
         }
         public async Task<List<string>> GetUserConnectionsAsync(string userId)
         {

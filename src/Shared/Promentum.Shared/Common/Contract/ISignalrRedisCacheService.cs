@@ -10,7 +10,7 @@ namespace Promentum.Shared.Common.Contract
     {
         Task AddUserConnectionAsync(string userId, string connectionId);
         Task<bool> RemoveUserConnectionAsync(string userId);
-        void RemoveUserConnection(string userId, string connectionId);
+        Task RemoveUserConnection(string userId, string connectionId);
         Task<List<string>> GetUserConnectionsAsync(string userId);
         bool IsConnectionExist(string userId);
     }
