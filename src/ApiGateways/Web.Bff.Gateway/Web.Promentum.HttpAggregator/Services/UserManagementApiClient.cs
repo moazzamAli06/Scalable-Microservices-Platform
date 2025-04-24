@@ -246,6 +246,69 @@ namespace Web.Promentum.HttpAggregator.Services
                 return new ApiResponse<UserProfileCollection>(false, "An error occurred while retrieving the user profile", null);
             }
         }
+
+        public async Task<ApiResponse<UserProfileCollection>> GetSimpleUserProfileInfoAsync(string currentUserId, string userId)
+        {
+            // Initialize user profile collection for aggregated response
+            var userProfileCollection = new UserProfileCollection();
+            var serviceCollection = new List<ServiceDto>();
+            // Log start of profile retrieval
+            Log.Information("Starting user profile retrieval for User ID: {UserId}", userId);
+
+            try
+            {
+                // Prepare all URLs
+                
+                var userProfileUrl = $"{_urls.UserManagementApi}{UrlsConfig.UserManagementOperations.GetUserProfileById(userId)}";
+                var userStatusUrl = $"{_urls.NetworkApi}{UrlsConfig.NetworkOperations.GetUserConnectionStatusById(currentUserId, userId)}";
+                // Send all requests in parallel to optimize response time
+                var userProfileTask = _apiClient.GetAsync(userProfileUrl);
+                var userStatusTask = _apiClient.GetAsync(userStatusUrl);
+                // Wait for all requests to complete
+                await Task.WhenAll(userProfileTask, userStatusTask);
+
+                // Process responses for each task
+                var userProfile = await DeserializeResponseAsync<ApiResponse<UserProfileData>>(userProfileTask.Result);
+                var userStatus = await DeserializeResponseAsync<UserStatus>(userStatusTask.Result);
+
+                // Populate UserProfileCollection with the retrieved data
+
+                if (userProfileCollection.UserInfo.ProfileImageVisibility == Visibility.OnlyMe)
+                    userProfileCollection.UserInfo.ImageUrl = null;
+                else if (userProfileCollection.UserInfo.ProfileImageVisibility == Visibility.OnlyConnects && userStatus != UserStatus.Connected)
+                    userProfileCollection.UserInfo.ImageUrl = null;
+
+                if (userProfileCollection.UserInfo.EmailVisibility == Visibility.OnlyMe)
+                    userProfileCollection.UserInfo.Email = null;
+                else if (userProfileCollection.UserInfo.EmailVisibility == Visibility.OnlyConnects && userStatus != UserStatus.Connected)
+                    userProfileCollection.UserInfo.Email = null;
+
+                if (userProfileCollection.UserInfo.PhoneNumberVisibility == Visibility.OnlyMe)
+                    userProfileCollection.UserInfo.PhoneNumber = null;
+                else if (userProfileCollection.UserInfo.PhoneNumberVisibility == Visibility.OnlyConnects && userStatus != UserStatus.Connected)
+                    userProfileCollection.UserInfo.PhoneNumber = null;
+
+                if (userProfileCollection.UserInfo.UserInterestVisibility == Visibility.OnlyMe)
+                    userProfileCollection.UserInterests = null;
+                else if (userProfileCollection.UserInfo.UserInterestVisibility == Visibility.OnlyConnects && userStatus != UserStatus.Connected)
+                    userProfileCollection.UserInterests = null;
+
+
+                userProfileCollection.UserInfo.Status = userStatus;
+                // Log successful retrieval
+                Log.Information("User profile retrieved successfully for User ID: {UserId}", userId);
+
+                // Return the successful response
+                return new ApiResponse<UserProfileCollection>(true, "User profile retrieved successfully", userProfileCollection);
+            }
+            catch (Exception ex)
+            {
+                // Log the exception and return an error response
+                Log.Error(ex, "An error occurred while retrieving user profile for User ID: {UserId}", userId);
+                return new ApiResponse<UserProfileCollection>(false, "An error occurred while retrieving the user profile", null);
+            }
+        }
+
         // Helper method to deserialize HTTP response content
         private async Task<T> DeserializeResponseAsync<T>(HttpResponseMessage response)
         {

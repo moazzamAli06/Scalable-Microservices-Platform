@@ -71,6 +71,15 @@ namespace Web.Promentum.HttpAggregator.Services
                     item.PhoneNumberVisibility = user.PhoneNumberVisibility;
                     item.UserInterestVisibility = user.UserInterestVisibility;
 
+                    if (item.ProfileImageVisibility == Visibility.OnlyMe)
+                        item.ImageUrl = null;
+
+                    if (item.EmailVisibility == Visibility.OnlyMe)
+                        item.Email = null;
+
+                    if (item.PhoneNumberVisibility == Visibility.OnlyMe)
+                        item.PhoneNumber = null;
+
                     return item;
                 });
 
@@ -127,6 +136,15 @@ namespace Web.Promentum.HttpAggregator.Services
                     item.PhoneNumberVisibility = user.PhoneNumberVisibility;
                     item.UserInterestVisibility = user.UserInterestVisibility;
 
+                    if (item.ProfileImageVisibility == Visibility.OnlyMe || item.ProfileImageVisibility == Visibility.OnlyConnects)
+                        item.ImageUrl = null;
+
+                    if (item.EmailVisibility == Visibility.OnlyMe || item.EmailVisibility == Visibility.OnlyConnects)
+                        item.Email = null;
+
+                    if (item.PhoneNumberVisibility == Visibility.OnlyMe || item.PhoneNumberVisibility == Visibility.OnlyConnects)
+                        item.PhoneNumber = null;
+
                     return item;
                 });
 
@@ -181,6 +199,29 @@ namespace Web.Promentum.HttpAggregator.Services
                     item.EmailVisibility = user.EmailVisibility;
                     item.PhoneNumberVisibility = user.PhoneNumberVisibility;
                     item.UserInterestVisibility = user.UserInterestVisibility;
+
+                    if (searchType == SearchType.community)
+                    {
+                        if (item.ProfileImageVisibility == Visibility.OnlyMe || item.ProfileImageVisibility == Visibility.OnlyConnects)
+                            item.ImageUrl = null;
+
+                        if (item.EmailVisibility == Visibility.OnlyMe || item.EmailVisibility == Visibility.OnlyConnects)
+                            item.Email = null;
+
+                        if (item.PhoneNumberVisibility == Visibility.OnlyMe || item.PhoneNumberVisibility == Visibility.OnlyConnects)
+                            item.PhoneNumber = null;
+                    }
+                    else if(searchType == SearchType.connections)
+                    {
+                        if (item.ProfileImageVisibility == Visibility.OnlyMe)
+                            item.ImageUrl = null;
+
+                        if (item.EmailVisibility == Visibility.OnlyMe)
+                            item.Email = null;
+
+                        if (item.PhoneNumberVisibility == Visibility.OnlyMe)
+                            item.PhoneNumber = null;
+                    }
 
                     return item;
                 });
@@ -240,6 +281,16 @@ namespace Web.Promentum.HttpAggregator.Services
                     item.EmailVisibility = user.EmailVisibility;
                     item.PhoneNumberVisibility = user.PhoneNumberVisibility;
                     item.UserInterestVisibility = user.UserInterestVisibility;
+
+                    if (item.ProfileImageVisibility == Visibility.OnlyMe)
+                        item.ImageUrl = null;
+
+                    if (item.EmailVisibility == Visibility.OnlyMe)
+                        item.Email = null;
+
+                    if (item.PhoneNumberVisibility == Visibility.OnlyMe)
+                        item.PhoneNumber = null;
+
                     return item;
                 });
 
@@ -297,6 +348,15 @@ namespace Web.Promentum.HttpAggregator.Services
                 item.PhoneNumberVisibility = user.PhoneNumberVisibility;
                 item.UserInterestVisibility = user.UserInterestVisibility;
 
+                if (item.ProfileImageVisibility == Visibility.OnlyMe || item.ProfileImageVisibility == Visibility.OnlyConnects)
+                    item.ImageUrl = null;
+
+                if (item.EmailVisibility == Visibility.OnlyMe || item.EmailVisibility == Visibility.OnlyConnects)
+                    item.Email = null;
+
+                if (item.PhoneNumberVisibility == Visibility.OnlyMe || item.PhoneNumberVisibility == Visibility.OnlyConnects)
+                    item.PhoneNumber = null;
+
                 return item;
             });
 
@@ -314,7 +374,7 @@ namespace Web.Promentum.HttpAggregator.Services
 
         public async Task<ApiResponse<PagedResponse<ConnectedUser>>> GetAssignedUsersBasedOnSubscriptionAsync(Guid userId, string? query, SubscriptionType subscriptionType = SubscriptionType.Premium, int pageNumber = 1, int pageSize = 10)
         {
-            var requestUrl = $"{_urls.NetworkApi}{UrlsConfig.NetworkOperations.GetAssignedUsersBySubscriptionAsync(userId,query,subscriptionType,pageNumber,pageSize)}";
+            var requestUrl = $"{_urls.NetworkApi}{UrlsConfig.NetworkOperations.GetAssignedUsersBySubscriptionAsync(userId, query, subscriptionType, pageNumber, pageSize)}";
 
             var networkResponse = await _apiClient.GetAsync(requestUrl).ConfigureAwait(false);
 
@@ -341,6 +401,16 @@ namespace Web.Promentum.HttpAggregator.Services
                 item.EmailVisibility = user.EmailVisibility;
                 item.PhoneNumberVisibility = user.PhoneNumberVisibility;
                 item.UserInterestVisibility = user.UserInterestVisibility;
+
+                if (item.ProfileImageVisibility == Visibility.OnlyMe)
+                    item.ImageUrl = null;
+
+                if (item.EmailVisibility == Visibility.OnlyMe)
+                    item.Email = null;
+
+                if (item.PhoneNumberVisibility == Visibility.OnlyMe)
+                    item.PhoneNumber = null;
+
                 return item;
             });
 
