@@ -2,7 +2,7 @@
 <main>
   <app-auth-header></app-auth-header>
   <div class="container flex max-w-[500px] flex-col items-center justify-center pt-10 text-center">
-    <app-auth-page-title [title]="'auth.login.title' | translate" [titleClass]="'md:text-4xl'">
+    <app-auth-page-title [title]="'auth.login.title' | translate" [titleClass]="'md:text-2xl text-xl'">
       {{ 'auth.login.description.content' | translate }}
     </app-auth-page-title>
     <p-messages [closable]="false"></p-messages>
@@ -70,13 +70,13 @@
         [class]="'btn btn-primary w-full font-semibold'"
       />
     </form>
-    <p class="mt-6 text-center text-lg font-medium">
+    <p class="mt-6 text-center text-base font-medium">
       <a [routerLink]="'/auth/forget-password'" class="font-normal text-primary underline">
         {{ 'auth.login.forgetPassword' | translate }}
       </a>
     </p>
     <hr class="my-8 w-full border-t-neutral-300" />
-    <p class="text-lg font-medium">
+    <p class="text-base font-medium">
       {{ 'auth.login.newHere' | translate }}
       <a
         class="font-semibold text-primary underline"

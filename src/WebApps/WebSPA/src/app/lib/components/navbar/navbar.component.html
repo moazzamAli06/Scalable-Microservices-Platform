@@ -34,7 +34,7 @@
             "
             class="size-9 rounded-full"
           />
-          <span class="hidden capitalize md:inline-block">{{
+          <span class="hidden text-md capitalize md:inline-block">{{
             (userService.user$ | async)?.name ||
               (_userInfo?.name ?? (userService.user$ | async)?.email) ||
               _userInfo?.email

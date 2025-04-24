@@ -5,7 +5,7 @@
     <app-auth-page-title
       [title]="'auth.signup.title' | translate"
       [contentClass]="'md:px-14'"
-      [titleClass]="'md:text-4xl'"
+      [titleClass]="'md:text-2xl text-xl'"
       class="max-w-[500px]"
     >
       {{ 'auth.signup.description.content' | translate : { plan: planToDisplay ? planToDisplay : '', price: '2.500' } }}
@@ -162,7 +162,7 @@
           [class]="'w-full font-semibold btn-primary'"
         />
       </form>
-      <p class="mt-4 text-lg font-medium">
+      <p class="mt-4 text-base font-medium">
         {{ 'auth.signup.alreadyHaveAccount' | translate }}
         <app-button
           [text]="'auth.signup.signin' | translate"

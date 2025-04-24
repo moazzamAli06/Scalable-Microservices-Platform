@@ -100,7 +100,9 @@
               <a [routerLink]="['/settings/user', notification.senderId]">
                 <div class="flex-1">
                   <p class="text-sm">
-                    <span class="text-bold" *ngIf="notification.senderName">{{ notification.senderName }}</span
+                    <span class="text-bold capitalize" *ngIf="notification.senderName">{{
+                      notification.senderName
+                    }}</span
                     ><span class="block">{{ notification.title }}</span>
                   </p>
                 </div>
