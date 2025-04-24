@@ -221,6 +221,57 @@ namespace Network.Infrastructure.Services
                 throw;
             }
         }
+
+        // overloading
+
+        public async Task<IEnumerable<Application.Common.Dtos.UserDto>> GetConnectedUsersAsync(Guid userId)
+        {
+            try
+            {
+                var connectedUsersQuery = _context.Users
+                    .Where(u => u.Id == userId)
+                    .SelectMany(u => u.ConnectedUsers)
+                    .Select(c => new
+                    {
+                        ConnectedUser = c.ConnectedUser,
+                        LastConversation = _context.Messages
+                            .Where(m => (m.SenderId == userId && m.ReceiverId == c.ConnecetedUserId) ||
+                                        (m.SenderId == c.ConnecetedUserId && m.ReceiverId == userId))
+                            .OrderByDescending(m => m.CreatedAt)
+                            .Select(m => new { SenderId = m.SenderId, LastConversationTime = m.CreatedAt, LastConversationMessage = m.MessageText })
+                            .FirstOrDefault(), // Last conversation time
+                        UnreadMessageCount = _context.Messages
+                            .Where(m => (m.SenderId == userId && m.ReceiverId == c.ConnecetedUserId && !m.IsRead) ||
+                                        (m.SenderId == c.ConnecetedUserId && m.ReceiverId == userId && !m.IsRead)).Count()
+                    });
+
+                
+
+                var connectedUsers = await connectedUsersQuery
+                    .OrderByDescending(c => c.LastConversation.LastConversationTime)
+                    .Select(c => new Application.Common.Dtos.UserDto
+                    {
+                        Id = c.ConnectedUser.Id,
+                        Name = c.ConnectedUser.Name,
+                        Email = c.ConnectedUser.Email,
+                        LastMessageSenderId = c.LastConversation != null ? c.LastConversation.SenderId : null,
+                        LastMessage = c.LastConversation.LastConversationMessage,
+                        LastConversationTime = c.LastConversation.LastConversationTime,
+                        UnreadMessageCount = c.UnreadMessageCount
+                    })
+                    .ToListAsync();
+
+                var totalRecords = connectedUsers.Count;
+                var unreadMessageCount = connectedUsers.Sum(x => x.UnreadMessageCount);
+
+                return connectedUsers.OrderByDescending(x => x.LastConversationTime);
+            }
+            catch (Exception ex)
+            {
+                // Handle exception appropriately
+                throw;
+            }
+        }
         public async Task<PagedResponse<Application.Common.Dtos.UserDto>> GetUsersAsync(int pageNumber, int pageSize)
         {
             try

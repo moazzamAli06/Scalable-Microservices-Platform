@@ -7,6 +7,8 @@ import { storage, common } from '@lib/utils';
 import { NetworkPayload, UserProfile } from '@lib/interfaces';
 import { ConnectedUser } from '@lib/interfaces';
 import { NetworkService } from '@lib/services';
+import { SignalrService } from '@lib/services';
+
 @Component({
   selector: 'app-networktab',
   standalone: true,
@@ -34,11 +36,34 @@ export class NetworktabComponent implements OnInit {
   constructor(
     private _messagingService: MessagingService,
     private _networkService: NetworkService,
+    private _signalrService: SignalrService,
     private _errorHandler: ErrorHandlerService,
     private cdr: ChangeDetectorRef, // Inject ChangeDetectorRef
   ) {}
 
   ngOnInit(): void {
+    this._signalrService.onNetworkEvent('UserIsOnline', (userId: string) => {
+      const users = this.users;
+      
+      users.map(u => {
+        if (userId === u.id) {
+          u.status = 0;
+        }
+      });
+
+      this.users = users;
+      // Update your application state here
+    });
+
+    this._signalrService.onNetworkEvent('UserIsOffline', (userId: string) => {
+      const users = this.users;
+      this.users.map(u => {
+        if (userId === u.id) {
+          u.status = 2;
+        }
+      });
+      this.users = users;
+    });
     // Subscribe to user data
     this.userService.user$.subscribe(user => {
       this._userInfo = user;

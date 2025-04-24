@@ -3,7 +3,7 @@
 import { CommonModule } from '@angular/common';
 import { Component, OnInit, OnDestroy } from '@angular/core';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
-import { RouterModule } from '@angular/router';
+import { Router, RouterModule } from '@angular/router';
 import { ButtonComponent } from '@lib/components/shared/button/button.component';
 import { CardComponent } from '@lib/components/shared/card/card.component';
 import { InputComponent } from '@lib/components/shared/input/input.component';
@@ -47,6 +47,8 @@ export class HoldingCompanyComponent implements OnInit, OnDestroy {
   isCropperVisible = false;
   imageChangedEvent: any = null;
   companyProfileImage: any = null;
+  tempCompanyImage: any = null;
+  base64Image: string | null = null;
   countries: { name: string; code: string }[] = countries;
   industries: Industry[] = [];
   selectedIndustries: string[] = [];
@@ -57,6 +59,7 @@ export class HoldingCompanyComponent implements OnInit, OnDestroy {
     private _companyService: CompanyService,
     private _errorHandler: ErrorHandlerService,
     private _userService: UserService,
+    private router: Router,
   ) {
     this.businessForm = this._fb.group({
       name: ['', [Validators.maxLength(50)]],
@@ -180,6 +183,13 @@ export class HoldingCompanyComponent implements OnInit, OnDestroy {
           if (response.success) {
             this.companyId = response.data.id;
             this._errorHandler.showMessage({ severity: 'success', summary: '', detail: response.message });
+            if (this.tempCompanyImage) {
+              this.uploadImage(this.tempCompanyImage);
+            } else {
+              setTimeout(() => {
+                this.router.navigate([`/settings/edit-holding/${this.companyId}`]);
+              }, 500);
+            }
           } else {
             this._errorHandler.showMessage({ severity: 'error', summary: '', detail: response.message });
           }
@@ -196,36 +206,59 @@ export class HoldingCompanyComponent implements OnInit, OnDestroy {
     this.openImageCropper();
   }
 
-  handleCroppedFile(file: File): void {
+  handleCroppedFile(file: File, base64Image: string): void {
+    if (base64Image) {
+      this.base64Image = base64Image;
+    }
     if (file) {
-      this._companyService
-        .updateProfileWithImage(this.companyId, file)
-        .pipe(takeUntil(this.destroy$))
-        .subscribe(response => {
-          if (response.success) {
-            this.companyProfileImage = response.data;
-            this._errorHandler.showMessage({ severity: 'success', summary: '', detail: response.message });
-          } else {
-            this._errorHandler.showMessage({ severity: 'error', summary: '', detail: response.message });
-          }
-        });
+      if (this.companyId) {
+        this.uploadImage(file);
+      } else {
+        this.tempCompanyImage = file;
+      }
     }
     // Handle the cropped file (e.g., upload or display it)
     this.isCropperVisible = false; // Close the cropper after handling the file
   }
 
-  removeProfileImage(): void {
+  uploadImage(file: File): void {
     this._companyService
-      .removeProfileImage(this.companyId)
+      .updateProfileWithImage(this.companyId, file)
       .pipe(takeUntil(this.destroy$))
       .subscribe(response => {
         if (response.success) {
-          this.companyProfileImage = null;
-          this._errorHandler.showMessage({ severity: 'success', summary: '', detail: response.message });
+          this.companyProfileImage = response.data;
+          if (!this.tempCompanyImage) {
+            this._errorHandler.showMessage({ severity: 'success', summary: '', detail: response.message });
+          }
+          if (this.tempCompanyImage) {
+            this.tempCompanyImage = null;
+            setTimeout(() => {
+              this.router.navigate([`/settings/edit-holding/${this.companyId}`]);
+            }, 500);
+          }
         } else {
           this._errorHandler.showMessage({ severity: 'error', summary: '', detail: response.message });
         }
       });
+  }
+
+  removeProfileImage(): void {
+    if (this.companyProfileImage) {
+      this._companyService
+        .removeProfileImage(this.companyId)
+        .pipe(takeUntil(this.destroy$))
+        .subscribe(response => {
+          if (response.success) {
+            this.companyProfileImage = null;
+            this._errorHandler.showMessage({ severity: 'success', summary: '', detail: response.message });
+          } else {
+            this._errorHandler.showMessage({ severity: 'error', summary: '', detail: response.message });
+          }
+        });
+    } else {
+      this.base64Image = null;
+    }
   }
 
   onChangeIndustries(e: any): void {

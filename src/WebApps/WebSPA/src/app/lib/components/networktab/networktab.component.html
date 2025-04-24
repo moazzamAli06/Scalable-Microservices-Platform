@@ -21,7 +21,7 @@
           height="30"
         />
         <span class="status--icon--active absolute h-4 w-4 rounded-full border-2 border-white"></span>
-        <span class="font-normal">Messaging</span>
+        <span class="text-md font-normal">Messaging</span>
       </div>
       <div class="flex items-center space-x-2" [class]="unreadCount > 0 ? 'text-white' : 'text-dark'">
         <span
@@ -43,7 +43,7 @@
       style="width: 24px; height: 24px"
     ></span>
   </div>
-  <div *ngIf="!isCollapsed" class="max-h-[500px] min-h-[500px] overflow-y-auto px-3 py-4">
+  <div *ngIf="!isCollapsed" class="h-[400px] overflow-y-auto px-3 py-4 xl:h-[450px]">
     @if(isLoading){
     <!-- <app-skeleton-loader type="card" for="chat" class="w-full" [count]="4"></app-skeleton-loader> -->
     <span class="flex items-center justify-center">
@@ -72,7 +72,7 @@
       </div>
       <div class="relative w-full">
         <div>
-          <span class="text-base font-medium capitalize" [class]="user.unreadMessageCount > 0 ? 'font-semibold' : ''">{{
+          <span class="text-md font-medium capitalize" [class]="user.unreadMessageCount > 0 ? 'font-semibold' : ''">{{
             user.name
           }}</span>
           <span
