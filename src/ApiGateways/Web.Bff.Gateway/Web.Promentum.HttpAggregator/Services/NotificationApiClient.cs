@@ -1,5 +1,6 @@
 ﻿using Microsoft.Extensions.Options;
 using Promentum.Shared.Common.Contract;
+using Promentum.Shared.utility;
 using Serilog;
 using StackExchange.Redis;
 using System.Text.Json;
@@ -54,26 +55,10 @@ namespace Web.Promentum.HttpAggregator.Services
                         item.EmailVisibility = user.EmailVisibility;
                         item.PhoneNumberVisibility = user.PhoneNumberVisibility;
                         item.UserInterestVisibility = user.UserInterestVisibility;
-                        //var userManagementUrl = $"{_urls.UserManagementApi}{UrlsConfig.UserManagementOperations.GetUserProfileById(item.SenderId.ToString())}";
-                        //Log.Debug("Fetching profile for user ID: {id}", item.Id);
 
-                        //var userManagementResponse = await _apiClient.GetAsync(userManagementUrl).ConfigureAwait(false);
 
-                        //if (!userManagementResponse.IsSuccessStatusCode)
-                        //{
-                        //    var responseContent = await userManagementResponse.Content.ReadAsStringAsync();
-                        //    Log.Error("Failed to retrieve users. Status Code: {statusCode}, Response: {responseContent}",
-                        //              userManagementResponse.StatusCode, responseContent);
-                        //    throw new HttpRequestException($"Error retrieving users: {responseContent}");
-                        //}
-                        //else
-                        //{
-                        //    var userProfileData = await DeserializeResponseAsync<ApiResponse<ConnectedUser>>(userManagementResponse).ConfigureAwait(false);
-                        //    item.SenderName = userProfileData.Data.Name;
-                        //    item.SenderProfileImageUrl = userProfileData.Data.ImageUrl;
-                        //    userManagementResponse.EnsureSuccessStatusCode();
-                        //}
-
+                        if (item.ProfileImageVisibility == Visibility.OnlyMe || (item.ProfileImageVisibility == Visibility.OnlyConnects && item.Type == NotificationType.InviteToConnect))
+                            item.SenderProfileImageUrl = null;
 
 
                     }
