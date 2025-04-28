@@ -1,0 +1,66 @@
+<div id="chatContent" class="collapsible-content w-full" [class]="parentClasses">
+  <hr class="mb-2 text-[#ddd]" *ngIf="!isCollapsed" />
+  <div
+    class="bg--light--sky overflow-y-auto rounded-md px-3 text-xs transition-all duration-300"
+    [ngClass]="isCollapsed ? 'h-0' : 'mb-2 mt-3 h-96'"
+    [class]="classList"
+    #contentContainer
+    (scroll)="onScroll($event)"
+  >
+    <div *ngIf="isLoading" class="flex justify-center py-2">
+      <span
+        class="spinner-border h-5 w-5 animate-spin rounded-full border-2 border-dashed border-[#204c93] border-t-transparent"
+      ></span>
+    </div>
+    <div *ngFor="let group of chat$ | async" class="group">
+      <div
+        *ngIf="group.messages.length > 0"
+        class="relative my-2 text-center text-[10px] text-primary before:absolute before:left-0 before:top-1/2 before:h-[0.5px] before:w-[40%] before:-translate-y-1/2 before:bg-primary before:content-[''] after:absolute after:right-0 after:top-1/2 after:h-[0.5px] after:w-[40%] after:-translate-y-1/2 after:bg-primary after:content-['']"
+      >
+        <span>{{ group.label }}</span>
+      </div>
+      <div class="mt-2 flex flex-col last:mb-2" *ngFor="let message of group.messages">
+        <div class="flex w-full justify-start space-x-3" *ngIf="message.senderId == activeUser?.id">
+          <div class="min-w-20 max-w-64">
+            <div class="flex flex-col content-end gap-1 rounded-lg bg-white p-2">
+              <p class="text-xs" style="line-break: anywhere">{{ message.messageText }}</p>
+              <span class="text-gray-500 text-right text-[10px] leading-none">{{
+                message.createdAt | date : 'h:mm'
+              }}</span>
+            </div>
+          </div>
+        </div>
+        <div class="flex w-full justify-end space-x-3" *ngIf="message.senderId == currentUserId">
+          <div class="min-w-20 max-w-64">
+            <div class="bg-gray-300 bg--light--dutch flex flex-col content-end gap-1 rounded-lg p-2">
+              <p class="text-xs" style="line-break: anywhere">{{ message.messageText }}</p>
+              <span class="text-gray-500 text-right text-[10px] leading-none">{{
+                message.createdAt | date : 'h:mm'
+              }}</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="chat--box--search relative mt-4 flex items-center" *ngIf="!isCollapsed">
+    <input
+      class="bg--light--sky w-full rounded-lg border-none p-4 pr-10 text-sm focus:outline-none focus:ring-0 active:outline-none active:ring-0"
+      placeholder="Type your message here..."
+      type="text"
+      [(ngModel)]="newMessage"
+      (keydown.enter)="onSend()"
+    />
+    <span class="send--icon absolute" (click)="onSend()">
+      <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 28 28">
+        <path
+          id="send-hor-svgrepo-com"
+          d="M2.622,6.829l.741,1.3a3.728,3.728,0,0,1,.708,1.691,3.728,3.728,0,0,1-.708,1.691h0l-.741,1.3C.512,16.5-.543,18.345.28,19.261s2.771.063,6.668-1.642l10.7-4.679c3.06-1.339,4.59-2.008,4.59-3.123s-1.53-1.784-4.59-3.123L6.948,2.015C3.051.31,1.1-.542.28.373S.512,3.136,2.622,6.829Z"
+          transform="translate(0 19.255) rotate(-60)"
+          fill="#204c93"
+        />
+      </svg>
+    </span>
+  </div>
+</div>

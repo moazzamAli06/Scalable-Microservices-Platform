@@ -90,6 +90,21 @@ export class UserService {
       );
   }
 
+  getUserSimplePublicProfile(userId: string): Observable<UserProfileResponse> {
+    return this.http
+      .get<UserProfileResponse>(
+        `${
+          environment.API_BASE_URL
+        }/agg/userprofile/simplePublic/currentUserId/${storage.getUserId()}/userId/${userId}`,
+      )
+      .pipe(
+        catchError(error => {
+          console.error('Error fetching user public profile:', error);
+          return of(null as unknown as UserProfileResponse); // Fallback in case of error
+        }),
+      );
+  }
+
   updateProfileWithImage(userId: string, file: File): Observable<UserProfileResponse> {
     const formData = new FormData();
 
