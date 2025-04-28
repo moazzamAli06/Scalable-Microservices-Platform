@@ -1,9 +1,9 @@
 export interface MessageResponse {
-    data: Message[];
-    totalRecords: number;
-    pageSize: number;
-    pageNumber: number;
-  }
+  data: Message[];
+  totalRecords: number;
+  pageSize: number;
+  pageNumber: number;
+}
 
 export interface NetworkChatPayload {
   userId: string;
@@ -27,4 +27,10 @@ export interface Message {
   messageText: string;
   createdAt: Date;
   isRead: boolean;
+}
+
+export interface MessageGroup {
+  date: string;
+  label: string;
+  messages: Message[];
 }

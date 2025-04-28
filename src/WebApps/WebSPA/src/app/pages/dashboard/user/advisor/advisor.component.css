@@ -18,7 +18,3 @@ svg {
   color: #666666; /* Muted text */
   margin-bottom: 20px;
 }
-
-.chat--box--search .send--icon {
-  right: 0;
-}

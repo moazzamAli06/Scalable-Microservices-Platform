@@ -5,20 +5,20 @@ import { SignalrService } from '@lib/services';
 import { FormsModule } from '@angular/forms';
 import { CommonModule } from '@angular/common';
 import { storage, common } from '@lib/utils';
-import { BehaviorSubject, filter, map } from 'rxjs';
-import moment from 'moment';
+import { BehaviorSubject, filter } from 'rxjs';
 import { UserRole } from '@lib/enums/user-role.enum';
-import { NavigationEnd, NavigationStart, Router } from '@angular/router';
+import { NavigationStart, Router } from '@angular/router';
 import { NavigationService } from '@lib/services/navigation/navigation.service';
+import { ChatboxComponent } from '../shared/chatbox/chatbox/chatbox.component';
 
 @Component({
   selector: 'app-chatboxtab',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, ChatboxComponent],
   templateUrl: './chatboxtab.component.html',
   styleUrl: './chatboxtab.component.css',
 })
-export class ChatboxtabComponent implements OnInit, AfterViewInit {
+export class ChatboxtabComponent implements OnInit {
   isLoading = false;
   isCollapsed = true;
   currentPage = 1;
@@ -34,43 +34,8 @@ export class ChatboxtabComponent implements OnInit, AfterViewInit {
   newMessage = '';
   isSending = false;
   cameFromDashboard = false;
-  private chatSubject = new BehaviorSubject<Message[]>([]);
-  chat$ = this.chatSubject.asObservable().pipe(
-    map(messages => {
-      // Group messages by date
-      const grouped = messages.reduce((acc: any, message) => {
-        const date = moment(message.createdAt).startOf('day').format('YYYY-MM-DD');
-        if (!acc[date]) {
-          acc[date] = [];
-        }
-        acc[date].push(message);
-        return acc;
-      }, {});
-
-      // Convert grouped object into an array with labels
-      return Object.keys(grouped).map(date => {
-        let label;
-        const today = moment().startOf('day');
-        const yesterday = moment().subtract(1, 'days').startOf('day');
-
-        if (moment(date).isSame(today, 'day')) {
-          label = 'Today';
-        } else if (moment(date).isSame(yesterday, 'day')) {
-          label = 'Yesterday';
-        } else {
-          label = moment(date).format('DD MMM YYYY');
-        }
-
-        return {
-          date,
-          label,
-          messages: grouped[date],
-        };
-      });
-    }),
-  );
-  @ViewChild('contentContainer', { static: false }) contentContainer!: ElementRef;
-  isContentOverflowing = false;
+  chatSubject = new BehaviorSubject<Message[]>([]);
+  @ViewChild(ChatboxComponent) chatboxComponent!: ChatboxComponent;
 
   constructor(
     private messagingService: MessagingService,
@@ -108,7 +73,7 @@ export class ChatboxtabComponent implements OnInit, AfterViewInit {
       this.cdr.detectChanges();
       // Scroll to the bottom of the chatbox
       setTimeout(() => {
-        this.scrollToBottom();
+        this.chatboxComponent.scrollToBottom();
       }, 0);
     });
 
@@ -147,7 +112,7 @@ export class ChatboxtabComponent implements OnInit, AfterViewInit {
               this.isLoading = false;
               // Scroll to the bottom of the chatbox
               setTimeout(() => {
-                this.scrollToBottom();
+                this.chatboxComponent.scrollToBottom();
               }, 0);
             }
           },
@@ -158,15 +123,6 @@ export class ChatboxtabComponent implements OnInit, AfterViewInit {
         });
       }
     });
-  }
-
-  ngAfterViewInit(): void {
-    this.checkContentOverflow();
-  }
-
-  checkContentOverflow(): void {
-    const contentElement = this.contentContainer?.nativeElement;
-    this.isContentOverflowing = contentElement?.scrollHeight > contentElement?.clientHeight;
   }
 
   onScrollUp(event: any): void {
@@ -209,10 +165,11 @@ export class ChatboxtabComponent implements OnInit, AfterViewInit {
     }
   }
 
-  onSendMessage(): void {
+  onSendMessage(message: string): void {
     if (this.isSending) {
       return;
     }
+    this.newMessage = message;
     if (this.activeUser && this.newMessage.trim()) {
       const payload: MessagePayload = {
         senderId: this.currentUserId,
@@ -242,7 +199,7 @@ export class ChatboxtabComponent implements OnInit, AfterViewInit {
           ]);
           // Scroll to the bottom of the chatbox
           setTimeout(() => {
-            this.scrollToBottom();
+            this.chatboxComponent.scrollToBottom();
           }, 0);
         },
         error: err => {
@@ -251,19 +208,13 @@ export class ChatboxtabComponent implements OnInit, AfterViewInit {
       });
     }
   }
-  scrollToBottom(): void {
-    if (this.contentContainer) {
-      const contentElement = this.contentContainer.nativeElement;
-      contentElement.scrollTop = contentElement?.scrollHeight;
-    }
-  }
 
   toggleCollapse(): void {
     this.isCollapsed = !this.isCollapsed;
     this.newMessageRecieved = false;
     // Scroll to the bottom of the chatbox
     setTimeout(() => {
-      this.scrollToBottom();
+      this.chatboxComponent.scrollToBottom();
     }, 0);
   }
 

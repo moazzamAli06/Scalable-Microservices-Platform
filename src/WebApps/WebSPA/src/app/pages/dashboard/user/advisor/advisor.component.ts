@@ -1,23 +1,24 @@
 import { CommonModule } from '@angular/common';
-import { AfterViewInit, Component, ElementRef, OnDestroy, OnInit, ViewChild } from '@angular/core';
+import { Component, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterModule } from '@angular/router';
+import { ChatboxComponent } from '@lib/components/shared/chatbox/chatbox/chatbox.component';
 import { UserRole } from '@lib/enums/user-role.enum';
-import { Message, MessagePayload, NetworkChatPayload, NetworkItem, UserProfile } from '@lib/interfaces';
+import { Message, MessagePayload, NetworkChatPayload, NetworkItem } from '@lib/interfaces';
 import { ErrorHandlerService, MessagingService, SignalrService, UserService } from '@lib/services';
 import { common } from '@lib/utils';
 import { storage } from '@lib/utils/storage/storage.utils';
-import moment from 'moment';
-import { BehaviorSubject, map, Subject, takeUntil } from 'rxjs';
+import { BehaviorSubject, Subject, takeUntil } from 'rxjs';
 
 @Component({
   selector: 'app-advisor',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterModule],
+  imports: [CommonModule, FormsModule, RouterModule, ChatboxComponent],
   templateUrl: './advisor.component.html',
   styleUrls: ['./advisor.component.css'],
 })
-export class AdvisorComponent implements OnInit, OnDestroy, AfterViewInit {
+export class AdvisorComponent implements OnInit, OnDestroy {
+  @ViewChild(ChatboxComponent) chatboxComponent!: ChatboxComponent;
   private destroy$ = new Subject<void>();
   advisorDetails: NetworkItem | null = null;
   isLoading = false;
@@ -32,43 +33,7 @@ export class AdvisorComponent implements OnInit, OnDestroy, AfterViewInit {
   newMessage = '';
   isSending = false;
   advisorId = '';
-  @ViewChild('contentContainer', { static: false }) contentContainer!: ElementRef;
-  isContentOverflowing = false;
-  private chatSubject = new BehaviorSubject<Message[]>([]);
-  chat$ = this.chatSubject.asObservable().pipe(
-    map(messages => {
-      // Group messages by date
-      const grouped = messages.reduce((acc: any, message) => {
-        const date = moment(message.createdAt).startOf('day').format('YYYY-MM-DD');
-        if (!acc[date]) {
-          acc[date] = [];
-        }
-        acc[date].push(message);
-        return acc;
-      }, {});
-
-      // Convert grouped object into an array with labels
-      return Object.keys(grouped).map(date => {
-        let label;
-        const today = moment().startOf('day');
-        const yesterday = moment().subtract(1, 'days').startOf('day');
-
-        if (moment(date).isSame(today, 'day')) {
-          label = 'Today';
-        } else if (moment(date).isSame(yesterday, 'day')) {
-          label = 'Yesterday';
-        } else {
-          label = moment(date).format('DD MMM YYYY');
-        }
-
-        return {
-          date,
-          label,
-          messages: grouped[date],
-        };
-      });
-    }),
-  );
+  chatSubject = new BehaviorSubject<Message[]>([]);
 
   constructor(
     private userService: UserService,
@@ -114,7 +79,7 @@ export class AdvisorComponent implements OnInit, OnDestroy, AfterViewInit {
         },
       ]);
       setTimeout(() => {
-        this.scrollToBottom();
+        this.chatboxComponent.scrollToBottom();
       }, 0);
     });
   }
@@ -141,7 +106,7 @@ export class AdvisorComponent implements OnInit, OnDestroy, AfterViewInit {
           this.isLoading = false;
           // Scroll to the bottom of the chatbox
           setTimeout(() => {
-            this.scrollToBottom();
+            this.chatboxComponent.scrollToBottom();
           }, 0);
         }
       },
@@ -152,10 +117,11 @@ export class AdvisorComponent implements OnInit, OnDestroy, AfterViewInit {
     });
   }
 
-  onSendMessage(): void {
+  onSendMessage(message: string): void {
     if (this.isSending) {
       return;
     }
+    this.newMessage = message;
     if (this.advisorDetails && this.newMessage.trim()) {
       const payload: MessagePayload = {
         senderId: this.currentUserId,
@@ -185,7 +151,7 @@ export class AdvisorComponent implements OnInit, OnDestroy, AfterViewInit {
           ]);
           // Scroll to the bottom of the chatbox
           setTimeout(() => {
-            this.scrollToBottom();
+            this.chatboxComponent.scrollToBottom();
           }, 0);
         },
         error: err => {
@@ -193,22 +159,6 @@ export class AdvisorComponent implements OnInit, OnDestroy, AfterViewInit {
         },
       });
     }
-  }
-
-  scrollToBottom(): void {
-    if (this.contentContainer) {
-      const contentElement = this.contentContainer?.nativeElement;
-      contentElement.scrollTop = contentElement?.scrollHeight;
-    }
-  }
-
-  ngAfterViewInit(): void {
-    this.checkContentOverflow();
-  }
-
-  checkContentOverflow(): void {
-    const contentElement = this.contentContainer?.nativeElement;
-    this.isContentOverflowing = contentElement?.scrollHeight > contentElement?.clientHeight;
   }
 
   onScrollUp(event: any): void {
