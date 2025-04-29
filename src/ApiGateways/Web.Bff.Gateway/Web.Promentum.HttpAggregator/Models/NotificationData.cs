@@ -12,6 +12,7 @@ namespace Web.Promentum.HttpAggregator.Models
         public string Title { get; set; }
         public string Details { get; set; }
         public bool IsRead { get; set; }
+        public UserStatus? Status { get; set; }
         public Visibility ProfileImageVisibility { get; set; } = Visibility.Anyone;
         public Visibility EmailVisibility { get; set; } = Visibility.Anyone;
         public Visibility PhoneNumberVisibility { get; set; } = Visibility.Anyone;
