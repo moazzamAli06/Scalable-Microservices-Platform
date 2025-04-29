@@ -7,7 +7,7 @@
     #contentContainer
     (scroll)="onScroll($event)"
   >
-    <div *ngIf="isLoading" class="flex justify-center py-2">
+    <div *ngIf="isLoading$ | async" class="flex justify-center py-2">
       <span
         class="spinner-border h-5 w-5 animate-spin rounded-full border-2 border-dashed border-[#204c93] border-t-transparent"
       ></span>
@@ -20,7 +20,7 @@
         <span>{{ group.label }}</span>
       </div>
       <div class="mt-2 flex flex-col last:mb-2" *ngFor="let message of group.messages">
-        <div class="flex w-full justify-start space-x-3" *ngIf="message.senderId == activeUser?.id">
+        <div class="flex w-full justify-start space-x-3" *ngIf="message.senderId !== currentUserId">
           <div class="min-w-20 max-w-64">
             <div class="flex flex-col content-end gap-1 rounded-lg bg-white p-2">
               <p class="text-xs" style="line-break: anywhere">{{ message.messageText }}</p>
@@ -50,6 +50,7 @@
       placeholder="Type your message here..."
       type="text"
       [(ngModel)]="newMessage"
+      (ngModelChange)="newMessageChange.emit($event)"
       (keydown.enter)="onSend()"
     />
     <span class="send--icon absolute" (click)="onSend()">

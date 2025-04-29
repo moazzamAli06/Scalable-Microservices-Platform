@@ -62,11 +62,7 @@
     </div>
     } @if(advisorId){
     <app-chatbox
-      [activeUser]="advisorDetails"
-      [currentUserId]="currentUserId"
-      [chatSubject]="chatSubject"
-      [newMessage]="newMessage"
-      [isLoading]="isLoading"
+      [connectedUserId]="advisorDetails?.id || ''"
       [isCollapsed]="false"
       (sendMessage)="onSendMessage($event)"
       (onScrollUp)="onScrollUp($event)"
