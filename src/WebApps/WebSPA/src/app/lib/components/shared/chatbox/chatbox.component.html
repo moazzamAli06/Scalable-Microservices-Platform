@@ -20,7 +20,7 @@
         <span>{{ group.label }}</span>
       </div>
       <div class="mt-2 flex flex-col last:mb-2" *ngFor="let message of group.messages">
-        <div class="flex w-full justify-start space-x-3" *ngIf="message.senderId == activeUser?.id">
+        <div class="flex w-full justify-start space-x-3" *ngIf="message.senderId !== currentUserId">
           <div class="min-w-20 max-w-[80%]">
             <div class="flex flex-col content-end gap-1 rounded-lg bg-white p-2">
               <p class="text-xs" style="line-break: anywhere">{{ message.messageText }}</p>
