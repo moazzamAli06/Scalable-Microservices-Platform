@@ -87,6 +87,7 @@
           <div class="notification-content flex items-center justify-between">
             <div class="flex items-center gap-1">
               <a [routerLink]="['/settings/user', notification.senderId]">
+                <!-- &&  commonUtils.shouldShowImage(notification, true) -->
                 <img
                   [src]="
                     notification.senderProfileImageUrl
