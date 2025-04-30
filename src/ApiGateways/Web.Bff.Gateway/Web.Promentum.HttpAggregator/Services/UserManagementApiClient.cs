@@ -272,7 +272,7 @@ namespace Web.Promentum.HttpAggregator.Services
                 var userStatus = await DeserializeResponseAsync<UserStatus>(userStatusTask.Result);
 
                 // Populate UserProfileCollection with the retrieved data
-
+                userProfileCollection.UserInfo = userProfile.Data ?? null;
                 if (userProfileCollection.UserInfo.ProfileImageVisibility == Visibility.OnlyMe)
                     userProfileCollection.UserInfo.ImageUrl = null;
                 else if (userProfileCollection.UserInfo.ProfileImageVisibility == Visibility.OnlyConnects && userStatus != UserStatus.Connected)
