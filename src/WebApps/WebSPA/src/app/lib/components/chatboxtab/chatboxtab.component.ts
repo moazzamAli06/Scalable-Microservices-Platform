@@ -47,6 +47,7 @@ export class ChatboxtabComponent implements OnInit {
   ) {}
 
   ngOnInit(): void {
+    this.checkUserStatus();
     const prevRoute = this.navigationService.previousUrl;
     if ((prevRoute && prevRoute.includes('/')) || prevRoute === null) {
       this.cameFromDashboard = true;
@@ -121,6 +122,22 @@ export class ChatboxtabComponent implements OnInit {
             this._errorHandler.showMessage({ severity: 'error', summary: '', detail: err.message });
           },
         });
+      }
+    });
+  }
+
+  checkUserStatus(): void {
+    this._signalrService.onNetworkEvent('UserIsOnline', (userId: string) => {
+      if (userId === this.activeUser?.id) {
+        this.activeUser.status = 0;
+        this.cdr.detectChanges();
+      }
+    });
+
+    this._signalrService.onNetworkEvent('UserIsOffline', (userId: string) => {
+      if (userId === this.activeUser?.id) {
+        this.activeUser.status = 2;
+        this.cdr.detectChanges();
       }
     });
   }

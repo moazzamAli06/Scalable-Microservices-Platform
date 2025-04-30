@@ -94,7 +94,6 @@ export class AdvisorChatboxComponent {
   }
 
   receiveMessage(): void {
-    // this.chatSubject.next([]);
     this._signalrService.onNetworkEvent('ReceiveMessage', message => {
       const currentChat = this.chatSubject.getValue();
       this.chatSubject.next([
@@ -203,8 +202,20 @@ export class AdvisorChatboxComponent {
           next: () => {
             this.newMessage = '';
             this.isSending = false;
+            const currentChat = this.chatSubject.getValue();
             this.messageSent.emit(payload.receiverId);
             this.messagingService.welcomeMessageSent(payload.receiverId);
+            this.chatSubject.next([
+              ...currentChat,
+              {
+                id: '',
+                senderId: this.currentUserId,
+                receiverId: this.activeUser?.id || '',
+                messageText: payload.messageText,
+                createdAt: payload.createdAt,
+                isRead: true,
+              },
+            ]);
             // Scroll to the bottom of the chatbox
             setTimeout(() => {
               this.chatboxComponent.scrollToBottom();
