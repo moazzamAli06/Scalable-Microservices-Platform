@@ -9,11 +9,12 @@ import { storage } from '@lib/utils';
 import { debounceTime, distinctUntilChanged, Subject, switchMap, takeUntil } from 'rxjs';
 import { UserCardComponent } from './user-card/user-card.component';
 import { ButtonComponent } from '@lib/components/shared/button/button.component';
+import { SearchBarComponent } from '@lib/components/shared/search-bar/search-bar.component';
 
 @Component({
   selector: 'app-community',
   standalone: true,
-  imports: [CommonModule, UserCardComponent, RouterModule, ScrollingModule, ButtonComponent],
+  imports: [CommonModule, UserCardComponent, RouterModule, ScrollingModule, ButtonComponent, SearchBarComponent],
   templateUrl: './community.component.html',
   styleUrls: ['./community.component.css'],
 })
@@ -22,7 +23,7 @@ export class CommunityComponent implements OnInit, OnDestroy {
   btnLoadingState: Record<string, boolean> = {}; // Track loading by user ID
 
   isLoading = true;
-  searchType = SearchType.Connections;
+  searchType: SearchType = SearchType.Connections;
   search = '';
   users: NetworkItem[] = [];
   currentPage = 1;
@@ -122,11 +123,10 @@ export class CommunityComponent implements OnInit, OnDestroy {
       });
   }
 
-  // Method to capture input changes
-  onSearchInput(event: Event): void {
-    const input = (event.target as HTMLInputElement).value.trim();
-    this.searchSubject.next(`${this.searchType}-${input}`); // Emit the search query
-  }
+  onSearchInput(input: string): void {
+    this.search = input.trim();
+    this.searchSubject.next(`${this.searchType}-${this.search}`);
+  }  
 
   accept(userId: string): void {
     this.btnLoadingState[userId] = true;

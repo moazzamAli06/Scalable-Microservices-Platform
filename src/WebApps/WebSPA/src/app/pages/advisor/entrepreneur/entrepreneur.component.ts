@@ -9,11 +9,12 @@ import { storage } from '@lib/utils';
 import { UserCardComponent } from '@pages/dashboard/user/community/user-card/user-card.component';
 import { debounceTime, distinctUntilChanged, Subject, switchMap, takeUntil } from 'rxjs';
 import { SignalrService } from '@lib/services';
+import { SearchBarComponent } from '@lib/components/shared/search-bar/search-bar.component';
 
 @Component({
   selector: 'app-entrepreneur',
   standalone: true,
-  imports: [CommonModule, RouterModule, ScrollingModule, UserCardComponent],
+  imports: [CommonModule, RouterModule, ScrollingModule, UserCardComponent, SearchBarComponent],
   templateUrl: './entrepreneur.component.html',
   styleUrls: ['./entrepreneur.component.css'],
 })
@@ -127,10 +128,11 @@ export class EntrepreneurComponent implements OnInit, OnDestroy {
       });
   }
 
-  onSearchInput(event: Event): void {
-    const input = (event.target as HTMLInputElement).value.trim();
-    this.searchSubject.next(input);
+  onSearchInput(input: string): void {
+    this.search = input.trim();
+    this.searchSubject.next(this.search);
   }
+  
 
   accept(userId: string): void {
     this.btnLoadingState[userId] = true;

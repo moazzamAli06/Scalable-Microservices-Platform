@@ -9,6 +9,7 @@ import { storage } from '@lib/utils';
 import { BehaviorSubject, Subject, debounceTime, distinctUntilChanged, switchMap, takeUntil } from 'rxjs';
 import { UserChatComponent } from './user-chat/user-chat.component';
 import { AdvisorChatboxComponent } from './advisor-chatbox/advisor-chatbox.component';
+import { SearchBarComponent } from '@lib/components/shared/search-bar/search-bar.component';
 
 type TabData = {
   users: NetworkItem[];
@@ -22,7 +23,7 @@ type TabData = {
 @Component({
   selector: 'app-communication-center',
   standalone: true,
-  imports: [CommonModule, UserChatComponent, RouterModule, ScrollingModule, AdvisorChatboxComponent],
+  imports: [CommonModule, UserChatComponent, RouterModule, ScrollingModule, AdvisorChatboxComponent, SearchBarComponent],
   templateUrl: './communication-center.component.html',
   styleUrl: './communication-center.component.css',
 })
@@ -35,7 +36,8 @@ export class CommunicationCenterComponent {
 
   btnLoadingState: Record<string, boolean> = {}; // Track loading by user ID
   isLoading = false;
-  searchType = SearchType.Connections;
+  search: string = '';  
+  searchType: SearchType = SearchType.Connections;  // Match default type
   private destroy$ = new Subject<void>();
   private searchSubject = new BehaviorSubject<{ type: SearchType; search: string }>({
     type: SearchType.Connections,
@@ -174,13 +176,14 @@ export class CommunicationCenterComponent {
     }
   }
 
-  onSearchInput(event: Event): void {
-    const input = (event.target as HTMLInputElement).value.trim();
-    this.activeTabState.search = input;
-    this.activeTabState.currentPage = 1;
-    this.activeTabState.hasMoreData = true;
-    this.searchSubject.next({ type: this.searchType, search: input });
+  onSearchInput(input: string): void {
+    this.search = input.trim();
+    this.searchSubject.next({
+      type: this.searchType,
+      search: this.search
+    });
   }
+  
 
   onMessageSent(receiverId: string): void {
     const state = this.activeTabState;

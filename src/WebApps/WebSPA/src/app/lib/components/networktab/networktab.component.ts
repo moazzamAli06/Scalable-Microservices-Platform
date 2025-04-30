@@ -8,11 +8,12 @@ import { NetworkPayload, UserProfile } from '@lib/interfaces';
 import { ConnectedUser } from '@lib/interfaces';
 import { NetworkService } from '@lib/services';
 import { SignalrService } from '@lib/services';
+import { SearchBarComponent } from '../shared/search-bar/search-bar.component';
 
 @Component({
   selector: 'app-networktab',
   standalone: true,
-  imports: [CommonModule],
+  imports: [CommonModule, SearchBarComponent],
   templateUrl: './networktab.component.html',
   styleUrl: './networktab.component.css',
 })
@@ -109,10 +110,10 @@ export class NetworktabComponent implements OnInit {
   }
 
   // Emits search input to the Subject
-  onSearchInput(event: Event): void {
-    const input = (event.target as HTMLInputElement).value;
+  onSearchInput(input: string): void {
     this.searchSubject.next(input);
   }
+  
 
   // Fetch users based on current search and pagination
   // eslint-disable-next-line @typescript-eslint/explicit-function-return-type

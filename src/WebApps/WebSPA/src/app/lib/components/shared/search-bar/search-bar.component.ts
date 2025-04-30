@@ -1,0 +1,25 @@
+import { CommonModule } from '@angular/common';
+import { Component, Input, Output, EventEmitter } from '@angular/core';
+
+
+@Component({
+  selector: 'app-search-bar',
+  standalone: true,
+  imports: [CommonModule],
+  templateUrl: './search-bar.component.html',
+  styleUrls: ['./search-bar.component.css']
+
+})
+export class SearchBarComponent {
+  // Emit search input back to parent
+  @Input() search: string = ''; 
+  @Input() classes?: string = 'bg-grayLight';
+  @Input() disabled: boolean = false;  
+  @Output() searchInput = new EventEmitter<string>();
+
+  // Fires when input is typed
+  handleInput(event: Event): void {
+    const value = (event.target as HTMLInputElement).value.trim();
+    this.searchInput.emit(value);
+  }
+}
