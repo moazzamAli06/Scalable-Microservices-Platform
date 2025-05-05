@@ -1,9 +1,9 @@
 import { CommonModule } from '@angular/common';
-import { ChangeDetectorRef, Component, EventEmitter, Output, ViewChild } from '@angular/core';
+import { Component, EventEmitter, Output, ViewChild } from '@angular/core';
 import { ButtonComponent } from '@lib/components/shared/button/button.component';
 import { ChatboxComponent } from '@lib/components/shared/chatbox/chatbox.component';
 import { Message, NetworkItem, ConnectedUser } from '@lib/interfaces';
-import { MessagingService } from '@lib/services';
+import { MessagingService, SignalrService } from '@lib/services';
 import { ChatService } from '@lib/services';
 import { storage } from '@lib/utils';
 import { BehaviorSubject, Subject, take, takeUntil } from 'rxjs';
@@ -36,12 +36,33 @@ export class AdvisorChatboxComponent {
   constructor(
     private messagingService: MessagingService,
     private chatService: ChatService,
-    private cdr: ChangeDetectorRef, // Inject ChangeDetectorRef
+    private _signalrService: SignalrService,
   ) {}
 
   ngOnInit(): void {
     // Listen to events from the Network Hub
     this.getActiveUser();
+    this.receiveMessage();
+  }
+
+  receiveMessage(): void {
+    this._signalrService.onNetworkEvent('ReceiveMessage', message => {
+      const currentChat = this.chatSubject.getValue();
+      this.chatSubject.next([
+        ...currentChat,
+        {
+          id: message.Id,
+          senderId: message.SenderId,
+          receiverId: message.ReceiverId,
+          messageText: message.MessageText,
+          createdAt: message.CreatedAt,
+          isRead: message.IsRead,
+        },
+      ]);
+      setTimeout(() => {
+        this.chatboxComponent.scrollToBottom();
+      }, 0);
+    });
   }
 
   getActiveUser(): void {

@@ -33,12 +33,16 @@ function shouldShowEmail(user: NetworkItem | UserProfile, isPublicProfile: boole
   }
 }
 
-function shouldShowImage(user: NetworkItem | UserProfile, isPublicProfile: boolean = false): boolean {
+function shouldShowImage(
+  user: NetworkItem | UserProfile,
+  isPublicProfile: boolean = false,
+  isConnectedUser: boolean = false,
+): boolean {
   if (isPublicProfile) {
     if (user.profileImageVisibility === FieldsVisibility.OnlyMe) {
       return false;
     } else {
-      if (user.profileImageVisibility === FieldsVisibility.OnlyConnects && user.status !== 1) {
+      if (user.profileImageVisibility === FieldsVisibility.OnlyConnects && user.status !== 1 && !isConnectedUser) {
         return false;
       } else {
         return true;

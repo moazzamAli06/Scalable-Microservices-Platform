@@ -9,8 +9,8 @@
 }
 
 .status--icon--active {
-  right: -3px;
-  top: -3px;
+  right: 0;
+  top: 0;
   background: rgb(7, 161, 56);
 }
 
