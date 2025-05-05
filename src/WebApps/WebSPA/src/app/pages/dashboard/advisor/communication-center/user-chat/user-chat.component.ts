@@ -33,10 +33,6 @@ export class UserChatComponent {
   }
 
   openChat(user: any): void {
-    this.user = {
-      ...user,
-      unreadMessageCount: 0,
-    };
     this._messagingService.setActiveUser(user);
   }
 }

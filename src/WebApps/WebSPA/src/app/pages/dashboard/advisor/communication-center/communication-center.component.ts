@@ -1,10 +1,10 @@
 import { ScrollingModule } from '@angular/cdk/scrolling';
 import { CommonModule } from '@angular/common';
-import { ChangeDetectorRef, Component } from '@angular/core';
+import { Component } from '@angular/core';
 import { RouterModule } from '@angular/router';
 import { SearchType } from '@lib/enums/network.enum';
-import { Message, NetworkItem } from '@lib/interfaces';
-import { NetworkService, ErrorHandlerService, MessagingService, SignalrService } from '@lib/services';
+import { NetworkItem } from '@lib/interfaces';
+import { NetworkService, ErrorHandlerService, MessagingService } from '@lib/services';
 import { storage } from '@lib/utils';
 import { BehaviorSubject, Subject, debounceTime, distinctUntilChanged, switchMap, takeUntil } from 'rxjs';
 import { UserChatComponent } from './user-chat/user-chat.component';
@@ -32,8 +32,6 @@ export class CommunicationCenterComponent {
     private _networkService: NetworkService,
     private _errorHandler: ErrorHandlerService,
     private _messagingService: MessagingService,
-    private _signalrService: SignalrService,
-    private cdr: ChangeDetectorRef,
   ) {}
 
   btnLoadingState: Record<string, boolean> = {}; // Track loading by user ID
@@ -81,7 +79,7 @@ export class CommunicationCenterComponent {
 
     // Only fetch data if it's the first time switching to a tab
     if (!state.users.length) {
-      this.fetchData(tab, true);
+      this.fetchData(true, tab);
     } else {
       if (state.users.length > 0) {
         this._messagingService.setActiveUser(state.users[0]);
@@ -90,11 +88,9 @@ export class CommunicationCenterComponent {
   }
 
   ngOnInit(): void {
-    this.checkUserStatus();
-    this.listenToNewMessage();
     // Initial load for both tabs
-    this.fetchData(SearchType.Connections, true);
-    this.fetchData(SearchType.Community, true);
+    this.fetchData(true, SearchType.Connections);
+    this.fetchData(true, SearchType.Community);
 
     this.searchSubject
       .pipe(
@@ -158,44 +154,7 @@ export class CommunicationCenterComponent {
     });
   }
 
-  listenToNewMessage(): void {
-    this._signalrService.onNetworkEvent('ReceiveMessage', message => {
-      if (message) {
-        this.searchSubject.next({ type: this.searchType, search: this.activeTabState.search });
-      }
-    });
-  }
-
-  checkUserStatus(): void {
-    this._signalrService.onNetworkEvent('UserIsOnline', (userId: string) => {
-      Object.keys(SearchType)
-        .filter(key => !isNaN(Number(key)))
-        .map(key => Number(key))
-        .forEach((val: SearchType) => {
-          this.updateUserStatus(userId, 0, val);
-        });
-    });
-
-    this._signalrService.onNetworkEvent('UserIsOffline', (userId: string) => {
-      Object.keys(SearchType)
-        .filter(key => !isNaN(Number(key)))
-        .map(key => Number(key))
-        .forEach((val: SearchType) => {
-          this.updateUserStatus(userId, 2, val);
-        });
-    });
-  }
-
-  updateUserStatus(userId: string, status: number, type: SearchType): void {
-    this.tabData[type].users.map(u => {
-      if (userId === u.id) {
-        u.status = status;
-        this.cdr.detectChanges();
-      }
-    });
-  }
-
-  private fetchData(type: SearchType = this.searchType, isInitial: boolean = false): void {
+  private fetchData(isInitial = false, type: SearchType = this.searchType): void {
     const state = this.tabData[type];
     if (!state.hasMoreData && !isInitial) return;
 
