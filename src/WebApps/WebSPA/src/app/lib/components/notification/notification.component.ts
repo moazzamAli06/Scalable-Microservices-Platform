@@ -84,6 +84,7 @@ export class NotificationComponent implements OnInit {
           this.currentPage = response.data.pageNumber;
           this.totalPages = Math.ceil(this.totalItems / this.itemsPerPage);
           this.isLoading = false;
+          console.log({ updatedNotification });
         }
       },
       error: err => {

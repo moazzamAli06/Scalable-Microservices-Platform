@@ -4,6 +4,7 @@ export * from './company/company.service';
 export * from './error-handler/error-handler.service';
 export * from './theme/theme.service';
 export * from './messaging/messaging.service';
+export * from './chat/chat.service';
 export * from './network/network.service';
 export * from './notification/notification.service';
 export * from './hubs/signalr.service';

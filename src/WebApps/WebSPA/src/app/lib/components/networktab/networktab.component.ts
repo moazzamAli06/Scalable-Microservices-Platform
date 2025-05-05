@@ -8,11 +8,12 @@ import { NetworkPayload, UserProfile } from '@lib/interfaces';
 import { ConnectedUser } from '@lib/interfaces';
 import { NetworkService } from '@lib/services';
 import { SignalrService } from '@lib/services';
+import { SearchBarComponent } from '../shared/search-bar/search-bar.component';
 
 @Component({
   selector: 'app-networktab',
   standalone: true,
-  imports: [CommonModule],
+  imports: [CommonModule, SearchBarComponent],
   templateUrl: './networktab.component.html',
   styleUrl: './networktab.component.css',
 })
@@ -42,28 +43,8 @@ export class NetworktabComponent implements OnInit {
   ) {}
 
   ngOnInit(): void {
-    this._signalrService.onNetworkEvent('UserIsOnline', (userId: string) => {
-      const users = this.users;
-      
-      users.map(u => {
-        if (userId === u.id) {
-          u.status = 0;
-        }
-      });
-
-      this.users = users;
-      // Update your application state here
-    });
-
-    this._signalrService.onNetworkEvent('UserIsOffline', (userId: string) => {
-      const users = this.users;
-      this.users.map(u => {
-        if (userId === u.id) {
-          u.status = 2;
-        }
-      });
-      this.users = users;
-    });
+    this.checkUserStatus();
+    this.listenToNewMessage();
     // Subscribe to user data
     this.userService.user$.subscribe(user => {
       this._userInfo = user;
@@ -108,11 +89,39 @@ export class NetworktabComponent implements OnInit {
       });
   }
 
+  listenToNewMessage(): void {
+    this._signalrService.onNetworkEvent('ReceiveMessage', message => {
+      if (message) {
+        this.searchSubject.next(this.search);
+      }
+    });
+  }
+
+  checkUserStatus(): void {
+    this._signalrService.onNetworkEvent('UserIsOnline', (userId: string) => {
+      this.users.map(u => {
+        if (userId === u.id) {
+          u.status = 0;
+          this.cdr.detectChanges();
+        }
+      });
+    });
+
+    this._signalrService.onNetworkEvent('UserIsOffline', (userId: string) => {
+      this.users.map(u => {
+        if (userId === u.id) {
+          u.status = 2;
+          this.cdr.detectChanges();
+        }
+      });
+    });
+  }
+
   // Emits search input to the Subject
-  onSearchInput(event: Event): void {
-    const input = (event.target as HTMLInputElement).value;
+  onSearchInput(input: string): void {
     this.searchSubject.next(input);
   }
+  
 
   // Fetch users based on current search and pagination
   // eslint-disable-next-line @typescript-eslint/explicit-function-return-type

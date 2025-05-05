@@ -56,8 +56,10 @@ namespace Web.Promentum.HttpAggregator.Services
                         item.PhoneNumberVisibility = user.PhoneNumberVisibility;
                         item.UserInterestVisibility = user.UserInterestVisibility;
 
+                        if (item.ProfileImageVisibility == Visibility.OnlyMe)
+                            item.SenderProfileImageUrl = null;
 
-                        if (item.ProfileImageVisibility == Visibility.OnlyMe || (item.ProfileImageVisibility == Visibility.OnlyConnects && item.Type == NotificationType.InviteToConnect))
+                        if (item.ProfileImageVisibility == Visibility.OnlyConnects && item.Type == NotificationType.InviteToConnect)
                             item.SenderProfileImageUrl = null;
 
 

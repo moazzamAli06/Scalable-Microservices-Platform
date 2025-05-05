@@ -7,7 +7,7 @@
         @if(activeUser.businessCompanyPosition && activeUser.businessCompanyName){
         <span class="inline-block text-sm font-normal text-grayDark"
           >({{ activeUser.businessCompanyPosition }} at
-          <span class="text-primary underline">{{ activeUser.businessCompanyName }}</span
+          <span class="text-primary">{{ activeUser.businessCompanyName }}</span
           >)</span
         >
         }
@@ -23,14 +23,10 @@
   <div class="w-full">
     <app-chatbox
       [advisorChat]="true"
-      [activeUser]="activeUser"
-      [currentUserId]="currentUserId"
-      [chatSubject]="chatSubject"
+      [connectedUserId]="activeUser?.id || ''"
       [isCollapsed]="isCollapsed"
       [parentClasses]="'px-4'"
       [classList]="'mb-2 mt-3 max-h-[442px] min-h-[542px]'"
-      [newMessage]="newMessage"
-      [isLoading]="isLoading"
       (sendMessage)="onSendMessage($event)"
       (onScrollUp)="onScrollUp($event)"
     ></app-chatbox>
