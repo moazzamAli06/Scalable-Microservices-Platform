@@ -43,28 +43,8 @@ export class NetworktabComponent implements OnInit {
   ) {}
 
   ngOnInit(): void {
-    this._signalrService.onNetworkEvent('UserIsOnline', (userId: string) => {
-      const users = this.users;
-      
-      users.map(u => {
-        if (userId === u.id) {
-          u.status = 0;
-        }
-      });
-
-      this.users = users;
-      // Update your application state here
-    });
-
-    this._signalrService.onNetworkEvent('UserIsOffline', (userId: string) => {
-      const users = this.users;
-      this.users.map(u => {
-        if (userId === u.id) {
-          u.status = 2;
-        }
-      });
-      this.users = users;
-    });
+    this.checkUserStatus();
+    this.listenToNewMessage();
     // Subscribe to user data
     this.userService.user$.subscribe(user => {
       this._userInfo = user;
@@ -107,6 +87,34 @@ export class NetworktabComponent implements OnInit {
         next: response => this.handleApiResponse(response),
         error: err => this.handleApiError(err),
       });
+  }
+
+  listenToNewMessage(): void {
+    this._signalrService.onNetworkEvent('ReceiveMessage', message => {
+      if (message) {
+        this.searchSubject.next(this.search);
+      }
+    });
+  }
+
+  checkUserStatus(): void {
+    this._signalrService.onNetworkEvent('UserIsOnline', (userId: string) => {
+      this.users.map(u => {
+        if (userId === u.id) {
+          u.status = 0;
+          this.cdr.detectChanges();
+        }
+      });
+    });
+
+    this._signalrService.onNetworkEvent('UserIsOffline', (userId: string) => {
+      this.users.map(u => {
+        if (userId === u.id) {
+          u.status = 2;
+          this.cdr.detectChanges();
+        }
+      });
+    });
   }
 
   // Emits search input to the Subject

@@ -44,6 +44,34 @@ export class AdvisorChatboxComponent {
     this.getActiveUser();
   }
 
+        this.isLoading = false;
+
+        if (!isPreviousMessages) {
+          setTimeout(() => this.chatboxComponent.scrollToBottom(), 0);
+        }
+      });
+  }
+
+  receiveMessage(): void {
+    this._signalrService.onNetworkEvent('ReceiveMessage', message => {
+      const currentChat = this.chatSubject.getValue();
+      this.chatSubject.next([
+        ...currentChat,
+        {
+          id: message.Id,
+          senderId: message.SenderId,
+          receiverId: message.ReceiverId,
+          messageText: message.MessageText,
+          createdAt: message.CreatedAt,
+          isRead: message.IsRead,
+        },
+      ]);
+      setTimeout(() => {
+        this.chatboxComponent.scrollToBottom();
+      }, 0);
+    });
+  }
+
   getActiveUser(): void {
     this.messagingService
       .getActiveUser()
@@ -86,8 +114,70 @@ export class AdvisorChatboxComponent {
 
   onScrollUp(event: any): void {
     const scrollTop = event.target.scrollTop;
-    if (scrollTop === 0 && this.activeUser) {
-      this.chatService.loadPreviousMessages(this.activeUser.id);
+    if (scrollTop === 0 && !this.isLoading && this.currentPage < this.totalPages) {
+      this.currentPage += 1;
+      this.loadPreviousMessages();
+    }
+  }
+
+  loadPreviousMessages(): void {
+    if (this.currentPage > 1 && this.activeUser?.id) {
+      this.isLoading = true;
+      const payload: NetworkChatPayload = {
+        userId: this.currentUserId,
+        connectedUserId: this.activeUser?.id || '',
+        pageNumber: this.currentPage,
+        pageSize: this.itemsPerPage,
+      };
+
+      this.getUserMessages(payload, true);
+    }
+  }
+
+  onSendWelcomeMessage(): void {
+    if (this.isSending) {
+      return;
+    }
+    if (this.activeUser && this.newMessage.trim()) {
+      const payload: MessagePayload = {
+        senderId: this.currentUserId,
+        receiverId: this.activeUser.id,
+        messageText: this.newMessage.trim(),
+        createdAt: new Date(),
+        isRead: false,
+      };
+      this.isSending = true;
+
+      this.messagingService
+        .sendMessage(payload)
+        .pipe(takeUntil(this.destroy$))
+        .subscribe({
+          next: () => {
+            this.newMessage = '';
+            this.isSending = false;
+            const currentChat = this.chatSubject.getValue();
+            this.messageSent.emit(payload.receiverId);
+            this.messagingService.welcomeMessageSent(payload.receiverId);
+            this.chatSubject.next([
+              ...currentChat,
+              {
+                id: '',
+                senderId: this.currentUserId,
+                receiverId: this.activeUser?.id || '',
+                messageText: payload.messageText,
+                createdAt: payload.createdAt,
+                isRead: true,
+              },
+            ]);
+            // Scroll to the bottom of the chatbox
+            setTimeout(() => {
+              this.chatboxComponent.scrollToBottom();
+            }, 0);
+          },
+          error: err => {
+            this._errorHandler.showMessage({ severity: 'error', summary: '', detail: err.message });
+          },
+        });
     }
   }
 
