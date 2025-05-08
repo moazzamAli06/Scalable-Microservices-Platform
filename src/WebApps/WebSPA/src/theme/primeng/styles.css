@@ -81,6 +81,34 @@ p-messages.p-element {
   @apply my-2;
 }
 
+.p-toast {
+  @apply w-80;
+}
+.p-toast-message {
+  @apply bg-white px-4 py-3 text-md text-dark shadow-none backdrop-blur-0;
+}
+
+.p-toast-message .p-toast-message-icon {
+  @apply hidden;
+}
+
+.p-toast-message-success {
+  @apply bg-successAlert;
+}
+
+.p-toast-message-error {
+  @apply bg-dangerAlert;
+}
+
+.p-toast .p-toast-message .p-toast-message-content {
+  @apply items-center p-0 font-medium;
+}
+
+.p-toast .p-toast-message .p-toast-message-content .p-toast-message-text,
+.p-toast .p-toast-message .p-toast-message-content .p-toast-detail {
+  @apply m-0;
+}
+
 .p-multiselect {
   height: auto;
   min-height: 66px;

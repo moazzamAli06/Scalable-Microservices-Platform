@@ -4,14 +4,15 @@ import { RouterModule } from '@angular/router';
 import { AuthService } from '@lib/services';
 import { ThemeService } from '@lib/services/theme';
 import { TranslateService } from '@ngx-translate/core';
-import { MessagesModule } from 'primeng/messages';
+import { ToastModule } from 'primeng/toast';
 import { SignalrService } from '@lib/services/hubs/signalr.service';
 import { LayoutHorizontalComponent } from './lib/components/layouts/layout-horizontal/layout-horizontal.component';
 import { Subject, takeUntil } from 'rxjs';
+import { storage } from '@lib/utils';
 @Component({
   selector: 'app-root',
   standalone: true,
-  imports: [CommonModule, RouterModule, LayoutHorizontalComponent, MessagesModule],
+  imports: [CommonModule, RouterModule, LayoutHorizontalComponent, ToastModule],
   templateUrl: './app.component.html',
 })
 export class AppComponent implements OnInit, OnDestroy {

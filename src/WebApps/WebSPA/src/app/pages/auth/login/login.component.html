@@ -5,7 +5,6 @@
     <app-auth-page-title [title]="'auth.login.title' | translate" [titleClass]="'md:text-2xl text-xl'">
       {{ 'auth.login.description.content' | translate }}
     </app-auth-page-title>
-    <p-messages [closable]="false"></p-messages>
 
     <form class="mt-8 flex w-full flex-col gap-4 text-left" [formGroup]="loginForm" (ngSubmit)="onSubmit()">
       <app-input
@@ -87,4 +86,5 @@
     </p>
   </div>
 </main>
+<p-toast position="top-right" [breakpoints]="{ '920px': { width: '100%', right: '0', left: '0' } }" />
 }

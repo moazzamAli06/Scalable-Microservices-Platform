@@ -41,7 +41,6 @@
         <p class="text-xs font-semibold">{{ 'auth.signup.planError' | translate }}</p>
       </div>
       }
-      <div class="text-left"><p-messages [closable]="false"></p-messages></div>
       <form class="mt-8 flex w-full flex-col gap-4 text-left" [formGroup]="signupForm" (ngSubmit)="onSubmit()">
         <app-input
           [name]="'name'"
@@ -203,3 +202,4 @@
     }
   </div>
 </main>
+<p-toast position="top-right" [breakpoints]="{ '920px': { width: '100%', right: '0', left: '0' } }" />
