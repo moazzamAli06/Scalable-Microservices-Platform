@@ -43,6 +43,11 @@ export default {
         grayLight: '#f7f7f7',
         zinc: '#1e293b',
         borderGray: '#8A8E95',
+        primaryAlert: '#CEDEF7', //  blue
+        secondayAlert: '#E5E1D8', // gold
+        dangerAlert: '#EFC3C6', //Red
+        successAlert: '#C4E2C8', // Green
+        infoAlert: '#F3F3F3', // Grey
       },
       fontSize: {
         // override the default 'text-sm'

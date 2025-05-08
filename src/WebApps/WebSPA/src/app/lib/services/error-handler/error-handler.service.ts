@@ -7,14 +7,12 @@ import { MessageService } from 'primeng/api';
 export class ErrorHandlerService {
   constructor(private messageService: MessageService) {}
   showMessage(msg: { severity: string; summary: string; detail: string }): void {
-    // this.showMessage({ severity: 'success', summary: 'Success', detail: message });
-
-    this.messageService.add(msg);
+    this.messageService.add({ ...msg, sticky: true });
 
     // Automatically clear the message after 500ms
     setTimeout(() => {
       this.clearMessages();
-    }, 5000);
+    }, 3000);
   }
 
   clearMessages(): void {

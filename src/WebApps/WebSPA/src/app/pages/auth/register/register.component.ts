@@ -13,7 +13,7 @@ import { HeaderComponent } from '../header/header.component';
 import { PageTitleComponent } from '../page-title/page-title.component';
 import { Interest } from '@lib/interfaces';
 import { InterestsComponent } from '../interests/interests.component';
-import { MessagesModule } from 'primeng/messages';
+import { ToastModule } from 'primeng/toast';
 import { Subject, takeUntil } from 'rxjs';
 
 @Component({
@@ -28,7 +28,7 @@ import { Subject, takeUntil } from 'rxjs';
     ButtonComponent,
     InputComponent,
     InterestsComponent,
-    MessagesModule,
+    ToastModule,
   ],
   templateUrl: './register.component.html',
 })

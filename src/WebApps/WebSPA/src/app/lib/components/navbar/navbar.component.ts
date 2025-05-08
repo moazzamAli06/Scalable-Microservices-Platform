@@ -11,7 +11,7 @@ import {
 } from '@angular/core';
 import { Router, RouterModule } from '@angular/router';
 import { UserProfile } from '@lib/interfaces';
-import { AuthService, MessagingService, UserService } from '@lib/services';
+import { AuthService, MessagingService, SessionSyncService, UserService } from '@lib/services';
 import { SignalrService } from '@lib/services/hubs/signalr.service';
 import { LogoComponent } from '../logo/logo.component';
 import { storage, common } from '@lib/utils';
@@ -34,10 +34,11 @@ export class NavbarComponent implements OnInit, OnDestroy {
     private _router: Router,
     private _authService: AuthService,
     private _userService: UserService,
+    private sessionSyncService: SessionSyncService,
     private _messagingService: MessagingService,
   ) {}
 
-  _userInfo: UserProfile | null = storage.getUserInfo();
+  _userInfo: UserProfile | null = null;
 
   isDropdownOpen = false;
   isMobileMenuOpen = false;
@@ -66,9 +67,11 @@ export class NavbarComponent implements OnInit, OnDestroy {
   onClickSignOut(): void {
     this._authService.isAuthenticated$.next(false);
     this._userService.userSubject.next(null);
+    this._userInfo = null;
     this._messagingService.setChatWindowState();
     this.signalrService.stopNetworkConnection();
     this.signalrService.stopNotificationConnection();
+    this.sessionSyncService.broadcastLogout();
     this._authService.logout();
     this._router.navigate(['/auth/login']);
   }
