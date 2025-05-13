@@ -208,5 +208,6 @@ export class ChatboxComponent implements OnInit, OnDestroy, AfterViewInit {
   ngOnDestroy(): void {
     this.destroy$.next();
     this.destroy$.complete();
+    this.chatService.destroy();
   }
 }

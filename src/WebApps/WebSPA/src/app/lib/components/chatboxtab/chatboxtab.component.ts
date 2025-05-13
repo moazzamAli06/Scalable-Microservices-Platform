@@ -118,5 +118,6 @@ export class ChatboxtabComponent implements OnInit {
     }
     this.destroy$.next();
     this.destroy$.complete();
+    this.chatService.destroy();
   }
 }

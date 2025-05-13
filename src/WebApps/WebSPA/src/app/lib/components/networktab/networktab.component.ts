@@ -19,7 +19,7 @@ export class NetworktabComponent implements OnInit {
   searchType: SearchType = SearchType.Connections;
   isCollapsed = true;
   commonUtils = common;
-  hasMoreData = true
+  hasMoreData = true;
   search = '';
   isLoading = true;
   currentPage = 1;
@@ -88,23 +88,11 @@ export class NetworktabComponent implements OnInit {
 
     // Initial API call
     this.fetchUsers()
-      .pipe(takeUntil(this.destroy$))
+      .pipe(takeUntil(this.destroy$), debounceTime(300), distinctUntilChanged())
       .subscribe({
         next: response => this.handleApiResponse(response),
         error: err => this.handleApiError(err),
       });
-  }
-
-   // Helper to create payload
-   private getPayload(): NetworkPayload {
-    return {
-      userId: storage.getUserId(),
-      pageNumber: this.currentPage,
-      pageSize: this.itemsPerPage,
-      query: this.search,
-      searchType: this.searchType,
-      orderType: 0,
-    };
   }
 
   listenToNewMessage(): void {
@@ -140,53 +128,26 @@ export class NetworktabComponent implements OnInit {
     this.currentPage = 1; // Reset current page to 1 on new search
     this.searchSubject.next(input.trim());
   }
-  loadMoreData(): void {
-    if (!this.hasMoreData) return;
-
-    this.isLoading = true;
-    this._networkService
-      .getNetwork(this.getPayload())
-      .pipe(takeUntil(this.destroy$))
-      .subscribe({
-        next: response => {
-          if (response.success) {
-            this.users = [...this.users, ...response.data.data];
-            this.hasMoreData = this.users.length < response.data.totalRecords;
-            this.currentPage = response.data.pageNumber;
-          }
-          this.isLoading = false;
-        },
-        error: err => {
-          this.isLoading = false;
-          this._errorHandler.showMessage({ severity: 'error', summary: '', detail: err.message });
-        },
-      });
-  }
   onScroll(): void {
     const viewport = document.querySelector('.viewport-network') as HTMLElement;
     const scrollThreshold = 85;
     const { scrollTop, scrollHeight, clientHeight } = viewport;
 
-    if (
-      scrollHeight - scrollTop <= clientHeight + scrollThreshold &&
-      !this.isLoading &&
-      this.hasMoreData
-    ) {
+    if (scrollHeight - scrollTop <= clientHeight + scrollThreshold && !this.isLoading && this.hasMoreData) {
       this.currentPage++;
-      this.loadMoreData();
       // this.searchSubject.next(this.search);
       this.fetchUsers()
-      .pipe(takeUntil(this.destroy$))
-      .subscribe({
-        next: response => this.handleApiResponse(response),
-        error: err => this.handleApiError(err),
-      });
+        .pipe(takeUntil(this.destroy$), debounceTime(300), distinctUntilChanged())
+        .subscribe({
+          next: response => this.handleApiResponse(response),
+          error: err => this.handleApiError(err),
+        });
     }
   }
 
   // Fetch users based on current search and pagination
   // eslint-disable-next-line @typescript-eslint/explicit-function-return-type
-  private fetchUsers() {  
+  private fetchUsers() {
     const payload: NetworkPayload = {
       userId: storage.getUserId(),
       pageNumber: this.currentPage,
