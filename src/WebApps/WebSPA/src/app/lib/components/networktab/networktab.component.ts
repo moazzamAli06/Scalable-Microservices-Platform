@@ -1,25 +1,25 @@
-import { Component, OnInit, inject, ChangeDetectorRef } from '@angular/core';
+import { ScrollingModule } from '@angular/cdk/scrolling';
 import { CommonModule } from '@angular/common';
-import { MessagingService } from '@lib/services';
-import { ErrorHandlerService, UserService } from '@lib/services';
+import { ChangeDetectorRef, Component, inject, OnInit } from '@angular/core';
+import { SearchType } from '@lib/enums/network.enum';
+import { ConnectedUser, NetworkPayload, UserProfile } from '@lib/interfaces';
+import { ErrorHandlerService, MessagingService, NetworkService, SignalrService, UserService } from '@lib/services';
+import { common, storage } from '@lib/utils';
 import { debounceTime, distinctUntilChanged, Subject, switchMap, takeUntil } from 'rxjs';
-import { storage, common } from '@lib/utils';
-import { NetworkPayload, UserProfile } from '@lib/interfaces';
-import { ConnectedUser } from '@lib/interfaces';
-import { NetworkService } from '@lib/services';
-import { SignalrService } from '@lib/services';
 import { SearchBarComponent } from '../shared/search-bar/search-bar.component';
 
 @Component({
   selector: 'app-networktab',
   standalone: true,
-  imports: [CommonModule, SearchBarComponent],
+  imports: [CommonModule, SearchBarComponent, ScrollingModule],
   templateUrl: './networktab.component.html',
   styleUrl: './networktab.component.css',
 })
 export class NetworktabComponent implements OnInit {
+  searchType: SearchType = SearchType.Connections;
   isCollapsed = true;
   commonUtils = common;
+  hasMoreData = true
   search = '';
   isLoading = true;
   currentPage = 1;
@@ -65,12 +65,18 @@ export class NetworktabComponent implements OnInit {
       .subscribe({
         next: response => {
           if (response.success) {
+            if (this.currentPage === 1) {
+              this.users = response.data.data;
+            } else {
+              this.users = [...this.users, ...response.data.data];
+            }
             this.users = response.data.data;
             this.totalItems = response.data.totalRecords;
             this.currentPage = response.data.pageNumber;
             this.unreadCount = response.data.unreadCount;
             this.totalPages = Math.ceil(this.totalItems / this.itemsPerPage);
             this.isLoading = false;
+            this.hasMoreData = this.users.length < response.data.totalRecords;
             this.cdr.detectChanges();
           }
         },
@@ -87,6 +93,18 @@ export class NetworktabComponent implements OnInit {
         next: response => this.handleApiResponse(response),
         error: err => this.handleApiError(err),
       });
+  }
+
+   // Helper to create payload
+   private getPayload(): NetworkPayload {
+    return {
+      userId: storage.getUserId(),
+      pageNumber: this.currentPage,
+      pageSize: this.itemsPerPage,
+      query: this.search,
+      searchType: this.searchType,
+      orderType: 0,
+    };
   }
 
   listenToNewMessage(): void {
@@ -119,12 +137,56 @@ export class NetworktabComponent implements OnInit {
 
   // Emits search input to the Subject
   onSearchInput(input: string): void {
-    this.searchSubject.next(input);
+    this.currentPage = 1; // Reset current page to 1 on new search
+    this.searchSubject.next(input.trim());
+  }
+  loadMoreData(): void {
+    if (!this.hasMoreData) return;
+
+    this.isLoading = true;
+    this._networkService
+      .getNetwork(this.getPayload())
+      .pipe(takeUntil(this.destroy$))
+      .subscribe({
+        next: response => {
+          if (response.success) {
+            this.users = [...this.users, ...response.data.data];
+            this.hasMoreData = this.users.length < response.data.totalRecords;
+            this.currentPage = response.data.pageNumber;
+          }
+          this.isLoading = false;
+        },
+        error: err => {
+          this.isLoading = false;
+          this._errorHandler.showMessage({ severity: 'error', summary: '', detail: err.message });
+        },
+      });
+  }
+  onScroll(): void {
+    const viewport = document.querySelector('.viewport-network') as HTMLElement;
+    const scrollThreshold = 85;
+    const { scrollTop, scrollHeight, clientHeight } = viewport;
+
+    if (
+      scrollHeight - scrollTop <= clientHeight + scrollThreshold &&
+      !this.isLoading &&
+      this.hasMoreData
+    ) {
+      this.currentPage++;
+      this.loadMoreData();
+      // this.searchSubject.next(this.search);
+      this.fetchUsers()
+      .pipe(takeUntil(this.destroy$))
+      .subscribe({
+        next: response => this.handleApiResponse(response),
+        error: err => this.handleApiError(err),
+      });
+    }
   }
 
   // Fetch users based on current search and pagination
   // eslint-disable-next-line @typescript-eslint/explicit-function-return-type
-  private fetchUsers() {
+  private fetchUsers() {  
     const payload: NetworkPayload = {
       userId: storage.getUserId(),
       pageNumber: this.currentPage,
@@ -139,12 +201,19 @@ export class NetworktabComponent implements OnInit {
   // Handle successful API response
   private handleApiResponse(response: any): void {
     if (response.success) {
-      this.users = response.data.data;
+      // this.users = response.data.data;
+      if (this.currentPage === 1) {
+        this.users = response.data.data;
+      } else {
+        this.users = [...this.users, ...response.data.data];
+      }
       this.totalItems = response.data.totalRecords;
       this.currentPage = response.data.pageNumber;
       this.unreadCount = response.data.unreadCount;
       this.totalPages = Math.ceil(this.totalItems / this.itemsPerPage);
       this.isLoading = false;
+      this.hasMoreData = this.users.length < response.data.totalRecords;
+      this.cdr.detectChanges();
     }
   }
 

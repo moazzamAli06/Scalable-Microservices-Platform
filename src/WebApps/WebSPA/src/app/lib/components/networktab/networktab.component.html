@@ -33,7 +33,7 @@
   </div>
   <div class="px-4 py-2" *ngIf="!isCollapsed">
     <!-- Search Bar Component -->
-  <app-search-bar [search]="search" [disabled]="false" (searchInput)="onSearchInput($event)" />
+    <app-search-bar [search]="search" [disabled]="false" (searchInput)="onSearchInput($event)" />
   </div>
   <div [ngClass]="!isCollapsed ? 'h-[500px] py-4' : 'h-0'" class="overflow-y-auto px-3 transition-all duration-300">
     @if(isLoading){
@@ -43,49 +43,61 @@
         class="spinner-border h-5 w-5 animate-spin rounded-full border-2 border-dashed border-[#204c93] border-t-transparent"
       ></span>
     </span>
-    }@else { @if(users.length > 0){ @for (user of users; track $index) {
-    <div
-      id="user-{{ $index }}"
-      class="flex cursor-pointer items-center space-x-2 border-b border-slate-200 py-3 first:pt-0 last:border-b-0"
-      (click)="openChat(user)"
-    >
-      <div class="relative h-9 w-9">
-        <img
-          [src]="user.imageUrl ? user.imageUrl : commonUtils.getAvatarUrl(user.name || user.email)"
-          [alt]="user.name"
-          class="rounded-full"
-          width="36"
-          height="36"
-        />
-        <span
-          [class]="user.status == 0 ? 'status--icon--active' : 'status--icon--offline'"
-          class="absolute h-4 w-4 rounded-full border-2 border-white"
-        ></span>
-      </div>
-      <div class="relative w-full">
-        <div>
-          <span class="text-md font-medium capitalize" [class]="user.unreadMessageCount > 0 ? 'font-semibold' : ''">{{
-            user.name
-          }}</span>
+    }@else { @if(users.length > 0){
+    <!-- Virtual Scroll -->
+    <cdk-virtual-scroll-viewport itemSize="85" class="viewport-network h-full" (scrolledIndexChange)="onScroll()">
+      @for (user of users; track $index) {
+      <div
+        id="user-{{ $index }}"
+        class="flex cursor-pointer items-center space-x-2 border-b border-slate-200 py-3 first:pt-0 last:border-b-0"
+        (click)="openChat(user)"
+      >
+        <div class="relative h-9 w-9">
+          <img
+            [src]="user.imageUrl ? user.imageUrl : commonUtils.getAvatarUrl(user.name || user.email)"
+            [alt]="user.name"
+            class="rounded-full"
+            width="36"
+            height="36"
+          />
           <span
-            *ngIf="user.unreadMessageCount > 0"
-            class="absolute right-0 top-0 flex h-5 w-5 items-center justify-center rounded-full bg-primary text-xs text-white"
-            >{{ user.unreadMessageCount }}</span
-          >
+            [class]="user.status == 0 ? 'status--icon--active' : 'status--icon--offline'"
+            class="absolute h-4 w-4 rounded-full border-2 border-white"
+          ></span>
         </div>
-        <div
-          *ngIf="user.lastMessage"
-          class="text-gray-500 h-8 overflow-hidden text-ellipsis text-xs"
-          [class]="user.unreadMessageCount > 0 ? 'font-semibold' : ''"
-        >
-          @if(user.lastMessageSenderId === userId){
-          {{ 'You: ' }}
-          }
-          {{ user.lastMessage }}
+        <div class="relative w-full">
+          <div>
+            <span class="text-md font-medium capitalize" [class]="user.unreadMessageCount > 0 ? 'font-semibold' : ''">{{
+              user.name
+            }}</span>
+            <span
+              *ngIf="user.unreadMessageCount > 0"
+              class="absolute right-0 top-0 flex h-5 w-5 items-center justify-center rounded-full bg-primary text-xs text-white"
+              >{{ user.unreadMessageCount }}</span
+            >
+          </div>
+          <div
+            *ngIf="user.lastMessage"
+            class="text-gray-500 h-8 overflow-hidden text-ellipsis text-xs"
+            [class]="user.unreadMessageCount > 0 ? 'font-semibold' : ''"
+          >
+            @if(user.lastMessageSenderId === userId){
+            {{ 'You: ' }}
+            }
+            {{ user.lastMessage }}
+          </div>
         </div>
       </div>
-    </div>
-    } }@else {
+      }
+      @if(isLoading){
+        <p class="flex items-center justify-center text-center">
+          <span
+            class="spinner-border h-5 w-5 animate-spin rounded-full border-2 border-dashed border-[#204c93] border-t-transparent"
+          ></span>
+        </p>
+      }
+    </cdk-virtual-scroll-viewport> 
+    }@else {
     <div class="flex flex-col items-center justify-center space-y-2">
       <span class="text-gray-500 text-sm">No chats found</span>
     </div>
