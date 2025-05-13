@@ -140,5 +140,6 @@ export class AdvisorChatboxComponent {
     }
     this.destroy$.next();
     this.destroy$.complete();
+    this.chatService.destroy();
   }
 }
