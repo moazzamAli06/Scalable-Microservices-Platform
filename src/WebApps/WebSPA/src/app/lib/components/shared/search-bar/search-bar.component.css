@@ -1,34 +1,37 @@
 /* Search Bar */
 .search-bar {
-    display: flex;
-    align-items: center;
-    padding: 0 10px;
-    border-radius: 8px;
-    margin-bottom: 16px;
-  }
-  
-  .search-bar input {
-    border: none;
-    outline: none;
-    flex: 1;
-    font-size: 12px;
-    padding-left: 0;
-  }
-  
-  .search-bar input:focus,
-  .search-bar input:active {
-    outline: none;
-    box-shadow: none;
-  }
-  
-  .search-bar button {
-    background: none;
-    border: none;
-    cursor: pointer;
-  }
-  
-  .search-bar img {
-    width: 20px;
-    height: 20px;
-  }
-  
+  display: flex;
+  align-items: center;
+  padding: 0 10px;
+  border-radius: 8px;
+  margin-bottom: 16px;
+}
+
+.network-tab.search-bar {
+  margin-bottom: 0;
+}
+
+.search-bar input {
+  border: none;
+  outline: none;
+  flex: 1;
+  font-size: 12px;
+  padding-left: 0;
+}
+
+.search-bar input:focus,
+.search-bar input:active {
+  outline: none;
+  box-shadow: none;
+}
+
+.search-bar button {
+  background: none;
+  border: none;
+  cursor: pointer;
+}
+
+.search-bar img {
+  width: 20px;
+  height: 20px;
+}

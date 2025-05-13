@@ -33,7 +33,12 @@
   </div>
   <div class="px-4 py-2" *ngIf="!isCollapsed">
     <!-- Search Bar Component -->
-    <app-search-bar [search]="search" [disabled]="false" (searchInput)="onSearchInput($event)" />
+    <app-search-bar
+      [search]="search"
+      [parentClass]="'network-tab'"
+      [disabled]="false"
+      (searchInput)="onSearchInput($event)"
+    />
   </div>
   <div [ngClass]="!isCollapsed ? 'h-[500px] py-4' : 'h-0'" class="overflow-y-auto px-3 transition-all duration-300">
     @if(isLoading){
@@ -88,15 +93,14 @@
           </div>
         </div>
       </div>
+      } @if(isLoading){
+      <p class="flex items-center justify-center text-center">
+        <span
+          class="spinner-border h-5 w-5 animate-spin rounded-full border-2 border-dashed border-[#204c93] border-t-transparent"
+        ></span>
+      </p>
       }
-      @if(isLoading){
-        <p class="flex items-center justify-center text-center">
-          <span
-            class="spinner-border h-5 w-5 animate-spin rounded-full border-2 border-dashed border-[#204c93] border-t-transparent"
-          ></span>
-        </p>
-      }
-    </cdk-virtual-scroll-viewport> 
+    </cdk-virtual-scroll-viewport>
     }@else {
     <div class="flex flex-col items-center justify-center space-y-2">
       <span class="text-gray-500 text-sm">No chats found</span>

@@ -81,12 +81,12 @@
         @if(!isLoading && filteredNotifications.length > 0){
         <div
           *ngFor="let notification of filteredNotifications"
-          class="notification-item p-4 pb-3"
+          class="notification-item px-3 py-2"
           [class]="!notification.isRead ? 'bg--light--sky' : 'bg-white'"
         >
-          <div class="notification-content flex items-center justify-between">
-            <div class="flex items-center gap-1">
-              <a [routerLink]="['/settings/user', notification.senderId]">
+          <a [routerLink]="['/settings/user', notification.senderId]" (click)="isNotificationTabOpen = false">
+            <div class="notification-content flex items-center">
+              <div class="flex items-center gap-1">
                 <!-- &&  commonUtils.shouldShowImage(notification, true) -->
                 <img
                   [src]="
@@ -97,8 +97,6 @@
                   alt="Profile"
                   class="notification-image h-12 w-12 rounded-full object-cover"
                 />
-              </a>
-              <a [routerLink]="['/settings/user', notification.senderId]">
                 <div class="flex-1">
                   <p class="text-sm">
                     <span class="text-bold capitalize" *ngIf="notification.senderName">{{
@@ -107,9 +105,8 @@
                     ><span class="block">{{ notification.title }}</span>
                   </p>
                 </div>
-              </a>
-            </div>
-            <div *ngIf="notification.type == 1" class="flex items-center gap-4">
+              </div>
+              <!-- <div *ngIf="notification.type == 1" class="flex items-center gap-4">
               <app-button
                 [text]="'Accept'"
                 [type]="'button'"
@@ -122,13 +119,15 @@
                 style="width: 15px; height: 15px"
                 (click)="reject(notification)"
               ></span>
+            </div> -->
             </div>
-          </div>
 
-          <div class="time-stamp text-gray-500 mt-1 text-right text-xs">
-            {{ getFormattedTime(notification.createdOn) }}
-          </div>
+            <div class="time-stamp text-gray-500 text-right text-xs">
+              {{ getFormattedTime(notification.createdOn) }}
+            </div>
+          </a>
         </div>
+
         }@else if(!isLoading && filteredNotifications.length === 0){
         <div class="flex items-center justify-center pb-5">
           <small>No notifications found!</small>
