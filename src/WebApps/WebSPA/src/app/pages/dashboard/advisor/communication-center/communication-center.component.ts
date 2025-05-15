@@ -3,7 +3,7 @@ import { CommonModule } from '@angular/common';
 import { ChangeDetectorRef, Component } from '@angular/core';
 import { RouterModule } from '@angular/router';
 import { SearchType } from '@lib/enums/network.enum';
-import { Message, NetworkItem } from '@lib/interfaces';
+import { NetworkItem } from '@lib/interfaces';
 import { NetworkService, ErrorHandlerService, MessagingService, SignalrService } from '@lib/services';
 import { storage } from '@lib/utils';
 import { BehaviorSubject, Subject, debounceTime, distinctUntilChanged, switchMap, takeUntil } from 'rxjs';
@@ -23,7 +23,14 @@ type TabData = {
 @Component({
   selector: 'app-communication-center',
   standalone: true,
-  imports: [CommonModule, UserChatComponent, RouterModule, ScrollingModule, AdvisorChatboxComponent, SearchBarComponent],
+  imports: [
+    CommonModule,
+    UserChatComponent,
+    RouterModule,
+    ScrollingModule,
+    AdvisorChatboxComponent,
+    SearchBarComponent,
+  ],
   templateUrl: './communication-center.component.html',
   styleUrl: './communication-center.component.css',
 })
@@ -38,8 +45,8 @@ export class CommunicationCenterComponent {
 
   btnLoadingState: Record<string, boolean> = {}; // Track loading by user ID
   isLoading = false;
-  search: string = '';  
-  searchType: SearchType = SearchType.Connections;  // Match default type
+  search: string = '';
+  searchType: SearchType = SearchType.Connections; // Match default type
   private destroy$ = new Subject<void>();
   private searchSubject = new BehaviorSubject<{ type: SearchType; search: string }>({
     type: SearchType.Connections,
@@ -221,10 +228,9 @@ export class CommunicationCenterComponent {
     this.search = input.trim();
     this.searchSubject.next({
       type: this.searchType,
-      search: this.search
+      search: this.search,
     });
   }
-  
 
   onMessageSent(receiverId: string): void {
     const state = this.activeTabState;

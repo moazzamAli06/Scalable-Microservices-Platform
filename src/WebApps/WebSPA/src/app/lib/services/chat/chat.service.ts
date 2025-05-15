@@ -1,6 +1,5 @@
 import { Injectable } from '@angular/core';
 import { BehaviorSubject, Observable, Subject } from 'rxjs';
-import { map, takeUntil } from 'rxjs/operators';
 import { MessagingService, ErrorHandlerService, SignalrService } from '@lib/services';
 import { Message, NetworkChatPayload, MessagePayload } from '@lib/interfaces';
 import { storage } from '@lib/utils';
@@ -15,7 +14,6 @@ export class ChatService {
     string,
     { currentPage: number; itemsPerPage: number; totalItems: number; totalPages: number }
   >();
-  private currentUserId = storage.getUserId();
   private destroy$ = new Subject<void>();
   // Service
   private chatSubjects = new Map<string, BehaviorSubject<Message[]>>();
@@ -34,9 +32,9 @@ export class ChatService {
 
   setupSignalR(): void {
     this.signalrService.onNetworkEvent('ReceiveMessage', message => {
-      const otherUserId = message.SenderId === this.currentUserId ? message.ReceiverId : message.SenderId;
+      const otherUserId = message.SenderId === storage.getUserId() ? message.ReceiverId : message.SenderId;
       if (!this.chatSubjects.has(otherUserId)) {
-        this.chatSubjects.set(otherUserId, new BehaviorSubject<Message[]>([]));
+        this.ensureChatState(otherUserId);
       }
       const chatSubject = this.chatSubjects.get(otherUserId)!;
       const currentChat = chatSubject.getValue();
@@ -73,7 +71,7 @@ export class ChatService {
 
   getChat$(connectedUserId: string): Observable<Message[]> {
     if (!this.chatSubjects.has(connectedUserId)) {
-      this.chatSubjects.set(connectedUserId, new BehaviorSubject<Message[]>([]));
+      this.ensureChatState(connectedUserId);
     }
     return this.chatSubjects.get(connectedUserId)!.asObservable();
   }
@@ -136,7 +134,7 @@ export class ChatService {
     this.ensureChatState(connectedUserId);
     const pagination = this.pagination.get(connectedUserId)!;
     const payload: NetworkChatPayload = {
-      userId: this.currentUserId,
+      userId: storage.getUserId(),
       connectedUserId,
       pageNumber: pagination.currentPage,
       pageSize: pagination.itemsPerPage,
@@ -181,7 +179,7 @@ export class ChatService {
     }
 
     const payload: MessagePayload = {
-      senderId: this.currentUserId,
+      senderId: storage.getUserId(),
       receiverId: connectedUserId,
       messageText: messageText.trim(),
       createdAt: new Date(),
@@ -197,7 +195,7 @@ export class ChatService {
           ...currentChat,
           {
             id: '',
-            senderId: this.currentUserId,
+            senderId: storage.getUserId(),
             receiverId: connectedUserId,
             messageText: payload.messageText,
             createdAt: payload.createdAt,

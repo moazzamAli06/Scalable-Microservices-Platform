@@ -1,9 +1,9 @@
 import { CommonModule } from '@angular/common';
-import { ChangeDetectorRef, Component, EventEmitter, Output, ViewChild } from '@angular/core';
+import { Component, EventEmitter, Output, ViewChild } from '@angular/core';
 import { ButtonComponent } from '@lib/components/shared/button/button.component';
 import { ChatboxComponent } from '@lib/components/shared/chatbox/chatbox.component';
 import { Message, NetworkItem, ConnectedUser } from '@lib/interfaces';
-import { MessagingService } from '@lib/services';
+import { MessagingService, SignalrService } from '@lib/services';
 import { ChatService } from '@lib/services';
 import { storage } from '@lib/utils';
 import { BehaviorSubject, Subject, take, takeUntil } from 'rxjs';
@@ -36,20 +36,13 @@ export class AdvisorChatboxComponent {
   constructor(
     private messagingService: MessagingService,
     private chatService: ChatService,
-    private cdr: ChangeDetectorRef, // Inject ChangeDetectorRef
+    private _signalrService: SignalrService,
   ) {}
 
   ngOnInit(): void {
     // Listen to events from the Network Hub
     this.getActiveUser();
-  }
-
-        this.isLoading = false;
-
-        if (!isPreviousMessages) {
-          setTimeout(() => this.chatboxComponent.scrollToBottom(), 0);
-        }
-      });
+    this.receiveMessage();
   }
 
   receiveMessage(): void {
@@ -114,70 +107,8 @@ export class AdvisorChatboxComponent {
 
   onScrollUp(event: any): void {
     const scrollTop = event.target.scrollTop;
-    if (scrollTop === 0 && !this.isLoading && this.currentPage < this.totalPages) {
-      this.currentPage += 1;
-      this.loadPreviousMessages();
-    }
-  }
-
-  loadPreviousMessages(): void {
-    if (this.currentPage > 1 && this.activeUser?.id) {
-      this.isLoading = true;
-      const payload: NetworkChatPayload = {
-        userId: this.currentUserId,
-        connectedUserId: this.activeUser?.id || '',
-        pageNumber: this.currentPage,
-        pageSize: this.itemsPerPage,
-      };
-
-      this.getUserMessages(payload, true);
-    }
-  }
-
-  onSendWelcomeMessage(): void {
-    if (this.isSending) {
-      return;
-    }
-    if (this.activeUser && this.newMessage.trim()) {
-      const payload: MessagePayload = {
-        senderId: this.currentUserId,
-        receiverId: this.activeUser.id,
-        messageText: this.newMessage.trim(),
-        createdAt: new Date(),
-        isRead: false,
-      };
-      this.isSending = true;
-
-      this.messagingService
-        .sendMessage(payload)
-        .pipe(takeUntil(this.destroy$))
-        .subscribe({
-          next: () => {
-            this.newMessage = '';
-            this.isSending = false;
-            const currentChat = this.chatSubject.getValue();
-            this.messageSent.emit(payload.receiverId);
-            this.messagingService.welcomeMessageSent(payload.receiverId);
-            this.chatSubject.next([
-              ...currentChat,
-              {
-                id: '',
-                senderId: this.currentUserId,
-                receiverId: this.activeUser?.id || '',
-                messageText: payload.messageText,
-                createdAt: payload.createdAt,
-                isRead: true,
-              },
-            ]);
-            // Scroll to the bottom of the chatbox
-            setTimeout(() => {
-              this.chatboxComponent.scrollToBottom();
-            }, 0);
-          },
-          error: err => {
-            this._errorHandler.showMessage({ severity: 'error', summary: '', detail: err.message });
-          },
-        });
+    if (scrollTop === 0 && this.activeUser) {
+      this.chatService.loadPreviousMessages(this.activeUser.id);
     }
   }
 
@@ -209,5 +140,6 @@ export class AdvisorChatboxComponent {
     }
     this.destroy$.next();
     this.destroy$.complete();
+    this.chatService.destroy();
   }
 }

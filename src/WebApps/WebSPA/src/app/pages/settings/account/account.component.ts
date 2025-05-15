@@ -42,6 +42,8 @@ export class AccountComponent implements OnInit, OnDestroy {
       const userId = params.get('id');
       if (userId) {
         this.isPublicProfile = true;
+        this.isProfileLoaded = false;
+        this.userProfileData = null;
         this.userPublicProfile(userId);
       } else {
         this.accountDetails(storage.getUserId());

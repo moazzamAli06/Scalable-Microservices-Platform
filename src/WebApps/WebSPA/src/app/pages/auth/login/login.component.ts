@@ -1,15 +1,15 @@
 import { CommonModule } from '@angular/common';
 import { Component, Input } from '@angular/core';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
-import { Router, RouterModule } from '@angular/router';
+import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import { ButtonComponent } from '@lib/components/shared/button/button.component';
 import { InputComponent } from '@lib/components/shared/input/input.component';
-import { AuthService } from '@lib/services';
+import { AuthService, SessionSyncService } from '@lib/services';
 import { storage } from '@lib/utils';
 import { TranslateModule } from '@ngx-translate/core';
 import { HeaderComponent } from '../header/header.component';
 import { PageTitleComponent } from '../page-title/page-title.component';
-import { MessagesModule } from 'primeng/messages';
+import { ToastModule } from 'primeng/toast';
 import { SignalrService } from '@lib/services/hubs/signalr.service';
 import { catchError, throwError } from 'rxjs';
 
@@ -23,7 +23,7 @@ import { catchError, throwError } from 'rxjs';
     HeaderComponent,
     InputComponent,
     ButtonComponent,
-    MessagesModule,
+    ToastModule,
     RouterModule,
   ],
   templateUrl: './login.component.html',
@@ -41,6 +41,8 @@ export class LoginComponent {
     private _fb: FormBuilder,
     private _router: Router,
     private _authService: AuthService,
+    private activatedRoute: ActivatedRoute,
+    private sessionSyncService: SessionSyncService,
     private signalrService: SignalrService,
   ) {
     const savedUser = JSON.parse(storage.getItem('rememberUser') as string);
@@ -83,6 +85,9 @@ export class LoginComponent {
             this.signalrService.startNetworkConnection();
             this.signalrService.startNotificationConnection();
             this._authService.isAuthenticated$.next(true);
+            // const returnUrl = this.activatedRoute.snapshot.queryParams['returnUrl'];
+            this.sessionSyncService.broadcastLogin();
+            // Navigate in current tab
             this._router.navigate(['/']);
           }
           this.isLoading = false;

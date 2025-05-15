@@ -1,5 +1,5 @@
-import { Component, OnInit, ViewChild } from '@angular/core';
-import { MessagingService } from '@lib/services';
+import { ChangeDetectorRef, Component, OnInit, ViewChild } from '@angular/core';
+import { MessagingService, SignalrService } from '@lib/services';
 import { ConnectedUser, NetworkItem } from '@lib/interfaces';
 import { CommonModule } from '@angular/common';
 import { storage, common } from '@lib/utils';
@@ -31,11 +31,14 @@ export class ChatboxtabComponent implements OnInit {
     private chatService: ChatService,
     private messagingService: MessagingService,
     private navigationService: NavigationService,
+    private _signalrService: SignalrService,
+    private cdr: ChangeDetectorRef,
     private router: Router,
   ) {}
 
   ngOnInit(): void {
     this.checkUserStatus();
+    this.getActiveUser();
     const prevRoute = this.navigationService.previousUrl;
     if ((prevRoute && prevRoute.includes('/')) || prevRoute === null) {
       this.cameFromDashboard = true;
@@ -47,7 +50,9 @@ export class ChatboxtabComponent implements OnInit {
     this.chatService.newMessageReceived$.pipe(filter(userId => userId === this.activeUser?.id)).subscribe(userId => {
       this.newMessageRecieved = true;
     });
+  }
 
+  getActiveUser(): void {
     this.messagingService
       .getActiveUser()
       .pipe(takeUntil(this.destroy$))
@@ -113,5 +118,6 @@ export class ChatboxtabComponent implements OnInit {
     }
     this.destroy$.next();
     this.destroy$.complete();
+    this.chatService.destroy();
   }
 }

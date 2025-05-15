@@ -41,6 +41,9 @@ function clear(options?: StorageOptions): void {
 
 function decodeToken(token: string): any {
   try {
+    if (!token) {
+      return null;
+    }
     return jwtDecode(token);
   } catch (error) {
     console.error('Invalid token:', error);
