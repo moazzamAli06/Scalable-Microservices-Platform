@@ -1,26 +1,9 @@
-<!-- If the user is authenticated -->
-<ng-container *ngIf="isAuthenticated$ | async as isAuthenticated; else notAuthorized">
+<app-layout-horizontal *ngIf="isAuthenticated$ | async; else notAuthorized">
+  <!-- <p-messages [closable]="false"></p-messages> -->
+  <p-toast position="top-right" [breakpoints]="{ '920px': { width: '100%', right: '0', left: '0' } }" />
+  <router-outlet></router-outlet>
+</app-layout-horizontal>
 
-  <!-- Show layout only if current route is NOT '/welcome' -->
-  <app-layout-horizontal *ngIf="!isWelcomePage(); else noLayout">
-    <!-- Toast Notifications -->
-    <p-toast
-      position="top-right"
-      [breakpoints]="{ '920px': { width: '100%', right: '0', left: '0' } }"
-    />
-    
-    <!-- Render routed component inside layout -->
-    <router-outlet></router-outlet>
-  </app-layout-horizontal>
-
-  <!-- Render routed component without layout for /welcome route -->
-  <ng-template #noLayout>
-    <router-outlet></router-outlet>
-  </ng-template>
-</ng-container>
-
-<!-- If the user is NOT authenticated -->
 <ng-template #notAuthorized>
-  <!-- Render routed component without layout (e.g., login page) -->
   <router-outlet></router-outlet>
 </ng-template>

@@ -6,6 +6,7 @@ export const environment = {
   production: true,
   apiUrl: 'http://localhost:3000/api/v1',
   API_BASE_URL: 'https://144.126.245.70:5001',
+  ALLOW_WEB: false,
 };
 
 /*

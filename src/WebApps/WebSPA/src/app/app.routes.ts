@@ -1,11 +1,11 @@
 import { Routes } from '@angular/router';
-import { authGuard } from '@lib/guards';
+import { authGuard, featureFlagGuard } from '@lib/guards';
 
 export const routes: Routes = [
   {
     path: 'auth',
     loadChildren: async () => (await import('@pages/auth')).routes,
-    canMatch: [authGuard({ requiresAuthentication: false })],
+    canMatch: [authGuard({ requiresAuthentication: false }), featureFlagGuard],
   },
   /* {
     path: '',
@@ -15,21 +15,21 @@ export const routes: Routes = [
   {
     path: 'users/:username',
     loadChildren: async () => (await import('@pages/user')).routes,
-    canMatch: [authGuard()],
+    canMatch: [authGuard(), featureFlagGuard],
   },
   {
     path: 'settings',
     loadChildren: async () => (await import('@pages/settings')).routes,
-    canMatch: [authGuard()],
+    canMatch: [authGuard(), featureFlagGuard],
+  },
+  {
+    path: 'dashboard',
+    title: 'Dashboard',
+    loadComponent: async () => (await import('@pages/dashboard/user/dashboard/dashboard.component')).DashboardComponent,
+    canMatch: [authGuard(), featureFlagGuard],
   },
   {
     path: '',
-    title: 'Dashboard',
-    loadComponent: async () => (await import('@pages/dashboard/user/dashboard/dashboard.component')).DashboardComponent,
-    canMatch: [authGuard()],
-  },
-  {
-    path: 'welcome',
     title: 'welcome',
     loadComponent: async () => (await import('@pages/welcome/welcome.component')).WelcomeComponent,
     canMatch: [authGuard()],
