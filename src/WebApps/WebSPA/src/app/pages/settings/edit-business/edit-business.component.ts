@@ -8,6 +8,7 @@ import { ButtonComponent } from '@lib/components/shared/button/button.component'
 import { CardComponent } from '@lib/components/shared/card/card.component';
 import { ImgCropperComponent } from '@lib/components/shared/image-cropper/image-cropper.component';
 import { InputComponent } from '@lib/components/shared/input/input.component';
+import { SearchBarComponent } from '@lib/components/shared/search-bar/search-bar.component';
 import { countries } from '@lib/constants';
 import { CompanyIndustry, Industry, Service } from '@lib/interfaces';
 import { CompanyService, ErrorHandlerService, UserService } from '@lib/services';
@@ -32,6 +33,7 @@ import { distinctUntilChanged, of, Subject, switchMap, takeUntil } from 'rxjs';
     DropdownModule,
     ImgCropperComponent,
     FloatLabelModule,
+    SearchBarComponent,
   ],
   templateUrl: './edit-business.component.html',
 })
@@ -39,6 +41,7 @@ export class EditBusinessComponent implements OnInit, OnDestroy {
   businessForm: FormGroup;
   companyId!: string; // Holds the ID from the route
   holdingCompanyId!: string;
+  cvr: string = '';
   private destroy$ = new Subject<void>();
   showServices = false;
   isCropperVisible = false;
@@ -61,7 +64,7 @@ export class EditBusinessComponent implements OnInit, OnDestroy {
   ) {
     this.businessForm = this._fb.group({
       name: ['', [Validators.maxLength(50)]],
-      position: ['', [Validators.maxLength(50)]],
+      // position: ['', [Validators.maxLength(50)]],
       email: ['', [formValidations.strictEmailValidator]],
       phoneNumber: ['', [Validators.required, Validators.maxLength(13)]],
       // countryCode: ['+45'],
@@ -346,6 +349,10 @@ export class EditBusinessComponent implements OnInit, OnDestroy {
     } else {
       this.base64Image = null;
     }
+  }
+
+  onSearchInput(input: string): void {
+    console.log(input);
   }
 
   ngOnDestroy(): void {

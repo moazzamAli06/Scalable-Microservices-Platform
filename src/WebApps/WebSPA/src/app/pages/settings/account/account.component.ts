@@ -11,10 +11,19 @@ import { SensitiveProfileFields } from '@lib/enums/fields-visibility.enum';
 import { SkeletonLoaderComponent } from '@lib/components/shared/skeleton-loader/skeleton-loader.component';
 import { ButtonComponent } from '@lib/components/shared/button/button.component';
 import { TranslateModule } from '@ngx-translate/core';
+import { UserCardComponent } from '@pages/dashboard/user/community/user-card/user-card.component';
 
 @Component({
   standalone: true,
-  imports: [CommonModule, CardComponent, RouterModule, SkeletonLoaderComponent, ButtonComponent, TranslateModule],
+  imports: [
+    CommonModule,
+    CardComponent,
+    RouterModule,
+    UserCardComponent,
+    SkeletonLoaderComponent,
+    ButtonComponent,
+    TranslateModule,
+  ],
   templateUrl: './account.component.html',
 })
 export class AccountComponent implements OnInit, OnDestroy {
