@@ -23,15 +23,21 @@ export const routes: Routes = [
     canMatch: [authGuard(), featureFlagGuard],
   },
   {
-    path: 'dashboard',
+    path: '',
     title: 'Dashboard',
     loadComponent: async () => (await import('@pages/dashboard/user/dashboard/dashboard.component')).DashboardComponent,
     canMatch: [authGuard(), featureFlagGuard],
   },
   {
-    path: '',
+    path: 'welcome',
     title: 'welcome',
     loadComponent: async () => (await import('@pages/welcome/welcome.component')).WelcomeComponent,
+    canMatch: [authGuard()],
+  },
+    {
+    path: 'broadcast',
+    title: 'Broadcast',
+    loadComponent: async () => (await import('@pages/dashboard/user/broadcast/broadcast.component')).BroadcastComponent,
     canMatch: [authGuard()],
   },
   {
