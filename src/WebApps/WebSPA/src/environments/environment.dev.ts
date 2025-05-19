@@ -5,7 +5,7 @@
 export const environment = {
   production: true,
   API_BASE_URL: 'https://dev-pe.quantumcph.com:5001',
-  ALLOW_WEB: false,
+  ALLOW_WEB: true,
   //API_BASE_URL: 'http://206.189.251.201:5101',
 };
 
