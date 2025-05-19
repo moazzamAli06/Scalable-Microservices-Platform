@@ -29,6 +29,12 @@ export const routes: Routes = [
     canMatch: [authGuard()],
   },
   {
+    path: 'welcome',
+    title: 'welcome',
+    loadComponent: async () => (await import('@pages/welcome/welcome.component')).WelcomeComponent,
+    canMatch: [authGuard()],
+  },
+  {
     path: '**',
     loadComponent: async () => (await import('@pages/screens/not-found/not-found.component')).NotFoundComponent,
   },
