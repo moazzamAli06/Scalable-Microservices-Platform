@@ -1,5 +1,6 @@
 import { inject } from '@angular/core';
 import { CanMatchFn, Route, Router, UrlSegment } from '@angular/router';
+import { environment } from '@env/environment';
 import { AuthService } from '@lib/services';
 import { storage } from '@lib/utils';
 
@@ -66,4 +67,15 @@ export const interestGaurd: CanMatchFn = (_: Route, __: UrlSegment[]) => {
   return storage.getItem('appSession')
     ? true // Allow access to the route
     : router.createUrlTree(['/auth/login']); // Redirect to login if not authenticated
+};
+
+export const featureFlagGuard: CanMatchFn = (_: Route, __: UrlSegment[]) => {
+  const router = inject(Router);
+
+  if (environment.ALLOW_WEB) {
+    return true; // Allow access
+  }
+
+  // Redirect if feature access is restricted
+  return router.createUrlTree(['/not-found']); // or any fallback route
 };
