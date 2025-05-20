@@ -35,21 +35,33 @@ namespace Notification.Infrastructure.Services
             await _notificationHubContext.Clients.User(userId).SendAsync("ReceiveNotification", message);
         }
 
-        public async Task<ApiResponse<IEnumerable<NotificationDto>>> GetNotificationsAsync(int pageNumber, int pageSize)
+        public async Task<PagedResponse<NotificationDto>> GetNotificationsAsync(string userId, int pageNumber, int pageSize)
         {
             try
             {
-                _logger.LogInformation("Fetching notifications");
+                _logger.LogInformation("Fetching notifications for user {UserId}", userId);
 
-                var notifications = await _context.Notifications
-                    .Where(n => !n.IsDeleted)
-                    .Skip((pageNumber - 1) * pageSize)
+                var userGuid = Guid.Parse(userId); // Avoid parsing inside LINQ for performance.
+                var skipCount = (pageNumber - 1) * pageSize;
+
+                // Fetch paginated data and total records in a single query for efficiency.
+                var notificationsQuery = _context.Notifications
+                    .Where(n => n.ReceiverId == userGuid && !n.IsDeleted);
+
+                var totalRecords = await notificationsQuery.CountAsync();
+
+                var notifications = await notificationsQuery
+                    .OrderByDescending(n => n.CreatedOn)
+                    .Skip(skipCount)
                     .Take(pageSize)
                     .ToListAsync();
 
-                var notificationDtos = _mapper.Map<IEnumerable<NotificationDto>>(notifications);
+                var result = _mapper.Map<IEnumerable<NotificationDto>>(notifications);
 
-                return new ApiResponse<IEnumerable<NotificationDto>>(true, "Notifications retrieved successfully", notificationDtos);
+                await MarkReadNotificationsAsync(notifications);
+
+                return new PagedResponse<NotificationDto>(result, pageNumber, pageSize, totalRecords);
+
             }
             catch (Exception ex)
             {
@@ -152,6 +164,26 @@ namespace Notification.Infrastructure.Services
             {
                 _logger.LogError($"Error occurred while deleting notification with ID {id}: {ex.Message}");
                 throw new ApiException("Error deleting notification", 500);
+            }
+        }
+
+        private async Task<bool> MarkReadNotificationsAsync(List<Notification.Domain.Entities.Notification> notifications)
+        {
+            try
+            {
+                foreach(var item in notifications)
+                {
+                    item.IsRead = true;
+                }
+
+                _context.Notifications.UpdateRange(notifications);
+
+                return await _context.SaveChangesAsync() > 0;
+            }
+            catch (Exception ex)
+            {
+
+                throw;
             }
         }
     }

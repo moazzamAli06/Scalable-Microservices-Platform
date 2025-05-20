@@ -1,10 +1,11 @@
 <div class="form-control relative">
-  <input
-    [type]="type"
+  @if(type == 'textarea') {
+  <textarea
     [name]="name"
+    [(ngModel)]="value"
     [id]="name"
-    (input)="onChange($any($event.target).value)"
-    (blur)="onTouched(); blur.emit()"
+    (input)="handleInputChange($event)"
+    (blur)="handleBlur()"
     [placeholder]="placeholder ? placeholder : ''"
     [ngClass]="
       controlDir.control?.invalid && controlDir.control?.touched
@@ -12,7 +13,26 @@
         : 'border-transparent'
     "
     class="peer block w-full appearance-none rounded-lg bg-white px-5 pb-3 pt-7 text-dark focus:border-transparent focus:outline-none focus:ring-0 sm:text-sm sm:leading-6 md:text-base"
+    [rows]="rows"
+  ></textarea>
+  }@else {
+  <input
+    [type]="type"
+    [(ngModel)]="value"
+    [name]="name"
+    [id]="name"
+    [readOnly]="readOnly"
+    (input)="handleInputChange($event)"
+    (blur)="handleBlur()"
+    [placeholder]="placeholder ? placeholder : ''"
+    [ngClass]="
+      controlDir.control?.invalid && controlDir.control?.touched
+        ? 'border-red-500 focus:border-red-500'
+        : 'border-transparent' + class
+    "
+    class="peer block w-full appearance-none rounded-lg px-5 pb-3 pt-7 text-dark focus:border-transparent focus:outline-none focus:ring-0 sm:text-sm sm:leading-6 md:text-base"
   />
+  }
   <label
     [for]="name"
     [ngClass]="controlDir.control?.value ? 'text-secondary' : 'text-grayDark'"
@@ -32,7 +52,7 @@
   </small>
   <small class="block font-medium" *ngIf="controlDir.control?.errors?.['maxlength']">
     <!-- Translate this in your actual project -->
-    {{ 'auth.formErrors.maxLength' | translate }}
+    {{ 'auth.formErrors.maxLength' | translate: { maxLength: controlDir.control?.errors?.['maxlength']?.requiredLength } }}
   </small>
   <!-- Add other error messages as needed -->
   <small class="block font-medium" *ngIf="controlDir.control?.errors?.['email']">
@@ -44,5 +64,8 @@
   </small>
   <small class="block font-medium" *ngIf="controlDir.control?.errors?.['invalidUrl']">
     {{ 'auth.formErrors.invalidUrl' | translate }}
+  </small>
+  <small class="block font-medium" *ngIf="controlDir.control?.errors?.['strictEmail']">
+    {{ 'auth.formErrors.invalid' | translate }}
   </small>
 </div>

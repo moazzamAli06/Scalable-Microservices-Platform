@@ -19,12 +19,12 @@ namespace UserManagement.Persistence
 
         public DbSet<User> Users { get; set; }
         public DbSet<Company> Companies { get; set; }
+        public DbSet<CompanyIndustry> CompanyIndustries { get; set; }
         public DbSet<CompanyService> CompanyServices { get; set; }
-        public DbSet<CompanyExperty> CompanyExperties { get; set; }
         public DbSet<UserGroup> UserGroups { get; set; }
         public DbSet<UserInterest> UserInterests { get; set; }
         public DbSet<Interest> Interests { get; set; }
-        public DbSet<Experty> Experties { get; set; }
+        public DbSet<Industry> Industry { get; set; }
         public DbSet<Service> Services { get; set; }
         public DbSet<Group> Groups { get; set; }
         public DbSet<BusinessPartnerRequest> BusinessPartnerRequests { get; set; }
@@ -57,26 +57,26 @@ namespace UserManagement.Persistence
                 .WithMany(p => p.UserInterests)
                 .HasForeignKey(us => us.InterestId);
 
-            modelBuilder.Entity<CompanyExperty>()
-              .HasKey(us => new { us.CompanyId, us.ExpertyId });
+            modelBuilder.Entity<CompanyIndustry>()
+              .HasKey(us => new { us.CompanyId, us.IndustryId });
 
-            modelBuilder.Entity<CompanyExperty>()
+            modelBuilder.Entity<CompanyIndustry>()
                 .HasOne(us => us.Company)
-                .WithMany(u => u.CompanyExperties)
+                .WithMany(u => u.CompanyIndustries)
                 .HasForeignKey(us => us.CompanyId);
 
-            modelBuilder.Entity<CompanyExperty>()
-                .HasOne(us => us.Experty)
-                .WithMany(p => p.CompanyExperties)
-                .HasForeignKey(us => us.ExpertyId);
+            modelBuilder.Entity<CompanyIndustry>()
+                .HasOne(us => us.Industry)
+                .WithMany(p => p.CompanyIndustries)
+                .HasForeignKey(us => us.IndustryId);
 
             modelBuilder.Entity<CompanyService>()
-             .HasKey(us => new { us.CompanyId, us.ServiceId });
+             .HasKey(us => new { us.CompanyId, us.ServiceId, us.IndustryId });
 
-            modelBuilder.Entity<CompanyService>()
-               .HasOne(us => us.Company)
-               .WithMany(p => p.CompanyServices)
-               .HasForeignKey(us => us.CompanyId);
+            //modelBuilder.Entity<CompanyService>()
+            //   .HasOne(us => us.Company)
+            //   .WithMany(p => p.CompanyServices)
+            //   .HasForeignKey(us => us.CompanyId);
 
             modelBuilder.Entity<CompanyService>()
                .HasOne(us => us.Service)

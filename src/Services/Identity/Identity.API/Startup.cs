@@ -2,7 +2,9 @@
 using HealthChecks.UI.Client;
 using Identity.API.Filters;
 using Identity.Application.Common.Handlers;
+using Identity.Application.Common.Mapping;
 using Identity.Infrastructure.Extensions;
+using Identity.Infrastructure.IntegrationEvents.EventHandling;
 using Identity.Infrastructure.IntegrationEvents.Events;
 using Identity.Infrastructure.Services;
 using Identity.Persistence.Seeds;
@@ -30,6 +32,7 @@ namespace Identity.API
         {
             // Configuring and registering appSettings.json
             services.RegisterAppSettings(Configuration);
+
             // Configuring database
             services.ConfigureDatabase(Configuration);
 
@@ -40,11 +43,13 @@ namespace Identity.API
             services.ConfigureAuthentication(Configuration);
 
             // Configuring Authorization
-
             services.ConfigureAuthorization(Configuration);
 
+            // Configuring Redis Server
+            services.ConfigureRedisCache(Environment, Configuration);
+
             // Configuring CORS policies
-            services.ConfigureCorsPolicy(Configuration, "AllowAll");
+            services.ConfigureCorsPolicy(Environment, "AllowSpecificOrigins");
 
             // Seeding data
             services.CheckAndSeedData(Program.IsStartedWithMain);
@@ -53,9 +58,10 @@ namespace Identity.API
             services.ConfigureVersion(ApiVersion.Default, true);
 
             // Configuring Auto mapper
-            services.ConfigureAutoMapper(AppDomain.CurrentDomain.GetAssemblies().GetType());
+            services.ConfigureAutoMapper(typeof(AutoMapperProfile));
 
             services.AddEventBus(Configuration);
+            
             // Configuring Integration Services
             services.AddIntegrationServices(Configuration);
 
@@ -95,11 +101,6 @@ namespace Identity.API
 
         public void Configure(IApplicationBuilder app)
         {
-            // Using CORS policy
-            //app.UseCors(PolicyNames.AllowAll);
-            app.UseCors("AllowAll");
-
-
             // Request logging
             app.ConfigureRequestLogging();
 
@@ -115,6 +116,10 @@ namespace Identity.API
 
             // Using routing
             app.UseRouting();
+
+            // Using CORS policy
+            //app.UseCors(PolicyNames.AllowAll);
+            app.UseCors("AllowSpecificOrigins");
 
             // Using Authentication and Authorization
             app.UseAuthentication();
@@ -134,6 +139,14 @@ namespace Identity.API
                 //endpoints.MapGrpcService<UserService>();
                 endpoints.MapDefaultControllerRoute();
             });
+            ConfigureEventBus(app);
+        }
+
+        private void ConfigureEventBus(IApplicationBuilder app)
+        {
+            var eventBus = app.ApplicationServices.GetRequiredService<IEventBus>();
+
+            eventBus.Subscribe<UpdateUserNameIntegrationEvent, UpdateUserNameIntegrationEventHandler>();
         }
     }
 }

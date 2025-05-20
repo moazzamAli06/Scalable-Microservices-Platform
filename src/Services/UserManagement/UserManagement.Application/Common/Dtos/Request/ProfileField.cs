@@ -10,6 +10,6 @@ namespace UserManagement.Application.Common.Dtos.Request
     {
         public Guid UserId { get; set; }
         public SensitiveProfileFields SensitiveProfileFields { get; set; }
-        public bool Status { get; set; }
+        public Visibility Status { get; set; }
     }
 }

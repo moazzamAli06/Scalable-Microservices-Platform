@@ -1,0 +1,34 @@
+<div class="flex flex-col items-center pb-5">
+  @if(activeUser){
+  <div class="w-full pt-5">
+    <div class="mx-4 flex items-center justify-between pb-5">
+      <h5 class="m-0 font-semibold text-primary">
+        <span class="capitalize">{{ activeUser.name }}</span>
+        @if(activeUser.businessCompanyPosition && activeUser.businessCompanyName){
+        <span class="inline-block text-sm font-normal text-grayDark"
+          >({{ activeUser.businessCompanyPosition }} at
+          <span class="text-primary">{{ activeUser.businessCompanyName }}</span
+          >)</span
+        >
+        }
+      </h5>
+      <app-button
+        [text]="'View profile'"
+        [url]="'/settings/user/' + activeUser.id"
+        [class]="'font-semibold text-sm rounded-lg border px-5 py-2 text-primary border-primary'"
+      />
+    </div>
+  </div>
+  }
+  <div class="w-full">
+    <app-chatbox
+      [advisorChat]="true"
+      [connectedUserId]="activeUser?.id || ''"
+      [isCollapsed]="isCollapsed"
+      [parentClasses]="'px-4'"
+      [classList]="'mb-2 mt-3 max-h-[442px] min-h-[542px]'"
+      (sendMessage)="onSendMessage($event)"
+      (onScrollUp)="onScrollUp($event)"
+    ></app-chatbox>
+  </div>
+</div>

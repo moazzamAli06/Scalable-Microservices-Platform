@@ -1,11 +1,13 @@
 ﻿using IntegrationEventLogEF;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
+using Newtonsoft.Json;
 using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using UserManagement.Domain.Entities;
 
 namespace UserManagement.Persistence.Seeds
 {
@@ -38,71 +40,29 @@ namespace UserManagement.Persistence.Seeds
             using var transaction = await applicationDbContext.Database.BeginTransactionAsync();
             try
             {
-                if (!applicationDbContext.Services.Any())
+                if (!applicationDbContext.Industry.Any())
                 {
-                    await applicationDbContext.Services.AddRangeAsync(new Domain.Entities.Service[]
-                    {
-                        new Domain.Entities.Service
-                        {
-                            Title = "Mobile Development",
-                            IsActive = true
-                        },
-                        new Domain.Entities.Service
-                        {
-                            Title = "ERP Training and Support",
-                            IsActive = true
-                        },
-                         new Domain.Entities.Service
-                        {
-                            Title = "Software Maintenance and Support",
-                            IsActive = true
-                        },
-                          new Domain.Entities.Service
-                        {
-                            Title = "Security Audits and Compliance",
-                            IsActive = true
-                        },
-                           new Domain.Entities.Service
-                        {
-                            Title = "Help Desk Support",
-                            IsActive = true
-                        }
-                    });
-                    await applicationDbContext.SaveChangesAsync();
+                    var jsonFilePath = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "IndustryAndServiceRelated.json");
 
+                    if (!File.Exists(jsonFilePath))
+                        throw new FileNotFoundException("IndustryAndServiceRelated file not found.");
 
-                }
-                if (!applicationDbContext.Experties.Any())
-                {
-                    await applicationDbContext.Experties.AddRangeAsync(new Domain.Entities.Experty[]
+                    var jsonContent = File.ReadAllText(jsonFilePath);
+                    // Deserialize JSON into C# objects
+                    var Industry = JsonConvert.DeserializeObject<List<IndustryObj>>(jsonContent);
+
+                    // Accessing the JSON data
+                    foreach (var industry in Industry)
                     {
-                        new Domain.Entities.Experty
+                        var newIndustry = new Industry { Title = industry.Label, IsActive = true, IsDeleted = false };
+                        await applicationDbContext.Industry.AddAsync(newIndustry);
+                        await applicationDbContext.SaveChangesAsync();
+                        foreach (var service in industry.Services)
                         {
-                            Title = "Enterprise Application Development",
-                            IsActive = true
-                        },
-                        new Domain.Entities.Experty
-                        {
-                            Title = "Web Development",
-                            IsActive = true
-                        },
-                         new Domain.Entities.Experty
-                        {
-                            Title = "Software Maintenance and Support",
-                            IsActive = true
-                        },
-                          new Domain.Entities.Experty
-                        {
-                            Title = "IT Infrastructure Assessment",
-                            IsActive = true
-                        },
-                           new Domain.Entities.Experty
-                        {
-                            Title = "Design",
-                            IsActive = true
+                            await applicationDbContext.Services.AddAsync(new Service { IndustryId = newIndustry.Id, Title = service.Value, IsActive = true, IsDeleted = false });
+                            await applicationDbContext.SaveChangesAsync();
                         }
-                    });
-                    await applicationDbContext.SaveChangesAsync();
+                    }
 
                 }
                 if (!applicationDbContext.Interests.Any())
@@ -138,7 +98,6 @@ namespace UserManagement.Persistence.Seeds
                     await applicationDbContext.SaveChangesAsync();
 
                 }
-
                 if (!applicationDbContext.Groups.Any())
                 {
                     await applicationDbContext.Groups.AddRangeAsync(new Domain.Entities.Group[]
@@ -201,4 +160,16 @@ namespace UserManagement.Persistence.Seeds
             }
         }
     }
+    internal class ServiceObj
+    {
+        public string Label { get; set; }
+        public string Value { get; set; }
+    }
+
+    internal class IndustryObj
+    {
+        public string Label { get; set; }
+        public List<ServiceObj> Services { get; set; }
+    }
+
 }

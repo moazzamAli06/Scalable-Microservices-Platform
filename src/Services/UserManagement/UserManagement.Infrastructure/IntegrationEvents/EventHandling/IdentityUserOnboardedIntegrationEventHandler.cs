@@ -10,6 +10,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using Promentum.Shared.Common.Contract;
 
 namespace UserManagement.Infrastructure.IntegrationEvents.EventHandling
 {
@@ -17,11 +18,14 @@ namespace UserManagement.Infrastructure.IntegrationEvents.EventHandling
     {
         private readonly ILogger<IdentityUserOnboardedIntegrationEventHandler> _logger;
         private readonly UserManagementDbContext _context;
+        private readonly IRedisUserManager _redisCache;
 
         public IdentityUserOnboardedIntegrationEventHandler(
             ILogger<IdentityUserOnboardedIntegrationEventHandler> logger,
+            IRedisUserManager redis,
             UserManagementDbContext context)
         {
+            _redisCache = redis;
             _logger = logger ?? throw new ArgumentNullException(nameof(logger));
             _context = context ?? throw new ArgumentNullException(nameof(context));
         }
@@ -40,11 +44,11 @@ namespace UserManagement.Infrastructure.IntegrationEvents.EventHandling
                     {
                         Id = new Guid(@event.UserId),
                         Email = @event.Email,
+                        Name = @event.Name,
                         CreatedOn = DateTimeOffset.UtcNow,
                         CreatedBy = new Guid(@event.UserId),
                         ModifiedOn = DateTimeOffset.UtcNow,
-                        IsActive = true,
-                        ProfileVisibility = Visibility.Anyone
+                        IsActive = true
                     };
                     await _context.Users.AddAsync(newUser);
                     await _context.SaveChangesAsync();
@@ -68,6 +72,18 @@ namespace UserManagement.Infrastructure.IntegrationEvents.EventHandling
 
                     // Commit the transaction
                     await transaction.CommitAsync();
+
+                    await _redisCache.SaveUserAsync(new Promentum.Shared.utility.UserDto
+                    {
+                        Id = new Guid(@event.UserId),
+                        Email = @event.Email,
+                        Name = @event.Name,
+                        CreatedOn = DateTimeOffset.UtcNow,
+                        ModifiedOn = DateTimeOffset.UtcNow,
+                        IsActive = true
+
+                    });
+
                     _logger.LogInformation("User onboard eventual consistency complete.");
                 }
                 catch (Exception ex)

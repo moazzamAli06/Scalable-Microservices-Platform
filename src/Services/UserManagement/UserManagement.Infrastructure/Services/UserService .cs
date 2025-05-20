@@ -2,8 +2,10 @@
 using Microsoft.AspNetCore.Http;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
+using Promentum.Shared.Common.Constant;
 using Promentum.Shared.Common.Contract;
 using Promentum.Shared.Common.Exceptions;
+using Promentum.Shared.Settings;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -11,8 +13,11 @@ using System.Text;
 using System.Threading.Tasks;
 using UserManagement.Application.Common.Contracts;
 using UserManagement.Application.Common.Dtos;
+using UserManagement.Application.Common.Dtos.Request;
 using UserManagement.Application.Common.Dtos.Response;
 using UserManagement.Domain.Entities;
+using UserManagement.Infrastructure.IntegrationEvents;
+using UserManagement.Infrastructure.IntegrationEvents.Events;
 using UserManagement.Persistence;
 
 namespace UserManagement.Infrastructure.Services
@@ -23,46 +28,154 @@ namespace UserManagement.Infrastructure.Services
         private readonly IStorageManagerService _storageManagerService;
         private readonly IMapper _mapper;
         private readonly ILogger<UserService> _logger;
+        private readonly IRedisUserManager _redisCache;
+        private readonly IUserManagementIntegrationEventService _userManagementIntegrationEventService;
 
-        public UserService(UserManagementDbContext context, IStorageManagerService storageManagerService, IMapper mapper, ILogger<UserService> logger)
+        public UserService(UserManagementDbContext context,
+            IStorageManagerService storageManagerService,
+            IMapper mapper, ILogger<UserService> logger,
+            IRedisUserManager redis,
+            IUserManagementIntegrationEventService userManagementIntegrationEventService)
         {
             _context = context;
             _mapper = mapper;
             _logger = logger;
+            _redisCache = redis;
             _storageManagerService = storageManagerService;
+            _userManagementIntegrationEventService = userManagementIntegrationEventService;
         }
 
-        public async Task<PagedResponse<UserDto>> GetUsersAsync(int pageNumber, int pageSize)
+        public async Task<PagedResponse<UserReponse>> SearchUsersAsync(int pageNumber, int pageSize, string? query)
         {
             try
             {
+                _logger.LogInformation("Searching users from database");
+                var users = new List<User>();
+
+                if (!string.IsNullOrEmpty(query))
+                {
+                    users = await _context.Users
+                    .Where(u => u.Name.Contains(query, StringComparison.OrdinalIgnoreCase) ||
+                                u.Email.Contains(query, StringComparison.OrdinalIgnoreCase))
+                    .ToListAsync();
+                }
+                else
+                {
+                    users = await _context.Users.ToListAsync();
+                }
+
+
+                var totalRecords = users.Count;
+                var pagedUsers = users.Skip((pageNumber - 1) * pageSize).Take(pageSize);
+
+                var result = _mapper.Map<IEnumerable<UserReponse>>(pagedUsers);
+
+                foreach (var item in result)
+                {
+                    var businessCompany = pagedUsers
+                        .FirstOrDefault(x => x.Id == item.Id)?
+                        .Companies
+                        .FirstOrDefault(x => x.CompanyType == Domain.Entities.CompanyType.Business);
+                    item.BusinessCompanyName = businessCompany?.Name;
+                    item.BusinessCompanyPosition = businessCompany?.Position;
+                }
+
+                return new PagedResponse<UserReponse>(result, pageNumber, pageSize, totalRecords);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError($"Error occurred while searching users: {ex.Message}");
+                throw new ApiException(ResponseMessages.ErrorSearchUser, 500);
+            }
+        }
+        public async Task<PagedResponse<UserReponse>> GetUsersAsync(int pageNumber, int pageSize)
+        {
+            try
+            {
+                var results = new List<UserReponse>();
                 _logger.LogInformation("Getting users from database");
-                var users = await _context.Users.Skip((pageNumber - 1) * pageSize).Take(pageSize).ToListAsync();
+                var users = await _context.Users.Include(x => x.Companies).Skip((pageNumber - 1) * pageSize).Take(pageSize).ToListAsync();
                 var totalRecords = await _context.Users.CountAsync();
-                var userDtos = _mapper.Map<IEnumerable<UserDto>>(users);
-                return new PagedResponse<UserDto>(userDtos, pageNumber, pageSize, totalRecords);
+                //var result = _mapper.Map<IEnumerable<UserReponse>>(users);
+
+                foreach (var item in users)
+                {
+                    var user = _mapper.Map<UserReponse>(item);
+                    
+                    if(item.Companies != null && item.Companies.Any(x => x.CompanyType == Domain.Entities.CompanyType.Business))
+                    {
+                        var businessCompany = item?.Companies.FirstOrDefault(x => x.CompanyType == Domain.Entities.CompanyType.Business);
+                        user.BusinessCompanyName = businessCompany?.Name;
+                        user.BusinessCompanyPosition = businessCompany?.Position;
+                    }
+
+                    results.Add(user);
+
+                }
+                return new PagedResponse<UserReponse>(results, pageNumber, pageSize, totalRecords);
             }
             catch (Exception ex)
             {
                 _logger.LogError($"Error occurred while getting users: {ex.Message}");
-                throw new ApiException("Error retrieving users", 500);
+                throw new ApiException(ResponseMessages.ErrorGetUser, 500);
             }
         }
 
-        public async Task<ApiResponse<UserDto>> GetUserByIdAsync(Guid id)
+        public async Task<IList<UserReponse>> GetUsersAsync()
+        {
+            try
+            {
+                var results = new List<UserReponse>();
+                _logger.LogInformation("Getting users from database");
+                var users = await _context.Users.Include(x => x.Companies).ToListAsync();
+                //var result = _mapper.Map<IEnumerable<UserReponse>>(users);
+
+                foreach (var item in users)
+                {
+                    var user = _mapper.Map<UserReponse>(item);
+
+                    if (item.Companies != null && item.Companies.Any(x => x.CompanyType == Domain.Entities.CompanyType.Business))
+                    {
+                        var businessCompany = item?.Companies.FirstOrDefault(x => x.CompanyType == Domain.Entities.CompanyType.Business);
+                        user.BusinessCompanyName = businessCompany?.Name;
+                        user.BusinessCompanyPosition = businessCompany?.Position;
+                    }
+
+                    results.Add(user);
+
+                }
+                return results;
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError($"Error occurred while getting users: {ex.Message}");
+                throw new ApiException(ResponseMessages.ErrorGetUser, 500);
+            }
+        }
+
+        public async Task<ApiResponse<UserReponse>> GetUserByIdAsync(Guid id)
         {
             try
             {
                 _logger.LogInformation($"Getting user with ID {id}");
-                var user = await _context.Users.FindAsync(id);
+                var user = await _context.Users.Include(x => x.Companies).FirstOrDefaultAsync(x => x.Id == id && x.IsActive);
                 if (user == null)
                 {
                     _logger.LogWarning($"User with ID {id} not found");
-                    throw new ApiException("User not found", 404);
+                    throw new ApiException(ResponseMessages.UserNotFound, 404);
                 }
 
-                var userDto = _mapper.Map<UserDto>(user);
-                return new ApiResponse<UserDto>(true, "User retrieved successfully", userDto);
+                var result = _mapper.Map<UserReponse>(user);
+
+                var businessCompany = user.Companies.FirstOrDefault(x => x.CompanyType == Domain.Entities.CompanyType.Business);
+                var holdingCompany = user.Companies.FirstOrDefault(x => x.CompanyType == Domain.Entities.CompanyType.Holding);
+
+                result.BusinessCompanyId = businessCompany?.Id ?? null;
+                result.BusinessCompanyName = businessCompany?.Name ?? string.Empty;
+                result.BusinessCompanyPosition = businessCompany?.Position ?? string.Empty;
+                result.HoldingCompanyId = holdingCompany?.Id ?? null;
+
+                return new ApiResponse<UserReponse>(true, ResponseMessages.UserGetSuccessfully, result);
             }
             catch (ApiException ex)
             {
@@ -71,46 +184,94 @@ namespace UserManagement.Infrastructure.Services
             catch (Exception ex)
             {
                 _logger.LogError($"Error occurred while getting user with ID {id}: {ex.Message}");
-                throw new ApiException("Error retrieving user", 500);
+                throw new ApiException(ResponseMessages.ErrorGetUser, 500);
             }
         }
 
-        public async Task<ApiResponse<UserDto>> CreateUserAsync(UserDto userDto)
+        public async Task<ApiResponse<UserReponse>> CreateUserAsync(UserRequest model)
         {
             try
             {
                 _logger.LogInformation("Creating a new user");
-                var user = _mapper.Map<User>(userDto);
+                var user = _mapper.Map<User>(model);
                 _context.Users.Add(user);
                 await _context.SaveChangesAsync();
 
-                var createdUserDto = _mapper.Map<UserDto>(user);
-                return new ApiResponse<UserDto>(true, "User created successfully", createdUserDto);
+                var createdUserDto = _mapper.Map<UserReponse>(user);
+                return new ApiResponse<UserReponse>(true, ResponseMessages.UserCreatedSuccessfully, createdUserDto);
             }
             catch (Exception ex)
             {
                 _logger.LogError($"Error occurred while creating user: {ex.Message}");
-                throw new ApiException("Error creating user", 500);
+                throw new ApiException(ResponseMessages.ErrorCreatingUser, 500);
             }
         }
 
-        public async Task<ApiResponse<UserDto>> UpdateUserAsync(UserDto userDto)
+        public async Task<ApiResponse<UserReponse>> UpdateUserAsync(UserRequest model)
         {
             try
             {
-                _logger.LogInformation($"Updating user with ID {userDto.Id}");
-                var user = await _context.Users.FindAsync(userDto.Id);
+                _logger.LogInformation($"Updating user with ID {model.Id}");
+                var user = await _context.Users.FindAsync(model.Id);
                 if (user == null)
                 {
-                    _logger.LogWarning($"User with ID {userDto.Id} not found");
-                    throw new ApiException("User not found", 404);
+                    _logger.LogWarning($"User with ID {model.Id} not found");
+                    throw new ApiException(ResponseMessages.UserNotFound, 404);
                 }
 
-                _mapper.Map(userDto, user);
+                if (user.Name != model.Name)
+                {
+                    var @event = new UpdateUserNameIntegrationEvent(user.Id.ToString(), user.Email, model.Name);
+
+                    _logger.LogInformation("Going to save event along with status before publishing event");
+                    await _userManagementIntegrationEventService.SaveEventAndIdentityContextChangesAsync(@event);
+
+                    _logger.LogInformation("Going to publish event on after creating new interest in UserManagement");
+                    await _userManagementIntegrationEventService.PublishThroughEventBusAsync(@event);
+                }
+
+                user.Name = model.Name;
+                user.Email = model.Email;
+                user.PhoneNumber = model.PhoneNumber;
+                user.Bio = model.Bio;
+                user.LinkedInUrl = model.LinkedInUrl;
+                user.InstaUrl = model.InstaUrl;
+                user.TwitterUrl = model.TwitterUrl;
+                user.FacebookUrl = model.FacebookUrl;
+                user.Headline = model.Headline;
+                user.ModifiedOn = DateTime.UtcNow;
+                user.ModifiedBy = model.Id;
+
                 await _context.SaveChangesAsync();
 
-                var updatedUserDto = _mapper.Map<UserDto>(user);
-                return new ApiResponse<UserDto>(true, "User updated successfully", updatedUserDto);
+                if(model.Image != null && model.Image.Length > 0)
+                {
+                    var response = await this.UpdateProfileImage(user.Id, model.Image);
+                    user.ImageUrl = response.Data;
+
+                    await _context.SaveChangesAsync();
+                }
+
+
+                await _redisCache.UpdateUserAsync(new Promentum.Shared.utility.UserDto
+                {
+                    Id = user.Id,
+                    Name = model.Name,
+                    Email = model.Email,
+                    Bio = model.Bio,
+                    CreatedOn = user.CreatedOn,
+                    ImageUrl = user.ImageUrl,
+                    IsActive = user.IsActive,
+                    ModifiedOn = user.ModifiedOn,
+                    IsBusinessPartner = user.IsBusinessPartner,
+                    ProfileImageVisibility = (Promentum.Shared.utility.Visibility)user.ProfileImageVisibility,
+                    EmailVisibility = (Promentum.Shared.utility.Visibility)user.EmailVisibility,
+                    PhoneNumberVisibility = (Promentum.Shared.utility.Visibility)user.PhoneNumberVisibility,
+                    UserInterestVisibility = (Promentum.Shared.utility.Visibility)user.UserInterestVisibility
+                });
+
+                var result = _mapper.Map<UserReponse>(user);
+                return new ApiResponse<UserReponse>(true, ResponseMessages.UserUpdatedSuccessfully, result);
             }
             catch (ApiException ex)
             {
@@ -118,11 +279,11 @@ namespace UserManagement.Infrastructure.Services
             }
             catch (Exception ex)
             {
-                _logger.LogError($"Error occurred while updating user with ID {userDto.Id}: {ex.Message}");
-                throw new ApiException("Error updating user", 500);
+                _logger.LogError($"Error occurred while updating user with ID {model.Id}: {ex.Message}");
+                throw new ApiException(ResponseMessages.ErrorUpdatingUser, 500);
             }
         }
-        public async Task<ApiResponse<bool>> UpdateSensitiveProfileFieldVisbility(Guid userId, SensitiveProfileFields sensitiveProfileFields, bool status)
+        public async Task<ApiResponse<bool>> UpdateSensitiveProfileFieldVisbility(Guid userId, SensitiveProfileFields sensitiveProfileFields, Application.Common.Dtos.Visibility status)
         {
             try
             {
@@ -131,23 +292,36 @@ namespace UserManagement.Infrastructure.Services
                 if (user == null)
                 {
                     _logger.LogWarning($"User with userID {userId} not found");
-                    throw new ApiException("User not found", 404);
+                    throw new ApiException(ResponseMessages.UserNotFound, 404);
                 }
 
                 switch (sensitiveProfileFields)
                 {
                     case SensitiveProfileFields.Email:
-                        user.IsEmailVisible = status;
+                        user.EmailVisibility = (Domain.Entities.Visibility)status;
                         break;
                     case SensitiveProfileFields.PhoneNumber:
-                        user.IsPhoneNumberVisible = status;
+                        user.PhoneNumberVisibility = (Domain.Entities.Visibility)status;
                         break;
-                    case SensitiveProfileFields.SocailMediaUrl:
-                        user.IsSocialMediaUrlVisible = status; 
+                    case SensitiveProfileFields.ProfileImage:
+                        user.ProfileImageVisibility = (Domain.Entities.Visibility)status;
+                        break;
+                    case SensitiveProfileFields.UserInterests:
+                        user.UserInterestVisibility = (Domain.Entities.Visibility)status;
                         break;
                 }
 
                 await _context.SaveChangesAsync();
+
+                var cacheUser = await _redisCache.GetUserAsync(userId);
+                if (cacheUser != null)
+                {
+                    cacheUser.ProfileImageVisibility = (Promentum.Shared.utility.Visibility)user.ProfileImageVisibility;
+                    cacheUser.EmailVisibility = (Promentum.Shared.utility.Visibility)user.EmailVisibility;
+                    cacheUser.PhoneNumberVisibility = (Promentum.Shared.utility.Visibility)user.PhoneNumberVisibility;
+                    cacheUser.UserInterestVisibility = (Promentum.Shared.utility.Visibility)user.UserInterestVisibility;
+                    await _redisCache.UpdateUserAsync(cacheUser);
+                }
 
                 return new ApiResponse<bool>(true, $"Profile field {sensitiveProfileFields} visibility updated", true);
             }
@@ -170,13 +344,13 @@ namespace UserManagement.Infrastructure.Services
                 if (user == null)
                 {
                     _logger.LogWarning($"User with ID {id} not found");
-                    throw new ApiException("User not found", 404);
+                    throw new ApiException(ResponseMessages.UserNotFound, 404);
                 }
 
                 _context.Users.Remove(user);
                 await _context.SaveChangesAsync();
-
-                return new ApiResponse<bool>(true, "User deleted successfully", true);
+                await _redisCache.DeleteUserAsync(user.Id);
+                return new ApiResponse<bool>(true, ResponseMessages.UserDeletedSuccessfully, true);
             }
             catch (ApiException ex)
             {
@@ -185,7 +359,7 @@ namespace UserManagement.Infrastructure.Services
             catch (Exception ex)
             {
                 _logger.LogError($"Error occurred while deleting user with ID {id}: {ex.Message}");
-                throw new ApiException("Error deleting user", 500);
+                throw new ApiException(ResponseMessages.ErrorDeletingUser, 500);
             }
         }
 
@@ -195,42 +369,66 @@ namespace UserManagement.Infrastructure.Services
 
             try
             {
-                string uploadedImageUrl = await _storageManagerService.UploadImageAndGetUrl(image);
-
+                // Check if the user exists
                 var entity = await _context.Users.FirstOrDefaultAsync(x => x.Id == userId);
-
                 if (entity == null)
                 {
                     _logger.LogWarning($"User with ID {userId} not found");
-                    throw new ApiException("User not found", 404);
+                    return new ApiResponse<string>(false, "User not found", null);
                 }
 
-                entity.ImageUrl = uploadedImageUrl;
-                await _context.SaveChangesAsync();
+                // Check if the image is provided
+                if (image == null)
+                    return new ApiResponse<string>(false, "Image file not provided", null);
 
-                return new ApiResponse<string>(true, "profile image updated",uploadedImageUrl);
+                string fullPath = FilePathSettings.GetUserProfileImagePath(userId.ToString(), image.FileName);
+
+                // Upload image and get URL
+                string url = string.IsNullOrEmpty(entity.ImageUrl) ? await _storageManagerService.UploadImageAndGetUrl(image, fullPath) : await _storageManagerService.UpdateImageAndGetUrl(entity.ImageUrl, image, fullPath);
+
+                if (string.IsNullOrEmpty(url))
+                {
+                    _logger.LogError("Failed to upload image, received empty URL");
+                    return new ApiResponse<string>(false, "Failed to upload image", null);
+                }
+
+                // Update user's image URL and save changes
+                entity.ImageUrl = url;
+                await _context.SaveChangesAsync();
+                var cacheUser = await _redisCache.GetUserAsync(userId);
+                if (cacheUser != null)
+                {
+                    cacheUser.ImageUrl = entity.ImageUrl;
+
+                    await _redisCache.UpdateUserAsync(cacheUser);
+                }
+                return new ApiResponse<string>(true, "Profile image updated successfully", url);
             }
             catch (Exception ex)
             {
                 _logger.LogError(ex, "An error occurred while updating the profile image");
                 throw new ApiException("An error occurred while updating the profile image", 500);
             }
-
-            
         }
-        public async Task<bool> RemoveImage(Guid userId)
+
+        public async Task<ApiResponse<bool>> RemoveImage(Guid userId)
         {
-            _logger.LogInformation($"Going to delelte image for company");
+            _logger.LogInformation($"Going to delelte image for user profile");
             var entity = await _context.Users.FirstAsync(x => x.Id == userId);
 
             if (entity != null)
             {
                 entity.ImageUrl = await _storageManagerService.DeleteImage(entity.ImageUrl) == true ? string.Empty : entity.ImageUrl;
+                var cacheUser = await _redisCache.GetUserAsync(userId);
+                if (cacheUser != null)
+                {
+                    cacheUser.ImageUrl = null;
 
-                return await _context.SaveChangesAsync() > 0 ? true : false;
+                    await _redisCache.UpdateUserAsync(cacheUser);
+                }
+                return await _context.SaveChangesAsync() > 0 ? new ApiResponse<bool>(true, "User profile image deleted.", true) : new ApiResponse<bool>(false, "Failed to delete image", false);
             }
-            return false;
+            return new ApiResponse<bool>(false, "Failed to delete image", false);
         }
-
     }
 }

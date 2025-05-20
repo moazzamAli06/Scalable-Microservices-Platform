@@ -26,6 +26,8 @@ export default {
       colors: {
         transparent: 'transparent',
         primary: '#204c93',
+        accent: '#193C74',
+        lightAccent: '#F2F4F9',
         secondary: '#AD9F7E',
         dark: '#202020',
         white: '#ffffff',
@@ -40,6 +42,17 @@ export default {
         gray: '#8492a6',
         grayLight: '#f7f7f7',
         zinc: '#1e293b',
+        borderGray: '#8A8E95',
+        primaryAlert: '#CEDEF7', //  blue
+        secondayAlert: '#E5E1D8', // gold
+        dangerAlert: '#EFC3C6', //Red
+        successAlert: '#C4E2C8', // Green
+        infoAlert: '#F3F3F3', // Grey
+      },
+      fontSize: {
+        // override the default 'text-sm'
+        sm: ['0.75rem', { lineHeight: '1rem' }],
+        md: ['0.875rem', { lineHeight: '1.25rem' }],
       },
     },
   },

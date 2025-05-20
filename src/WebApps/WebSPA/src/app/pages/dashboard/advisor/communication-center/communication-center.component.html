@@ -1,0 +1,69 @@
+<h5 class="dull-bg mb-2 font-semibold text-primary">Communication center</h5>
+<div class="community-container flex justify-center gap-4 p-3">
+  <div class="w-1/3 rounded-lg bg-grayLight py-3">
+    <!-- All and Unread Buttons with Gray Line -->
+    <div class="relative mx-4 pb-2">
+      <div class="relative flex justify-between border-b border-[#8A8E95] border-opacity-50 py-2">
+        <!-- All Tab -->
+        <button
+          (click)="setTab(1)"
+          [class.active-tab]="searchType === 1"
+          class="w-1/2 text-sm font-medium transition-all duration-300"
+          [ngClass]="searchType === 1 ? 'text-dark' : 'text-[#8A8E95]'"
+        >
+          My entrepreneurs
+        </button>
+
+        <!-- Freemium Tab -->
+        <button
+          (click)="setTab(0)"
+          [class.active-tab]="searchType === 0"
+          class="w-1/2 text-sm font-medium transition-all duration-300"
+          [ngClass]="searchType === 0 ? 'text-dark' : 'text-[#8A8E95]'"
+        >
+          My network
+        </button>
+
+        <!-- Active Tab Indicator -->
+        <div
+          class="absolute -bottom-[2px] h-1 rounded-full bg-[#204c93] transition-all duration-300"
+          [ngStyle]="{ left: searchType === 1 ? '0' : '50%', width: '50%' }"
+        ></div>
+      </div>
+    </div>
+
+    <div class="px-4">
+      <!-- Search Bar Component -->
+      <app-search-bar [search]="search" [classes]="'bg-white'" [disabled]="false" (searchInput)="onSearchInput($event)" />
+    </div>
+
+    <div>
+      @if(isLoading){
+      <p class="flex items-center justify-center text-center">
+        <span
+          class="spinner-border h-5 w-5 animate-spin rounded-full border-2 border-dashed border-[#204c93] border-t-transparent"
+        ></span>
+      </p>
+      } @if(activeTabState.users.length > 0) {
+      <cdk-virtual-scroll-viewport itemSize="85" class="viewport min-h-[542px]" (scrolledIndexChange)="onScroll()">
+        <app-user-chat
+          *cdkVirtualFor="let user of activeTabState.users"
+          [user]="user"
+          [searchType]="searchType"
+          [isLoading]="btnLoadingState[user.id]"
+        ></app-user-chat>
+      </cdk-virtual-scroll-viewport>
+      } @if(activeTabState.users.length === 0 && !isLoading) {
+      <div class="flex h-96 flex-col items-center justify-center">
+        <small class="mb-2 flex items-center justify-center text-center text-sm">
+          There are no chats in your <br />
+          chatbox.
+        </small>
+      </div>
+      }
+    </div>
+  </div>
+  <div class="w-2/3 rounded-lg bg-grayLight">
+    <app-advisor-chatbox (messageSent)="onMessageSent($event)"></app-advisor-chatbox>
+  </div>
+</div>

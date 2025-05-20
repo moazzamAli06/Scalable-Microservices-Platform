@@ -12,6 +12,10 @@ using HealthChecks.UI.Client;
 using UserManagement.Application.Common.Mapping;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Promentum.Shared.Common.Contract;
+using UserManagement.Application.Common.Contracts;
+using AutoMapper;
+using System;
 namespace UserManagement.API
 {
     public class Startup
@@ -33,16 +37,16 @@ namespace UserManagement.API
             services.RegisterAppSettings(Configuration);
             // Configuring database
             services.ConfigureDatabase(Configuration);
-
+            // Configuring Redis Server
+            services.ConfigureRedisCache(Environment, Configuration);
             // Configuring Authentication
             services.ConfigureAuthentication(Configuration);
 
             // Configuring Authorization
-
             services.ConfigureAuthorization(Configuration);
 
             // Configuring CORS policies
-            services.ConfigureCorsPolicy(Configuration, "AllowAll");
+            services.ConfigureCorsPolicy(Environment, "AllowSpecificOrigins");
 
             services.AddEventBus(Configuration);
 
@@ -75,29 +79,11 @@ namespace UserManagement.API
             // Configuring Cache
             //services.ConfigureCacheLayer(Environment, Configuration);
 
+            services.AddHostedService<CacheUserStartupService>();
+
             services.AddSwaggerGen(c =>
             {
                 c.SwaggerDoc("v1", new OpenApiInfo { Title = "UserManagement Backend.API", Version = "v1" });
-                // add JWT Authentication
-                var securityScheme = new OpenApiSecurityScheme
-                {
-                    Name = "JWT Authentication",
-                    Description = "Enter JWT Bearer token **_only_**",
-                    In = ParameterLocation.Header,
-                    Type = SecuritySchemeType.Http,
-                    Scheme = "bearer", // must be lower case
-                    BearerFormat = "JWT",
-                    Reference = new OpenApiReference
-                    {
-                        Id = JwtBearerDefaults.AuthenticationScheme,
-                        Type = ReferenceType.SecurityScheme
-                    }
-                };
-                c.AddSecurityDefinition(securityScheme.Reference.Id, securityScheme);
-                c.AddSecurityRequirement(new OpenApiSecurityRequirement
-                {
-                    {securityScheme, new string[] { }}
-                });
             });
 
             //// Adding Exception filter
@@ -107,11 +93,6 @@ namespace UserManagement.API
 
         public void Configure(IApplicationBuilder app)
         {
-            // Using CORS policy
-            //app.UseCors(PolicyNames.AllowAll);
-            app.UseCors("AllowAll");
-
-
             // Request logging
             app.ConfigureRequestLogging();
 
@@ -127,6 +108,10 @@ namespace UserManagement.API
 
             // Using routing
             app.UseRouting();
+
+            // Using CORS policy
+            //app.UseCors(PolicyNames.AllowAll);
+            app.UseCors("AllowSpecificOrigins");
 
             // Using Authentication and Authorization
             app.UseAuthentication();
@@ -152,6 +137,46 @@ namespace UserManagement.API
             var eventBus = app.ApplicationServices.GetRequiredService<IEventBus>();
 
             eventBus.Subscribe<IdentityUserOnboardedIntegrationEvent, IdentityUserOnboardedIntegrationEventHandler>();
+            eventBus.Subscribe<AdvisorAssignedEvent, AssignAdvisorIntegrationEventHandler>();
+            eventBus.Subscribe<AdvisorRevokedEvent, AdvisorRevokedIntegrationEventHandler>();
         }
+    }
+
+    public class CacheUserStartupService : IHostedService
+    {
+        private readonly IMapper _mapper;
+        private readonly IRedisUserManager _redisCacheService;
+        private readonly IServiceProvider _serviceProvider;
+        public CacheUserStartupService(
+            IServiceProvider serviceProvider,
+            IMapper mapper,
+            IRedisUserManager redisCacheService)
+        {
+            _serviceProvider = serviceProvider;
+            _mapper = mapper;
+            _redisCacheService = redisCacheService;
+        }
+
+        public async Task StartAsync(CancellationToken cancellationToken)
+        {
+            using (var scope = _serviceProvider.CreateScope())
+            {
+                var userService = scope.ServiceProvider.GetRequiredService<IUserService>();
+
+                // Call the required method in IUserService
+                var userList = await userService.GetUsersAsync();
+
+                if(userList is not null)
+                {
+                    var users = _mapper.Map<IEnumerable<Promentum.Shared.utility.UserDto>>(userList);
+                    // Save users to Redis cache
+                    await _redisCacheService.SaveAllUsersAsync(users);
+                }
+                
+            }
+            
+        }
+
+        public Task StopAsync(CancellationToken cancellationToken) => Task.CompletedTask;
     }
 }

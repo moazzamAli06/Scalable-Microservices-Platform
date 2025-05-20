@@ -60,16 +60,39 @@
     "profile": {
       "form": {
         "phone": "Phone",
-        "cposition": "Position",
+        "headline": "Headline",
         "linkedIn": "LinkedIn",
         "facebook": "Facebook",
         "instagram": "Instagram",
-        "twitter": "Twitter"
+        "twitter": "Twitter",
+        "about": "Short bio"
+      },
+      "businessForm": {
+        "companyName": "Company name",
+        "position": "Position",
+        "address": "Address line",
+        "zip": "Zip",
+        "city": "City",
+        "country": "Select country",
+        "industory": "Select industry",
+        "services": "Select services",
+        "website": "Website"
+      },
+      "network": {
+        "searchPlaceholder": "Search",
+        "searchSubmit": "Search",
+        "connect": "Connect",
+        "community": "Community",
+        "myEntrepreneur": "My entrepreneur",
+        "myNetwork": "My network",
+        "invited": "Pending",
+        "inviter": "Inviter",
+        "chatBtn": "Message"
       }
     },
     "formErrors": {
       "required": "This field is missing",
-      "maxLength": "Maximum allowed length is 50 characters",
+      "maxLength": "Maximum allowed length is {{maxLength}} characters",
       "invalid": "Please enter correct email address",
       "passwordMaxLength": "Maximum allowed length is 20 characters",
       "passwordStrength": "The password must contain at least 8 characters including 1 capital letter and 1 special character @#$%%^!",

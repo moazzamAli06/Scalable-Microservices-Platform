@@ -1,17 +1,53 @@
 services:
 
+  # Redis service
+  redis:
+    image: redis:latest
+    ports:
+      - "6379:6379"     # Redis service port
+    # environment:
+    #   - Redis__Password=P@ssw0rd  # Set your Redis password here
+    restart: on-failure
+    networks:
+      - promentum-network
+
+  rabbitmq:
+    image: rabbitmq:3-management
+    ports:
+      - "5672:5672"     # RabbitMQ service port
+      - "15672:15672"   # RabbitMQ management console
+    environment:
+      RABBITMQ_DEFAULT_USER: guest
+      RABBITMQ_DEFAULT_PASS: guest
+    restart: on-failure
+    networks:
+      - promentum-network
+
+  postgredata:
+    image: postgres:latest
+    restart: on-failure
+    networks:
+      - promentum-network
+    hostname: postgres
+    environment:
+      - POSTGRES_USER=postgres
+      - POSTGRES_PASSWORD=postgres
+    ports:
+      - "5433:5432"
+    volumes:
+      - Promentum-postgredb:/var/lib/postgresql/data
 
   webnginxapigw:
       build:
         context: .
         dockerfile: src/ApiGateways/Nginx/Dockerfile
       ports:
-        - "8080:8080"  # Map HTTP port
-        - "8443:8443"  # Map HTTPS port
+        - "5101:8080"  # Map HTTP port
+        - "5001:8443"  # Map HTTPS port
       volumes:
         - ./src/ApiGateways/Nginx/nginx.conf:/etc/nginx/nginx.conf  # Mount custom NGINX config
-        - ./src/ApiGateways/Nginx/Certs/certificate.crt:/etc/ssl/certs/certificate.crt  # Mount SSL certificate
-        - ./src/ApiGateways/Nginx/Certs/private.pem:/etc/ssl/certs/private.pem  # Mount SSL private key
+        - ./src/ApiGateways/Nginx/Certs/tls.crt:/etc/ssl/certs/tls.crt  # Mount SSL certificate
+        - ./src/ApiGateways/Nginx/Certs/tls.key:/etc/ssl/certs/tls.key  # Mount SSL private key
       healthcheck:
         test: ["CMD", "curl", "--fail", "http://localhost:8080/"]
         interval: 30s
@@ -31,17 +67,42 @@ services:
   #     - "5001:5001"
   #     #- "80:80"
 
+  webapiagggw:
+      ports:
+        - "5102:80"  # Map HTTP port
+        - "5002:443"  # Map HTTPS port
+      environment:
+        - ASPNETCORE_ENVIRONMENT=development
+        - ASPNETCORE_URLS=https://+:5002;http://+:5102
+        - urls__identityApi=http://identity-service:80
+        - urls__userManagementApi=http://usermanagement-service:80
+        - urls__networkApi=http://network-service:80
+        - urls__notificationApi=http://notification-service:80
+        - urls__subscriptionApi=http://subscription-service:80
+        - urls__resourceApi=http://resource-service:80
+        - IdentityUrlHC=http://identity-service:80/hc
+        - UserManagementUrlHC=http://usermanagement-service:80/hc
+        - NetworkUrlHC=http://network-service:80/hc
+        - NotificationUrlHC=http://notification-service:80/hc
+        - SubscriptionUrlHC=http://subscription-service:80/hc
+        - ResourceUrlHC=http://resource-service:80/hc
+        - PATH_BASE=/
+      restart: always  # Automatically restart on failure
+
   web-spa:
     build:
         context: .
         dockerfile: src/WebApps/WebSPA/Dockerfile
+        args:
+          ENVIRONMENT: staging  # Set the environment here
     environment:
-      - ASPNETCORE_ENVIRONMENT=production
+      - ASPNETCORE_ENVIRONMENT=staging
       - ASPNETCORE_URLS=http://+
       # - Certificate_Path=/app/certs/localhost.cert.pfx
       # - HTTP_PORT=6105
       # - HTTPS_PORT=6005
       - HOST=localhost
+      - NODE_ENV=staging  # Example runtime environment variable
       #- CHOKIDAR_USEPOLLING=true # Enable polling for file changes
       - API_BASE_URL=https://dev-pe.quantumcph.com:5001
       #- IdentityApiUrl=https://identity-api
@@ -72,6 +133,17 @@ services:
       EventBusPassword: "guest"
       EventBusRetryCount: 5
       QueueName: "Identity_Queue"
+      MicroservicesUrl__ClientApplication: "http://web-spa"
+      JwtSettings__SecurityKey: "VH8c5X1iI8Zm+Y4aFDCDCWSyKpOBzBVPtt0rtzCjExCeuE6dEnOPp3guWGGp1ZGipOtK93dS2JhZHv3G"
+      JwtSettings__Issuer: "http://identity-service"
+      JwtSettings__SessionTimeStamp: 120
+      JwtSettings__AccessTokenExpiryMinutes: 30
+      JwtSettings__RefreshTokenExpiryDays: 15
+      RedisConnection: "redis:6379"
+      # Redis__Host: "ZGItY2FjaGluZy1kZXYtZG8tdXNlci0xNzMxNDIzMS0wLmQuZGIub25kaWdpdGFsb2NlYW4uY29tDQo="
+      # Redis__Port: "MjUwNjENCg=="
+      # Redis__Password: "QVZOU19TVDZoQzN6TFQ3QVVtQUtscFFMDQo="
+
     ports:
       #- "6001:443"
       - "6101:80"
@@ -82,7 +154,7 @@ services:
 
   userManagement-service:
     environment:
-      - ASPNETCORE_ENVIRONMENT=Development
+      - ASPNETCORE_ENVIRONMENT=staging
       - ASPNETCORE_URLS=http://+
       # - ASPNETCORE_HTTPS_PORT=6002
       # - ASPNETCORE_Kestrel__Certificates__Default__Password=P@ssw0rd
@@ -94,6 +166,15 @@ services:
       - EventBusPassword=guest
       - EventBusRetryCount=5
       - QueueName=UserManagement_Queue
+      - JwtSettings__SecurityKey=VH8c5X1iI8Zm+Y4aFDCDCWSyKpOBzBVPtt0rtzCjExCeuE6dEnOPp3guWGGp1ZGipOtK93dS2JhZHv3G
+      - JwtSettings__SecurityKey=http://identity-service
+      - JwtSettings__SessionTimeStamp=120
+      - JwtSettings__AccessTokenExpiryMinutes=30
+      - JwtSettings__RefreshTokenExpiryDays=15
+      - Redis__Host=db-caching-staging-do-user-17314231-0.f.db.ondigitalocean.com
+      - Redis__Port=25061
+      - Redis__Password=AVNS_TNELkDR-x1YomT64zKZ
+
     ports:
       #- "6002:443"
       - "6102:80"
@@ -104,7 +185,7 @@ services:
 
   subscription-service:
     environment:
-      - ASPNETCORE_ENVIRONMENT=Development
+      - ASPNETCORE_ENVIRONMENT=staging
       - ASPNETCORE_URLS=http://+
       # - ASPNETCORE_HTTPS_PORT=6003
       # - ASPNETCORE_Kestrel__Certificates__Default__Password=P@ssw0rd
@@ -116,6 +197,14 @@ services:
       - EventBusPassword=guest
       - EventBusRetryCount=5
       - QueueName=Subscription_Queue
+      - JwtSettings__SecurityKey=VH8c5X1iI8Zm+Y4aFDCDCWSyKpOBzBVPtt0rtzCjExCeuE6dEnOPp3guWGGp1ZGipOtK93dS2JhZHv3G
+      - JwtSettings__SecurityKey=http://identity-service
+      - JwtSettings__SessionTimeStamp=120
+      - JwtSettings__AccessTokenExpiryMinutes=30
+      - JwtSettings__RefreshTokenExpiryDays=15
+      - Redis__Host=db-caching-staging-do-user-17314231-0.f.db.ondigitalocean.com
+      - Redis__Port=25061
+      - Redis__Password=AVNS_TNELkDR-x1YomT64zKZ
     ports:
       #- "6003:443"
       - "6103:80"
@@ -126,7 +215,7 @@ services:
 
   network-service:
     environment:
-      - ASPNETCORE_ENVIRONMENT=Development
+      - ASPNETCORE_ENVIRONMENT=staging
       - ASPNETCORE_URLS=http://+
       # - ASPNETCORE_HTTPS_PORT=6004
       # - ASPNETCORE_Kestrel__Certificates__Default__Password=P@ssw0rd
@@ -139,6 +228,14 @@ services:
       - EventBusRetryCount=5
       - QueueName=Network_Queue
       - RedisConnection=redis:6379
+      - JwtSettings__SecurityKey=VH8c5X1iI8Zm+Y4aFDCDCWSyKpOBzBVPtt0rtzCjExCeuE6dEnOPp3guWGGp1ZGipOtK93dS2JhZHv3G
+      - JwtSettings__SecurityKey=http://identity-service
+      - JwtSettings__SessionTimeStamp=120
+      - JwtSettings__AccessTokenExpiryMinutes=30
+      - JwtSettings__RefreshTokenExpiryDays=15
+      - Redis__Host=db-caching-staging-do-user-17314231-0.f.db.ondigitalocean.com
+      - Redis__Port=25061
+      - Redis__Password=AVNS_TNELkDR-x1YomT64zKZ
     ports:
       #- "6004:443"
       - "6104:80"
@@ -149,7 +246,7 @@ services:
 
   notification-service:
     environment:
-      - ASPNETCORE_ENVIRONMENT=Development
+      - ASPNETCORE_ENVIRONMENT=staging
       - ASPNETCORE_URLS=http://+
       # - ASPNETCORE_HTTPS_PORT=6006
       # - ASPNETCORE_Kestrel__Certificates__Default__Password=P@ssw0rd
@@ -162,8 +259,17 @@ services:
       - EventBusRetryCount=5
       - QueueName=Notification_Queue
       - RedisConnection=redis:6379
-      # - MailSettings__DisplayName=PROMENTUM Administration
-      # - MailSettings__EmailFrom=alva@PROMENTUM.com
+      - JwtSettings__SecurityKey=VH8c5X1iI8Zm+Y4aFDCDCWSyKpOBzBVPtt0rtzCjExCeuE6dEnOPp3guWGGp1ZGipOtK93dS2JhZHv3G
+      - JwtSettings__SecurityKey=http://identity-service
+      - JwtSettings__SessionTimeStamp=120
+      - JwtSettings__AccessTokenExpiryMinutes=30
+      - JwtSettings__RefreshTokenExpiryDays=15
+      - Redis__Host=db-caching-staging-do-user-17314231-0.f.db.ondigitalocean.com
+      - Redis__Port=25061
+      - Redis__Password=AVNS_TNELkDR-x1YomT64zKZ
+      - MailSettings__ApiKey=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
+      - MailSettings__DisplayName=PROMENTUM SUPPORT
+      - MailSettings__EmailFrom=alva@askalva.com
       # - MailSettings__SmtpUser=alva@PROMENTUM.com
       # - MailSettings__SmtpPassword=P@$$w0rd0606
       # - MailSettings__SmtpHost=smtp.outlook.com
@@ -193,6 +299,11 @@ services:
       - EventBusPassword=guest
       - EventBusRetryCount=5
       - QueueName=Resource_Queue
+      - JwtSettings__SecurityKey=VH8c5X1iI8Zm+Y4aFDCDCWSyKpOBzBVPtt0rtzCjExCeuE6dEnOPp3guWGGp1ZGipOtK93dS2JhZHv3G
+      - JwtSettings__SecurityKey=http://identity-service
+      - JwtSettings__SessionTimeStamp=120
+      - JwtSettings__AccessTokenExpiryMinutes=30
+      - JwtSettings__RefreshTokenExpiryDays=15
     ports:
       #- "6005:443"
       - "6105:80"

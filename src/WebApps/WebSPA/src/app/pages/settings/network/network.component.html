@@ -1,0 +1,267 @@
+<div class="flex flex-col justify-start gap-5">
+  <div class="form-control relative flex items-center gap-2 rounded-lg bg-white px-5 py-5">
+    <input
+      type="search"
+      name="search"
+      id="search"
+      [placeholder]="'auth.profile.network.searchPlaceholder' | translate"
+      [value]="search"
+      (input)="onSearchInput($event)"
+      class="peer block flex-1 appearance-none border-0 p-0 text-dark placeholder:text-gray focus:border-transparent focus:outline-none focus:ring-0 sm:text-sm sm:leading-6 md:text-base"
+    />
+    <div class="flex items-center">
+      <svg
+        xmlns="http://www.w3.org/2000/svg"
+        width="1.5em"
+        height="1.5em"
+        class="cursor-pointer"
+        (click)="onSearch()"
+        viewBox="0 0 16 16"
+      >
+        <path
+          fill="#204C93"
+          fill-rule="evenodd"
+          d="M11.5 7a4.5 4.5 0 1 1-9 0a4.5 4.5 0 0 1 9 0m-.82 4.74a6 6 0 1 1 1.06-1.06l2.79 2.79a.75.75 0 1 1-1.06 1.06z"
+          clip-rule="evenodd"
+        />
+      </svg>
+    </div>
+  </div>
+  <div class="flex flex-col">
+    <!-- <div class="w-full lg:w-1/4">
+      <app-filters
+        [filters]="filters"
+        [selectedFilters]="selectedFilters"
+        (filterChange)="onFilterChange($event)"
+      ></app-filters>
+    </div> -->
+    <div class="w-ful flex flex-col gap-5">
+      <app-card class="rounded-lg bg-white sm:shadow-none">
+        <div class="flex flex-row justify-between">
+          <div class="flex gap-10">
+            @if(userRole === userRoles.Advisor) {
+            <span
+              [ngClass]="{ active: networkType === searchType.Entrepreneur }"
+              class="cursor-pointer p-0"
+              (click)="toggleNetworkType(searchType.Entrepreneur)"
+              >{{ 'auth.profile.network.myEntrepreneur' | translate }}</span
+            >
+            }
+            <span
+              [ngClass]="{ active: networkType === searchType.Community }"
+              class="cursor-pointer p-0"
+              (click)="toggleNetworkType(searchType.Community)"
+              >{{ 'auth.profile.network.community' | translate }}</span
+            >
+            <span
+              [ngClass]="{ active: networkType === searchType.Connections }"
+              class="cursor-pointer p-0"
+              (click)="toggleNetworkType(searchType.Connections)"
+              >{{ 'auth.profile.network.myNetwork' | translate }}</span
+            >
+          </div>
+          <div class="flex gap-3">
+            <h6 class="mb-0 text-primary">Sort:</h6>
+            <p-dropdown
+              [options]="sortingOptions"
+              [(ngModel)]="selectedSort"
+              (onChange)="onSort($event)"
+              optionLabel="name"
+              class="sorting-dropdown"
+            />
+          </div>
+        </div>
+      </app-card>
+      <app-card class="flex flex-wrap rounded-xl bg-white sm:shadow-none">
+        @if(isLoading){
+        <app-skeleton-loader type="card" for="network" class="w-full" [count]="itemsPerPage"></app-skeleton-loader>
+        }@else{ @if(totalItems > 0){
+        <div class="w-full">
+          <div class="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
+            @for (item of networkRecords; track $index) {
+            <!-- Single Community -->
+            <div class="rounded-lg bg-lightAccent p-3">
+              <div class="flex flex-row items-center justify-between gap-2">
+                <div class="flex flex-row items-center gap-2">
+                  <span class="w-14">
+                    <a [routerLink]="['/settings/user', item?.id]">
+                      <img
+                        [src]="item.imageUrl ? item.imageUrl : commonUtils.getAvatarUrl(item.name || item.email)"
+                        [alt]="item.name ?? ''"
+                        class="w-full rounded-full"
+                      />
+                    </a>
+                  </span>
+                  <div class="flex flex-col gap-1 capitalize">
+                    <h6 class="m-0 text-md font-semibold">
+                      <a [routerLink]="['/settings/user', item?.id]">
+                        {{ item.name ?? '' }}
+                      </a>
+                    </h6>
+                    <p class="text-sm italic">
+                      {{ item.businessCompanyPosition }} @if(item.businessCompanyName){
+                      <span class="lowercase">at </span>
+                      <span>{{ item.businessCompanyName }}</span
+                      >}
+                    </p>
+                  </div>
+                </div>
+                <div>
+                  @if(networkType === searchType.Community){ @switch (item.status) { @case (0) {
+                  <app-button
+                    [type]="'button'"
+                    [dataCy]="'signup-button'"
+                    (click)="sendInvite(item.id)"
+                    [isLoading]="btnLoadingState[item.id]"
+                    [loaderClass]="'border-primary'"
+                  >
+                    <svg xmlns="http://www.w3.org/2000/svg" width="25" height="25" viewBox="0 0 21.458 17.166">
+                      <path
+                        id="user-plus"
+                        d="M3.219,4.292A4.292,4.292,0,1,1,7.51,8.583,4.292,4.292,0,0,1,3.219,4.292ZM0,16.17a5.977,5.977,0,0,1,5.978-5.978H9.042A5.977,5.977,0,0,1,15.02,16.17a1,1,0,0,1-1,1H1A1,1,0,0,1,0,16.17Zm16.9-5.71V8.315H14.752a.8.8,0,1,1,0-1.609H16.9V4.56a.8.8,0,1,1,1.609,0V6.706h2.146a.8.8,0,0,1,0,1.609H18.507v2.146a.8.8,0,1,1-1.609,0Z"
+                        fill="#204c93"
+                      />
+                    </svg>
+                  </app-button>
+
+                  } @case (1) {
+                  <!-- [text]="'auth.profile.network.chatBtn' | translate" -->
+                  <app-button
+                    [type]="'button'"
+                    (click)="openChat(item)"
+                    [dataCy]="'signup-button'"
+                    [class]="'py-2 px-4 font-semibold rounded-lg text-primary btn-primary bg-white/0'"
+                  >
+                    <svg xmlns="http://www.w3.org/2000/svg" width="25" height="25" viewBox="0 0 28 28">
+                      <path
+                        id="send-hor-svgrepo-com"
+                        d="M2.622,6.829l.741,1.3a3.728,3.728,0,0,1,.708,1.691,3.728,3.728,0,0,1-.708,1.691h0l-.741,1.3C.512,16.5-.543,18.345.28,19.261s2.771.063,6.668-1.642l10.7-4.679c3.06-1.339,4.59-2.008,4.59-3.123s-1.53-1.784-4.59-3.123L6.948,2.015C3.051.31,1.1-.542.28.373S.512,3.136,2.622,6.829Z"
+                        transform="translate(0 19.255) rotate(-60)"
+                        fill="#204c93"
+                      />
+                    </svg>
+                  </app-button>
+
+                  } @case(2) {
+                  <app-button [type]="'button'" [disabled]="true" [dataCy]="'signup-button'">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="25" height="25" viewBox="0 0 21.458 17.166">
+                      <path
+                        id="user-clock"
+                        d="M7.51,0A4.292,4.292,0,1,1,3.219,4.292,4.292,4.292,0,0,1,7.51,0ZM5.978,10.192H9.042a5.992,5.992,0,0,1,1.971.332,5.9,5.9,0,0,0,2.223,6.642H1a1,1,0,0,1-1-1A5.977,5.977,0,0,1,5.978,10.192ZM11.8,12.338a4.828,4.828,0,1,1,4.828,4.828A4.828,4.828,0,0,1,11.8,12.338ZM16.63,9.656a.538.538,0,0,0-.536.536v2.146a.538.538,0,0,0,.536.536h1.609a.536.536,0,1,0,0-1.073H17.166V10.192A.538.538,0,0,0,16.63,9.656Z"
+                        fill="#8a8e95"
+                        opacity="0.5"
+                      />
+                    </svg>
+                  </app-button>
+                  } @case(3) {
+                  <div class="mt-2 flex items-center gap-2">
+                    <!-- Accept Button with SVG -->
+                    <app-button
+                      [type]="'button'"
+                      [isLoading]="btnLoadingState[item.id]"
+                      [dataCy]="'signup-button'"
+                      (click)="accept(item.id)"
+                      [class]="'flex items-center justify-center'"
+                    >
+                      <svg xmlns="http://www.w3.org/2000/svg" width="25" height="25" viewBox="0 0 21 21">
+                        <g id="Group_8949" data-name="Group 8949" transform="translate(0.195 0.105)">
+                          <circle
+                            id="Ellipse_341"
+                            cx="10.5"
+                            cy="10.5"
+                            r="10.5"
+                            transform="translate(-0.195 -0.105)"
+                            fill="#204c93"
+                          />
+                          <g id="tick" transform="translate(4.119 6.013)">
+                            <path
+                              id="Path_9224"
+                              d="M11.76,68.172a.6.6,0,0,0-.844,0l-7.15,7.15L1.018,72.574a.6.6,0,1,0-.844.844l3.17,3.17a.6.6,0,0,0,.844,0l7.572-7.572A.6.6,0,0,0,11.76,68.172Z"
+                              transform="translate(0 -67.997)"
+                              fill="#fff"
+                            />
+                          </g>
+                        </g>
+                      </svg>
+                    </app-button>
+
+                    <!-- Reject Button with SVG -->
+                    <button class="cursor-pointer pr-[0.563rem]" (click)="reject(item.id)">
+                      <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 11.378 11.378">
+                        <g transform="translate(-4.707 -4.707)">
+                          <line
+                            x1="13.091"
+                            transform="translate(5.767 5.767) rotate(45)"
+                            fill="none"
+                            stroke="#204c93"
+                            stroke-linecap="round"
+                            stroke-width="1.5"
+                          />
+                          <line
+                            x1="13.091"
+                            transform="translate(15.024 5.767) rotate(135)"
+                            fill="none"
+                            stroke="#204c93"
+                            stroke-linecap="round"
+                            stroke-width="1.5"
+                          />
+                        </g>
+                      </svg>
+                    </button>
+                  </div>
+                  } } }@else {
+                  <!-- [text]="'auth.profile.network.chatBtn' | translate" -->
+                  <app-button
+                    [type]="'button'"
+                    [dataCy]="'signup-button'"
+                    (click)="openChat(item)"
+                    [class]="'py-2 font-semibold rounded-lg text-primary btn-primary bg-white/0'"
+                  >
+                    <svg xmlns="http://www.w3.org/2000/svg" width="25" height="25" viewBox="0 0 28 28">
+                      <path
+                        id="send-hor-svgrepo-com"
+                        d="M2.622,6.829l.741,1.3a3.728,3.728,0,0,1,.708,1.691,3.728,3.728,0,0,1-.708,1.691h0l-.741,1.3C.512,16.5-.543,18.345.28,19.261s2.771.063,6.668-1.642l10.7-4.679c3.06-1.339,4.59-2.008,4.59-3.123s-1.53-1.784-4.59-3.123L6.948,2.015C3.051.31,1.1-.542.28.373S.512,3.136,2.622,6.829Z"
+                        transform="translate(0 19.255) rotate(-60)"
+                        fill="#204c93"
+                      />
+                    </svg>
+                  </app-button>
+                  }
+                </div>
+              </div>
+            </div>
+
+            }
+          </div>
+        </div>
+        } @else {
+        <div class="flex h-[500px] w-full flex-col items-center justify-center rounded-lg bg-white p-4 text-center">
+          <div>
+            <h3 class="text-gray-800 custom-lg-size my-1 text-md font-semibold">
+              There is no one in your network right now.
+            </h3>
+            <p class="text-gray-600 mb-4 text-sm">Start building your network.</p>
+            <app-button
+              [class]="'py-2 px-4 font-semibold text-sm rounded-lg btn-primary'"
+              [url]="'/settings/network'"
+              [text]="'Find people'"
+              [dataCy]="'find-people-button'"
+            />
+          </div>
+        </div>
+
+        } @if (totalItems > 1 && totalPages > 1){
+        <div class="mb-0 mt-14 flex w-full justify-center lg:mb-4">
+          <app-pagination
+            [currentPage]="currentPage"
+            [totalPages]="totalPages"
+            [itemsPerPage]="itemsPerPage"
+            [totalItems]="totalItems"
+            (pageChange)="onPageChange($event)"
+          />
+        </div>
+        } }
+      </app-card>
+    </div>
+  </div>
+</div>

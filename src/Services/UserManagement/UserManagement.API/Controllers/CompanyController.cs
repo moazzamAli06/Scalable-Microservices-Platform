@@ -1,7 +1,9 @@
 ﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Promentum.Shared.Common.Exceptions;
 using UserManagement.Application.Common.Contracts;
 using UserManagement.Application.Common.Dtos;
+using UserManagement.Application.Common.Dtos.Request;
 
 namespace UserManagement.API.Controllers
 {
@@ -45,8 +47,24 @@ namespace UserManagement.API.Controllers
             return Ok(result);
         }
 
+        [HttpGet("/api/user/{userId:guid}/company")]
+        public async Task<IActionResult> GetUserCompanies(Guid userId)
+        {
+            _logger.LogInformation("API call: GetCompany with userID:", userId);
+
+            var result = await _companyService.GetUserCompaniesAsync(userId);
+
+            if (!result.Success)
+            {
+                _logger.LogWarning("GetCompany failed for userID: {userId}, Reason: {Reason}", userId, result.Message);
+                return NotFound(result.Message);
+            }
+
+            return Ok(result);
+        }
+
         [HttpPost]
-        public async Task<IActionResult> CreateCompany([FromBody] CompanyDto companyDto)
+        public async Task<IActionResult> CreateCompany([FromBody] CreateCompanyRequest model)
         {
             if (!ModelState.IsValid)
             {
@@ -54,13 +72,18 @@ namespace UserManagement.API.Controllers
                 return BadRequest(ModelState);
             }
 
-            _logger.LogInformation("API call: CreateCompany with Name: {CompanyName}", companyDto.Name);
+            _logger.LogInformation("API call: CreateCompany with Name: {CompanyName}", model.Name);
 
-            var result = await _companyService.CreateCompanyAsync(companyDto);
+            if(await _companyService.IsCompanyExist(model.Name))
+            {
+                return BadRequest("Company already exist");
+            }
+
+            var result = await _companyService.CreateCompanyAsync(model);
 
             if (!result.Success)
             {
-                _logger.LogWarning("CreateCompany failed for Name: {CompanyName}, Reason: {Reason}", companyDto.Name, result.Message);
+                _logger.LogWarning("CreateCompany failed for Name: {CompanyName}, Reason: {Reason}", model.Name, result.Message);
                 return BadRequest(result.Message);
             }
 
@@ -68,11 +91,11 @@ namespace UserManagement.API.Controllers
         }
 
         [HttpPut("{id:guid}")]
-        public async Task<IActionResult> UpdateCompany(Guid id, [FromBody] CompanyDto companyDto)
+        public async Task<IActionResult> UpdateCompany(Guid id, [FromBody] UpdateCompanyRequest model)
         {
-            if (id != companyDto.Id)
+            if (id != model.Id)
             {
-                _logger.LogWarning("API call: UpdateCompany failed due to ID mismatch. Route ID: {RouteId}, DTO ID: {DtoId}", id, companyDto.Id);
+                _logger.LogWarning("API call: UpdateCompany failed due to ID mismatch. Route ID: {RouteId}, DTO ID: {DtoId}", id, model.Id);
                 return BadRequest("Company ID mismatch");
             }
 
@@ -84,7 +107,7 @@ namespace UserManagement.API.Controllers
 
             _logger.LogInformation("API call: UpdateCompany with ID: {CompanyId}", id);
 
-            var result = await _companyService.UpdateCompanyAsync(companyDto);
+            var result = await _companyService.UpdateCompanyAsync(model);
 
             if (!result.Success)
             {
@@ -109,6 +132,37 @@ namespace UserManagement.API.Controllers
             }
 
             return Ok(result);
+        }
+        [HttpPost("updateProfileImage/{companyId}")]
+        public async Task<IActionResult> UpdateProfileImage(Guid companyId, IFormFile? image)
+        {
+            if (image == null || image.Length == 0)
+            {
+                return BadRequest("No image uploaded");
+            }
+
+            _logger.LogInformation($"Going to upload image for companyId = {companyId}");
+
+            var result = await _companyService.UpdateProfileImage(companyId, image);
+
+            return result.Success ? Ok(result) : NotFound(result.Message);
+        }
+
+        [HttpDelete("removeProfileImage/{id}")]
+        public async Task<IActionResult> RemoveImage(Guid id)
+        {
+            _logger.LogInformation($"Going to delete image for companyId = {id}");
+
+            try
+            {
+                var result = await _companyService.RemoveImage(id);
+                return result.Success ? Ok(result) : NotFound(result.Message);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "An error occurred while removing the company profile image");
+                return StatusCode(StatusCodes.Status500InternalServerError, "An error occurred while removing the company profile image");
+            }
         }
     }
 }

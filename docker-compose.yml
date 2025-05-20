@@ -10,14 +10,22 @@ services:
       - promentum-network
 
   # Web api gateway
-  webapigw:
-    image: ${DOCKER_REGISTRY:-promentum-hub}/webapigw:${TAG:-latest}
+  # webapigw:
+  #   image: ${DOCKER_REGISTRY:-promentum-hub}/webapigw:${TAG:-latest}
+  #   build:
+  #       context: .
+  #       dockerfile: src/ApiGateways/Envoy/config/Dockerfile
+  #   networks:
+  #     - promentum-network
+  
+  webapiagggw-service:
+    image: ${DOCKER_REGISTRY:-promentum-hub}/webapiagggw:${TAG:-latest}
     build:
         context: .
-        dockerfile: src/ApiGateways/Envoy/config/Dockerfile
+        dockerfile: src/ApiGateways/Web.Bff.Gateway/Web.Promentum.HttpAggregator/Dockerfile
     networks:
       - promentum-network
-      
+  
   web-spa:
     image: ${DOCKER_REGISTRY:-promentum-hub}/webspa:${TAG:-latest}
     networks:

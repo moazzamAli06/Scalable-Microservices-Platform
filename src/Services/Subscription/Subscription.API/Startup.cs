@@ -9,6 +9,10 @@ using Subscription.Infrastructure.IntegrationEvents.Events;
 using Subscription.Infrastructure.IntegrationEvents.EventHandling;
 using Microsoft.AspNetCore.Diagnostics.HealthChecks;
 using HealthChecks.UI.Client;
+using Subscription.Application.Common.Mapping;
+using Promentum.Shared.Common.Contract;
+using AutoMapper;
+using Subscription.Application.Common.Contracts;
 namespace Subscription.API
 {
 	public class Startup
@@ -35,11 +39,13 @@ namespace Subscription.API
 			services.ConfigureAuthentication(Configuration);
 
 			// Configuring Authorization
-
 			services.ConfigureAuthorization(Configuration);
 
+            // Configuring Redis Server
+            services.ConfigureRedisCache(Environment, Configuration);
+
             // Configuring CORS policies
-            services.ConfigureCorsPolicy(Configuration, "AllowAll");
+            services.ConfigureCorsPolicy(Environment, "AllowSpecificOrigins");
 
             services.AddEventBus(Configuration);
 
@@ -51,7 +57,7 @@ namespace Subscription.API
 			services.ConfigureVersion(ApiVersion.Default, true);
 
             // Configuring Auto mapper
-            //services.ConfigureAutoMapper(AppDomain.CurrentDomain.GetAssemblies().GetType());
+            services.ConfigureAutoMapper(typeof(AutoMapperProfile));
 
             // Configuring MediatR
             //services.AddAndConfigureMediatR();
@@ -68,11 +74,13 @@ namespace Subscription.API
 			// Configuring HTTP context
 			services.AddHttpContextAccessor();
 
-			//services.AddGrpc();
-			// Configuring Cache
-			//services.ConfigureCacheLayer(Environment, Configuration);
+            //services.AddGrpc();
+            // Configuring Cache
+            //services.ConfigureCacheLayer(Environment, Configuration);
 
-			services.AddSwaggerGen(c =>
+            services.AddHostedService<CacheSubscriptionData>();
+
+            services.AddSwaggerGen(c =>
 			{
 				c.SwaggerDoc("v1", new OpenApiInfo { Title = "Subscription Backend.API", Version = "v1" });
 			});
@@ -84,11 +92,6 @@ namespace Subscription.API
 
 		public void Configure(IApplicationBuilder app)
 		{
-			// Using CORS policy
-			//app.UseCors(PolicyNames.AllowAll);
-			app.UseCors("AllowAll");
-
-
 			// Request logging
 			app.ConfigureRequestLogging();
 
@@ -112,8 +115,12 @@ namespace Subscription.API
 			// Using routing
 			app.UseRouting();
 
-			// Using Authentication and Authorization
-			app.UseAuthentication();
+            // Using CORS policy
+            //app.UseCors(PolicyNames.AllowAll);
+            app.UseCors("AllowSpecificOrigins");
+
+            // Using Authentication and Authorization
+            app.UseAuthentication();
 			app.UseAuthorization();
 			// Using Custom logging middleware
 			app.ConfigureCustomExceptionMiddleware();
@@ -137,5 +144,54 @@ namespace Subscription.API
 
             eventBus.Subscribe<IdentityUserOnboardedIntegrationEvent, IdentityUserOnboardedIntegrationEventHandler>();
         }
+    }
+
+    public class CacheSubscriptionData : IHostedService
+    {
+        private readonly IMapper _mapper;
+        private readonly ISubscriptionPlanCacheService _redisCacheService;
+        private readonly IServiceProvider _serviceProvider;
+        public CacheSubscriptionData(
+            IServiceProvider serviceProvider,
+            IMapper mapper,
+            ISubscriptionPlanCacheService redisCacheService)
+        {
+            _serviceProvider = serviceProvider;
+            _mapper = mapper;
+            _redisCacheService = redisCacheService;
+        }
+
+        public async Task StartAsync(CancellationToken cancellationToken)
+        {
+            using (var scope = _serviceProvider.CreateScope())
+            {
+                var subscriptionPlanService = scope.ServiceProvider.GetRequiredService<ISubscriptionPlanService>();
+
+                // Call the required method in ISubscriptionPlanCacheService
+                var subscriptionPlans = await subscriptionPlanService.GetSubscriptionPlansAsync();
+
+                if (subscriptionPlans is not null)
+                {
+                    var plans = _mapper.Map<IEnumerable<Promentum.Shared.utility.SubscriptionPlanDto>>(subscriptionPlans);
+                    // Save users to Redis cache
+                    await _redisCacheService.SaveAllSubscriptionPlansAsync(plans);
+                }
+
+                var userSubscriptionService = scope.ServiceProvider.GetRequiredService<IUserSubscriptionService>();
+                // Call the required method in ISubscriptionPlanCacheService
+                var userSubscriptions= await userSubscriptionService.GetAllUserSubscriptionsAsync();
+
+                if (userSubscriptions is not null)
+                {
+                    var usersubs = _mapper.Map<IEnumerable<Promentum.Shared.utility.UserSubscriptionDto>>(userSubscriptions);
+                    // Save users to Redis cache
+                    await _redisCacheService.SaveAllUserSubscriptionAsync(usersubs);
+                }
+
+            }
+
+        }
+
+        public Task StopAsync(CancellationToken cancellationToken) => Task.CompletedTask;
     }
 }

@@ -5,11 +5,11 @@ FROM nginx:latest
 COPY /src/ApiGateways/Nginx/nginx.conf /etc/nginx/nginx.conf
 
 # Copy SSL certificates
-COPY /src/ApiGateways/Nginx/Certs/certificate.crt /etc/ssl/certs/certificate.crt
-COPY /src/ApiGateways/Nginx/Certs/private.pem /etc/ssl/certs/private.pem
+# COPY /src/ApiGateways/Nginx/Certs/tls.crt /etc/ssl/certs/tls.crt
+# COPY /src/ApiGateways/Nginx/Certs/tls.key /etc/ssl/certs/tls.key
 
 # Expose ports 8080 (HTTP) and 8443 (HTTPS)
-EXPOSE 8080 8443 6005 6105
+EXPOSE 8080 8443 5001 5101
 
 # Add a healthcheck to ensure that the container is running as expected
 HEALTHCHECK --interval=30s --timeout=5s --retries=3 \

@@ -23,11 +23,11 @@ namespace Network.API.Controllers
         }
 
         [HttpGet]
-        public async Task<IActionResult> GetMessages(Guid userId, Guid senderId, int pageNumber = 1, int pageSize = 10)
+        public async Task<IActionResult> GetMessages(Guid userId, Guid connectedUserId, int pageNumber = 1, int pageSize = 10)
         {
             _logger.LogInformation("API call: GetMessages with pageNumber: {PageNumber}, pageSize: {PageSize}", pageNumber, pageSize);
 
-            var result = await _messageService.GetAllMessagesAsync(userId, senderId,pageNumber, pageSize);
+            var result = await _messageService.GetAllMessagesAsync(userId, connectedUserId, pageNumber, pageSize);
 
             return Ok(result);
         }

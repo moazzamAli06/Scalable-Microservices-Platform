@@ -68,8 +68,17 @@ namespace UserManagement.Persistence.Data.Migrations.Application
                     b.Property<DateTimeOffset?>("CreatedOn")
                         .HasColumnType("timestamp with time zone");
 
+                    b.Property<string>("Description")
+                        .HasColumnType("text");
+
+                    b.Property<string>("Email")
+                        .HasColumnType("text");
+
                     b.Property<string>("ImageUrl")
                         .HasColumnType("text");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("boolean");
 
                     b.Property<bool>("IsDeleted")
                         .HasColumnType("boolean");
@@ -83,8 +92,11 @@ namespace UserManagement.Persistence.Data.Migrations.Application
                     b.Property<string>("Name")
                         .HasColumnType("text");
 
-                    b.Property<int?>("Position")
-                        .HasColumnType("integer");
+                    b.Property<string>("PhoneNumber")
+                        .HasColumnType("text");
+
+                    b.Property<string>("Position")
+                        .HasColumnType("text");
 
                     b.Property<Guid>("UserId")
                         .HasColumnType("uuid");
@@ -102,19 +114,19 @@ namespace UserManagement.Persistence.Data.Migrations.Application
                     b.ToTable("Companies");
                 });
 
-            modelBuilder.Entity("UserManagement.Domain.Entities.CompanyExperty", b =>
+            modelBuilder.Entity("UserManagement.Domain.Entities.CompanyIndustry", b =>
                 {
                     b.Property<Guid>("CompanyId")
                         .HasColumnType("uuid");
 
-                    b.Property<Guid>("ExpertyId")
+                    b.Property<Guid>("IndustryId")
                         .HasColumnType("uuid");
 
-                    b.HasKey("CompanyId", "ExpertyId");
+                    b.HasKey("CompanyId", "IndustryId");
 
-                    b.HasIndex("ExpertyId");
+                    b.HasIndex("IndustryId");
 
-                    b.ToTable("CompanyExperties");
+                    b.ToTable("CompanyIndustries");
                 });
 
             modelBuilder.Entity("UserManagement.Domain.Entities.CompanyService", b =>
@@ -125,32 +137,18 @@ namespace UserManagement.Persistence.Data.Migrations.Application
                     b.Property<Guid>("ServiceId")
                         .HasColumnType("uuid");
 
-                    b.HasKey("CompanyId", "ServiceId");
+                    b.Property<Guid>("IndustryId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("CompanyId", "ServiceId", "IndustryId");
+
+                    b.HasIndex("IndustryId");
 
                     b.HasIndex("ServiceId");
 
+                    b.HasIndex("CompanyId", "IndustryId");
+
                     b.ToTable("CompanyServices");
-                });
-
-            modelBuilder.Entity("UserManagement.Domain.Entities.Experty", b =>
-                {
-                    b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("uuid");
-
-                    b.Property<bool>("IsActive")
-                        .HasColumnType("boolean");
-
-                    b.Property<bool>("IsDeleted")
-                        .HasColumnType("boolean");
-
-                    b.Property<string>("Title")
-                        .IsRequired()
-                        .HasColumnType("text");
-
-                    b.HasKey("Id");
-
-                    b.ToTable("Experties");
                 });
 
             modelBuilder.Entity("UserManagement.Domain.Entities.Group", b =>
@@ -172,6 +170,27 @@ namespace UserManagement.Persistence.Data.Migrations.Application
                     b.HasKey("Id");
 
                     b.ToTable("Groups");
+                });
+
+            modelBuilder.Entity("UserManagement.Domain.Entities.Industry", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("boolean");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("boolean");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("Industry");
                 });
 
             modelBuilder.Entity("UserManagement.Domain.Entities.Interest", b =>
@@ -204,6 +223,9 @@ namespace UserManagement.Persistence.Data.Migrations.Application
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uuid");
 
+                    b.Property<Guid>("IndustryId")
+                        .HasColumnType("uuid");
+
                     b.Property<bool>("IsActive")
                         .HasColumnType("boolean");
 
@@ -215,6 +237,8 @@ namespace UserManagement.Persistence.Data.Migrations.Application
                         .HasColumnType("text");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("IndustryId");
 
                     b.ToTable("Services");
                 });
@@ -228,6 +252,9 @@ namespace UserManagement.Persistence.Data.Migrations.Application
                     b.Property<Guid?>("AdvisorId")
                         .HasColumnType("uuid");
 
+                    b.Property<string>("Bio")
+                        .HasColumnType("text");
+
                     b.Property<Guid?>("CreatedBy")
                         .HasColumnType("uuid");
 
@@ -238,7 +265,19 @@ namespace UserManagement.Persistence.Data.Migrations.Application
                         .IsRequired()
                         .HasColumnType("text");
 
+                    b.Property<int>("EmailVisibility")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("FacebookUrl")
+                        .HasColumnType("text");
+
+                    b.Property<string>("Headline")
+                        .HasColumnType("text");
+
                     b.Property<string>("ImageUrl")
+                        .HasColumnType("text");
+
+                    b.Property<string>("InstaUrl")
                         .HasColumnType("text");
 
                     b.Property<bool>("IsActive")
@@ -250,14 +289,8 @@ namespace UserManagement.Persistence.Data.Migrations.Application
                     b.Property<bool>("IsDeleted")
                         .HasColumnType("boolean");
 
-                    b.Property<bool>("IsEmailVisible")
-                        .HasColumnType("boolean");
-
-                    b.Property<bool>("IsPhoneNumberVisible")
-                        .HasColumnType("boolean");
-
-                    b.Property<bool>("IsSocialMediaUrlVisible")
-                        .HasColumnType("boolean");
+                    b.Property<string>("LinkedInUrl")
+                        .HasColumnType("text");
 
                     b.Property<Guid?>("ModifiedBy")
                         .HasColumnType("uuid");
@@ -265,16 +298,28 @@ namespace UserManagement.Persistence.Data.Migrations.Application
                     b.Property<DateTimeOffset?>("ModifiedOn")
                         .HasColumnType("timestamp with time zone");
 
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("text");
+
                     b.Property<string>("PhoneNumber")
                         .HasColumnType("text");
 
-                    b.Property<int>("ProfileVisibility")
+                    b.Property<int>("PhoneNumberVisibility")
                         .HasColumnType("integer");
 
-                    b.Property<string>("SocialMediaUrl")
+                    b.Property<int>("ProfileImageVisibility")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("TwitterUrl")
                         .HasColumnType("text");
 
+                    b.Property<int>("UserInterestVisibility")
+                        .HasColumnType("integer");
+
                     b.HasKey("Id");
+
+                    b.HasIndex("AdvisorId");
 
                     b.ToTable("Users");
                 });
@@ -331,30 +376,36 @@ namespace UserManagement.Persistence.Data.Migrations.Application
                     b.Navigation("User");
                 });
 
-            modelBuilder.Entity("UserManagement.Domain.Entities.CompanyExperty", b =>
+            modelBuilder.Entity("UserManagement.Domain.Entities.CompanyIndustry", b =>
                 {
                     b.HasOne("UserManagement.Domain.Entities.Company", "Company")
-                        .WithMany("CompanyExperties")
+                        .WithMany("CompanyIndustries")
                         .HasForeignKey("CompanyId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.HasOne("UserManagement.Domain.Entities.Experty", "Experty")
-                        .WithMany("CompanyExperties")
-                        .HasForeignKey("ExpertyId")
+                    b.HasOne("UserManagement.Domain.Entities.Industry", "Industry")
+                        .WithMany("CompanyIndustries")
+                        .HasForeignKey("IndustryId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
                     b.Navigation("Company");
 
-                    b.Navigation("Experty");
+                    b.Navigation("Industry");
                 });
 
             modelBuilder.Entity("UserManagement.Domain.Entities.CompanyService", b =>
                 {
                     b.HasOne("UserManagement.Domain.Entities.Company", "Company")
-                        .WithMany("CompanyServices")
+                        .WithMany()
                         .HasForeignKey("CompanyId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("UserManagement.Domain.Entities.Industry", "Industry")
+                        .WithMany()
+                        .HasForeignKey("IndustryId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
@@ -364,9 +415,37 @@ namespace UserManagement.Persistence.Data.Migrations.Application
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
+                    b.HasOne("UserManagement.Domain.Entities.CompanyIndustry", null)
+                        .WithMany("CompanyServices")
+                        .HasForeignKey("CompanyId", "IndustryId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
                     b.Navigation("Company");
 
+                    b.Navigation("Industry");
+
                     b.Navigation("Service");
+                });
+
+            modelBuilder.Entity("UserManagement.Domain.Entities.Service", b =>
+                {
+                    b.HasOne("UserManagement.Domain.Entities.Industry", "Industry")
+                        .WithMany("Serivces")
+                        .HasForeignKey("IndustryId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Industry");
+                });
+
+            modelBuilder.Entity("UserManagement.Domain.Entities.User", b =>
+                {
+                    b.HasOne("UserManagement.Domain.Entities.User", "Advisor")
+                        .WithMany("Advisees")
+                        .HasForeignKey("AdvisorId");
+
+                    b.Navigation("Advisor");
                 });
 
             modelBuilder.Entity("UserManagement.Domain.Entities.UserGroup", b =>
@@ -409,19 +488,24 @@ namespace UserManagement.Persistence.Data.Migrations.Application
 
             modelBuilder.Entity("UserManagement.Domain.Entities.Company", b =>
                 {
-                    b.Navigation("CompanyExperties");
-
-                    b.Navigation("CompanyServices");
+                    b.Navigation("CompanyIndustries");
                 });
 
-            modelBuilder.Entity("UserManagement.Domain.Entities.Experty", b =>
+            modelBuilder.Entity("UserManagement.Domain.Entities.CompanyIndustry", b =>
                 {
-                    b.Navigation("CompanyExperties");
+                    b.Navigation("CompanyServices");
                 });
 
             modelBuilder.Entity("UserManagement.Domain.Entities.Group", b =>
                 {
                     b.Navigation("UserGroups");
+                });
+
+            modelBuilder.Entity("UserManagement.Domain.Entities.Industry", b =>
+                {
+                    b.Navigation("CompanyIndustries");
+
+                    b.Navigation("Serivces");
                 });
 
             modelBuilder.Entity("UserManagement.Domain.Entities.Interest", b =>
@@ -436,6 +520,8 @@ namespace UserManagement.Persistence.Data.Migrations.Application
 
             modelBuilder.Entity("UserManagement.Domain.Entities.User", b =>
                 {
+                    b.Navigation("Advisees");
+
                     b.Navigation("BusinessPartnerRequests");
 
                     b.Navigation("Companies");

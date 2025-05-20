@@ -63,41 +63,53 @@ namespace Identity.API.Controllers
 				return Unauthorized();
 			}
 		}
+        [HttpPost("logout")]
+        public async Task<IActionResult> Logout([FromBody] LogoutModel model)
+        {
+            if (string.IsNullOrEmpty(model.SessionId)) return BadRequest("Invalid session");
 
-		[HttpPost("refresh-token")]
-		public async Task<IActionResult> RefreshToken([FromBody] RefreshTokenRequest request)
-		{
-			if (request == null)
-				return BadRequest();
-			try
-			{
-				string accessToken = string.Empty;
-
-                var authorization = Request.Headers["Authorization"].ToString() ?? string.Empty;
+            try
+            {
+                await _userService.Logout(model.SessionId);
+                return Ok(new { message = "Logged out successfully" });
+            }
+            catch (Exception)
+            {
+                return Unauthorized();
+            }
+        }
+        [HttpPost("refresh-token")]
+        public async Task<IActionResult> RefreshToken([FromBody] RefreshTokenRequest request)
+        {
+            if (request == null)
+                return BadRequest();
+            try
+            {
+                string accessToken = request.AccessToken ?? string.Empty;
 
                 // If no authorization header found, nothing to process further 
-                if (string.IsNullOrEmpty(authorization))
+                if (string.IsNullOrEmpty(accessToken))
                 {
                     throw new ApiException("access token not found");
                 }
 
-                if (authorization.StartsWith("Bearer ", StringComparison.OrdinalIgnoreCase))
+                if (accessToken.StartsWith("Bearer ", StringComparison.OrdinalIgnoreCase))
                 {
-                    accessToken = authorization.Substring("Bearer ".Length).Trim();
+                    accessToken = accessToken.Substring("Bearer ".Length).Trim();
                 }
 
                 request.AccessToken = !string.IsNullOrEmpty(accessToken) ? accessToken : string.Empty;
-				var response = await _userService.RefreshToken(request);
-				return Ok(response);
-			}
-			catch (Exception ex)
-			{
+                var response = await _userService.RefreshToken(request);
+                return Ok(response);
+            }
+            catch (Exception ex)
+            {
 
-				return StatusCode(500, $"{ex.Message}");
-			}
-		}
-		[HttpPost("request-confirm-email")]
-		public async Task<IActionResult> RequestConfimrEmail([FromForm] string email)
+                return StatusCode(500, $"{ex.Message}");
+            }
+        }
+        [HttpPost("request-confirm-email")]
+		public async Task<IActionResult> RequestConfimrEmail([FromBody] string email)
 		{
 			if (string.IsNullOrEmpty(email))
 			{
@@ -129,15 +141,15 @@ namespace Identity.API.Controllers
 			}
 		}
 		[HttpPost("forgot-password")]
-		public async Task<IActionResult> ForgotPassword([FromForm]string email)
+		public async Task<IActionResult> ForgotPassword([FromBody] ForgotPasswordRequest model)
 		{
-			if (string.IsNullOrEmpty(email))
+			if (string.IsNullOrEmpty(model.Email))
 			{
 				return BadRequest(new { error = "Invalid request" });
 			}
 			try
 			{
-				var response = await _userService.ForgotPassword(email);
+				var response = await _userService.ForgotPassword(model.Email);
 				return Ok(response);
 			}
 			catch (Exception ex)
@@ -147,7 +159,7 @@ namespace Identity.API.Controllers
 		}
 
 		[HttpPost("reset-password")]
-		public async Task<IActionResult> ResetPassword(ResetPasswordModel input)
+		public async Task<IActionResult> ResetPassword([FromBody]  ResetPasswordModel input)
 		{
 			if (!ModelState.IsValid)
 			{
@@ -155,7 +167,7 @@ namespace Identity.API.Controllers
 			}
 			try
 			{
-				var response = _userService.ResetPassword(input.Email, input.Code, input.NewPassword);
+				var response = await _userService.ResetPassword(input.Email, input.Code, input.NewPassword);
 				return Ok(response);
 			}
 			catch (Exception ex)

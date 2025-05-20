@@ -1,6 +1,5 @@
 ﻿using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
-using Promentum.SignalR;
 using Microsoft.AspNetCore.SignalR.StackExchangeRedis;
 using System;
 using System.Collections.Generic;
@@ -10,20 +9,47 @@ using System.Threading.Tasks;
 using StackExchange.Redis;
 using Microsoft.AspNetCore.SignalR;
 using Network.Infrastructure.Services;
+using Microsoft.AspNetCore.Hosting;
+using Microsoft.Extensions.Hosting;
+using Promentum.Shared.Common.Contract;
+using Promentum.Shared.utility;
 
 namespace Network.Infrastructure.Extensions
 {
     public static class SignalRConfiguration
     {
-        public static IServiceCollection AddSignalR(this IServiceCollection services, IConfiguration configuration)
+        public static IServiceCollection AddSignalR(this IServiceCollection services, IWebHostEnvironment hostingEnvironment, IConfiguration configuration)
         {
-            services.AddSignalR()
-            .AddStackExchangeRedis("connectionString", options =>
-            {
-                options.Configuration.ChannelPrefix = RedisChannel.Literal("MyApp");
-            });
+            var options = new ConfigurationOptions();
 
-            services.AddSingleton<IUserConnectionManager, RedisUserConnectionManager>();
+            // Retrieve the Redis connection string from the configuration
+            if (hostingEnvironment.IsDevelopment())
+            {
+                var redisConnectionString = configuration.GetSection("RedisConnection").Value ?? "localhost:6379";
+                options = ConfigurationOptions.Parse(redisConnectionString);
+            }
+            else
+            {
+                options = new ConfigurationOptions
+                {
+
+                    Password = configuration.GetSection("Redis:Password").Value,
+                    Ssl = true,
+                    SslHost = configuration.GetSection("Redis:Host").Value,
+                    AbortOnConnectFail = false, // Optional: Prevent the app from crashing if Redis is unavailable
+                    ConnectTimeout = 10000,
+                    SyncTimeout = 10000,
+                    ConnectRetry = 5,
+                    ReconnectRetryPolicy = new ExponentialRetry(5000),
+                    ChannelPrefix = RedisChannel.Literal("Promentum")
+                };
+            }
+
+
+            services.AddSignalR()
+            .AddStackExchangeRedis(sp => ConnectionMultiplexer.Connect(options));
+
+            services.AddSingleton<ISignalrRedisCacheService, RedisCacheService>();
             services.AddScoped<NetworkHub>();
 
             return services;

@@ -1,0 +1,20 @@
+.icon-wrapper {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+svg {
+  width: 50px; /* Icon size */
+}
+
+.title {
+  font-weight: bold;
+  margin: 4px 0;
+  color: #333333; /* Dark text */
+}
+
+.description {
+  color: #666666; /* Muted text */
+  margin-bottom: 20px;
+}

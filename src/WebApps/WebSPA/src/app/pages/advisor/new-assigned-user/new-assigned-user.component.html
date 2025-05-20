@@ -1,0 +1,57 @@
+<div class="new-assigned-user-count-section mb-7">
+  <h5 class="mb-2 font-semibold text-primary">New assigned users</h5>
+
+  <div class="rounded-lg bg-white p-3">
+    <!-- All and Unread Buttons with Gray Line -->
+    <div class="relative pb-2">
+      <div class="relative flex justify-between border-b border-[#8A8E95] border-opacity-50 py-2">
+        <!-- Premium Tab -->
+        <button
+          (click)="setTab(1)"
+          [class.active-tab]="activeTab === 1"
+          class="w-1/2 text-sm transition-all duration-300"
+          [ngClass]="activeTab === 1 ? 'text-dark' : 'text-[#8A8E95]'"
+        >
+          Premium ({{ premiumUsers.length > 0 ? premiumUsers.length.toString().padStart(2, '0') : 0 }})
+        </button>
+
+        <!-- Freemium Tab -->
+        <button
+          (click)="setTab(0)"
+          [class.active-tab]="activeTab === 0"
+          class="w-1/2 text-sm transition-all duration-300"
+          [ngClass]="activeTab === 0 ? 'text-dark' : 'text-[#8A8E95]'"
+        >
+          Freemium ({{ freemiumUsers.length > 0 ? freemiumUsers.length.toString().padStart(2, '0') : 0 }})
+        </button>
+
+        <!-- Active Tab Indicator -->
+        <div
+          class="absolute -bottom-[2px] h-1 rounded-full bg-[#204c93] transition-all duration-300"
+          [ngStyle]="{ left: activeTab === 1 ? '0' : '50%', width: '50%' }"
+        ></div>
+      </div>
+    </div>
+
+    <!-- User List -->
+    <div>
+      @if(premiumUsers.length > 0 && activeTab === 1) {
+      <div class="m-0 max-h-44 overflow-y-auto">
+        @for (user of premiumUsers; track $index) {
+        <app-user-card [user]="user" [advisorDashboard]="true" />
+        }
+      </div>
+      }@else if (activeTab === 0 && freemiumUsers.length > 0) { @for (user of freemiumUsers; track $index) {
+      <div class="m-0 max-h-44 overflow-y-auto">
+        <app-user-card [user]="user" [advisorDashboard]="true" [isEntrepreneur]="true" />
+      </div>
+      } } @else {
+      <div class="flex min-h-28 flex-col items-center justify-center">
+        <small class="mb-2 text-center text-sm">
+          Currently there are no new {{ activeTab === 1 ? 'premium' : 'freemium' }} entrepreneurs assigned to you.
+        </small>
+      </div>
+      }
+    </div>
+  </div>
+</div>

@@ -31,15 +31,15 @@ namespace Identity.Persistence.Seeds
 
             var role = plan.Split('-').FirstOrDefault();
 
-            return role switch
+            return plan switch
             {
-                nameof(EntrepreneurFree) => nameof(EntrepreneurFree),
-                nameof(EntrepreneurEssential) => nameof(EntrepreneurEssential),
-                nameof(EntrepreneurAdvanced) => nameof(EntrepreneurAdvanced),
-                nameof(EntrepreneurExtensive) => nameof(EntrepreneurExtensive),
-                nameof(Investor) => nameof(Investor),
-                nameof(BusinessPartner) => nameof(BusinessPartner),
-                nameof(Advisor) => nameof(Advisor),
+                var r when r.Equals(EntrepreneurFree, StringComparison.OrdinalIgnoreCase) => EntrepreneurFree,
+                var r when r.Equals(EntrepreneurEssential, StringComparison.OrdinalIgnoreCase) => EntrepreneurEssential,
+                var r when r.Equals(EntrepreneurAdvanced, StringComparison.OrdinalIgnoreCase) => EntrepreneurAdvanced,
+                var r when r.Equals(EntrepreneurExtensive, StringComparison.OrdinalIgnoreCase) => EntrepreneurExtensive,
+                var r when r.Equals(Investor, StringComparison.OrdinalIgnoreCase) => Investor,
+                var r when r.Equals(BusinessPartner, StringComparison.OrdinalIgnoreCase) => BusinessPartner,
+                var r when r.Equals(Advisor, StringComparison.OrdinalIgnoreCase) => Advisor,
                 _ => throw new KeyNotFoundException($"No role found for the plan: {plan}"),
             };
         }

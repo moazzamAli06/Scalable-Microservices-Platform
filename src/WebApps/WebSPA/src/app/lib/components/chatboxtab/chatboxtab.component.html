@@ -1,0 +1,53 @@
+<div
+  class="fixed bottom-0 z-50 hidden w-80 rounded-t-xl bg-white shadow-lg transition-all duration-300 lg:block"
+  *ngIf="activeUser"
+  [ngClass]="{
+    'right-24': userRole === userRoles.Advisor,
+    'right-[27rem]': userRole !== userRoles.Advisor,
+    'w-[500px]': !isCollapsed
+  }"
+>
+  <div
+    id="chatHeader"
+    class="flex cursor-pointer items-center justify-between rounded-t-xl p-4"
+    [ngClass]="newMessageRecieved && isCollapsed ? 'bg-primary text-white' : ''"
+    (click)="toggleCollapse()"
+  >
+    <div class="flex items-center space-x-2">
+      <div class="relative h-8 w-8">
+        <img
+          [alt]="activeUser.name"
+          class="rounded-full"
+          height="100%"
+          [src]="
+            activeUser.imageUrl ? activeUser.imageUrl : commonUtils.getAvatarUrl(activeUser.name || activeUser.email)
+          "
+          width="100%"
+        />
+        <span
+          [class]="activeUser.status == 0 ? 'status--icon--active' : 'status--icon--offline'"
+          class="absolute h-4 w-4 rounded-full border-2"
+          [ngClass]="newMessageRecieved && isCollapsed ? 'text-primary' : 'border-white'"
+        ></span>
+      </div>
+      <span class="text-base font-medium capitalize">{{ activeUser.name }}</span>
+    </div>
+    <div
+      class="flex items-center space-x-2"
+      [ngClass]="newMessageRecieved && isCollapsed ? 'text-white' : 'text-primary'"
+    >
+      <span
+        [class]="isCollapsed ? 'icon-[tabler--chevron-up]' : 'icon-[tabler--chevron-down]'"
+        style="width: 24px; height: 24px"
+      ></span>
+      <span class="icon-[maki--cross]" style="width: 15px; height: 15px" (click)="closeChat()"></span>
+    </div>
+  </div>
+  <app-chatbox
+    [isCollapsed]="isCollapsed"
+    [connectedUserId]="activeUser.id"
+    [parentClasses]="isCollapsed ? 'pt-0' : 'pt-0 p-5'"
+    (sendMessage)="onSendMessage($event)"
+    (onScrollUp)="onScrollUp($event)"
+  ></app-chatbox>
+</div>

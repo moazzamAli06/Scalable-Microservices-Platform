@@ -35,9 +35,9 @@ namespace Identity.Infrastructure.Services
 			_userManager = userManager;
 		}
 
-		public async Task<JwtAuthResult> GetTokenAsync(ApplicationUser user)
+		public async Task<JwtAuthResult> GetTokenAsync(ApplicationUser user, string sessionId)
 		{
-			var claims = await GetClaimsAsync(user);
+			var claims = await GetClaimsAsync(user, sessionId);
 			var jwt = new JwtSecurityToken(
 			issuer: _jwtSettings.Issuer,
 				//audience: _jwtSettings.Audience.ToImmutableArray(),
@@ -62,15 +62,17 @@ namespace Identity.Infrastructure.Services
 			};
 		}
 
-		private async Task<List<Claim>> GetClaimsAsync(ApplicationUser user)
+		private async Task<List<Claim>> GetClaimsAsync(ApplicationUser user, string sessionId)
 		{
 			var claims = new List<Claim>
 			{
 				//new Claim(JwtRegisteredClaimNames.Jti, Guid.NewGuid().ToString()),
-				//new Claim(JwtRegisteredClaimNames.Sub, user.UserName),
+				
 				//new Claim(JwtRegisteredClaimNames.Iss, GetConfigurationValue("JwtSettings:Issuer")),
-				new Claim(ClaimTypes.Name, user.UserName),
-				new Claim(ClaimTypes.Sid, user.Id.ToString()),
+				new Claim(JwtRegisteredClaimNames.Sub, user.Id.ToString()),
+                new Claim(ClaimTypes.Name, user.Name),
+                new Claim(ClaimTypes.Email, user.Email),
+                new Claim(ClaimTypes.Sid, sessionId),
 
 			};
 
@@ -88,7 +90,7 @@ namespace Identity.Infrastructure.Services
 			return claims;
 		}
 
-		public async Task<JwtAuthResult> Refresh(string userId, string accessToken)
+		public async Task<JwtAuthResult> Refresh(string userId, string accessToken, string sessionId)
 		{
 			var (principal, jwtToken) = DecodeJwtToken(accessToken);
 			if (jwtToken == null || !jwtToken.Header.Alg.Equals(SecurityAlgorithms.HmacSha256Signature, StringComparison.OrdinalIgnoreCase))
@@ -96,48 +98,58 @@ namespace Identity.Infrastructure.Services
 				throw new SecurityTokenException("Invalid token");
 			}
 
-			var tokenExp = DateTimeOffset.FromUnixTimeSeconds(
-				Convert.ToInt32(principal.Claims.Single(x => x.Type == JwtRegisteredClaimNames.Exp).Value))
-				.DateTime;
+			//var tokenExp = DateTimeOffset.FromUnixTimeSeconds(
+			//	Convert.ToInt64(principal.Claims.Single(x => x.Type == JwtRegisteredClaimNames.Exp).Value))
+			//	.UtcDateTime;
 			var user = await _userManager.FindByIdAsync(userId);
-            //var userName = principal.Identity?.Name;
-            if (principal.Claims.Single(x => x.Type == ClaimTypes.Name).Value != user.Email || tokenExp < DateTime.UtcNow)
+			//var userName = principal.Identity?.Name;
+			if (principal.Claims.Single(x => x.Type == ClaimTypes.Email).Value != user.Email)
 			{
 				throw new SecurityTokenException("Invalid token");
 			}
 
-			return await GetTokenAsync(user);
+			return await GetTokenAsync(user, sessionId);
 		}
 
-		private (ClaimsPrincipal, JwtSecurityToken?) DecodeJwtToken(string token)
-		{
-			if (string.IsNullOrWhiteSpace(token))
-			{
-				throw new SecurityTokenException("Invalid token");
-			}
+        private (ClaimsPrincipal, JwtSecurityToken?) DecodeJwtToken(string token, bool allowExpired = false)
+        {
+            if (string.IsNullOrWhiteSpace(token))
+            {
+                throw new SecurityTokenException("Invalid token");
+            }
 
-			var tokenHandler = new JwtSecurityTokenHandler();
-			var parseToken = tokenHandler.ReadToken(token);
-			var iss = _jwtSettings.Issuer;
-			var principal = tokenHandler.ValidateToken(token,
-				new TokenValidationParameters
-				{
-					RequireExpirationTime = true,
-					ValidateIssuer = true,
-					ValidateLifetime = true,
-					ValidIssuer = _jwtSettings.Issuer,
-					ValidateIssuerSigningKey = true,
-					IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(_jwtSettings.SecurityKey)),
-					//ValidAudiences = _jwtSettings.Audience,
-					ValidateAudience = false,
-					ClockSkew = TimeSpan.FromMinutes(1)
-				},
-				out var validatedToken);
+            var tokenHandler = new JwtSecurityTokenHandler();
+            var validationParameters = new TokenValidationParameters
+            {
+                RequireExpirationTime = true,
+                ValidateIssuer = true,
+                ValidateLifetime = allowExpired, // Allow expired tokens only when refreshing
+                ValidIssuer = _jwtSettings.Issuer,
+                ValidateIssuerSigningKey = true,
+                IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(_jwtSettings.SecurityKey)),
+                ValidateAudience = false,
+                ClockSkew = TimeSpan.FromMinutes(1)
+            };
 
-			return (principal, validatedToken as JwtSecurityToken);
-		}
+            try
+            {
+                var principal = tokenHandler.ValidateToken(token, validationParameters, out var validatedToken);
+                return (principal, validatedToken as JwtSecurityToken);
+            }
+            catch (SecurityTokenExpiredException)
+            {
+                if (allowExpired)
+                {
+                    var jwtToken = tokenHandler.ReadToken(token) as JwtSecurityToken;
+                    var principal = new ClaimsPrincipal(new ClaimsIdentity(jwtToken.Claims, "jwt"));
+                    return (principal, jwtToken);
+                }
 
-		public IEnumerable<string> GetPermissionsForRole(string role)
+                throw;
+            }
+        }
+
+        public IEnumerable<string> GetPermissionsForRole(string role)
 		{
 			//var rolesPolicies = RolesPolicies.GetRoles();
 			List<string> roles = new List<string>();

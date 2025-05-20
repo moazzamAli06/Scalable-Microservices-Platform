@@ -1,5 +1,6 @@
 <app-layout-horizontal *ngIf="isAuthenticated$ | async; else notAuthorized">
-  <app-alert *ngIf="alertMessage" [message]="alertMessage" [type]="alertType"></app-alert>
+  <!-- <p-messages [closable]="false"></p-messages> -->
+  <p-toast position="top-right" [breakpoints]="{ '920px': { width: '100%', right: '0', left: '0' } }" />
   <router-outlet></router-outlet>
 </app-layout-horizontal>
 

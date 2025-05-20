@@ -9,6 +9,8 @@ update-database -Context IntegrationEventLogContext
 
 dotnet tool install --global dotnet-ef
 
+dotnet ef migrations add sessionIdFieldIntroducedInRefreshTokenTable --context ApplicationDbContext --output-dir "D:/Promentum-ServicesAndWebApps/src/Services/Identity/Identity.Persistence/Data/Migrations/Application" --project D:/Promentum-ServicesAndWebApps/src/Services/Identity/Identity.Persistence/Identity.Persistence.csproj --startup-project D:/Promentum-ServicesAndWebApps/src/Services/Identity/Identity.API/Identity.API.csproj
+dotnet ef database update --context ApplicationDbContext
 
 dotnet ef migrations add initialIntegrationMigration \
     --context IntegrationEventLogContext \

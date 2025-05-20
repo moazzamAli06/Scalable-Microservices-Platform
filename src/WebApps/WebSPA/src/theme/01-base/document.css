@@ -21,7 +21,11 @@ a {
 
 body {
   @apply bg-grayLight;
-  @apply text-dark;
+  @apply relative text-dark;
+}
+
+body.sticky-header {
+  @apply top-20;
 }
 
 body.dark {
@@ -39,4 +43,10 @@ select.light {
 
 .phone-number-input input {
   @apply pl-24;
+}
+
+.ellipsis {
+  @apply overflow-hidden;
+  @apply text-ellipsis;
+  @apply whitespace-nowrap;
 }

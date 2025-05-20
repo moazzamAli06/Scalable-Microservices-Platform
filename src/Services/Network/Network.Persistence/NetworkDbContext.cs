@@ -20,25 +20,15 @@ namespace Network.Persistence
         public DbSet<Connect> Connects { get; set; }
         public DbSet<Message> Messages { get; set; }
         public DbSet<InvitationRequest> InvitationRequests { get; set; }
+        public DbSet<Group> Groups { get; set; }
+        public DbSet<GroupMember> GroupMembers { get; set; }
+        public DbSet<GroupMessage> GroupMessages { get; set; }
 
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
-            modelBuilder.Entity<Connect>()
-                .HasKey(us => new { us.UserId, us.ConnecetedUserId });
-
-            modelBuilder.Entity<Connect>()
-                .HasOne(us => us.User)
-                .WithMany(u => u.ConnectedUsers)
-                .HasForeignKey(us => us.UserId);
-
-            modelBuilder.Entity<Connect>()
-                .HasOne(us => us.User)
-                .WithMany(p => p.ConnectedUsers)
-                .HasForeignKey(us => us.ConnecetedUserId);
-
             modelBuilder.Entity<Message>()
-              .HasKey(us => new { us.SenderId, us.ReceiverId });
+                .HasKey(us => new { us.Id });
 
             modelBuilder.Entity<Message>()
                 .HasOne(us => us.SenderUser)
@@ -49,6 +39,19 @@ namespace Network.Persistence
                 .HasOne(us => us.ReceiverUser)
                 .WithMany(p => p.ReceivedMessages)
                 .HasForeignKey(us => us.ReceiverId);
+
+            modelBuilder.Entity<Connect>()
+                .HasKey(us => new { us.UserId, us.ConnecetedUserId });
+
+            modelBuilder.Entity<Connect>()
+                .HasOne(us => us.User) // Navigation for UserId
+                .WithMany(u => u.ConnectedUsers) // Updated navigation for clarity
+                .HasForeignKey(us => us.UserId);
+
+            modelBuilder.Entity<Connect>()
+                .HasOne(us => us.ConnectedUser) // Navigation for ConnectedUserId
+                .WithMany() //// No back-reference is needed here (optional)
+                .HasForeignKey(us => us.ConnecetedUserId);
 
             modelBuilder.Entity<InvitationRequest>()
              .HasKey(us => new { us.SenderId, us.ReceiverId });

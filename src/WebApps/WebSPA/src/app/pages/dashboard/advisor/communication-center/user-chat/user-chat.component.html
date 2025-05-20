@@ -1,0 +1,54 @@
+<div
+  id="user-{{ user.id }}"
+  class="relative"
+  [class]="user.id === activeUser?.id ? 'bg-[#5793F2] active-chat bg-opacity-10' : ''"
+  (click)="openChat(user)"
+>
+  <div
+    class="mx-3 flex cursor-pointer items-center gap-3 border-[#8A8E95] border-opacity-50 py-3"
+    [class]="user.id !== activeUser?.id ? 'border-b' : ''"
+  >
+    <div class="relative flex h-11 w-11 items-center">
+      <img
+        [src]="
+          user.imageUrl && commonUtils.shouldShowImage(user, true, true)
+            ? user.imageUrl
+            : commonUtils.getAvatarUrl(user.name || user.email)
+        "
+        [alt]="user.name"
+        class="rounded-full"
+        [ngClass]="
+          user.subscriptionType && user.subscriptionType === subscriptionType.Premium
+            ? 'border-2 border-[#AD9F7E]'
+            : 'border border-neutral-300'
+        "
+        width="42"
+        height="42"
+      />
+      <span
+        [class]="user.status === 0 ? 'status--icon--active' : 'status--icon--offline'"
+        class="absolute h-4 w-4 rounded-full border-2 border-white"
+      ></span>
+    </div>
+    <div class="relative flex w-full flex-col">
+      <div>
+        <span class="text-md font-medium capitalize" [class]="'font-semibold'">{{ user.name }}</span>
+        <span
+          *ngIf="user && user.unreadMessageCount > 0"
+          class="absolute right-0 top-0 flex h-5 w-5 items-center justify-center rounded-full bg-primary text-xs text-white"
+          >{{ user.unreadMessageCount }}</span
+        >
+      </div>
+      <div
+        *ngIf="user.lastMessage"
+        class="h-8 overflow-hidden text-ellipsis text-xs"
+        [class]="user.id === activeUser?.id ? 'text-dark' : 'text-gray'"
+      >
+        @if(user.lastMessageSenderId === userId){
+        {{ 'You: ' }}
+        }
+        {{ user.lastMessage }}
+      </div>
+    </div>
+  </div>
+</div>

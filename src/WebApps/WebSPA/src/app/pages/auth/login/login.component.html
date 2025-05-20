@@ -1,10 +1,10 @@
+@if(!(isAuthenticated$ | async)){
 <main>
   <app-auth-header></app-auth-header>
   <div class="container flex max-w-[500px] flex-col items-center justify-center pt-10 text-center">
-    <app-auth-page-title [title]="'auth.login.title' | translate" [titleClass]="'md:text-4xl'">
+    <app-auth-page-title [title]="'auth.login.title' | translate" [titleClass]="'md:text-2xl text-xl'">
       {{ 'auth.login.description.content' | translate }}
     </app-auth-page-title>
-    <app-alert *ngIf="alertMessage" class="w-full" [message]="alertMessage" [type]="alertType"></app-alert>
 
     <form class="mt-8 flex w-full flex-col gap-4 text-left" [formGroup]="loginForm" (ngSubmit)="onSubmit()">
       <app-input
@@ -45,7 +45,7 @@
           </div>
         </app-input>
       </div>
-      <div class="term-condition">
+      <!-- <div class="term-condition">
         <input
           id="link-checkbox"
           type="checkbox"
@@ -59,31 +59,32 @@
           class="text-gray-900 dark:text-gray-300 ms-2 text-sm font-medium"
           [innerHTML]="'auth.login.remember' | translate"
         ></label>
-      </div>
+      </div> -->
       <app-button
         [text]="'auth.login.submit' | translate"
         [type]="'submit'"
+        [isLoading]="isLoading"
+        [disabled]="isLoading"
         [dataCy]="'signup-button'"
         [class]="'btn btn-primary w-full font-semibold'"
       />
     </form>
-    <p class="mt-6 text-center text-lg font-medium">
-      <app-button
-        [text]="'auth.login.forgetPassword' | translate"
-        [type]="'link'"
-        [class]="'font-normal text-primary underline'"
-        [url]="'auth/forget-password'"
-      />
+    <p class="mt-6 text-center text-base font-medium">
+      <a [routerLink]="'/auth/forget-password'" class="font-normal text-primary underline">
+        {{ 'auth.login.forgetPassword' | translate }}
+      </a>
     </p>
-    <hr class="my-8 w-96 border-t-neutral-300" />
-    <p class="text-lg font-medium">
+    <hr class="my-8 w-full border-t-neutral-300" />
+    <p class="text-base font-medium">
       {{ 'auth.login.newHere' | translate }}
-      <app-button
-        [text]="'auth.login.signup' | translate"
-        [type]="'link'"
-        [class]="'font-semibold text-primary underline'"
-        [url]="'auth/signup?plan=Entrepreneur-free'"
-      />
+      <a
+        class="font-semibold text-primary underline"
+        [routerLink]="['/auth/signup']"
+        [queryParams]="{ plan: 'entrepreneur-free' }"
+        >{{ 'auth.login.signup' | translate }}</a
+      >
     </p>
   </div>
 </main>
+<p-toast position="top-right" [breakpoints]="{ '920px': { width: '100%', right: '0', left: '0' } }" />
+}

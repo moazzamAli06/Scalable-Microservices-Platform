@@ -15,7 +15,7 @@ import { storage } from '@lib/utils';
 export const jwtInterceptor: HttpInterceptorFn = (request, next) => {
   const isRequestAuthorized = request.url.startsWith(environment.API_BASE_URL); //authService.isAuthenticated &&
   const token = storage.getItem('appSession')?.accessToken;
-  if (token && isRequestAuthorized) {
+  if (token && isRequestAuthorized && !request.url.includes('/auth/Account/refresh-token')) {
     const clonedRequest = request.clone({
       setHeaders: {
         // eslint-disable-next-line @typescript-eslint/naming-convention

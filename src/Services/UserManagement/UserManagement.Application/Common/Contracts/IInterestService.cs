@@ -5,6 +5,7 @@ using System.Text;
 using System.Threading.Tasks;
 using UserManagement.Application.Common.Dtos.Response;
 using UserManagement.Application.Common.Dtos;
+using Microsoft.AspNetCore.Http;
 
 namespace UserManagement.Application.Common.Contracts
 {
@@ -15,5 +16,7 @@ namespace UserManagement.Application.Common.Contracts
         Task<ApiResponse<InterestDto>> CreateInterestAsync(InterestDto interestDto);
         Task<ApiResponse<InterestDto>> UpdateInterestAsync(InterestDto interestDto);
         Task<ApiResponse<bool>> DeleteInterestAsync(Guid id);
+        Task<ApiResponse<string>> UpdateInterestImage(Guid interestId, IFormFile? image);
+        Task<bool> RemoveImage(Guid interestId);
     }
 }

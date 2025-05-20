@@ -4,12 +4,14 @@ using Microsoft.AspNetCore.Diagnostics.HealthChecks;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.OpenApi.Models;
 using Notification.API.Filters;
+using Notification.Application.Common.Mapping;
 using Notification.Infrastructure.Extensions;
 using Notification.Infrastructure.IntegrationEvents.EventHandling;
 using Notification.Infrastructure.IntegrationEvents.Events;
 using Notification.Infrastructure.Services;
 using Notification.Persistence.Seeds;
 using Promentum.Shared.Extensions;
+using UserManagement.Infrastructure.IntegrationEvents.EventHandling;
 
 namespace Notification.API
 {
@@ -37,11 +39,13 @@ namespace Notification.API
             services.ConfigureAuthentication(Configuration);
 
             // Configuring Authorization
-
             services.ConfigureAuthorization(Configuration);
 
+            // Configuring Redis Server
+            services.ConfigureRedisCache(Environment, Configuration);
+
             // Configuring CORS policies
-            services.ConfigureCorsPolicy(Configuration, "AllowAll");
+            services.ConfigureCorsPolicy(Environment, "AllowSpecificOrigins");
 
             services.AddEventBus(Configuration);
 
@@ -54,7 +58,7 @@ namespace Notification.API
             services.ConfigureVersion(ApiVersion.Default, true);
 
             // Configuring Auto mapper
-            services.ConfigureAutoMapper(AppDomain.CurrentDomain.GetAssemblies().GetType());
+            services.ConfigureAutoMapper(typeof(AutoMapperProfile));
 
             // Configuring MediatR
             //services.AddAndConfigureMediatR();
@@ -72,7 +76,7 @@ namespace Notification.API
             services.AddHttpContextAccessor();
 
             // Configuring SignalR
-            services.AddSignalR(Configuration);
+            //services.AddSignalR(Environment, Configuration);
 
             //services.AddGrpc();
             // Configuring Cache
@@ -92,7 +96,7 @@ namespace Notification.API
         {
             // Using CORS policy
             //app.UseCors(PolicyNames.AllowAll);
-            app.UseCors("AllowAll");
+            
 
 
             // Request logging
@@ -117,7 +121,7 @@ namespace Notification.API
 
             // Using routing
             app.UseRouting();
-
+            app.UseCors("AllowSpecificOrigins");
             // Using Authentication and Authorization
             app.UseAuthentication();
             app.UseAuthorization();
@@ -132,7 +136,7 @@ namespace Notification.API
                 });
 
                 endpoints.MapDefaultControllerRoute();
-                endpoints.MapHub<NotificationHub>("/notificationHub");
+                endpoints.MapHub<NotificationHub>("/api/notificationHub").RequireCors("AllowSpecificOrigins");
             });
             ConfigureEventBus(app);
 
@@ -143,8 +147,13 @@ namespace Notification.API
             var eventBus = app.ApplicationServices.GetRequiredService<IEventBus>();
 
             eventBus.Subscribe<IdentityUserOnboardedIntegrationEvent, IdentityUserOnboardedIntegrationEventHandler>();
+            eventBus.Subscribe<UpdateUserNameIntegrationEvent, UpdateUserNameIntegrationEventHandler>();
             eventBus.Subscribe<IdentityUserWelcomeGreetingIntegrationEvent, IdentityUserWelcomeGreetingIntegrationEventHandler>();
+            eventBus.Subscribe<InvitationSentIntegrationEvent, InvitationToConnectIntegrationEventHandler>();
+            eventBus.Subscribe<InvitationAcceptedIntegrationEvent, InvitationAcceptedIntegrationEventHandler>();
             eventBus.Subscribe<IdentityUserForgotPasswordIntegrationEvent, IdentityUserForgotPasswordIntegrationEventHandler>();
+            eventBus.Subscribe<MessageSentIntegrationEvent, MessageSentIntegrationEventHandler>();
+            eventBus.Subscribe<AdvisorAssignedEvent, AssignAdvisorIntegrationEventHandler>();
         }
     }
 }

@@ -34,7 +34,7 @@ bld/
 [Ll]og/
 [Ll]ogs/
 [Cc]ertificate/
-[Cc]erts/
+# [Cc]erts/
 # Visual Studio 2015/2017 cache/options directory
 .vs/
 # Uncomment if you have tasks that create the project's static files in wwwroot
@@ -100,7 +100,7 @@ StyleCopReport.xml
 *.svclog
 *.scc
 *.pfx
-*.pem
+# *.pem
 # Chutzpah Test files
 _Chutzpah*
 
@@ -394,3 +394,4 @@ src/Web Apps/WebSPA/Certificate/key.pem
 /src/Services/Resource/Resource.API/Certificate
 /src/Services/Resource/Resource.API/Certificate/localhost.cert.pfx
 /src/ApiGateways/Envoy/certs
+/src/Services/Resource/package-lock.json

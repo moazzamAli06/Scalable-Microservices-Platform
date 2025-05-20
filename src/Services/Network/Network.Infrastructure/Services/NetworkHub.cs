@@ -1,26 +1,68 @@
-﻿using Microsoft.AspNetCore.SignalR;
-using Promentum.SignalR;
+﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.SignalR;
+using Microsoft.Extensions.Logging;
+using Network.Application.Common.Contracts;
+using Network.Domain.Entities;
+using Promentum.Shared.Common.Contract;
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Runtime.CompilerServices;
 using System.Text;
 using System.Threading.Tasks;
 
 namespace Network.Infrastructure.Services
 {
+    [Authorize]
     public class NetworkHub : BaseHub
     {
-        public NetworkHub(IUserConnectionManager userConnectionManager)
-            : base(userConnectionManager)
+        private readonly ILogger<NetworkHub> _logger;
+        private readonly IUserService _userService;
+        public NetworkHub(ISignalrRedisCacheService userConnectionManager,
+            IUserService userService,
+            ILogger<NetworkHub> logger)
+            : base(userConnectionManager, logger)
         {
+            this._logger = logger;
+            this._userService = userService;
+        }
+        public override async Task OnConnectedAsync()
+        {
+            var userId = Context.UserIdentifier;
+
+            if(userId != null)
+            {
+                var response = await this._userService.GetConnectedUsersAsync(new Guid(userId));
+                foreach(var connection in response)
+                {
+                    await this.Clients.User(connection.Id.ToString()).SendAsync("UserIsOnline", userId);
+                }
+            }
+            
+            await base.OnConnectedAsync();
         }
 
+        public override async Task OnDisconnectedAsync(Exception? exception)
+        {
+            var userId = Context.UserIdentifier;
+
+            if (userId != null)
+            {
+                var response = await this._userService.GetConnectedUsersAsync(new Guid(userId));
+                foreach (var connection in response)
+                {
+                    await this.Clients.User(connection.Id.ToString()).SendAsync("UserIsOffline", userId);
+                }
+            }
+
+            await base.OnDisconnectedAsync(exception);
+        }
         public async Task SendMessageToUser(string userId, string message)
         {
-            var connections = _userConnectionManager.GetUserConnections(userId);
+            var connections = await _userConnectionManager.GetUserConnectionsAsync(userId);
             foreach (var connection in connections)
             {
-                await Clients.Client(connection).SendAsync("ReceiveMessage", message);
+                await this.Clients.Client(connection).SendAsync("ReceiveMessage", message);
             }
         }
     }

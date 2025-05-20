@@ -1,5 +1,6 @@
 import { StorageObjectData, StorageObjectType } from './storage.types';
 import { jwtDecode } from 'jwt-decode';
+import { UserProfile } from '@lib/interfaces';
 
 type StorageOptions = {
   api?: 'LocalStorage' | 'SessionStorage';
@@ -40,6 +41,9 @@ function clear(options?: StorageOptions): void {
 
 function decodeToken(token: string): any {
   try {
+    if (!token) {
+      return null;
+    }
     return jwtDecode(token);
   } catch (error) {
     console.error('Invalid token:', error);
@@ -48,9 +52,32 @@ function decodeToken(token: string): any {
 }
 
 // TODO: BE has to remove this long key string from the token and send only the sid, name, email, etc.
-function getUserId(): string {
+function getSessionId(): string {
   const decodedToken = decodeToken(storage.getItem('appSession')?.accessToken as string);
   return decodedToken['http://schemas.xmlsoap.org/ws/2005/05/identity/claims/sid'];
+}
+
+function getUserId(): string {
+  const decodedToken = decodeToken(storage.getItem('appSession')?.accessToken as string);
+  return decodedToken['sub'];
+}
+
+function getUserName(): string {
+  const decodedToken = decodeToken(storage.getItem('appSession')?.accessToken as string);
+  return decodedToken['http://schemas.xmlsoap.org/ws/2005/05/identity/claims/name'];
+}
+
+function getUserEmail(): string {
+  const decodedToken = decodeToken(storage.getItem('appSession')?.accessToken as string);
+  return decodedToken['http://schemas.xmlsoap.org/ws/2005/05/identity/claims/emailaddress'];
+}
+function getUserRole(): string {
+  const decodedToken = decodeToken(storage.getItem('appSession')?.accessToken as string);
+  return decodedToken['http://schemas.microsoft.com/ws/2008/06/identity/claims/role'];
+}
+
+function getUserInfo(): UserProfile {
+  return storage.getItem('userInfo') as UserProfile;
 }
 
 export const storage = {
@@ -59,5 +86,10 @@ export const storage = {
   removeItem,
   clear,
   decodeToken,
+  getSessionId,
   getUserId,
+  getUserName,
+  getUserEmail,
+  getUserInfo,
+  getUserRole,
 };

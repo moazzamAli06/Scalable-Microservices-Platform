@@ -1,7 +1,24 @@
 @if (url) {
-<a [attr.data-cy]="dataCy" [class]="class" [href]="url">{{ text }}</a>
+<a [attr.data-cy]="dataCy" [class]="class" [routerLink]="url">
+  @if(text){
+  {{ text }}
+  }@else {
+  <ng-content></ng-content>
+  }
+</a>
 } @else {
 <button [attr.data-cy]="dataCy" [type]="type" [class]="class" [disabled]="disabled" (click)="(click)">
+  @if (isLoading) {
+  <div
+    class="spinner-border h-5 w-5 animate-spin rounded-full border-2 border-solid border-t-transparent"
+    [ngClass]="loaderClass"
+  ></div>
+  } @else { @if(text){
   {{ text }}
+  }@else {
+  <ng-content></ng-content>
+  }
+  <!-- {{ text }} -->
+  }
 </button>
 }

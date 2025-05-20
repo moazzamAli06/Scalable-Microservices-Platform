@@ -5,10 +5,10 @@
     <app-auth-page-title
       [title]="'auth.signup.title' | translate"
       [contentClass]="'md:px-14'"
-      [titleClass]="'md:text-4xl'"
+      [titleClass]="'md:text-2xl text-xl'"
       class="max-w-[500px]"
     >
-      {{ 'auth.signup.description.content' | translate : { plan: plan ? plan : '', price: '2.500' } }}
+      {{ 'auth.signup.description.content' | translate : { plan: planToDisplay ? planToDisplay : '', price: '2.500' } }}
       <a href="{{ 'auth.signup.description.buttonUrl' | translate }}" class="text-primary underline">{{
         'auth.signup.description.button' | translate
       }}</a>
@@ -156,11 +156,12 @@
         <app-button
           [text]="'auth.signup.title' | translate"
           [type]="'submit'"
+          [isLoading]="isLoading"
           [dataCy]="'signup-button'"
           [class]="'w-full font-semibold btn-primary'"
         />
       </form>
-      <p class="mt-4 text-lg font-medium">
+      <p class="mt-4 text-base font-medium">
         {{ 'auth.signup.alreadyHaveAccount' | translate }}
         <app-button
           [text]="'auth.signup.signin' | translate"
@@ -201,3 +202,4 @@
     }
   </div>
 </main>
+<p-toast position="top-right" [breakpoints]="{ '920px': { width: '100%', right: '0', left: '0' } }" />

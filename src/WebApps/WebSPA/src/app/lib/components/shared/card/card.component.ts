@@ -12,7 +12,8 @@ import { RouterModule } from '@angular/router';
 export class CardComponent {
   @Input() title?: string;
   @Input() action?: string;
-  @Input() url: string = '';
+  @Input() url!: string;
+  @Input() queryParams?: any;
   @Input() text?: string;
-  @Input() class: string = '';
+  @Input() class!: string;
 }

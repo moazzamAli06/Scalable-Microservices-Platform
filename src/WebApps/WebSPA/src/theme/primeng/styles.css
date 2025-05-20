@@ -1,0 +1,159 @@
+* {
+  @apply font-display;
+}
+.p-multiselect,
+.p-dropdown {
+  @apply w-full;
+  @apply flex;
+  @apply items-center;
+  height: 66px;
+}
+
+.sorting-dropdown .p-dropdown {
+  @apply h-auto;
+}
+
+.sorting-dropdown .p-dropdown.p-focus {
+  @apply shadow-none;
+}
+
+.sorting-dropdown .p-dropdown .p-dropdown-label,
+.sorting-dropdown .p-dropdown .p-dropdown-label.p-placeholder,
+.sorting-dropdown .p-dropdown .p-dropdown-trigger {
+  @apply font-semibold text-primary;
+}
+.sorting-dropdown .p-dropdown .p-dropdown-label {
+  @apply p-0;
+}
+
+.p-multiselect .p-multiselect-label.p-placeholder,
+.p-dropdown .p-dropdown-label.p-placeholder {
+  @apply px-5;
+}
+
+.p-multiselect .p-multiselect-label.p-placeholder,
+.p-multiselect-panel .p-multiselect-items .p-multiselect-item,
+.p-dropdown .p-dropdown-label.p-placeholder,
+.p-dropdown-panel .p-dropdown-items .p-dropdown-item,
+.p-dropdown .p-inputtext {
+  @apply text-grayDark;
+  @apply font-light;
+}
+
+.p-multiselect-filter,
+.p-dropdown-filter {
+  @apply rounded-xl;
+}
+
+.p-checkbox .p-checkbox-box.p-highlight {
+  @apply bg-primary;
+}
+
+.p-accordion-tab {
+  @apply mb-5;
+}
+
+.p-accordion-header-link {
+  @apply bg-transparent p-0 font-display text-primary;
+}
+
+.p-accordion-header-link .p-accordion-toggle-icon {
+  @apply absolute -right-4  text-primary;
+}
+
+.p-accordion-content {
+  @apply px-0;
+}
+
+p-messages.p-element {
+  @apply w-full;
+}
+
+.p-message-wrapper {
+  @apply p-3;
+}
+
+.p-message-icon {
+  @apply flex;
+}
+
+.p-message.p-message-error {
+  @apply my-2;
+}
+
+.p-toast {
+  @apply w-80;
+}
+.p-toast-message {
+  @apply bg-white px-4 py-3 text-md text-dark shadow-none backdrop-blur-0;
+}
+
+.p-toast-message .p-toast-message-icon {
+  @apply hidden;
+}
+
+.p-toast-message-success {
+  @apply bg-successAlert;
+}
+
+.p-toast-message-error {
+  @apply bg-dangerAlert;
+}
+
+.p-toast .p-toast-message .p-toast-message-content {
+  @apply items-center p-0 font-medium;
+}
+
+.p-toast .p-toast-message .p-toast-message-content .p-toast-message-text,
+.p-toast .p-toast-message .p-toast-message-content .p-toast-detail {
+  @apply m-0;
+}
+
+.p-multiselect {
+  height: auto;
+  min-height: 66px;
+}
+
+.p-multiselect-token {
+  margin-bottom: 0.5rem;
+  border-radius: 5px;
+  color: #000;
+  background: #ddd;
+}
+
+.p-multiselect-token-label {
+  max-width: initial;
+}
+
+.p-multiselect-label {
+  white-space: initial;
+  overflow: initial;
+  text-overflow: initial;
+}
+
+.p-inputwrapper-filled .p-multiselect.p-multiselect-chip .p-multiselect-label,
+.p-float-label .p-inputtext {
+  @apply pt-8;
+  @apply pl-5;
+}
+.p-float-label input:focus ~ label,
+.p-float-label input.p-filled ~ label,
+.p-float-label textarea:focus ~ label,
+.p-float-label textarea.p-filled ~ label,
+.p-float-label .p-inputwrapper-focus ~ label,
+.p-float-label .p-inputwrapper-filled ~ label {
+  @apply top-5 text-xs text-secondary transition-all duration-300 ease-in-out;
+}
+
+.p-float-label > label {
+  @apply left-5 text-base text-grayDark transition-all duration-300 ease-in-out;
+  line-height: 1rem;
+}
+
+.new-assigned-user-count-section .p-accordion-header-link .p-accordion-toggle-icon {
+  display: none;
+}
+
+.new-assigned-user-count-section .p-accordion-content {
+  padding: 10px 0;
+}

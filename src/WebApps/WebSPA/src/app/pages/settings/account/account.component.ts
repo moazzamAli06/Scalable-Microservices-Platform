@@ -1,51 +1,222 @@
 import { CommonModule } from '@angular/common';
-import { Component, OnInit } from '@angular/core';
-import { InterestsComponent } from '../../auth/interests/interests.component';
+import { Component, OnInit, OnDestroy } from '@angular/core';
 import { CardComponent } from '@lib/components/shared/card/card.component';
-import { ViewToggleComponent } from '@lib/components/shared/view-toggle/view-toggle.component';
-import { Interest } from '@lib/interfaces';
-import { AuthService } from '@lib/services';
-import { storage } from '@lib/utils';
-import { map, Observable } from 'rxjs';
+import { UserProfile, Interest, UserProfileData, InvitePayload } from '@lib/interfaces';
+import { ErrorHandlerService, MessagingService, NetworkService, UserService } from '@lib/services';
+import { common, storage } from '@lib/utils';
+import { Observable, Subject, takeUntil } from 'rxjs';
+import { ActivatedRoute, RouterModule } from '@angular/router';
+import { countries } from '@lib/constants';
+import { SensitiveProfileFields } from '@lib/enums/fields-visibility.enum';
+import { SkeletonLoaderComponent } from '@lib/components/shared/skeleton-loader/skeleton-loader.component';
+import { ButtonComponent } from '@lib/components/shared/button/button.component';
+import { TranslateModule } from '@ngx-translate/core';
+
 @Component({
   standalone: true,
-  imports: [CommonModule, InterestsComponent, CardComponent, ViewToggleComponent],
+  imports: [CommonModule, CardComponent, RouterModule, SkeletonLoaderComponent, ButtonComponent, TranslateModule],
   templateUrl: './account.component.html',
 })
-export class AccountComponent implements OnInit {
-  viewOption = 'Myself';
-  interests$!: Observable<Interest[]>;
-  selectedInterestIds!: string[];
-  constructor(private _authService: AuthService) {}
+export class AccountComponent implements OnInit, OnDestroy {
+  isProfileLoaded = false;
+  sensitiveProfileFields = SensitiveProfileFields;
+  editBusinessProfileUrl = '/settings/add-business/';
+  editHoldingProfileUrl = '/settings/add-holding/';
+  data$!: Observable<UserProfile & { userInterests: string[]; availableInterests: Interest[] }>;
+  selectedInterestIds: string[] = []; // Tracks selected interest IDs
+  userProfileData: UserProfileData | null = null;
+  private destroy$ = new Subject<void>();
+  isPublicProfile = false;
+  btnLoadingState = false;
+  commonUtils = common;
+  constructor(
+    private _userService: UserService,
+    private _notificationService: ErrorHandlerService,
+    private route: ActivatedRoute,
+    private _networkService: NetworkService,
+    private _messagingService: MessagingService,
+  ) {}
+
   ngOnInit(): void {
-    this.getInterests();
-    this.getSelectedInterests();
-  }
-  // eslint-disable-next-line @typescript-eslint/explicit-function-return-type
-  onOptionChange(selected: string) {
-    this.viewOption = selected;
+    this.route.paramMap.subscribe(params => {
+      const userId = params.get('id');
+      if (userId) {
+        this.isPublicProfile = true;
+        this.isProfileLoaded = false;
+        this.userProfileData = null;
+        this.userPublicProfile(userId);
+      } else {
+        this.accountDetails(storage.getUserId());
+      }
+    });
   }
 
-  getInterests(): void {
-    this.interests$ = this._authService.getInterests().pipe(
-      // Any necessary transformation or mapping can be done here
-      map(response => response.data.map(interest => ({ ...interest, imageUrl: 'https://picsum.photos/170' }))),
-    );
+  goBack(): void {
+    window.history.back();
+  }
+
+  userPublicProfile(userId: string): void {
+    this._userService
+      .getUserPublicProfile(userId)
+      .pipe(takeUntil(this.destroy$))
+      .subscribe({
+        next: response => {
+          if (response.success) {
+            this.userProfileData = response.data;
+            this.isProfileLoaded = true;
+          }
+        },
+        error: err => {
+          console.error('Error fetching user profile:', err);
+        },
+      });
+  }
+
+  accountDetails(userId: string): void {
+    this._userService
+      .getUserProfile(userId)
+      .pipe(takeUntil(this.destroy$))
+      .subscribe({
+        next: response => {
+          if (response.success) {
+            this.userProfileData = response.data;
+            if (response.data?.businessCompany)
+              this.editBusinessProfileUrl = '/settings/edit-business/'.concat(response.data?.businessCompany?.id);
+            if (response.data?.holdingCompany)
+              this.editHoldingProfileUrl = '/settings/edit-holding/'.concat(response.data?.holdingCompany?.id);
+            this.getSelectedInterests();
+            this.isProfileLoaded = true;
+          }
+        },
+        error: err => {
+          console.error('Error fetching user profile:', err);
+        },
+      });
   }
 
   getSelectedInterests(): void {
-    this._authService.getUserInterests(storage.getUserId()).subscribe(response => {
-      // if (response.data.length > 0) {
-        this.selectedInterestIds = response.data.map(interest => interest.interestId);
-      // }
-    });
+    this.selectedInterestIds = this.userProfileData
+      ? this.userProfileData.userInterests.map(userInterest => userInterest.interestId)
+      : [];
   }
 
   onSelectedInterests(interestsIds: string[]): void {
-    this._authService.saveUserInterests(storage.getUserId(), interestsIds).subscribe(response => {
-      if (response) {
-        console.log('put interests response', response);
-      }
-    });
+    this._userService
+      .saveUserInterests(storage.getUserId(), interestsIds)
+      .pipe(takeUntil(this.destroy$))
+      .subscribe(response => {
+        if (response.success) {
+          this._notificationService.showMessage({ severity: 'success', summary: '', detail: response.message });
+        } else {
+          this._notificationService.showMessage({ severity: 'error', summary: '', detail: response.message });
+        }
+      });
+  }
+
+  getCountryName(countryCode: string): string {
+    const country = countries.find(c => c.code === countryCode);
+    return country ? country.name : '';
+  }
+
+  onSelectedOption(event: { option: number; for: number }): void {
+    this._userService
+      .updateProfileFieldVisibility(storage.getUserId(), event.for, event.option)
+      .pipe(takeUntil(this.destroy$))
+      .subscribe(response => {
+        if (response.success) {
+          this._notificationService.showMessage({ severity: 'success', summary: '', detail: response.message });
+        } else {
+          this._notificationService.showMessage({ severity: 'error', summary: '', detail: response.message });
+        }
+      });
+  }
+
+  sendInvite(userId: string): void {
+    this.btnLoadingState = true;
+    const payload: InvitePayload = {
+      senderId: storage.getUserId(),
+      receiverId: userId,
+      isAccepted: false,
+    };
+    this._networkService
+      .sendInvite(payload)
+      .pipe(takeUntil(this.destroy$))
+      .subscribe({
+        next: response => {
+          if (response) {
+            this._notificationService.showMessage({ severity: 'success', summary: '', detail: response.message });
+            if (this.userProfileData) {
+              this.userProfileData.userInfo.status = 2;
+            }
+            this.btnLoadingState = false;
+          }
+        },
+        error: err => {
+          this.btnLoadingState = false;
+          this._notificationService.showMessage({ severity: 'error', summary: '', detail: err.message });
+        },
+      });
+  }
+
+  accept(userId: string): void {
+    this.btnLoadingState = true;
+    const payload: InvitePayload = {
+      senderId: userId,
+      receiverId: storage.getUserId(),
+      isAccepted: true,
+    };
+    this._networkService
+      .acceptInvite(payload)
+      .pipe(takeUntil(this.destroy$))
+      .subscribe({
+        next: response => {
+          if (response.success) {
+            this._notificationService.showMessage({ severity: 'success', summary: '', detail: response.message });
+            // this.getNetworks();
+            // this.searchSubject.next('');
+            this.btnLoadingState = false;
+          }
+        },
+        error: err => {
+          this.btnLoadingState = false;
+          this._notificationService.showMessage({ severity: 'error', summary: '', detail: err.message });
+        },
+      });
+  }
+
+  reject(userId: string): void {
+    this.btnLoadingState = true;
+    const payload: InvitePayload = {
+      senderId: userId,
+      receiverId: storage.getUserId(),
+      isAccepted: false,
+    };
+    this._networkService
+      .rejectInvite(payload)
+      .pipe(takeUntil(this.destroy$))
+      .subscribe({
+        next: response => {
+          if (response.success) {
+            this._notificationService.showMessage({ severity: 'success', summary: '', detail: response.message });
+            if (this.userProfileData) {
+              this.userProfileData.userInfo.status = 0;
+            }
+            this.btnLoadingState = false;
+          }
+        },
+        error: err => {
+          this.btnLoadingState = false;
+          this._notificationService.showMessage({ severity: 'error', summary: '', detail: err.message });
+        },
+      });
+  }
+
+  openChat(user: any): void {
+    this._messagingService.setActiveUser(user);
+  }
+
+  ngOnDestroy(): void {
+    this.destroy$.next();
+    this.destroy$.complete();
   }
 }

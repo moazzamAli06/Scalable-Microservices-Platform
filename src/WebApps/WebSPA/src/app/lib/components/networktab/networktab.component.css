@@ -1,0 +1,16 @@
+.bar--image--wrapper .status--icon--active {
+  right: 5rem;
+  top: -4px;
+  background: rgb(7, 161, 56);
+}
+
+.status--icon--active {
+  right: -5px;
+  top: -5px;
+  background: rgb(7, 161, 56);
+}
+
+.status--icon--offline {
+  right: 15.9rem;
+  top: 0px;
+}

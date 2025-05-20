@@ -127,12 +127,12 @@ namespace Subscription.Persistence.Data.Migrations.Application
                     b.Property<Guid>("UserId")
                         .HasColumnType("uuid");
 
-                    b.Property<Guid>("PlainId")
+                    b.Property<Guid>("PlanId")
                         .HasColumnType("uuid");
 
-                    b.HasKey("UserId", "PlainId");
+                    b.HasKey("UserId", "PlanId");
 
-                    b.HasIndex("PlainId");
+                    b.HasIndex("PlanId");
 
                     b.ToTable("UserSubscriptions");
                 });
@@ -158,9 +158,9 @@ namespace Subscription.Persistence.Data.Migrations.Application
 
             modelBuilder.Entity("Subscription.Domain.Entities.UserSubscription", b =>
                 {
-                    b.HasOne("Subscription.Domain.Entities.SubscriptionPlan", "Plan")
+                    b.HasOne("Subscription.Domain.Entities.SubscriptionPlan", "SubscriptionPlan")
                         .WithMany("UserSubscriptions")
-                        .HasForeignKey("PlainId")
+                        .HasForeignKey("PlanId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
@@ -170,7 +170,7 @@ namespace Subscription.Persistence.Data.Migrations.Application
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.Navigation("Plan");
+                    b.Navigation("SubscriptionPlan");
 
                     b.Navigation("User");
                 });

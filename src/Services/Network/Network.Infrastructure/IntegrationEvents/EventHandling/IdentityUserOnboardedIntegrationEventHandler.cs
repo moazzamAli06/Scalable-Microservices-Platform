@@ -39,6 +39,7 @@ namespace Network.Infrastructure.IntegrationEvents.EventHandling
                     {
                         Id = new Guid(@event.UserId),
                         Email = @event.Email,
+                        Name = @event.Name,
                         CreatedOn = DateTimeOffset.UtcNow,
                         CreatedBy = new Guid(@event.UserId),
                         ModifiedOn = DateTimeOffset.UtcNow

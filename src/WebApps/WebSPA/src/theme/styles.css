@@ -9,7 +9,28 @@
 @import './tailwindcss/components.css';
 @import './02-components/link.css';
 @import './02-components/button.css';
+@import './02-components/input.css';
 
 /* utilities */
 @import './tailwindcss/utilities.css';
 @import './03-utilities/border.css';
+@import './primeng/styles.css';
+
+/* color utilities */
+.bg--gray--400 {
+  background: #f4f3f3;
+}
+.bg--light--sky {
+  background: rgb(87 147 242 / 10%);
+}
+.bg--light--dutch {
+  background: #e5d6b6;
+}
+
+.img-cropper .ngx-ic-cropper {
+  margin-left: 0 !important;
+}
+
+/* .community-container .user-card {
+  height: 85px;
+} */

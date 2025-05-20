@@ -1,0 +1,49 @@
+/* User Card Container */
+:host {
+  display: block;
+  margin-bottom: 8px;
+}
+
+.user-card {
+  display: flex;
+  align-items: center;
+  background-color: #eff4fe;
+  gap: 8px;
+  box-shadow: 0px 2px 5px rgba(0, 0, 0, 0.1);
+}
+
+/* Profile Image */
+.user-card img {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+/* User Information */
+.user-card .user-info {
+  flex: 1;
+}
+
+.user-card .user-info h6 {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.2rem;
+  font-weight: 600;
+}
+
+.user-card .user-info p {
+  margin: 4px 0 0;
+  font-size: 0.75rem;
+}
+
+/* Message Button */
+.user-card .message-btn {
+  color: #1e3a8a;
+  background-color: #eff4fe;
+  border: solid 1px #1e3a8a;
+  padding: 8px 20px;
+  font-size: 1rem;
+  border-radius: 8px;
+  cursor: pointer;
+}

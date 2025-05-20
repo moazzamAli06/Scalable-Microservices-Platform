@@ -10,6 +10,7 @@ using System.Threading.Tasks;
 using Microsoft.Extensions.Logging;
 using Notification.Infrastructure.IntegrationEvents.EventHandling;
 using Notification.Infrastructure.IntegrationEvents.Events;
+using UserManagement.Infrastructure.IntegrationEvents.EventHandling;
 
 namespace Notification.Infrastructure.Extensions
 {
@@ -35,7 +36,11 @@ namespace Notification.Infrastructure.Extensions
             services.AddSingleton<IEventBusSubscriptionsManager, InMemoryEventBusSubscriptionsManager>();
             services.AddTransient<IdentityUserOnboardedIntegrationEventHandler>();
             services.AddTransient<IdentityUserWelcomeGreetingIntegrationEventHandler>();
+            services.AddTransient<InvitationToConnectIntegrationEventHandler>();
+            services.AddTransient<InvitationAcceptedIntegrationEventHandler>();
             services.AddTransient<IdentityUserForgotPasswordIntegrationEventHandler>();
+            services.AddTransient<MessageSentIntegrationEventHandler>();
+            services.AddTransient<AssignAdvisorIntegrationEventHandler>();
             //services.AddTransient<OrderStatusChangedToAwaitingValidationIntegrationEventHandler>();
             //services.AddTransient<OrderStatusChangedToPaidIntegrationEventHandler>();
 

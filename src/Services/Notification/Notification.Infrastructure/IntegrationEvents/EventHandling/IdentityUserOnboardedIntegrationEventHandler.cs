@@ -38,6 +38,7 @@ namespace Notification.Infrastructure.IntegrationEvents.EventHandling
                     await _context.Users.AddAsync(new Domain.Entities.User
                     {
                         Id = new Guid(@event.UserId),
+                        Name = @event.Name,
                         Email = @event.Email,
                         CreatedOn = DateTimeOffset.UtcNow,
                         CreatedBy = new Guid(@event.UserId),

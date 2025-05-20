@@ -10,6 +10,7 @@ namespace Notification.Application.Common.Dtos
     {
         public Guid Id { get; set; }
         public string Email { get; set; }
+        public string Name { get; set; }
         public string? PhoneNumber { get; set; }
         public string? SocialMediaUrl { get; set; }
         public string? ImageUrl { get; set; }
@@ -26,16 +27,28 @@ namespace Notification.Application.Common.Dtos
     public record NotificationDto
     {
         public Guid Id { get; set; }
-        public Guid UserId { get; set; }
+        public Guid SenderId { get; set; }
+        public Guid ReceiverId { get; set; }
+        public string SenderName { get; set; }
+        public string SenderProfileImageUrl { get; set; }
         public string Title { get; set; }
         public string Details { get; set; }
         public bool IsRead { get; set; }
-        public int Type { get; set; }
-        public bool IsActive { get; set; }
+        public NotificationType Type { get; set; }
         public Guid? CreatedBy { get; set; }
         public DateTimeOffset? CreatedOn { get; set; }
         public Guid? ModifiedBy { get; set; }
         public DateTimeOffset? ModifiedOn { get; set; }
         public bool IsDeleted { get; set; } = false;
+    }
+    public enum NotificationType
+    {
+        WelcomeGreetings,
+        InviteToConnect,
+        InviteAccepted,
+        MessageReceived,
+        AdvisorAssigned,
+        ResourceRecommendation,
+        Recommendation
     }
 }

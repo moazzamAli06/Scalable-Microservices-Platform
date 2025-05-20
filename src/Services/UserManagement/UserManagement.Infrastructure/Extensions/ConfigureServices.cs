@@ -22,13 +22,13 @@ namespace UserManagement.Infrastructure.Extensions
 			services.AddScoped<IInterestService, InterestService>();
             services.AddScoped<IUserService, UserService>();
             services.AddScoped<IGroupService, GroupService>();
-            services.AddScoped<IExpertyService, ExpertyService>();
+            services.AddScoped<IIndustryService, IndustryService>();
             services.AddScoped<ICompanyService, CompanyService>();
             services.AddScoped<IServiceService, ServiceService>();
             services.AddScoped<IUserGroupService, UserGroupService>();
             services.AddScoped<IUserInterestService, UserInterestService>();
             services.AddScoped<IBusinessPartnerRequestService, BusinessPartnerRequestService>();
-            services.AddScoped<IStorageManagerService, AWSStorageManagerService>();
+            services.AddScoped<IStorageManagerService, DigitalOceanSpaceService>();
             services.AddTransient<IdentityUserOnboardedIntegrationEventHandler>();
             services.AddTransient<IUserManagementIntegrationEventService, UserManagementIntegrationEventService>();
             //services.AddScoped<IMailManagerService, SmtpService>();
