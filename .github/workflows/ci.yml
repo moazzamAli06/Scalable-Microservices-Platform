@@ -261,7 +261,6 @@ jobs:
               routes:
                 - path: "/"
           EOF
-          EOF
           elif [ "${{ github.ref_name }}" == "master" ]; then
             doctl apps update ${{ secrets.DO_PRODUCTION_CLIENTAPP_ID }} --spec - <<EOF
           name: "promentum-${{env.K8_ENV}}-webapp"
