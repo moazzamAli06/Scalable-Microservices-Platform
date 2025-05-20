@@ -44,7 +44,7 @@
             "outputHashing": "all"
           },
           "configurations": {
-            "production": {
+            "master": {
               "fileReplacements": [
                 {
                   "replace": "src/environments/environment.ts",
