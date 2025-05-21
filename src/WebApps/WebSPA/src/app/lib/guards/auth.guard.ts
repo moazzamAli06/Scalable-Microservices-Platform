@@ -45,7 +45,7 @@ const defaultAuthGuardOptions = (): AuthGuardOptions => ({
 export const authGuard =
   (options: AuthGuardOptions = defaultAuthGuardOptions()): CanMatchFn =>
   (_: Route, segments: UrlSegment[]) => {
-    const router = inject(Router);
+    /* const router = inject(Router);
     const authService = inject(AuthService);
 
     if (options.requiresAuthentication === authService.isAuthenticated) {
@@ -58,7 +58,60 @@ export const authGuard =
             returnUrl: segments.map(s => s.path).join('/'),
           },
         })
-      : router.createUrlTree(['/']);
+      : router.createUrlTree(['/']); */
+    const router = inject(Router);
+    const authService = inject(AuthService);
+
+    const currentPath = segments.map(s => s.path).join('/');
+
+    // Allow direct access to login route to prevent loops
+    if (currentPath === 'auth/login') {
+      return true;
+    }
+
+    const isAuthenticated = authService.isAuthenticated;
+
+    if (options.requiresAuthentication) {
+      if (isAuthenticated) {
+        // User is logged in
+        if (!environment.ALLOW_WEB) {
+          // Feature flag false: redirect to welcome if not already there
+          if (currentPath !== 'welcome') {
+            return router.createUrlTree(['/welcome']);
+          }
+          return true;
+        } else {
+          if (currentPath == 'welcome') {
+            return router.createUrlTree(['/']);
+          }
+        }
+        return true;
+      } else {
+        // User is not logged in: redirect to login
+        return router.createUrlTree(['/auth/login'], {
+          queryParams: {
+            returnUrl: currentPath,
+          },
+        });
+      }
+    } else {
+      // Route does not require authentication
+      if (isAuthenticated) {
+        // Redirect logged-in users based on feature flag
+        if (environment.ALLOW_WEB) {
+          if (currentPath !== '') {
+            return router.createUrlTree(['/']);
+          }
+          return true;
+        } else {
+          if (currentPath !== 'welcome') {
+            return router.createUrlTree(['/welcome']);
+          }
+          return true;
+        }
+      }
+      return true; // Allow access for unauthenticated users
+    }
   };
 
 export const interestGaurd: CanMatchFn = (_: Route, __: UrlSegment[]) => {
@@ -67,15 +120,4 @@ export const interestGaurd: CanMatchFn = (_: Route, __: UrlSegment[]) => {
   return storage.getItem('appSession')
     ? true // Allow access to the route
     : router.createUrlTree(['/auth/login']); // Redirect to login if not authenticated
-};
-
-export const featureFlagGuard: CanMatchFn = (_: Route, __: UrlSegment[]) => {
-  const router = inject(Router);
-
-  if (environment.ALLOW_WEB) {
-    return true; // Allow access
-  }
-
-  // Redirect if feature access is restricted
-  return router.createUrlTree(['/not-found']); // or any fallback route
 };

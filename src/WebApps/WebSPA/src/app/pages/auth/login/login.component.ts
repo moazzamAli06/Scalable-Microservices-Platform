@@ -2,16 +2,17 @@ import { CommonModule } from '@angular/common';
 import { Component, Input } from '@angular/core';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router, RouterModule } from '@angular/router';
+import { environment } from '@env/environment';
 import { ButtonComponent } from '@lib/components/shared/button/button.component';
 import { InputComponent } from '@lib/components/shared/input/input.component';
 import { AuthService, SessionSyncService } from '@lib/services';
+import { SignalrService } from '@lib/services/hubs/signalr.service';
 import { storage } from '@lib/utils';
 import { TranslateModule } from '@ngx-translate/core';
+import { ToastModule } from 'primeng/toast';
+import { catchError, throwError } from 'rxjs';
 import { HeaderComponent } from '../header/header.component';
 import { PageTitleComponent } from '../page-title/page-title.component';
-import { ToastModule } from 'primeng/toast';
-import { SignalrService } from '@lib/services/hubs/signalr.service';
-import { catchError, throwError } from 'rxjs';
 
 @Component({
   standalone: true,
@@ -88,7 +89,11 @@ export class LoginComponent {
             // const returnUrl = this.activatedRoute.snapshot.queryParams['returnUrl'];
             this.sessionSyncService.broadcastLogin();
             // Navigate in current tab
-            this._router.navigate(['/']);
+            if(environment.ALLOW_WEB) {
+              this._router.navigate(['/']);
+            }else{
+              this._router.navigate(['/welcome']);
+            }
           }
           this.isLoading = false;
         },
