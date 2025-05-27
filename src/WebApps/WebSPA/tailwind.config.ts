@@ -48,6 +48,7 @@ export default {
         dangerAlert: '#EFC3C6', //Red
         successAlert: '#C4E2C8', // Green
         infoAlert: '#F3F3F3', // Grey
+        lightBlue: '#E5F2FF', // Light Blue
       },
       fontSize: {
         // override the default 'text-sm'
