@@ -1,14 +1,15 @@
 import { CommonModule } from '@angular/common';
 import { Component } from '@angular/core';
-
+import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
+import { InputComponent } from '@lib/components/shared/input/input.component';
 @Component({
   selector: 'app-broadcast',
   standalone: true,
-  imports: [ CommonModule],
+  imports: [ CommonModule, InputComponent, ReactiveFormsModule],
   templateUrl: './broadcast.component.html',
-  styles: ``
 })
 export class BroadcastComponent {
+  broadcastForm: FormGroup;
   broadcastList = [
     {
       title: 'Big investment, big opportunities',
@@ -32,4 +33,20 @@ export class BroadcastComponent {
       time: '14:45'
     }
   ];
+ constructor(private _fb: FormBuilder) {
+    this.broadcastForm = this._fb.group({
+      title: ['', [Validators.required]],
+      message: ['', [Validators.required]],
+    });
+  }
+
+  onBroadcastSubmit(): void {
+    if (this.broadcastForm.invalid) {
+      this.broadcastForm.markAllAsTouched();
+      return;
+    }
+    
+    // Handle form submission here
+    console.log(this.broadcastForm.value);
+  }
 }
