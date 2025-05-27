@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
 using System.Text.Json;
 using Translation.API.Data;
 using Translation.API.Dtos;
@@ -9,6 +10,7 @@ namespace Translation.API.Controllers
 {
     [Route("api/[controller]")]
     [ApiController]
+    [Authorize]
     public class TranslationsController : Controller
     {
         private readonly JsonStorageService _storageService;
@@ -55,16 +57,12 @@ namespace Translation.API.Controllers
             return Ok(filtered);
         }
 
-        // GET: api/translations/download/{languageCode}
-        [HttpGet("download/{languageCode}")]
-        public async Task<IActionResult> DownloadTranslations(string languageCode)
+        // GET: api/translations/download
+        [HttpGet("download")]
+        public async Task<IActionResult> DownloadTranslations()
         {
             var translations = await _storageService.ReadTranslationsAsync();
-            var filtered = translations
-                .Where(t => t.LanguageCode == languageCode)
-                .ToDictionary(t => t.Key, t => t.Value);
-
-            var nested = NestedJsonConverter.ConvertToNestedStructure(filtered);
+            var nested = NestedJsonConverter.ConvertToNestedStructureByLanguage(translations);
 
             var json = JsonSerializer.Serialize(nested, new JsonSerializerOptions
             {
@@ -72,7 +70,7 @@ namespace Translation.API.Controllers
             });
 
             var bytes = System.Text.Encoding.UTF8.GetBytes(json);
-            return File(bytes, "application/json", $"translations_{languageCode}.json");
+            return File(bytes, "application/json", "translations.json");
         }
 
         // POST: api/translations

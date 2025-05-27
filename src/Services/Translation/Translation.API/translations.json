@@ -1,0 +1,26 @@
+[
+  {
+    "Id": 1,
+    "Key": "VaaP_uWpKc99ARY_I2KTRULbAe5jFi5G4EXjCo_RnBhmBEThQbxg9qSkTVuonnw7LjDbQb4C5pZPtoFB79Pd7L.qJNj9CZo5kKD2uhfgEydmgfAhKsXZkfclEwGwgpYQU_rJQgH9zs7TrXu0XFQ37eTP_wxZGeJm8g39DwnqBuik.THyewjLcM2c64nZrP87KrEO83.7cIfni2yXoxK8UmGCmaaacibiVSxuck1GwIu8uBq3oeshlLUdnh7gu7hVW5MHBrMRN7TCy5BhSBggN7HXfJcJ24.qK9C0KMrAbgneXSGjT41vpxEYVGDrmq3fsxdVgx3Mv78MS59N32MBWTsLZZm75w2maGFJoVLrFksmnhu4Tcf7Bpdhh4exWHjmJ.n0QOudBhZvVGXFCtY5wRrfLPHOA2OlUI5yY.UEOSrWrz.etEnn2sxjsXTy_wvFMyLcMCNvxksXBKlWGL41HDar4zwMthE_.NIrI0WZbLroXgov1EX4pPNMzL547pltpAk5.iyxQaP1ts04GzFeO1TDdF9Rb5nim108ad97Q7rP_hxmTV0RoKfJK2YbLfu_P.Vm25c_Ndv9HLvtEwUT9Xd__BGK1shlFQQfuSrckILqCALwnXyATJyvKbZPE4VvfzX6ICP5Uq4ynurkqOwqHyW.0QbDQ1DtHSVtwTB5QbagPI1ceFcXBNYhQ7jGBMbCc3wxBmP9kKKRDEz8yY61P88mELkMX.YwK9Oyo24d_ZwfKkmTlyi8K2A.FgHJrZhJ3r_O70OgCT6WyRDf_716qZulL_ZaNJ1cyjvYiCjBAwzU5kY.C0eQDtQVoNjhXbgeXjy5iAYYiHvf6keIMOScl05aocXAvalS11b1XEyVpnedL1Soqgey45O2JLd0W6dvlgmGB0wAXTOcmFwLt4g.tR0eLSXpXKHj1OLcTNEOn9W5dpG7wyENBBiRzT38n3kIhZbbIkhdOUA90NYTxNsJJqyIBkmfZ4AgbfSF0JpaeH2OUp66bl",
+    "LanguageCode": "xg-XA",
+    "Value": "string",
+    "CreatedAt": "2025-05-26T12:19:29.2326746Z",
+    "UpdatedAt": "2025-05-26T12:19:29.2326986Z"
+  },
+  {
+    "Id": 2,
+    "Key": "auth.login.title",
+    "LanguageCode": "da",
+    "Value": "Du er ikke logget ind!",
+    "CreatedAt": "2025-05-26T12:20:43.465554Z",
+    "UpdatedAt": "2025-05-26T12:20:43.4655543Z"
+  },
+  {
+    "Id": 3,
+    "Key": "auth.signup.title",
+    "LanguageCode": "da",
+    "Value": "Tilmeld dig",
+    "CreatedAt": "2025-05-26T12:21:13.2805256Z",
+    "UpdatedAt": "2025-05-26T12:21:13.2805259Z"
+  }
+]

@@ -2,25 +2,37 @@
 {
     public class NestedJsonConverter
     {
-        public static Dictionary<string, object> ConvertToNestedStructure(Dictionary<string, string> flatTranslations)
+        public static Dictionary<string, object> ConvertToNestedStructureByLanguage(List<Models.Translation> translations)
         {
             var result = new Dictionary<string, object>();
 
-            foreach (var translation in flatTranslations)
-            {
-                var keys = translation.Key.Split('.');
-                var current = result;
+            // Group translations by language code
+            var byLanguage = translations.GroupBy(t => t.LanguageCode)
+                .ToDictionary(g => g.Key, g => g.ToDictionary(t => t.Key, t => t.Value));
 
-                for (int i = 0; i < keys.Length - 1; i++)
+            foreach (var language in byLanguage)
+            {
+                var languageDict = new Dictionary<string, object>();
+
+                // Convert each language's flat key-value pairs to nested structure
+                foreach (var translation in language.Value)
                 {
-                    if (!current.ContainsKey(keys[i]))
+                    var keys = translation.Key.Split('.');
+                    var current = languageDict;
+
+                    for (int i = 0; i < keys.Length - 1; i++)
                     {
-                        current[keys[i]] = new Dictionary<string, object>();
+                        if (!current.ContainsKey(keys[i]))
+                        {
+                            current[keys[i]] = new Dictionary<string, object>();
+                        }
+                        current = (Dictionary<string, object>)current[keys[i]];
                     }
-                    current = (Dictionary<string, object>)current[keys[i]];
+
+                    current[keys[keys.Length - 1]] = translation.Value;
                 }
 
-                current[keys[keys.Length - 1]] = translation.Value;
+                result[language.Key] = languageDict;
             }
 
             return result;
