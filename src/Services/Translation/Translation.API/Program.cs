@@ -1,7 +1,10 @@
 using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.Extensions.Hosting.Internal;
+using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi.Models;
 using Newtonsoft.Json;
+using StackExchange.Redis;
 using System.Security.Claims;
 using System.Text;
 using Translation.API.Data;
@@ -9,6 +12,38 @@ using Translation.API.Data;
 var builder = WebApplication.CreateBuilder(args);
 // Extract configuration into a separate variable for better readability
 var configuration = builder.Configuration;
+
+var options = new ConfigurationOptions();
+// Retrieve the Redis connection string from the configuration
+if (builder.Environment.IsDevelopment())
+{
+    var redisConnectionString = configuration.GetSection("RedisConnection").Value ?? "localhost:6379";
+    options = ConfigurationOptions.Parse(redisConnectionString);
+}
+else
+{
+    options = new ConfigurationOptions
+    {
+        EndPoints = { string.Format("{0}:{1}", configuration.GetSection("Redis:Host").Value, configuration.GetSection("Redis:Port").Value) },
+        Password = configuration.GetSection("Redis:Password").Value,
+        Ssl = true,
+        SslHost = configuration.GetSection("Redis:Host").Value,
+        AbortOnConnectFail = false,
+        ConnectTimeout = 10000,
+        SyncTimeout = 10000,
+        ConnectRetry = 5,
+        ReconnectRetryPolicy = new ExponentialRetry(5000),
+        ChannelPrefix = RedisChannel.Literal("Promentum")
+    };
+}
+
+builder.Services.AddSingleton<IConnectionMultiplexer>(sp =>
+            ConnectionMultiplexer.Connect(options));
+builder.Services.AddScoped<IDatabase>(provider =>
+{
+    var connectionMultiplexer = provider.GetRequiredService<IConnectionMultiplexer>();
+    return connectionMultiplexer.GetDatabase();
+});
 
 builder.Services.AddAuthentication(options =>
 {
