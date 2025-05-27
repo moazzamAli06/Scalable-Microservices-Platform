@@ -6,7 +6,7 @@ export const environment = {
   production: true,
   //API_BASE_URL: 'http://138.68.125.224:5101',
   API_BASE_URL: 'https://app.promentum.com:5001',
-  ALLOW_WEB: true,
+  ALLOW_WEB: false,
 };
 
 /*
