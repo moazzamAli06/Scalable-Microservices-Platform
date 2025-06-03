@@ -21,6 +21,7 @@ namespace UserManagement.Infrastructure.Extensions
 		{
 			services.AddScoped<IInterestService, InterestService>();
             services.AddScoped<IUserService, UserService>();
+            services.AddHttpClient<ICvrService, CvrService>();
             services.AddScoped<IGroupService, GroupService>();
             services.AddScoped<IIndustryService, IndustryService>();
             services.AddScoped<ICompanyService, CompanyService>();

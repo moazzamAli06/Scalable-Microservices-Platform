@@ -13,11 +13,40 @@ namespace UserManagement.API.Controllers
     {
         private readonly ICompanyService _companyService;
         private readonly ILogger<CompanyController> _logger;
-
-        public CompanyController(ICompanyService companyService, ILogger<CompanyController> logger)
+        private readonly ICvrService _cvrService;
+        public CompanyController(ICompanyService companyService, ILogger<CompanyController> logger, ICvrService cvrService)
         {
             _companyService = companyService;
             _logger = logger;
+            _cvrService = cvrService;
+        }
+        [AllowAnonymous]
+        [HttpGet("verify-cvr/{cvrNumber}")]
+        public async Task<IActionResult> VerifyCvrNumber(string cvrNumber)
+        {
+            _logger.LogInformation("API call: VerifyCvrNumber with CVR: {CvrNumber}", cvrNumber);
+
+            var cvrCompany = await _cvrService.GetCompanyByCvrAsync(cvrNumber);
+            if (cvrCompany == null)
+            {
+                return BadRequest("Invalid or unreachable CVR number");
+            }
+
+            //var existingCompany = await _companyService.GetCompanyByCvrNumberAsync(cvrNumber);
+            //if (existingCompany != null)
+            //{
+            //    return Ok(new
+            //    {
+            //        Message = "CVR verified. Company already exists.",
+            //        Company = existingCompany
+            //    });
+            //}
+
+            return Ok(new
+            {
+                Message = "CVR verified. Company does not exist and can be created.",
+                CvrCompany = cvrCompany
+            });
         }
 
         [HttpGet]
