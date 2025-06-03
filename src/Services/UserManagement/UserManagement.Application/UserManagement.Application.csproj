@@ -11,4 +11,8 @@
     <ProjectReference Include="..\UserManagement.Persistence\UserManagement.Persistence.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <Folder Include="Common\Models\BusinessPartner\" />
+  </ItemGroup>
+
 </Project>

@@ -3,9 +3,8 @@ using Microsoft.AspNetCore.Mvc;
 using Promentum.Shared.Common.Constant;
 using Promentum.Shared.Common.Contract;
 using UserManagement.Application.Common.Contracts;
-using UserManagement.Application.Common.Dtos;
-using UserManagement.Application.Common.Dtos.Request;
-using UserManagement.Application.Common.Dtos.Response;
+using UserManagement.Application.Common.Models.Request.User;
+using UserManagement.Application.Common.Models.User;
 
 namespace UserManagement.API.Controllers
 {

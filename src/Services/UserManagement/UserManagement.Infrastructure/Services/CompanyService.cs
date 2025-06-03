@@ -7,16 +7,16 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 using UserManagement.Application.Common.Contracts;
-using UserManagement.Application.Common.Dtos.Response;
-using UserManagement.Application.Common.Dtos;
 using UserManagement.Domain.Entities;
 using UserManagement.Persistence;
 using Microsoft.EntityFrameworkCore;
-using UserManagement.Application.Common.Dtos.Request;
 using Microsoft.AspNetCore.Http;
 using Promentum.Shared.Common.Contract;
 using Promentum.Shared.Settings;
 using Promentum.Shared.Common.Constant;
+using UserManagement.Application.Common.Models.Request.Company;
+using UserManagement.Application.Common;
+using UserManagement.Application.Common.Models.Response.Company;
 
 namespace UserManagement.Infrastructure.Services
 {
@@ -266,7 +266,7 @@ namespace UserManagement.Infrastructure.Services
                 company.Description = model.Description;
                 company.Zipcode = model.Zipcode;
                 company.WebsiteUrl = model.WebsiteUrl;
-                company.CompanyType = model.CompanyType == Application.Common.Dtos.CompanyType.Business ? Domain.Entities.CompanyType.Business : Domain.Entities.CompanyType.Holding;
+                company.CompanyType = model.CompanyType == Application.Common.Models.Company.CompanyType.Business ? Domain.Entities.CompanyType.Business : Domain.Entities.CompanyType.Holding;
                 company.ModifiedBy = model.UserId;
                 company.ModifiedOn = DateTime.UtcNow;
                 company.IsActive = model.IsActive;

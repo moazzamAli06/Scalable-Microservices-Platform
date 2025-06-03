@@ -7,8 +7,6 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 using UserManagement.Application.Common.Contracts;
-using UserManagement.Application.Common.Dtos.Response;
-using UserManagement.Application.Common.Dtos;
 using UserManagement.Domain.Entities;
 using UserManagement.Persistence;
 using Microsoft.EntityFrameworkCore;
@@ -17,6 +15,9 @@ using UserManagement.Infrastructure.IntegrationEvents.Events;
 using Microsoft.AspNetCore.Http;
 using Promentum.Shared.Common.Contract;
 using Promentum.Shared.Settings;
+using UserManagement.Application.Common.Models.User;
+using UserManagement.Application.Common;
+using UserManagement.Application.Common.Models.UserInterest;
 
 namespace UserManagement.Infrastructure.Services
 {
