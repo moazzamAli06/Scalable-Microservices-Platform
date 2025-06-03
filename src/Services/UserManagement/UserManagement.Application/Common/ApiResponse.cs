@@ -4,7 +4,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace UserManagement.Application.Common.Dtos.Response
+namespace UserManagement.Application.Common
 {
     public class ApiResponse<T>
     {

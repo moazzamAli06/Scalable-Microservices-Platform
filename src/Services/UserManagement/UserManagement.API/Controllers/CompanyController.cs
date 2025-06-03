@@ -2,8 +2,7 @@
 using Microsoft.AspNetCore.Mvc;
 using Promentum.Shared.Common.Exceptions;
 using UserManagement.Application.Common.Contracts;
-using UserManagement.Application.Common.Dtos;
-using UserManagement.Application.Common.Dtos.Request;
+using UserManagement.Application.Common.Models.Request.Company;
 
 namespace UserManagement.API.Controllers
 {

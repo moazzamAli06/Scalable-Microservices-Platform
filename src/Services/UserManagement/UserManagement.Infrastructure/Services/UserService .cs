@@ -11,10 +11,11 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using UserManagement.Application.Common;
 using UserManagement.Application.Common.Contracts;
-using UserManagement.Application.Common.Dtos;
-using UserManagement.Application.Common.Dtos.Request;
-using UserManagement.Application.Common.Dtos.Response;
+using UserManagement.Application.Common.Models.Request.User;
+using UserManagement.Application.Common.Models.Response.User;
+using UserManagement.Application.Common.Models.User;
 using UserManagement.Domain.Entities;
 using UserManagement.Infrastructure.IntegrationEvents;
 using UserManagement.Infrastructure.IntegrationEvents.Events;
@@ -283,7 +284,7 @@ namespace UserManagement.Infrastructure.Services
                 throw new ApiException(ResponseMessages.ErrorUpdatingUser, 500);
             }
         }
-        public async Task<ApiResponse<bool>> UpdateSensitiveProfileFieldVisbility(Guid userId, SensitiveProfileFields sensitiveProfileFields, Application.Common.Dtos.Visibility status)
+        public async Task<ApiResponse<bool>> UpdateSensitiveProfileFieldVisbility(Guid userId, SensitiveProfileFields sensitiveProfileFields, Application.Common.Models.User.Visibility status)
         {
             try
             {

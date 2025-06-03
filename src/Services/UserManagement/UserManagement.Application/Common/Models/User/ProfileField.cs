@@ -4,7 +4,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace UserManagement.Application.Common.Dtos.Request
+namespace UserManagement.Application.Common.Models.User
 {
     public class ProfileField
     {
