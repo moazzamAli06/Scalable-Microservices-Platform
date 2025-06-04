@@ -13,6 +13,7 @@ namespace UserManagement.Application.Common.Contracts
     {
         Task<PagedResponse<CompanyResponse>> GetCompaniesAsync(int pageNumber, int pageSize);
         Task<ApiResponse<CompanyResponse>> GetCompanyByIdAsync(Guid id);
+        Task<ApiResponse<CompanyResponse>> GetCompanyByCvrNumberAsync(string cvrNumber);
         Task<ApiResponse<CompanyResponse>> GetCompanyByNameAsync(string companyName);
         Task<ApiResponse<List<CompanyResponse>>> GetUserCompaniesAsync(Guid userId);
         Task<bool> IsCompanyExist(string companyName);

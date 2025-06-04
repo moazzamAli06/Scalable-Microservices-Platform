@@ -10,8 +10,14 @@ namespace UserManagement.Application.Common.Models.AssociatedUser
 {
     public class AssociatedUserDto
     {
+        public Guid Id { get; set; }
         public Guid UserId { get; set; }
         public Guid CompanyId { get; set; }
+        public Guid? CreatedBy { get; set; }
+        public DateTimeOffset? CreatedOn { get; set; }
+        public Guid? ModifiedBy { get; set; }
+        public DateTimeOffset? ModifiedOn { get; set; }
+        public bool IsDeleted { get; set; } = false;
         public AssociatedUserType AssociatedUserType { get; set; }
     }
 }
