@@ -28,9 +28,14 @@ namespace UserManagement.Infrastructure.Services
         {
             try
             {
-                var url = $"http://cvrapi.dk/api?search={cvrNumber}&country=dk";
+                var url = $"https://cvrapi.dk/api?search={cvrNumber}&country=dk"; // Use HTTPS
 
-                var response = await _httpClient.GetAsync(url);
+                var request = new HttpRequestMessage(HttpMethod.Get, url);
+
+                // Set the required User-Agent header
+                request.Headers.UserAgent.ParseAdd("PromentumPlatform/1.0 (contact@promentum.com)");
+
+                var response = await _httpClient.SendAsync(request);
                 if (!response.IsSuccessStatusCode)
                 {
                     _logger.LogWarning("CVR API returned non-success status: {StatusCode}", response.StatusCode);
@@ -40,7 +45,7 @@ namespace UserManagement.Infrastructure.Services
                 var content = await response.Content.ReadAsStringAsync();
                 return JsonSerializer.Deserialize<CvrCompanyInfo>(content, new JsonSerializerOptions
                 {
-                    PropertyNameCaseInsensitive = true
+                    PropertyNameCaseInsensitive = false
                 });
             }
             catch (Exception ex)

@@ -161,6 +161,7 @@ namespace UserManagement.Application.Common.Mapping
                 .ReverseMap();
 
             CreateMap<UserManagement.Domain.Entities.BroadcastMessage, BroadcastMessageDto>()
+                .ForMember(des => des.Id, opt => opt.MapFrom(src => src.Id))
                 .ForMember(des => des.Title, opt => opt.MapFrom(src => src.Title))
                 .ForMember(des => des.CompanyId, opt => opt.MapFrom(src => src.CompanyId))
                 .ForMember(des => des.CreatedBy, opt => opt.MapFrom(src => src.CreatedBy))
@@ -169,6 +170,7 @@ namespace UserManagement.Application.Common.Mapping
                 .ReverseMap();
 
             CreateMap<BroadcastMessageDto, UserManagement.Domain.Entities.BroadcastMessage>()
+                .ForMember(des => des.Id, opt => opt.MapFrom(src => src.Id))
                 .ForMember(des => des.Title, opt => opt.MapFrom(src => src.Title))
                 .ForMember(des => des.CompanyId, opt => opt.MapFrom(src => src.CompanyId))
                 .ForMember(des => des.CreatedBy, opt => opt.MapFrom(src => src.CreatedBy))
@@ -177,13 +179,25 @@ namespace UserManagement.Application.Common.Mapping
                 .ReverseMap();
 
             CreateMap<AssociatedUserDto, UserManagement.Domain.Entities.AssociatedUser>()
+                .ForMember(des => des.Id, opt => opt.MapFrom(src => src.Id))
                 .ForMember(des => des.CompanyId, opt => opt.MapFrom(src => src.CompanyId))
+                .ForMember(des => des.CreatedBy, opt => opt.MapFrom(src => src.CreatedBy))
+                .ForMember(des => des.CreatedOn, opt => opt.MapFrom(src => src.CreatedOn))
+                .ForMember(des => des.ModifiedBy, opt => opt.MapFrom(src => src.ModifiedBy))
+                .ForMember(des => des.ModifiedOn, opt => opt.MapFrom(src => src.ModifiedOn))
+                .ForMember(des => des.IsDeleted, opt => opt.MapFrom(src => src.IsDeleted))
                 .ForMember(des => des.AssociatedUserType, opt => opt.MapFrom(src => src.AssociatedUserType))
                 .ForMember(des => des.UserId, opt => opt.MapFrom(src => src.UserId))
                 .ReverseMap();
 
             CreateMap<UserManagement.Domain.Entities.AssociatedUser, AssociatedUserDto>()
+                .ForMember(des => des.Id, opt => opt.MapFrom(src => src.Id))
                 .ForMember(des => des.CompanyId, opt => opt.MapFrom(src => src.CompanyId))
+                .ForMember(des => des.CreatedBy, opt => opt.MapFrom(src => src.CreatedBy))
+                .ForMember(des => des.CreatedOn, opt => opt.MapFrom(src => src.CreatedOn))
+                .ForMember(des => des.ModifiedBy, opt => opt.MapFrom(src => src.ModifiedBy))
+                .ForMember(des => des.ModifiedOn, opt => opt.MapFrom(src => src.ModifiedOn))
+                .ForMember(des => des.IsDeleted, opt => opt.MapFrom(src => src.IsDeleted))
                 .ForMember(des => des.AssociatedUserType, opt => opt.MapFrom(src => src.AssociatedUserType))
                 .ForMember(des => des.UserId, opt => opt.MapFrom(src => src.UserId))
                 .ReverseMap();

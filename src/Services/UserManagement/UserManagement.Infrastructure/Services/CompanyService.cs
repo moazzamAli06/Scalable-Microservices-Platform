@@ -59,7 +59,7 @@ namespace UserManagement.Infrastructure.Services
             try
             {
                 _logger.LogInformation($"Getting company with ID {id}");
-                var company = await _context.Companies.Include(x => x.CompanyIndustries).ThenInclude(x => x.CompanyServices).FirstOrDefaultAsync(x => x.Id == id);
+                var company = await _context.Companies.Include(x => x.CompanyIndustries).ThenInclude(x => x.CompanyServices).Include(x => x.AssociatedUsers).FirstOrDefaultAsync(x => x.Id == id);
                 if (company == null)
                 {
                     _logger.LogWarning($"Company with ID {id} not found");
@@ -76,6 +76,31 @@ namespace UserManagement.Infrastructure.Services
             catch (Exception ex)
             {
                 _logger.LogError($"Error occurred while getting company with ID {id}: {ex.Message}");
+                throw new ApiException(ResponseMessages.ErrorGetCompany, 500);
+            }
+        }
+        public async Task<ApiResponse<CompanyResponse>> GetCompanyByCvrNumberAsync(string cvrNumber)
+        {
+            try
+            {
+                _logger.LogInformation($"Getting company using cvr number {cvrNumber}");
+                var company = await _context.Companies.Include(x => x.CompanyIndustries).ThenInclude(x => x.CompanyServices).Include(x => x.AssociatedUsers).FirstOrDefaultAsync(x => x.CvrNumber == cvrNumber);
+                if (company == null)
+                {
+                    _logger.LogWarning($"Company with cvr_number {cvrNumber} not found");
+                    throw new ApiException(ResponseMessages.ErrorCompanyNotFound, 404);
+                }
+
+                var response = _mapper.Map<CompanyResponse>(company);
+                return new ApiResponse<CompanyResponse>(true, ResponseMessages.CompanyGetSuccessfully, response);
+            }
+            catch (ApiException ex)
+            {
+                throw ex; // Already handled
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError($"Error occurred while getting company with cvr_number {cvrNumber}: {ex.Message}");
                 throw new ApiException(ResponseMessages.ErrorGetCompany, 500);
             }
         }
