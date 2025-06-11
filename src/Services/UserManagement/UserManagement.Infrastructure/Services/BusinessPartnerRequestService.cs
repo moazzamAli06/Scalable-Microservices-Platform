@@ -7,16 +7,17 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 using UserManagement.Application.Common.Contracts;
-using UserManagement.Application.Common.Dtos.Response;
-using UserManagement.Application.Common.Dtos;
 using UserManagement.Domain.Entities;
 using UserManagement.Persistence;
 using Microsoft.EntityFrameworkCore;
 using AutoMapper.QueryableExtensions;
+using UserManagement.Application.Common.Models.User;
+using UserManagement.Application.Common;
+using UserManagement.Application.Common.Models.Request.BusinessPartner;
 
 namespace UserManagement.Infrastructure.Services
 {
-    public class BusinessPartnerRequestService : Application.Common.Contracts.IBusinessPartnerRequestService
+    public class BusinessPartnerRequestService : IBusinessPartnerRequestService
     {
         private readonly UserManagementDbContext _context;
         private readonly IMapper _mapper;

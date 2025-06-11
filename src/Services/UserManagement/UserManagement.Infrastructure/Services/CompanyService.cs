@@ -7,16 +7,16 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 using UserManagement.Application.Common.Contracts;
-using UserManagement.Application.Common.Dtos.Response;
-using UserManagement.Application.Common.Dtos;
 using UserManagement.Domain.Entities;
 using UserManagement.Persistence;
 using Microsoft.EntityFrameworkCore;
-using UserManagement.Application.Common.Dtos.Request;
 using Microsoft.AspNetCore.Http;
 using Promentum.Shared.Common.Contract;
 using Promentum.Shared.Settings;
 using Promentum.Shared.Common.Constant;
+using UserManagement.Application.Common.Models.Request.Company;
+using UserManagement.Application.Common;
+using UserManagement.Application.Common.Models.Response.Company;
 
 namespace UserManagement.Infrastructure.Services
 {
@@ -59,7 +59,7 @@ namespace UserManagement.Infrastructure.Services
             try
             {
                 _logger.LogInformation($"Getting company with ID {id}");
-                var company = await _context.Companies.Include(x => x.CompanyIndustries).ThenInclude(x => x.CompanyServices).FirstOrDefaultAsync(x => x.Id == id);
+                var company = await _context.Companies.Include(x => x.CompanyIndustries).ThenInclude(x => x.CompanyServices).Include(x => x.AssociatedUsers).FirstOrDefaultAsync(x => x.Id == id);
                 if (company == null)
                 {
                     _logger.LogWarning($"Company with ID {id} not found");
@@ -76,6 +76,31 @@ namespace UserManagement.Infrastructure.Services
             catch (Exception ex)
             {
                 _logger.LogError($"Error occurred while getting company with ID {id}: {ex.Message}");
+                throw new ApiException(ResponseMessages.ErrorGetCompany, 500);
+            }
+        }
+        public async Task<ApiResponse<CompanyResponse>> GetCompanyByCvrNumberAsync(string cvrNumber)
+        {
+            try
+            {
+                _logger.LogInformation($"Getting company using cvr number {cvrNumber}");
+                var company = await _context.Companies.Include(x => x.CompanyIndustries).ThenInclude(x => x.CompanyServices).Include(x => x.AssociatedUsers).FirstOrDefaultAsync(x => x.CvrNumber == cvrNumber);
+                if (company == null)
+                {
+                    _logger.LogWarning($"Company with cvr_number {cvrNumber} not found");
+                    return null;
+                }
+
+                var response = _mapper.Map<CompanyResponse>(company);
+                return new ApiResponse<CompanyResponse>(true, ResponseMessages.CompanyGetSuccessfully, response);
+            }
+            catch (ApiException ex)
+            {
+                throw ex; // Already handled
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError($"Error occurred while getting company with cvr_number {cvrNumber}: {ex.Message}");
                 throw new ApiException(ResponseMessages.ErrorGetCompany, 500);
             }
         }
@@ -266,7 +291,7 @@ namespace UserManagement.Infrastructure.Services
                 company.Description = model.Description;
                 company.Zipcode = model.Zipcode;
                 company.WebsiteUrl = model.WebsiteUrl;
-                company.CompanyType = model.CompanyType == Application.Common.Dtos.CompanyType.Business ? Domain.Entities.CompanyType.Business : Domain.Entities.CompanyType.Holding;
+                company.CompanyType = model.CompanyType == Application.Common.Models.Company.CompanyType.Business ? Domain.Entities.CompanyType.Business : Domain.Entities.CompanyType.Holding;
                 company.ModifiedBy = model.UserId;
                 company.ModifiedOn = DateTime.UtcNow;
                 company.IsActive = model.IsActive;

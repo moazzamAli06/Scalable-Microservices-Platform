@@ -27,6 +27,8 @@ namespace UserManagement.Persistence
         public DbSet<Industry> Industry { get; set; }
         public DbSet<Service> Services { get; set; }
         public DbSet<Group> Groups { get; set; }
+        public DbSet<AssociatedUser> AssociatedUsers { get; set; }
+        public DbSet<BroadcastMessage> BroadcastMessages { get; set; }
         public DbSet<BusinessPartnerRequest> BusinessPartnerRequests { get; set; }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)

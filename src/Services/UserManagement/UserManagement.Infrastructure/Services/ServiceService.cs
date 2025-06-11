@@ -7,11 +7,12 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 using UserManagement.Application.Common.Contracts;
-using UserManagement.Application.Common.Dtos.Response;
-using UserManagement.Application.Common.Dtos;
 using UserManagement.Persistence;
 using Microsoft.EntityFrameworkCore;
 using UserManagement.Domain.Entities;
+using UserManagement.Application.Common.Models.User;
+using UserManagement.Application.Common;
+using UserManagement.Application.Common.Models.Service;
 
 namespace UserManagement.Infrastructure.Services
 {

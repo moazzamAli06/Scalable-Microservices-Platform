@@ -2,8 +2,9 @@
 using Microsoft.AspNetCore.Mvc;
 using Promentum.Shared.Common.Exceptions;
 using UserManagement.Application.Common.Contracts;
-using UserManagement.Application.Common.Dtos;
-using UserManagement.Application.Common.Dtos.Request;
+using UserManagement.Application.Common.Models.AssociatedUser;
+using UserManagement.Application.Common.Models.Request.Company;
+using UserManagement.Domain.Entities;
 
 namespace UserManagement.API.Controllers
 {
@@ -13,12 +14,45 @@ namespace UserManagement.API.Controllers
     public class CompanyController : ControllerBase
     {
         private readonly ICompanyService _companyService;
+        private readonly IAssociatedUserService _associatedUserService;
         private readonly ILogger<CompanyController> _logger;
-
-        public CompanyController(ICompanyService companyService, ILogger<CompanyController> logger)
+        private readonly ICvrService _cvrService;
+        public CompanyController(ICompanyService companyService,
+            IAssociatedUserService associatedUserService,
+            ILogger<CompanyController> logger, ICvrService cvrService)
         {
             _companyService = companyService;
             _logger = logger;
+            _cvrService = cvrService;
+            _associatedUserService = associatedUserService;
+        }
+        [AllowAnonymous]
+        [HttpGet("verify-cvr/{cvrNumber}")]
+        public async Task<IActionResult> VerifyCvrNumber(string cvrNumber)
+        {
+            _logger.LogInformation("API call: VerifyCvrNumber with CVR: {CvrNumber}", cvrNumber);
+
+            var cvrCompany = await _cvrService.GetCompanyByCvrAsync(cvrNumber);
+            if (cvrCompany == null)
+            {
+                return BadRequest("Invalid or unreachable CVR number");
+            }
+
+            var existingCompany = await _companyService.GetCompanyByCvrNumberAsync(cvrNumber);
+            if (existingCompany != null)
+            {
+                return Ok(new
+                {
+                    Message = "CVR verified. Company already exists.",
+                    Company = existingCompany
+                });
+            }
+
+            return Ok(new
+            {
+                Message = "CVR verified. Company does not exist and can be created.",
+                CvrCompany = cvrCompany
+            });
         }
 
         [HttpGet]
@@ -72,22 +106,72 @@ namespace UserManagement.API.Controllers
                 return BadRequest(ModelState);
             }
 
-            _logger.LogInformation("API call: CreateCompany with Name: {CompanyName}", model.Name);
+            _logger.LogInformation("API call: CreateCompany with Name: {CompanyName}, CVR: {CvrNumber}", model.Name, model.CvrNumber);
 
-            if(await _companyService.IsCompanyExist(model.Name))
+            // 1. Validate CVR
+            var cvrCompany = await _cvrService.GetCompanyByCvrAsync(model.CvrNumber);
+            if (cvrCompany == null)
             {
-                return BadRequest("Company already exist");
+                _logger.LogWarning("Invalid or unreachable CVR number: {CvrNumber}", model.CvrNumber);
+                return BadRequest("Invalid or unreachable CVR number.");
             }
 
-            var result = await _companyService.CreateCompanyAsync(model);
-
-            if (!result.Success)
+            // 2. Check if company already exists by CVR
+            var existingCompany = await _companyService.GetCompanyByCvrNumberAsync(model.CvrNumber);
+            if (existingCompany != null && existingCompany.Success == true)
             {
-                _logger.LogWarning("CreateCompany failed for Name: {CompanyName}, Reason: {Reason}", model.Name, result.Message);
-                return BadRequest(result.Message);
+                // 3. Join as a Member
+                var associationResult = await _associatedUserService.AddAssociatedUserAsync(new AssociatedUserDto
+                {
+                    UserId = model.UserId,
+                    CompanyId = existingCompany.Data.Id,
+                    AssociatedUserType = AssociatedUserType.Member,
+                    CreatedOn = DateTimeOffset.UtcNow,
+                    CreatedBy = model.UserId,
+                });
+
+                if (!associationResult.Success)
+                {
+                    return BadRequest(associationResult.Message);
+                }
+
+                return Ok(new
+                {
+                    Message = "Company already exists. User added as a member.",
+                    Company = existingCompany
+                });
             }
 
-            return CreatedAtAction(nameof(GetCompany), new { id = result.Data.Id }, result);
+            // 4. Create new company
+            var createResult = await _companyService.CreateCompanyAsync(model);
+            if (!createResult.Success)
+            {
+                _logger.LogWarning("Company creation failed: {Reason}", createResult.Message);
+                return BadRequest(createResult.Message);
+            }
+
+            // 5. Add user as Admin (Owner)
+            var newCompanyId = createResult.Data.Id;
+            var ownerAssociation = await _associatedUserService.AddAssociatedUserAsync(new AssociatedUserDto
+            {
+                UserId = model.UserId,
+                CompanyId = newCompanyId,
+                AssociatedUserType = AssociatedUserType.Admin,
+                CreatedOn = DateTimeOffset.UtcNow,
+                CreatedBy = model.UserId,
+            });
+
+            if (!ownerAssociation.Success)
+            {
+                _logger.LogWarning("Company created but failed to associate user as admin");
+                return StatusCode(500, "Company created but failed to associate user as admin");
+            }
+
+            return CreatedAtAction(nameof(GetCompany), new { id = newCompanyId }, new
+            {
+                Message = "Company created and user added as owner.",
+                Company = createResult.Data
+            });
         }
 
         [HttpPut("{id:guid}")]

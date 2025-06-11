@@ -3,10 +3,9 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
-using UserManagement.Application.Common.Dtos.Response;
-using UserManagement.Application.Common.Dtos;
-using UserManagement.Application.Common.Dtos.Request;
 using Microsoft.AspNetCore.Http;
+using UserManagement.Application.Common.Models.Request.Company;
+using UserManagement.Application.Common.Models.Response.Company;
 
 namespace UserManagement.Application.Common.Contracts
 {
@@ -14,6 +13,7 @@ namespace UserManagement.Application.Common.Contracts
     {
         Task<PagedResponse<CompanyResponse>> GetCompaniesAsync(int pageNumber, int pageSize);
         Task<ApiResponse<CompanyResponse>> GetCompanyByIdAsync(Guid id);
+        Task<ApiResponse<CompanyResponse>> GetCompanyByCvrNumberAsync(string cvrNumber);
         Task<ApiResponse<CompanyResponse>> GetCompanyByNameAsync(string companyName);
         Task<ApiResponse<List<CompanyResponse>>> GetUserCompaniesAsync(Guid userId);
         Task<bool> IsCompanyExist(string companyName);
