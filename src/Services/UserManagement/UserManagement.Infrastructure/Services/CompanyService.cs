@@ -88,7 +88,7 @@ namespace UserManagement.Infrastructure.Services
                 if (company == null)
                 {
                     _logger.LogWarning($"Company with cvr_number {cvrNumber} not found");
-                    throw new ApiException(ResponseMessages.ErrorCompanyNotFound, 404);
+                    return null;
                 }
 
                 var response = _mapper.Map<CompanyResponse>(company);

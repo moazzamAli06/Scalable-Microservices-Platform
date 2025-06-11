@@ -8,10 +8,11 @@
       [titleClass]="'md:text-2xl text-xl'"
       class="max-w-[500px]"
     >
-      {{ 'auth.signup.description.content' | translate : { plan: planToDisplay ? planToDisplay : '', price: '2.500' } }}
+      <!-- {{ 'auth.signup.description.content' | translate : { plan: planToDisplay ? planToDisplay : '', price: '2.500' } }}
       <a href="{{ 'auth.signup.description.buttonUrl' | translate }}" class="text-primary underline">{{
         'auth.signup.description.button' | translate
-      }}</a>
+      }}</a> -->
+      {{ 'auth.signup.description.content' | translate : { plan: planToDisplay ? planToDisplay : ''} }}
     </app-auth-page-title>
     }@else {
     <app-auth-page-title [title]="'auth.interests.title' | translate">

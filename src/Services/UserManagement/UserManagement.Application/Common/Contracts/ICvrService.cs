@@ -9,6 +9,6 @@ namespace UserManagement.Application.Common.Contracts
 {
     public interface ICvrService
     {
-        Task<CvrCompanyInfo?> GetCompanyByCvrAsync(string cvrNumber);
+        Task<ApiResult?> GetCompanyByCvrAsync(string cvrNumber);
     }
 }
