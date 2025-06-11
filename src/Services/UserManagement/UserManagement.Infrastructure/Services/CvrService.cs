@@ -1,5 +1,6 @@
 ﻿using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
+using Org.BouncyCastle.Asn1.Ocsp;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -24,7 +25,7 @@ namespace UserManagement.Infrastructure.Services
             _logger = logger;
         }
 
-        public async Task<CvrCompanyInfo?> GetCompanyByCvrAsync(string cvrNumber)
+        public async Task<ApiResult?> GetCompanyByCvrAsync(string cvrNumber)
         {
             try
             {
@@ -33,7 +34,8 @@ namespace UserManagement.Infrastructure.Services
                 var request = new HttpRequestMessage(HttpMethod.Get, url);
 
                 // Set the required User-Agent header
-                request.Headers.UserAgent.ParseAdd("PromentumPlatform/1.0 (contact@promentum.com)");
+                //[Promentum] - [CVR API] - [Amer Ramzan] - [+45 40282012]
+                request.Headers.UserAgent.ParseAdd("Promentum - CVR API - AmirRamzan");
 
                 var response = await _httpClient.SendAsync(request);
                 if (!response.IsSuccessStatusCode)
@@ -43,10 +45,12 @@ namespace UserManagement.Infrastructure.Services
                 }
 
                 var content = await response.Content.ReadAsStringAsync();
-                return JsonSerializer.Deserialize<CvrCompanyInfo>(content, new JsonSerializerOptions
-                {
-                    PropertyNameCaseInsensitive = false
-                });
+                //return JsonSerializer.Deserialize<ApiResult>(content, new JsonSerializerOptions
+                //{
+                //    PropertyNameCaseInsensitive = false
+                //});
+
+                return JsonSerializer.Deserialize<ApiResult>(content, new JsonSerializerOptions { PropertyNameCaseInsensitive = true }); ;
             }
             catch (Exception ex)
             {
