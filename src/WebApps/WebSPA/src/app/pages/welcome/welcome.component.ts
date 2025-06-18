@@ -12,9 +12,10 @@ export class WelcomeComponent implements OnInit {
   name: string = 'Guest'; // Default fallback
 
   ngOnInit() {
-    this.loadUserName();
+    this.loadUserName(); 
   }
 
+  
   loadUserName() {
      const userName = storage.getUserName();
     if (userName) {
