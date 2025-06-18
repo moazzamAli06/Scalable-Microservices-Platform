@@ -10,6 +10,7 @@ namespace UserManagement.Domain.Entities
     public class Company:BaseEntity
     {
         public Guid UserId { get; set; }
+        public string CvrNumber { get; set; }
         public string? Email { get; set; }
         public string? PhoneNumber { get; set; }
         public string? Name { get; set; }
@@ -26,6 +27,8 @@ namespace UserManagement.Domain.Entities
         [ForeignKey(nameof(UserId))]
         public virtual User User { get; set; }
         public virtual ICollection<CompanyIndustry> CompanyIndustries { get; set; }
+        public virtual ICollection<AssociatedUser> AssociatedUsers { get; set; }
+        public virtual ICollection<BroadcastMessage> BroadcastMessages { get; set; }
     }
 
     public enum CompanyType

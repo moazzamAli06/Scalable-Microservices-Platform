@@ -31,6 +31,13 @@ export class BroadcastComponent {
         'Stocks rallied strongly today amid optimism over economic data. Investors are encouraged by signs of growth.',
       date: '5 September',
       time: '14:45'
+    },
+    {
+      title: 'Market Update',
+      message:
+        'Stocks rallied strongly today amid optimism over economic data. Investors are encouraged by signs of growth.',
+      date: '5 September',
+      time: '14:45'
     }
   ];
  constructor(private _fb: FormBuilder) {

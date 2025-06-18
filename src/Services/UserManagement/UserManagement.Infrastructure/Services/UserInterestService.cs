@@ -7,9 +7,10 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using UserManagement.Application.Common;
 using UserManagement.Application.Common.Contracts;
-using UserManagement.Application.Common.Dtos;
-using UserManagement.Application.Common.Dtos.Response;
+using UserManagement.Application.Common.Models.User;
+using UserManagement.Application.Common.Models.UserInterest;
 using UserManagement.Domain.Entities;
 using UserManagement.Persistence;
 

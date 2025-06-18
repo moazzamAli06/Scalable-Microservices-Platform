@@ -1,0 +1,13 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "com.app.promentum",
+      "package_name": "com.app.promentum",
+      "sha256_cert_fingerprints": [
+        "9B:54:41:C9:8D:AD:41:2A:B3:CA:29:9E:A0:9A:E2:93:E0:3F:C7:7A:60:F9:1A:59:4B:EE:83:38:8E:03:03:E4" // Use keytool to get this from your keystore
+      ]
+    }
+  }
+]
+

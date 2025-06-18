@@ -4,8 +4,8 @@
 
 export const environment = {
   production: true,
-  apiUrl: 'http://localhost:3000/api/v1',
-  API_BASE_URL: 'https://144.126.245.70:5001',
+  //API_BASE_URL: 'http://138.68.125.224:5101',
+  API_BASE_URL: 'https://app.promentum.com:5001',
   ALLOW_WEB: false,
 };
 
