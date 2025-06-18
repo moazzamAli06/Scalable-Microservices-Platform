@@ -67,7 +67,7 @@ namespace UserManagement.Persistence.Data.Migrations.Application
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uuid");
 
-                    b.Property<Guid>("CompanyId")
+                    b.Property<Guid?>("CompanyId")
                         .HasColumnType("uuid");
 
                     b.Property<Guid?>("CreatedBy")
@@ -75,6 +75,33 @@ namespace UserManagement.Persistence.Data.Migrations.Application
 
                     b.Property<DateTimeOffset?>("CreatedOn")
                         .HasColumnType("timestamp with time zone");
+
+                    b.Property<bool>("IsAdvanced")
+                        .HasColumnType("boolean");
+
+                    b.Property<bool>("IsAdvisor")
+                        .HasColumnType("boolean");
+
+                    b.Property<bool>("IsEntrepreneur")
+                        .HasColumnType("boolean");
+
+                    b.Property<bool>("IsFreemium")
+                        .HasColumnType("boolean");
+
+                    b.Property<bool>("IsIntensive")
+                        .HasColumnType("boolean");
+
+                    b.Property<bool>("IsInvestor")
+                        .HasColumnType("boolean");
+
+                    b.Property<bool>("IsMobileUser")
+                        .HasColumnType("boolean");
+
+                    b.Property<bool>("IsPremium")
+                        .HasColumnType("boolean");
+
+                    b.Property<bool>("IsStarter")
+                        .HasColumnType("boolean");
 
                     b.Property<string>("Message")
                         .HasColumnType("text");
@@ -448,9 +475,7 @@ namespace UserManagement.Persistence.Data.Migrations.Application
                 {
                     b.HasOne("UserManagement.Domain.Entities.Company", "Company")
                         .WithMany("BroadcastMessages")
-                        .HasForeignKey("CompanyId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
+                        .HasForeignKey("CompanyId");
 
                     b.Navigation("Company");
                 });

@@ -23,7 +23,7 @@ namespace UserManagement.Infrastructure.Extensions
             services.AddScoped<IUserService, UserService>();
             services.AddHttpClient<ICvrService, CvrService>();
             services.AddHttpClient<IAssociatedUserService, AssociatedUserService>();
-            services.AddHttpClient<IBroadcastMessageService, BroadcastMessageService>();
+            services.AddScoped<IBroadcastMessageService, BroadcastMessageService>();
             services.AddScoped<IGroupService, GroupService>();
             services.AddScoped<IIndustryService, IndustryService>();
             services.AddScoped<ICompanyService, CompanyService>();
