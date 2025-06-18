@@ -1,0 +1,139 @@
+<h5 class="mb-2 font-semibold text-primary">New onboarded users</h5>
+
+<div class="rounded-lg bg-white p-3">
+  <div class="mb-2 flex flex-row-reverse text-primary">
+    <a [routerLink]="'/settings/network'" class="flex items-center">
+      <div class="mr-2 text-sm font-semibold">Explore all</div>
+      <svg xmlns="http://www.w3.org/2000/svg" width="19" height="12.55" viewBox="0 0 19 12.55">
+        <g id="_022__arrow2_right" data-name="022__arrow2_right" transform="translate(-12.9 -15.55)">
+          <g id="Group_123" data-name="Group 123" transform="translate(12.9 15.55)">
+            <g id="Group_122" data-name="Group 122">
+              <g id="Group_120" data-name="Group 120" transform="translate(12.55)">
+                <path
+                  id="Path_1670"
+                  data-name="Path 1670"
+                  d="M22.621,28.1a.843.843,0,0,1-.561-.14.678.678,0,0,1,0-.982l4.627-4.627a.678.678,0,0,0,0-.982L22.06,16.742a.694.694,0,1,1,.982-.982l4.627,4.627a2.033,2.033,0,0,1,0,2.945l-4.627,4.627C23.042,28.1,22.9,28.1,22.621,28.1Z"
+                  transform="translate(-21.85 -15.55)"
+                  fill="#204c93"
+                />
+              </g>
+              <g id="Group_121" data-name="Group 121" transform="translate(0 5.539)">
+                <path
+                  id="Path_1671"
+                  data-name="Path 1671"
+                  d="M30.427,20.9H13.6a.7.7,0,0,1,0-1.4H30.427a.7.7,0,0,1,0,1.4Z"
+                  transform="translate(-12.9 -19.5)"
+                  fill="#204c93"
+                />
+              </g>
+            </g>
+          </g>
+        </g>
+      </svg>
+    </a>
+  </div>
+
+  <!-- User List -->
+  <app-card class="flex flex-wrap rounded-xl bg-white sm:shadow-none">
+    @if(isLoading){
+    <app-skeleton-loader type="card" for="network" class="w-full"></app-skeleton-loader>
+    }@else{ @if(totalItems > 0){
+    <div class="w-full">
+      <div class="grid grid-cols-1 gap-6 ">
+        @for (item of networkRecords; track $index) {
+        <!-- Single Community -->
+        <div class="rounded-lg bg-lightBlueCard p-3">
+          <div class="flex flex-row items-center justify-between gap-2">
+            <div class="flex flex-row items-center gap-2">
+              <span class="w-14">
+                <a [routerLink]="['/settings/user', item?.id]">
+                  <img
+                    [src]="item.imageUrl ? item.imageUrl : commonUtils.getAvatarUrl(item.name || item.email)"
+                    [alt]="item.name ?? ''"
+                    class="w-full rounded-full"
+                  />
+                </a>
+              </span>
+              <div class="flex flex-col gap-1 capitalize">
+                <h6 class="m-0 text-md font-semibold">
+                  <a [routerLink]="['/settings/user', item?.id]">
+                    {{ item.name ?? '' }}
+                  </a>
+                </h6>
+                <p class="text-sm italic">
+                  {{ item.businessCompanyPosition }} @if(item.businessCompanyName){
+                  <span class="lowercase">at </span>
+                  <span>{{ item.businessCompanyName }}</span
+                  >}
+                </p>
+              </div>
+            </div>
+            <div class="relative">
+              <button (click)="toggleDropdown(item.id)" class="cursor-pointer">
+                <svg xmlns="http://www.w3.org/2000/svg" width="6" height="22" viewBox="0 0 6 22">
+                  <g id="Group_8995" data-name="Group 8995" transform="translate(-222 -21)">
+                    <circle
+                      id="Ellipse_424"
+                      data-name="Ellipse 424"
+                      cx="3"
+                      cy="3"
+                      r="3"
+                      transform="translate(222 43) rotate(-90)"
+                      fill="#202020"
+                    />
+                    <circle
+                      id="Ellipse_425"
+                      data-name="Ellipse 425"
+                      cx="3"
+                      cy="3"
+                      r="3"
+                      transform="translate(222 35) rotate(-90)"
+                      fill="#202020"
+                    />
+                    <circle
+                      id="Ellipse_426"
+                      data-name="Ellipse 426"
+                      cx="3"
+                      cy="3"
+                      r="3"
+                      transform="translate(222 27) rotate(-90)"
+                      fill="#202020"
+                    />
+                  </g>
+                </svg>
+              </button>
+
+              @if(activeDropdown === item.id) {
+              <div class="absolute right-0 z-20 mt-2 w-48 rounded-lg bg-white py-2 text-black shadow-lg">
+                <button
+                  (click)="assignAdvisor(item.id); toggleDropdown(item.id)"
+                  class="block w-full px-4 py-2 text-left hover:bg-grayLight"
+                >
+                  Assign Advisor
+                </button>
+              </div>
+              }
+            </div>
+          </div>
+        </div>
+        }
+      </div>
+    </div>
+    } @else {
+    <div class="flex h-[500px] w-full flex-col items-center justify-center rounded-lg bg-white p-4 text-center">
+      <div>
+        <h3 class="text-gray-800 custom-lg-size my-1 text-md font-semibold">
+          There is no one in your network right now.
+        </h3>
+        <p class="text-gray-600 mb-4 text-sm">Start building your network.</p>
+        <app-button
+          [class]="'py-2 px-4 font-semibold text-sm rounded-lg btn-primary'"
+          [url]="'/settings/network'"
+          [text]="'Find people'"
+          [dataCy]="'find-people-button'"
+        />
+      </div>
+    </div>
+    } }
+  </app-card>
+</div>

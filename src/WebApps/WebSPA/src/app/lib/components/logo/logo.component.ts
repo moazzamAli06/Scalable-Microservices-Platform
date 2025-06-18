@@ -14,4 +14,6 @@ import { storage } from '@lib/utils';
 export class LogoComponent {
   userRoles = UserRole;
   userRole = storage.getUserRole();
+  isSuperAdmin: boolean = true;
+
 }

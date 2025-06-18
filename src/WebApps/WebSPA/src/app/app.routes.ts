@@ -35,6 +35,24 @@ export const routes: Routes = [
     canMatch: [authGuard()],
   },
   {
+    path: 'super-admin',
+    title: 'Super Admin Dashboard',
+    loadComponent: async () => (await import('@pages/super-admin/dashboard/dashboard.component')).DashboardComponent,
+    canMatch: [authGuard()],
+  },
+  {
+    path: 'super-admin/broadcast',
+    title: 'Super Admin Broadcast',
+    loadComponent: async () => (await import('@pages/super-admin/broadcast/broadcast.component')).BroadcastComponent,
+    canMatch: [authGuard()],
+  },
+   {
+    path: 'super-admin/user',
+    title: 'Super Admin User',
+    loadComponent: async () => (await import('@pages/super-admin/user/user.component')).UserComponent,
+    canMatch: [authGuard()],
+  },
+  {
     path: 'broadcast',
     title: 'Broadcast',
     loadComponent: async () => (await import('@pages/dashboard/user/broadcast/broadcast.component')).BroadcastComponent,

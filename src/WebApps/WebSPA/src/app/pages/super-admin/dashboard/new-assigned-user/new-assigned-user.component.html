@@ -1,0 +1,82 @@
+<!-- First Section -->
+<div *ngIf="!isExpanded" class="rounded-lg bg-white transition-all duration-300 text-dark">
+  <div class="pb-5 pl-5 pt-5 text-lg font-semibold">Total users</div>
+  <div class="pl-5 text-5xl font-semibold">03</div>
+  <div class="mt-4 rounded-b-lg bg-[#5793F2] bg-opacity-10 py-3 text-center text-primary">
+    <button class="my-[2px] flex w-full items-center justify-center text-primary" (click)="toggleSection()">
+      Users breakdown
+      <svg
+        class="ml-1 h-6 w-4 transition-transform duration-300"
+        [class.rotate-180]="isExpanded"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        viewBox="0 0 24 24"
+      >
+        <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"></path>
+      </svg>
+    </button>
+  </div>
+</div>
+
+<!-- Expanded Section -->
+<div *ngIf="isExpanded" class="rounded-lg bg-white transition-all duration-300 text-dark">
+  <div class="rounded-lg bg-white">
+    <!-- First Row - Total Users & Premium -->
+    <div class="flex items-center justify-between">
+      <div class="pb-4 pl-5 pt-5 text-lg font-semibold">Total users</div>
+      <div class="pr-8 pt-2 text-4xl font-semibold">03</div>
+    </div>
+
+   <!-- Second Row - Stats with arrows -->
+    <div class="flex items-center justify-between bg-lightGreen">
+      <div class="text-md pl-8 PY-1">Premium</div>
+      <div class="">12</div>
+      <div class="flex items-center pr-8">
+        <svg xmlns="http://www.w3.org/2000/svg" width="10.604" height="13.254" viewBox="0 0 10.604 13.254">
+          <path
+            id="DownArrow"
+            d="M10.627,8.3v6.627A1.252,1.252,0,0,1,9.3,16.254h0a1.252,1.252,0,0,1-1.325-1.325V8.3H4L9.3,3l5.3,5.3Z"
+            transform="translate(-4 -3)"
+            fill="#3a983a"
+          />
+        </svg>
+        <span class="pl-1 text-darkGreen text-md font-semibold">25%</span>
+      </div>
+    </div>
+    <hr>
+     <div class="flex items-center justify-between bg-lightGreen">
+      <div class="text-md pl-8 py-1">Freemium</div>
+      <div class="">12</div>
+      <div class="flex items-center pr-8">
+        <svg xmlns="http://www.w3.org/2000/svg" width="10.604" height="13.254" viewBox="0 0 10.604 13.254">
+          <path
+            id="DownArrow"
+            d="M10.627,8.3v6.627A1.252,1.252,0,0,1,9.3,16.254h0a1.252,1.252,0,0,1-1.325-1.325V8.3H4L9.3,3l5.3,5.3Z"
+            transform="translate(-4 -3)"
+            fill="#3a983a"
+          />
+        </svg>
+        <span class="pl-1 text-darkGreen text-md font-semibold">25%</span>
+      </div>
+    </div>
+ 
+
+    <!-- Divider & Dropdown -->
+    <div class="rounded-b-lg bg-[#5793F2] bg-opacity-10 py-3 text-center text-primary">
+      <button class="my-[2px] flex w-full items-center justify-center text-primary" (click)="toggleSection()">
+        Users breakdown
+        <svg
+          class="ml-1 h-6 w-4 transition-transform duration-300"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          viewBox="0 0 24 24"
+          transform="rotate(180)"
+        >
+          <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"></path>
+        </svg>
+      </button>
+    </div>
+  </div>
+</div>

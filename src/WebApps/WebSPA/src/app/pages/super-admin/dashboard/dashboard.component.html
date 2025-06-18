@@ -1,1 +1,189 @@
-<p>dashboard works!</p>
+<!-- date range starts -->
+<div class="mb-5 flex items-center gap-4 relative">
+  <!-- Toggle buttons group -->
+  <div class="flex rounded border-[0.5px] border-borderGrayDatePicker bg-white text-primary">
+    <button
+      class="text-gray-700 hover:bg-gray-50 px-3 py-1.5 text-sm font-medium"
+      [class.bg-primary]="selectedRange === 'day'"
+      [class.text-white]="selectedRange === 'day'"
+      (click)="updateRange('day')"
+    >
+      Day
+    </button>
+    <button
+      class="text-gray-700 hover:bg-gray-50 px-3 py-2 text-sm font-medium"
+      [class.bg-primary]="selectedRange === 'week'"
+      [class.text-white]="selectedRange === 'week'"
+      (click)="updateRange('week')"
+    >
+      Week
+    </button>
+    <button
+      class="text-gray-700 hover:bg-gray-50 px-3 py-1.5 text-sm font-medium"
+      [class.bg-primary]="selectedRange === 'month'"
+      [class.text-white]="selectedRange === 'month'"
+      (click)="updateRange('month')"
+    >
+      Month
+    </button>
+  </div>
+  
+  <!-- Date Range Button Container -->
+  <div class="relative">
+    <button
+      (click)="togglePicker()"
+      class="text-gray-700 flex items-center gap-1 rounded border-[0.5px] border-borderGrayDatePicker bg-white px-4 py-2 text-sm font-medium text-primary shadow-sm transition"
+    >
+      Date Range
+      <svg
+        [class.rotate-180]="showPicker"
+        class="w-4 transition-transform duration-200"
+        xmlns="http://www.w3.org/2000/svg"
+        width="13"
+        height="7"
+        viewBox="0 0 13 7"
+      >
+        <path
+          id="Polygon_1"
+          data-name="Polygon 1"
+          d="M6.5,0,13,7H0Z"
+          transform="translate(13 7) rotate(180)"
+          fill="#204c93"
+        />
+      </svg>
+    </button>
+
+    <!-- Date Picker Dropdown - appears directly when clicking Date Range button -->
+    <div *ngIf="showPicker" class="absolute z-20 mt-2 rounded-lg bg-white p-3 shadow-md">
+      <div class="flex justify-between items-center">
+         <div class="text-dark text-md bg-grayLight rounded py-3 pl-4 pr-12">{{ startDate }} - {{ endDate }}</div>
+          <button 
+          (click)="applyDateRange()"
+          class="h-7 px-6 py-1 bg-primary text-white rounded text-sm font-semibold"
+        >
+          Apply
+        </button>
+      </div>
+      <p-calendar 
+        [(ngModel)]="rangeDates" 
+        selectionMode="range" 
+        [readonlyInput]="true"
+        [inline]="true"
+      />
+    </div>
+  </div>
+
+  <!-- Display Selected Dates -->
+  <div class="text-dark text-md">{{ startDate }} - {{ endDate }}</div>
+</div>
+<!-- date range end -->
+
+<div class="mb-7 grid grid-cols-12 gap-4 text-dark">
+  <div class="col-span-6 lg:col-span-3">
+    <app-new-assigned-user></app-new-assigned-user>
+  </div>
+  <div class="col-span-6 lg:col-span-3">
+    <div class="overflow-hidden rounded-lg bg-white">
+      <!-- Card content -->
+      <div class="p-5 pb-0">
+        <div class="mb-5 text-lg font-bold">Total revenue</div>
+        <p class="mb-4 text-5xl font-bold">2300DKK</p>
+      </div>
+
+      <!-- Card footer -->
+      <div class="flex items-center justify-between bg-lightRed px-6 py-3">
+        <div class="flex items-center">
+          <span>Invoice amount</span>
+          <span class="pl-2 text-xl">100DKK</span>
+        </div>
+        <div class="flex items-center">
+          <svg xmlns="http://www.w3.org/2000/svg" width="10.604" height="13.254" viewBox="0 0 10.604 13.254">
+            <path
+              id="DownArrow"
+              d="M10.627,10.952V4.325A1.252,1.252,0,0,0,9.3,3h0A1.252,1.252,0,0,0,7.976,4.325v6.627H4l5.3,5.3,5.3-5.3Z"
+              transform="translate(-4 -3)"
+              fill="#ed4a4a"
+            />
+          </svg>
+          <span class="pl-1 text-md font-semibold text-red">10%</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-span-6 lg:col-span-3">
+    <div class="overflow-hidden rounded-lg bg-white">
+      <!-- Card content -->
+      <div class="p-5 pb-0">
+        <div class="mb-5 text-lg font-bold">Downloads</div>
+        <p class="mb-4 text-5xl font-bold">750</p>
+      </div>
+
+      <!-- Card footer -->
+      <div class="flex items-center justify-between bg-lightGreen px-6 py-3">
+        <div class="flex items-center">
+          <span>New downloads</span>
+          <span class="pl-2 text-xl">100</span>
+        </div>
+        <div class="flex items-center">
+          <svg xmlns="http://www.w3.org/2000/svg" width="10.604" height="13.254" viewBox="0 0 10.604 13.254">
+            <path
+              id="DownArrow"
+              d="M10.627,8.3v6.627A1.252,1.252,0,0,1,9.3,16.254h0a1.252,1.252,0,0,1-1.325-1.325V8.3H4L9.3,3l5.3,5.3Z"
+              transform="translate(-4 -3)"
+              fill="#3a983a"
+            />
+          </svg>
+          <span class="pl-1 text-md font-semibold text-darkGreen">25%</span>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="col-span-6 lg:col-span-3">
+    <div class="mt-9 overflow-hidden rounded-lg bg-white">
+      <!-- Card content -->
+      <!-- <div class="flex justify-between p-5 pb-0 mb-4">
+        <div class="text-lg font-bold">Latest Requests</div>
+        <div class="flex flex-row-reverse text-primary">
+          <a [routerLink]="'/settings/network'" class="flex items-center">
+            <div class="mr-2 text-md font-semibold">Explore all</div>
+            <svg xmlns="http://www.w3.org/2000/svg" width="19" height="12.55" viewBox="0 0 19 12.55">
+              <g id="_022__arrow2_right" data-name="022__arrow2_right" transform="translate(-12.9 -15.55)">
+                <g id="Group_123" data-name="Group 123" transform="translate(12.9 15.55)">
+                  <g id="Group_122" data-name="Group 122">
+                    <g id="Group_120" data-name="Group 120" transform="translate(12.55)">
+                      <path
+                        id="Path_1670"
+                        data-name="Path 1670"
+                        d="M22.621,28.1a.843.843,0,0,1-.561-.14.678.678,0,0,1,0-.982l4.627-4.627a.678.678,0,0,0,0-.982L22.06,16.742a.694.694,0,1,1,.982-.982l4.627,4.627a2.033,2.033,0,0,1,0,2.945l-4.627,4.627C23.042,28.1,22.9,28.1,22.621,28.1Z"
+                        transform="translate(-21.85 -15.55)"
+                        fill="#204c93"
+                      />
+                    </g>
+                    <g id="Group_121" data-name="Group 121" transform="translate(0 5.539)">
+                      <path
+                        id="Path_1671"
+                        data-name="Path 1671"
+                        d="M30.427,20.9H13.6a.7.7,0,0,1,0-1.4H30.427a.7.7,0,0,1,0,1.4Z"
+                        transform="translate(-12.9 -19.5)"
+                        fill="#204c93"
+                      />
+                    </g>
+                  </g>
+                </g>
+              </g>
+            </svg>
+          </a>
+        </div>
+      </div> -->
+    </div>
+  </div>
+</div>
+<div class="grid grid-cols-12 gap-4">
+  <div class="col-span-3">
+    <app-new-onbaord-users></app-new-onbaord-users>
+  </div>
+  <div class="col-span-9">
+    <app-communication-center></app-communication-center>
+  </div>
+</div>

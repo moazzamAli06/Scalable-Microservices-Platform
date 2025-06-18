@@ -1,0 +1,200 @@
+<div class="mb-4 grid grid-cols-12">
+  <!-- Page Title -->
+  <div class="col-span-12 flex items-center justify-between pb-4">
+    <div class="m-0 p-0 text-2xl font-semibold text-primary">Users</div>
+    <a href="#" class="m-0 p-0 font-bold text-primary">Back</a>
+  </div>
+
+  <!-- Search Bar -->
+  <div class="col-span-12">
+    <div class="form-control relative flex items-center gap-2 rounded-lg bg-white px-5 py-5">
+      <input
+        type="search"
+        name="search"
+        id="search"
+        placeholder="Search"
+        [value]="search"
+        (input)="onSearchInput($event)"
+        class="peer block flex-1 appearance-none border-0 p-0 text-dark placeholder:text-gray focus:border-transparent focus:outline-none focus:ring-0 sm:text-sm sm:leading-6 md:text-base"
+      />
+      <div class="flex items-center">
+        <svg
+          xmlns="http://www.w3.org/2000/svg"
+          width="1.5em"
+          height="1.5em"
+          class="cursor-pointer"
+          (click)="onSearch()"
+          viewBox="0 0 16 16"
+        >
+          <path
+            fill="#204C93"
+            fill-rule="evenodd"
+            d="M11.5 7a4.5 4.5 0 1 1-9 0a4.5 4.5 0 0 1 9 0m-.82 4.74a6 6 0 1 1 1.06-1.06l2.79 2.79a.75.75 0 1 1-1.06 1.06z"
+            clip-rule="evenodd"
+          />
+        </svg>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="w-ful flex flex-col gap-5">
+  <app-card class="rounded-lg bg-white sm:shadow-none">
+    <div class="flex flex-row justify-between">
+      <div class="flex gap-10">
+        <span
+          [ngClass]="{ active: networkType === searchType.Community }"
+          class="cursor-pointer p-0"
+          (click)="toggleNetworkType(searchType.Community)"
+          >All Users</span
+        >
+        <span
+          [ngClass]="{ active: networkType === searchType.Connections }"
+          class="cursor-pointer p-0"
+          (click)="toggleNetworkType(searchType.Connections)"
+          >New onboarded users</span
+        >
+        <span
+          class="cursor-pointer p-0"
+          (click)="toggleNetworkType(searchType.Connections)"
+          >Premium users</span>
+          <span
+          class="cursor-pointer p-0"
+          (click)="toggleNetworkType(searchType.Connections)"
+          >Freemium users</span>
+      </div>
+      <div class="flex gap-3">
+        <h6 class="mb-0 text-primary">Sort:</h6>
+        <p-dropdown
+          [options]="sortingOptions"
+          [(ngModel)]="selectedSort"
+          (onChange)="onSort($event)"
+          optionLabel="name"
+          class="sorting-dropdown"
+        />
+      </div>
+    </div>
+  </app-card>
+  <app-card class="flex flex-wrap rounded-xl bg-white sm:shadow-none">
+    @if(isLoading){
+    <app-skeleton-loader type="card" for="network" class="w-full" [count]="itemsPerPage"></app-skeleton-loader>
+    }@else{ @if(totalItems > 0){
+    <div class="w-full">
+      <div class="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
+        @for (item of networkRecords; track $index) {
+        <!-- Single Community -->
+        <div class="rounded-lg bg-lightBlueCard p-3">
+          <div class="flex flex-row items-center justify-between gap-2">
+            <div class="flex flex-row items-center gap-2">
+              <span class="w-14">
+                <a [routerLink]="['/settings/user', item?.id]">
+                  <img
+                    [src]="item.imageUrl ? item.imageUrl : commonUtils.getAvatarUrl(item.name || item.email)"
+                    [alt]="item.name ?? ''"
+                    class="w-full rounded-full"
+                  />
+                </a>
+              </span>
+              <div class="flex flex-col gap-1 capitalize">
+                <h6 class="m-0 text-md font-semibold">
+                  <a [routerLink]="['/settings/user', item?.id]">
+                    {{ item.name ?? '' }}
+                  </a>
+                </h6>
+                <p class="text-sm italic">
+                  {{ item.businessCompanyPosition }} @if(item.businessCompanyName){
+                  <span class="lowercase">at </span>
+                  <span>{{ item.businessCompanyName }}</span
+                  >}
+                </p>
+              </div>
+            </div>
+            <div class="relative dropdown-container">
+              <button (click)="toggleDropdown(item.id)" class="cursor-pointer">
+                <svg xmlns="http://www.w3.org/2000/svg" width="6" height="22" viewBox="0 0 6 22">
+                  <g id="Group_8995" data-name="Group 8995" transform="translate(-222 -21)">
+                    <circle
+                      id="Ellipse_424"
+                      data-name="Ellipse 424"
+                      cx="3"
+                      cy="3"
+                      r="3"
+                      transform="translate(222 43) rotate(-90)"
+                      fill="#202020"
+                    />
+                    <circle
+                      id="Ellipse_425"
+                      data-name="Ellipse 425"
+                      cx="3"
+                      cy="3"
+                      r="3"
+                      transform="translate(222 35) rotate(-90)"
+                      fill="#202020"
+                    />
+                    <circle
+                      id="Ellipse_426"
+                      data-name="Ellipse 426"
+                      cx="3"
+                      cy="3"
+                      r="3"
+                      transform="translate(222 27) rotate(-90)"
+                      fill="#202020"
+                    />
+                  </g>
+                </svg>
+              </button>
+
+              @if(activeDropdown === item.id) {
+              <div class="absolute right-0 z-20 mt-2 w-48 rounded-lg bg-white py-2 text-black shadow-lg">
+                @if(networkType === searchType.Community){
+               
+                  <button
+                    (click)="remove(item.id); toggleDropdown(item.id)"
+                    class="text-red-500 block w-full px-4 py-2 text-left hover:bg-grayLight"
+                  >
+                    Remove User
+                  </button>
+                } @else {
+                <button
+                  (click)="assignAdvisor(item.id); toggleDropdown(item.id)"
+                  class="block w-full px-4 py-2 text-left hover:bg-grayLight"
+                >
+                  Assign Advisor
+                </button>
+                }
+              </div>
+              }
+            </div>
+          </div>
+        </div>
+        }
+      </div>
+    </div>
+    } @else {
+    <div class="flex h-[500px] w-full flex-col items-center justify-center rounded-lg bg-white p-4 text-center">
+      <div>
+        <h3 class="text-gray-800 custom-lg-size my-1 text-md font-semibold">
+          There is no one in your network right now.
+        </h3>
+        <p class="text-gray-600 mb-4 text-sm">Start building your network.</p>
+        <app-button
+          [class]="'py-2 px-4 font-semibold text-sm rounded-lg btn-primary'"
+          [url]="'/settings/network'"
+          [text]="'Find people'"
+          [dataCy]="'find-people-button'"
+        />
+      </div>
+    </div>
+    } @if (totalItems > 1 && totalPages > 1){
+    <div class="mb-0 mt-14 flex w-full justify-center lg:mb-4">
+      <app-pagination
+        [currentPage]="currentPage"
+        [totalPages]="totalPages"
+        [itemsPerPage]="itemsPerPage"
+        [totalItems]="totalItems"
+        (pageChange)="onPageChange($event)"
+      />
+    </div>
+    } }
+  </app-card>
+</div>

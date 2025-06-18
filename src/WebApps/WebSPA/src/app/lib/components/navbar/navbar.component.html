@@ -1,24 +1,108 @@
-<header class="fixed top-0 z-40 w-full bg-accent text-white transition-all duration-300 ease-in-out">
-  <div class="container mx-auto flex flex-wrap items-center justify-between px-4 py-6">
+<header
+  class="fixed top-0 z-40 w-full transition-all duration-300 ease-in-out"
+  [class.bg-accent]="!isSuperAdmin"
+  [class.text-white]="!isSuperAdmin"
+  [class.bg-white]="isSuperAdmin"
+  [class.text-borderGray]="isSuperAdmin"
+  [class.shadow-md]="isSuperAdmin"
+>
+  <div
+    class="container mx-auto flex flex-wrap items-center justify-between px-4"
+    [class.py-4]="!isSuperAdmin"
+    [class.py-6]="isSuperAdmin"
+  >
     <div class="flex items-center">
+      <!-- Logo with Admin text for superAdmin -->
       <app-logo />
-      <nav class="main-nav ml-16 md:flex md:gap-12">
-        <a [routerLink]="'/'" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }" class="text-white"
-          >Dashboard</a
-        >
-        <!-- <a href="#" class="hover:text-gray-300 text-white">Resources</a> -->
-        <a
-          [routerLink]="'/settings/network'"
-          routerLinkActive="active"
-          [routerLinkActiveOptions]="{ exact: true }"
-          class="hover:text-gray-300 text-white"
-          >Network</a
-        >
+
+      <!-- Desktop Navigation -->
+      <nav class="main-nav ml-16 md:flex md:gap-8" [class.super-admin]="isSuperAdmin">
+        <ng-container *ngIf="!isSuperAdmin; else superAdminNav">
+          <!-- Regular user navigation -->
+          <a [routerLink]="'/'" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }" class="text-white"
+            >Dashboard</a
+          >
+
+          <a
+            [routerLink]="'/settings/network'"
+            routerLinkActive="active"
+            [routerLinkActiveOptions]="{ exact: true }"
+            class="text-white"
+            >Network</a
+          >
+        </ng-container>
+
+        <ng-template #superAdminNav>
+          <!-- SuperAdmin navigation -->
+          <a
+            [routerLink]="'/super-admin'"
+            routerLinkActive="active"
+            class="rounded-md px-3 py-2  hover:text-primary"
+            [routerLinkActiveOptions]="{ exact: true }"
+            class="text-borderGray"
+            >Dashboard</a
+          >
+
+          <a
+            [routerLink]="'/super-admin/user'"
+            routerLinkActive="active"
+            class="rounded-md px-3 py-2"
+            [routerLinkActiveOptions]="{ exact: true }"
+            class="text-borderGray"
+            >Users</a
+          >
+
+          <a
+            [routerLink]=""
+            routerLinkActive="active"
+            class="rounded-md px-3 py-2 hover:text-primary"
+            [routerLinkActiveOptions]="{ exact: true }"
+            class="text-borderGray"
+            >Requests</a
+          >
+
+          <a
+            [routerLink]="'/super-admin/broadcast'"
+            routerLinkActive="active"
+            class="rounded-md px-3 py-2 hover:text-primary"
+            [routerLinkActiveOptions]="{ exact: true }"
+            class="text-borderGray"
+            >Broadcast</a
+          >
+
+          <a
+            [routerLink]=""
+            routerLinkActive="active"
+            class="rounded-md px-3 py-2 hover:text-primary"
+            [routerLinkActiveOptions]="{ exact: true }"
+            class="text-borderGray"
+            >Resources</a
+          >
+
+          <a
+            [routerLink]=""
+            routerLinkActive="active"
+            class="rounded-md px-3 py-2 hover:text-primary"
+            [routerLinkActiveOptions]="{ exact: true }"
+            class="text-borderGray"
+            >Ecosystem</a
+          >
+
+          <a
+            [routerLink]=""
+            routerLinkActive="active"
+            class="rounded-md px-3 py-2 hover:text-primary"
+            [routerLinkActiveOptions]="{ exact: true }"
+            class="text-borderGray"
+            >Invoices</a
+          >
+        </ng-template>
       </nav>
     </div>
+
     <!-- Right side profile and notification -->
     <div class="relative flex items-center space-x-6">
-      <app-notification></app-notification>
+      <app-notification *ngIf="!isSuperAdmin"></app-notification>
 
       <!-- User Profile and Dropdown -->
       <div class="relative" #dropdownMenu>
@@ -32,14 +116,28 @@
                 ? _userInfo?.imageUrl
                 : commonUtils.getAvatarUrl(_userInfo?.name || _userInfo?.email)
             "
-            class="size-9 rounded-full"
+            class="size-9 rounded-full border"
+            [class.border-gray-200]="isSuperAdmin"
+            [class.border-gray-600]="!isSuperAdmin"
           />
-          <span class="hidden text-md capitalize md:inline-block">{{
-            (userService.user$ | async)?.name ||
-              (_userInfo?.name ?? (userService.user$ | async)?.email) ||
-              _userInfo?.email
-          }}</span>
-          <svg class="text-gray-400 -mr-1 h-5 w-5" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+          <span
+            class="hidden text-md capitalize md:inline-block"
+            [class.text-white]="!isSuperAdmin"
+            [class.text-primary]="isSuperAdmin"
+            >{{
+              (userService.user$ | async)?.name ||
+                (_userInfo?.name ?? (userService.user$ | async)?.email) ||
+                _userInfo?.email
+            }}</span
+          >
+          <svg
+            class="-mr-1 h-5 w-5"
+            viewBox="0 0 20 20"
+            fill="currentColor"
+            aria-hidden="true"
+            [class.text-gray-400]="!isSuperAdmin"
+            [class.text-borderGray]="isSuperAdmin"
+          >
             <path
               fill-rule="evenodd"
               d="M5.23 7.21a.75.75 0 011.06.02L10 11.168l3.71-3.938a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z"
@@ -63,14 +161,22 @@
           <a href="javascript:void(0)" class="block px-4 py-2 hover:bg-grayLight" (click)="onClickSignOut()">Logout</a>
         </div>
       </div>
+
       <div class="flex items-center md:hidden">
-        <button type="button" (click)="toggleMobileMenu()" class="hover:text-gray-300 text-white">
+        <button
+          type="button"
+          (click)="toggleMobileMenu()"
+          class="hover:text-gray-300"
+          [class.text-white]="!isSuperAdmin"
+          [class.text-borderGray]="isSuperAdmin"
+        >
           <svg class="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16m-7 6h7"></path>
           </svg>
         </button>
       </div>
     </div>
+
     <!-- Mobile menu -->
     <div *ngIf="isMobileMenuOpen" class="w-full md:hidden">
       <nav class="mt-4 flex flex-col space-y-2">

@@ -2,20 +2,21 @@ import { CommonModule } from '@angular/common';
 import {
   ChangeDetectionStrategy,
   Component,
-  inject,
-  OnInit,
-  OnDestroy,
-  HostListener,
   ElementRef,
+  HostListener,
+  inject,
+  OnDestroy,
+  OnInit,
   ViewChild,
 } from '@angular/core';
 import { Router, RouterModule } from '@angular/router';
 import { UserProfile } from '@lib/interfaces';
 import { AuthService, MessagingService, SessionSyncService, UserService } from '@lib/services';
 import { SignalrService } from '@lib/services/hubs/signalr.service';
+import { common, storage } from '@lib/utils';
 import { LogoComponent } from '../logo/logo.component';
-import { storage, common } from '@lib/utils';
 import { NotificationComponent } from '../notification/notification.component';
+
 
 @Component({
   selector: 'app-navbar',
@@ -28,6 +29,8 @@ import { NotificationComponent } from '../notification/notification.component';
 export class NavbarComponent implements OnInit, OnDestroy {
   userService = inject(UserService);
   commonUtils = common;
+    isSuperAdmin: boolean = true;
+    isActive = true;
   @ViewChild('dropdownMenu') dropdownMenu!: ElementRef;
   constructor(
     private signalrService: SignalrService,
@@ -42,7 +45,6 @@ export class NavbarComponent implements OnInit, OnDestroy {
 
   isDropdownOpen = false;
   isMobileMenuOpen = false;
-
   ngOnInit(): void {
     // Start the connections when the component initializes
     // this.signalrService.startNetworkConnection();

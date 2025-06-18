@@ -1,12 +1,76 @@
-import { Component } from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { Component, EventEmitter, Output } from '@angular/core';
+import { FormsModule } from '@angular/forms';
+import { CommunicationCenterComponent } from '@pages/dashboard/advisor/communication-center/communication-center.component';
+import { CalendarModule } from 'primeng/calendar';
+import { NewAssignedUserComponent } from './new-assigned-user/new-assigned-user.component';
+import { NewOnbaordUsersComponent } from './new-onbaord-users/new-onbaord-users.component';
 
 @Component({
   selector: 'app-dashboard',
   standalone: true,
-  imports: [],
+  imports: [ 
+    NewOnbaordUsersComponent, 
+    CommunicationCenterComponent, 
+    NewAssignedUserComponent, 
+    CommonModule, 
+    FormsModule, 
+    CalendarModule 
+  ],
   templateUrl: './dashboard.component.html',
   styleUrl: './dashboard.component.css'
 })
 export class DashboardComponent {
+  @Output() dateRangeSelected = new EventEmitter<{ start: string; end: string }>();
 
+  selectedRange: 'day' | 'week' | 'month' | null = null;
+  showPicker = false;
+  
+  rangeDates: Date[] = [
+    new Date(new Date().setDate(new Date().getDate() - 7)), // 7 days ago
+    new Date() // Today
+  ];
+
+  get startDate(): string {
+    return this.formatDate(this.rangeDates[0]);
+  }
+
+  get endDate(): string {
+    return this.formatDate(this.rangeDates[1]);
+  }
+
+  togglePicker() {
+    this.showPicker = !this.showPicker;
+  }
+
+  applyDateRange() {
+    this.showPicker = false;
+    this.dateRangeSelected.emit({ 
+      start: this.startDate, 
+      end: this.endDate 
+    });
+  }
+
+  updateRange(range: 'day' | 'week' | 'month') {
+    this.selectedRange = range;
+    const today = new Date();
+    let startDate = new Date();
+
+    switch (range) {
+      case 'day': startDate = new Date(today); break;
+      case 'week': startDate = new Date(today.setDate(today.getDate() - 7)); break;
+      case 'month': startDate = new Date(today.setMonth(today.getMonth() - 1)); break;
+    }
+
+    this.rangeDates = [startDate, new Date()];
+    this.applyDateRange();
+  }
+
+  private formatDate(date: Date): string {
+    if (!date) return '';
+    const day = date.getDate().toString().padStart(2, '0');
+    const month = (date.getMonth() + 1).toString().padStart(2, '0');
+    const year = date.getFullYear();
+    return `${day}/${month}/${year}`;
+  }
 }
