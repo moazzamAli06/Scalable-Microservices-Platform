@@ -1,4 +1,5 @@
 import { Component, OnInit } from '@angular/core';
+import { storage } from '@lib/utils'; // Import your storage utility
 
 @Component({
   selector: 'app-welcome',
@@ -8,22 +9,18 @@ import { Component, OnInit } from '@angular/core';
   styles: ``
 })
 export class WelcomeComponent implements OnInit {
-  name: string = ''; // Initialize name
+  name: string = 'Guest'; // Default fallback
 
   ngOnInit() {
     this.loadUserName();
   }
 
   loadUserName() {
-    // Check if 'userDetail' exists in localStorage
-    const userDetailStr = localStorage.getItem('userDetail');
-    
-    if (userDetailStr) {
-      const userDetail = JSON.parse(userDetailStr);
-      this.name = userDetail.name; // Assign the name
+     const userName = storage.getUserName();
+    if (userName) {
+      this.name = userName; // Assign the name if available
     } else {
-      console.warn('userDetail not found in localStorage');
-      this.name = 'Guest'; // Fallback if no user data
+      console.warn('User name not found in storage');
     }
   }
 }
