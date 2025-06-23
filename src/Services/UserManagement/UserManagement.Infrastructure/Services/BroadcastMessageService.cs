@@ -9,6 +9,7 @@ using System.Threading.Tasks;
 using UserManagement.Application.Common;
 using UserManagement.Application.Common.Contracts;
 using UserManagement.Application.Common.Models.BroadcastMessage;
+using UserManagement.Application.Common.Models.Response.Company;
 using UserManagement.Domain.Entities;
 using UserManagement.Persistence;
 
@@ -46,14 +47,60 @@ namespace UserManagement.Infrastructure.Services
             }
         }
 
-        public async Task<IEnumerable<BroadcastMessageDto>> GetByCompanyIdAsync(Guid companyId)
+        public async Task<PagedResponse<BroadcastMessageDto>> GetByCompanyIdAsync(Guid companyId, int pageNumber, int pageSize)
         {
             var messages = await _context.BroadcastMessages
                 .Where(x => x.CompanyId == companyId)
+                .Skip((pageNumber - 1) * pageSize).Take(pageSize)
                 .OrderByDescending(x => x.CreatedOn)
                 .ToListAsync();
 
-            return _mapper.Map<IEnumerable<BroadcastMessageDto>>(messages);
+            var companies = await _context.Companies.Skip((pageNumber - 1) * pageSize).Take(pageSize).ToListAsync();
+            
+            var totalRecords = await _context.BroadcastMessages
+                .Where(x => x.CompanyId == companyId).CountAsync();
+
+            var messageDtos = _mapper.Map<IEnumerable<BroadcastMessageDto>>(messages);
+            
+            return new PagedResponse<BroadcastMessageDto>(messageDtos, pageNumber, pageSize, totalRecords);
+        }
+
+        public async Task<PagedResponse<BroadcastMessageDto>> GetAllAsync(int pageNumber, int pageSize)
+        {
+            var messages = await _context.BroadcastMessages
+                .Skip((pageNumber - 1) * pageSize).Take(pageSize)
+                .OrderByDescending(x => x.CreatedOn)
+                .ToListAsync();
+
+            var companies = await _context.Companies.Skip((pageNumber - 1) * pageSize).Take(pageSize).ToListAsync();
+
+            var totalRecords = await _context.BroadcastMessages.CountAsync();
+
+            var messageDtos = _mapper.Map<IEnumerable<BroadcastMessageDto>>(messages);
+
+            return new PagedResponse<BroadcastMessageDto>(messageDtos, pageNumber, pageSize, totalRecords);
+        }
+
+        public async Task<PagedResponse<BroadcastMessageDto>> GetBroadcastMessagesAsync(Guid? companyId, int pageNumber, int pageSize)
+        {
+            var query = _context.BroadcastMessages.AsQueryable();
+
+            if (companyId.HasValue)
+            {
+                query = query.Where(x => x.CompanyId == companyId.Value);
+            }
+
+            var messages = await query
+                .Skip((pageNumber - 1) * pageSize)
+                .Take(pageSize)
+                .OrderByDescending(x => x.CreatedOn)
+                .ToListAsync();
+
+            var totalRecords = await query.CountAsync();
+
+            var messageDtos = _mapper.Map<IEnumerable<BroadcastMessageDto>>(messages);
+
+            return new PagedResponse<BroadcastMessageDto>(messageDtos, pageNumber, pageSize, totalRecords);
         }
 
         public async Task<ApiResponse<bool>> DeleteAsync(Guid id)

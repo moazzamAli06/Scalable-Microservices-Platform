@@ -18,6 +18,19 @@ namespace UserManagement.API.Controllers
         }
 
         /// <summary>
+        /// Get all broadcast messages for a company.
+        /// </summary>
+        [HttpGet("")]
+        public async Task<IActionResult> GetBroadCastMessages(Guid? companyId, int pageNumber = 1, int pageSize = 10)
+        {
+            _logger.LogInformation("Fetching broadcast messages for CompanyId: {CompanyId}", companyId);
+
+            var result = await _broadcastService.GetBroadcastMessagesAsync(companyId, pageNumber, pageSize);
+            
+            return Ok(result);
+        }
+
+        /// <summary>
         /// Create a new broadcast message for a company.
         /// </summary>
         [HttpPost]
@@ -33,18 +46,6 @@ namespace UserManagement.API.Controllers
             return result.Success
                 ? Ok(new { result.Message, Id = result.Data })
                 : StatusCode(500, result.Message);
-        }
-
-        /// <summary>
-        /// Get all broadcast messages for a company.
-        /// </summary>
-        [HttpGet("company/{companyId:guid}")]
-        public async Task<IActionResult> GetByCompanyId(Guid companyId)
-        {
-            _logger.LogInformation("Fetching broadcast messages for CompanyId: {CompanyId}", companyId);
-
-            var result = await _broadcastService.GetByCompanyIdAsync(companyId);
-            return Ok(result);
         }
 
         /// <summary>
