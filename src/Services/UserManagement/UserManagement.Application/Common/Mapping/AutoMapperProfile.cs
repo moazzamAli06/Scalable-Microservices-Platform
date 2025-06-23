@@ -4,9 +4,20 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
-using UserManagement.Application.Common.Dtos;
-using UserManagement.Application.Common.Dtos.Request;
-using UserManagement.Application.Common.Dtos.Response;
+using UserManagement.Application.Common.Models.AssociatedUser;
+using UserManagement.Application.Common.Models.BroadcastMessage;
+using UserManagement.Application.Common.Models.Company;
+using UserManagement.Application.Common.Models.Group;
+using UserManagement.Application.Common.Models.Industory;
+using UserManagement.Application.Common.Models.Request.BusinessPartner;
+using UserManagement.Application.Common.Models.Request.Company;
+using UserManagement.Application.Common.Models.Request.User;
+using UserManagement.Application.Common.Models.Response.Company;
+using UserManagement.Application.Common.Models.Response.User;
+using UserManagement.Application.Common.Models.Service;
+using UserManagement.Application.Common.Models.User;
+using UserManagement.Application.Common.Models.UserGroup;
+using UserManagement.Application.Common.Models.UserInterest;
 using UserManagement.Domain.Entities;
 
 namespace UserManagement.Application.Common.Mapping
@@ -149,6 +160,48 @@ namespace UserManagement.Application.Common.Mapping
                 .ForMember(des => des.ImageUrl, opt => opt.MapFrom(src => src.ImageUrl))
                 .ReverseMap();
 
+            CreateMap<UserManagement.Domain.Entities.BroadcastMessage, BroadcastMessageDto>()
+                .ForMember(des => des.Id, opt => opt.MapFrom(src => src.Id))
+                .ForMember(des => des.Title, opt => opt.MapFrom(src => src.Title))
+                .ForMember(des => des.CompanyId, opt => opt.MapFrom(src => src.CompanyId))
+                .ForMember(des => des.CreatedBy, opt => opt.MapFrom(src => src.CreatedBy))
+                .ForMember(des => des.CreatedOn, opt => opt.MapFrom(src => src.CreatedOn))
+                .ForMember(des => des.Message, opt => opt.MapFrom(src => src.Message))
+                .ReverseMap();
+
+            CreateMap<BroadcastMessageDto, UserManagement.Domain.Entities.BroadcastMessage>()
+                .ForMember(des => des.Id, opt => opt.MapFrom(src => src.Id))
+                .ForMember(des => des.Title, opt => opt.MapFrom(src => src.Title))
+                .ForMember(des => des.CompanyId, opt => opt.MapFrom(src => src.CompanyId))
+                .ForMember(des => des.CreatedBy, opt => opt.MapFrom(src => src.CreatedBy))
+                .ForMember(des => des.CreatedOn, opt => opt.MapFrom(src => src.CreatedOn))
+                .ForMember(des => des.Message, opt => opt.MapFrom(src => src.Message))
+                .ReverseMap();
+
+            CreateMap<AssociatedUserDto, UserManagement.Domain.Entities.AssociatedUser>()
+                .ForMember(des => des.Id, opt => opt.MapFrom(src => src.Id))
+                .ForMember(des => des.CompanyId, opt => opt.MapFrom(src => src.CompanyId))
+                .ForMember(des => des.CreatedBy, opt => opt.MapFrom(src => src.CreatedBy))
+                .ForMember(des => des.CreatedOn, opt => opt.MapFrom(src => src.CreatedOn))
+                .ForMember(des => des.ModifiedBy, opt => opt.MapFrom(src => src.ModifiedBy))
+                .ForMember(des => des.ModifiedOn, opt => opt.MapFrom(src => src.ModifiedOn))
+                .ForMember(des => des.IsDeleted, opt => opt.MapFrom(src => src.IsDeleted))
+                .ForMember(des => des.AssociatedUserType, opt => opt.MapFrom(src => src.AssociatedUserType))
+                .ForMember(des => des.UserId, opt => opt.MapFrom(src => src.UserId))
+                .ReverseMap();
+
+            CreateMap<UserManagement.Domain.Entities.AssociatedUser, AssociatedUserDto>()
+                .ForMember(des => des.Id, opt => opt.MapFrom(src => src.Id))
+                .ForMember(des => des.CompanyId, opt => opt.MapFrom(src => src.CompanyId))
+                .ForMember(des => des.CreatedBy, opt => opt.MapFrom(src => src.CreatedBy))
+                .ForMember(des => des.CreatedOn, opt => opt.MapFrom(src => src.CreatedOn))
+                .ForMember(des => des.ModifiedBy, opt => opt.MapFrom(src => src.ModifiedBy))
+                .ForMember(des => des.ModifiedOn, opt => opt.MapFrom(src => src.ModifiedOn))
+                .ForMember(des => des.IsDeleted, opt => opt.MapFrom(src => src.IsDeleted))
+                .ForMember(des => des.AssociatedUserType, opt => opt.MapFrom(src => src.AssociatedUserType))
+                .ForMember(des => des.UserId, opt => opt.MapFrom(src => src.UserId))
+                .ReverseMap();
+
             CreateMap<UserManagement.Domain.Entities.Industry, IndustryDto>()
                  .ForMember(des => des.Id, opt => opt.MapFrom(src => src.Id))
                 .ForMember(des => des.Title, opt => opt.MapFrom(src => src.Title))
@@ -204,6 +257,7 @@ namespace UserManagement.Application.Common.Mapping
                 .ForMember(des => des.UserId, opt => opt.MapFrom(src => src.UserId))
                 .ForMember(des => des.Name, opt => opt.MapFrom(src => src.Name))
                 .ForMember(des => des.Email, opt => opt.MapFrom(src => src.Email))
+                .ForMember(des => des.CvrNumber, opt => opt.MapFrom(src => src.CvrNumber))
                 .ForMember(des => des.PhoneNumber, opt => opt.MapFrom(src => src.PhoneNumber))
                 .ForMember(des => des.ImageUrl, opt => opt.MapFrom(src => src.ImageUrl))
                 .ForMember(des => des.Position, opt => opt.MapFrom(src => src.Position))
@@ -226,6 +280,7 @@ namespace UserManagement.Application.Common.Mapping
                 .ForMember(des => des.UserId, opt => opt.MapFrom(src => src.UserId))
                 .ForMember(des => des.Name, opt => opt.MapFrom(src => src.Name))
                 .ForMember(des => des.Email, opt => opt.MapFrom(src => src.Email))
+                .ForMember(des => des.CvrNumber, opt => opt.MapFrom(src => src.CvrNumber))
                 .ForMember(des => des.PhoneNumber, opt => opt.MapFrom(src => src.PhoneNumber))
                 .ForMember(des => des.ImageUrl, opt => opt.MapFrom(src => src.ImageUrl))
                 .ForMember(des => des.Position, opt => opt.MapFrom(src => src.Position))
@@ -244,6 +299,7 @@ namespace UserManagement.Application.Common.Mapping
                 .ForMember(des => des.UserId, opt => opt.MapFrom(src => src.UserId))
                 .ForMember(des => des.Name, opt => opt.MapFrom(src => src.Name))
                 .ForMember(des => des.Email, opt => opt.MapFrom(src => src.Email))
+                .ForMember(des => des.CvrNumber, opt => opt.MapFrom(src => src.CvrNumber))
                 .ForMember(des => des.PhoneNumber, opt => opt.MapFrom(src => src.PhoneNumber))
                 .ForMember(des => des.ImageUrl, opt => opt.MapFrom(src => src.ImageUrl))
                 .ForMember(des => des.Position, opt => opt.MapFrom(src => src.Position))
@@ -262,6 +318,7 @@ namespace UserManagement.Application.Common.Mapping
                 .ForMember(des => des.Id, opt => opt.MapFrom(src => src.Id))
                 .ForMember(des => des.UserId, opt => opt.MapFrom(src => src.UserId))
                 .ForMember(des => des.Name, opt => opt.MapFrom(src => src.Name))
+                .ForMember(des => des.CvrNumber, opt => opt.MapFrom(src => src.CvrNumber))
                 .ForMember(des => des.Email, opt => opt.MapFrom(src => src.Email))
                 .ForMember(des => des.PhoneNumber, opt => opt.MapFrom(src => src.PhoneNumber))
                 .ForMember(des => des.ImageUrl, opt => opt.MapFrom(src => src.ImageUrl))

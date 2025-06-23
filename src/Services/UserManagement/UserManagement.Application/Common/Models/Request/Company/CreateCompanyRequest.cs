@@ -1,16 +1,19 @@
-﻿using System;
+﻿using Microsoft.AspNetCore.Http;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using UserManagement.Application.Common.Models.Company;
+using UserManagement.Application.Common.Models.User;
 
-namespace UserManagement.Application.Common.Dtos.Request
+namespace UserManagement.Application.Common.Models.Request.Company
 {
-    public class UpdateCompanyRequest
+    public class CreateCompanyRequest
     {
-        public Guid Id { get; set; }
         public Guid UserId { get; set; }
         public string Name { get; set; }
+        public string CvrNumber { get; set; }
         public string? Email { get; set; }
         public string? PhoneNumber { get; set; }
         public string? ImageUrl { get; set; }
@@ -22,8 +25,9 @@ namespace UserManagement.Application.Common.Dtos.Request
         public string? Country { get; set; }
         public string? WebsiteUrl { get; set; }
         public bool IsActive { get; set; }
+        public IFormFile? Image { get; set; }
         public CompanyType? CompanyType { get; set; }
         //public ICollection<CompanyServiceDto> CompanySerivces { get; set; }
-        public ICollection<CompanyIndustryDto>? CompanyIndustries { get; set; }
+        public ICollection<CompanyIndustryRequest>? CompanyIndustries { get; set; }
     }
 }

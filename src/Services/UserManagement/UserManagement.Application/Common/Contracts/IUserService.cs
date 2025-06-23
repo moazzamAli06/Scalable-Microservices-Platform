@@ -3,10 +3,10 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
-using UserManagement.Application.Common.Dtos.Response;
-using UserManagement.Application.Common.Dtos;
 using Microsoft.AspNetCore.Http;
-using UserManagement.Application.Common.Dtos.Request;
+using UserManagement.Application.Common.Models.Request.User;
+using UserManagement.Application.Common.Models.Response.User;
+using UserManagement.Application.Common.Models.User;
 
 namespace UserManagement.Application.Common.Contracts
 {
