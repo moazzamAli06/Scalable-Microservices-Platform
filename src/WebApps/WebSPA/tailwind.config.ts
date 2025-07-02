@@ -55,6 +55,8 @@ export default {
         lightRed: '#ED4A4A29', // Light Red
         darkGreen: '#3A983A', // Dark Green
         lightGreen: '#3A983A29', // Light Green
+        graishBlue: '#E6EBF5', // Graish Blue
+
       },
       fontSize: {
         // override the default 'text-sm'

@@ -72,16 +72,19 @@ export class BroadcastComponent {
     if (this.broadcastForm.value.intensive) plans.push('Intensive');
     return plans.length ? plans.join(', ') : 'All';
   }
-  setMobileUser(value: 'yes' | 'no') {
-    const currentValue = this.broadcastForm.value.mobileUser;
-    const newValue = currentValue === value ? null : value;
-
-    this.broadcastForm.patchValue({
-      mobileUser: newValue,
-      mobileYes: newValue === 'yes',
-      mobileNo: newValue === 'no',
-    });
-  }
+setMobileUser(selectedValue: 'desktop' | 'mobile' | 'both') {
+  // Get current value from form
+  const currentValue = this.broadcastForm.value.mobileUser;
+  
+  // If clicking the already selected option, deselect it
+  // Otherwise select the new option
+  const newValue = currentValue === selectedValue ? null : selectedValue;
+  
+  // Update form value
+  this.broadcastForm.patchValue({
+    mobileUser: newValue
+  });
+}
   removeUserType(type: string) {
     this.selectedUserTypes = this.selectedUserTypes.filter(t => t !== type);
   }

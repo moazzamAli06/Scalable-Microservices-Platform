@@ -23,7 +23,7 @@ span.active {
 
 .main-nav > a:after {
   height: 2px;
-  @apply absolute -bottom-2 left-0 w-0 bg-secondary transition-all duration-300 ease-in-out content-[''];
+  @apply absolute -bottom-[12.8px] left-0 w-0 bg-secondary transition-all duration-300 ease-in-out content-[''];
 }
 
 .main-nav > a:hover::after,

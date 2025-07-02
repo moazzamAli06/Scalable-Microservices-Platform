@@ -29,6 +29,7 @@ import { NotificationComponent } from '../notification/notification.component';
 export class NavbarComponent implements OnInit, OnDestroy {
   userService = inject(UserService);
   commonUtils = common;
+  role: string = storage.getUserRole();
     isSuperAdmin: boolean = true;
     isActive = true;
   @ViewChild('dropdownMenu') dropdownMenu!: ElementRef;
@@ -40,7 +41,7 @@ export class NavbarComponent implements OnInit, OnDestroy {
     private sessionSyncService: SessionSyncService,
     private _messagingService: MessagingService,
   ) {}
-
+  
   _userInfo: UserProfile | null = null;
 
   isDropdownOpen = false;
@@ -49,7 +50,8 @@ export class NavbarComponent implements OnInit, OnDestroy {
     // Start the connections when the component initializes
     // this.signalrService.startNetworkConnection();
     // this.signalrService.startNotificationConnection();
-
+    
+    console.log('user role: ', this.role);
     // Listen to events from the Notification Hub
     this.signalrService.onNotificationEvent('ReceiveNotification', (notification: string) => {
       console.log('Notification Hub:', notification);

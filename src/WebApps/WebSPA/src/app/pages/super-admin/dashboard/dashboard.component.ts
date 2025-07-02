@@ -23,13 +23,18 @@ import { NewOnbaordUsersComponent } from './new-onbaord-users/new-onbaord-users.
 export class DashboardComponent {
   @Output() dateRangeSelected = new EventEmitter<{ start: string; end: string }>();
 
-  selectedRange: 'day' | 'week' | 'month' | null = null;
+  selectedRange: 'day' | 'week' | 'month' = 'month'; // Month selected by default
   showPicker = false;
   
   rangeDates: Date[] = [
-    new Date(new Date().setDate(new Date().getDate() - 7)), // 7 days ago
+    new Date(new Date().setMonth(new Date().getMonth() - 1)), // 1 month ago
     new Date() // Today
   ];
+
+  ngOnInit() {
+    // Emit initial month range
+    this.applyDateRange();
+  }
 
   get startDate(): string {
     return this.formatDate(this.rangeDates[0]);
@@ -57,12 +62,21 @@ export class DashboardComponent {
     let startDate = new Date();
 
     switch (range) {
-      case 'day': startDate = new Date(today); break;
-      case 'week': startDate = new Date(today.setDate(today.getDate() - 7)); break;
-      case 'month': startDate = new Date(today.setMonth(today.getMonth() - 1)); break;
+      case 'day':
+        // Last 24 hours
+        startDate = new Date(today.getTime() - (24 * 60 * 60 * 1000));
+        break;
+      case 'week':
+        // Last 7 days
+        startDate = new Date(today.getTime() - (7 * 24 * 60 * 60 * 1000));
+        break;
+      case 'month':
+        // Last 30 days
+        startDate = new Date(today.getTime() - (30 * 24 * 60 * 60 * 1000));
+        break;
     }
 
-    this.rangeDates = [startDate, new Date()];
+    this.rangeDates = [startDate, today];
     this.applyDateRange();
   }
 

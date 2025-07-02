@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, OnDestroy, OnInit } from '@angular/core';
+import { Component, HostListener, OnDestroy, OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterModule } from '@angular/router';
 import { ButtonComponent } from '@lib/components/shared/button/button.component';
@@ -7,7 +7,7 @@ import { CardComponent } from '@lib/components/shared/card/card.component';
 import { FiltersComponent } from '@lib/components/shared/filters/filters.component';
 import { PaginationComponent } from '@lib/components/shared/pagination/pagination.component';
 import { SkeletonLoaderComponent } from '@lib/components/shared/skeleton-loader/skeleton-loader.component';
-import { SearchType, SortingType } from '@lib/enums/network.enum';
+import { SearchType, SortingType, SubscriptionType } from '@lib/enums/network.enum';
 import { UserRole } from '@lib/enums/user-role.enum';
 import { ConnectedUser, Filter, NetworkItem, NetworkPayload } from '@lib/interfaces';
 import { ErrorHandlerService, MessagingService, NetworkService } from '@lib/services';
@@ -15,6 +15,9 @@ import { common, storage } from '@lib/utils';
 import { TranslateModule } from '@ngx-translate/core';
 import { DropdownModule } from 'primeng/dropdown';
 import { debounceTime, distinctUntilChanged, Subject, switchMap, takeUntil } from 'rxjs';
+
+// Define a union type for all possible network view types
+type NetworkViewType = SearchType | SubscriptionType;
 
 @Component({
   selector: 'app-user',
@@ -42,20 +45,19 @@ export class UserComponent implements OnDestroy, OnInit {
   ];
   isLoading = true;
   searchType = SearchType;
+  subscriptiontype = SubscriptionType;
   selectedFilters: Filter[] = [];
   filters = [
-    // { title: 'Type', options: ['Founder', 'Investor', 'Employee', 'Advisor', 'Business Partner'] },
     { title: 'Position', showInput: true, options: ['CEO', 'CTO', 'Developer'] },
-    // { title: 'Location', options: ['New York', 'San Francisco', 'Remote'] },
   ];
   selectedSort = this.sortingOptions[0];
-  networkType = SearchType.Community;
+  networkType: NetworkViewType = SearchType.Community; // Updated to use the union type
   search = '';
-  btnLoadingState: Record<string, boolean> = {}; // Track loading by user ID
+  btnLoadingState: Record<string, boolean> = {};
   networkRecords: NetworkItem[] | ConnectedUser[] = [];
   currentPage = 1;
-  itemsPerPage = 12;
-  totalItems = 0; // For example, set the total items count from an API
+  itemsPerPage = 24;
+  totalItems = 0;
   totalPages = Math.ceil(this.totalItems / this.itemsPerPage);
   userRoles = UserRole;
   userRole = storage.getUserRole();
@@ -63,14 +65,13 @@ export class UserComponent implements OnDestroy, OnInit {
   activeDropdown: string | null = null;
   private destroy$ = new Subject<void>();
   private searchSubject = new Subject<NetworkPayload>();
-  private clickListener?: () => void;
-
 
   constructor(
     private _networkService: NetworkService,
     private _errorHandler: ErrorHandlerService,
     private _messagingService: MessagingService,
   ) {}
+
   onPageChange(page: number): void {
     this.currentPage = page;
     this.getNetworks();
@@ -107,7 +108,6 @@ export class UserComponent implements OnDestroy, OnInit {
             this.totalItems = response.data.totalRecords;
             this.currentPage = response.data.pageNumber;
             this.totalPages = Math.ceil(this.totalItems / this.itemsPerPage);
-            this.isLoading = false;
           }
           this.isLoading = false;
         },
@@ -138,6 +138,7 @@ export class UserComponent implements OnDestroy, OnInit {
   assignAdvisor(userId: string): void {
     console.log('Assigning advisor to user:', userId);
   }
+
   remove(userId: string): void {
     console.log('Removing user:', userId);
   }
@@ -146,7 +147,7 @@ export class UserComponent implements OnDestroy, OnInit {
     this.getNetworks();
   }
 
-  toggleNetworkType(type: number): void {
+  toggleNetworkType(type: NetworkViewType): void {
     this.isLoading = true;
     this.currentPage = 1;
     this.search = '';
@@ -171,7 +172,26 @@ export class UserComponent implements OnDestroy, OnInit {
     this.destroy$.next();
     this.destroy$.complete();
   }
+
   toggleDropdown(id: string): void {
     this.activeDropdown = this.activeDropdown === id ? null : id;
+  }
+
+  @HostListener('document:click', ['$event'])
+  clickOutside(event: Event) {
+    const dropdownContainer = (event.target as HTMLElement).closest('.dropdown-container');
+    if (!dropdownContainer && this.activeDropdown) {
+      this.activeDropdown = null;
+    }
+  }
+
+  // Helper method to check active state for Premium users
+  isPremiumActive(): boolean {
+    return this.networkType === SubscriptionType.Premium;
+  }
+
+  // Helper method to check active state for Freemium users
+  isFreemiumActive(): boolean {
+    return this.networkType === SubscriptionType.Freemium;
   }
 }

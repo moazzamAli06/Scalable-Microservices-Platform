@@ -9,14 +9,15 @@
   <div
     class="container mx-auto flex flex-wrap items-center justify-between px-4"
     [class.py-4]="!isSuperAdmin"
-    [class.py-6]="isSuperAdmin"
+    [class.pt-2]="isSuperAdmin"
+    [class.pb-1]="isSuperAdmin"
   >
     <div class="flex items-center">
       <!-- Logo with Admin text for superAdmin -->
       <app-logo />
 
       <!-- Desktop Navigation -->
-      <nav class="main-nav ml-16 md:flex md:gap-8" [class.super-admin]="isSuperAdmin">
+      <nav class="main-nav text-md ml-16 md:flex md:gap-8" [class.super-admin]="isSuperAdmin">
         <ng-container *ngIf="!isSuperAdmin; else superAdminNav">
           <!-- Regular user navigation -->
           <a [routerLink]="'/'" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }" class="text-white"
@@ -106,7 +107,7 @@
 
       <!-- User Profile and Dropdown -->
       <div class="relative" #dropdownMenu>
-        <button type="button" (click)="toggleDropdown()" class="flex cursor-pointer items-center space-x-2">
+        <button type="button" (click)="toggleDropdown()" class="flex cursor-pointer items-center space-x-1">
           <img
             alt="User Profile"
             [src]="
@@ -116,11 +117,12 @@
                 ? _userInfo?.imageUrl
                 : commonUtils.getAvatarUrl(_userInfo?.name || _userInfo?.email)
             "
-            class="size-9 rounded-full border"
+            class="size-8 rounded-full border"
             [class.border-gray-200]="isSuperAdmin"
+
             [class.border-gray-600]="!isSuperAdmin"
           />
-          <span
+          <!-- <span
             class="hidden text-md capitalize md:inline-block"
             [class.text-white]="!isSuperAdmin"
             [class.text-primary]="isSuperAdmin"
@@ -129,7 +131,7 @@
                 (_userInfo?.name ?? (userService.user$ | async)?.email) ||
                 _userInfo?.email
             }}</span
-          >
+          > -->
           <svg
             class="-mr-1 h-5 w-5"
             viewBox="0 0 20 20"
