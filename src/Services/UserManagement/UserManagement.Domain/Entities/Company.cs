@@ -7,7 +7,7 @@ using System.Threading.Tasks;
 
 namespace UserManagement.Domain.Entities
 {
-    public class Company:BaseEntity
+    public class Company : BaseEntity
     {
         public Guid UserId { get; set; }
         public string CvrNumber { get; set; }
@@ -23,17 +23,40 @@ namespace UserManagement.Domain.Entities
         public string? Country { get; set; }
         public string? WebsiteUrl { get; set; }
         public bool IsActive { get; set; }
+        public bool IsPublished { get; set; }
         public CompanyType? CompanyType { get; set; }
+        public InvestmentStage? InvestmentStage { get; set; }
+        public InvestmentSize? InvestmentSize { get; set; }
+        public InvestmentPreference? InvestmentPreference { get; set; }
         [ForeignKey(nameof(UserId))]
         public virtual User User { get; set; }
         public virtual ICollection<CompanyIndustry> CompanyIndustries { get; set; }
         public virtual ICollection<AssociatedUser> AssociatedUsers { get; set; }
         public virtual ICollection<BroadcastMessage> BroadcastMessages { get; set; }
+        public virtual ICollection<CompanyCategory> CompanyCategories { get; set; }
     }
 
     public enum CompanyType
     {
         Holding,
         Business
+    }
+
+    public enum InvestmentStage
+    {
+        Early,
+        Late,
+        Turnaround
+    }
+    public enum InvestmentSize
+    {
+        Upto_250k,
+        Above_1M,
+        Below_1M
+    }
+    public enum InvestmentPreference
+    {
+        Venture_capital_cases,
+        Traditional_cases
     }
 }
