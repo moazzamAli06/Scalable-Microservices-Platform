@@ -30,7 +30,7 @@ export class NavbarComponent implements OnInit, OnDestroy {
   userService = inject(UserService);
   commonUtils = common;
   role: string = storage.getUserRole();
-    isSuperAdmin: boolean = true;
+  isSuperAdmin: boolean = this.role === 'Promentum';
     isActive = true;
   @ViewChild('dropdownMenu') dropdownMenu!: ElementRef;
   constructor(
@@ -51,7 +51,6 @@ export class NavbarComponent implements OnInit, OnDestroy {
     // this.signalrService.startNetworkConnection();
     // this.signalrService.startNotificationConnection();
     
-    console.log('user role: ', this.role);
     // Listen to events from the Notification Hub
     this.signalrService.onNotificationEvent('ReceiveNotification', (notification: string) => {
       console.log('Notification Hub:', notification);
