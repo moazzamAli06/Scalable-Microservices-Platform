@@ -1,4 +1,4 @@
-<div class="mt-5 flex items-center gap-10 text-lg">
+<!-- <div class="mt-5 flex items-center gap-10 text-lg">
   <a class="text-black/50" [routerLink]="'/settings/edit-profile'">Personal information</a>
   <span class="active">Business company</span>
   @if(holdingCompanyId){
@@ -8,7 +8,7 @@
     >Holding company</a
   >
   }
-</div>
+</div> -->
 <div class="grid grid-cols-12 gap-3 md:grid-cols-12 lg:grid-cols-12">
   <div class="col-span-12 w-auto py-4 md:col-span-4 md:w-72 lg:col-span-3">
     <div class="relative bg-slate-100 py-6">
@@ -60,6 +60,17 @@
     <form [formGroup]="businessForm" (ngSubmit)="onSubmit()">
       <app-card [class]="'h-full text-sm bg-slate-100'">
         <div class="grid grid-cols-1 sm:gap-6 lg:grid-cols-2">
+          <div class="flex w-full flex-col text-left lg:w-4/5">
+            <h6 class="mb-2 text-md font-semibold text-primary">Enter CVR here</h6>
+            <app-search-bar
+              [search]="cvr"
+              [parentClass]="'company-form'"
+              [classes]="'bg-white'"
+              [disabled]="false"
+              [placeholder]="'CVR'"
+              (searchInput)="onSearchInput($event)"
+            />
+          </div>
           <div class="flex w-full flex-col gap-4 text-left">
             <app-input
               [name]="'name'"
@@ -67,12 +78,12 @@
               [label]="'auth.profile.businessForm.companyName' | translate"
               [type]="'text'"
             ></app-input>
-            <app-input
+            <!-- <app-input
               [name]="'position'"
               formControlName="position"
               [label]="'auth.profile.businessForm.position' | translate"
               [type]="'text'"
-            />
+            /> -->
             <app-input
               [name]="'address'"
               formControlName="address"
@@ -143,8 +154,6 @@
               [label]="'auth.profile.businessForm.website' | translate"
               [type]="'text'"
             ></app-input>
-          </div>
-          <div class="flex w-full flex-col gap-4 text-left">
             <app-input
               class="w-full"
               [name]="'description'"
