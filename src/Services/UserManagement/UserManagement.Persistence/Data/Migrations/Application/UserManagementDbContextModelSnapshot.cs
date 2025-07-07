@@ -22,6 +22,100 @@ namespace UserManagement.Persistence.Data.Migrations.Application
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
+            modelBuilder.Entity("UserManagement.Domain.Entities.AssociatedUser", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("AssociatedUserType")
+                        .HasColumnType("integer");
+
+                    b.Property<Guid>("CompanyId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid?>("CreatedBy")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTimeOffset?>("CreatedOn")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("boolean");
+
+                    b.Property<Guid?>("ModifiedBy")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTimeOffset?>("ModifiedOn")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CompanyId");
+
+                    b.HasIndex("UserId");
+
+                    b.ToTable("AssociatedUsers");
+                });
+
+            modelBuilder.Entity("UserManagement.Domain.Entities.BroadcastMessage", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid?>("CompanyId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid?>("CreatedBy")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTimeOffset?>("CreatedOn")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<bool>("IsAdvanced")
+                        .HasColumnType("boolean");
+
+                    b.Property<bool>("IsAdvisor")
+                        .HasColumnType("boolean");
+
+                    b.Property<bool>("IsEntrepreneur")
+                        .HasColumnType("boolean");
+
+                    b.Property<bool>("IsFreemium")
+                        .HasColumnType("boolean");
+
+                    b.Property<bool>("IsIntensive")
+                        .HasColumnType("boolean");
+
+                    b.Property<bool>("IsInvestor")
+                        .HasColumnType("boolean");
+
+                    b.Property<bool>("IsMobileUser")
+                        .HasColumnType("boolean");
+
+                    b.Property<bool>("IsPremium")
+                        .HasColumnType("boolean");
+
+                    b.Property<bool>("IsStarter")
+                        .HasColumnType("boolean");
+
+                    b.Property<string>("Message")
+                        .HasColumnType("text");
+
+                    b.Property<string>("Title")
+                        .HasColumnType("text");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CompanyId");
+
+                    b.ToTable("BroadcastMessages");
+                });
+
             modelBuilder.Entity("UserManagement.Domain.Entities.BusinessPartnerRequest", b =>
                 {
                     b.Property<Guid>("Id")
@@ -67,6 +161,10 @@ namespace UserManagement.Persistence.Data.Migrations.Application
 
                     b.Property<DateTimeOffset?>("CreatedOn")
                         .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("CvrNumber")
+                        .IsRequired()
+                        .HasColumnType("text");
 
                     b.Property<string>("Description")
                         .HasColumnType("text");
@@ -354,6 +452,34 @@ namespace UserManagement.Persistence.Data.Migrations.Application
                     b.ToTable("UserInterests");
                 });
 
+            modelBuilder.Entity("UserManagement.Domain.Entities.AssociatedUser", b =>
+                {
+                    b.HasOne("UserManagement.Domain.Entities.Company", "Company")
+                        .WithMany("AssociatedUsers")
+                        .HasForeignKey("CompanyId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("UserManagement.Domain.Entities.User", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Company");
+
+                    b.Navigation("User");
+                });
+
+            modelBuilder.Entity("UserManagement.Domain.Entities.BroadcastMessage", b =>
+                {
+                    b.HasOne("UserManagement.Domain.Entities.Company", "Company")
+                        .WithMany("BroadcastMessages")
+                        .HasForeignKey("CompanyId");
+
+                    b.Navigation("Company");
+                });
+
             modelBuilder.Entity("UserManagement.Domain.Entities.BusinessPartnerRequest", b =>
                 {
                     b.HasOne("UserManagement.Domain.Entities.User", "User")
@@ -488,6 +614,10 @@ namespace UserManagement.Persistence.Data.Migrations.Application
 
             modelBuilder.Entity("UserManagement.Domain.Entities.Company", b =>
                 {
+                    b.Navigation("AssociatedUsers");
+
+                    b.Navigation("BroadcastMessages");
+
                     b.Navigation("CompanyIndustries");
                 });
 

@@ -6,7 +6,7 @@
     "signup": {
       "title": "Tilmeld dig",
       "description": {
-        "content": "Du tilmelder dig ESSENTIAL-planen for DKK 2.500",
+        "content": "Du tilmelder dig {{plan}}",
         "button": "Skift plan",
         "buttonUrl": "https://www.essential.com"
       },

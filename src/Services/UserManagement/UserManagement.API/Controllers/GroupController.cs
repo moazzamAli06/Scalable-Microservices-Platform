@@ -1,7 +1,8 @@
 ﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using UserManagement.Application.Common.Contracts;
-using UserManagement.Application.Common.Dtos;
+using UserManagement.Application.Common.Models.Group;
+using UserManagement.Application.Common.Models.User;
 
 namespace UserManagement.API.Controllers
 {

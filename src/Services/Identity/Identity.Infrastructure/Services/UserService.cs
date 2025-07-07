@@ -78,7 +78,7 @@ namespace Identity.Infrastructure.Services
         {
             try
             {
-                var user = await _userManager.FindByNameAsync(email);
+                var user = await _userManager.FindByEmailAsync(email);
                 if (user == null || !await _userManager.CheckPasswordAsync(user, password))
                     throw new ApiException("Invalid Email or Password.");
 

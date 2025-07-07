@@ -110,6 +110,12 @@ jobs:
           docker build -t ${{ secrets.DOCKER_USERNAME }}/resourceapi:k8-${{env.K8_ENV}}-${{ github.sha }} -f src/Services/Resource/Resource.API/Dockerfile .
           docker push ${{ secrets.DOCKER_USERNAME }}/resourceapi:k8-${{env.K8_ENV}}-${{ github.sha }}
 
+      # Build and push for Translation Service
+      - name: Build and Push Translation Service Image
+        run: |
+          docker build -t ${{ secrets.DOCKER_USERNAME }}/translationapi:k8-${{env.K8_ENV}}-${{ github.sha }} -f src/Services/Translation/Translation.API/Dockerfile .
+          docker push ${{ secrets.DOCKER_USERNAME }}/translationapi:k8-${{env.K8_ENV}}-${{ github.sha }}
+
       # Run Unit Tests (optional)
       - name: Run Unit Tests for Identity Service
         run: |
@@ -204,6 +210,11 @@ jobs:
           cd resource-service
           sed -i "s|image: ${{ secrets.DOCKER_USERNAME }}/resourceapi:.*|image: ${{ secrets.DOCKER_USERNAME }}/resourceapi:k8-${{env.K8_ENV}}-${{ github.sha }}|g" deployment.yaml
 
+          # Update the image tag for Translation Service
+          cd ..
+          cd translation-service
+          sed -i "s|image: ${{ secrets.DOCKER_USERNAME }}/translationapi:.*|image: ${{ secrets.DOCKER_USERNAME }}/translationapi:k8-${{env.K8_ENV}}-${{ github.sha }}|g" deployment.yaml
+
           cd ../../../
           git config user.name "Moazzam06"
           git config user.email "mma@quantumcph.com"
@@ -249,6 +260,20 @@ jobs:
           EOF
           elif [ "${{ github.ref_name }}" == "staging" ]; then
             doctl apps update ${{ secrets.DO_STAGING_CLIENTAPP_ID }} --spec - <<EOF
+          name: "promentum-${{env.K8_ENV}}-webapp"
+          services:
+            - name: web
+              image:
+                registry_type: DOCKER_HUB
+                registry: ${{ secrets.DOCKER_USERNAME }}
+                repository: webspa
+                tag: k8-${{env.K8_ENV}}-${{ github.sha }}  # Use the specific tag based on the commit SHA
+              http_port: 8080
+              routes:
+                - path: "/"
+          EOF
+          elif [ "${{ github.ref_name }}" == "master" ]; then
+            doctl apps update ${{ secrets.DO_PRODUCTION_CLIENTAPP_ID }} --spec - <<EOF
           name: "promentum-${{env.K8_ENV}}-webapp"
           services:
             - name: web
