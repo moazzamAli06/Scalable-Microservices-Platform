@@ -262,7 +262,10 @@
           "myNetwork": "My network",
           "invited": "Pending",
           "inviter": "Inviter",
-          "chatBtn": "Chat"
+          "chatBtn": "Chat",
+          "myEntrepreneur": "My entrepreneurs",
+           "thereAreNoOne": "There is no one in your network right now",
+          "startBuildingNetwork": "Start building your network"
         }
       },
       "formErrors": {
