@@ -1,9 +1,11 @@
 ﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Promentum.Shared.Common.Exceptions;
+using UserManagement.Application.Common;
 using UserManagement.Application.Common.Contracts;
 using UserManagement.Application.Common.Models.AssociatedUser;
 using UserManagement.Application.Common.Models.Request.Company;
+using UserManagement.Application.Common.Models.Response.Company;
 using UserManagement.Domain.Entities;
 
 namespace UserManagement.API.Controllers
@@ -41,18 +43,10 @@ namespace UserManagement.API.Controllers
             var existingCompany = await _companyService.GetCompanyByCvrNumberAsync(cvrNumber);
             if (existingCompany != null)
             {
-                return Ok(new
-                {
-                    Message = "CVR verified. Company already exists.",
-                    Company = existingCompany
-                });
+                return Ok(new ApiResponse<CompanyResponse>(true, "CVR verified. Company already exists.", existingCompany.Data));
             }
 
-            return Ok(new
-            {
-                Message = "CVR verified. Company does not exist and can be created.",
-                CvrCompany = cvrCompany
-            });
+            return Ok(new ApiResponse<CompanyResponse>(true, "CVR verified. Company does not exist and can be created.", cvrCompany));
         }
 
         [HttpGet]
@@ -123,11 +117,11 @@ namespace UserManagement.API.Controllers
                 // 3. Join as a Member
                 var associationResult = await _associatedUserService.AddAssociatedUserAsync(new AssociatedUserDto
                 {
-                    UserId = model.UserId,
+                    UserId = model.OwnerId ?? Guid.Empty,
                     CompanyId = existingCompany.Data.Id,
                     AssociatedUserType = AssociatedUserType.Member,
                     CreatedOn = DateTimeOffset.UtcNow,
-                    CreatedBy = model.UserId,
+                    CreatedBy = model.OwnerId,
                 });
 
                 if (!associationResult.Success)
@@ -154,11 +148,11 @@ namespace UserManagement.API.Controllers
             var newCompanyId = createResult.Data.Id;
             var ownerAssociation = await _associatedUserService.AddAssociatedUserAsync(new AssociatedUserDto
             {
-                UserId = model.UserId,
+                UserId = model.OwnerId ?? Guid.Empty,
                 CompanyId = newCompanyId,
-                AssociatedUserType = AssociatedUserType.Admin,
+                AssociatedUserType = AssociatedUserType.Member,
                 CreatedOn = DateTimeOffset.UtcNow,
-                CreatedBy = model.UserId,
+                CreatedBy = model.OwnerId,
             });
 
             if (!ownerAssociation.Success)

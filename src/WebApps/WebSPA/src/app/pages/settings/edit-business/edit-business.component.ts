@@ -10,14 +10,15 @@ import { ImgCropperComponent } from '@lib/components/shared/image-cropper/image-
 import { InputComponent } from '@lib/components/shared/input/input.component';
 import { SearchBarComponent } from '@lib/components/shared/search-bar/search-bar.component';
 import { countries } from '@lib/constants';
-import { CompanyIndustry, Industry, Service } from '@lib/interfaces';
+import { Company, CompanyIndustry, Industry, Service } from '@lib/interfaces';
 import { CompanyService, ErrorHandlerService, UserService } from '@lib/services';
 import { formValidations, storage } from '@lib/utils';
 import { TranslateModule } from '@ngx-translate/core';
 import { DropdownModule } from 'primeng/dropdown';
 import { FloatLabelModule } from 'primeng/floatlabel';
 import { MultiSelectModule } from 'primeng/multiselect';
-import { distinctUntilChanged, of, Subject, switchMap, takeUntil } from 'rxjs';
+import { ApiResponse } from '@lib/interfaces/apiResponse';
+import { debounceTime, distinctUntilChanged, of, Subject, switchMap, takeUntil } from 'rxjs';
 
 @Component({
   standalone: true,
@@ -43,6 +44,8 @@ export class EditBusinessComponent implements OnInit, OnDestroy {
   holdingCompanyId!: string;
   cvr: string = '';
   private destroy$ = new Subject<void>();
+  private searchSubject = new Subject<string>();
+  search = '';
   showServices = false;
   isCropperVisible = false;
   imageChangedEvent: any = null;
@@ -68,6 +71,7 @@ export class EditBusinessComponent implements OnInit, OnDestroy {
       email: ['', [formValidations.strictEmailValidator]],
       phoneNumber: ['', [Validators.required, Validators.maxLength(13)]],
       // countryCode: ['+45'],
+      cvrNumber: [''],
       address: [''],
       zipcode: ['', [Validators.maxLength(10)]],
       city: ['', [Validators.maxLength(10)]],
@@ -84,6 +88,47 @@ export class EditBusinessComponent implements OnInit, OnDestroy {
     if (this.route.snapshot.paramMap) this.companyId = this.route.snapshot.paramMap.get('id') || '';
     this.getUser();
     this.getIndustriesAndCompany();
+
+    this.searchSubject
+          .pipe(
+            debounceTime(300),
+            distinctUntilChanged(),
+            switchMap(input => {
+              //this.isLoading = true;
+              this.search = input || '';
+              if (this.search) {
+                return this._companyService.getCompanyByCvrNumber(this.search);
+              } else {
+                return of(null); // Return an observable with null for empty search
+              }
+            }),
+            takeUntil(this.destroy$),
+          )
+          .subscribe({
+            next: (response: ApiResponse<Company> | null) => {
+              //this.isLoading = false;
+              if (response) {
+                this.businessForm.patchValue(
+                  {
+                    ...response.data,
+                    country: countries.find(x => x.code === response.data.country),
+                  },
+                  { emitEvent: false }, // Prevent form control events
+                );
+              } else {
+                //this.companies = []; // Clear results if no success
+              }
+            },
+            error: (err: any) => {
+              //this.isLoading = false;
+              const errorMessage = err.message || 'An error occurred while fetching company data';
+              this._errorHandler.showMessage({
+                severity: 'error',
+                summary: 'Error',
+                detail: errorMessage
+              });
+            }
+          });
   }
 
   getUser(): void {
@@ -352,7 +397,8 @@ export class EditBusinessComponent implements OnInit, OnDestroy {
   }
 
   onSearchInput(input: string): void {
-    console.log(input);
+    this.searchSubject.next(input);
+    
   }
 
   ngOnDestroy(): void {

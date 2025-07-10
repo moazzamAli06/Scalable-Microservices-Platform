@@ -23,6 +23,7 @@ namespace UserManagement.Persistence
         public DbSet<CompanyService> CompanyServices { get; set; }
         public DbSet<UserGroup> UserGroups { get; set; }
         public DbSet<UserInterest> UserInterests { get; set; }
+        public DbSet<CompanyClaimRequest> CompanyClaimRequests { get; set; }
         public DbSet<Interest> Interests { get; set; }
         public DbSet<Industry> Industry { get; set; }
         public DbSet<Service> Services { get; set; }
@@ -84,6 +85,19 @@ namespace UserManagement.Persistence
                .HasOne(us => us.Service)
                .WithMany(p => p.CompanyServices)
                .HasForeignKey(us => us.ServiceId);
+
+            modelBuilder.Entity<CompanyClaimRequest>()
+               .HasKey(us => new { us.CompanyId, us.RequestUserId });
+
+            modelBuilder.Entity<CompanyClaimRequest>()
+                .HasOne(us => us.User)
+                .WithMany(u => u.ClaimRequests)
+                .HasForeignKey(us => us.RequestUserId);
+
+            modelBuilder.Entity<CompanyClaimRequest>()
+                .HasOne(us => us.Company)
+                .WithMany(p => p.ClaimRequests)
+                .HasForeignKey(us => us.CompanyId);
 
             base.OnModelCreating(modelBuilder);
         }

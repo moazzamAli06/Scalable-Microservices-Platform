@@ -15,6 +15,10 @@ export class CompanyService {
     return this.http.get<ApiResponse<Industry[]>>(`${environment.API_BASE_URL}/us/Industry?pageNumber=1&pageSize=1000`);
   }
 
+  getCompanyByCvrNumber(cvrNumber: string): Observable<ApiResponse<Company>> {
+    return this.http.get<ApiResponse<Company>>(`${environment.API_BASE_URL}/us/company/verify-cvr/${cvrNumber}`);
+  }
+
   getCompany(companyId: string): Observable<ApiResponse<Company>> {
     return this.http.get<ApiResponse<Company>>(`${environment.API_BASE_URL}/us/company/${companyId}`);
   }

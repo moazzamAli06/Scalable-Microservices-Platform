@@ -11,7 +11,7 @@ namespace UserManagement.Application.Common.Models.Response.Company
     public class CompanyResponse
     {
         public Guid Id { get; set; }
-        public Guid UserId { get; set; }
+        public Guid? OwnerId { get; set; }
         public string Name { get; set; }
         public string CvrNumber { get; set; }
         public string? Email { get; set; }
@@ -25,6 +25,7 @@ namespace UserManagement.Application.Common.Models.Response.Company
         public string? Country { get; set; }
         public string? WebsiteUrl { get; set; }
         public bool IsActive { get; set; }
+        public bool IsCompanyAlreadyExist { get; set; }
         public CompanyType? CompanyType { get; set; }
         //public ICollection<CompanyServiceDto> CompanySerivces { get; set; }
         public ICollection<CompanyIndustryDto>? CompanyIndustries { get; set; }

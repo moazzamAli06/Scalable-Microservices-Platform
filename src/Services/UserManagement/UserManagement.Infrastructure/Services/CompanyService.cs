@@ -92,6 +92,9 @@ namespace UserManagement.Infrastructure.Services
                 }
 
                 var response = _mapper.Map<CompanyResponse>(company);
+
+                if(response is not null)
+                    response.IsCompanyAlreadyExist = true;
                 return new ApiResponse<CompanyResponse>(true, ResponseMessages.CompanyGetSuccessfully, response);
             }
             catch (ApiException ex)
@@ -109,7 +112,7 @@ namespace UserManagement.Infrastructure.Services
             try
             {
                 _logger.LogInformation($"Getting company with userId {userId}");
-                var results = await _context.Companies.Include(x => x.CompanyIndustries).ThenInclude(x => x.CompanyServices).Where(x => x.UserId == userId).ToListAsync();
+                var results = await _context.Companies.Include(x => x.CompanyIndustries).ThenInclude(x => x.CompanyServices).Include(x => x.AssociatedUsers).Where(x => x.OwnerId == userId).ToListAsync();
                 if (results == null)
                 {
                     _logger.LogWarning($"Company with userID {userId} not found");
@@ -183,7 +186,7 @@ namespace UserManagement.Infrastructure.Services
 
                 var company = new Company
                 {
-                    UserId = model.UserId,
+                    OwnerId = Guid.Empty,
                     Name = model.Name,
                     Email = model.Email,
                     PhoneNumber = model.PhoneNumber,
@@ -292,7 +295,7 @@ namespace UserManagement.Infrastructure.Services
                 company.Zipcode = model.Zipcode;
                 company.WebsiteUrl = model.WebsiteUrl;
                 company.CompanyType = model.CompanyType == Application.Common.Models.Company.CompanyType.Business ? Domain.Entities.CompanyType.Business : Domain.Entities.CompanyType.Holding;
-                company.ModifiedBy = model.UserId;
+                company.ModifiedBy = model.OwnerId;
                 company.ModifiedOn = DateTime.UtcNow;
                 company.IsActive = model.IsActive;
 
@@ -391,7 +394,7 @@ namespace UserManagement.Infrastructure.Services
                 if (image == null)
                     return new ApiResponse<string>(false, "Image file not provided", null);
 
-                string fullPath = FilePathSettings.GetCompanyProfileImagePath(entity.UserId.ToString(), companyId.ToString(), image.FileName);
+                string fullPath = FilePathSettings.GetCompanyProfileImagePath(entity.OwnerId.ToString(), companyId.ToString(), image.FileName);
 
                 // Upload image and get URL
                 string url = string.IsNullOrEmpty(entity.ImageUrl) ? await _storageManagerService.UploadImageAndGetUrl(image, fullPath) : await _storageManagerService.UpdateImageAndGetUrl(entity.ImageUrl, image, fullPath);

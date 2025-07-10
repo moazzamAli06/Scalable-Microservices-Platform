@@ -190,14 +190,14 @@ namespace UserManagement.Persistence.Data.Migrations.Application
                     b.Property<string>("Name")
                         .HasColumnType("text");
 
+                    b.Property<Guid?>("OwnerId")
+                        .HasColumnType("uuid");
+
                     b.Property<string>("PhoneNumber")
                         .HasColumnType("text");
 
                     b.Property<string>("Position")
                         .HasColumnType("text");
-
-                    b.Property<Guid>("UserId")
-                        .HasColumnType("uuid");
 
                     b.Property<string>("WebsiteUrl")
                         .HasColumnType("text");
@@ -207,9 +207,30 @@ namespace UserManagement.Persistence.Data.Migrations.Application
 
                     b.HasKey("Id");
 
-                    b.HasIndex("UserId");
+                    b.HasIndex("OwnerId");
 
                     b.ToTable("Companies");
+                });
+
+            modelBuilder.Entity("UserManagement.Domain.Entities.CompanyClaimRequest", b =>
+                {
+                    b.Property<Guid>("CompanyId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("RequestUserId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTimeOffset?>("CreatedOn")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("integer");
+
+                    b.HasKey("CompanyId", "RequestUserId");
+
+                    b.HasIndex("RequestUserId");
+
+                    b.ToTable("CompanyClaimRequests");
                 });
 
             modelBuilder.Entity("UserManagement.Domain.Entities.CompanyIndustry", b =>
@@ -495,9 +516,26 @@ namespace UserManagement.Persistence.Data.Migrations.Application
                 {
                     b.HasOne("UserManagement.Domain.Entities.User", "User")
                         .WithMany("Companies")
-                        .HasForeignKey("UserId")
+                        .HasForeignKey("OwnerId");
+
+                    b.Navigation("User");
+                });
+
+            modelBuilder.Entity("UserManagement.Domain.Entities.CompanyClaimRequest", b =>
+                {
+                    b.HasOne("UserManagement.Domain.Entities.Company", "Company")
+                        .WithMany("ClaimRequests")
+                        .HasForeignKey("CompanyId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+
+                    b.HasOne("UserManagement.Domain.Entities.User", "User")
+                        .WithMany("ClaimRequests")
+                        .HasForeignKey("RequestUserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Company");
 
                     b.Navigation("User");
                 });
@@ -618,6 +656,8 @@ namespace UserManagement.Persistence.Data.Migrations.Application
 
                     b.Navigation("BroadcastMessages");
 
+                    b.Navigation("ClaimRequests");
+
                     b.Navigation("CompanyIndustries");
                 });
 
@@ -653,6 +693,8 @@ namespace UserManagement.Persistence.Data.Migrations.Application
                     b.Navigation("Advisees");
 
                     b.Navigation("BusinessPartnerRequests");
+
+                    b.Navigation("ClaimRequests");
 
                     b.Navigation("Companies");
 

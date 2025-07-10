@@ -29,4 +29,5 @@ export interface Company {
   companyType: number;
   companyIndustries: CompanyIndustry[];
   description: string;
+  isCompanyAlreadyExist: boolean
 }
