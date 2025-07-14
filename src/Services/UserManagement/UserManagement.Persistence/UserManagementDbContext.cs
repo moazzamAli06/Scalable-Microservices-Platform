@@ -28,6 +28,8 @@ namespace UserManagement.Persistence
         public DbSet<Industry> Industry { get; set; }
         public DbSet<Service> Services { get; set; }
         public DbSet<Group> Groups { get; set; }
+        public DbSet<Category> Categories { get; set; }
+        public DbSet<CompanyCategory> CompanyCategories { get; set; }
         public DbSet<AssociatedUser> AssociatedUsers { get; set; }
         public DbSet<BroadcastMessage> BroadcastMessages { get; set; }
         public DbSet<BusinessPartnerRequest> BusinessPartnerRequests { get; set; }
@@ -46,6 +48,21 @@ namespace UserManagement.Persistence
                 .HasOne(us => us.Group)
                 .WithMany(p => p.UserGroups)
                 .HasForeignKey(us => us.GroupId);
+
+            ///////////////////
+            modelBuilder.Entity<CompanyCategory>()
+                .HasKey(cc => new { cc.CompanyId, cc.CategoryId });
+
+            modelBuilder.Entity<CompanyCategory>()
+                .HasOne(cc => cc.Category)
+                .WithMany(u => u.CompanyCategories)
+                .HasForeignKey(cc => cc.CategoryId);
+
+            modelBuilder.Entity<CompanyCategory>()
+                .HasOne(cc => cc.Company)
+                .WithMany(p => p.CompanyCategories)
+                .HasForeignKey(cc => cc.CompanyId);
+
 
             modelBuilder.Entity<UserInterest>()
                .HasKey(us => new { us.UserId, us.InterestId });

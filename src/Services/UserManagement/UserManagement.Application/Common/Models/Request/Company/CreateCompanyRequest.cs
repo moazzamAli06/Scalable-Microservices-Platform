@@ -5,6 +5,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 using UserManagement.Application.Common.Models.Company;
+using UserManagement.Application.Common.Models.CompanyCategory;
 using UserManagement.Application.Common.Models.User;
 
 namespace UserManagement.Application.Common.Models.Request.Company
@@ -26,9 +27,14 @@ namespace UserManagement.Application.Common.Models.Request.Company
         public string? Country { get; set; }
         public string? WebsiteUrl { get; set; }
         public bool IsActive { get; set; }
+        public bool IsPublished { get; set; }
         public IFormFile? Image { get; set; }
+        public InvestmentStage? InvestmentStage { get; set; }
+        public InvestmentSize? InvestmentSize { get; set; }
+        public InvestmentPreference? InvestmentPreference { get; set; }
         public CompanyType? CompanyType { get; set; }
         //public ICollection<CompanyServiceDto> CompanySerivces { get; set; }
         public ICollection<CompanyIndustryRequest>? CompanyIndustries { get; set; }
+        public ICollection<CompanyCategoryDto>? CompanyCategories { get; set; }
     }
 }

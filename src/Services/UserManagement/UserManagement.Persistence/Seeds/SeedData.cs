@@ -150,6 +150,92 @@ namespace UserManagement.Persistence.Seeds
                     await applicationDbContext.SaveChangesAsync();
 
                 }
+                if (!applicationDbContext.Categories.Any())
+                {
+                    await applicationDbContext.Categories.AddRangeAsync(new Domain.Entities.Category[]
+                    {
+                        new Domain.Entities.Category
+                        {
+                            Name = "Crowdfunding",
+                            IsActive = true
+                        },
+                        new Domain.Entities.Category
+                        {
+                            Name = "BA Networks",
+                            IsActive = true
+                        },
+                         new Domain.Entities.Category
+                        {
+                            Name = "Science-Technology and Dev Parks",
+                            IsActive = true
+                        },
+                          new Domain.Entities.Category
+                        {
+                            Name = "Startup Communities - Media and Resources",
+                            IsActive = true
+                        },
+                           new Domain.Entities.Category
+                        {
+                            Name = "Student Enterpreneurship",
+                            IsActive = true
+                        }
+                           ,
+                           new Domain.Entities.Category
+                        {
+                            Name = "Universities",
+                            IsActive = true
+                        }
+                           ,
+                           new Domain.Entities.Category
+                        {
+                            Name = "Local Entry Points",
+                            IsActive = true
+                        }
+                           ,
+                           new Domain.Entities.Category
+                        {
+                            Name = "Regional Entry Points",
+                            IsActive = true
+                        },
+                           new Domain.Entities.Category
+                        {
+                            Name = "GTS Institutes",
+                            IsActive = true
+                        },
+                           new Domain.Entities.Category
+                        {
+                            Name = "Coworking Spaces",
+                            IsActive = true
+                        },
+                           new Domain.Entities.Category
+                        {
+                            Name = "National Clusters",
+                            IsActive = true
+                        },
+                           new Domain.Entities.Category
+                        {
+                            Name = "Other Clusters",
+                            IsActive = true
+                        },
+                           new Domain.Entities.Category
+                        {
+                            Name = "Miscellaneous",
+                            IsActive = true
+                        },
+                           new Domain.Entities.Category
+                        {
+                            Name = "Events-Awards & Competitions",
+                            IsActive = true
+                        },
+                           new Domain.Entities.Category
+                        {
+                            Name = "Female Initiatives",
+                            IsActive = true
+                        }
+                    });
+                    await applicationDbContext.SaveChangesAsync();
+
+                }
                 await transaction.CommitAsync();
             }
             catch (Exception ex)

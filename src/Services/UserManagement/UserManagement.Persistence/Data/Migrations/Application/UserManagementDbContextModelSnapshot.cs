@@ -138,6 +138,27 @@ namespace UserManagement.Persistence.Data.Migrations.Application
                     b.ToTable("BusinessPartnerRequests");
                 });
 
+            modelBuilder.Entity("UserManagement.Domain.Entities.Category", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("boolean");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("boolean");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("Categories");
+                });
+
             modelBuilder.Entity("UserManagement.Domain.Entities.Company", b =>
                 {
                     b.Property<Guid>("Id")
@@ -175,10 +196,22 @@ namespace UserManagement.Persistence.Data.Migrations.Application
                     b.Property<string>("ImageUrl")
                         .HasColumnType("text");
 
+                    b.Property<int?>("InvestmentPreference")
+                        .HasColumnType("integer");
+
+                    b.Property<int?>("InvestmentSize")
+                        .HasColumnType("integer");
+
+                    b.Property<int?>("InvestmentStage")
+                        .HasColumnType("integer");
+
                     b.Property<bool>("IsActive")
                         .HasColumnType("boolean");
 
                     b.Property<bool>("IsDeleted")
+                        .HasColumnType("boolean");
+
+                    b.Property<bool>("IsPublished")
                         .HasColumnType("boolean");
 
                     b.Property<Guid?>("ModifiedBy")
@@ -210,6 +243,21 @@ namespace UserManagement.Persistence.Data.Migrations.Application
                     b.HasIndex("OwnerId");
 
                     b.ToTable("Companies");
+                });
+
+            modelBuilder.Entity("UserManagement.Domain.Entities.CompanyCategory", b =>
+                {
+                    b.Property<Guid>("CompanyId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("CategoryId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("CompanyId", "CategoryId");
+
+                    b.HasIndex("CategoryId");
+
+                    b.ToTable("CompanyCategories");
                 });
 
             modelBuilder.Entity("UserManagement.Domain.Entities.CompanyClaimRequest", b =>
@@ -540,6 +588,25 @@ namespace UserManagement.Persistence.Data.Migrations.Application
                     b.Navigation("User");
                 });
 
+            modelBuilder.Entity("UserManagement.Domain.Entities.CompanyCategory", b =>
+                {
+                    b.HasOne("UserManagement.Domain.Entities.Category", "Category")
+                        .WithMany("CompanyCategories")
+                        .HasForeignKey("CategoryId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("UserManagement.Domain.Entities.Company", "Company")
+                        .WithMany("CompanyCategories")
+                        .HasForeignKey("CompanyId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Category");
+
+                    b.Navigation("Company");
+                });
+
             modelBuilder.Entity("UserManagement.Domain.Entities.CompanyIndustry", b =>
                 {
                     b.HasOne("UserManagement.Domain.Entities.Company", "Company")
@@ -650,6 +717,11 @@ namespace UserManagement.Persistence.Data.Migrations.Application
                     b.Navigation("User");
                 });
 
+            modelBuilder.Entity("UserManagement.Domain.Entities.Category", b =>
+                {
+                    b.Navigation("CompanyCategories");
+                });
+
             modelBuilder.Entity("UserManagement.Domain.Entities.Company", b =>
                 {
                     b.Navigation("AssociatedUsers");
@@ -657,6 +729,8 @@ namespace UserManagement.Persistence.Data.Migrations.Application
                     b.Navigation("BroadcastMessages");
 
                     b.Navigation("ClaimRequests");
+
+                    b.Navigation("CompanyCategories");
 
                     b.Navigation("CompanyIndustries");
                 });
