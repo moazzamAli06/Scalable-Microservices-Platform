@@ -94,8 +94,7 @@ namespace UserManagement.Infrastructure.Services
                 }
 
                 var response = _mapper.Map<CompanyResponse>(company);
-
-                if(response is not null)
+                if (response is not null)
                     response.IsCompanyAlreadyExist = true;
                 return new ApiResponse<CompanyResponse>(true, ResponseMessages.CompanyGetSuccessfully, response);
             }
@@ -183,6 +182,10 @@ namespace UserManagement.Infrastructure.Services
 
             _logger.LogInformation("Creating new company with name: {CompanyName}", model.Name);
 
+            using var transaction = await _context.Database.BeginTransactionAsync();
+            try
+            {
+                // Create company
                 var company = new Company
                 {
                     OwnerId = null,
@@ -260,7 +263,7 @@ namespace UserManagement.Infrastructure.Services
         public async Task<ApiResponse<CompanyResponse>> UpdateCompanyAsync(UpdateCompanyRequest model)
         {
             ArgumentNullException.ThrowIfNull(model, nameof(model));
-            
+
             _logger.LogInformation("Updating company with ID: {CompanyId}", model.Id);
 
             using var transaction = await _context.Database.BeginTransactionAsync();
@@ -342,7 +345,7 @@ namespace UserManagement.Infrastructure.Services
             }
         }
 
-        
+
 
         public async Task<ApiResponse<bool>> DeleteCompanyAsync(Guid id)
         {
@@ -418,6 +421,20 @@ namespace UserManagement.Infrastructure.Services
                 throw new ApiException("An error occurred while updating the profile image", 500);
             }
         }
+
+        public async Task<ApiResponse<bool>> RemoveImage(Guid companayId)
+        {
+            _logger.LogInformation($"Going to delelte image for company");
+            var entity = await _context.Companies.FirstAsync(x => x.Id == companayId);
+
+            if (entity != null)
+            {
+                entity.ImageUrl = await _storageManagerService.DeleteImage(entity.ImageUrl) == true ? string.Empty : entity.ImageUrl;
+
+                return await _context.SaveChangesAsync() > 0 ? new ApiResponse<bool>(true, "Company profile image deleted.", true) : new ApiResponse<bool>(false, "Failed to delete image", false);
+            }
+            return new ApiResponse<bool>(false, "Failed to delete image", false);
+        }
         public async Task<ApiResponse<bool>> UpdateCompanyOwner(Guid companyId, Guid userId)
         {
             _logger.LogInformation($"Going to update company owner {userId} with companyId {companyId}");
@@ -445,22 +462,8 @@ namespace UserManagement.Infrastructure.Services
                 throw new ApiException("Error deleting company", 500);
             }
         }
-        public async Task<ApiResponse<bool>> RemoveImage(Guid companayId)
-        {
-            _logger.LogInformation($"Going to delelte image for company");
-            var entity = await _context.Companies.FirstAsync(x => x.Id == companayId);
-
-            if (entity != null)
-            {
-                entity.ImageUrl = await _storageManagerService.DeleteImage(entity.ImageUrl) == true ? string.Empty : entity.ImageUrl;
-
-                return await _context.SaveChangesAsync() > 0 ? new ApiResponse<bool>(true, "Company profile image deleted.", true) : new ApiResponse<bool>(false, "Failed to delete image", false);
-            }
-            return new ApiResponse<bool>(false, "Failed to delete image", false);
-        }
-
         #region private
-        private async Task<(List<CompanyIndustry> Industries, List<Domain.Entities.CompanyService> Services)> 
+        private async Task<(List<CompanyIndustry> Industries, List<Domain.Entities.CompanyService> Services)>
             CreateCompanyIndustriesAndServicesAsync(Guid companyId, ICollection<Application.Common.Models.Company.CompanyIndustryRequest> industryRequests)
         {
             var industries = new List<CompanyIndustry>();
@@ -552,10 +555,10 @@ namespace UserManagement.Infrastructure.Services
             company.InvestmentPreference = (UserManagement.Domain.Entities.InvestmentPreference)model.InvestmentPreference;
             company.InvestmentSize = (UserManagement.Domain.Entities.InvestmentSize)model.InvestmentSize;
             company.InvestmentStage = (UserManagement.Domain.Entities.InvestmentStage)model.InvestmentStage;
-            company.CompanyType = model.CompanyType == Application.Common.Models.Company.CompanyType.Business 
-                ? Domain.Entities.CompanyType.Business 
+            company.CompanyType = model.CompanyType == Application.Common.Models.Company.CompanyType.Business
+                ? Domain.Entities.CompanyType.Business
                 : Domain.Entities.CompanyType.Holding;
-            company.ModifiedBy = model.UserId;
+            company.ModifiedBy = model.OwnerId;
             company.ModifiedOn = DateTime.UtcNow;
             company.IsPublished = model.IsPublished;
             company.IsActive = model.IsActive;
@@ -580,7 +583,7 @@ namespace UserManagement.Infrastructure.Services
             await _context.SaveChangesAsync();
         }
 
-        private (List<CompanyIndustry> Industries, List<Domain.Entities.CompanyService> Services) 
+        private (List<CompanyIndustry> Industries, List<Domain.Entities.CompanyService> Services)
             CreateIndustriesAndServices(Guid companyId, IEnumerable<Application.Common.Models.Company.CompanyIndustryDto> industryRequests)
         {
             var industries = new List<CompanyIndustry>();

@@ -569,25 +569,6 @@ namespace UserManagement.Persistence.Data.Migrations.Application
                     b.Navigation("User");
                 });
 
-            modelBuilder.Entity("UserManagement.Domain.Entities.CompanyClaimRequest", b =>
-                {
-                    b.HasOne("UserManagement.Domain.Entities.Company", "Company")
-                        .WithMany("ClaimRequests")
-                        .HasForeignKey("CompanyId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.HasOne("UserManagement.Domain.Entities.User", "User")
-                        .WithMany("ClaimRequests")
-                        .HasForeignKey("RequestUserId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.Navigation("Company");
-
-                    b.Navigation("User");
-                });
-
             modelBuilder.Entity("UserManagement.Domain.Entities.CompanyCategory", b =>
                 {
                     b.HasOne("UserManagement.Domain.Entities.Category", "Category")
@@ -605,6 +586,25 @@ namespace UserManagement.Persistence.Data.Migrations.Application
                     b.Navigation("Category");
 
                     b.Navigation("Company");
+                });
+
+            modelBuilder.Entity("UserManagement.Domain.Entities.CompanyClaimRequest", b =>
+                {
+                    b.HasOne("UserManagement.Domain.Entities.Company", "Company")
+                        .WithMany("ClaimRequests")
+                        .HasForeignKey("CompanyId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("UserManagement.Domain.Entities.User", "User")
+                        .WithMany("ClaimRequests")
+                        .HasForeignKey("RequestUserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Company");
+
+                    b.Navigation("User");
                 });
 
             modelBuilder.Entity("UserManagement.Domain.Entities.CompanyIndustry", b =>
