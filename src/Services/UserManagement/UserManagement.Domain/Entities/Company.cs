@@ -28,7 +28,6 @@ namespace UserManagement.Domain.Entities
         public InvestmentStage? InvestmentStage { get; set; }
         public InvestmentSize? InvestmentSize { get; set; }
         public InvestmentPreference? InvestmentPreference { get; set; }
-        [ForeignKey(nameof(UserId))]
         [ForeignKey(nameof(OwnerId))]
         public virtual User User { get; set; }
         public virtual ICollection<CompanyIndustry> CompanyIndustries { get; set; }
