@@ -91,46 +91,45 @@ export class EditBusinessComponent implements OnInit, OnDestroy {
     this.getIndustriesAndCompany();
 
     this.searchSubject
-          .pipe(
-            debounceTime(300),
-            distinctUntilChanged(),
-            switchMap(input => {
-              //this.isLoading = true;
-              this.search = input || '';
-              if (this.search) {
-                return this._companyService.getCompanyByCvrNumber(this.search);
-              } else {
-                return of(null); // Return an observable with null for empty search
-              }
-            }),
-            takeUntil(this.destroy$),
-          )
-          .subscribe({
-            next: (response: ApiResponse<Company> | null) => {
-              //this.isLoading = false;
-              if (response) {
-                
-                this.businessForm.patchValue(
-                  {
-                    ...response.data,
-                    country: countries.find(x => x.code === response.data.country),
-                  },
-                  { emitEvent: false }, // Prevent form control events
-                );
-              } else {
-                //this.companies = []; // Clear results if no success
-              }
-            },
-            error: (err: any) => {
-              //this.isLoading = false;
-              const errorMessage = err.message || 'An error occurred while fetching company data';
-              this._errorHandler.showMessage({
-                severity: 'error',
-                summary: 'Error',
-                detail: errorMessage
-              });
-            }
+      .pipe(
+        debounceTime(300),
+        distinctUntilChanged(),
+        switchMap(input => {
+          //this.isLoading = true;
+          this.search = input || '';
+          if (this.search) {
+            return this._companyService.getCompanyByCvrNumber(this.search);
+          } else {
+            return of(null); // Return an observable with null for empty search
+          }
+        }),
+        takeUntil(this.destroy$),
+      )
+      .subscribe({
+        next: (response: ApiResponse<Company> | null) => {
+          //this.isLoading = false;
+          if (response) {
+            this.businessForm.patchValue(
+              {
+                ...response.data,
+                country: countries.find(x => x.code === response.data.country),
+              },
+              { emitEvent: false }, // Prevent form control events
+            );
+          } else {
+            //this.companies = []; // Clear results if no success
+          }
+        },
+        error: (err: any) => {
+          //this.isLoading = false;
+          const errorMessage = err.message || 'An error occurred while fetching company data';
+          this._errorHandler.showMessage({
+            severity: 'error',
+            summary: 'Error',
+            detail: errorMessage,
           });
+        },
+      });
   }
   getUser(): void {
     this._userService.getUserProfileInfo(storage.getUserId()).subscribe({
@@ -174,6 +173,8 @@ export class EditBusinessComponent implements OnInit, OnDestroy {
           );
           this.setSelectedCompanyIndustries(response.data.companyIndustries);
           this.companyProfileImage = response.data.imageUrl;
+          this.cvr = response.data.cvrNumber;
+          if (response.data.cvrNumber) this.businessForm.disable();
         }
       });
   }
@@ -217,8 +218,7 @@ export class EditBusinessComponent implements OnInit, OnDestroy {
         .pipe(takeUntil(this.destroy$))
         .subscribe(response => {
           if (response.success) {
-            if(response?.data?.companyIndustries)
-              this.setSelectedCompanyIndustries(response?.data?.companyIndustries);
+            if (response?.data?.companyIndustries) this.setSelectedCompanyIndustries(response?.data?.companyIndustries);
             this.companyId = response.data.id;
             this._errorHandler.showMessage({ severity: 'success', summary: '', detail: response.message });
             if (this.tempCompanyImage) {
@@ -400,7 +400,6 @@ export class EditBusinessComponent implements OnInit, OnDestroy {
 
   onSearchInput(input: string): void {
     this.searchSubject.next(input);
-    
   }
 
   ngOnDestroy(): void {
