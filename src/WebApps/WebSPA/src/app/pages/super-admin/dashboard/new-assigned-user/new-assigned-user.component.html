@@ -1,0 +1,88 @@
+<!-- First Section -->
+<div class="new-assigned-user-count-section rounded-lg bg-white">
+  <div class="pt-5" [ngClass]="{ 'pb-0': isExpanded, 'pb-4': !isExpanded }">
+    <div class="flex transition-all duration-300" [ngClass]="{ 'flex-col justify-start': !isExpanded, 'mb-3 flex-row justify-between': isExpanded }">
+      <div [ngClass]="{ 'pb-0': isExpanded, 'pb-5': !isExpanded }" class="text-md font-semibold pl-5">Total users</div>
+      <div class="font-semibold transition-all duration-300 pl-5 pr-8" [ngClass]="{ 'text-3xl': !isExpanded, 'text-lg': isExpanded }">
+        {{ totalRecords > 0 ? totalRecords.toString().padStart(2, '0') : 0 }}
+      </div>
+    </div>
+
+    <!-- Modified accordion section -->
+    <div [class.hidden]="!isExpanded" class="mt-2">
+      <div class="rounded-lg bg-white">
+        <p-accordion 
+  (activeIndexChange)="activeIndexChange($event)" 
+  [activeIndex]="activeIndex"
+  styleClass="no-gap-accordion"
+>
+  <p-accordionTab>
+    <ng-template pTemplate="header">
+      <div class="flex w-full flex-col bg-lightGreen">
+        <div class="flex items-center justify-between pb-1 px-8 w-full">
+          <div class="text-md font-normal text-black w-1/3 text-left">Premium</div>
+          <p class="text-md font-normal text-black w-1/3 text-center">
+            {{ premiumUsers.length > 0 ? premiumUsers.length.toString().padStart(2, '0') : 0 }}
+          </p>
+          <div class="flex items-center justify-end w-1/3 ">
+             <svg xmlns="http://www.w3.org/2000/svg" width="10.604" height="13.254" viewBox="0 0 10.604 13.254">
+            <path
+              id="DownArrow"
+              d="M10.627,8.3v6.627A1.252,1.252,0,0,1,9.3,16.254h0a1.252,1.252,0,0,1-1.325-1.325V8.3H4L9.3,3l5.3,5.3Z"
+              transform="translate(-4 -3)"
+              fill="#3a983a"
+            />
+          </svg>
+            <span class="text-md font-semibold text-darkGreen text-right pl-1">10%</span>
+          </div>
+        </div>
+      </div>
+    </ng-template>
+  </p-accordionTab>
+
+  <!-- HR between accordion tabs -->
+  <hr class="border-[#8A8E95]"/>
+
+  <p-accordionTab>
+    <ng-template pTemplate="header">
+      <div class="flex w-full flex-col bg-lightGreen">
+        <div class="flex items-center justify-between pb-1 px-8 w-full">
+          <div class="text-md font-normal text-black w-1/3 text-left">Freemium</div>
+          <p class="text-md font-normal text-black w-1/3 text-center">
+            {{ freemiumUsers.length > 0 ? freemiumUsers.length.toString().padStart(2, '0') : 0 }}
+          </p>
+          <div class="flex items-center justify-end w-1/3">
+             <svg xmlns="http://www.w3.org/2000/svg" width="10.604" height="13.254" viewBox="0 0 10.604 13.254">
+            <path
+              id="DownArrow"
+              d="M10.627,8.3v6.627A1.252,1.252,0,0,1,9.3,16.254h0a1.252,1.252,0,0,1-1.325-1.325V8.3H4L9.3,3l5.3,5.3Z"
+              transform="translate(-4 -3)"
+              fill="#3a983a"
+            />
+          </svg>
+            <span class="text-md font-semibold text-darkGreen text-right pl-1">35%</span>
+          </div>
+        </div>
+      </div>
+    </ng-template>
+  </p-accordionTab>
+</p-accordion>
+      </div>
+    </div>
+  </div>
+  <div class="rounded-b-lg bg-[#5793F2] bg-opacity-10 pb-[14px] pt-[14px] text-center text-primary">
+    <button class="text-blue-600 flex w-full text-md items-center justify-center" (click)="toggleSection()">
+      Users breakdown
+      <svg
+        class="ml-1 h-6 w-4 transition-transform duration-300"
+        [class.rotate-180]="isExpanded"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        viewBox="0 0 24 24"
+      >
+        <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"></path>
+      </svg>
+    </button>
+  </div>
+</div>

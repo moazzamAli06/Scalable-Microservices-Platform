@@ -113,7 +113,7 @@ export class HoldingCompanyComponent implements OnInit, OnDestroy {
           }
           // Call getCompany only after industries are fetched
           if (this.companyId) {
-            return this._companyService.getCompany(this.companyId);
+            return this._companyService.getCompany(this.companyId,storage.getUserId());
           } else {
             return of(null);
           }

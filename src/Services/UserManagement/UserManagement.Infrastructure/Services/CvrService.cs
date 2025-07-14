@@ -1,4 +1,5 @@
-﻿using Microsoft.Extensions.Configuration;
+﻿using AutoMapper;
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
 using Org.BouncyCastle.Asn1.Ocsp;
 using System;
@@ -9,6 +10,8 @@ using System.Text.Json;
 using System.Threading.Tasks;
 using UserManagement.Application.Common.Contracts;
 using UserManagement.Application.Common.Models.Cvr;
+using UserManagement.Application.Common.Models.Response.Company;
+using UserManagement.Domain.Entities;
 
 namespace UserManagement.Infrastructure.Services
 {
@@ -16,16 +19,18 @@ namespace UserManagement.Infrastructure.Services
     {
         private readonly HttpClient _httpClient;
         private readonly IConfiguration _configuration;
+        private readonly IMapper _mapper;
         private readonly ILogger<CvrService> _logger;
 
-        public CvrService(HttpClient httpClient, IConfiguration configuration, ILogger<CvrService> logger)
+        public CvrService(HttpClient httpClient, IConfiguration configuration, IMapper mapper, ILogger<CvrService> logger)
         {
             _httpClient = httpClient;
+            _mapper = mapper;
             _configuration = configuration;
             _logger = logger;
         }
 
-        public async Task<ApiResult?> GetCompanyByCvrAsync(string cvrNumber)
+        public async Task<CompanyResponse> GetCompanyByCvrAsync(string cvrNumber)
         {
             try
             {
@@ -50,7 +55,13 @@ namespace UserManagement.Infrastructure.Services
                 //    PropertyNameCaseInsensitive = false
                 //});
 
-                return JsonSerializer.Deserialize<ApiResult>(content, new JsonSerializerOptions { PropertyNameCaseInsensitive = true }); ;
+                var apiResult = JsonSerializer.Deserialize<ApiResult>(content, new JsonSerializerOptions
+                {
+                    PropertyNameCaseInsensitive = true // Set to true to ignore case sensitivity
+                });
+                var company = _mapper.Map<CompanyResponse>(apiResult);
+                company.Country = "DK";
+                return company;
             }
             catch (Exception ex)
             {

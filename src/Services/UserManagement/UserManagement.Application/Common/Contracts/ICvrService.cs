@@ -4,11 +4,12 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 using UserManagement.Application.Common.Models.Cvr;
+using UserManagement.Application.Common.Models.Response.Company;
 
 namespace UserManagement.Application.Common.Contracts
 {
     public interface ICvrService
     {
-        Task<ApiResult?> GetCompanyByCvrAsync(string cvrNumber);
+        Task<CompanyResponse> GetCompanyByCvrAsync(string cvrNumber);
     }
 }

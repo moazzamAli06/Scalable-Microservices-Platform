@@ -2,7 +2,7 @@
 Update-database -Context UserManagementDbContext
 
 
-dotnet ef migrations add boradCastEntityUpdatedMigration --context UserManagementDbContext --output-dir "D:/Promentum-ServicesAndWebApps/src/Services/UserManagement/UserManagement.Persistence/Data/Migrations/Application" --project D:/Promentum-ServicesAndWebApps/src/Services/UserManagement/UserManagement.Persistence/UserManagement.Persistence.csproj --startup-project D:/Promentum-ServicesAndWebApps/src/Services/UserManagement/UserManagement.API/UserManagement.API.csproj                                                                                                                                     
+dotnet ef migrations add CompanyClaimRequestIntroductionMigration --context UserManagementDbContext --output-dir "D:/Promentum-ServicesAndWebApps/src/Services/UserManagement/UserManagement.Persistence/Data/Migrations/Application" --project D:/Promentum-ServicesAndWebApps/src/Services/UserManagement/UserManagement.Persistence/UserManagement.Persistence.csproj --startup-project D:/Promentum-ServicesAndWebApps/src/Services/UserManagement/UserManagement.API/UserManagement.API.csproj                                                                                                                                     
 
 dotnet ef database update --context UserManagementDbContext
 ==================================================================================================================================================================

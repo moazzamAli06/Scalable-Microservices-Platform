@@ -1,6 +1,6 @@
 <!-- UI for search input and button -->
 <div class="search-bar" [classList]="parentClass" [ngClass]="classes">
-  <input style="font-size: 12px" type="search" placeholder="Search" [ngClass]="classes" (input)="handleInput($event)" />
+  <input type="search" [placeholder]="placeholder" [ngClass]="classes" (input)="handleInput($event)" />
   <button>
     <svg
       style="color: #204c93"

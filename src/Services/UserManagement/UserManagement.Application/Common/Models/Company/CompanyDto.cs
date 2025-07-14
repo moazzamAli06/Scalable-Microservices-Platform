@@ -9,7 +9,7 @@ namespace UserManagement.Application.Common.Models.Company
     public record CompanyDto
     {
         public Guid Id { get; set; }
-        public Guid UserId { get; set; }
+        public Guid? OwnerId { get; set; }
         public string Name { get; set; }
         public string CvrNumber { get; set; }
         public string? Email { get; set; }
@@ -23,11 +23,15 @@ namespace UserManagement.Application.Common.Models.Company
         public string? Country { get; set; }
         public string? WebsiteUrl { get; set; }
         public CompanyType? CompanyType { get; set; }
+        public InvestmentStage? InvestmentStage { get; set; }
+        public InvestmentSize? InvestmentSize { get; set; }
+        public InvestmentPreference? InvestmentPreference { get; set; }
         public Guid? CreatedBy { get; set; }
         public DateTimeOffset? CreatedOn { get; set; }
         public Guid? ModifiedBy { get; set; }
         public DateTimeOffset? ModifiedOn { get; set; }
         public bool IsDeleted { get; set; } = false;
+        public bool IsPublished { get; set; }
         //public ICollection<CompanyServiceDto> CompanySerivces { get; set; }
         public ICollection<CompanyIndustryDto>? CompanyIndustries { get; set; }
     }
@@ -36,6 +40,23 @@ namespace UserManagement.Application.Common.Models.Company
     {
         Holding,
         Business
+    }
+    public enum InvestmentStage
+    {
+        Early,
+        Late,
+        Turnaround
+    }
+    public enum InvestmentSize
+    {
+        Upto_250k,
+        Above_1M,
+        Below_1M
+    }
+    public enum InvestmentPreference
+    {
+        Venture_capital_cases,
+        Traditional_cases
     }
     public record CompanyIndustryRequest
     {

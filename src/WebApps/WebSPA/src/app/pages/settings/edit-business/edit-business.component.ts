@@ -8,15 +8,17 @@ import { ButtonComponent } from '@lib/components/shared/button/button.component'
 import { CardComponent } from '@lib/components/shared/card/card.component';
 import { ImgCropperComponent } from '@lib/components/shared/image-cropper/image-cropper.component';
 import { InputComponent } from '@lib/components/shared/input/input.component';
+import { SearchBarComponent } from '@lib/components/shared/search-bar/search-bar.component';
 import { countries } from '@lib/constants';
-import { CompanyIndustry, Industry, Service } from '@lib/interfaces';
+import { Company, CompanyIndustry, Industry, Service } from '@lib/interfaces';
 import { CompanyService, ErrorHandlerService, UserService } from '@lib/services';
 import { formValidations, storage } from '@lib/utils';
 import { TranslateModule } from '@ngx-translate/core';
 import { DropdownModule } from 'primeng/dropdown';
 import { FloatLabelModule } from 'primeng/floatlabel';
 import { MultiSelectModule } from 'primeng/multiselect';
-import { distinctUntilChanged, of, Subject, switchMap, takeUntil } from 'rxjs';
+import { ApiResponse } from '@lib/interfaces/apiResponse';
+import { debounceTime, distinctUntilChanged, of, Subject, switchMap, takeUntil } from 'rxjs';
 
 @Component({
   standalone: true,
@@ -32,6 +34,7 @@ import { distinctUntilChanged, of, Subject, switchMap, takeUntil } from 'rxjs';
     DropdownModule,
     ImgCropperComponent,
     FloatLabelModule,
+    SearchBarComponent,
   ],
   templateUrl: './edit-business.component.html',
 })
@@ -39,7 +42,10 @@ export class EditBusinessComponent implements OnInit, OnDestroy {
   businessForm: FormGroup;
   companyId!: string; // Holds the ID from the route
   holdingCompanyId!: string;
+  cvr: string = '';
   private destroy$ = new Subject<void>();
+  private searchSubject = new Subject<string>();
+  search = '';
   showServices = false;
   isCropperVisible = false;
   imageChangedEvent: any = null;
@@ -60,19 +66,21 @@ export class EditBusinessComponent implements OnInit, OnDestroy {
     private router: Router,
   ) {
     this.businessForm = this._fb.group({
-      name: ['', [Validators.maxLength(50)]],
-      position: ['', [Validators.maxLength(50)]],
+      name: ['', [Validators.maxLength(200)]],
+      // position: ['', [Validators.maxLength(50)]],
       email: ['', [formValidations.strictEmailValidator]],
       phoneNumber: ['', [Validators.required, Validators.maxLength(13)]],
       // countryCode: ['+45'],
+      cvrNumber: [''],
       address: [''],
       zipcode: ['', [Validators.maxLength(10)]],
-      city: ['', [Validators.maxLength(10)]],
+      city: ['', [Validators.maxLength(20)]],
       country: ['', Validators.required],
       industry: [[]],
       // services: [[]],
       websiteUrl: ['', formValidations.urlValidator()],
       description: ['', Validators.maxLength(150)],
+      isCompanyAlreadyExist: [false],
     });
   }
 
@@ -81,8 +89,49 @@ export class EditBusinessComponent implements OnInit, OnDestroy {
     if (this.route.snapshot.paramMap) this.companyId = this.route.snapshot.paramMap.get('id') || '';
     this.getUser();
     this.getIndustriesAndCompany();
-  }
 
+    this.searchSubject
+          .pipe(
+            debounceTime(300),
+            distinctUntilChanged(),
+            switchMap(input => {
+              //this.isLoading = true;
+              this.search = input || '';
+              if (this.search) {
+                return this._companyService.getCompanyByCvrNumber(this.search);
+              } else {
+                return of(null); // Return an observable with null for empty search
+              }
+            }),
+            takeUntil(this.destroy$),
+          )
+          .subscribe({
+            next: (response: ApiResponse<Company> | null) => {
+              //this.isLoading = false;
+              if (response) {
+                
+                this.businessForm.patchValue(
+                  {
+                    ...response.data,
+                    country: countries.find(x => x.code === response.data.country),
+                  },
+                  { emitEvent: false }, // Prevent form control events
+                );
+              } else {
+                //this.companies = []; // Clear results if no success
+              }
+            },
+            error: (err: any) => {
+              //this.isLoading = false;
+              const errorMessage = err.message || 'An error occurred while fetching company data';
+              this._errorHandler.showMessage({
+                severity: 'error',
+                summary: 'Error',
+                detail: errorMessage
+              });
+            }
+          });
+  }
   getUser(): void {
     this._userService.getUserProfileInfo(storage.getUserId()).subscribe({
       next: response => {
@@ -106,7 +155,7 @@ export class EditBusinessComponent implements OnInit, OnDestroy {
           this.industries = industries.data.sort((a, b) => a.title.localeCompare(b.title));
           // Call getCompany only after industries are fetched
           if (this.companyId) {
-            return this._companyService.getCompany(this.companyId);
+            return this._companyService.getCompany(this.companyId, storage.getUserId());
           } else {
             return of(null);
           }
@@ -168,7 +217,8 @@ export class EditBusinessComponent implements OnInit, OnDestroy {
         .pipe(takeUntil(this.destroy$))
         .subscribe(response => {
           if (response.success) {
-            this.setSelectedCompanyIndustries(response.data.companyIndustries);
+            if(response?.data?.companyIndustries)
+              this.setSelectedCompanyIndustries(response?.data?.companyIndustries);
             this.companyId = response.data.id;
             this._errorHandler.showMessage({ severity: 'success', summary: '', detail: response.message });
             if (this.tempCompanyImage) {
@@ -346,6 +396,11 @@ export class EditBusinessComponent implements OnInit, OnDestroy {
     } else {
       this.base64Image = null;
     }
+  }
+
+  onSearchInput(input: string): void {
+    this.searchSubject.next(input);
+    
   }
 
   ngOnDestroy(): void {

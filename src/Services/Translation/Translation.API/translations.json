@@ -1,26 +1,1610 @@
 [
   {
     "Id": 1,
-    "Key": "VaaP_uWpKc99ARY_I2KTRULbAe5jFi5G4EXjCo_RnBhmBEThQbxg9qSkTVuonnw7LjDbQb4C5pZPtoFB79Pd7L.qJNj9CZo5kKD2uhfgEydmgfAhKsXZkfclEwGwgpYQU_rJQgH9zs7TrXu0XFQ37eTP_wxZGeJm8g39DwnqBuik.THyewjLcM2c64nZrP87KrEO83.7cIfni2yXoxK8UmGCmaaacibiVSxuck1GwIu8uBq3oeshlLUdnh7gu7hVW5MHBrMRN7TCy5BhSBggN7HXfJcJ24.qK9C0KMrAbgneXSGjT41vpxEYVGDrmq3fsxdVgx3Mv78MS59N32MBWTsLZZm75w2maGFJoVLrFksmnhu4Tcf7Bpdhh4exWHjmJ.n0QOudBhZvVGXFCtY5wRrfLPHOA2OlUI5yY.UEOSrWrz.etEnn2sxjsXTy_wvFMyLcMCNvxksXBKlWGL41HDar4zwMthE_.NIrI0WZbLroXgov1EX4pPNMzL547pltpAk5.iyxQaP1ts04GzFeO1TDdF9Rb5nim108ad97Q7rP_hxmTV0RoKfJK2YbLfu_P.Vm25c_Ndv9HLvtEwUT9Xd__BGK1shlFQQfuSrckILqCALwnXyATJyvKbZPE4VvfzX6ICP5Uq4ynurkqOwqHyW.0QbDQ1DtHSVtwTB5QbagPI1ceFcXBNYhQ7jGBMbCc3wxBmP9kKKRDEz8yY61P88mELkMX.YwK9Oyo24d_ZwfKkmTlyi8K2A.FgHJrZhJ3r_O70OgCT6WyRDf_716qZulL_ZaNJ1cyjvYiCjBAwzU5kY.C0eQDtQVoNjhXbgeXjy5iAYYiHvf6keIMOScl05aocXAvalS11b1XEyVpnedL1Soqgey45O2JLd0W6dvlgmGB0wAXTOcmFwLt4g.tR0eLSXpXKHj1OLcTNEOn9W5dpG7wyENBBiRzT38n3kIhZbbIkhdOUA90NYTxNsJJqyIBkmfZ4AgbfSF0JpaeH2OUp66bl",
-    "LanguageCode": "xg-XA",
-    "Value": "string",
-    "CreatedAt": "2025-05-26T12:19:29.2326746Z",
-    "UpdatedAt": "2025-05-26T12:19:29.2326986Z"
+    "Key": "auth.login.title",
+    "LanguageCode": "en",
+    "Value": "Sign in",
+    "CreatedAt": "2025-07-09T10:54:00.0000000Z",
+    "UpdatedAt": "2025-07-09T10:54:00.0000000Z"
   },
   {
     "Id": 2,
-    "Key": "auth.login.title",
-    "LanguageCode": "da",
-    "Value": "Du er ikke logget ind!",
-    "CreatedAt": "2025-05-26T12:20:43.465554Z",
-    "UpdatedAt": "2025-05-26T12:20:43.4655543Z"
+    "Key": "auth.login.description.content",
+    "LanguageCode": "en",
+    "Value": "Sign in by entering your email and password",
+    "CreatedAt": "2025-07-09T10:54:00.0000000Z",
+    "UpdatedAt": "2025-07-09T10:54:00.0000000Z"
   },
   {
     "Id": 3,
+    "Key": "auth.login.submit",
+    "LanguageCode": "en",
+    "Value": "Sign in",
+    "CreatedAt": "2025-07-09T10:54:00.0000000Z",
+    "UpdatedAt": "2025-07-09T10:54:00.0000000Z"
+  },
+  {
+    "Id": 4,
+    "Key": "auth.login.newHere",
+    "LanguageCode": "en",
+    "Value": "New here?",
+    "CreatedAt": "2025-07-09T10:54:00.0000000Z",
+    "UpdatedAt": "2025-07-09T10:54:00.0000000Z"
+  },
+  {
+    "Id": 5,
+    "Key": "auth.login.signup",
+    "LanguageCode": "en",
+    "Value": "Sign up",
+    "CreatedAt": "2025-07-09T10:54:00.0000000Z",
+    "UpdatedAt": "2025-07-09T10:54:00.0000000Z"
+  },
+  {
+    "Id": 6,
+    "Key": "auth.login.forgetPassword",
+    "LanguageCode": "en",
+    "Value": "Forgot password?",
+    "CreatedAt": "2025-07-09T10:54:00.0000000Z",
+    "UpdatedAt": "2025-07-09T10:54:00.0000000Z"
+  },
+  {
+    "Id": 7,
+    "Key": "auth.login.remember",
+    "LanguageCode": "en",
+    "Value": "Remember me",
+    "CreatedAt": "2025-07-09T10:54:00.0000000Z",
+    "UpdatedAt": "2025-07-09T10:54:00.0000000Z"
+  },
+  {
+    "Id": 8,
+    "Key": "auth.forgotPassword.title",
+    "LanguageCode": "en",
+    "Value": "Forgot password?",
+    "CreatedAt": "2025-07-09T10:54:00.0000000Z",
+    "UpdatedAt": "2025-07-09T10:54:00.0000000Z"
+  },
+  {
+    "Id": 9,
+    "Key": "auth.forgotPassword.description.content",
+    "LanguageCode": "en",
+    "Value": "We’ll send a verification code to this email address if it matches an existing account",
+    "CreatedAt": "2025-07-09T10:54:00.0000000Z",
+    "UpdatedAt": "2025-07-09T10:54:00.0000000Z"
+  },
+  {
+    "Id": 10,
+    "Key": "auth.forgotPassword.submit",
+    "LanguageCode": "en",
+    "Value": "Submit",
+    "CreatedAt": "2025-07-09T10:54:00.0000000Z",
+    "UpdatedAt": "2025-07-09T10:54:00.0000000Z"
+  },
+  {
+    "Id": 11,
+    "Key": "auth.forgotPassword.backToLogin",
+    "LanguageCode": "en",
+    "Value": "Back",
+    "CreatedAt": "2025-07-09T10:54:00.0000000Z",
+    "UpdatedAt": "2025-07-09T10:54:00.0000000Z"
+  },
+  {
+    "Id": 12,
+    "Key": "auth.forgotPassword.mailSent.title",
+    "LanguageCode": "en",
+    "Value": "Email sent successfully!",
+    "CreatedAt": "2025-07-09T10:54:00.0000000Z",
+    "UpdatedAt": "2025-07-09T10:54:00.0000000Z"
+  },
+  {
+    "Id": 13,
+    "Key": "auth.forgotPassword.mailSent.description",
+    "LanguageCode": "en",
+    "Value": "Please click on the link sent at your email",
+    "CreatedAt": "2025-07-09T10:54:00.0000000Z",
+    "UpdatedAt": "2025-07-09T10:54:00.0000000Z"
+  },
+  {
+    "Id": 14,
+    "Key": "auth.forgotPassword.mailSent.notReceived",
+    "LanguageCode": "en",
+    "Value": "Haven’t received the email?",
+    "CreatedAt": "2025-07-09T10:54:00.0000000Z",
+    "UpdatedAt": "2025-07-09T10:54:00.0000000Z"
+  },
+  {
+    "Id": 15,
+    "Key": "auth.forgotPassword.mailSent.resend",
+    "LanguageCode": "en",
+    "Value": "Resend email",
+    "CreatedAt": "2025-07-09T10:54:00.0000000Z",
+    "UpdatedAt": "2025-07-09T10:54:00.0000000Z"
+  },
+  {
+    "Id": 16,
+    "Key": "auth.forgotPassword.resetPassword.title",
+    "LanguageCode": "en",
+    "Value": "Reset password",
+    "CreatedAt": "2025-07-09T10:54:00.0000000Z",
+    "UpdatedAt": "2025-07-09T10:54:00.0000000Z"
+  },
+  {
+    "Id": 17,
+    "Key": "auth.forgotPassword.resetPassword.description.content",
+    "LanguageCode": "en",
+    "Value": "Please enter your new password below!",
+    "CreatedAt": "2025-07-09T10:54:00.0000000Z",
+    "UpdatedAt": "2025-07-09T10:54:00.0000000Z"
+  },
+  {
+    "Id": 18,
+    "Key": "auth.forgotPassword.resetPassword.button",
+    "LanguageCode": "en",
+    "Value": "Reset",
+    "CreatedAt": "2025-07-09T10:54:00.0000000Z",
+    "UpdatedAt": "2025-07-09T10:54:00.0000000Z"
+  },
+  {
+    "Id": 19,
+    "Key": "auth.forgotPassword.passwordChanged.title",
+    "LanguageCode": "en",
+    "Value": "Password changed successfully!",
+    "CreatedAt": "2025-07-09T10:54:00.0000000Z",
+    "UpdatedAt": "2025-07-09T10:54:00.0000000Z"
+  },
+  {
+    "Id": 20,
+    "Key": "auth.forgotPassword.passwordChanged.button",
+    "LanguageCode": "en",
+    "Value": "Login",
+    "CreatedAt": "2025-07-09T10:54:00.0000000Z",
+    "UpdatedAt": "2025-07-09T10:54:00.0000000Z"
+  },
+  {
+    "Id": 21,
     "Key": "auth.signup.title",
-    "LanguageCode": "da",
-    "Value": "Tilmeld dig",
-    "CreatedAt": "2025-05-26T12:21:13.2805256Z",
-    "UpdatedAt": "2025-05-26T12:21:13.2805259Z"
+    "LanguageCode": "en",
+    "Value": "Sign up",
+    "CreatedAt": "2025-07-09T10:54:00.0000000Z",
+    "UpdatedAt": "2025-07-09T10:54:00.0000000Z"
+  },
+  {
+    "Id": 22,
+    "Key": "auth.signup.description.content",
+    "LanguageCode": "en",
+    "Value": "You are signing up for {{plan}} plan for DKK {{price}}",
+    "CreatedAt": "2025-07-09T10:54:00.0000000Z",
+    "UpdatedAt": "2025-07-09T10:54:00.0000000Z"
+  },
+  {
+    "Id": 23,
+    "Key": "auth.signup.description.button",
+    "LanguageCode": "en",
+    "Value": "Change plan",
+    "CreatedAt": "2025-07-09T10:54:00.0000000Z",
+    "UpdatedAt": "2025-07-09T10:54:00.0000000Z"
+  },
+  {
+    "Id": 24,
+    "Key": "auth.signup.description.buttonUrl",
+    "LanguageCode": "en",
+    "Value": "https://www.essential.com",
+    "CreatedAt": "2025-07-09T10:54:00.0000000Z",
+    "UpdatedAt": "2025-07-09T10:54:00.0000000Z"
+  },
+  {
+    "Id": 25,
+    "Key": "auth.signup.planError",
+    "LanguageCode": "en",
+    "Value": "Plan is not valid",
+    "CreatedAt": "2025-07-09T10:54:00.0000000Z",
+    "UpdatedAt": "2025-07-09T10:54:00.0000000Z"
+  },
+  {
+    "Id": 26,
+    "Key": "auth.signup.form.name",
+    "LanguageCode": "en",
+    "Value": "Name",
+    "CreatedAt": "2025-07-09T10:54:00.0000000Z",
+    "UpdatedAt": "2025-07-09T10:54:00.0000000Z"
+  },
+  {
+    "Id": 27,
+    "Key": "auth.signup.form.company",
+    "LanguageCode": "en",
+    "Value": "Company name (Optional)",
+    "CreatedAt": "2025-07-09T10:54:00.0000000Z",
+    "UpdatedAt": "2025-07-09T10:54:00.0000000Z"
+  },
+  {
+    "Id": 28,
+    "Key": "auth.signup.form.email",
+    "LanguageCode": "en",
+    "Value": "Email",
+    "CreatedAt": "2025-07-09T10:54:00.0000000Z",
+    "UpdatedAt": "2025-07-09T10:54:00.0000000Z"
+  },
+  {
+    "Id": 29,
+    "Key": "auth.signup.form.password",
+    "LanguageCode": "en",
+    "Value": "Password",
+    "CreatedAt": "2025-07-09T10:54:00.0000000Z",
+    "UpdatedAt": "2025-07-09T10:54:00.0000000Z"
+  },
+  {
+    "Id": 30,
+    "Key": "auth.signup.form.passwordHelp",
+    "LanguageCode": "en",
+    "Value": "Should be at least 8 characters long containing at least 1 capital, 1 number and 1 special character !@#$%%",
+    "CreatedAt": "2025-07-09T10:54:00.0000000Z",
+    "UpdatedAt": "2025-07-09T10:54:00.0000000Z"
+  },
+  {
+    "Id": 31,
+    "Key": "auth.signup.form.confirmPassword",
+    "LanguageCode": "en",
+    "Value": "Confirm password",
+    "CreatedAt": "2025-07-09T10:54:00.0000000Z",
+    "UpdatedAt": "2025-07-09T10:54:00.0000000Z"
+  },
+  {
+    "Id": 32,
+    "Key": "auth.signup.form.terms",
+    "LanguageCode": "en",
+    "Value": "I accept the <a href=\"https://www.essential.com/terms\" class=\"underline text-primary font-bold\" target=\"_blank\">terms and conditions</a>",
+    "CreatedAt": "2025-07-09T10:54:00.0000000Z",
+    "UpdatedAt": "2025-07-09T10:54:00.0000000Z"
+  },
+  {
+    "Id": 33,
+    "Key": "auth.signup.form.submit",
+    "LanguageCode": "en",
+    "Value": "Sign up",
+    "CreatedAt": "2025-07-09T10:54:00.0000000Z",
+    "UpdatedAt": "2025-07-09T10:54:00.0000000Z"
+  },
+  {
+    "Id": 34,
+    "Key": "auth.signup.alreadyHaveAccount",
+    "LanguageCode": "en",
+    "Value": "Already have an account?",
+    "CreatedAt": "2025-07-09T10:54:00.0000000Z",
+    "UpdatedAt": "2025-07-09T10:54:00.0000000Z"
+  },
+  {
+    "Id": 35,
+    "Key": "auth.signup.signin",
+    "LanguageCode": "en",
+    "Value": "Sign in",
+    "CreatedAt": "2025-07-09T10:54:00.0000000Z",
+    "UpdatedAt": "2025-07-09T10:54:00.0000000Z"
+  },
+  {
+    "Id": 36,
+    "Key": "auth.navbar.dashboard",
+    "LanguageCode": "en",
+    "Value": "Dashboard",
+    "CreatedAt": "2025-07-09T10:54:00.0000000Z",
+    "UpdatedAt": "2025-07-09T10:54:00.0000000Z"
+  },
+  {
+    "Id": 37,
+    "Key": "auth.navbar.network",
+    "LanguageCode": "en",
+    "Value": "Network",
+    "CreatedAt": "2025-07-09T10:54:00.0000000Z",
+    "UpdatedAt": "2025-07-09T10:54:00.0000000Z"
+  },
+  {
+    "Id": 38,
+    "Key": "auth.navbar.user",
+    "LanguageCode": "en",
+    "Value": "Users",
+    "CreatedAt": "2025-07-09T10:54:00.0000000Z",
+    "UpdatedAt": "2025-07-09T10:54:00.0000000Z"
+  },
+  {
+    "Id": 39,
+    "Key": "auth.navbar.request",
+    "LanguageCode": "en",
+    "Value": "Requests",
+    "CreatedAt": "2025-07-09T10:54:00.0000000Z",
+    "UpdatedAt": "2025-07-09T10:54:00.0000000Z"
+  },
+  {
+    "Id": 40,
+    "Key": "auth.navbar.broadcast",
+    "LanguageCode": "en",
+    "Value": "Broadcast",
+    "CreatedAt": "2025-07-09T10:54:00.0000000Z",
+    "UpdatedAt": "2025-07-09T10:54:00.0000000Z"
+  },
+  {
+    "Id": 41,
+    "Key": "auth.navbar.ecosystem",
+    "LanguageCode": "en",
+    "Value": "Ecosystem",
+    "CreatedAt": "2025-07-09T10:54:00.0000000Z",
+    "UpdatedAt": "2025-07-09T10:54:00.0000000Z"
+  },
+  {
+    "Id": 42,
+    "Key": "auth.navbar.invoice",
+    "LanguageCode": "en",
+    "Value": "Invoices",
+    "CreatedAt": "2025-07-09T10:54:00.0000000Z",
+    "UpdatedAt": "2025-07-09T10:54:00.0000000Z"
+  },
+  {
+    "Id": 43,
+    "Key": "auth.navbar.profile",
+    "LanguageCode": "en",
+    "Value": "Profile",
+    "CreatedAt": "2025-07-09T10:54:00.0000000Z",
+    "UpdatedAt": "2025-07-09T10:54:00.0000000Z"
+  },
+  {
+    "Id": 44,
+    "Key": "auth.navbar.logout",
+    "LanguageCode": "en",
+    "Value": "Logout",
+    "CreatedAt": "2025-07-09T10:54:00.0000000Z",
+    "UpdatedAt": "2025-07-09T10:54:00.0000000Z"
+  },
+  {
+    "Id": 45,
+    "Key": "auth.networktab.messaging",
+    "LanguageCode": "en",
+    "Value": "Messaging",
+    "CreatedAt": "2025-07-09T10:54:00.0000000Z",
+    "UpdatedAt": "2025-07-09T10:54:00.0000000Z"
+  },
+  {
+    "Id": 46,
+    "Key": "auth.networktab.noChatFound",
+    "LanguageCode": "en",
+    "Value": "No chats found",
+    "CreatedAt": "2025-07-09T10:54:00.0000000Z",
+    "UpdatedAt": "2025-07-09T10:54:00.0000000Z"
+  },
+  {
+    "Id": 47,
+    "Key": "auth.notification.notification",
+    "LanguageCode": "en",
+    "Value": "Notifications",
+    "CreatedAt": "2025-07-09T10:54:00.0000000Z",
+    "UpdatedAt": "2025-07-09T10:54:00.0000000Z"
+  },
+  {
+    "Id": 48,
+    "Key": "auth.notification.unread",
+    "LanguageCode": "en",
+    "Value": "Unread",
+    "CreatedAt": "2025-07-09T10:54:00.0000000Z",
+    "UpdatedAt": "2025-07-09T10:54:00.0000000Z"
+  },
+  {
+    "Id": 49,
+    "Key": "auth.notification.all",
+    "LanguageCode": "en",
+    "Value": "All",
+    "CreatedAt": "2025-07-09T10:54:00.0000000Z",
+    "UpdatedAt": "2025-07-09T10:54:00.0000000Z"
+  },
+  {
+    "Id": 50,
+    "Key": "auth.notification.noNotificationsFound",
+    "LanguageCode": "en",
+    "Value": "No notifications found!",
+    "CreatedAt": "2025-07-09T10:54:00.0000000Z",
+    "UpdatedAt": "2025-07-09T10:54:00.0000000Z"
+  },
+  {
+    "Id": 51,
+    "Key": "auth.notification.loadMore",
+    "LanguageCode": "en",
+    "Value": "Load more",
+    "CreatedAt": "2025-07-09T10:54:00.0000000Z",
+    "UpdatedAt": "2025-07-09T10:54:00.0000000Z"
+  },
+  {
+    "Id": 52,
+    "Key": "entrepreneur.myEntrepreneur",
+    "LanguageCode": "en",
+    "Value": "My entrepreneurs",
+    "CreatedAt": "2025-07-09T10:54:00.0000000Z",
+    "UpdatedAt": "2025-07-09T10:54:00.0000000Z"
+  },
+  {
+    "Id": 53,
+    "Key": "entrepreneur.premium",
+    "LanguageCode": "en",
+    "Value": "Premium",
+    "CreatedAt": "2025-07-09T10:54:00.0000000Z",
+    "UpdatedAt": "2025-07-09T10:54:00.0000000Z"
+  },
+  {
+    "Id": 54,
+    "Key": "entrepreneur.freemium",
+    "LanguageCode": "en",
+    "Value": "Freemium",
+    "CreatedAt": "2025-07-09T10:54:00.0000000Z",
+    "UpdatedAt": "2025-07-09T10:54:00.0000000Z"
+  },
+  {
+    "Id": 55,
+    "Key": "entrepreneur.currentlyThereAreNo",
+    "LanguageCode": "en",
+    "Value": "Currently there are no",
+    "CreatedAt": "2025-07-09T10:54:00.0000000Z",
+    "UpdatedAt": "2025-07-09T10:54:00.0000000Z"
+  },
+  {
+    "Id": 56,
+    "Key": "entrepreneur.entrepreneurAssignedToYou",
+    "LanguageCode": "en",
+    "Value": "entrepreneurs assigned to you",
+    "CreatedAt": "2025-07-09T10:54:00.0000000Z",
+    "UpdatedAt": "2025-07-09T10:54:00.0000000Z"
+  },
+  {
+    "Id": 57,
+    "Key": "newAssignedUser.newAssignedUser",
+    "LanguageCode": "en",
+    "Value": "New assigned users",
+    "CreatedAt": "2025-07-09T10:54:00.0000000Z",
+    "UpdatedAt": "2025-07-09T10:54:00.0000000Z"
+  },
+  {
+    "Id": 58,
+    "Key": "newAssignedUser.premium",
+    "LanguageCode": "en",
+    "Value": "Premium",
+    "CreatedAt": "2025-07-09T10:54:00.0000000Z",
+    "UpdatedAt": "2025-07-09T10:54:00.0000000Z"
+  },
+  {
+    "Id": 59,
+    "Key": "newAssignedUser.freemium",
+    "LanguageCode": "en",
+    "Value": "Freemium",
+    "CreatedAt": "2025-07-09T10:54:00.0000000Z",
+    "UpdatedAt": "2025-07-09T10:54:00.0000000Z"
+  },
+  {
+    "Id": 60,
+    "Key": "newAssignedUser.currentlyThereAreNoNew",
+    "LanguageCode": "en",
+    "Value": "Currently there are no new",
+    "CreatedAt": "2025-07-09T10:54:00.0000000Z",
+    "UpdatedAt": "2025-07-09T10:54:00.0000000Z"
+  },
+  {
+    "Id": 61,
+    "Key": "newAssignedUser.entrepreneurAssignedToYou",
+    "LanguageCode": "en",
+    "Value": "entrepreneurs assigned to you",
+    "CreatedAt": "2025-07-09T10:54:00.0000000Z",
+    "UpdatedAt": "2025-07-09T10:54:00.0000000Z"
+  },
+  {
+    "Id": 62,
+    "Key": "dashboard.communicationCenter.communicationCenter",
+    "LanguageCode": "en",
+    "Value": "Communication center",
+    "CreatedAt": "2025-07-09T10:54:00.0000000Z",
+    "UpdatedAt": "2025-07-09T10:54:00.0000000Z"
+  },
+  {
+    "Id": 63,
+    "Key": "dashboard.communicationCenter.myEntrepreneur",
+    "LanguageCode": "en",
+    "Value": "My entrepreneurs",
+    "CreatedAt": "2025-07-09T10:54:00.0000000Z",
+    "UpdatedAt": "2025-07-09T10:54:00.0000000Z"
+  },
+  {
+    "Id": 64,
+    "Key": "dashboard.communicationCenter.myNetwork",
+    "LanguageCode": "en",
+    "Value": "My network",
+    "CreatedAt": "2025-07-09T10:54:00.0000000Z",
+    "UpdatedAt": "2025-07-09T10:54:00.0000000Z"
+  },
+  {
+    "Id": 65,
+    "Key": "dashboard.communicationCenter.thereAreNoChatsInYour",
+    "LanguageCode": "en",
+    "Value": "There are no chats in your",
+    "CreatedAt": "2025-07-09T10:54:00.0000000Z",
+    "UpdatedAt": "2025-07-09T10:54:00.0000000Z"
+  },
+  {
+    "Id": 66,
+    "Key": "dashboard.communicationCenter.chatbox",
+    "LanguageCode": "en",
+    "Value": "chatbox",
+    "CreatedAt": "2025-07-09T10:54:00.0000000Z",
+    "UpdatedAt": "2025-07-09T10:54:00.0000000Z"
+  },
+  {
+    "Id": 67,
+    "Key": "dashboard.user.advisor.myAdvisor",
+    "LanguageCode": "en",
+    "Value": "My advisor",
+    "CreatedAt": "2025-07-09T10:54:00.0000000Z",
+    "UpdatedAt": "2025-07-09T10:54:00.0000000Z"
+  },
+  {
+    "Id": 68,
+    "Key": "dashboard.user.advisor.hangInThere",
+    "LanguageCode": "en",
+    "Value": "Hang in there!",
+    "CreatedAt": "2025-07-09T10:54:00.0000000Z",
+    "UpdatedAt": "2025-07-09T10:54:00.0000000Z"
+  },
+  {
+    "Id": 69,
+    "Key": "dashboard.user.advisor.weAreCarefullyMatching",
+    "LanguageCode": "en",
+    "Value": "We’re carefully matching you with the best advisor",
+    "CreatedAt": "2025-07-09T10:54:00.0000000Z",
+    "UpdatedAt": "2025-07-09T10:54:00.0000000Z"
+  },
+  {
+    "Id": 70,
+    "Key": "dashboard.user.broadcast.broadcast",
+    "LanguageCode": "en",
+    "Value": "Broadcast",
+    "CreatedAt": "2025-07-09T10:54:00.0000000Z",
+    "UpdatedAt": "2025-07-09T10:54:00.0000000Z"
+  },
+  {
+    "Id": 71,
+    "Key": "dashboard.user.broadcast.company",
+    "LanguageCode": "en",
+    "Value": "Company",
+    "CreatedAt": "2025-07-09T10:54:00.0000000Z",
+    "UpdatedAt": "2025-07-09T10:54:00.0000000Z"
+  },
+  {
+    "Id": 72,
+    "Key": "dashboard.user.broadcast.title",
+    "LanguageCode": "en",
+    "Value": "Title",
+    "CreatedAt": "2025-07-09T10:54:00.0000000Z",
+    "UpdatedAt": "2025-07-09T10:54:00.0000000Z"
+  },
+  {
+    "Id": 73,
+    "Key": "dashboard.user.broadcast.message",
+    "LanguageCode": "en",
+    "Value": "Message",
+    "CreatedAt": "2025-07-09T10:54:00.0000000Z",
+    "UpdatedAt": "2025-07-09T10:54:00.0000000Z"
+  },
+  {
+    "Id": 74,
+    "Key": "dashboard.user.broadcast.cancel",
+    "LanguageCode": "en",
+    "Value": "Cancel",
+    "CreatedAt": "2025-07-09T10:54:00.0000000Z",
+    "UpdatedAt": "2025-07-09T10:54:00.0000000Z"
+  },
+  {
+    "Id": 75,
+    "Key": "dashboard.user.broadcast.broadcastHistory",
+    "LanguageCode": "en",
+    "Value": "Broadcast history",
+    "CreatedAt": "2025-07-09T10:54:00.0000000Z",
+    "UpdatedAt": "2025-07-09T10:54:00.0000000Z"
+  },
+  {
+    "Id": 76,
+    "Key": "dashboard.user.community.community",
+    "LanguageCode": "en",
+    "Value": "Community",
+    "CreatedAt": "2025-07-09T10:54:00.0000000Z",
+    "UpdatedAt": "2025-07-09T10:54:00.0000000Z"
+  },
+  {
+    "Id": 77,
+    "Key": "dashboard.user.community.exploreAll",
+    "LanguageCode": "en",
+    "Value": "Explore all",
+    "CreatedAt": "2025-07-09T10:54:00.0000000Z",
+    "UpdatedAt": "2025-07-09T10:54:00.0000000Z"
+  },
+  {
+    "Id": 78,
+    "Key": "dashboard.user.community.myNetwork",
+    "LanguageCode": "en",
+    "Value": "My network",
+    "CreatedAt": "2025-07-09T10:54:00.0000000Z",
+    "UpdatedAt": "2025-07-09T10:54:00.0000000Z"
+  },
+  {
+    "Id": 79,
+    "Key": "dashboard.user.community.other",
+    "LanguageCode": "en",
+    "Value": "Others",
+    "CreatedAt": "2025-07-09T10:54:00.0000000Z",
+    "UpdatedAt": "2025-07-09T10:54:00.0000000Z"
+  },
+  {
+    "Id": 80,
+    "Key": "dashboard.user.community.viewAll",
+    "LanguageCode": "en",
+    "Value": "View all posts",
+    "CreatedAt": "2025-07-09T10:54:00.0000000Z",
+    "UpdatedAt": "2025-07-09T10:54:00.0000000Z"
+  },
+  {
+    "Id": 81,
+    "Key": "dashboard.user.community.thereIsNoOneInYour",
+    "LanguageCode": "en",
+    "Value": "There is no one in your",
+    "CreatedAt": "2025-07-09T10:54:00.0000000Z",
+    "UpdatedAt": "2025-07-09T10:54:00.0000000Z"
+  },
+  {
+    "Id": 82,
+    "Key": "dashboard.user.community.networkRightNow",
+    "LanguageCode": "en",
+    "Value": "network right now",
+    "CreatedAt": "2025-07-09T10:54:00.0000000Z",
+    "UpdatedAt": "2025-07-09T10:54:00.0000000Z"
+  },
+  {
+    "Id": 83,
+    "Key": "dashboard.user.resources.resource",
+    "LanguageCode": "en",
+    "Value": "Resources",
+    "CreatedAt": "2025-07-09T10:54:00.0000000Z",
+    "UpdatedAt": "2025-07-09T10:54:00.0000000Z"
+  },
+  {
+    "Id": 84,
+    "Key": "dashboard.user.resources.excitingUpdate",
+    "LanguageCode": "en",
+    "Value": "Exciting updates are coming your way!",
+    "CreatedAt": "2025-07-09T10:54:00.0000000Z",
+    "UpdatedAt": "2025-07-09T10:54:00.0000000Z"
+  },
+  {
+    "Id": 85,
+    "Key": "dashboard.user.resources.ourResourceSection",
+    "LanguageCode": "en",
+    "Value": "Our resource section is currently in the works, and we can’t wait to unveil it soon. Why don’t you go ahead and expand your network through our community",
+    "CreatedAt": "2025-07-09T10:54:00.0000000Z",
+    "UpdatedAt": "2025-07-09T10:54:00.0000000Z"
+  },
+  {
+    "Id": 86,
+    "Key": "home.home",
+    "LanguageCode": "en",
+    "Value": "Home",
+    "CreatedAt": "2025-07-09T10:54:00.0000000Z",
+    "UpdatedAt": "2025-07-09T10:54:00.0000000Z"
+  },
+  {
+    "Id": 87,
+    "Key": "home.chooseYourTheme",
+    "LanguageCode": "en",
+    "Value": "Choose your theme",
+    "CreatedAt": "2025-07-09T10:54:00.0000000Z",
+    "UpdatedAt": "2025-07-09T10:54:00.0000000Z"
+  },
+  {
+    "Id": 88,
+    "Key": "home.system",
+    "LanguageCode": "en",
+    "Value": "System",
+    "CreatedAt": "2025-07-09T10:54:00.0000000Z",
+    "UpdatedAt": "2025-07-09T10:54:00.0000000Z"
+  },
+  {
+    "Id": 89,
+    "Key": "home.light",
+    "LanguageCode": "en",
+    "Value": "Light",
+    "CreatedAt": "2025-07-09T10:54:00.0000000Z",
+    "UpdatedAt": "2025-07-09T10:54:00.0000000Z"
+  },
+  {
+    "Id": 90,
+    "Key": "home.dark",
+    "LanguageCode": "en",
+    "Value": "Dark",
+    "CreatedAt": "2025-07-09T10:54:00.0000000Z",
+    "UpdatedAt": "2025-07-09T10:54:00.0000000Z"
+  },
+  {
+    "Id": 91,
+    "Key": "home.setting",
+    "LanguageCode": "en",
+    "Value": "Settings",
+    "CreatedAt": "2025-07-09T10:54:00.0000000Z",
+    "UpdatedAt": "2025-07-09T10:54:00.0000000Z"
+  },
+  {
+    "Id": 92,
+    "Key": "home.accessibility",
+    "LanguageCode": "en",
+    "Value": "Accessibility",
+    "CreatedAt": "2025-07-09T10:54:00.0000000Z",
+    "UpdatedAt": "2025-07-09T10:54:00.0000000Z"
+  },
+  {
+    "Id": 93,
+    "Key": "home.account",
+    "LanguageCode": "en",
+    "Value": "Account",
+    "CreatedAt": "2025-07-09T10:54:00.0000000Z",
+    "UpdatedAt": "2025-07-09T10:54:00.0000000Z"
+  },
+  {
+    "Id": 94,
+    "Key": "home.apperance",
+    "LanguageCode": "en",
+    "Value": "Appearance",
+    "CreatedAt": "2025-07-09T10:54:00.0000000Z",
+    "UpdatedAt": "2025-07-09T10:54:00.0000000Z"
+  },
+  {
+    "Id": 95,
+    "Key": "home.profile",
+    "LanguageCode": "en",
+    "Value": "Profiles",
+    "CreatedAt": "2025-07-09T10:54:00.0000000Z",
+    "UpdatedAt": "2025-07-09T10:54:00.0000000Z"
+  },
+  {
+    "Id": 96,
+    "Key": "notFound.pageNotFound",
+    "LanguageCode": "en",
+    "Value": "The page you were looking for was not found",
+    "CreatedAt": "2025-07-09T10:54:00.0000000Z",
+    "UpdatedAt": "2025-07-09T10:54:00.0000000Z"
+  },
+  {
+    "Id": 97,
+    "Key": "notFound.goHome",
+    "LanguageCode": "en",
+    "Value": "Go home",
+    "CreatedAt": "2025-07-09T10:54:00.0000000Z",
+    "UpdatedAt": "2025-07-09T10:54:00.0000000Z"
+  },
+  {
+    "Id": 98,
+    "Key": "setting.account.back",
+    "LanguageCode": "en",
+    "Value": "Back",
+    "CreatedAt": "2025-07-09T10:54:00.0000000Z",
+    "UpdatedAt": "2025-07-09T10:54:00.0000000Z"
+  },
+  {
+    "Id": 99,
+    "Key": "setting.account.edit",
+    "LanguageCode": "en",
+    "Value": "Edit",
+    "CreatedAt": "2025-07-09T10:54:00.0000000Z",
+    "UpdatedAt": "2025-07-09T10:54:00.0000000Z"
+  },
+  {
+    "Id": 100,
+    "Key": "setting.network.thereAreNoOne",
+    "LanguageCode": "en",
+    "Value": "There is no one in your network right now",
+    "CreatedAt": "2025-07-09T10:54:00.0000000Z",
+    "UpdatedAt": "2025-07-09T10:54:00.0000000Z"
+  },
+  {
+    "Id": 101,
+    "Key": "setting.network.startBuildingNetwork",
+    "LanguageCode": "en",
+    "Value": "Start building your network",
+    "CreatedAt": "2025-07-09T10:54:00.0000000Z",
+    "UpdatedAt": "2025-07-09T10:54:00.0000000Z"
+  },
+  {
+    "Id": 102,
+    "Key": "superAdmin.broadcast.broadcast",
+    "LanguageCode": "en",
+    "Value": "Broadcast",
+    "CreatedAt": "2025-07-09T10:54:00.0000000Z",
+    "UpdatedAt": "2025-07-09T10:54:00.0000000Z"
+  },
+  {
+    "Id": 103,
+    "Key": "superAdmin.broadcast.recipientsCriteria",
+    "LanguageCode": "en",
+    "Value": "Recipients Criteria",
+    "CreatedAt": "2025-07-09T10:54:00.0000000Z",
+    "UpdatedAt": "2025-07-09T10:54:00.0000000Z"
+  },
+  {
+    "Id": 104,
+    "Key": "superAdmin.broadcast.userType",
+    "LanguageCode": "en",
+    "Value": "User type",
+    "CreatedAt": "2025-07-09T10:54:00.0000000Z",
+    "UpdatedAt": "2025-07-09T10:54:00.0000000Z"
+  },
+  {
+    "Id": 105,
+    "Key": "superAdmin.broadcast.entrepreneur",
+    "LanguageCode": "en",
+    "Value": "Entrepreneur",
+    "CreatedAt": "2025-07-09T10:54:00.0000000Z",
+    "UpdatedAt": "2025-07-09T10:54:00.0000000Z"
+  },
+  {
+    "Id": 106,
+    "Key": "superAdmin.broadcast.advisor",
+    "LanguageCode": "en",
+    "Value": "Advisor",
+    "CreatedAt": "2025-07-09T10:54:00.0000000Z",
+    "UpdatedAt": "2025-07-09T10:54:00.0000000Z"
+  },
+  {
+    "Id": 107,
+    "Key": "superAdmin.broadcast.investor",
+    "LanguageCode": "en",
+    "Value": "Investor",
+    "CreatedAt": "2025-07-09T10:54:00.0000000Z",
+    "UpdatedAt": "2025-07-09T10:54:00.0000000Z"
+  },
+  {
+    "Id": 108,
+    "Key": "superAdmin.broadcast.subscription",
+    "LanguageCode": "en",
+    "Value": "Subscription",
+    "CreatedAt": "2025-07-09T10:54:00.0000000Z",
+    "UpdatedAt": "2025-07-09T10:54:00.0000000Z"
+  },
+  {
+    "Id": 109,
+    "Key": "superAdmin.broadcast.premium",
+    "LanguageCode": "en",
+    "Value": "Premium",
+    "CreatedAt": "2025-07-09T10:54:00.0000000Z",
+    "UpdatedAt": "2025-07-09T10:54:00.0000000Z"
+  },
+  {
+    "Id": 110,
+    "Key": "superAdmin.broadcast.freemium",
+    "LanguageCode": "en",
+    "Value": "Freemium",
+    "CreatedAt": "2025-07-09T10:54:00.0000000Z",
+    "UpdatedAt": "2025-07-09T10:54:00.0000000Z"
+  },
+  {
+    "Id": 111,
+    "Key": "superAdmin.broadcast.plan",
+    "LanguageCode": "en",
+    "Value": "Plan",
+    "CreatedAt": "2025-07-09T10:54:00.0000000Z",
+    "UpdatedAt": "2025-07-09T10:54:00.0000000Z"
+  },
+  {
+    "Id": 112,
+    "Key": "superAdmin.broadcast.starter",
+    "LanguageCode": "en",
+    "Value": "Starter",
+    "CreatedAt": "2025-07-09T10:54:00.0000000Z",
+    "UpdatedAt": "2025-07-09T10:54:00.0000000Z"
+  },
+  {
+    "Id": 113,
+    "Key": "superAdmin.broadcast.advanced",
+    "LanguageCode": "en",
+    "Value": "Advanced",
+    "CreatedAt": "2025-07-09T10:54:00.0000000Z",
+    "UpdatedAt": "2025-07-09T10:54:00.0000000Z"
+  },
+  {
+    "Id": 114,
+    "Key": "superAdmin.broadcast.intensive",
+    "LanguageCode": "en",
+    "Value": "Intensive",
+    "CreatedAt": "2025-07-09T10:54:00.0000000Z",
+    "UpdatedAt": "2025-07-09T10:54:00.0000000Z"
+  },
+  {
+    "Id": 115,
+    "Key": "superAdmin.broadcast.platform",
+    "LanguageCode": "en",
+    "Value": "Platform",
+    "CreatedAt": "2025-07-09T10:54:00.0000000Z",
+    "UpdatedAt": "2025-07-09T10:54:00.0000000Z"
+  },
+  {
+    "Id": 116,
+    "Key": "superAdmin.broadcast.desktopOnly",
+    "LanguageCode": "en",
+    "Value": "Desktop only",
+    "CreatedAt": "2025-07-09T10:54:00.0000000Z",
+    "UpdatedAt": "2025-07-09T10:54:00.0000000Z"
+  },
+  {
+    "Id": 117,
+    "Key": "superAdmin.broadcast.mobileOnly",
+    "LanguageCode": "en",
+    "Value": "Mobile only",
+    "CreatedAt": "2025-07-09T10:54:00.0000000Z",
+    "UpdatedAt": "2025-07-09T10:54:00.0000000Z"
+  },
+  {
+    "Id": 118,
+    "Key": "superAdmin.broadcast.both",
+    "LanguageCode": "en",
+    "Value": "Both",
+    "CreatedAt": "2025-07-09T10:54:00.0000000Z",
+    "UpdatedAt": "2025-07-09T10:54:00.0000000Z"
+  },
+  {
+    "Id": 119,
+    "Key": "superAdmin.broadcast.recipient",
+    "LanguageCode": "en",
+    "Value": "Recipients",
+    "CreatedAt": "2025-07-09T10:54:00.0000000Z",
+    "UpdatedAt": "2025-07-09T10:54:00.0000000Z"
+  },
+  {
+    "Id": 120,
+    "Key": "superAdmin.broadcast.title",
+    "LanguageCode": "en",
+    "Value": "Title",
+    "CreatedAt": "2025-07-09T10:54:00.0000000Z",
+    "UpdatedAt": "2025-07-09T10:54:00.0000000Z"
+  },
+  {
+    "Id": 121,
+    "Key": "superAdmin.broadcast.message",
+    "LanguageCode": "en",
+    "Value": "Message",
+    "CreatedAt": "2025-07-09T10:54:00.0000000Z",
+    "UpdatedAt": "2025-07-09T10:54:00.0000000Z"
+  },
+  {
+    "Id": 122,
+    "Key": "superAdmin.broadcast.cancel",
+    "LanguageCode": "en",
+    "Value": "Cancel",
+    "CreatedAt": "2025-07-09T10:54:00.0000000Z",
+    "UpdatedAt": "2025-07-09T10:54:00.0000000Z"
+  },
+  {
+    "Id": 123,
+    "Key": "superAdmin.broadcast.broadcastHistory",
+    "LanguageCode": "en",
+    "Value": "Broadcast history",
+    "CreatedAt": "2025-07-09T10:54:00.0000000Z",
+    "UpdatedAt": "2025-07-09T10:54:00.0000000Z"
+  },
+  {
+    "Id": 124,
+    "Key": "superAdmin.dashboard.usersBreakdown",
+    "LanguageCode": "en",
+    "Value": "Users breakdown",
+    "CreatedAt": "2025-07-09T10:54:00.0000000Z",
+    "UpdatedAt": "2025-07-09T10:54:00.0000000Z"
+  },
+  {
+    "Id": 125,
+    "Key": "superAdmin.dashboard.newOnboardedUser",
+    "LanguageCode": "en",
+    "Value": "New onboarded users",
+    "CreatedAt": "2025-07-09T10:54:00.0000000Z",
+    "UpdatedAt": "2025-07-09T10:54:00.0000000Z"
+  },
+  {
+    "Id": 126,
+    "Key": "superAdmin.dashboard.exploreAll",
+    "LanguageCode": "en",
+    "Value": "Explore all",
+    "CreatedAt": "2025-07-09T10:54:00.0000000Z",
+    "UpdatedAt": "2025-07-09T10:54:00.0000000Z"
+  },
+  {
+    "Id": 127,
+    "Key": "superAdmin.dashboard.assignAdvisor",
+    "LanguageCode": "en",
+    "Value": "Assign Advisor",
+    "CreatedAt": "2025-07-09T10:54:00.0000000Z",
+    "UpdatedAt": "2025-07-09T10:54:00.0000000Z"
+  },
+  {
+    "Id": 128,
+    "Key": "superAdmin.dashboard.thereIsNoOneInYourNetwork",
+    "LanguageCode": "en",
+    "Value": "There is no one in your network right now",
+    "CreatedAt": "2025-07-09T10:54:00.0000000Z",
+    "UpdatedAt": "2025-07-09T10:54:00.0000000Z"
+  },
+  {
+    "Id": 129,
+    "Key": "superAdmin.dashboard.startBuildingYourNetwork",
+    "LanguageCode": "en",
+    "Value": "Start building your network",
+    "CreatedAt": "2025-07-09T10:54:00.0000000Z",
+    "UpdatedAt": "2025-07-09T10:54:00.0000000Z"
+  },
+  {
+    "Id": 130,
+    "Key": "superAdmin.dashboard.day",
+    "LanguageCode": "en",
+    "Value": "Day",
+    "CreatedAt": "2025-07-09T10:54:00.0000000Z",
+    "UpdatedAt": "2025-07-09T10:54:00.0000000Z"
+  },
+  {
+    "Id": 131,
+    "Key": "superAdmin.dashboard.week",
+    "LanguageCode": "en",
+    "Value": "Week",
+    "CreatedAt": "2025-07-09T10:54:00.0000000Z",
+    "UpdatedAt": "2025-07-09T10:54:00.0000000Z"
+  },
+  {
+    "Id": 132,
+    "Key": "superAdmin.dashboard.month",
+    "LanguageCode": "en",
+    "Value": "Month",
+    "CreatedAt": "2025-07-09T10:54:00.0000000Z",
+    "UpdatedAt": "2025-07-09T10:54:00.0000000Z"
+  },
+  {
+    "Id": 133,
+    "Key": "superAdmin.dashboard.dateRange",
+    "LanguageCode": "en",
+    "Value": "Date Range",
+    "CreatedAt": "2025-07-09T10:54:00.0000000Z",
+    "UpdatedAt": "2025-07-09T10:54:00.0000000Z"
+  },
+  {
+    "Id": 134,
+    "Key": "superAdmin.dashboard.apply",
+    "LanguageCode": "en",
+    "Value": "Apply",
+    "CreatedAt": "2025-07-09T10:54:00.0000000Z",
+    "UpdatedAt": "2025-07-09T10:54:00.0000000Z"
+  },
+  {
+    "Id": 135,
+    "Key": "superAdmin.dashboard.totalRevenue",
+    "LanguageCode": "en",
+    "Value": "Total revenue",
+    "CreatedAt": "2025-07-09T10:54:00.0000000Z",
+    "UpdatedAt": "2025-07-09T10:54:00.0000000Z"
+  },
+  {
+    "Id": 136,
+    "Key": "superAdmin.dashboard.invoiceAmount",
+    "LanguageCode": "en",
+    "Value": "Invoice amount",
+    "CreatedAt": "2025-07-09T10:54:00.0000000Z",
+    "UpdatedAt": "2025-07-09T10:54:00.0000000Z"
+  },
+  {
+    "Id": 137,
+    "Key": "superAdmin.dashboard.downloads",
+    "LanguageCode": "en",
+    "Value": "Downloads",
+    "CreatedAt": "2025-07-09T10:54:00.0000000Z",
+    "UpdatedAt": "2025-07-09T10:54:00.0000000Z"
+  },
+  {
+    "Id": 138,
+    "Key": "superAdmin.dashboard.newDownload",
+    "LanguageCode": "en",
+    "Value": "New downloads",
+    "CreatedAt": "2025-07-09T10:54:00.0000000Z",
+    "UpdatedAt": "2025-07-09T10:54:00.0000000Z"
+  },
+  {
+    "Id": 139,
+    "Key": "superAdmin.user.allUser",
+    "LanguageCode": "en",
+    "Value": "All Users",
+    "CreatedAt": "2025-07-09T10:54:00.0000000Z",
+    "UpdatedAt": "2025-07-09T10:54:00.0000000Z"
+  },
+  {
+    "Id": 140,
+    "Key": "superAdmin.user.newOnboardUser",
+    "LanguageCode": "en",
+    "Value": "New onboard users",
+    "CreatedAt": "2025-07-09T10:54:00.0000000Z",
+    "UpdatedAt": "2025-07-09T10:54:00.0000000Z"
+  },
+  {
+    "Id": 141,
+    "Key": "superAdmin.user.premiumUser",
+    "LanguageCode": "en",
+    "Value": "Premium users",
+    "CreatedAt": "2025-07-09T10:54:00.0000000Z",
+    "UpdatedAt": "2025-07-09T10:54:00.0000000Z"
+  },
+  {
+    "Id": 142,
+    "Key": "superAdmin.user.freemiumUser",
+    "LanguageCode": "en",
+    "Value": "Freemium users",
+    "CreatedAt": "2025-07-09T10:54:00.0000000Z",
+    "UpdatedAt": "2025-07-09T10:54:00.0000000Z"
+  },
+  {
+    "Id": 143,
+    "Key": "superAdmin.user.sort",
+    "LanguageCode": "en",
+    "Value": "Sort",
+    "CreatedAt": "2025-07-09T10:54:00.0000000Z",
+    "UpdatedAt": "2025-07-09T10:54:00.0000000Z"
+  },
+  {
+    "Id": 144,
+    "Key": "superAdmin.user.at",
+    "LanguageCode": "en",
+    "Value": "at",
+    "CreatedAt": "2025-07-09T10:54:00.0000000Z",
+    "UpdatedAt": "2025-07-09T10:54:00.0000000Z"
+  },
+  {
+    "Id": 145,
+    "Key": "superAdmin.user.removeUser",
+    "LanguageCode": "en",
+    "Value": "Remove User",
+    "CreatedAt": "2025-07-09T10:54:00.0000000Z",
+    "UpdatedAt": "2025-07-09T10:54:00.0000000Z"
+  },
+  {
+    "Id": 146,
+    "Key": "superAdmin.user.editUser",
+    "LanguageCode": "en",
+    "Value": "Edit User",
+    "CreatedAt": "2025-07-09T10:54:00.0000000Z",
+    "UpdatedAt": "2025-07-09T10:54:00.0000000Z"
+  },
+  {
+    "Id": 147,
+    "Key": "superAdmin.user.assignAdvisor",
+    "LanguageCode": "en",
+    "Value": "Assign Advisor",
+    "CreatedAt": "2025-07-09T10:54:00.0000000Z",
+    "UpdatedAt": "2025-07-09T10:54:00.0000000Z"
+  },
+  {
+    "Id": 148,
+    "Key": "superAdmin.user.thereIsNoOneInYourNetwork",
+    "LanguageCode": "en",
+    "Value": "There is no one in your network right now",
+    "CreatedAt": "2025-07-09T10:54:00.0000000Z",
+    "UpdatedAt": "2025-07-09T10:54:00.0000000Z"
+  },
+  {
+    "Id": 149,
+    "Key": "superAdmin.user.startBuildingYourNetwork",
+    "LanguageCode": "en",
+    "Value": "Start building your network",
+    "CreatedAt": "2025-07-09T10:54:00.0000000Z",
+    "UpdatedAt": "2025-07-09T10:54:00.0000000Z"
+  },
+  {
+    "Id": 150,
+    "Key": "user.profile.user",
+    "LanguageCode": "en",
+    "Value": "User",
+    "CreatedAt": "2025-07-09T10:54:00.0000000Z",
+    "UpdatedAt": "2025-07-09T10:54:00.0000000Z"
+  },
+  {
+    "Id": 151,
+    "Key": "welcome.welcome",
+    "LanguageCode": "en",
+    "Value": "Welcome",
+    "CreatedAt": "2025-07-09T10:54:00.0000000Z",
+    "UpdatedAt": "2025-07-09T10:54:00.0000000Z"
+  },
+  {
+    "Id": 152,
+    "Key": "welcome.to",
+    "LanguageCode": "en",
+    "Value": "to",
+    "CreatedAt": "2025-07-09T10:54:00.0000000Z",
+    "UpdatedAt": "2025-07-09T10:54:00.0000000Z"
+  },
+  {
+    "Id": 153,
+    "Key": "welcome.stepsToEmpowerBusiness",
+    "LanguageCode": "en",
+    "Value": "You’ve taken the first step toward empowering your business",
+    "CreatedAt": "2025-07-09T10:54:00.0000000Z",
+    "UpdatedAt": "2025-07-09T10:54:00.0000000Z"
+  },
+  {
+    "Id": 154,
+    "Key": "welcome.getStartedbyBuildingManagement",
+    "LanguageCode": "en",
+    "Value": "Let’s get started by building and managing your business network",
+    "CreatedAt": "2025-07-09T10:54:00.0000000Z",
+    "UpdatedAt": "2025-07-09T10:54:00.0000000Z"
+  },
+  {
+    "Id": 155,
+    "Key": "welcome.downloadApp",
+    "LanguageCode": "en",
+    "Value": "Download the Promentum app",
+    "CreatedAt": "2025-07-09T10:54:00.0000000Z",
+    "UpdatedAt": "2025-07-09T10:54:00.0000000Z"
+  },
+  {
+    "Id": 156,
+    "Key": "welcome.scanQRCodeOrClick",
+    "LanguageCode": "en",
+    "Value": "Scan the QR code or click below to install our mobile apps",
+    "CreatedAt": "2025-07-09T10:54:00.0000000Z",
+    "UpdatedAt": "2025-07-09T10:54:00.0000000Z"
+  },
+  {
+    "Id": 157,
+    "Key": "welcome.stayConnected",
+    "LanguageCode": "en",
+    "Value": "and stay connected anytime, anywhere",
+    "CreatedAt": "2025-07-09T10:54:00.0000000Z",
+    "UpdatedAt": "2025-07-09T10:54:00.0000000Z"
+  },
+  {
+    "Id": 158,
+    "Key": "welcome.downloadFromAppstore",
+    "LanguageCode": "en",
+    "Value": "Download from Appstore",
+    "CreatedAt": "2025-07-09T10:54:00.0000000Z",
+    "UpdatedAt": "2025-07-09T10:54:00.0000000Z"
+  },
+  {
+    "Id": 159,
+    "Key": "welcome.downloadFromPlaystore",
+    "LanguageCode": "en",
+    "Value": "Download from Playstore",
+    "CreatedAt": "2025-07-09T10:54:00.0000000Z",
+    "UpdatedAt": "2025-07-09T10:54:00.0000000Z"
+  },
+  {
+    "Id": 160,
+    "Key": "profile.form.phone",
+    "LanguageCode": "en",
+    "Value": "Phone",
+    "CreatedAt": "2025-07-09T10:54:00.0000000Z",
+    "UpdatedAt": "2025-07-09T10:54:00.0000000Z"
+  },
+  {
+    "Id": 161,
+    "Key": "profile.form.headline",
+    "LanguageCode": "en",
+    "Value": "Headline",
+    "CreatedAt": "2025-07-09T10:54:00.0000000Z",
+    "UpdatedAt": "2025-07-09T10:54:00.0000000Z"
+  },
+  {
+    "Id": 162,
+    "Key": "profile.form.linkedIn",
+    "LanguageCode": "en",
+    "Value": "LinkedIn",
+    "CreatedAt": "2025-07-09T10:54:00.0000000Z",
+    "UpdatedAt": "2025-07-09T10:54:00.0000000Z"
+  },
+  {
+    "Id": 163,
+    "Key": "profile.form.facebook",
+    "LanguageCode": "en",
+    "Value": "Facebook",
+    "CreatedAt": "2025-07-09T10:54:00.0000000Z",
+    "UpdatedAt": "2025-07-09T10:54:00.0000000Z"
+  },
+  {
+    "Id": 164,
+    "Key": "profile.form.instagram",
+    "LanguageCode": "en",
+    "Value": "Instagram",
+    "CreatedAt": "2025-07-09T10:54:00.0000000Z",
+    "UpdatedAt": "2025-07-09T10:54:00.0000000Z"
+  },
+  {
+    "Id": 165,
+    "Key": "profile.form.twitter",
+    "LanguageCode": "en",
+    "Value": "Twitter",
+    "CreatedAt": "2025-07-09T10:54:00.0000000Z",
+    "UpdatedAt": "2025-07-09T10:54:00.0000000Z"
+  },
+  {
+    "Id": 166,
+    "Key": "profile.form.about",
+    "LanguageCode": "en",
+    "Value": "Short Bio",
+    "CreatedAt": "2025-07-09T10:54:00.0000000Z",
+    "UpdatedAt": "2025-07-09T10:54:00.0000000Z"
+  },
+  {
+    "Id": 167,
+    "Key": "profile.businessForm.companyName",
+    "LanguageCode": "en",
+    "Value": "Company Name",
+    "CreatedAt": "2025-07-09T10:54:00.0000000Z",
+    "UpdatedAt": "2025-07-09T10:54:00.0000000Z"
+  },
+  {
+    "Id": 168,
+    "Key": "profile.businessForm.position",
+    "LanguageCode": "en",
+    "Value": "Position",
+    "CreatedAt": "2025-07-09T10:54:00.0000000Z",
+    "UpdatedAt": "2025-07-09T10:54:00.0000000Z"
+  },
+  {
+    "Id": 169,
+    "Key": "profile.businessForm.address",
+    "LanguageCode": "en",
+    "Value": "Address line",
+    "CreatedAt": "2025-07-09T10:54:00.0000000Z",
+    "UpdatedAt": "2025-07-09T10:54:00.0000000Z"
+  },
+  {
+    "Id": 170,
+    "Key": "profile.businessForm.zip",
+    "LanguageCode": "en",
+    "Value": "Zip",
+    "CreatedAt": "2025-07-09T10:54:00.0000000Z",
+    "UpdatedAt": "2025-07-09T10:54:00.0000000Z"
+  },
+  {
+    "Id": 171,
+    "Key": "profile.businessForm.city",
+    "LanguageCode": "en",
+    "Value": "City",
+    "CreatedAt": "2025-07-09T10:54:00.0000000Z",
+    "UpdatedAt": "2025-07-09T10:54:00.0000000Z"
+  },
+  {
+    "Id": 172,
+    "Key": "profile.businessForm.country",
+    "LanguageCode": "en",
+    "Value": "Select Country",
+    "CreatedAt": "2025-07-09T10:54:00.0000000Z",
+    "UpdatedAt": "2025-07-09T10:54:00.0000000Z"
+  },
+  {
+    "Id": 173,
+    "Key": "profile.businessForm.industory",
+    "LanguageCode": "en",
+    "Value": "Select Industry",
+    "CreatedAt": "2025-07-09T10:54:00.0000000Z",
+    "UpdatedAt": "2025-07-09T10:54:00.0000000Z"
+  },
+  {
+    "Id": 174,
+    "Key": "profile.businessForm.services",
+    "LanguageCode": "en",
+    "Value": "Select Services",
+    "CreatedAt": "2025-07-09T10:54:00.0000000Z",
+    "UpdatedAt": "2025-07-09T10:54:00.0000000Z"
+  },
+  {
+    "Id": 175,
+    "Key": "profile.businessForm.website",
+    "LanguageCode": "en",
+    "Value": "Website",
+    "CreatedAt": "2025-07-09T10:54:00.0000000Z",
+    "UpdatedAt": "2025-07-09T10:54:00.0000000Z"
+  },
+  {
+    "Id": 176,
+    "Key": "profile.businessForm.personalInformation",
+    "LanguageCode": "en",
+    "Value": "Personal information",
+    "CreatedAt": "2025-07-09T10:54:00.0000000Z",
+    "UpdatedAt": "2025-07-09T10:54:00.0000000Z"
+  },
+  {
+    "Id": 177,
+    "Key": "profile.businessForm.businessCompany",
+    "LanguageCode": "en",
+    "Value": "Business company",
+    "CreatedAt": "2025-07-09T10:54:00.0000000Z",
+    "UpdatedAt": "2025-07-09T10:54:00.0000000Z"
+  },
+  {
+    "Id": 178,
+    "Key": "profile.businessForm.holdingCompany",
+    "LanguageCode": "en",
+    "Value": "Holding company",
+    "CreatedAt": "2025-07-09T10:54:00.0000000Z",
+    "UpdatedAt": "2025-07-09T10:54:00.0000000Z"
+  },
+  {
+    "Id": 179,
+    "Key": "profile.network.searchPlaceholder",
+    "LanguageCode": "en",
+    "Value": "Search",
+    "CreatedAt": "2025-07-09T10:54:00.0000000Z",
+    "UpdatedAt": "2025-07-09T10:54:00.0000000Z"
+  },
+  {
+    "Id": 180,
+    "Key": "profile.network.searchSubmit",
+    "LanguageCode": "en",
+    "Value": "Search",
+    "CreatedAt": "2025-07-09T10:54:00.0000000Z",
+    "UpdatedAt": "2025-07-09T10:54:00.0000000Z"
+  },
+  {
+    "Id": 181,
+    "Key": "profile.network.connect",
+    "LanguageCode": "en",
+    "Value": "Connect",
+    "CreatedAt": "2025-07-09T10:54:00.0000000Z",
+    "UpdatedAt": "2025-07-09T10:54:00.0000000Z"
+  },
+  {
+    "Id": 182,
+    "Key": "profile.network.community",
+    "LanguageCode": "en",
+    "Value": "Community",
+    "CreatedAt": "2025-07-09T10:54:00.0000000Z",
+    "UpdatedAt": "2025-07-09T10:54:00.0000000Z"
+  },
+  {
+    "Id": 183,
+    "Key": "profile.network.myNetwork",
+    "LanguageCode": "en",
+    "Value": "My network",
+    "CreatedAt": "2025-07-09T10:54:00.0000000Z",
+    "UpdatedAt": "2025-07-09T10:54:00.0000000Z"
+  },
+  {
+    "Id": 184,
+    "Key": "profile.network.invited",
+    "LanguageCode": "en",
+    "Value": "Pending",
+    "CreatedAt": "2025-07-09T10:54:00.0000000Z",
+    "UpdatedAt": "2025-07-09T10:54:00.0000000Z"
+  },
+  {
+    "Id": 185,
+    "Key": "profile.network.inviter",
+    "LanguageCode": "en",
+    "Value": "Inviter",
+    "CreatedAt": "2025-07-09T10:54:00.0000000Z",
+    "UpdatedAt": "2025-07-09T11:01:00.0000000Z"
+  },
+  {
+    "Id": 186,
+    "Key": "profile.network.chatBtn",
+    "LanguageCode": "en",
+    "Value": "Chat",
+    "CreatedAt": "2025-07-09T11:01:00.0000000Z",
+    "UpdatedAt": "2025-07-09T11:01:00.0000000Z"
+  },
+  {
+    "Id": 187,
+    "Key": "profile.network.myEntrepreneur",
+    "LanguageCode": "en",
+    "Value": "My entrepreneurs",
+    "CreatedAt": "2025-07-09T11:01:00.0000000Z",
+    "UpdatedAt": "2025-07-09T11:01:00.0000000Z"
+  },
+  {
+    "Id": 188,
+    "Key": "profile.network.thereAreNoOne",
+    "LanguageCode": "en",
+    "Value": "There is no one in your network right now",
+    "CreatedAt": "2025-07-09T11:01:00.0000000Z",
+    "UpdatedAt": "2025-07-09T11:01:00.0000000Z"
+  },
+  {
+    "Id": 189,
+    "Key": "profile.network.startBuildingNetwork",
+    "LanguageCode": "en",
+    "Value": "Start building your network",
+    "CreatedAt": "2025-07-09T11:01:00.0000000Z",
+    "UpdatedAt": "2025-07-09T11:01:00.0000000Z"
+  },
+  {
+    "Id": 190,
+    "Key": "formErrors.required",
+    "LanguageCode": "en",
+    "Value": "This field is missing",
+    "CreatedAt": "2025-07-09T11:01:00.0000000Z",
+    "UpdatedAt": "2025-07-09T11:01:00.0000000Z"
+  },
+  {
+    "Id": 191,
+    "Key": "formErrors.maxLength",
+    "LanguageCode": "en",
+    "Value": "Maximum allowed length is {{maxLength}} characters",
+    "CreatedAt": "2025-07-09T11:01:00.0000000Z",
+    "UpdatedAt": "2025-07-09T11:01:00.0000000Z"
+  },
+  {
+    "Id": 192,
+    "Key": "formErrors.invalid",
+    "LanguageCode": "en",
+    "Value": "Please enter correct email address",
+    "CreatedAt": "2025-07-09T11:01:00.0000000Z",
+    "UpdatedAt": "2025-07-09T11:01:00.0000000Z"
+  },
+  {
+    "Id": 193,
+    "Key": "formErrors.passwordMaxLength",
+    "LanguageCode": "en",
+    "Value": "Maximum allowed length is 20 characters",
+    "CreatedAt": "2025-07-09T11:01:00.0000000Z",
+    "UpdatedAt": "2025-07-09T11:01:00.0000000Z"
+  },
+  {
+    "Id": 194,
+    "Key": "formErrors.passwordStrength",
+    "LanguageCode": "en",
+    "Value": "The password must contain at least 8 characters including 1 capital letter and 1 special character @#$%^!",
+    "CreatedAt": "2025-07-09T11:01:00.0000000Z",
+    "UpdatedAt": "2025-07-09T11:01:00.0000000Z"
+  },
+  {
+    "Id": 195,
+    "Key": "formErrors.missmatch",
+    "LanguageCode": "en",
+    "Value": "The passwords do not match",
+    "CreatedAt": "2025-07-09T11:01:00.0000000Z",
+    "UpdatedAt": "2025-07-09T11:01:00.0000000Z"
+  },
+  {
+    "Id": 196,
+    "Key": "formErrors.termsRequired",
+    "LanguageCode": "en",
+    "Value": "You must accept the terms and conditions",
+    "CreatedAt": "2025-07-09T11:01:00.0000000Z",
+    "UpdatedAt": "2025-07-09T11:01:00.0000000Z"
+  },
+  {
+    "Id": 197,
+    "Key": "formErrors.invalidUrl",
+    "LanguageCode": "en",
+    "Value": "Please enter valid URL",
+    "CreatedAt": "2025-07-09T11:01:00.0000000Z",
+    "UpdatedAt": "2025-07-09T11:01:00.0000000Z"
+  },
+  {
+    "Id": 198,
+    "Key": "interests.title",
+    "LanguageCode": "en",
+    "Value": "Share your interests with us!",
+    "CreatedAt": "2025-07-09T11:01:00.0000000Z",
+    "UpdatedAt": "2025-07-09T11:01:00.0000000Z"
+  },
+  {
+    "Id": 199,
+    "Key": "interests.description",
+    "LanguageCode": "en",
+    "Value": "Help us customize the content (resources) you will see",
+    "CreatedAt": "2025-07-09T11:01:00.0000000Z",
+    "UpdatedAt": "2025-07-09T11:01:00.0000000Z"
+  },
+  {
+    "Id": 200,
+    "Key": "interests.form.skip",
+    "LanguageCode": "en",
+    "Value": "Skip",
+    "CreatedAt": "2025-07-09T11:01:00.0000000Z",
+    "UpdatedAt": "2025-07-09T11:01:00.0000000Z"
+  },
+  {
+    "Id": 201,
+    "Key": "interests.form.submit",
+    "LanguageCode": "en",
+    "Value": "Get started",
+    "CreatedAt": "2025-07-09T11:01:00.0000000Z",
+    "UpdatedAt": "2025-07-09T11:01:00.0000000Z"
   }
 ]

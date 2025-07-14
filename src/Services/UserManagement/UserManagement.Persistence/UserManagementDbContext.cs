@@ -23,10 +23,13 @@ namespace UserManagement.Persistence
         public DbSet<CompanyService> CompanyServices { get; set; }
         public DbSet<UserGroup> UserGroups { get; set; }
         public DbSet<UserInterest> UserInterests { get; set; }
+        public DbSet<CompanyClaimRequest> CompanyClaimRequests { get; set; }
         public DbSet<Interest> Interests { get; set; }
         public DbSet<Industry> Industry { get; set; }
         public DbSet<Service> Services { get; set; }
         public DbSet<Group> Groups { get; set; }
+        public DbSet<Category> Categories { get; set; }
+        public DbSet<CompanyCategory> CompanyCategories { get; set; }
         public DbSet<AssociatedUser> AssociatedUsers { get; set; }
         public DbSet<BroadcastMessage> BroadcastMessages { get; set; }
         public DbSet<BusinessPartnerRequest> BusinessPartnerRequests { get; set; }
@@ -45,6 +48,21 @@ namespace UserManagement.Persistence
                 .HasOne(us => us.Group)
                 .WithMany(p => p.UserGroups)
                 .HasForeignKey(us => us.GroupId);
+
+            ///////////////////
+            modelBuilder.Entity<CompanyCategory>()
+                .HasKey(cc => new { cc.CompanyId, cc.CategoryId });
+
+            modelBuilder.Entity<CompanyCategory>()
+                .HasOne(cc => cc.Category)
+                .WithMany(u => u.CompanyCategories)
+                .HasForeignKey(cc => cc.CategoryId);
+
+            modelBuilder.Entity<CompanyCategory>()
+                .HasOne(cc => cc.Company)
+                .WithMany(p => p.CompanyCategories)
+                .HasForeignKey(cc => cc.CompanyId);
+
 
             modelBuilder.Entity<UserInterest>()
                .HasKey(us => new { us.UserId, us.InterestId });
@@ -84,6 +102,19 @@ namespace UserManagement.Persistence
                .HasOne(us => us.Service)
                .WithMany(p => p.CompanyServices)
                .HasForeignKey(us => us.ServiceId);
+
+            modelBuilder.Entity<CompanyClaimRequest>()
+               .HasKey(us => new { us.CompanyId, us.RequestUserId });
+
+            modelBuilder.Entity<CompanyClaimRequest>()
+                .HasOne(us => us.User)
+                .WithMany(u => u.ClaimRequests)
+                .HasForeignKey(us => us.RequestUserId);
+
+            modelBuilder.Entity<CompanyClaimRequest>()
+                .HasOne(us => us.Company)
+                .WithMany(p => p.ClaimRequests)
+                .HasForeignKey(us => us.CompanyId);
 
             base.OnModelCreating(modelBuilder);
         }
