@@ -19,6 +19,7 @@ export interface Company {
   imageUrl: string | null;
   position: number;
   address: string;
+  cvrNumber: string;
   zipcode: string;
   phoneNumber: string;
   countryCode: string;
@@ -29,5 +30,6 @@ export interface Company {
   companyType: number;
   companyIndustries: CompanyIndustry[];
   description: string;
-  isCompanyAlreadyExist: boolean
+  isCompanyAlreadyExist: boolean;
+  isCompanyAlreadyClaimedByUser: boolean;
 }

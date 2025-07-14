@@ -66,7 +66,7 @@ export class EditBusinessComponent implements OnInit, OnDestroy {
     private router: Router,
   ) {
     this.businessForm = this._fb.group({
-      name: ['', [Validators.maxLength(50)]],
+      name: ['', [Validators.maxLength(200)]],
       // position: ['', [Validators.maxLength(50)]],
       email: ['', [formValidations.strictEmailValidator]],
       phoneNumber: ['', [Validators.required, Validators.maxLength(13)]],
@@ -74,12 +74,13 @@ export class EditBusinessComponent implements OnInit, OnDestroy {
       cvrNumber: [''],
       address: [''],
       zipcode: ['', [Validators.maxLength(10)]],
-      city: ['', [Validators.maxLength(10)]],
+      city: ['', [Validators.maxLength(20)]],
       country: ['', Validators.required],
       industry: [[]],
       // services: [[]],
       websiteUrl: ['', formValidations.urlValidator()],
       description: ['', Validators.maxLength(150)],
+      isCompanyAlreadyExist: [false],
     });
   }
 
@@ -108,6 +109,7 @@ export class EditBusinessComponent implements OnInit, OnDestroy {
             next: (response: ApiResponse<Company> | null) => {
               //this.isLoading = false;
               if (response) {
+                
                 this.businessForm.patchValue(
                   {
                     ...response.data,
@@ -130,7 +132,6 @@ export class EditBusinessComponent implements OnInit, OnDestroy {
             }
           });
   }
-
   getUser(): void {
     this._userService.getUserProfileInfo(storage.getUserId()).subscribe({
       next: response => {
@@ -154,7 +155,7 @@ export class EditBusinessComponent implements OnInit, OnDestroy {
           this.industries = industries.data.sort((a, b) => a.title.localeCompare(b.title));
           // Call getCompany only after industries are fetched
           if (this.companyId) {
-            return this._companyService.getCompany(this.companyId);
+            return this._companyService.getCompany(this.companyId, storage.getUserId());
           } else {
             return of(null);
           }
@@ -216,7 +217,8 @@ export class EditBusinessComponent implements OnInit, OnDestroy {
         .pipe(takeUntil(this.destroy$))
         .subscribe(response => {
           if (response.success) {
-            this.setSelectedCompanyIndustries(response.data.companyIndustries);
+            if(response?.data?.companyIndustries)
+              this.setSelectedCompanyIndustries(response?.data?.companyIndustries);
             this.companyId = response.data.id;
             this._errorHandler.showMessage({ severity: 'success', summary: '', detail: response.message });
             if (this.tempCompanyImage) {

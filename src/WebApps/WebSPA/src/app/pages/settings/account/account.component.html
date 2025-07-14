@@ -355,10 +355,11 @@
       } }
     </div>
 
-    <!-- Card 2: Business Company -->
-    @if(userProfileData.businessCompany) {
+    <!-- Card 2: Business Companies -->
+  @if(userProfileData.businessCompanies && userProfileData.businessCompanies.length > 0) {
     <div class="h-400 col-span-12 max-h-[615px] md:col-span-3">
       <div class="grid grid-cols-12 gap-4">
+        
         <div class="col-span-12 md:col-span-8">
           <div class="mb-3 flex flex-grow items-center justify-between">
             <h5 class="mb-0 text-lg font-semibold text-primary">Company info</h5>
@@ -379,12 +380,13 @@
             >
             }
           </div>
+          @for (company of userProfileData.businessCompanies; track $index) {
           <app-card [class]="'flex flex-col text-sm flex-grow-0 rounded-lg bg-white overflow-y-auto'">
             <div class="rounded-b-lg bg-white">
               <a
                 *ngIf="!isPublicProfile"
                 class="float-right mb-2 text-sm text-primary hover:underline"
-                [routerLink]="editBusinessProfileUrl"
+                [routerLink]="'/settings/edit-business/' + company.id"
               >
                 Edit
               </a>
@@ -393,16 +395,16 @@
                   <span class="mb-3 h-28 w-28">
                     <img
                       [src]="
-                        userProfileData.businessCompany.imageUrl
-                          ? userProfileData.businessCompany.imageUrl
+                        company.imageUrl
+                          ? company.imageUrl
                           : 'assets/images/company-placeholder.svg'
                       "
                       alt="Business Company Profile"
                       class="h-full w-full rounded-full border-2 border-black/30 object-contain"
                     />
                   </span>
-                  @if(userProfileData.businessCompany.websiteUrl){
-                  <a [href]="userProfileData.businessCompany.websiteUrl" target="_blank">
+                  @if(company.websiteUrl){
+                  <a [href]="company.websiteUrl" target="_blank">
                     <span class="w-8">
                       <svg xmlns="http://www.w3.org/2000/svg" width="16" height="15.999" viewBox="0 0 16 15.999">
                         <path
@@ -420,13 +422,13 @@
                 <div class="flex flex-col gap-2">
                   <h4
                     class="mb-0 mt-2 text-lg font-bold capitalize text-primary"
-                    [ngClass]="userProfileData.businessCompany.position ? 'mb-0' : 'mb-2'"
+                    [ngClass]="company.position ? 'mb-0' : 'mb-2'"
                   >
-                    {{ userProfileData.businessCompany.name }}
+                    {{ company.name }}
                   </h4>
                   <div class="flex flex-col items-start justify-between gap-3 lg:flex-row">
                     <div class="flex flex-col flex-wrap gap-2">
-                      @if(userProfileData.businessCompany.email){
+                      @if(company.email){
                       <div class="flex content-center items-center justify-start justify-items-center gap-2">
                         <svg
                           id="email"
@@ -459,9 +461,9 @@
                             </g>
                           </g>
                         </svg>
-                        <span>{{ userProfileData.businessCompany.email }}</span>
+                        <span>{{ company.email }}</span>
                       </div>
-                      } @if(userProfileData.businessCompany.phoneNumber){
+                      } @if(company.phoneNumber){
                       <div class="flex content-center items-center justify-start justify-items-center gap-2">
                         <svg
                           id="call"
@@ -480,12 +482,12 @@
                             />
                           </g>
                         </svg>
-                        <span>{{ userProfileData.businessCompany.phoneNumber }}</span>
+                        <span>{{ company.phoneNumber }}</span>
                       </div>
                       }
                       <div
                         class="flex content-center items-start justify-start justify-items-center gap-2"
-                        *ngIf="userProfileData.businessCompany.address"
+                        *ngIf="company.address"
                       >
                         <span class="text-primary">
                           <svg
@@ -507,65 +509,35 @@
                           </svg>
                         </span>
                         <span class="max-w-80 leading-tight"
-                          >{{ userProfileData.businessCompany.address + ',' }}
-                          {{ userProfileData.businessCompany.city && userProfileData.businessCompany.city + ',' }}
+                          >{{ company.address + ',' }}
+                          {{ company.city && company.city + ',' }}
                           {{
-                            userProfileData.businessCompany.country &&
-                              getCountryName(userProfileData.businessCompany.country)
+                            company.country &&
+                              getCountryName(company.country)
                           }}</span
                         >
                       </div>
-                      <!-- <div
-                        *ngIf="userProfileData.businessCompany.websiteUrl"
-                        class="mb-2 flex content-center items-center justify-start justify-items-center gap-2"
-                      >
-                        <span class="size-4">
-                          <svg
-                            xmlns="http://www.w3.org/2000/svg"
-                            width="14.999"
-                            height="14.999"
-                            viewBox="0 0 14.999 14.999"
-                          >
-                            <path
-                              id="Subtraction_2"
-                              data-name="Subtraction 2"
-                              d="M13.5,15H1.5A1.5,1.5,0,0,1,0,13.5V1.5A1.5,1.5,0,0,1,1.5,0h12A1.5,1.5,0,0,1,15,1.5v12A1.5,1.5,0,0,1,13.5,15ZM5.548,9.623h0a8.832,8.832,0,0,0,.6,2.092,3.62,3.62,0,0,0,.741,1.14.928.928,0,0,0,.615.305.925.925,0,0,0,.615-.307,3.65,3.65,0,0,0,.741-1.139,8.949,8.949,0,0,0,.6-2.092h-3.9Zm4.623,0a7.814,7.814,0,0,1-1.223,3.352,5.692,5.692,0,0,0,3.8-3.352Zm-7.92,0h0a5.692,5.692,0,0,0,3.8,3.352A7.784,7.784,0,0,1,4.831,9.623H2.251Zm8.008-3.538A14.166,14.166,0,0,1,10.33,7.5a14.165,14.165,0,0,1-.071,1.415h2.722a5.678,5.678,0,0,0,0-2.83H10.259Zm-4.809,0A13.757,13.757,0,0,0,5.378,7.5,13.271,13.271,0,0,0,5.45,8.915h4.1A13.766,13.766,0,0,0,9.622,7.5a13.27,13.27,0,0,0-.073-1.415H5.45Zm-3.432,0h0a5.678,5.678,0,0,0,0,2.83H4.74a14.112,14.112,0,0,1,0-2.83H2.019Zm6.927-4.06a7.791,7.791,0,0,1,1.222,3.352h2.578A5.686,5.686,0,0,0,8.946,2.025ZM7.5,1.84a.932.932,0,0,0-.615.305,3.637,3.637,0,0,0-.741,1.138,9,9,0,0,0-.6,2.094h3.9a8.824,8.824,0,0,0-.6-2.094,3.637,3.637,0,0,0-.741-1.138A.932.932,0,0,0,7.5,1.84Zm-1.446.185h0a5.691,5.691,0,0,0-3.8,3.352h2.58A7.792,7.792,0,0,1,6.053,2.025Z"
-                              fill="#204c93"
-                            />
-                          </svg>
-                        </span>
-                        <a
-                          *ngIf="userProfileData.businessCompany.websiteUrl"
-                          class="w-3/4 text-primary underline hover:no-underline"
-                          [href]="userProfileData.businessCompany.websiteUrl"
-                          target="_blank"
-                        >
-                          {{ userProfileData.businessCompany.websiteUrl }}
-                        </a>
-                      </div> -->
                     </div>
                   </div>
                   <div class="mt-3 flex flex-col flex-wrap gap-3">
                     <div
                       class="flex flex-wrap justify-between"
-                      *ngIf="userProfileData.businessCompany.companyIndustries.length"
+                      *ngIf="company.companyIndustries.length"
                     >
                       <strong class="font-bold leading-tight">Industry: </strong>
-                      @if(userProfileData && userProfileData.businessCompany) {
                       <div class="w-3/4">
-                        @for (industries of userProfileData.businessCompany.companyIndustries; track $index) {
+                        @for (industry of company.companyIndustries; track $index) {
                         <span class="max-w-80 leading-tight"
-                          >{{ industries.title }}
-                          @if($index < userProfileData.businessCompany.companyIndustries.length - 1){,}
+                          >{{ industry.title }}
+                          @if($index < company.companyIndustries.length - 1){,}
                         </span>
                         }
                       </div>
-                      }
                     </div>
-                    @if(userProfileData.businessCompany.description) {
+                    @if(company.description) {
                     <div class="flex flex-wrap justify-between">
                       <span class="font-semibold">Description:</span>
-                      <p class="w-3/4">{{ userProfileData.businessCompany.description }}</p>
+                      <p class="w-3/4">{{ company.description }}</p>
                     </div>
                     }
                   </div>
@@ -573,11 +545,14 @@
               </div>
             </div>
           </app-card>
+          }
         </div>
-        <div class="col-span-12 md:col-span-4">
+        
+        <div class="col-span-12 md:col-span-4 mt-12">
+          @for (company of userProfileData.businessCompanies; track $index) {
           <app-card
-            [title]="'Members info'"
-            [class]="'h-full px-4 pb-0 flex-grow-0 flex flex-col text-sm rounded-lg bg-white'"
+            [title]="''"
+            [class]="'px-4 pb-0 flex-grow-0 flex flex-col text-sm rounded-lg bg-white'"
           >
             <div class="flex flex-col gap-2">
               <span>
@@ -594,8 +569,6 @@
                     "
                     [alt]="userProfileData.userInfo.name"
                   />
-
-                  <!-- User Info -->
                   <div class="flex flex-col items-start">
                     <h5 class="mb-0 text-xs font-semibold capitalize">{{ userProfileData.userInfo.name }}</h5>
                     <p class="text-xs text-borderGray">
@@ -628,175 +601,32 @@
                 </a>
               </div>
               <div class="flex h-[180px] flex-col gap-3 overflow-y-auto py-2">
+                @for (user of company.associatedUsers; track $index) {
                 <div class="flex items-center gap-2">
                   <img
                     class="h-9 w-9 rounded-full object-cover"
                     [src]="
-                      userProfileData.userInfo.imageUrl && commonUtils.shouldShowImage(userProfileData.userInfo, true)
-                        ? userProfileData.userInfo.imageUrl
-                        : commonUtils.getAvatarUrl(userProfileData.userInfo.name || userProfileData.userInfo.email)
+                      user.imageUrl && commonUtils.shouldShowImage(user, true)
+                        ? user.imageUrl
+                        : commonUtils.getAvatarUrl(user.name || user.email)
                     "
-                    [alt]="userProfileData.userInfo.name"
+                    [alt]="user.name"
                   />
-
-                  <!-- User Info -->
                   <div class="flex flex-col items-start">
-                    <h5 class="mb-0 text-xs font-semibold capitalize">Eva Mandis</h5>
+                    <h5 class="mb-0 text-xs font-semibold capitalize">{{user.name}}</h5>
                     <p class="text-xs text-borderGray">Content Writer</p>
                     <p class="text-[10px] italic">Contributor</p>
                   </div>
                 </div>
-                <div class="flex items-center gap-2">
-                  <img
-                    class="h-9 w-9 rounded-full object-cover"
-                    [src]="
-                      userProfileData.userInfo.imageUrl && commonUtils.shouldShowImage(userProfileData.userInfo, true)
-                        ? userProfileData.userInfo.imageUrl
-                        : commonUtils.getAvatarUrl(userProfileData.userInfo.name || userProfileData.userInfo.email)
-                    "
-                    [alt]="userProfileData.userInfo.name"
-                  />
-
-                  <!-- User Info -->
-                  <div class="flex flex-col items-start">
-                    <h5 class="mb-0 text-xs font-semibold capitalize">Scarlet Johnson</h5>
-                    <p class="text-xs text-borderGray">HR Officer</p>
-                    <p class="text-[10px] italic">Member</p>
-                  </div>
-                </div>
-                <div class="flex items-center gap-2">
-                  <img
-                    class="h-9 w-9 rounded-full object-cover"
-                    [src]="
-                      userProfileData.userInfo.imageUrl && commonUtils.shouldShowImage(userProfileData.userInfo, true)
-                        ? userProfileData.userInfo.imageUrl
-                        : commonUtils.getAvatarUrl(userProfileData.userInfo.name || userProfileData.userInfo.email)
-                    "
-                    [alt]="userProfileData.userInfo.name"
-                  />
-
-                  <!-- User Info -->
-                  <div class="flex flex-col items-start">
-                    <h5 class="mb-0 text-xs font-semibold capitalize">Steve Emmy</h5>
-                    <p class="text-xs text-borderGray">Sr. Frontend Engineer</p>
-                    <p class="text-[10px] italic">Member</p>
-                  </div>
-                </div>
-                <div class="flex items-center gap-2">
-                  <img
-                    class="h-9 w-9 rounded-full object-cover"
-                    [src]="
-                      userProfileData.userInfo.imageUrl && commonUtils.shouldShowImage(userProfileData.userInfo, true)
-                        ? userProfileData.userInfo.imageUrl
-                        : commonUtils.getAvatarUrl(userProfileData.userInfo.name || userProfileData.userInfo.email)
-                    "
-                    [alt]="userProfileData.userInfo.name"
-                  />
-
-                  <!-- User Info -->
-                  <div class="flex flex-col items-start">
-                    <h5 class="mb-0 text-xs font-semibold capitalize">Eva Mandis</h5>
-                    <p class="text-xs text-borderGray">Content Writer</p>
-                    <p class="text-[10px] italic">Contributor</p>
-                  </div>
-                </div>
-                <div class="flex items-center gap-2">
-                  <img
-                    class="h-9 w-9 rounded-full object-cover"
-                    [src]="
-                      userProfileData.userInfo.imageUrl && commonUtils.shouldShowImage(userProfileData.userInfo, true)
-                        ? userProfileData.userInfo.imageUrl
-                        : commonUtils.getAvatarUrl(userProfileData.userInfo.name || userProfileData.userInfo.email)
-                    "
-                    [alt]="userProfileData.userInfo.name"
-                  />
-
-                  <!-- User Info -->
-                  <div class="flex flex-col items-start">
-                    <h5 class="mb-0 text-xs font-semibold capitalize">Scarlet Johnson</h5>
-                    <p class="text-xs text-borderGray">HR Officer</p>
-                    <p class="text-[10px] italic">Member</p>
-                  </div>
-                </div>
-                <div class="flex items-center gap-2">
-                  <img
-                    class="h-9 w-9 rounded-full object-cover"
-                    [src]="
-                      userProfileData.userInfo.imageUrl && commonUtils.shouldShowImage(userProfileData.userInfo, true)
-                        ? userProfileData.userInfo.imageUrl
-                        : commonUtils.getAvatarUrl(userProfileData.userInfo.name || userProfileData.userInfo.email)
-                    "
-                    [alt]="userProfileData.userInfo.name"
-                  />
-
-                  <!-- User Info -->
-                  <div class="flex flex-col items-start">
-                    <h5 class="mb-0 text-xs font-semibold capitalize">Steve Emmy</h5>
-                    <p class="text-xs text-borderGray">Sr. Frontend Engineer</p>
-                    <p class="text-[10px] italic">Member</p>
-                  </div>
-                </div>
-                <div class="flex items-center gap-2">
-                  <img
-                    class="h-9 w-9 rounded-full object-cover"
-                    [src]="
-                      userProfileData.userInfo.imageUrl && commonUtils.shouldShowImage(userProfileData.userInfo, true)
-                        ? userProfileData.userInfo.imageUrl
-                        : commonUtils.getAvatarUrl(userProfileData.userInfo.name || userProfileData.userInfo.email)
-                    "
-                    [alt]="userProfileData.userInfo.name"
-                  />
-
-                  <!-- User Info -->
-                  <div class="flex flex-col items-start">
-                    <h5 class="mb-0 text-xs font-semibold capitalize">Eva Mandis</h5>
-                    <p class="text-xs text-borderGray">Content Writer</p>
-                    <p class="text-[10px] italic">Contributor</p>
-                  </div>
-                </div>
-                <div class="flex items-center gap-2">
-                  <img
-                    class="h-9 w-9 rounded-full object-cover"
-                    [src]="
-                      userProfileData.userInfo.imageUrl && commonUtils.shouldShowImage(userProfileData.userInfo, true)
-                        ? userProfileData.userInfo.imageUrl
-                        : commonUtils.getAvatarUrl(userProfileData.userInfo.name || userProfileData.userInfo.email)
-                    "
-                    [alt]="userProfileData.userInfo.name"
-                  />
-
-                  <!-- User Info -->
-                  <div class="flex flex-col items-start">
-                    <h5 class="mb-0 text-xs font-semibold capitalize">Scarlet Johnson</h5>
-                    <p class="text-xs text-borderGray">HR Officer</p>
-                    <p class="text-[10px] italic">Member</p>
-                  </div>
-                </div>
-                <div class="flex items-center gap-2">
-                  <img
-                    class="h-9 w-9 rounded-full object-cover"
-                    [src]="
-                      userProfileData.userInfo.imageUrl && commonUtils.shouldShowImage(userProfileData.userInfo, true)
-                        ? userProfileData.userInfo.imageUrl
-                        : commonUtils.getAvatarUrl(userProfileData.userInfo.name || userProfileData.userInfo.email)
-                    "
-                    [alt]="userProfileData.userInfo.name"
-                  />
-
-                  <!-- User Info -->
-                  <div class="flex flex-col items-start">
-                    <h5 class="mb-0 text-xs font-semibold capitalize">Steve Emmy</h5>
-                    <p class="text-xs text-borderGray">Sr. Frontend Engineer</p>
-                    <p class="text-[10px] italic">Member</p>
-                  </div>
-                </div>
+                }
               </div>
             </div>
           </app-card>
+        }
         </div>
       </div>
     </div>
-    } @else{
+  } @else {
     <div class="h-400 col-span-12 max-h-[615px] md:col-span-2">
       <app-card
         [class]="'h-full flex flex-col justify-center items-center text-sm rounded-lg bg-white'"
@@ -836,7 +666,7 @@
         </div>
       </app-card>
     </div>
-    }
+  }
 
     <!-- Card 3: Holding Company -->
   </div>

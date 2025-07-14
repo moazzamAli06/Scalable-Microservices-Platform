@@ -1,4 +1,5 @@
 ﻿using Microsoft.Extensions.Options;
+using Promentum.Shared.Common.Contract;
 using Promentum.Shared.utility;
 using Serilog;
 using System.Text.Json;
@@ -11,11 +12,15 @@ namespace Web.Promentum.HttpAggregator.Services
     {
         private readonly HttpClient _apiClient;
         private readonly ILogger<UserManagementApiClient> _logger;
+        private readonly IRedisUserManager _userCache;
         private readonly UrlsConfig _urls;
 
-        public UserManagementApiClient(HttpClient httpClient, ILogger<UserManagementApiClient> logger, IOptions<UrlsConfig> config)
+        public UserManagementApiClient(HttpClient httpClient, ILogger<UserManagementApiClient> logger,
+            IRedisUserManager userCache,
+            IOptions<UrlsConfig> config)
         {
             _apiClient = httpClient;
+            _userCache = userCache;
             _logger = logger;
             _urls = config.Value;
         }
@@ -53,13 +58,27 @@ namespace Web.Promentum.HttpAggregator.Services
                 var companyList = await DeserializeResponseAsync<ApiResponse<List<CompanyProfileData>>>(userCompaniesTask.Result);
                 var userInterestList = await DeserializeResponseAsync<ApiResponse<List<UserInterestDto>>>(userInterestsTask.Result);
 
+                
+
                 // Populate UserProfileCollection with the retrieved data
                 userProfileCollection.UserInfo = userProfile.Data ?? null;
                 userProfileCollection.HoldingCompany = companyList.Data?.SingleOrDefault(x => x.CompanyType == CompanyType.Holding);
-                userProfileCollection.BusinessCompany = companyList.Data?.SingleOrDefault(x => x.CompanyType == CompanyType.Business);
+                userProfileCollection.BusinessCompanies = companyList.Data?.Where(x => x.CompanyType == CompanyType.Business).ToList();
                 userProfileCollection.Interests = interestList.Data?.Where(x => x.IsActive == true && x.IsDeleted == false).ToList();
                 userProfileCollection.Industries = industryList.Data?.ToList();
                 userProfileCollection.UserInterests = userInterestList.Data?.ToList();
+
+                var user = await _userCache.GetUserAsync(new Guid(userId));
+                foreach(var businessCompany in userProfileCollection.BusinessCompanies)
+                {
+                    foreach (var item in businessCompany.AssociatedUsers)
+                    {
+                        item.Name = user.Name;
+                        item.Email = user.Email;
+                        item.ImageUrl = user.ImageUrl;
+                        item.Position = user.BusinessCompanyPosition;
+                    }
+                }
 
                 // Log successful retrieval
                 Log.Information("User profile retrieved successfully for User ID: {UserId}", userId);
@@ -80,11 +99,11 @@ namespace Web.Promentum.HttpAggregator.Services
                     }
                 }
 
-                if(userProfileCollection.BusinessCompany != null)
+                foreach(var businessCompany in userProfileCollection.BusinessCompanies)
                 {
-                    userProfileCollection.UserInfo.BusinessCompanyId = userProfileCollection.BusinessCompany.Id;
+                    userProfileCollection.UserInfo.BusinessCompanyId = businessCompany.Id;
 
-                    foreach (var item in userProfileCollection.BusinessCompany.CompanyIndustries)
+                    foreach (var item in businessCompany.CompanyIndustries)
                     {
                         item.Title = industryList.Data.FirstOrDefault(x => x.Id == item.IndustryId).Title;
                         foreach (var innerItem in item.CompanyServices)
@@ -182,7 +201,7 @@ namespace Web.Promentum.HttpAggregator.Services
                     userProfileCollection.UserInterests = null;
 
                 userProfileCollection.HoldingCompany = companyList.Data?.SingleOrDefault(x => x.CompanyType == CompanyType.Holding);
-                userProfileCollection.BusinessCompany = companyList.Data?.SingleOrDefault(x => x.CompanyType == CompanyType.Business);
+                userProfileCollection.BusinessCompanies = companyList.Data?.Where(x => x.CompanyType == CompanyType.Business).ToList();
                 userProfileCollection.Interests = interestList.Data?.Where(x => x.IsActive == true && x.IsDeleted == false).ToList();
                 userProfileCollection.Industries = industryList.Data?.ToList();
                 
@@ -206,11 +225,11 @@ namespace Web.Promentum.HttpAggregator.Services
                     }
                 }
 
-                if (userProfileCollection.BusinessCompany != null)
+                foreach (var businessCompany in userProfileCollection.BusinessCompanies)
                 {
-                    userProfileCollection.UserInfo.BusinessCompanyId = userProfileCollection.BusinessCompany.Id;
+                    userProfileCollection.UserInfo.BusinessCompanyId = businessCompany.Id;
 
-                    foreach (var item in userProfileCollection.BusinessCompany.CompanyIndustries)
+                    foreach (var item in businessCompany.CompanyIndustries)
                     {
                         item.Title = industryList.Data.FirstOrDefault(x => x.Id == item.IndustryId).Title;
                         foreach (var innerItem in item.CompanyServices)
@@ -220,6 +239,7 @@ namespace Web.Promentum.HttpAggregator.Services
 
                     }
                 }
+
 
                 if (userProfileCollection.HoldingCompany != null)
                 {

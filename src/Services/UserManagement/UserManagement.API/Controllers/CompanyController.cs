@@ -7,6 +7,7 @@ using UserManagement.Application.Common.Models.AssociatedUser;
 using UserManagement.Application.Common.Models.Request.Company;
 using UserManagement.Application.Common.Models.Response.Company;
 using UserManagement.Domain.Entities;
+using UserManagement.Infrastructure.Services;
 
 namespace UserManagement.API.Controllers
 {
@@ -17,15 +18,18 @@ namespace UserManagement.API.Controllers
     {
         private readonly ICompanyService _companyService;
         private readonly IAssociatedUserService _associatedUserService;
+        private readonly ICompanyClaimRequestService _companyClaimRequestService;
         private readonly ILogger<CompanyController> _logger;
         private readonly ICvrService _cvrService;
         public CompanyController(ICompanyService companyService,
             IAssociatedUserService associatedUserService,
+            ICompanyClaimRequestService companyClaimRequestService,
             ILogger<CompanyController> logger, ICvrService cvrService)
         {
             _companyService = companyService;
             _logger = logger;
             _cvrService = cvrService;
+            _companyClaimRequestService = companyClaimRequestService;
             _associatedUserService = associatedUserService;
         }
         [AllowAnonymous]
@@ -59,13 +63,15 @@ namespace UserManagement.API.Controllers
             return Ok(result);
         }
 
-        [HttpGet("{id:guid}")]
-        public async Task<IActionResult> GetCompany(Guid id)
+        [HttpGet("{id:guid}/userId/{userId:guid}")]
+        public async Task<IActionResult> GetCompany(Guid id, Guid userId)
         {
             _logger.LogInformation("API call: GetCompany with ID: {CompanyId}", id);
 
             var result = await _companyService.GetCompanyByIdAsync(id);
+            var claim = await _companyClaimRequestService.GetClaimRequestAsync(id, userId);
 
+            result.Data.IsCompanyAlreadyClaimedByUser = claim != null ? true:false;
             if (!result.Success)
             {
                 _logger.LogWarning("GetCompany failed for ID: {CompanyId}, Reason: {Reason}", id, result.Message);
@@ -117,22 +123,23 @@ namespace UserManagement.API.Controllers
                 // 3. Join as a Member
                 var associationResult = await _associatedUserService.AddAssociatedUserAsync(new AssociatedUserDto
                 {
-                    UserId = model.OwnerId ?? Guid.Empty,
+                    UserId = model.UserId,
                     CompanyId = existingCompany.Data.Id,
                     AssociatedUserType = AssociatedUserType.Member,
                     CreatedOn = DateTimeOffset.UtcNow,
                     CreatedBy = model.OwnerId,
                 });
 
-                if (!associationResult.Success)
-                {
-                    return BadRequest(associationResult.Message);
-                }
+                //if (!associationResult.Success)
+                //{
+                //    return BadRequest(associationResult.Message);
+                //}
 
                 return Ok(new
                 {
                     Message = "Company already exists. User added as a member.",
-                    Company = existingCompany
+                    Data = existingCompany.Data,
+                    Success = true
                 });
             }
 
@@ -148,7 +155,7 @@ namespace UserManagement.API.Controllers
             var newCompanyId = createResult.Data.Id;
             var ownerAssociation = await _associatedUserService.AddAssociatedUserAsync(new AssociatedUserDto
             {
-                UserId = model.OwnerId ?? Guid.Empty,
+                UserId = model.UserId,
                 CompanyId = newCompanyId,
                 AssociatedUserType = AssociatedUserType.Member,
                 CreatedOn = DateTimeOffset.UtcNow,
@@ -163,8 +170,9 @@ namespace UserManagement.API.Controllers
 
             return CreatedAtAction(nameof(GetCompany), new { id = newCompanyId }, new
             {
-                Message = "Company created and user added as owner.",
-                Company = createResult.Data
+                Message = "Company created and user added as member.",
+                Data = createResult.Data,
+                Success = true
             });
         }
 

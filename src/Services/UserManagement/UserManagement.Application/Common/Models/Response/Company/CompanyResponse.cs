@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using UserManagement.Application.Common.Models.AssociatedUser;
 using UserManagement.Application.Common.Models.Company;
 using UserManagement.Application.Common.Models.User;
 
@@ -26,8 +27,10 @@ namespace UserManagement.Application.Common.Models.Response.Company
         public string? WebsiteUrl { get; set; }
         public bool IsActive { get; set; }
         public bool IsCompanyAlreadyExist { get; set; }
+        public bool IsCompanyAlreadyClaimedByUser { get; set; }
         public CompanyType? CompanyType { get; set; }
         //public ICollection<CompanyServiceDto> CompanySerivces { get; set; }
+        public virtual ICollection<AssociatedUserDto> AssociatedUsers { get; set; }
         public ICollection<CompanyIndustryDto>? CompanyIndustries { get; set; }
     }
 }

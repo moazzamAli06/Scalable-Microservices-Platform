@@ -89,8 +89,8 @@ export class AccountComponent implements OnInit, OnDestroy {
         next: response => {
           if (response.success) {
             this.userProfileData = response.data;
-            if (response.data?.businessCompany)
-              this.editBusinessProfileUrl = '/settings/edit-business/'.concat(response.data?.businessCompany?.id);
+            if (response.data?.businessCompanies)
+              //this.editBusinessProfileUrl = '/settings/edit-business/'.concat(response.data?.businessCompany?.id);
             if (response.data?.holdingCompany)
               this.editHoldingProfileUrl = '/settings/edit-holding/'.concat(response.data?.holdingCompany?.id);
             this.getSelectedInterests();

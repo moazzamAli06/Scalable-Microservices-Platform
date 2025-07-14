@@ -67,6 +67,7 @@ namespace UserManagement.Infrastructure.Services
                 }
 
                 var response = _mapper.Map<CompanyResponse>(company);
+                response.IsCompanyAlreadyExist = true;
                 return new ApiResponse<CompanyResponse>(true, ResponseMessages.CompanyGetSuccessfully, response);
             }
             catch (ApiException ex)
@@ -112,7 +113,7 @@ namespace UserManagement.Infrastructure.Services
             try
             {
                 _logger.LogInformation($"Getting company with userId {userId}");
-                var results = await _context.Companies.Include(x => x.CompanyIndustries).ThenInclude(x => x.CompanyServices).Include(x => x.AssociatedUsers).Where(x => x.OwnerId == userId).ToListAsync();
+                var results = await _context.Companies.Include(x => x.CompanyIndustries).ThenInclude(x => x.CompanyServices).Include(x => x.AssociatedUsers).Where(x => x.OwnerId == userId || x.AssociatedUsers.Any(x => x.UserId == userId)).ToListAsync();
                 if (results == null)
                 {
                     _logger.LogWarning($"Company with userID {userId} not found");
@@ -186,7 +187,8 @@ namespace UserManagement.Infrastructure.Services
 
                 var company = new Company
                 {
-                    OwnerId = Guid.Empty,
+                    OwnerId = null,
+                    CvrNumber = model.CvrNumber,
                     Name = model.Name,
                     Email = model.Email,
                     PhoneNumber = model.PhoneNumber,
@@ -417,7 +419,33 @@ namespace UserManagement.Infrastructure.Services
                 throw new ApiException("An error occurred while updating the profile image", 500);
             }
         }
+        public async Task<ApiResponse<bool>> UpdateCompanyOwner(Guid companyId, Guid userId)
+        {
+            _logger.LogInformation($"Going to update company owner {userId} with companyId {companyId}");
+            try
+            {
+                var company = await _context.Companies.FindAsync(companyId);
+                if (company == null)
+                {
+                    _logger.LogWarning($"Company with ID {companyId} not found");
+                    throw new ApiException("Company not found", 404);
+                }
+                company.OwnerId = userId;
 
+                await _context.SaveChangesAsync();
+
+                return new ApiResponse<bool>(true, "Company owner updated successfully", true);
+            }
+            catch (ApiException ex)
+            {
+                throw ex; // Already handled
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError($"Error occurred while updating owner of company with ID {companyId}: {ex.Message}");
+                throw new ApiException("Error deleting company", 500);
+            }
+        }
         public async Task<ApiResponse<bool>> RemoveImage(Guid companayId)
         {
             _logger.LogInformation($"Going to delelte image for company");

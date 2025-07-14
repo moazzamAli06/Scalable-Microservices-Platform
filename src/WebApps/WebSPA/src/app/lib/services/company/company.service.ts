@@ -19,8 +19,8 @@ export class CompanyService {
     return this.http.get<ApiResponse<Company>>(`${environment.API_BASE_URL}/us/company/verify-cvr/${cvrNumber}`);
   }
 
-  getCompany(companyId: string): Observable<ApiResponse<Company>> {
-    return this.http.get<ApiResponse<Company>>(`${environment.API_BASE_URL}/us/company/${companyId}`);
+  getCompany(companyId: string, userId: string): Observable<ApiResponse<Company>> {
+    return this.http.get<ApiResponse<Company>>(`${environment.API_BASE_URL}/us/company/${companyId}/userId/${userId}`);
   }
 
   createCompany(company: Company): Observable<ApiResponse<Company>> {
