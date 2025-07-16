@@ -9,7 +9,7 @@ namespace UserManagement.Application.Common.Contracts
 {
     public interface ICategoryService
     {
-        Task<ApiResponse<PagedResponse<CategoryDto>>> GetCategoriesAsync(int pageNumber, int pageSize);
+        Task<PagedResponse<CategoryDto>> GetCategoriesAsync(int pageNumber, int pageSize);
         Task<ApiResponse<CategoryDto>> GetCategoryByIdAsync(Guid id);
         Task<ApiResponse<CategoryDto>> CreateCategoryAsync(CategoryDto categoryDto);
         Task<ApiResponse<CategoryDto>> UpdateCategoryAsync(CategoryDto categoryDto);

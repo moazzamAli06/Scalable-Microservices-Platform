@@ -1,7 +1,7 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { environment } from '@env/environment';
-import { Company, Industry } from '@lib/interfaces';
+import { Company, Industry, Category } from '@lib/interfaces';
 import { ApiResponse } from '@lib/interfaces/apiResponse';
 import { Observable } from 'rxjs';
 

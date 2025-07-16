@@ -222,6 +222,27 @@ export class AccountComponent implements OnInit, OnDestroy {
       });
   }
 
+  isCurrentUserCompanyOwner(companyId: string): boolean {
+    const currentUserId = storage.getUserId();
+    if (!this.userProfileData) {
+      return false;
+    }
+
+    // Check businessCompanies
+    const businessCompany = (this.userProfileData.businessCompanies || []).find(
+      company => company.id === companyId
+    );
+    if (businessCompany) {
+      const currentUser = (businessCompany.associatedUsers || []).find(
+        user => user.userId === currentUserId
+      );
+      if (currentUser) {
+        return currentUser.associatedUserType === 0;
+      }
+    }
+    return false;
+  }
+
   openChat(user: any): void {
     this._messagingService.setActiveUser(user);
   }
