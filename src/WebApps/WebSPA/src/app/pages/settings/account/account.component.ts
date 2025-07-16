@@ -12,6 +12,7 @@ import { SkeletonLoaderComponent } from '@lib/components/shared/skeleton-loader/
 import { ButtonComponent } from '@lib/components/shared/button/button.component';
 import { TranslateModule } from '@ngx-translate/core';
 import { UserCardComponent } from '@pages/dashboard/user/community/user-card/user-card.component';
+import { AssociatedUserTypePipe } from '@lib/pipes/associated-user-type.pipe';
 
 @Component({
   standalone: true,
@@ -23,6 +24,7 @@ import { UserCardComponent } from '@pages/dashboard/user/community/user-card/use
     SkeletonLoaderComponent,
     ButtonComponent,
     TranslateModule,
+    AssociatedUserTypePipe,
   ],
   templateUrl: './account.component.html',
 })
@@ -90,9 +92,9 @@ export class AccountComponent implements OnInit, OnDestroy {
           if (response.success) {
             this.userProfileData = response.data;
             if (response.data?.businessCompanies)
-              //this.editBusinessProfileUrl = '/settings/edit-business/'.concat(response.data?.businessCompany?.id);
-            if (response.data?.holdingCompany)
-              this.editHoldingProfileUrl = '/settings/edit-holding/'.concat(response.data?.holdingCompany?.id);
+              if (response.data?.holdingCompany)
+                //this.editBusinessProfileUrl = '/settings/edit-business/'.concat(response.data?.businessCompany?.id);
+                this.editHoldingProfileUrl = '/settings/edit-holding/'.concat(response.data?.holdingCompany?.id);
             this.getSelectedInterests();
             this.isProfileLoaded = true;
           }
