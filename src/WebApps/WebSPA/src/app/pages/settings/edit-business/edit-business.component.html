@@ -75,19 +75,19 @@
             <app-input
               [name]="'name'"
               formControlName="name"
-              [label]="'auth.profile.businessForm.companyName' | translate"
+              [label]="'profile.businessForm.companyName' | translate"
               [type]="'text'"
             ></app-input>
             <!-- <app-input
               [name]="'position'"
               formControlName="position"
-              [label]="'auth.profile.businessForm.position' | translate"
+              [label]="'profile.businessForm.position' | translate"
               [type]="'text'"
             /> -->
             <app-input
               [name]="'address'"
               formControlName="address"
-              [label]="'auth.profile.businessForm.address' | translate"
+              [label]="'profile.businessForm.address' | translate"
               [type]="'text'"
             >
             </app-input>
@@ -96,14 +96,14 @@
                 class="flex-1"
                 [name]="'zipcode'"
                 formControlName="zipcode"
-                [label]="'auth.profile.businessForm.zip' | translate"
+                [label]="'profile.businessForm.zip' | translate"
                 [type]="'text'"
               ></app-input>
               <app-input
                 class="flex-1"
                 [name]="'city'"
                 formControlName="city"
-                [label]="'auth.profile.businessForm.city' | translate"
+                [label]="'profile.businessForm.city' | translate"
                 [type]="'text'"
               ></app-input>
             </div>
@@ -145,13 +145,13 @@
             <app-input
               [name]="'email'"
               formControlName="email"
-              [label]="'auth.signup.form.email' | translate"
+              [label]="'signup.form.email' | translate"
               [type]="'text'"
             />
             <app-input
               [name]="'websiteUrl'"
               formControlName="websiteUrl"
-              [label]="'auth.profile.businessForm.website' | translate"
+              [label]="'profile.businessForm.website' | translate"
               [type]="'text'"
             ></app-input>
             <app-input
@@ -162,6 +162,60 @@
               [type]="'textarea'"
               [rows]="8"
             />
+            @if(companyId){
+           <p-floatLabel>
+            <p-dropdown
+                  [options]="investmentStages"
+                  formControlName="investmentStage"
+                  scrollHeight="250px"
+                  [filter]="true"
+                  [showClear]="false"
+                  placeholder="{{ 'profile.businessForm.investmentStage' | translate }}"
+                  optionLabel="label"
+                  optionValue="value"
+                />
+              <label>{{ 'profile.businessForm.investmentStage' | translate }}</label>
+            </p-floatLabel>
+            <p-floatLabel>
+              <p-dropdown
+                [options]="investmentSizes"
+                formControlName="investmentSize"
+                scrollHeight="250px"
+                [filter]="true"
+                [showClear]="false"
+                [placeholder]="'profile.businessForm.investmentSize' | translate"
+                optionLabel="label"
+                optionValue="value"
+              />
+
+              <label for="float-label">{{ 'profile.businessForm.investmentSize' | translate }}</label>
+            </p-floatLabel>
+            <p-floatLabel>
+              <p-dropdown
+                [options]="investmentPreferences"
+                formControlName="investmentPreference"
+                scrollHeight="250px"
+                [filter]="true"
+                [showClear]="false"
+                [placeholder]="'profile.businessForm.investmentPreference' | translate"
+                optionLabel="label"
+                optionValue="value"
+              />
+              <label for="float-label">{{ 'profile.businessForm.investmentPreference' | translate }}</label>
+            </p-floatLabel>
+            }
+            <p-floatLabel>
+              <p-multiSelect
+                [options]="categories"
+                formControlName="category"
+                [maxSelectedLabels]="1000"
+                [filter]="true"
+                optionLabel="name"
+                (onChange)="onChangeCategories($event)"
+                display="chip"
+              />
+              <label for="float-label">{{ 'profile.businessForm.category' | translate }}</label>
+            </p-floatLabel>
             <p-floatLabel>
               <p-multiSelect
                 [options]="industries"
@@ -172,7 +226,7 @@
                 (onChange)="onChangeIndustries($event)"
                 display="chip"
               />
-              <label for="float-label">{{ 'auth.profile.businessForm.industory' | translate }}</label>
+              <label for="float-label">{{ 'profile.businessForm.industory' | translate }}</label>
             </p-floatLabel>
             <!-- @if(showServices){
             <p-floatLabel>
@@ -187,7 +241,7 @@
                 [filter]="true"
                 optionLabel="title"
               />
-              <label for="float-label">{{ 'auth.profile.businessForm.services' | translate }}</label>
+              <label for="float-label">{{ 'profile.businessForm.services' | translate }}</label>
             </p-floatLabel>
             } -->
           </div>

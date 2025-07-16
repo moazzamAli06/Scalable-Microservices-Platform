@@ -294,6 +294,10 @@ namespace UserManagement.Infrastructure.Services
                 company.ModifiedBy = model.UserId;
                 company.ModifiedOn = DateTime.UtcNow;
                 company.IsActive = model.IsActive;
+                company.InvestmentPreference = model.InvestmentPreference != null ? (InvestmentPreference)model.InvestmentPreference : null;
+                company.InvestmentSize = model.InvestmentSize != null ? (InvestmentSize)model.InvestmentSize : null;
+                company.InvestmentStage = model.InvestmentStage != null ? (InvestmentStage)model.InvestmentStage : null;
+
 
                 // Clear existing industries and services
                 await ClearExistingIndustriesAndServicesAsync(model.Id);
