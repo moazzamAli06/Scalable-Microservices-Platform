@@ -11,6 +11,6 @@ export enum SearchType {
 }
 
 export enum SubscriptionType {
-  Freemium = 0,
-  Premium = 1,
+  Freemium = 3,
+  Premium = 4,
 }

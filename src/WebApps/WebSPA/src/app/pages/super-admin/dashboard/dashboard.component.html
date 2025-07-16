@@ -1,0 +1,158 @@
+<!-- date range starts -->
+<div class="mb-6 flex items-center gap-6 relative">
+  <!-- Toggle buttons group -->
+  <div class="flex rounded-md border-[0.5px] border-borderGrayDatePicker bg-white text-primary">
+    <button
+      class="text-gray-700 hover:bg-gray-50 pl-6 pr-5 py-3"
+      [class.bg-primary]="selectedRange === 'day'"
+      [class.text-white]="selectedRange === 'day'"
+      [class.rounded]="selectedRange === 'day'"
+      [class.font-semibold]="selectedRange === 'day'"
+      (click)="updateRange('day')"
+    >
+      Day
+    </button>
+    <button
+      class="text-gray-700 hover:bg-gray-50 pl-5 pr-5 py-3"
+      [class.bg-primary]="selectedRange === 'week'"
+      [class.text-white]="selectedRange === 'week'"
+      [class.rounded]="selectedRange === 'week'"
+      [class.font-semibold]="selectedRange === 'week'"
+      (click)="updateRange('week')"
+    >
+      Week
+    </button>
+    <button
+      class="text-gray-700 hover:bg-gray-50 pl-5 pr-6 py-3"
+      [class.bg-primary]="selectedRange === 'month'" 
+      [class.text-white]="selectedRange === 'month'"
+      [class.rounded]="selectedRange === 'month'"
+      [class.font-semibold]="selectedRange === 'month'"
+      (click)="updateRange('month')"
+    >
+      Month
+    </button>
+  </div>
+  
+  <!-- Date Range Button Container -->
+  <div class="relative">
+        <button
+      (click)="togglePicker()"
+      class="text-gray-700 flex items-center gap-1 rounded border-[0.5px] border-borderGrayDatePicker bg-white px-3 py-3 font-medium text-primary shadow-sm transition"
+    >
+      Date Range
+      <svg
+        [class.rotate-180]="showPicker"
+        class="w-4 transition-transform duration-200"
+        xmlns="http://www.w3.org/2000/svg"
+        width="13"
+        height="7"
+        viewBox="0 0 13 7"
+      >
+        <path
+          id="Polygon_1"
+          data-name="Polygon 1"
+          d="M6.5,0,13,7H0Z"
+          transform="translate(13 7) rotate(180)"
+          fill="#204c93"
+        />
+      </svg>
+    </button>
+
+    <!-- Date Picker Dropdown - appears directly when clicking Date Range button -->
+    <div *ngIf="showPicker" class="absolute z-20 mt-2 rounded-lg bg-white p-3 shadow-md" >
+      <div class="flex justify-between items-center">
+         <div class="text-dark text-md bg-grayLight rounded py-3 pl-4 pr-12">{{ startDate }} - {{ endDate }}</div>
+          <button 
+          (click)="applyDateRange()"
+          class="h-7 px-6 py-1 bg-primary text-white rounded text-sm font-semibold"
+        >
+          Apply
+        </button>
+      </div>
+      <p-calendar 
+      class="text-sm" 
+        [(ngModel)]="rangeDates" 
+        selectionMode="range" 
+        [readonlyInput]="true"
+        [inline]="true"
+      />
+    </div>
+  </div>
+
+  <!-- Display Selected Dates -->
+  <div class="text-dark text-md">{{ startDate }} - {{ endDate }}</div>
+</div>
+<!-- date range end -->
+
+<div class="mb-7 grid grid-cols-12 gap-4 text-dark">
+  <div class="col-span-6 lg:col-span-3">
+    <app-new-assigned-user></app-new-assigned-user>
+  </div>
+  <div class="col-span-6 lg:col-span-3">
+    <div class="overflow-hidden rounded-lg bg-white">
+      <!-- Card content -->
+      <div class="p-5 pb-0">
+        <div class="mb-5 text-md font-semibold">Total revenue</div>
+        <p class="mb-4 text-3xl font-semibold">2300DKK</p>
+      </div>
+
+      <!-- Card footer -->
+      <div class="flex items-center justify-between bg-lightRed px-3 py-4 text-md">
+        <div class="flex items-center">
+          <span>Invoice amount:</span> &nbsp;
+          <span class="font-semibold">100DKK</span>
+        </div>
+        <div class="flex items-center">
+          <svg xmlns="http://www.w3.org/2000/svg" width="10.604" height="13.254" viewBox="0 0 10.604 13.254">
+            <path
+              id="DownArrow"
+              d="M10.627,10.952V4.325A1.252,1.252,0,0,0,9.3,3h0A1.252,1.252,0,0,0,7.976,4.325v6.627H4l5.3,5.3,5.3-5.3Z"
+              transform="translate(-4 -3)"
+              fill="#ed4a4a"
+            />
+          </svg>
+          <span class="pl-1 font-semibold text-red">10%</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-span-6 lg:col-span-3">
+    <div class="overflow-hidden rounded-lg bg-white">
+      <!-- Card content -->
+      <div class="p-5 pb-0">
+        <div class="mb-5 text-md font-semibold">Downloads</div>
+        <p class="mb-4 text-3xl font-semibold">750</p>
+      </div>
+
+      <!-- Card footer -->
+      <div class="flex items-center justify-between bg-lightGreen px-3 py-4 text-md">
+        <div class="flex items-center">
+          <span>New downloads:</span> &nbsp;
+          <span class="font-semibold">100</span>
+        </div>
+        <div class="flex items-center">
+          <svg xmlns="http://www.w3.org/2000/svg" width="10.604" height="13.254" viewBox="0 0 10.604 13.254">
+            <path
+              id="DownArrow"
+              d="M10.627,8.3v6.627A1.252,1.252,0,0,1,9.3,16.254h0a1.252,1.252,0,0,1-1.325-1.325V8.3H4L9.3,3l5.3,5.3Z"
+              transform="translate(-4 -3)"
+              fill="#3a983a"
+            />
+          </svg>
+          <span class="pl-1  font-semibold text-darkGreen">25%</span>
+        </div>
+      </div>
+    </div>
+  </div>
+  
+</div>
+<div class="grid grid-cols-12 gap-4">
+  <div class="col-span-3">
+    <app-new-onbaord-users></app-new-onbaord-users>
+  </div>
+  <div class="col-span-9">
+    <app-communication-center></app-communication-center>
+  </div>
+</div>

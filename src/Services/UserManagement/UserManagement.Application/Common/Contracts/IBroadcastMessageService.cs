@@ -10,7 +10,9 @@ namespace UserManagement.Application.Common.Contracts
     public interface IBroadcastMessageService
     {
         Task<ApiResponse<Guid>> CreateAsync(BroadcastMessageDto dto);
-        Task<IEnumerable<BroadcastMessageDto>> GetByCompanyIdAsync(Guid companyId);
+        Task<PagedResponse<BroadcastMessageDto>> GetBroadcastMessagesAsync(Guid? companyId, int pageNumber, int pageSize);
+        Task<PagedResponse<BroadcastMessageDto>> GetAllAsync(int pageNumber, int pageSize);
+        Task<PagedResponse<BroadcastMessageDto>> GetByCompanyIdAsync(Guid companyId, int pageNumber, int pageSize);
         Task<ApiResponse<bool>> DeleteAsync(Guid id);
     }
 }

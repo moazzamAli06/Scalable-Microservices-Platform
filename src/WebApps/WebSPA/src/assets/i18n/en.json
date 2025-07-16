@@ -14,7 +14,7 @@
     "forgotPassword": {
       "title": "Forgot password?",
       "description": {
-        "content": "We’ll send a verification code to this email address if it matches an existing account."
+        "content": "We’ll send a verification code to this email address if it matches an existing account"
       },
       "submit": "Submit",
       "backToLogin": "Back",
@@ -57,56 +57,238 @@
       "alreadyHaveAccount": "Already have an account?",
       "signin": "Sign in"
     },
-    "profile": {
-      "form": {
-        "phone": "Phone",
-        "headline": "Headline",
-        "linkedIn": "LinkedIn",
-        "facebook": "Facebook",
-        "instagram": "Instagram",
-        "twitter": "Twitter",
-        "about": "Short bio"
+    "navbar": {
+      "dashboard": "Dashboard",
+      "network": "Network",
+      "user": "Users",
+      "request": "Requests",
+      "broadcast": "Broadcast",
+      "ecosystem": "Ecosystem",
+      "invoice": "Invoices",
+      "profile": "Profile",
+      "logout": "Logout"
+    },
+    "networktab": {
+      "messaging": "Messaging",
+      "noChatFound": "No chats found"
+    },
+    "notification": {
+      "notification": "Notifications",
+      "unread": "Unread",
+      "all": "All",
+      "noNotificationsFound": "No notifications found!",
+      "loadMore": "Load more"
+    }
+
+  },
+  "entrepreneur": {
+    "myEntrepreneur": "My entrepreneurs",
+    "premium": "Premium",
+    "freemium": "Freemium",
+    "currentlyThereAreNo": "Currently there are no",
+    "entrepreneurAssignedToYou": "entrepreneurs assigned to you"
+  },
+  "newAssignedUser": {
+    "newAssignedUser": "New assigned users",
+    "premium": "Premium",
+    "freemium": "Freemium",
+    "currentlyThereAreNoNew": "Currently there are no new",
+    "entrepreneurAssignedToYou": "entrepreneurs assigned to you"
+  },
+  "dashboard": {
+    "communicationCenter": {
+      "communicationCenter": "Communication center",
+      "myEntrepreneur": "My entrepreneurs",
+      "myNetwork": "My network",
+      "thereAreNoChatsInYour": "There are no chats in your",
+      "chatbox": "chatbox"
+    },
+    "user": {
+      "advisor": {
+        "myAdvisor": "My advisor",
+        "hangInThere": "Hang in there!",
+        "weAreCarefullyMatching": "We’re carefully matching you with the best advisor"
       },
-      "businessForm": {
-        "companyName": "Company name",
-        "position": "Position",
-        "address": "Address line",
-        "zip": "Zip",
-        "city": "City",
-        "country": "Select country",
-        "industory": "Select industry",
-        "services": "Select services",
-        "website": "Website"
+      "broadcast": {
+        "broadcast": "Broadcast",
+        "company": "Company",
+        "title": "Title",
+        "message": "Message",
+        "cancel": "Cancel",
+        "broadcastHistory": "Broadcast history"
       },
-      "network": {
-        "searchPlaceholder": "Search",
-        "searchSubmit": "Search",
-        "connect": "Connect",
+      "community": {
         "community": "Community",
-        "myEntrepreneur": "My entrepreneur",
+        "exploreAll": "Explore all",
         "myNetwork": "My network",
-        "invited": "Pending",
-        "inviter": "Inviter",
-        "chatBtn": "Message"
+        "other": "Others",
+        "viewAll": "View all posts",
+        "thereIsNoOneInYour": "There is no one in your",
+        "networkRightNow": "network right now"
+      },
+      "resources": {
+        "resource": "Resources",
+        "excitingUpdate": "Exciting updates are coming your way!",
+        "ourResourceSection": "Our resource section is currently in the works, and we can’t wait to unveil it soon. Why don’t you go ahead and expand your network through our community"
       }
+    }
+  },
+  "home": {
+    "home": "Home",
+    "chooseYourTheme": "Choose your theme",
+    "system": "System",
+    "light": "Light",
+    "dark": "Dark",
+    "setting": "Settings",
+    "accessibility": "Accessibility",
+    "account": "Account",
+    "apperance": "Appearance",
+    "profile": "Profiles"
+  },
+  "notFound": {
+    "pageNotFound": "The page you were looking for was not found",
+    "goHome": "Go home"
+  },
+  "setting": {
+    "account": {
+      "back": "Back",
+      "edit": "Edit"
     },
-    "formErrors": {
-      "required": "This field is missing",
-      "maxLength": "Maximum allowed length is {{maxLength}} characters",
-      "invalid": "Please enter correct email address",
-      "passwordMaxLength": "Maximum allowed length is 20 characters",
-      "passwordStrength": "The password must contain at least 8 characters including 1 capital letter and 1 special character @#$%%^!",
-      "missmatch": "The passwords do not match",
-      "termsRequired": "You must accept the terms and conditions.",
-      "invalidUrl": "Please enter valid URL"
+    "network": {
+      "thereAreNoOne": "There is no one in your network right now",
+      "startBuildingNetwork": "Start building your network"
+    }
+  },
+  "superAdmin": {
+    "broadcast": {
+      "broadcast": "Broadcast",
+      "recipientsCriteria": "Recipients Criteria",
+      "userType": "User type",
+      "entrepreneur": "Entrepreneur",
+      "advisor": "Advisor",
+      "investor": "Investor",
+      "subscription": "Subscription",
+      "premium": "Premium",
+      "freemium": "Freemium",
+      "plan": "Plan",
+      "starter": "Starter",
+      "advanced": "Advanced",
+      "intensive": "Intensive",
+      "platform": "Platform",
+      "desktopOnly": "Desktop only",
+      "mobileOnly": "Mobile only",
+      "both": "Both",
+      "recipient": "Recipients",
+      "title": "Title",
+      "message": "Message",
+      "cancel": "Cancel",
+      "broadcastHistory": "Broadcast history"
     },
-    "interests": {
-      "title": "Share your interests with us!",
-      "description": "Help us customize the content (resources) you will see.",
-      "form": {
-        "skip": "Skip",
-        "submit": "Get started"
-      }
+    "dashboard": {
+      "usersBreakdown": "Users breakdown",
+      "newOnboardedUser": "New onboarded users",
+      "exploreAll": "Explore all",
+      "assignAdvisor": "Assign Advisor",
+      "thereIsNoOneInYourNetwork": "There is no one in your network right now",
+      "startBuildingYourNetwork": "Start building your network",
+      "day": "Day",
+      "week": "Week",
+      "month": "Month",
+      "dateRange": "Date Range",
+      "apply": "Apply",
+      "totalRevenue": "Total revenue",
+      "invoiceAmount": "Invoice amount",
+      "downloads": "Downloads",
+      "newDownload": "New downloads"
+    },
+    "user": {
+      "allUser": "All Users",
+      "newOnboardUser": "New onboard users",
+      "premiumUser": "Premium users",
+      "freemiumUser": "Freemium users",
+      "sort": "Sort",
+      "at": "at",
+      "removeUser": "Remove User",
+      "editUser": "Edit User",
+      "assignAdvisor": "Assign Advisor",
+      "thereIsNoOneInYourNetwork": "There is no one in your network right now",
+      "startBuildingYourNetwork": "Start building your network"
+    }
+  },
+  "user": {
+    "profile": {
+      "user": "User"
+    }
+  },
+  "welcome": {
+    "welcome": "Welcome",
+    "to": "to",
+    "stepsToEmpowerBusiness": "You’ve taken the first step toward empowering your business",
+    "getStartedbyBuildingManagement": "Let’s get started by building and managing your business network",
+    "downloadApp": "Download the Promentum app",
+    "scanQRCodeOrClick": "Scan the QR code or click below to install our mobile apps",
+    "stayConnected": "and stay connected anytime, anywhere",
+    "downloadFromAppstore": "Download from Appstore",
+    "downloadFromPlaystore": "Download from Playstore"
+  },
+  "profile": {
+    "form": {
+      "phone": "Phone",
+      "headline": "Headline",
+      "linkedIn": "LinkedIn",
+      "facebook": "Facebook",
+      "instagram": "Instagram",
+      "twitter": "Twitter",
+      "about": "Short Bio"
+    },
+    "businessForm": {
+      "companyName": "Company Name",
+      "position": "Position",
+      "address": "Address line",
+      "zip": "Zip",
+      "city": "City",
+      "country": "Select Country",
+      "industory": "Select Industry",
+      "category": "Select Category",
+      "investmentStage": "Select investment Stage",
+      "investmentSize": "Select investment Size",
+      "investmentPreference": "Select investment Preference",
+      "services": "Select Services",
+      "website": "Website",
+      "personalInformation": "Personal information",
+      "businessCompany": "Business company",
+      "holdingCompany": "Holding company"
+    },
+    "network": {
+      "searchPlaceholder": "Search",
+      "searchSubmit": "Search",
+      "connect": "Connect",
+      "community": "Community",
+      "myNetwork": "My network",
+      "invited": "Pending",
+      "inviter": "Inviter",
+      "chatBtn": "Chat",
+      "myEntrepreneur": "My entrepreneurs",
+      "thereAreNoOne": "There is no one in your network right now",
+      "startBuildingNetwork": "Start building your network"
+    }
+  },
+  "formErrors": {
+    "required": "This field is missing",
+    "maxLength": "Maximum allowed length is {{maxLength}} characters",
+    "invalid": "Please enter correct email address",
+    "passwordMaxLength": "Maximum allowed length is 20 characters",
+    "passwordStrength": "The password must contain at least 8 characters including 1 capital letter and 1 special character @#$%%^!",
+    "missmatch": "The passwords do not match",
+    "termsRequired": "You must accept the terms and conditions",
+    "invalidUrl": "Please enter valid URL"
+  },
+  "interests": {
+    "title": "Share your interests with us!",
+    "description": "Help us customize the content (resources) you will see",
+    "form": {
+      "skip": "Skip",
+      "submit": "Get started"
     }
   }
 }

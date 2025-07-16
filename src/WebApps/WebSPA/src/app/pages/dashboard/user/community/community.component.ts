@@ -2,14 +2,14 @@ import { ScrollingModule } from '@angular/cdk/scrolling';
 import { CommonModule } from '@angular/common';
 import { Component, OnDestroy, OnInit } from '@angular/core';
 import { RouterModule } from '@angular/router';
+import { ButtonComponent } from '@lib/components/shared/button/button.component';
+import { SearchBarComponent } from '@lib/components/shared/search-bar/search-bar.component';
 import { SearchType } from '@lib/enums/network.enum';
 import { InvitePayload, NetworkItem, NetworkPayload } from '@lib/interfaces';
 import { ErrorHandlerService, NetworkService } from '@lib/services';
 import { storage } from '@lib/utils';
 import { debounceTime, distinctUntilChanged, Subject, switchMap, takeUntil } from 'rxjs';
 import { UserCardComponent } from './user-card/user-card.component';
-import { ButtonComponent } from '@lib/components/shared/button/button.component';
-import { SearchBarComponent } from '@lib/components/shared/search-bar/search-bar.component';
 
 @Component({
   selector: 'app-community',

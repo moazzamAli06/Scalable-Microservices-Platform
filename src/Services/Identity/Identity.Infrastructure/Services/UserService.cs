@@ -78,7 +78,7 @@ namespace Identity.Infrastructure.Services
         {
             try
             {
-                var user = await _userManager.FindByNameAsync(email);
+                var user = await _userManager.FindByEmailAsync(email);
                 if (user == null || !await _userManager.CheckPasswordAsync(user, password))
                     throw new ApiException("Invalid Email or Password.");
 
@@ -140,7 +140,7 @@ namespace Identity.Infrastructure.Services
                     throw new ApiException(result.Errors.Select(x => x.Description).ToList().ToString());
                 }
 
-                var role = UserRoles.GetUserRoleBasedOnSelectedPlan(request.Plan);
+                var role = Promentum.Shared.Common.Constant.UserRoles.GetUserRoleBasedOnSelectedPlan(request.Plan);
 
                 if(role is null)
                 {
@@ -399,7 +399,7 @@ namespace Identity.Infrastructure.Services
                 _logger.LogInformation("Going to get all advisor in application.");
 
                 // First, retrieve the role entity for "Advisor"
-                var advisorRole = await _roleManager.FindByNameAsync(UserRoles.Advisor);
+                var advisorRole = await _roleManager.FindByNameAsync(Promentum.Shared.Common.Constant.UserRoles.Advisor);
                 if (advisorRole is null)
                 {
                     throw new ApiException(ResponseMessages.UserNotFound, 404);

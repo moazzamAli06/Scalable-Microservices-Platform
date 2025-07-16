@@ -1,0 +1,255 @@
+<div class="dashboard-layout">
+  <!-- Page Title -->
+  <div class="col-span-12 mb-3 pb-0">
+    <div class="m-0 p-0 text-lg font-semibold leading-tight text-primary">Broadcast</div>
+  </div>
+
+  <!-- Grid with 2 equal-height cards -->
+  <div class="col-span-12 grid grid-cols-1 gap-4 lg:grid-cols-12">
+    <!-- Left Card: Broadcast Form -->
+    <div class="flex flex-col justify-between rounded-xl bg-white pb-6 pl-4 pr-6 pt-3 lg:col-span-8">
+      <form class="text-dark" [formGroup]="broadcastForm" (ngSubmit)="onBroadcastSubmit()">
+        <!-- Recipients Criteria -->
+        <div class="mb-6">
+          <div class="mb-3 font-semibold text-primary">Recipients Criteria</div>
+
+          <!-- User Type -->
+          <div class="mb-4">
+            <label class="mb-2 block text-md font-semibold">User type:</label>
+            <div class="flex gap-10">
+              <label class="flex items-center gap-2">
+                <input
+                  type="checkbox"
+                  formControlName="entrepreneur"
+                  class="h-5 w-5 rounded border-2 checked:border-primary checked:bg-primary hover:border-[#2F69C6] checked:hover:bg-[#2F69C6] focus:border-primary focus:ring-1 focus:ring-primary focus:ring-offset-0 active:border-black active:bg-[#2F69C6] disabled:bg-[#D9D9D9] disabled:checked:bg-[#D9D9D9]"
+                />
+                <span class="text-sm">Entrepreneur</span>
+              </label>
+              <label class="flex items-center gap-2">
+                <input
+                  type="checkbox"
+                  formControlName="advisor"
+                  class="h-5 w-5 rounded border-2 checked:border-primary checked:bg-primary hover:border-[#2F69C6] checked:hover:bg-[#2F69C6] focus:border-primary focus:ring-1 focus:ring-primary focus:ring-offset-0 active:border-black active:bg-[#2F69C6] disabled:bg-[#D9D9D9] disabled:checked:bg-[#D9D9D9]"
+                />
+                <span class="text-sm">Advisor</span>
+              </label>
+              <label class="flex items-center gap-2">
+                <input
+                  type="checkbox"
+                  formControlName="investor"
+                  class="h-5 w-5 rounded border-2 checked:border-primary checked:bg-primary hover:border-[#2F69C6] checked:hover:bg-[#2F69C6] focus:border-primary focus:ring-1 focus:ring-primary focus:ring-offset-0 active:border-black active:bg-[#2F69C6] disabled:bg-[#D9D9D9] disabled:checked:bg-[#D9D9D9]"
+                />
+                <span class="text-sm">Investor</span>
+              </label>
+            </div>
+          </div>
+
+          <!-- Subscription -->
+          <div class="mb-4">
+            <label class="mb-2 block text-md font-semibold">Subscription:</label>
+            <div class="flex gap-10">
+              <label class="flex items-center gap-2">
+                <input
+                  type="checkbox"
+                  formControlName="premium"
+                  class="h-5 w-5 rounded border-2 checked:border-primary checked:bg-primary hover:border-[#2F69C6] checked:hover:bg-[#2F69C6] focus:border-primary focus:ring-1 focus:ring-primary focus:ring-offset-0 active:border-black active:bg-[#2F69C6] disabled:bg-[#D9D9D9] disabled:checked:bg-[#D9D9D9]"
+                />
+                <span class="text-sm">Premium</span>
+              </label>
+              <label class="flex items-center gap-2">
+                <input
+                  type="checkbox"
+                  formControlName="freemium"
+                  class="h-5 w-5 rounded border-2 checked:border-primary checked:bg-primary hover:border-[#2F69C6] checked:hover:bg-[#2F69C6] focus:border-primary focus:ring-1 focus:ring-primary focus:ring-offset-0 active:border-black active:bg-[#2F69C6] disabled:bg-[#D9D9D9] disabled:checked:bg-[#D9D9D9]"
+                />
+                <span class="text-sm">Freemium</span>
+              </label>
+            </div>
+          </div>
+
+          <!-- Plan -->
+          <div class="mb-4">
+            <label class="mb-2 block text-md font-semibold">Plan:</label>
+            <div class="flex gap-10">
+              <label class="flex items-center gap-2">
+                <input
+                  type="checkbox"
+                  formControlName="starter"
+                  class="h-5 w-5 rounded border-2 checked:border-primary checked:bg-primary hover:border-[#2F69C6] checked:hover:bg-[#2F69C6] focus:border-primary focus:ring-1 focus:ring-primary focus:ring-offset-0 active:border-black active:bg-[#2F69C6] disabled:bg-[#D9D9D9] disabled:checked:bg-[#D9D9D9]"
+                />
+                <span class="text-sm">Starter</span>
+              </label>
+              <label class="flex items-center gap-2">
+                <input
+                  type="checkbox"
+                  formControlName="advanced"
+                  class="h-5 w-5 rounded border-2 checked:border-primary checked:bg-primary hover:border-[#2F69C6] checked:hover:bg-[#2F69C6] focus:border-primary focus:ring-1 focus:ring-primary focus:ring-offset-0 active:border-black active:bg-[#2F69C6] disabled:bg-[#D9D9D9] disabled:checked:bg-[#D9D9D9]"
+                />
+                <span class="text-sm">Advanced</span>
+              </label>
+              <label class="flex items-center gap-2">
+                <input
+                  type="checkbox"
+                  formControlName="intensive"
+                  class="h-5 w-5 rounded border-2 checked:border-primary checked:bg-primary hover:border-[#2F69C6] checked:hover:bg-[#2F69C6] focus:border-primary focus:ring-1 focus:ring-primary focus:ring-offset-0 active:border-black active:bg-[#2F69C6] disabled:bg-[#D9D9D9] disabled:checked:bg-[#D9D9D9]"
+                />
+                <span class="text-sm">Intensive</span>
+              </label>
+            </div>
+          </div>
+
+          <!-- Mobile User -->
+          <div class="mb-6">
+            <label class="mb-2 block text-md font-semibold">Platform:</label>
+            <div class="flex gap-10">
+              <!-- Desktop Option -->
+              <label class="flex items-center gap-2">
+                <input
+                  type="checkbox"
+                  [checked]="broadcastForm.value.mobileUser === 'desktop'"
+                  (change)="setMobileUser('desktop')"
+                  class="h-5 w-5 rounded border-2 checked:border-primary checked:bg-primary hover:border-[#2F69C6] checked:hover:bg-[#2F69C6] focus:border-primary focus:ring-1 focus:ring-primary focus:ring-offset-0"
+                />
+                <span class="text-sm">Desktop only</span>
+              </label>
+
+              <!-- Mobile Option -->
+              <label class="flex items-center gap-2">
+                <input
+                  type="checkbox"
+                  [checked]="broadcastForm.value.mobileUser === 'mobile'"
+                  (change)="setMobileUser('mobile')"
+                  class="h-5 w-5 rounded border-2 checked:border-primary checked:bg-primary hover:border-[#2F69C6] checked:hover:bg-[#2F69C6] focus:border-primary focus:ring-1 focus:ring-primary focus:ring-offset-0"
+                />
+                <span class="text-sm">Mobile only</span>
+              </label>
+
+              <!-- Both Option -->
+              <label class="flex items-center gap-2">
+                <input
+                  type="checkbox"
+                  [checked]="broadcastForm.value.mobileUser === 'both'"
+                  (change)="setMobileUser('both')"
+                  class="h-5 w-5 rounded border-2 checked:border-primary checked:bg-primary hover:border-[#2F69C6] checked:hover:bg-[#2F69C6] focus:border-primary focus:ring-1 focus:ring-primary focus:ring-offset-0"
+                />
+                <span class="text-sm">Both</span>
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <div class="text-grayDark">
+  <!-- Recipients Input with Selectable Options -->
+  <div class="mb-3 flex items-start justify-between gap-5">
+    <label class="text-md font-semibold text-dark w-20 pt-2">Recipients</label>
+
+    <div class="flex-1">
+      <!-- Input Container with Light Background -->
+      <div class="rounded-md bg-light p-2">
+        <!-- Selected Options Row 1 -->
+        <div class="mb-2 flex flex-wrap gap-2">
+          <span
+            *ngFor="let type of selectedUserTypes"
+            class="bg-gray-100 flex items-center rounded-md border px-4 py-1 text-sm"
+          >
+            User Type: &nbsp; <span class="font-bold">{{ type }}</span>
+          </span>
+
+          <span
+            *ngIf="selectedSubscription"
+            class="bg-gray-100 flex items-center rounded-md border px-3 py-1 text-sm"
+          >
+            Subscription: &nbsp; <span class="font-bold"> {{ selectedSubscription }}</span>
+          </span>
+        </div>
+
+        <!-- Selected Options Row 2 -->
+        <div class="flex flex-wrap gap-2">
+          <span *ngIf="selectedPlan" class="bg-gray-100 flex items-center rounded-md border px-3 py-1 text-sm">
+            Plan: &nbsp; <span class="font-bold"> {{ selectedPlan }}</span>
+          </span>
+
+          <span
+            *ngIf="mobileUserSelection"
+            class="bg-gray-100 flex items-center rounded-md border px-3 py-1 text-sm"
+          >
+            Mobile user: &nbsp; <span class="font-bold"> {{ mobileUserSelection }}</span>
+          </span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Title -->
+  <div class="mb-3 flex items-center gap-5">
+    <label class="text-md font-semibold text-dark w-20 ">Title</label>
+    <app-input
+      [name]="'title'"
+      formControlName="title"
+      [type]="'text'"
+      class="flex-1 [&_.peer]:rounded-md [&_.peer]:border-none [&_.peer]:bg-light [&_.peer]:px-3 [&_.peer]:py-2 [&_.peer]:focus:border-none"
+    />
+  </div>
+
+  <!-- Message -->
+  <div class="mb-11 flex items-start gap-5">
+    <label class="text-md font-semibold text-dark w-20  mt-2">Message</label>
+    <app-input
+      [name]="'message'"
+      formControlName="message"
+      [type]="'textarea'"
+      [rows]="6"
+      class="flex-1 [&_.peer]:border-[0.5px] [&_.peer]:border-borderGray [&_.peer]:px-3 [&_.peer]:py-2 [&_.peer]:focus:border-borderGray [&_textarea]:resize-none [&_textarea]:rounded-md"
+    />
+  </div>
+</div>
+
+        <!-- Buttons -->
+        <div class="flex items-center justify-end space-x-4 text-sm font-semibold">
+          <button type="cancel" class="flex items-center rounded py-1 text-primary">
+            <span class="flex items-center">
+              <span>Cancel</span>
+            </span>
+          </button>
+          <button type="submit" class="flex items-center space-x-2 rounded bg-primary px-3 py-1 text-white">
+            <span class="flex items-center">
+              <span>Broadcast</span>
+            </span>
+          </button>
+        </div>
+      </form>
+    </div>
+
+    <!-- Right Card: Broadcast History -->
+    <div
+      class="mt-4 overflow-y-auto bg-white p-4 lg:col-span-4 lg:mt-0 rounded-xl"
+      style="scrollbar-width: thin; scrollbar-color: #6b7280 transparent"
+    >
+      <div class="pb-3 text-md font-semibold">Broadcast history</div>
+      <!-- Vertical timeline line -->
+      <div class="absolute bottom-4 left-4 top-14 w-px"></div>
+
+      <!-- Loop through dynamic messages -->
+      <div *ngFor="let item of broadcastList; let i = index" class="mb-4 text-dark">
+        <!-- Dot on the timeline -->
+        <div class="absolute left-3 top-1.5 h-3 w-3 rounded-full"></div>
+
+        <!-- Message card -->
+        <div class="rounded-xl bg-lightBlue p-2 text-sm">
+          <div class="mb-2 font-semibold">{{ item.title }}</div>
+          <div class="mb-2">{{ item.message }}</div>
+          <hr class="mx-auto w-[70%] border-gray pb-2" />
+          <div class="flex items-center gap-2">
+            <div class="font-semibold">Recipients:</div>
+            <div class="rounded-md border border-gray px-2 py-1 text-grayDark">Investors</div>
+            <div class="rounded-md border border-gray px-2 py-1 text-grayDark">Business partners</div>
+          </div>
+
+          <div class="flex justify-end pt-2">
+            <div class="text-xs text-borderGray">{{ item.date }} &nbsp; {{ item.time }}</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

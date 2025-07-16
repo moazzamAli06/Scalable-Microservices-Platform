@@ -51,11 +51,11 @@ namespace UserManagement.Application.Common.Models.Cvr
         public string Fax { get; set; }
         public string Startdate { get; set; }
         public string Enddate { get; set; }
-        public int Employees { get; set; }
+        public int? Employees { get; set; }
         public string Addressco { get; set; }
-        public int Industrycode { get; set; }
+        public int? Industrycode { get; set; }
         public string Industrydesc { get; set; }
-        public int Companycode { get; set; }
+        public int? Companycode { get; set; }
         public string Companydesc { get; set; }
         public string Creditstartdate { get; set; }
         public int? Creditstatus { get; set; }

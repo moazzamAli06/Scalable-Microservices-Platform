@@ -11,10 +11,21 @@ import { SensitiveProfileFields } from '@lib/enums/fields-visibility.enum';
 import { SkeletonLoaderComponent } from '@lib/components/shared/skeleton-loader/skeleton-loader.component';
 import { ButtonComponent } from '@lib/components/shared/button/button.component';
 import { TranslateModule } from '@ngx-translate/core';
+import { UserCardComponent } from '@pages/dashboard/user/community/user-card/user-card.component';
+import { AssociatedUserTypePipe } from '@lib/pipes/associated-user-type.pipe';
 
 @Component({
   standalone: true,
-  imports: [CommonModule, CardComponent, RouterModule, SkeletonLoaderComponent, ButtonComponent, TranslateModule],
+  imports: [
+    CommonModule,
+    CardComponent,
+    RouterModule,
+    UserCardComponent,
+    SkeletonLoaderComponent,
+    ButtonComponent,
+    TranslateModule,
+    AssociatedUserTypePipe,
+  ],
   templateUrl: './account.component.html',
 })
 export class AccountComponent implements OnInit, OnDestroy {
@@ -80,10 +91,10 @@ export class AccountComponent implements OnInit, OnDestroy {
         next: response => {
           if (response.success) {
             this.userProfileData = response.data;
-            if (response.data?.businessCompany)
-              this.editBusinessProfileUrl = '/settings/edit-business/'.concat(response.data?.businessCompany?.id);
-            if (response.data?.holdingCompany)
-              this.editHoldingProfileUrl = '/settings/edit-holding/'.concat(response.data?.holdingCompany?.id);
+            if (response.data?.businessCompanies)
+              if (response.data?.holdingCompany)
+                //this.editBusinessProfileUrl = '/settings/edit-business/'.concat(response.data?.businessCompany?.id);
+                this.editHoldingProfileUrl = '/settings/edit-holding/'.concat(response.data?.holdingCompany?.id);
             this.getSelectedInterests();
             this.isProfileLoaded = true;
           }
@@ -209,6 +220,27 @@ export class AccountComponent implements OnInit, OnDestroy {
           this._notificationService.showMessage({ severity: 'error', summary: '', detail: err.message });
         },
       });
+  }
+
+  isCurrentUserCompanyOwner(companyId: string): boolean {
+    const currentUserId = storage.getUserId();
+    if (!this.userProfileData) {
+      return false;
+    }
+
+    // Check businessCompanies
+    const businessCompany = (this.userProfileData.businessCompanies || []).find(
+      company => company.id === companyId
+    );
+    if (businessCompany) {
+      const currentUser = (businessCompany.associatedUsers || []).find(
+        user => user.userId === currentUserId
+      );
+      if (currentUser) {
+        return currentUser.associatedUserType === 0;
+      }
+    }
+    return false;
   }
 
   openChat(user: any): void {

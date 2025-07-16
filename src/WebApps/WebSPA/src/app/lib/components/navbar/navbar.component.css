@@ -68,3 +68,23 @@
   background-color: #e53e3e;
   color: white;
 }
+/* Super Admin specific styles */
+.main-nav.super-admin > a {
+  --tw-text-opacity: 1;
+}
+
+.main-nav.super-admin > a:hover {
+  --tw-text-opacity: 1;
+  color: rgb(32 76 147 / var(--tw-text-opacity, 1)) ;
+  text-decoration: none;
+}
+
+.main-nav.super-admin > a.active {
+  --tw-text-opacity: 1;
+  color: rgb(32 76 147 / var(--tw-text-opacity, 1)) ;
+  border-color: rgb(32 76 147 / var(--tw-border-opacity, 1)) ;
+}
+
+.main-nav.super-admin > a::after {
+  background-color: rgb(32 76 147 / var(--tw-bg-opacity, 1)) ;
+}

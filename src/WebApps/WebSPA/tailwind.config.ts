@@ -43,12 +43,24 @@ export default {
         grayLight: '#f7f7f7',
         zinc: '#1e293b',
         borderGray: '#8A8E95',
+        borderGrayDatePicker: '#70707080',
         primaryAlert: '#CEDEF7', //  blue
         secondayAlert: '#E5E1D8', // gold
         dangerAlert: '#EFC3C6', //Red
         successAlert: '#C4E2C8', // Green
         infoAlert: '#F3F3F3', // Grey
-        lightBlue: '#E5F2FF', // Light Blue
+        lightBlue: '#E5F2FF', // light Blue
+        lightBlueCard: '#5793F21A', // Light Blue Card
+        red: '#ED4A4A', // Red
+        lightRed: '#ED4A4A29', // Light Red
+        darkGreen: '#3A983A', // Dark Green
+        lightGreen: '#3A983A29', // Light Green
+        graishBlue: '#E6EBF5', // Graish Blue
+        lightBlueCardEcosystem: '#EEF4FE', // Light Blue Card for Ecosystem
+        disabledBackground: '#D9D9D9', // Disabled Background
+        grayblack: '#707070',
+        redButton: '#E63946', // Red Button
+        selectedBlue: '#5793F2', // Selected Blue
       },
       fontSize: {
         // override the default 'text-sm'
