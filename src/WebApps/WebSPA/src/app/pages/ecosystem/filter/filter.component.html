@@ -18,7 +18,17 @@
       </svg>
     </button>
     <div [class.hidden]="!isAccordionOpen('category')" class="mt-2">
-      <input type="text" placeholder="Select category" class="border-gray-300 h-8 w-full rounded border p-1 text-sm" />
+      <select
+        class="border-gray-300 h-8 w-full appearance-none rounded border bg-white p-1 text-sm focus:border-primary focus:outline-none focus:ring-0"
+        [(ngModel)]="selectedCategory"
+        (change)="onCategoryChange($event)"
+      >
+        <option value="" disabled selected>Select category</option>
+        <option value="0">Corporates</option>
+        <option value="1">Events, awards, and competitions</option>
+        <option value="2">Seed and capital ventures</option>
+        <option value="3">National clusters</option>
+      </select>
     </div>
   </div>
 
@@ -42,128 +52,183 @@
   </div>
 
   <!-- Investment Preference -->
-<div class="p-3">
-  <button (click)="toggleAccordion('preference')" class="flex w-full items-center justify-between">
-    <div class="text-sm font-semibold text-primary">Investment preference</div>
-    <svg
-      class="h-3 w-3 text-primary transition-transform"
-      [class.rotate-180]="!isAccordionOpen('preference')"
-      fill="none"
-      viewBox="0 0 24 24"
-      stroke="currentColor"
-    >
-      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
-    </svg>
-  </button>
-  <div [class.hidden]="!isAccordionOpen('preference')" class="flex gap-2 mt-2">
-    <div 
-      (click)="toggleSelection('preference', 'investors')"
-      [class.bg-selectedBlue]="isSelected('preference', 'investors')"
-      [class.text-white]="isSelected('preference', 'investors')"
-      class="rounded-md border border-gray px-2 py-1 text-grayDark text-sm cursor-pointer transition-colors"
-    >
-      Investors
-    </div>
-    <div 
-      (click)="toggleSelection('preference', 'partners')"
-      [class.bg-selectedBlue]="isSelected('preference', 'partners')"
-      [class.text-white]="isSelected('preference', 'partners')"
-      class="rounded-md border border-gray px-2 py-1 text-grayDark text-sm cursor-pointer transition-colors"
-    >
-      Business partners
+  <div class="p-3">
+    <button (click)="toggleAccordion('preference')" class="flex w-full items-center justify-between">
+      <div class="text-sm font-semibold text-primary">Investment preference</div>
+      <svg
+        class="h-3 w-3 text-primary transition-transform"
+        [class.rotate-180]="!isAccordionOpen('preference')"
+        fill="none"
+        viewBox="0 0 24 24"
+        stroke="currentColor"
+      >
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+      </svg>
+    </button>
+    <div [class.hidden]="!isAccordionOpen('preference')" class="mt-2 flex gap-2">
+      <label class="relative">
+        <input
+          type="checkbox"
+          [checked]="isSelected('preference', 'investors')"
+          (change)="toggleSelection('preference', 'investors')"
+          class="absolute h-0 w-0 opacity-0"
+          value="0"
+        />
+        <div
+          [class.bg-selectedBlue]="isSelected('preference', 'investors')"
+          [class.text-white]="isSelected('preference', 'investors')"
+          class="cursor-pointer rounded-md border border-gray px-2 py-1 text-sm text-grayDark transition-colors"
+        >
+          Investors
+        </div>
+      </label>
+      <label class="relative">
+        <input
+          type="checkbox"
+          [checked]="isSelected('preference', 'partners')"
+          (change)="toggleSelection('preference', 'partners')"
+          class="absolute h-0 w-0 opacity-0"
+          value="1"
+        />
+        <div
+          [class.bg-selectedBlue]="isSelected('preference', 'partners')"
+          [class.text-white]="isSelected('preference', 'partners')"
+          class="cursor-pointer rounded-md border border-gray px-2 py-1 text-sm text-grayDark transition-colors"
+        >
+          Business partners
+        </div>
+      </label>
     </div>
   </div>
-</div>
 
-<!-- Investment Size -->
-<div class="p-3">
-  <button (click)="toggleAccordion('size')" class="flex w-full items-center justify-between">
-    <div class="text-sm font-semibold text-primary">Investment size</div>
-    <svg
-      class="h-3 w-3 text-primary transition-transform"
-      [class.rotate-180]="!isAccordionOpen('size')"
-      fill="none"
-      viewBox="0 0 24 24"
-      stroke="currentColor"
-    >
-      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
-    </svg>
-  </button>
-  <div [class.hidden]="!isAccordionOpen('size')" class="mt-2 flex flex-wrap gap-2">
-    <div 
-      (click)="toggleSelection('size', '250k-500k')"
-      [class.bg-selectedBlue]="isSelected('size', '250k-500k')"
-      [class.text-white]="isSelected('size', '250k-500k')"
-      class="rounded-md border border-gray px-2 py-1 text-sm text-grayDark cursor-pointer transition-colors"
-    >
-      $250k – $500k
-    </div>
-    <div 
-      (click)="toggleSelection('size', '500k-1M')"
-      [class.bg-selectedBlue]="isSelected('size', '500k-1M')"
-      [class.text-white]="isSelected('size', '500k-1M')"
-      class="rounded-md border border-gray px-2 py-1 text-sm text-grayDark cursor-pointer transition-colors"
-    >
-      $500k — $1M
-    </div>
-    <div 
-      (click)="toggleSelection('size', '1M-5M')"
-      [class.bg-selectedBlue]="isSelected('size', '1M-5M')"
-      [class.text-white]="isSelected('size', '1M-5M')"
-      class="rounded-md border border-gray px-2 py-1 text-sm text-grayDark cursor-pointer transition-colors"
-    >
-      $1M — $5M
-    </div>
-    <div 
-      (click)="toggleSelection('size', 'above5M')"
-      [class.bg-selectedBlue]="isSelected('size', 'above5M')"
-      [class.text-white]="isSelected('size', 'above5M')"
-      class="rounded-md border border-gray px-2 py-1 text-sm text-grayDark cursor-pointer transition-colors"
-    >
-      Above $5M
-    </div>
-  </div>
-</div>
-
-<!-- Investment Stage -->
-<div class="p-3">
-  <button (click)="toggleAccordion('stage')" class="flex w-full items-center justify-between">
-    <div class="text-sm font-semibold text-primary">Investment stage</div>
-    <svg
-      class="h-3 w-3 text-primary transition-transform"
-      [class.rotate-180]="!isAccordionOpen('stage')"
-      fill="none"
-      viewBox="0 0 24 24"
-      stroke="currentColor"
-    >
-      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
-    </svg>
-  </button>
-  <div [class.hidden]="!isAccordionOpen('stage')" class="mt-2 flex gap-2">
-    <div 
-      (click)="toggleSelection('stage', 'early')"
-      [class.bg-selectedBlue]="isSelected('stage', 'early')"
-      [class.text-white]="isSelected('stage', 'early')"
-      class="rounded-md border border-gray px-2 py-1 text-sm text-grayDark cursor-pointer transition-colors"
-    >
-      Early
-    </div>
-    <div 
-      (click)="toggleSelection('stage', 'late')"
-      [class.bg-selectedBlue]="isSelected('stage', 'late')"
-      [class.text-white]="isSelected('stage', 'late')"
-      class="rounded-md border border-gray px-2 py-1 text-sm text-grayDark cursor-pointer transition-colors"
-    >
-      Late
-    </div>
-    <div 
-      (click)="toggleSelection('stage', 'turnaround')"
-      [class.bg-selectedBlue]="isSelected('stage', 'turnaround')"
-      [class.text-white]="isSelected('stage', 'turnaround')"
-      class="rounded-md border border-gray px-2 py-1 text-sm text-grayDark cursor-pointer transition-colors"
-    >
-      Turnaround
+  <!-- Investment Size -->
+  <div class="p-3">
+    <button (click)="toggleAccordion('size')" class="flex w-full items-center justify-between">
+      <div class="text-sm font-semibold text-primary">Investment size</div>
+      <svg
+        class="h-3 w-3 text-primary transition-transform"
+        [class.rotate-180]="!isAccordionOpen('size')"
+        fill="none"
+        viewBox="0 0 24 24"
+        stroke="currentColor"
+      >
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+      </svg>
+    </button>
+    <div [class.hidden]="!isAccordionOpen('size')" class="mt-2 flex flex-wrap gap-2">
+      <label class="relative">
+        <input
+          type="checkbox"
+          [checked]="isSelected('size', '250k-500k')"
+          (change)="toggleSelection('size', '250k-500k')"
+          class="absolute h-0 w-0 opacity-0"
+          value="0"
+        />
+        <div
+          [class.bg-selectedBlue]="isSelected('size', '250k-500k')"
+          [class.text-white]="isSelected('size', '250k-500k')"
+          class="cursor-pointer rounded-md border border-gray px-2 py-1 text-sm text-grayDark transition-colors"
+        >
+          Upto $250k
+        </div>
+      </label>
+      <label class="relative">
+        <input
+          type="checkbox"
+          [checked]="isSelected('size', '500k-1M')"
+          (change)="toggleSelection('size', '500k-1M')"
+          class="absolute h-0 w-0 opacity-0"
+          value="1"
+        />
+        <div
+          [class.bg-selectedBlue]="isSelected('size', '500k-1M')"
+          [class.text-white]="isSelected('size', '500k-1M')"
+          class="cursor-pointer rounded-md border border-gray px-2 py-1 text-sm text-grayDark transition-colors"
+        >
+          Above $1M
+        </div>
+      </label>
+      <label class="relative">
+        <input
+          type="checkbox"
+          [checked]="isSelected('size', '1M-5M')"
+          (change)="toggleSelection('size', '1M-5M')"
+          class="absolute h-0 w-0 opacity-0"
+          value="2"
+        />
+        <div
+          [class.bg-selectedBlue]="isSelected('size', '1M-5M')"
+          [class.text-white]="isSelected('size', '1M-5M')"
+          class="cursor-pointer rounded-md border border-gray px-2 py-1 text-sm text-grayDark transition-colors"
+        >
+          Below $1M
+        </div>
+      </label>
     </div>
   </div>
-</div>
+  <!-- Investment Stage -->
+  <div class="p-3">
+    <button (click)="toggleAccordion('stage')" class="flex w-full items-center justify-between">
+      <div class="text-sm font-semibold text-primary">Investment stage</div>
+      <svg
+        class="h-3 w-3 text-primary transition-transform"
+        [class.rotate-180]="!isAccordionOpen('stage')"
+        fill="none"
+        viewBox="0 0 24 24"
+        stroke="currentColor"
+      >
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+      </svg>
+    </button>
+    <div [class.hidden]="!isAccordionOpen('stage')" class="mt-2 flex gap-2">
+      <label class="relative">
+        <input
+          type="checkbox"
+          [checked]="isSelected('stage', 'early')"
+          (change)="toggleSelection('stage', 'early')"
+          class="absolute h-0 w-0 opacity-0"
+          value="0"
+        />
+        <div
+          [class.bg-selectedBlue]="isSelected('stage', 'early')"
+          [class.text-white]="isSelected('stage', 'early')"
+          class="cursor-pointer rounded-md border border-gray px-2 py-1 text-sm text-grayDark transition-colors"
+        >
+          Early
+        </div>
+      </label>
+      <label class="relative">
+        <input
+          type="checkbox"
+          [checked]="isSelected('stage', 'late')"
+          (change)="toggleSelection('stage', 'late')"
+          class="absolute h-0 w-0 opacity-0"
+          value="1"
+        />
+        <div
+          [class.bg-selectedBlue]="isSelected('stage', 'late')"
+          [class.text-white]="isSelected('stage', 'late')"
+          class="cursor-pointer rounded-md border border-gray px-2 py-1 text-sm text-grayDark transition-colors"
+        >
+          Late
+        </div>
+      </label>
+      <label class="relative">
+        <input
+          type="checkbox"
+          [checked]="isSelected('stage', 'turnaround')"
+          (change)="toggleSelection('stage', 'turnaround')"
+          class="absolute h-0 w-0 opacity-0"
+          value="2"
+        />
+        <div
+          [class.bg-selectedBlue]="isSelected('stage', 'turnaround')"
+          [class.text-white]="isSelected('stage', 'turnaround')"
+          class="cursor-pointer rounded-md border border-gray px-2 py-1 text-sm text-grayDark transition-colors"
+        >
+          Turnaround
+        </div>
+      </label>
+    </div>
+  </div>
 </div>
