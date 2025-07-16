@@ -587,7 +587,7 @@ namespace UserManagement.Infrastructure.Services
 
             return (industries, services);
         }
-        private async Task<List<CompanyCategory>> CreateCompanyCategoriesAsync(Guid companyId, ICollection<Application.Common.Models.CompanyCategory.CompanyCategoryDto> companyCategoryRequests)
+        private async Task<List<CompanyCategory>> CreateCompanyCategoriesAsync(Guid companyId, ICollection<Application.Common.Models.CompanyCategory.CompanyCategoryRequest> companyCategoryRequests)
         {
             var categories = new List<CompanyCategory>();
 
@@ -658,7 +658,7 @@ namespace UserManagement.Infrastructure.Services
         }
 
         private (List<CompanyIndustry> Industries, List<Domain.Entities.CompanyService> Services)
-            CreateIndustriesAndServices(Guid companyId, IEnumerable<Application.Common.Models.Company.CompanyIndustryDto> industryRequests)
+            CreateIndustriesAndServices(Guid companyId, IEnumerable<Application.Common.Models.Company.CompanyIndustryRequest> industryRequests)
         {
             var industries = new List<CompanyIndustry>();
             var services = new List<Domain.Entities.CompanyService>();
