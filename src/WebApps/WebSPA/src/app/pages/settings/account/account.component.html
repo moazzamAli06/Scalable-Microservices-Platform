@@ -572,7 +572,7 @@
                   <div class="flex flex-col items-start">
                     <h5 class="mb-0 text-xs font-semibold capitalize">{{ userProfileData.userInfo.name }}</h5>
                     <p class="text-xs text-borderGray">
-                      {{ userProfileData.userInfo.headline || userProfileData.userInfo.businessCompanyPosition }}
+                      <!-- {{ userProfileData.userInfo.associatedUserType | associatedUserType }} -->
                     </p>
                   </div>
                 </div>
@@ -615,7 +615,7 @@
                   <div class="flex flex-col items-start">
                     <h5 class="mb-0 text-xs font-semibold capitalize">{{user.name}}</h5>
                     <p class="text-xs text-borderGray">{{user.Position}}</p>
-                    <p class="text-[10px] italic">{{user.associatedUserType}}</p>
+                    <p class="text-[10px] italic">{{user.associatedUserType | associatedUserType}}</p>
                   </div>
                 </div>
                 }
