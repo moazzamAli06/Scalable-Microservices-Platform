@@ -399,7 +399,7 @@
                 Edit
               </a>
             }@else{
-              <p class="float-right mb-2 text-sm text-primary hover:underline">Joined</p>
+              <p class="float-right mb-2 text-sm text-primary">Joined</p>
             }
               <div class="relative flex gap-4">
                 <div class="flex flex-col items-center">
@@ -615,7 +615,7 @@
                   />
                   <div class="flex flex-col items-start">
                     <h5 class="mb-0 text-xs font-semibold capitalize">{{ user.name }}</h5>
-                    <p class="text-xs text-borderGray">{{ user.Position }}</p>
+                    <!-- <p class="text-xs text-borderGray">{{ user?.Position }}</p> -->
                     <p class="text-[10px] italic">{{ user.associatedUserType | associatedUserType }}</p>
                   </div>
                 </div>

@@ -46,11 +46,13 @@ export interface Company {
   associatedUsers: AssociatedUser[];
 }
 
-interface AssociatedUser {
+export interface AssociatedUser {
   associatedUserType: number;
   companyId: string;
   createdBy: string;
   createdOn: string;
+  profileImageVisibility:boolean;
+  status:boolean;
   email: string;
   id: string;
   imageUrl: string;
