@@ -39,7 +39,7 @@ export interface UserProfileData {
   userInfo: UserProfile;
   userInterests: UserInterest[];
   interests: Interest[];
-  businessCompany?: Company; // Replace `any` with the actual interface if available
+  businessCompanies?: Company[]; // Replace `any` with the actual interface if available
   holdingCompany?: Company; // Replace `any` with the actual interface if available
 }
 export interface UserProfileResponse {

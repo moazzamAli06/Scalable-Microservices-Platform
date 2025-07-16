@@ -1,5 +1,5 @@
-using UserManagement.Application.Common.Dtos;
-using UserManagement.Application.Common.Dtos.Response;
+using UserManagement.Application.Common.Models.Company;
+using UserManagement.Application.Common.Models.User;
 
 namespace UserManagement.Application.Common.Contracts
 {

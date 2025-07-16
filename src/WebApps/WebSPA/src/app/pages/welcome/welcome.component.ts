@@ -1,12 +1,26 @@
-import { Component } from '@angular/core';
+import { Component, OnInit } from '@angular/core';
+import { storage } from '@lib/utils'; // Import your storage utility
 
 @Component({
   selector: 'app-welcome',
   standalone: true,
   imports: [],
   templateUrl: './welcome.component.html',
-  styles: ``
+  styles: ``,
 })
-export class WelcomeComponent {
+export class WelcomeComponent implements OnInit {
+  name: string = 'Guest'; // Default fallback
 
+  ngOnInit() {
+    this.loadUserName();
+  }
+
+  loadUserName() {
+    const userName = storage.getUserName();
+    if (userName) {
+      this.name = userName; // Assign the name if available
+    } else {
+      console.warn('User name not found in storage');
+    }
+  }
 }

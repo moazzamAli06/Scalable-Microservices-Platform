@@ -39,7 +39,7 @@
     "signup": {
       "title": "Sign up",
       "description": {
-        "content": "You are signing up for {{plan}} plan for DKK {{price}}",
+        "content": "You are signing up for {{plan}} plan",
         "button": "Change plan",
         "buttonUrl": "https://www.essential.com"
       },

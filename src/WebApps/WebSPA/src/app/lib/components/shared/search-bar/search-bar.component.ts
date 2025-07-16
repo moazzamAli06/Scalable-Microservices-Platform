@@ -14,6 +14,7 @@ export class SearchBarComponent {
   @Input() parentClass?: string = '';
   @Input() classes?: string = 'bg-grayLight';
   @Input() disabled: boolean = false;
+  @Input() placeholder?: string = 'Search';
   @Output() searchInput = new EventEmitter<string>();
 
   // Fires when input is typed

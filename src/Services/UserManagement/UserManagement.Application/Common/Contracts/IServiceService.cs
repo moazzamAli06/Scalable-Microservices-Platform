@@ -3,8 +3,8 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
-using UserManagement.Application.Common.Dtos.Response;
-using UserManagement.Application.Common.Dtos;
+using UserManagement.Application.Common.Models.Service;
+using UserManagement.Application.Common.Models.User;
 
 namespace UserManagement.Application.Common.Contracts
 {
