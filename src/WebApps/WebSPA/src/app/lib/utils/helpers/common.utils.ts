@@ -1,5 +1,5 @@
 import { FieldsVisibility } from '@lib/enums/fields-visibility.enum';
-import { NetworkItem, UserProfile } from '@lib/interfaces';
+import { NetworkItem, UserProfile, AssociatedUser } from '@lib/interfaces';
 
 function shouldShowPhoneNumber(user: NetworkItem | UserProfile, isPublicProfile: boolean = false): boolean {
   if (isPublicProfile) {
@@ -34,7 +34,7 @@ function shouldShowEmail(user: NetworkItem | UserProfile, isPublicProfile: boole
 }
 
 function shouldShowImage(
-  user: NetworkItem | UserProfile,
+  user: NetworkItem | UserProfile | AssociatedUser,
   isPublicProfile: boolean = false,
   isConnectedUser: boolean = false,
 ): boolean {
