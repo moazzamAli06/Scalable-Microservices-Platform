@@ -24,6 +24,12 @@ export const routes: Routes = [
     canMatch: [authGuard()],
   },
   {
+    path: 'ecosystem',
+    title: 'Ecosystem',
+    loadComponent: async () => (await import('@pages/ecosystem/ecosystem.component')).EcosystemComponent,
+    canMatch: [authGuard()],
+  },
+  {
     path: 'welcome',
     title: 'Welcome',
     loadComponent: async () => (await import('@pages/welcome/welcome.component')).WelcomeComponent,
