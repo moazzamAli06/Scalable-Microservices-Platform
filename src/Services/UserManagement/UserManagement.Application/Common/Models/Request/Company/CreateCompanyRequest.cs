@@ -35,6 +35,6 @@ namespace UserManagement.Application.Common.Models.Request.Company
         public CompanyType? CompanyType { get; set; }
         //public ICollection<CompanyServiceDto> CompanySerivces { get; set; }
         public ICollection<CompanyIndustryRequest>? CompanyIndustries { get; set; }
-        public ICollection<CompanyCategoryDto>? CompanyCategories { get; set; }
+        public ICollection<CompanyCategoryRequest>? CompanyCategories { get; set; }
     }
 }
