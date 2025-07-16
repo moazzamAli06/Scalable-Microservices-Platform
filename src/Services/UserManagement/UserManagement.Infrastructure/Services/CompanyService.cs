@@ -60,7 +60,7 @@ namespace UserManagement.Infrastructure.Services
             try
             {
                 _logger.LogInformation($"Getting company with ID {id}");
-                var company = await _context.Companies.Include(x => x.CompanyIndustries).ThenInclude(x => x.CompanyServices).Include(x => x.AssociatedUsers).Include(x => x.CompanyCategories).FirstOrDefaultAsync(x => x.Id == id);
+                var company = await _context.Companies.Include(x => x.CompanyIndustries).ThenInclude(x => x.CompanyServices).Include(x => x.AssociatedUsers).Include(x => x.CompanyCategories).Include(x => x.ClaimRequests).FirstOrDefaultAsync(x => x.Id == id);
                 if (company == null)
                 {
                     _logger.LogWarning($"Company with ID {id} not found");
@@ -188,7 +188,7 @@ namespace UserManagement.Infrastructure.Services
                 // Create company
                 var company = new Company
                 {
-                    OwnerId = null,
+                    OwnerId = model.OwnerId,
                     CvrNumber = model.CvrNumber,
                     Name = model.Name,
                     Email = model.Email,
@@ -201,6 +201,8 @@ namespace UserManagement.Infrastructure.Services
                     City = model.City,
                     Country = model.Country,
                     WebsiteUrl = model.WebsiteUrl,
+                    CreatedBy = model.UserId,
+                    CreatedOn = DateTime.UtcNow,
                     CompanyType = (UserManagement.Domain.Entities.CompanyType)model.CompanyType
                 };
                 await _context.Companies.AddAsync(company);
@@ -289,7 +291,7 @@ namespace UserManagement.Infrastructure.Services
                 company.Zipcode = model.Zipcode;
                 company.WebsiteUrl = model.WebsiteUrl;
                 company.CompanyType = model.CompanyType == Application.Common.Models.Company.CompanyType.Business ? Domain.Entities.CompanyType.Business : Domain.Entities.CompanyType.Holding;
-                company.ModifiedBy = model.OwnerId;
+                company.ModifiedBy = model.UserId;
                 company.ModifiedOn = DateTime.UtcNow;
                 company.IsActive = model.IsActive;
 
@@ -344,8 +346,6 @@ namespace UserManagement.Infrastructure.Services
                 throw new ApiException(ResponseMessages.ErrorUpdatingCompany, 500, ex);
             }
         }
-
-
 
         public async Task<ApiResponse<bool>> DeleteCompanyAsync(Guid id)
         {
@@ -435,6 +435,76 @@ namespace UserManagement.Infrastructure.Services
             }
             return new ApiResponse<bool>(false, "Failed to delete image", false);
         }
+        public async Task<ApiResponse<bool>> CreateCompanyAssociation(Guid companyId, Guid userId, AssociatedUserType type)
+        {
+
+            _logger.LogInformation($"Going to associate with company {companyId}");
+
+            try
+            {
+                var company = await _context.Companies.FindAsync(companyId);
+                if (company == null)
+                {
+                    _logger.LogWarning($"Company with ID {companyId} not found");
+                    throw new ApiException("Company not found", 404);
+                }
+                await _context.AssociatedUsers.AddAsync(new Domain.Entities.AssociatedUser
+                {
+                    CompanyId = companyId,
+                    UserId = userId,
+                    AssociatedUserType = type,
+                    CreatedOn = DateTime.UtcNow
+                });
+
+                await _context.SaveChangesAsync();
+
+                return new ApiResponse<bool>(true, "user associated with company as member.", true);
+            }
+            catch (ApiException ex)
+            {
+                throw ex; // Already handled
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError($"Error occurred while user association with company request with ID {companyId}: {ex.Message}");
+                throw new ApiException("Error user association with company", 500);
+            }
+        }
+        public async Task<ApiResponse<bool>> CreateCompanyClaim(Guid companyId, Guid userId) {
+
+            _logger.LogInformation($"Going to claim company with companyId {companyId}");
+            
+            try
+            {
+                var company = await _context.Companies.FindAsync(companyId);
+                if (company == null)
+                {
+                    _logger.LogWarning($"Company with ID {companyId} not found");
+                    throw new ApiException("Company not found", 404);
+                }
+
+                await _context.CompanyClaimRequests.AddAsync(new Domain.Entities.CompanyClaimRequest
+                {
+                    CompanyId = companyId,
+                    RequestUserId = userId,
+                    Status = ClaimRequestStatus.Pending,
+                    CreatedOn = DateTime.UtcNow
+                });
+
+                await _context.SaveChangesAsync();
+
+                return new ApiResponse<bool>(true, "company claim requested.", true);
+            }
+            catch (ApiException ex)
+            {
+                throw ex; // Already handled
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError($"Error occurred while creating company request with ID {companyId}: {ex.Message}");
+                throw new ApiException("Error claiming company", 500);
+            }
+        }
         public async Task<ApiResponse<bool>> UpdateCompanyOwner(Guid companyId, Guid userId)
         {
             _logger.LogInformation($"Going to update company owner {userId} with companyId {companyId}");
@@ -459,7 +529,7 @@ namespace UserManagement.Infrastructure.Services
             catch (Exception ex)
             {
                 _logger.LogError($"Error occurred while updating owner of company with ID {companyId}: {ex.Message}");
-                throw new ApiException("Error deleting company", 500);
+                throw new ApiException("Error update owner of company", 500);
             }
         }
         #region private

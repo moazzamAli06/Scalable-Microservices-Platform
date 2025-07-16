@@ -14,6 +14,7 @@ export interface CompanyServiceModel {
 export interface Company {
   id: string;
   userId: string;
+  ownerId: string;
   name: string;
   email: string;
   imageUrl: string | null;

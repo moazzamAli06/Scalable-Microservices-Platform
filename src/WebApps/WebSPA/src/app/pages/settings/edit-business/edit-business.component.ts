@@ -18,6 +18,7 @@ import { DropdownModule } from 'primeng/dropdown';
 import { FloatLabelModule } from 'primeng/floatlabel';
 import { MultiSelectModule } from 'primeng/multiselect';
 import { ApiResponse } from '@lib/interfaces/apiResponse';
+import { TranslateService } from '@ngx-translate/core';
 import { debounceTime, distinctUntilChanged, of, Subject, switchMap, takeUntil } from 'rxjs';
 
 @Component({
@@ -42,10 +43,12 @@ export class EditBusinessComponent implements OnInit, OnDestroy {
   businessForm: FormGroup;
   companyId!: string; // Holds the ID from the route
   holdingCompanyId!: string;
+  submitBtnTxt:string = this.translate.instant('Save');
   cvr: string = '';
   private destroy$ = new Subject<void>();
   private searchSubject = new Subject<string>();
   search = '';
+  isLoading = false;
   showServices = false;
   isCropperVisible = false;
   imageChangedEvent: any = null;
@@ -64,6 +67,7 @@ export class EditBusinessComponent implements OnInit, OnDestroy {
     private _errorHandler: ErrorHandlerService,
     private _userService: UserService,
     private router: Router,
+    private translate: TranslateService
   ) {
     this.businessForm = this._fb.group({
       name: ['', [Validators.maxLength(200)]],
@@ -85,51 +89,11 @@ export class EditBusinessComponent implements OnInit, OnDestroy {
   }
 
   ngOnInit(): void {
-    // Retrieve the 'id' parameter from the route
-    if (this.route.snapshot.paramMap) this.companyId = this.route.snapshot.paramMap.get('id') || '';
-    this.getUser();
-    this.getIndustriesAndCompany();
+    // Initialize component state
+    this.initializeComponent();
 
-    this.searchSubject
-      .pipe(
-        debounceTime(300),
-        distinctUntilChanged(),
-        switchMap(input => {
-          //this.isLoading = true;
-          this.search = input || '';
-          if (this.search) {
-            return this._companyService.getCompanyByCvrNumber(this.search);
-          } else {
-            return of(null); // Return an observable with null for empty search
-          }
-        }),
-        takeUntil(this.destroy$),
-      )
-      .subscribe({
-        next: (response: ApiResponse<Company> | null) => {
-          //this.isLoading = false;
-          if (response) {
-            this.businessForm.patchValue(
-              {
-                ...response.data,
-                country: countries.find(x => x.code === response.data.country),
-              },
-              { emitEvent: false }, // Prevent form control events
-            );
-          } else {
-            //this.companies = []; // Clear results if no success
-          }
-        },
-        error: (err: any) => {
-          //this.isLoading = false;
-          const errorMessage = err.message || 'An error occurred while fetching company data';
-          this._errorHandler.showMessage({
-            severity: 'error',
-            summary: 'Error',
-            detail: errorMessage,
-          });
-        },
-      });
+    // Set up search observable pipeline
+    this.setupSearchPipeline();
   }
   getUser(): void {
     this._userService.getUserProfileInfo(storage.getUserId()).subscribe({
@@ -174,7 +138,7 @@ export class EditBusinessComponent implements OnInit, OnDestroy {
           this.setSelectedCompanyIndustries(response.data.companyIndustries);
           this.companyProfileImage = response.data.imageUrl;
           this.cvr = response.data.cvrNumber;
-          if (response.data.cvrNumber) this.businessForm.disable();
+          this.updateSubmitButtonText(response.data);
         }
       });
   }
@@ -197,9 +161,9 @@ export class EditBusinessComponent implements OnInit, OnDestroy {
     /* const selectedServices =
       formData.services.length > 0 ? formData.services.map((service: { id: string }) => service.id) : []; 
     formData.services = selectedServices; */
-    const selectedIndustries =
-      formData.industry.length > 0 ? formData.industry.map((industry: { id: string }) => industry.id) : [];
-    formData.industry = selectedIndustries;
+    // const selectedIndustries =
+    //   formData.industry.length > 0 ? formData.industry.map((industry: { id: string }) => industry.id) : [];
+    //formData.industry = selectedIndustries;
     if (this.companyId) {
       this._companyService
         .updateCompany(formData)
@@ -405,5 +369,94 @@ export class EditBusinessComponent implements OnInit, OnDestroy {
   ngOnDestroy(): void {
     this.destroy$.next();
     this.destroy$.complete();
+  }
+
+
+  private initializeComponent(): void {
+    // Safely retrieve companyId from route parameters
+    this.companyId = this.route.snapshot.paramMap.get('id') ?? '';
+
+    // Fetch initial data
+    this.getUser();
+    this.getIndustriesAndCompany();
+  }
+
+  private setupSearchPipeline(): void {
+    this.searchSubject
+      .pipe(
+        debounceTime(300),
+        distinctUntilChanged(),
+        switchMap((input: string) => {
+          this.search = input ?? '';
+          return this.search 
+            ? this._companyService.getCompanyByCvrNumber(this.search)
+            : of(null);
+        }),
+        takeUntil(this.destroy$),
+      )
+      .subscribe({
+        next: (response: ApiResponse<Company> | null) => {
+          this.handleSearchResponse(response);
+        },
+        error: (err: any) => {
+          this.handleSearchError(err);
+        },
+        complete: () => {
+          // Optional: Handle completion if needed
+          this.isLoading = false;
+        }
+      });
+  }
+
+  private handleSearchResponse(response: ApiResponse<Company> | null): void {
+    this.isLoading = false;
+    
+    if (!response?.data) {
+      // Clear form when no data is received
+      this.businessForm.reset({}, { emitEvent: false });
+      return;
+    }
+
+    const { data } = response;
+    
+    // Update form with company data
+    this.businessForm.patchValue(
+      {
+        ...data,
+        country: countries.find(x => x.code === data.country) ?? null,
+      },
+      { emitEvent: false }
+    );
+
+    // Update component state
+    this.setSelectedCompanyIndustries(data.companyIndustries);
+    this.companyProfileImage = data.imageUrl ?? '';
+    this.cvr = data.cvrNumber ?? '';
+
+    // Update submit button text based on company status
+    this.updateSubmitButtonText(data);
+  }
+
+  private updateSubmitButtonText(company: Company): void {
+    if ((!company.isCompanyAlreadyClaimedByUser && !company.isCompanyAlreadyExist && company.ownerId === null) || (company.isCompanyAlreadyExist && company.ownerId === storage.getUserId())) {
+      this.submitBtnTxt = this.translate.instant('Save');
+    } else if (!company.isCompanyAlreadyClaimedByUser && company.isCompanyAlreadyExist && company.ownerId !== null) {
+      this.submitBtnTxt = this.translate.instant('Join');
+      this.businessForm.disable();
+    } else if (!company.isCompanyAlreadyClaimedByUser && company.isCompanyAlreadyExist && company.ownerId === null) {
+      this.submitBtnTxt = this.translate.instant('Claim');
+      this.businessForm.disable();
+    }
+  }
+
+  private handleSearchError(err: any): void {
+    this.isLoading = false;
+    const errorMessage = err?.message || 'An error occurred while fetching company data';
+    
+    this._errorHandler.showMessage({
+      severity: 'error',
+      summary: 'Error',
+      detail: errorMessage,
+    });
   }
 }

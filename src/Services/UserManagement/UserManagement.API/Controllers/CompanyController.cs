@@ -1,6 +1,11 @@
 ﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.IdentityModel.Tokens;
+using Polly;
+using Promentum.Shared.Common.Constant;
 using Promentum.Shared.Common.Exceptions;
+using System.Security.Claims;
 using UserManagement.Application.Common;
 using UserManagement.Application.Common.Contracts;
 using UserManagement.Application.Common.Models.AssociatedUser;
@@ -62,6 +67,21 @@ namespace UserManagement.API.Controllers
 
             return Ok(result);
         }
+        [HttpGet("{id:guid}")]
+        public async Task<IActionResult> GetCompany(Guid id)
+        {
+            _logger.LogInformation("API call: GetCompany with ID: {CompanyId}", id);
+
+            var result = await _companyService.GetCompanyByIdAsync(id);
+            
+            if (!result.Success)
+            {
+                _logger.LogWarning("GetCompany failed for ID: {CompanyId}, Reason: {Reason}", id, result.Message);
+                return NotFound(result.Message);
+            }
+
+            return Ok(result);
+        }
 
         [HttpGet("{id:guid}/userId/{userId:guid}")]
         public async Task<IActionResult> GetCompany(Guid id, Guid userId)
@@ -100,80 +120,68 @@ namespace UserManagement.API.Controllers
         [HttpPost]
         public async Task<IActionResult> CreateCompany([FromBody] CreateCompanyRequest model)
         {
+            // 1. Validate input model
+            if (model == null)
+            {
+                _logger.LogWarning("API call: CreateCompany failed due to null request model");
+                return BadRequest("Request model cannot be null");
+            }
+
             if (!ModelState.IsValid)
             {
-                _logger.LogWarning("API call: CreateCompany failed due to invalid model state");
+                _logger.LogWarning("API call: CreateCompany failed due to invalid model state for company: {CompanyName}", model.Name);
                 return BadRequest(ModelState);
             }
 
-            _logger.LogInformation("API call: CreateCompany with Name: {CompanyName}, CVR: {CvrNumber}", model.Name, model.CvrNumber);
+            _logger.LogInformation("API call: CreateCompany started with Name: {CompanyName}, CVR: {CvrNumber}, UserId: {UserId}",
+                model.Name, model.CvrNumber, model.UserId);
 
-            // 1. Validate CVR
-            var cvrCompany = await _cvrService.GetCompanyByCvrAsync(model.CvrNumber);
-            if (cvrCompany == null)
+            try
             {
-                _logger.LogWarning("Invalid or unreachable CVR number: {CvrNumber}", model.CvrNumber);
-                return BadRequest("Invalid or unreachable CVR number.");
-            }
+                // 2. Check user role and set OwnerId
+                var userRole = User.Claims.FirstOrDefault(x => x.Type == ClaimTypes.Role)?.Value;
+                bool isSuperAdmin = userRole == UserRoles.SuperAdmin;
 
-            // 2. Check if company already exists by CVR
-            var existingCompany = await _companyService.GetCompanyByCvrNumberAsync(model.CvrNumber);
-            if (existingCompany != null && existingCompany.Success == true)
-            {
-                // 3. Join as a Member
-                var associationResult = await _associatedUserService.AddAssociatedUserAsync(new AssociatedUserDto
+                if (!isSuperAdmin && (model.UserId == null || model.UserId == Guid.Empty))
                 {
-                    UserId = model.UserId,
-                    CompanyId = existingCompany.Data.Id,
-                    AssociatedUserType = AssociatedUserType.Member,
-                    CreatedOn = DateTimeOffset.UtcNow,
-                    CreatedBy = model.OwnerId,
-                });
+                    _logger.LogWarning("Non-super admin attempted to create company without OwnerId");
+                    return BadRequest("OwnerId is required for non-super admin users");
+                }
 
-                //if (!associationResult.Success)
-                //{
-                //    return BadRequest(associationResult.Message);
-                //}
+                model.OwnerId = isSuperAdmin ? null : model.UserId;
 
-                return Ok(new
+                // 3. Validate CVR number
+                var cvrCompany = await _cvrService.GetCompanyByCvrAsync(model.CvrNumber);
+                if (cvrCompany == null)
                 {
-                    Message = "Company already exists. User added as a member.",
-                    Data = existingCompany.Data,
-                    Success = true
-                });
+                    _logger.LogWarning("Invalid or unreachable CVR number: {CvrNumber}", model.CvrNumber);
+                    return BadRequest("Invalid or unreachable CVR number");
+                }
+
+                // 4. Check if company already exists
+                var existingCompany = await _companyService.GetCompanyByCvrNumberAsync(model.CvrNumber);
+                if (existingCompany?.Success == true)
+                {
+                    return await HandleExistingCompanyAsync(model, existingCompany.Data);
+                }
+
+                // 5. Create new company
+                var createResult = await _companyService.CreateCompanyAsync(model);
+                if (!createResult.Success)
+                {
+                    _logger.LogWarning("Company creation failed for CVR: {CvrNumber}. Reason: {Reason}",
+                        model.CvrNumber, createResult.Message);
+                    return BadRequest(createResult.Message);
+                }
+
+                // 6. Associate user as admin
+                return await AssociateUserAndReturnResponseAsync(model, createResult.Data);
             }
-
-            // 4. Create new company
-            var createResult = await _companyService.CreateCompanyAsync(model);
-            if (!createResult.Success)
+            catch (Exception ex)
             {
-                _logger.LogWarning("Company creation failed: {Reason}", createResult.Message);
-                return BadRequest(createResult.Message);
+                _logger.LogError(ex, "Unexpected error while creating company with CVR: {CvrNumber}", model.CvrNumber);
+                return StatusCode(500, "An unexpected error occurred while creating the company");
             }
-
-            // 5. Add user as Admin (Owner)
-            var newCompanyId = createResult.Data.Id;
-            var ownerAssociation = await _associatedUserService.AddAssociatedUserAsync(new AssociatedUserDto
-            {
-                UserId = model.UserId,
-                CompanyId = newCompanyId,
-                AssociatedUserType = AssociatedUserType.Member,
-                CreatedOn = DateTimeOffset.UtcNow,
-                CreatedBy = model.OwnerId,
-            });
-
-            if (!ownerAssociation.Success)
-            {
-                _logger.LogWarning("Company created but failed to associate user as admin");
-                return StatusCode(500, "Company created but failed to associate user as admin");
-            }
-
-            return CreatedAtAction(nameof(GetCompany), new { id = newCompanyId }, new
-            {
-                Message = "Company created and user added as member.",
-                Data = createResult.Data,
-                Success = true
-            });
         }
 
         [HttpPut("{id:guid}")]
@@ -193,15 +201,77 @@ namespace UserManagement.API.Controllers
 
             _logger.LogInformation("API call: UpdateCompany with ID: {CompanyId}", id);
 
-            var result = await _companyService.UpdateCompanyAsync(model);
-
-            if (!result.Success)
+            try
             {
-                _logger.LogWarning("UpdateCompany failed for ID: {CompanyId}, Reason: {Reason}", id, result.Message);
-                return NotFound(result.Message);
-            }
+                // Fetch company to check status
+                var company = await _companyService.GetCompanyByIdAsync(id);
+                if (company == null)
+                {
+                    _logger.LogWarning("Company with ID {CompanyId} not found", id);
+                    return NotFound("Company not found");
+                }
 
-            return Ok(result);
+                // Handle based on company status
+                var IsCompanyAlreadyClaimedByUser = company.Data.ClaimRequests.Any(x => x.RequestUserId == model.UserId);
+
+                if(IsCompanyAlreadyClaimedByUser)
+                {
+                    company.Message = "you already claimed.";
+                    return Ok(company);
+                }
+                if (!IsCompanyAlreadyClaimedByUser && company.Data.IsCompanyAlreadyExist && company.Data.OwnerId == model.UserId)
+                {
+                    // Save scenario: Update company directly
+                    var updateResult = await _companyService.UpdateCompanyAsync(model);
+                    if (!updateResult.Success)
+                    {
+                        _logger.LogWarning("UpdateCompany failed for ID: {CompanyId}, Reason: {Reason}", id, updateResult.Message);
+                        return NotFound(updateResult.Message);
+                    }
+                    return Ok(updateResult);
+                }
+                else if (!IsCompanyAlreadyClaimedByUser && company.Data.IsCompanyAlreadyExist && (company.Data.OwnerId != null && company.Data.OwnerId != model.UserId))
+                {
+                    // Join scenario: Create company association
+                    var associationResult = await _companyService.CreateCompanyAssociation(
+                        id,
+                        model.UserId.Value, // Assuming UserId is part of UpdateCompanyRequest
+                        AssociatedUserType.Member // Adjust type as needed
+                    );
+                    if (!associationResult.Success)
+                    {
+                        _logger.LogWarning("CreateCompanyAssociation failed for ID: {CompanyId}, Reason: {Reason}", id, associationResult.Message);
+                        return BadRequest(associationResult.Message);
+                    }
+                    return Ok(associationResult);
+                }
+                else if (!IsCompanyAlreadyClaimedByUser && company.Data.IsCompanyAlreadyExist && company.Data.OwnerId == null)
+                {
+                    // Claim scenario: Create company claim request
+                    var claimResult = await _companyService.CreateCompanyClaim(id, model.UserId.Value);
+                    if (!claimResult.Success)
+                    {
+                        _logger.LogWarning("CreateCompanyClaim failed for ID: {CompanyId}, Reason: {Reason}", id, claimResult.Message);
+                        return BadRequest(claimResult.Message);
+                    }
+                    return Ok(claimResult);
+                }
+                else
+                {
+                    _logger.LogWarning("Invalid company status for update. ID: {CompanyId}", id);
+                    return BadRequest("Invalid company status");
+                }
+            }
+            catch (ApiException ex)
+            {
+                _logger.LogError("API call: UpdateCompany failed for ID: {CompanyId}, Error: {Error}", id, ex.Message);
+                return StatusCode(500, ex.Message);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError("Unexpected error in UpdateCompany for ID: {CompanyId}, Error: {Error}", id, ex.Message);
+                return StatusCode(500, "An unexpected error occurred");
+            }
         }
 
         [HttpDelete("{id:guid}")]
@@ -250,5 +320,67 @@ namespace UserManagement.API.Controllers
                 return StatusCode(StatusCodes.Status500InternalServerError, "An error occurred while removing the company profile image");
             }
         }
+
+        #region
+        private async Task<IActionResult> HandleExistingCompanyAsync(CreateCompanyRequest model, CompanyResponse company)
+        {
+            var associationResult = await _associatedUserService.AddAssociatedUserAsync(new AssociatedUserDto
+            {
+                UserId = model.UserId,
+                CompanyId = company.Id,
+                AssociatedUserType = AssociatedUserType.Member,
+                CreatedOn = DateTimeOffset.UtcNow,
+                CreatedBy = model.OwnerId
+            });
+
+            if (!associationResult.Success)
+            {
+                _logger.LogWarning("Failed to associate user {UserId} with existing company {CompanyId}: {Reason}",
+                    model.UserId, company.Id, associationResult.Message);
+                return BadRequest(associationResult.Message);
+            }
+
+            return Ok(new
+            {
+                Message = "Company already exists. User added as a member.",
+                Data = company,
+                Success = true
+            });
+        }
+
+        private async Task<IActionResult> AssociateUserAndReturnResponseAsync(CreateCompanyRequest model, CompanyResponse company)
+        {
+            var ownerAssociation = await _associatedUserService.AddAssociatedUserAsync(new AssociatedUserDto
+            {
+                UserId = model.UserId,
+                CompanyId = company.Id,
+                AssociatedUserType = AssociatedUserType.Admin,
+                CreatedOn = DateTimeOffset.UtcNow,
+                CreatedBy = model.OwnerId
+            });
+
+            if (!ownerAssociation.Success)
+            {
+                _logger.LogWarning("Failed to associate user {UserId} as admin for company {CompanyId}: {Reason}",
+                    model.UserId, company.Id, ownerAssociation.Message);
+                return StatusCode(500, new
+                {
+                    Message = "Company created but failed to associate user as admin",
+                    Data = company,
+                    Success = false
+                });
+            }
+
+            return CreatedAtAction(
+                nameof(GetCompany),
+                new { id = company.Id },
+                new
+                {
+                    Message = "Company created and user added as admin",
+                    Data = company,
+                    Success = true
+                });
+        }
+        #endregion
     }
 }
