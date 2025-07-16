@@ -170,7 +170,7 @@ export class EditBusinessComponent implements OnInit, OnDestroy {
         .pipe(takeUntil(this.destroy$))
         .subscribe(response => {
           if (response.success) {
-            this.setSelectedCompanyIndustries(response.data.companyIndustries);
+            if (response?.data?.companyIndustries) this.setSelectedCompanyIndustries(response?.data?.companyIndustries);
             this._errorHandler.showMessage({ severity: 'success', summary: '', detail: response.message });
           } else {
             this._errorHandler.showMessage({ severity: 'error', summary: '', detail: response.message });
@@ -444,6 +444,9 @@ export class EditBusinessComponent implements OnInit, OnDestroy {
       this.submitBtnTxt = this.translate.instant('Join');
       this.businessForm.disable();
     } else if (!company.isCompanyAlreadyClaimedByUser && company.isCompanyAlreadyExist && company.ownerId === null) {
+      this.submitBtnTxt = this.translate.instant('Claim');
+      this.businessForm.disable();
+    }else if (company.isCompanyAlreadyClaimedByUser && company.isCompanyAlreadyExist && company.ownerId === null) {
       this.submitBtnTxt = this.translate.instant('Claim');
       this.businessForm.disable();
     }

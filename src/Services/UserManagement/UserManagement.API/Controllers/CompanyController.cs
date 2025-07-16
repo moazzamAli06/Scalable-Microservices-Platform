@@ -73,7 +73,7 @@ namespace UserManagement.API.Controllers
             _logger.LogInformation("API call: GetCompany with ID: {CompanyId}", id);
 
             var result = await _companyService.GetCompanyByIdAsync(id);
-            
+
             if (!result.Success)
             {
                 _logger.LogWarning("GetCompany failed for ID: {CompanyId}, Reason: {Reason}", id, result.Message);
@@ -91,7 +91,7 @@ namespace UserManagement.API.Controllers
             var result = await _companyService.GetCompanyByIdAsync(id);
             var claim = await _companyClaimRequestService.GetClaimRequestAsync(id, userId);
 
-            result.Data.IsCompanyAlreadyClaimedByUser = claim != null ? true:false;
+            result.Data.IsCompanyAlreadyClaimedByUser = claim != null ? true : false;
             if (!result.Success)
             {
                 _logger.LogWarning("GetCompany failed for ID: {CompanyId}, Reason: {Reason}", id, result.Message);
@@ -214,10 +214,17 @@ namespace UserManagement.API.Controllers
                 // Handle based on company status
                 var IsCompanyAlreadyClaimedByUser = company.Data.ClaimRequests.Any(x => x.RequestUserId == model.UserId);
 
-                if(IsCompanyAlreadyClaimedByUser)
+                if (IsCompanyAlreadyClaimedByUser)
                 {
-                    company.Message = "you already claimed.";
-                    return Ok(company);
+                    return CreatedAtAction(
+                        nameof(GetCompany),
+                        new { id = id },
+                        new
+                        {
+                            Message = "you already claimed.",
+                            Data = company,
+                            Success = true
+                        });
                 }
                 if (!IsCompanyAlreadyClaimedByUser && company.Data.IsCompanyAlreadyExist && company.Data.OwnerId == model.UserId)
                 {
@@ -228,7 +235,15 @@ namespace UserManagement.API.Controllers
                         _logger.LogWarning("UpdateCompany failed for ID: {CompanyId}, Reason: {Reason}", id, updateResult.Message);
                         return NotFound(updateResult.Message);
                     }
-                    return Ok(updateResult);
+                    return CreatedAtAction(
+                        nameof(GetCompany),
+                        new { id = id },
+                        new
+                        {
+                            Message = updateResult.Message,
+                            Data = company,
+                            Success = true
+                        });
                 }
                 else if (!IsCompanyAlreadyClaimedByUser && company.Data.IsCompanyAlreadyExist && (company.Data.OwnerId != null && company.Data.OwnerId != model.UserId))
                 {
@@ -243,7 +258,15 @@ namespace UserManagement.API.Controllers
                         _logger.LogWarning("CreateCompanyAssociation failed for ID: {CompanyId}, Reason: {Reason}", id, associationResult.Message);
                         return BadRequest(associationResult.Message);
                     }
-                    return Ok(associationResult);
+                    return CreatedAtAction(
+                        nameof(GetCompany),
+                        new { id = id },
+                        new
+                        {
+                            Message = associationResult.Message,
+                            Data = company,
+                            Success = true
+                        });
                 }
                 else if (!IsCompanyAlreadyClaimedByUser && company.Data.IsCompanyAlreadyExist && company.Data.OwnerId == null)
                 {
@@ -254,7 +277,15 @@ namespace UserManagement.API.Controllers
                         _logger.LogWarning("CreateCompanyClaim failed for ID: {CompanyId}, Reason: {Reason}", id, claimResult.Message);
                         return BadRequest(claimResult.Message);
                     }
-                    return Ok(claimResult);
+                    return CreatedAtAction(
+                        nameof(GetCompany),
+                        new { id = id },
+                        new
+                        {
+                            Message = claimResult.Message,
+                            Data = company,
+                            Success = true
+                        });
                 }
                 else
                 {

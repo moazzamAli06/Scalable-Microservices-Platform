@@ -1,4 +1,5 @@
-﻿using Microsoft.Extensions.Options;
+﻿using Microsoft.AspNetCore.Mvc;
+using Microsoft.Extensions.Options;
 using Promentum.Shared.Common.Contract;
 using Promentum.Shared.utility;
 using Serilog;
@@ -68,11 +69,12 @@ namespace Web.Promentum.HttpAggregator.Services
                 userProfileCollection.Industries = industryList.Data?.ToList();
                 userProfileCollection.UserInterests = userInterestList.Data?.ToList();
 
-                var user = await _userCache.GetUserAsync(new Guid(userId));
                 foreach(var businessCompany in userProfileCollection.BusinessCompanies)
                 {
+
                     foreach (var item in businessCompany.AssociatedUsers)
                     {
+                        var user = await _userCache.GetUserAsync(item.UserId);
                         item.Name = user.Name;
                         item.Email = user.Email;
                         item.ImageUrl = user.ImageUrl;
