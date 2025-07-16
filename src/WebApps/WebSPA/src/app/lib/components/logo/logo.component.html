@@ -1,5 +1,5 @@
 <a [routerLink]="'/'" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }" class="text-white">
-  <ng-container *ngIf="!isSuperAdmin; else superAdminLogo">
+  <ng-container *ngIf="userRole !== 'Promentum'; else superAdminLogo">
     <img
       [src]="userRole === userRoles.Advisor ? 'assets/images/advisor-logo.png' : 'assets/images/light-logo.png'"
       class="max-w-[120px] md:max-w-[150px] lg:max-w-40"

@@ -13,6 +13,7 @@ namespace UserManagement.Application.Common.Models.Request.Company
     {
         public Guid Id { get; set; }
         public Guid? OwnerId { get; set; }
+        public Guid? UserId { get; set; }
         public string Name { get; set; }
         public string CvrNumber { get; set; }
         public string? Email { get; set; }
@@ -26,6 +27,8 @@ namespace UserManagement.Application.Common.Models.Request.Company
         public string? Country { get; set; }
         public string? WebsiteUrl { get; set; }
         public bool IsActive { get; set; }
+        public bool IsCompanyClaimed { get; set; }
+        public bool IsCompanyAlreadyClaimedByUser { get; set; }
         public bool IsPublished { get; set; }
         public InvestmentStage? InvestmentStage { get; set; }
         public InvestmentSize? InvestmentSize { get; set; }

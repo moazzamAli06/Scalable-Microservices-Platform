@@ -1,27 +1,32 @@
 <div class="form-control relative">
+  <!-- [(ngModel)]="value" -->
   @if(type == 'textarea') {
   <textarea
     [name]="name"
-    [(ngModel)]="value"
     [id]="name"
+    [value]="value"
+    [disabled]="disabled"
+    [readOnly]="readOnly"
     (input)="handleInputChange($event)"
     (blur)="handleBlur()"
     [placeholder]="placeholder ? placeholder : ''"
     [ngClass]="
       controlDir.control?.invalid && controlDir.control?.touched
         ? 'border-red-500 focus:border-red-500'
-        : 'border-transparent'
+        : 'border-transparent' + class
     "
-    class="peer block w-full appearance-none rounded-lg bg-white px-5 pb-3 pt-7 text-dark focus:border-transparent focus:outline-none focus:ring-0 sm:text-sm sm:leading-6 md:text-base"
+    class="peer block w-full appearance-none rounded-lg px-5 pb-3 pt-7 text-dark focus:border-transparent focus:outline-none focus:ring-0 sm:text-sm sm:leading-6 md:text-base"
     [rows]="rows"
   ></textarea>
   }@else {
+  <!-- [(ngModel)]="value" -->
   <input
     [type]="type"
-    [(ngModel)]="value"
+    [value]="value"
     [name]="name"
     [id]="name"
     [readOnly]="readOnly"
+    [disabled]="disabled"
     (input)="handleInputChange($event)"
     (blur)="handleBlur()"
     [placeholder]="placeholder ? placeholder : ''"
@@ -42,7 +47,7 @@
   <ng-content></ng-content>
 </div>
 <div
-  class="text-base text-red-800 dark:text-red-400"
+  class="text-red-800 dark:text-red-400 text-base"
   role="alert"
   *ngIf="controlDir.control?.invalid && controlDir.control?.touched"
 >

@@ -7,11 +7,10 @@
   [class.shadow-md]="isSuperAdmin"
 >
   <div
-    class="container mx-auto flex flex-wrap items-center justify-between px-4"
-    [class.py-4]="!isSuperAdmin"
-    [class.pt-2]="isSuperAdmin"
-    [class.pb-1]="isSuperAdmin"
-  >
+  class="container mx-auto flex flex-wrap items-center justify-between px-4 pt-2"
+  [ngClass]="{ 'pb-1.5': !isSuperAdmin &&  role !=='Advisor', 'pb-1': isSuperAdmin || role ==='Advisor' }"
+>
+
     <div class="flex items-center">
       <!-- Logo with Admin text for superAdmin -->
       <app-logo />
@@ -30,6 +29,13 @@
             [routerLinkActiveOptions]="{ exact: true }"
             class="text-white"
             >Network</a
+          >
+           <a
+            [routerLink]="'/ecosystem'"
+            routerLinkActive="active"
+            [routerLinkActiveOptions]="{ exact: true }"
+            class="text-white"
+            >Ecosystem</a
           >
         </ng-container>
 

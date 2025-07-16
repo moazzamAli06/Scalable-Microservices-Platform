@@ -1,0 +1,169 @@
+<div class="rounded-lg bg-white">
+  <!-- Filters Header -->
+  <div class="p-3 font-semibold text-primary">Filters</div>
+  <hr class="border-light" />
+
+  <!-- Category Filter -->
+  <div class="p-3">
+    <button (click)="toggleAccordion('category')" class="flex w-full items-center justify-between">
+      <div class="text-sm font-semibold text-primary">Category</div>
+      <svg
+        class="h-3 w-3 text-primary transition-transform"
+        [class.rotate-180]="!isAccordionOpen('category')"
+        fill="none"
+        viewBox="0 0 24 24"
+        stroke="currentColor"
+      >
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+      </svg>
+    </button>
+    <div [class.hidden]="!isAccordionOpen('category')" class="mt-2">
+      <input type="text" placeholder="Select category" class="border-gray-300 h-8 w-full rounded border p-1 text-sm" />
+    </div>
+  </div>
+
+  <!-- Industry Filter -->
+  <div class="p-3">
+    <button (click)="toggleAccordion('industry')" class="flex w-full items-center justify-between">
+      <div class="text-sm font-semibold text-primary">Industry</div>
+      <svg
+        class="h-3 w-3 text-primary transition-transform"
+        [class.rotate-180]="!isAccordionOpen('industry')"
+        fill="none"
+        viewBox="0 0 24 24"
+        stroke="currentColor"
+      >
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+      </svg>
+    </button>
+    <div [class.hidden]="!isAccordionOpen('industry')" class="mt-2">
+      <input type="text" placeholder="Select industry" class="border-gray-300 h-8 w-full rounded border p-1 text-sm" />
+    </div>
+  </div>
+
+  <!-- Investment Preference -->
+<div class="p-3">
+  <button (click)="toggleAccordion('preference')" class="flex w-full items-center justify-between">
+    <div class="text-sm font-semibold text-primary">Investment preference</div>
+    <svg
+      class="h-3 w-3 text-primary transition-transform"
+      [class.rotate-180]="!isAccordionOpen('preference')"
+      fill="none"
+      viewBox="0 0 24 24"
+      stroke="currentColor"
+    >
+      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+    </svg>
+  </button>
+  <div [class.hidden]="!isAccordionOpen('preference')" class="flex gap-2 mt-2">
+    <div 
+      (click)="toggleSelection('preference', 'investors')"
+      [class.bg-selectedBlue]="isSelected('preference', 'investors')"
+      [class.text-white]="isSelected('preference', 'investors')"
+      class="rounded-md border border-gray px-2 py-1 text-grayDark text-sm cursor-pointer transition-colors"
+    >
+      Investors
+    </div>
+    <div 
+      (click)="toggleSelection('preference', 'partners')"
+      [class.bg-selectedBlue]="isSelected('preference', 'partners')"
+      [class.text-white]="isSelected('preference', 'partners')"
+      class="rounded-md border border-gray px-2 py-1 text-grayDark text-sm cursor-pointer transition-colors"
+    >
+      Business partners
+    </div>
+  </div>
+</div>
+
+<!-- Investment Size -->
+<div class="p-3">
+  <button (click)="toggleAccordion('size')" class="flex w-full items-center justify-between">
+    <div class="text-sm font-semibold text-primary">Investment size</div>
+    <svg
+      class="h-3 w-3 text-primary transition-transform"
+      [class.rotate-180]="!isAccordionOpen('size')"
+      fill="none"
+      viewBox="0 0 24 24"
+      stroke="currentColor"
+    >
+      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+    </svg>
+  </button>
+  <div [class.hidden]="!isAccordionOpen('size')" class="mt-2 flex flex-wrap gap-2">
+    <div 
+      (click)="toggleSelection('size', '250k-500k')"
+      [class.bg-selectedBlue]="isSelected('size', '250k-500k')"
+      [class.text-white]="isSelected('size', '250k-500k')"
+      class="rounded-md border border-gray px-2 py-1 text-sm text-grayDark cursor-pointer transition-colors"
+    >
+      $250k – $500k
+    </div>
+    <div 
+      (click)="toggleSelection('size', '500k-1M')"
+      [class.bg-selectedBlue]="isSelected('size', '500k-1M')"
+      [class.text-white]="isSelected('size', '500k-1M')"
+      class="rounded-md border border-gray px-2 py-1 text-sm text-grayDark cursor-pointer transition-colors"
+    >
+      $500k — $1M
+    </div>
+    <div 
+      (click)="toggleSelection('size', '1M-5M')"
+      [class.bg-selectedBlue]="isSelected('size', '1M-5M')"
+      [class.text-white]="isSelected('size', '1M-5M')"
+      class="rounded-md border border-gray px-2 py-1 text-sm text-grayDark cursor-pointer transition-colors"
+    >
+      $1M — $5M
+    </div>
+    <div 
+      (click)="toggleSelection('size', 'above5M')"
+      [class.bg-selectedBlue]="isSelected('size', 'above5M')"
+      [class.text-white]="isSelected('size', 'above5M')"
+      class="rounded-md border border-gray px-2 py-1 text-sm text-grayDark cursor-pointer transition-colors"
+    >
+      Above $5M
+    </div>
+  </div>
+</div>
+
+<!-- Investment Stage -->
+<div class="p-3">
+  <button (click)="toggleAccordion('stage')" class="flex w-full items-center justify-between">
+    <div class="text-sm font-semibold text-primary">Investment stage</div>
+    <svg
+      class="h-3 w-3 text-primary transition-transform"
+      [class.rotate-180]="!isAccordionOpen('stage')"
+      fill="none"
+      viewBox="0 0 24 24"
+      stroke="currentColor"
+    >
+      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+    </svg>
+  </button>
+  <div [class.hidden]="!isAccordionOpen('stage')" class="mt-2 flex gap-2">
+    <div 
+      (click)="toggleSelection('stage', 'early')"
+      [class.bg-selectedBlue]="isSelected('stage', 'early')"
+      [class.text-white]="isSelected('stage', 'early')"
+      class="rounded-md border border-gray px-2 py-1 text-sm text-grayDark cursor-pointer transition-colors"
+    >
+      Early
+    </div>
+    <div 
+      (click)="toggleSelection('stage', 'late')"
+      [class.bg-selectedBlue]="isSelected('stage', 'late')"
+      [class.text-white]="isSelected('stage', 'late')"
+      class="rounded-md border border-gray px-2 py-1 text-sm text-grayDark cursor-pointer transition-colors"
+    >
+      Late
+    </div>
+    <div 
+      (click)="toggleSelection('stage', 'turnaround')"
+      [class.bg-selectedBlue]="isSelected('stage', 'turnaround')"
+      [class.text-white]="isSelected('stage', 'turnaround')"
+      class="rounded-md border border-gray px-2 py-1 text-sm text-grayDark cursor-pointer transition-colors"
+    >
+      Turnaround
+    </div>
+  </div>
+</div>
+</div>

@@ -56,7 +56,11 @@ export default {
         darkGreen: '#3A983A', // Dark Green
         lightGreen: '#3A983A29', // Light Green
         graishBlue: '#E6EBF5', // Graish Blue
-
+        lightBlueCardEcosystem: '#EEF4FE', // Light Blue Card for Ecosystem
+        disabledBackground: '#D9D9D9', // Disabled Background
+        grayblack: '#707070',
+        redButton: '#E63946', // Red Button
+        selectedBlue: '#5793F2', // Selected Blue
       },
       fontSize: {
         // override the default 'text-sm'
