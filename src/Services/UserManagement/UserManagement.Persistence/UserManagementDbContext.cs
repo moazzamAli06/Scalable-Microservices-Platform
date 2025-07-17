@@ -31,6 +31,7 @@ namespace UserManagement.Persistence
         public DbSet<Category> Categories { get; set; }
         public DbSet<CompanyCategory> CompanyCategories { get; set; }
         public DbSet<AssociatedUser> AssociatedUsers { get; set; }
+        public DbSet<CompanyFavourite> CompanyFavourites { get; set; }
         public DbSet<BroadcastMessage> BroadcastMessages { get; set; }
         public DbSet<BusinessPartnerRequest> BusinessPartnerRequests { get; set; }
 
@@ -114,6 +115,20 @@ namespace UserManagement.Persistence
             modelBuilder.Entity<CompanyClaimRequest>()
                 .HasOne(us => us.Company)
                 .WithMany(p => p.ClaimRequests)
+                .HasForeignKey(us => us.CompanyId);
+
+
+            modelBuilder.Entity<CompanyFavourite>()
+               .HasKey(us => new { us.CompanyId, us.UserId });
+
+            modelBuilder.Entity<CompanyFavourite>()
+                .HasOne(us => us.User)
+                .WithMany(u => u.CompanyFavourites)
+                .HasForeignKey(us => us.UserId);
+
+            modelBuilder.Entity<CompanyFavourite>()
+                .HasOne(us => us.Company)
+                .WithMany(p => p.CompanyFavourites)
                 .HasForeignKey(us => us.CompanyId);
 
             base.OnModelCreating(modelBuilder);

@@ -18,6 +18,10 @@ using UserManagement.Application.Common.Models.Request.Company;
 using UserManagement.Application.Common;
 using UserManagement.Application.Common.Models.Response.Company;
 using System.Runtime.CompilerServices;
+using UserManagement.Application.Common.Models.CompanyCategory;
+using UserManagement.Application.Common.Models.Company;
+using UserManagement.Application.Common.Models.CompanyFavourite;
+using UserManagement.Application.Common.Models.Claim;
 
 namespace UserManagement.Infrastructure.Services
 {
@@ -55,6 +59,120 @@ namespace UserManagement.Infrastructure.Services
             }
         }
 
+        public async Task<PagedResponse<CompanyFilterResponse>> GetFilteredCompaniesAsync(CompanyFilterRequest request)
+        {
+            IQueryable<Company> query = _context.Companies
+                .Include(c => c.CompanyCategories).ThenInclude(cc => cc.Category)
+                .Include(c => c.CompanyIndustries).ThenInclude(ci => ci.Industry)
+                .Include(c => c.CompanyFavourites).ThenInclude(cf => cf.Company)
+                .Include(c => c.ClaimRequests).ThenInclude(cr => cr.Company)
+                .Where(c => c.IsActive && c.IsPublished);
+
+            // Apply favorites filter if OnlyFavourites is true and UserId is provided
+            if (request.OnlyFavourites && request.UserId.HasValue)
+            {
+                query = query.Where(c => c.CompanyFavourites.Any(cf => cf.UserId == request.UserId.Value));
+            }
+
+            // Apply search query
+            if (!string.IsNullOrWhiteSpace(request.SearchQuery))
+            {
+                var searchTerm = request.SearchQuery.ToLower();
+                query = query.Where(c =>
+                    c.Name.ToLower().Contains(searchTerm) ||
+                    c.Description.ToLower().Contains(searchTerm) ||
+                    c.Address.ToLower().Contains(searchTerm) ||
+                    c.City.ToLower().Contains(searchTerm) ||
+                    c.Country.ToLower().Contains(searchTerm));
+            }
+
+            // Apply filters
+            if (request.CategoryIds.Any())
+            {
+                query = query.Where(c => c.CompanyCategories.Any(cc => request.CategoryIds.Contains(cc.CategoryId)));
+            }
+
+            if (request.IndustryIds.Any())
+            {
+                query = query.Where(c => c.CompanyIndustries.Any(ci => request.IndustryIds.Contains(ci.IndustryId)));
+            }
+
+            if (request.InvestmentStage.HasValue)
+            {
+                query = query.Where(c => c.InvestmentStage == (UserManagement.Domain.Entities.InvestmentStage)request.InvestmentStage);
+            }
+
+            if (request.InvestmentSize.HasValue)
+            {
+                query = query.Where(c => c.InvestmentSize == (UserManagement.Domain.Entities.InvestmentSize)request.InvestmentSize.Value);
+            }
+
+            if (request.InvestmentPreference.HasValue)
+            {
+                query = query.Where(c => c.InvestmentPreference == (UserManagement.Domain.Entities.InvestmentPreference)request.InvestmentPreference.Value);
+            }
+
+            // Get total count before pagination
+            var totalRecords = await query.CountAsync();
+
+            // Apply sorting
+            query = request.SortBy.ToLower() switch
+            {
+                "name" => request.SortDescending
+                    ? query.OrderByDescending(c => c.Name)
+                    : query.OrderBy(c => c.Name),
+                "createdon" => request.SortDescending
+                    ? query.OrderByDescending(c => c.CreatedOn)
+                    : query.OrderBy(c => c.CreatedOn),
+                _ => query.OrderBy(c => c.Name)
+            };
+
+            // Apply pagination
+            query = query
+                .Skip((request.PageNumber - 1) * request.PageSize)
+                .Take(request.PageSize);
+
+            // Project to DTO
+            var companies = await query
+                .Select(c => new CompanyFilterResponse
+                {
+                    Id = c.Id,
+                    Name = c.Name,
+                    Description = c.Description,
+                    Address = c.Address,
+                    City = c.City,
+                    Country = c.Country,
+                    WebsiteUrl = c.WebsiteUrl,
+                    IsActive = c.IsActive,
+                    IsPublished = c.IsPublished,
+                    InvestmentStage = c.InvestmentStage != null ? (UserManagement.Application.Common.Models.Company.InvestmentStage)c.InvestmentStage : null,
+                    InvestmentSize = c.InvestmentSize != null ? (UserManagement.Application.Common.Models.Company.InvestmentSize)c.InvestmentSize : null,
+                    InvestmentPreference = c.InvestmentPreference != null ? (UserManagement.Application.Common.Models.Company.InvestmentPreference)c.InvestmentPreference : null,
+                    CompanyCategories = c.CompanyCategories.Select(cc => cc.Category.Name).ToList(),
+                    CompanyIndustries = c.CompanyIndustries.Select(ci => ci.Industry.Title).ToList(),
+                    CompanyFavourites = c.CompanyFavourites.Count() > 0 ? c.CompanyFavourites.Select(cf => new CompanyFavouriteDto
+                    {
+                        UserId = cf.UserId,
+                        CompanyId = cf.CompanyId
+                    }).ToList() : new List<CompanyFavouriteDto>(),
+                    ClaimRequests = c.ClaimRequests.Select(cr => new CompanyClaimRequestDto
+                    {
+                        CompanyId = cr.CompanyId,
+                        RequestUserId = cr.RequestUserId,
+                        Status = cr.Status,
+                        CreatedOn = cr.CreatedOn
+                    }).ToList(),
+                    CreatedOn = c.CreatedOn
+                })
+                .ToListAsync();
+
+            return new PagedResponse<CompanyFilterResponse>(
+                companies,
+                request.PageNumber,
+                request.PageSize,
+                totalRecords
+            );
+        }
         public async Task<ApiResponse<CompanyResponse>> GetCompanyByIdAsync(Guid id)
         {
             try
@@ -203,6 +321,8 @@ namespace UserManagement.Infrastructure.Services
                     WebsiteUrl = model.WebsiteUrl,
                     CreatedBy = model.UserId,
                     CreatedOn = DateTime.UtcNow,
+                    IsPublished = model.IsPublished,
+                    IsActive = model.IsActive,
                     CompanyType = (UserManagement.Domain.Entities.CompanyType)model.CompanyType
                 };
                 await _context.Companies.AddAsync(company);
@@ -293,10 +413,11 @@ namespace UserManagement.Infrastructure.Services
                 company.CompanyType = model.CompanyType == Application.Common.Models.Company.CompanyType.Business ? Domain.Entities.CompanyType.Business : Domain.Entities.CompanyType.Holding;
                 company.ModifiedBy = model.UserId;
                 company.ModifiedOn = DateTime.UtcNow;
+                company.IsPublished = model.IsPublished;
                 company.IsActive = model.IsActive;
-                company.InvestmentPreference = model.InvestmentPreference != null ? (InvestmentPreference)model.InvestmentPreference : null;
-                company.InvestmentSize = model.InvestmentSize != null ? (InvestmentSize)model.InvestmentSize : null;
-                company.InvestmentStage = model.InvestmentStage != null ? (InvestmentStage)model.InvestmentStage : null;
+                company.InvestmentPreference = model.InvestmentPreference != null ? (UserManagement.Domain.Entities.InvestmentPreference)model.InvestmentPreference : null;
+                company.InvestmentSize = model.InvestmentSize != null ? (UserManagement.Domain.Entities.InvestmentSize)model.InvestmentSize : null;
+                company.InvestmentStage = model.InvestmentStage != null ? (UserManagement.Domain.Entities.InvestmentStage)model.InvestmentStage : null;
 
 
                 // Clear existing industries and services
@@ -474,10 +595,11 @@ namespace UserManagement.Infrastructure.Services
                 throw new ApiException("Error user association with company", 500);
             }
         }
-        public async Task<ApiResponse<bool>> CreateCompanyClaim(Guid companyId, Guid userId) {
+        public async Task<ApiResponse<bool>> CreateCompanyClaim(Guid companyId, Guid userId)
+        {
 
             _logger.LogInformation($"Going to claim company with companyId {companyId}");
-            
+
             try
             {
                 var company = await _context.Companies.FindAsync(companyId);

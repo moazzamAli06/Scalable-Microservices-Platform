@@ -1,0 +1,274 @@
+<div class="mb-3 grid grid-cols-12">
+  <!-- Search Bar -->
+  <div class="col-span-12">
+    <div class="form-control relative flex items-center gap-2 rounded-lg bg-white p-4 text-sm">
+      <input
+        type="search"
+        name="search"
+        id="search"
+        placeholder="Search"
+        [value]="search"
+        (input)="onSearchInput($event)"
+        class="peer block flex-1 appearance-none border-0 p-0 text-dark placeholder:text-gray focus:border-transparent focus:outline-none focus:ring-0 sm:text-sm sm:leading-6 md:text-sm"
+      />
+      <div class="flex items-center">
+        <svg
+          xmlns="http://www.w3.org/2000/svg"
+          width="1.125em"
+          height="1.25em"
+          class="cursor-pointer"
+          (click)="onSearch()"
+          viewBox="0 0 16 16"
+        >
+          <path
+            fill="#204C93"
+            fill-rule="evenodd"
+            d="M11.5 7a4.5 4.5 0 1 1-9 0a4.5 4.5 0 0 1 9 0m-.82 4.74a6 6 0 1 1 1.06-1.06l2.79 2.79a.75.75 0 1 1-1.06 1.06z"
+            clip-rule="evenodd"
+          />
+        </svg>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="grid grid-cols-12 gap-3">
+  <!-- Filter Section -->
+  <div class="col-span-3">
+    <div class="rounded-lg bg-white">
+      <!-- Filters Header -->
+      <div class="p-3 font-semibold text-primary">Filters</div>
+      <hr class="border-light" />
+
+      <!-- Roles Filter -->
+      <div class="p-3">
+        <button 
+          (click)="toggleAccordion()" 
+          class="flex w-full items-center justify-between"
+        >
+          <div class="text-sm font-semibold text-primary">By roles</div>
+          <svg
+            class="h-3 w-3 text-primary transition-transform"
+            [class.rotate-180]="!accordionOpen"
+            fill="none"
+            viewBox="0 0 24 24"
+            stroke="currentColor"
+          >
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+          </svg>
+        </button>
+        
+        <div [class.hidden]="!accordionOpen" class="mt-2 space-y-2">
+          <!-- Admin Checkbox -->
+          <div class="flex items-center">
+            <input
+              type="checkbox"
+              id="filter-admin"
+              [checked]="isRoleSelected('Admin')"
+              (change)="selectRole('Admin')"
+              class="h-4 w-4 rounded border-gray-300 text-primary focus:ring-primary"
+            />
+            <label for="filter-admin" class="ml-2 text-sm text-grayDark">Admin</label>
+          </div>
+          
+          <!-- Contributor Checkbox -->
+          <div class="flex items-center">
+            <input
+              type="checkbox"
+              id="filter-contributor"
+              [checked]="isRoleSelected('Contributor')"
+              (change)="selectRole('Contributor')"
+              class="h-4 w-4 rounded border-gray-300 text-primary focus:ring-primary"
+            />
+            <label for="filter-contributor" class="ml-2 text-sm text-grayDark">Contributor</label>
+          </div>
+          
+          <!-- Member Checkbox -->
+          <div class="flex items-center">
+            <input
+              type="checkbox"
+              id="filter-member"
+              [checked]="isRoleSelected('Member')"
+              (change)="selectRole('Member')"
+              class="h-4 w-4 rounded border-gray-300 text-primary focus:ring-primary"
+            />
+            <label for="filter-member" class="ml-2 text-sm text-grayDark">Member</label>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="col-span-9">
+    <div class="w-ful flex flex-col gap-3">
+      <app-card class="rounded-lg bg-white sm:shadow-none">
+        <div class="flex flex-row justify-between text-md text-borderGray">
+          <div class="flex gap-10"></div>
+          <div class="flex gap-3 text-sm">
+            <div class="mb-0 text-primary">Sort:</div>
+            <p-dropdown
+              [options]="sortingOptions"
+              [(ngModel)]="selectedSort"
+              (onChange)="onSort($event)"
+              optionLabel="name"
+              class="sorting-dropdown"
+              styleClass="custom-dropdown text-sm"
+            />
+          </div>
+        </div>
+      </app-card>
+      <app-card class="flex flex-wrap rounded-xl bg-white sm:shadow-none">
+        @if(isLoading){
+        <app-skeleton-loader type="card" for="network" class="w-full" [count]="itemsPerPage"></app-skeleton-loader>
+        }@else{ @if(totalItems > 0){
+        <div class="w-full">
+          <div class="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
+            @for (item of networkRecords; track $index) {
+            <div class="rounded-lg bg-graishBlue p-2">
+              <div class="flex flex-row items-center justify-between gap-2">
+                <div class="flex flex-row items-center gap-2">
+                  <span class="">
+                    <a [routerLink]="['/settings/user', item?.id]">
+                      <img
+                        [src]="item.imageUrl ? item.imageUrl : commonUtils.getAvatarUrl(item.name || item.email)"
+                        [alt]="item.name ?? ''"
+                        class="h-9 w-9 rounded-full"
+                      />
+                    </a>
+                  </span>
+                  <div class="flex flex-col capitalize">
+                    <h6 class="m-0 text-sm font-semibold">
+                      <a [routerLink]="['/settings/user', item?.id]">
+                        {{ item.name ?? '' }}
+                      </a>
+                    </h6>
+                    <p class="text-sm text-grayDark">
+                      {{ item.businessCompanyPosition }} @if(item.businessCompanyName){
+                      <span class="lowercase">at </span>
+                      <span>{{ item.businessCompanyName }}</span>}
+                    </p>
+                    <div class="text-sm text-borderGray">R&D Officer</div>
+                    <div class="text-sm text-dark italic">Admin</div>
+                  </div>
+                </div>
+                <div class="dropdown-container relative">
+                  <button (click)="toggleDropdown(item.id); $event.stopPropagation()" class="cursor-pointer">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="6" height="22" viewBox="0 0 6 22">
+                      <g id="Group_8995" data-name="Group 8995" transform="translate(-222 -21)">
+                        <circle
+                          id="Ellipse_424"
+                          data-name="Ellipse 424"
+                          cx="3"
+                          cy="3"
+                          r="3"
+                          transform="translate(222 43) rotate(-90)"
+                          fill="#202020"
+                        />
+                        <circle
+                          id="Ellipse_425"
+                          data-name="Ellipse 425"
+                          cx="3"
+                          cy="3"
+                          r="3"
+                          transform="translate(222 35) rotate(-90)"
+                          fill="#202020"
+                        />
+                        <circle
+                          id="Ellipse_426"
+                          data-name="Ellipse 426"
+                          cx="3"
+                          cy="3"
+                          r="3"
+                          transform="translate(222 27) rotate(-90)"
+                          fill="#202020"
+                        />
+                      </g>
+                    </svg>
+                  </button>
+
+                  @if(activeDropdown === item.id) {
+                  <div
+                    class="border-gray-800 absolute right-full top-0 z-20 mr-2 w-48 rounded-lg border bg-white py-2 text-black shadow-lg"
+                  >
+                    <!-- View Profile Button -->
+                    <button
+                      (click)="viewProfile(item.id); toggleDropdown(item.id); $event.stopPropagation()"
+                      class="block w-full px-4 py-2 text-left text-sm hover:bg-grayLight"
+                    >
+                      View Profile
+                    </button>
+
+                    <!-- Role Change Dropdown -->
+                    <div class="group relative">
+                      <button
+                        class="flex w-full items-center justify-between px-4 py-2 text-left text-sm hover:bg-grayLight"
+                        (click)="$event.stopPropagation()"
+                      >
+                        <span>Change Role</span>
+                        <span class="icon-[mdi--chevron-right] text-primary"></span>
+                      </button>
+
+                      <!-- Role Change Options -->
+                      <div
+                        class="border-gray-800 absolute left-full top-0 ml-2 hidden w-48 rounded-lg border bg-white py-2 shadow-lg group-hover:block"
+                      >
+                        <button
+                          (click)="
+                            changeRole(item.id, 'contributor'); toggleDropdown(item.id); $event.stopPropagation()
+                          "
+                          class="block w-full px-4 py-2 text-left text-sm hover:bg-grayLight"
+                        >
+                          Make Contributor
+                        </button>
+                        <button
+                          (click)="changeRole(item.id, 'member'); toggleDropdown(item.id); $event.stopPropagation()"
+                          class="block w-full px-4 py-2 text-left text-sm hover:bg-grayLight"
+                        >
+                          Make Member
+                        </button>
+                      </div>
+                    </div>
+
+                    <!-- Remove from Company Button -->
+                    <button
+                      (click)="removeFromCompany(item.id); toggleDropdown(item.id); $event.stopPropagation()"
+                      class="text-red-500 block w-full px-4 py-2 text-left text-sm hover:bg-grayLight"
+                    >
+                      Remove from Company
+                    </button>
+                  </div>
+                  }
+                </div>
+              </div>
+            </div>
+            }
+          </div>
+        </div>
+        } @else {
+        <div class="flex h-[500px] w-full flex-col items-center justify-center rounded-lg bg-white p-4 text-center">
+          <div>
+            <h3 class="text-gray-800 custom-lg-size my-1 text-md font-semibold">
+              There is no one in your network right now.
+            </h3>
+            <p class="text-gray-600 mb-4 text-sm">Start building your network.</p>
+            <app-button
+              [class]="'py-2 px-4 font-semibold text-sm rounded-lg btn-primary'"
+              [url]="'/settings/network'"
+              [text]="'Find people'"
+              [dataCy]="'find-people-button'"
+            />
+          </div>
+        </div>
+        } @if (totalItems > 1 && totalPages > 1){
+        <div class="mb-0 mt-14 flex w-full justify-center lg:mb-4">
+          <app-pagination
+            [currentPage]="currentPage"
+            [totalPages]="totalPages"
+            [itemsPerPage]="itemsPerPage"
+            [totalItems]="totalItems"
+            (pageChange)="onPageChange($event)"
+          />
+        </div>
+        } }
+      </app-card>
+    </div>
+  </div>
+</div>
