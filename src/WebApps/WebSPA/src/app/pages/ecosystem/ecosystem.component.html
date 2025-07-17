@@ -101,7 +101,8 @@
                   </div>
                 </div>
                 <div class="dropdown-container relative flex">
-                  <button class="cursor-pointer">
+                  @if(item.websiteUrl){
+                  <a target="_blank" href="{{item.websiteUrl}}" class="cursor-pointer">
                     <svg xmlns="http://www.w3.org/2000/svg" width="15.875" height="15.877" viewBox="0 0 15.875 15.877">
                       <!-- Your original non-favorite icon SVG code -->
                       <g id="Group_8996" data-name="Group 8996" transform="translate(-505.718 -250.718)">
@@ -123,7 +124,8 @@
                         />
                       </g>
                     </svg>
-                  </button>
+                  </a>
+                  }
                   <button (click)="favourite(item.id); $event.stopPropagation()" class="cursor-pointer pl-3">
                     <ng-container *ngIf="!item.isFavorite; else favoriteIcon">
                       <svg
@@ -228,6 +230,7 @@
                 >
                   Pending Approval
                 </app-button>
+                @if(item.ownerId === currentUserId){
                  <app-button
                   [class]="'py-1.5 px-4 font-semibold text-sm rounded-md text-redButton border border-redButton'"
                   [text]="'Delete'"
@@ -235,6 +238,7 @@
                 >
                   Delete
                 </app-button>
+                }
               </div>
             </div>
             }
@@ -244,13 +248,13 @@
         <div class="flex h-[500px] w-full flex-col items-center justify-center rounded-lg bg-white p-4 text-center">
           <div>
             <h3 class="text-gray-800 custom-lg-size my-1 text-md font-semibold">
-              There is no one in your network right now.
+              There is no record right now.
             </h3>
-            <p class="text-gray-600 mb-4 text-sm">Start building your network.</p>
+            <p class="text-gray-600 mb-4 text-sm">Start creataing your companies.</p>
             <app-button
               [class]="'py-2 px-4 font-semibold text-sm rounded-lg btn-primary'"
-              [url]="'/settings/network'"
-              [text]="'Find people'"
+              [url]="'/settings/add-business'"
+              [text]="'Register company'"
               [dataCy]="'find-people-button'"
             />
           </div>
