@@ -281,6 +281,21 @@ namespace UserManagement.Persistence.Data.Migrations.Application
                     b.ToTable("CompanyClaimRequests");
                 });
 
+            modelBuilder.Entity("UserManagement.Domain.Entities.CompanyFavourite", b =>
+                {
+                    b.Property<Guid>("CompanyId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("CompanyId", "UserId");
+
+                    b.HasIndex("UserId");
+
+                    b.ToTable("CompanyFavourites");
+                });
+
             modelBuilder.Entity("UserManagement.Domain.Entities.CompanyIndustry", b =>
                 {
                     b.Property<Guid>("CompanyId")
@@ -607,6 +622,25 @@ namespace UserManagement.Persistence.Data.Migrations.Application
                     b.Navigation("User");
                 });
 
+            modelBuilder.Entity("UserManagement.Domain.Entities.CompanyFavourite", b =>
+                {
+                    b.HasOne("UserManagement.Domain.Entities.Company", "Company")
+                        .WithMany("CompanyFavourites")
+                        .HasForeignKey("CompanyId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("UserManagement.Domain.Entities.User", "User")
+                        .WithMany("CompanyFavourites")
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Company");
+
+                    b.Navigation("User");
+                });
+
             modelBuilder.Entity("UserManagement.Domain.Entities.CompanyIndustry", b =>
                 {
                     b.HasOne("UserManagement.Domain.Entities.Company", "Company")
@@ -732,6 +766,8 @@ namespace UserManagement.Persistence.Data.Migrations.Application
 
                     b.Navigation("CompanyCategories");
 
+                    b.Navigation("CompanyFavourites");
+
                     b.Navigation("CompanyIndustries");
                 });
 
@@ -771,6 +807,8 @@ namespace UserManagement.Persistence.Data.Migrations.Application
                     b.Navigation("ClaimRequests");
 
                     b.Navigation("Companies");
+
+                    b.Navigation("CompanyFavourites");
 
                     b.Navigation("UserGroups");
 

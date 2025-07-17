@@ -12,6 +12,7 @@ namespace UserManagement.Application.Common.Contracts
 {
     public interface ICompanyService
     {
+        Task<PagedResponse<CompanyFilterResponse>> GetFilteredCompaniesAsync(CompanyFilterRequest request);
         Task<PagedResponse<CompanyResponse>> GetCompaniesAsync(int pageNumber, int pageSize);
         Task<ApiResponse<CompanyResponse>> GetCompanyByIdAsync(Guid id);
         Task<ApiResponse<CompanyResponse>> GetCompanyByCvrNumberAsync(string cvrNumber);

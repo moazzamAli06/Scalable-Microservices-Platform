@@ -5,13 +5,14 @@ using Microsoft.IdentityModel.Tokens;
 using Polly;
 using Promentum.Shared.Common.Constant;
 using Promentum.Shared.Common.Exceptions;
+using Swashbuckle.AspNetCore.Annotations;
 using System.Security.Claims;
 using UserManagement.Application.Common;
 using UserManagement.Application.Common.Contracts;
 using UserManagement.Application.Common.Models.AssociatedUser;
+using UserManagement.Application.Common.Models.Company;
 using UserManagement.Application.Common.Models.Request.Company;
 using UserManagement.Application.Common.Models.Response.Company;
-using UserManagement.Domain.Entities;
 using UserManagement.Infrastructure.Services;
 
 namespace UserManagement.API.Controllers
@@ -37,6 +38,75 @@ namespace UserManagement.API.Controllers
             _companyClaimRequestService = companyClaimRequestService;
             _associatedUserService = associatedUserService;
         }
+        /// <summary>
+        /// Retrieves filtered companies based on specified criteria
+        /// </summary>
+        /// <param name="categoryIds">List of category IDs to filter by</param>
+        /// <param name="industryIds">List of industry IDs to filter by</param>
+        /// <param name="investmentStage">Investment stage filter (optional)</param>
+        /// <param name="investmentSize">Investment size filter (optional)</param>
+        /// <param name="investmentPreference">Investment preference filter (optional)</param>
+        /// <param name="searchQuery">Search term for company name/description (optional)</param>
+        /// <param name="pageNumber">Page number (default: 1)</param>
+        /// <param name="pageSize">Number of items per page (default: 10, max: 100)</param>
+        /// <param name="sortBy">Field to sort by (default: Name)</param>
+        /// <param name="sortDescending">Sort direction (default: false)</param>
+        /// <returns>Paginated list of filtered companies</returns>
+        [AllowAnonymous]
+        [HttpGet("eco")]
+        [ProducesResponseType(typeof(PagedResponse<CompanyResponse>), StatusCodes.Status200OK)]
+        [ProducesResponseType(StatusCodes.Status400BadRequest)]
+        public async Task<IActionResult> GetCompanies(
+            [FromQuery] List<Guid>? categoryIds = null,
+            [FromQuery] Guid? userId = null,
+            [FromQuery] List<Guid>? industryIds = null,
+            [FromQuery] int? investmentStage = null,
+            [FromQuery] int? investmentSize = null,
+            [FromQuery] int? investmentPreference = null,
+            [FromQuery] string? searchQuery = null,
+            [FromQuery] int pageNumber = 1,
+            [FromQuery] int pageSize = 10,
+            [FromQuery] string sortBy = "Name",
+            [FromQuery] bool sortDescending = false,
+            [FromQuery] bool onlyFavourites = false)
+        {
+            // Validate pagination parameters
+            if (pageNumber < 1)
+                return BadRequest("Page number must be greater than 0");
+            if (pageSize < 1 || pageSize > 100)
+                return BadRequest("Page size must be between 1 and 100");
+
+            // Validate sortBy parameter
+            var validSortFields = new[] { "Name", "CreatedOn"}; // Add valid sort fields
+            if (!validSortFields.Contains(sortBy, StringComparer.OrdinalIgnoreCase))
+                return BadRequest("Invalid sort field specified");
+
+            var request = new CompanyFilterRequest
+            {
+                UserId = userId,
+                CategoryIds = categoryIds ?? new List<Guid>(),
+                IndustryIds = industryIds ?? new List<Guid>(),
+                InvestmentStage = investmentStage.HasValue
+                    ? (InvestmentStage?)investmentStage.Value
+                    : null,
+                InvestmentSize = investmentSize.HasValue
+                    ? (InvestmentSize?)investmentSize.Value
+                    : null,
+                InvestmentPreference = investmentPreference.HasValue
+                    ? (InvestmentPreference?)investmentPreference.Value
+                    : null,
+                SearchQuery = string.IsNullOrWhiteSpace(searchQuery) ? null : searchQuery.Trim(),
+                PageNumber = pageNumber,
+                PageSize = pageSize,
+                SortBy = sortBy,
+                SortDescending = sortDescending,
+                OnlyFavourites = onlyFavourites
+            };
+
+            var companies = await _companyService.GetFilteredCompaniesAsync(request);
+            return Ok(companies);
+        }
+
         [AllowAnonymous]
         [HttpGet("verify-cvr/{cvrNumber}")]
         public async Task<IActionResult> VerifyCvrNumber(string cvrNumber)
@@ -251,7 +321,7 @@ namespace UserManagement.API.Controllers
                     var associationResult = await _companyService.CreateCompanyAssociation(
                         id,
                         model.UserId.Value, // Assuming UserId is part of UpdateCompanyRequest
-                        AssociatedUserType.Member // Adjust type as needed
+                        Domain.Entities.AssociatedUserType.Member // Adjust type as needed
                     );
                     if (!associationResult.Success)
                     {
@@ -359,7 +429,7 @@ namespace UserManagement.API.Controllers
             {
                 UserId = model.UserId,
                 CompanyId = company.Id,
-                AssociatedUserType = AssociatedUserType.Member,
+                AssociatedUserType = Domain.Entities.AssociatedUserType.Member,
                 CreatedOn = DateTimeOffset.UtcNow,
                 CreatedBy = model.OwnerId
             });
@@ -385,7 +455,7 @@ namespace UserManagement.API.Controllers
             {
                 UserId = model.UserId,
                 CompanyId = company.Id,
-                AssociatedUserType = AssociatedUserType.Admin,
+                AssociatedUserType =  Domain.Entities.AssociatedUserType.Admin,
                 CreatedOn = DateTimeOffset.UtcNow,
                 CreatedBy = model.OwnerId
             });
