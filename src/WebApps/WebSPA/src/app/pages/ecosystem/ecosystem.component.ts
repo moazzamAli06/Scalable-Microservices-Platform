@@ -227,25 +227,46 @@ export class EcosystemComponent implements OnDestroy, OnInit {
     this.getCompanies();
   }
 
-  // favourite(userId: string): void {
-  //   const company = this.companies.find(item => item.id === userId);
-  //   if (company) {
-  //     const newFavoriteStatus = !company.isFavorite;
-  //     this._companyService.favouriteCompany(userId, newFavoriteStatus).subscribe({
-  //       next: () => {
-  //         this.companies = this.companies.map((item: Company) => {
-  //           if (item.id === userId) {
-  //             return { ...item, isFavorite: newFavoriteStatus };
-  //           }
-  //           return item;
-  //         });
-  //       },
-  //       error: err => {
-  //         this._errorHandler.showMessage({ severity: 'error', summary: 'Error', detail: 'Failed to update favorite status' });
-  //       }
-  //     });
-  //   }
-  // }
+  favourite(companyId: string): void {
+    const userId = storage.getUserId();
+    const company = this.companies.find(item => item.id === companyId);
+    if (company) {
+      const newFavoriteStatus = !company.isFavourite;
+      this._companyService.favouriteCompany(companyId, userId, newFavoriteStatus).subscribe({
+        next: () => {
+          this.companies = this.companies.map((item: Company) => {
+            if (item.id === companyId) {
+              return { ...item, isFavourite: newFavoriteStatus };
+            }
+            return item;
+          });
+        },
+        error: err => {
+          this._errorHandler.showMessage({ severity: 'error', summary: 'Error', detail: 'Failed to update favorite status' });
+        }
+      });
+    }
+  }
+
+  JoinCompany(companyId: string): void {
+    const userId = storage.getUserId();
+    const company = this.companies.find(item => item.id === companyId);
+    if (company) {
+      this._companyService.JoinCompany(companyId, userId).subscribe({
+        next: () => {
+          this.companies = this.companies.map((item: Company) => {
+            if (item.id === companyId) {
+              return { ...item, isUserAssociated: true };
+            }
+            return item;
+          });
+        },
+        error: err => {
+          this._errorHandler.showMessage({ severity: 'error', summary: 'Error', detail: 'Failed to update favorite status' });
+        }
+      });
+    }
+  }
 
   ngOnDestroy(): void {
     this.destroy$.next();

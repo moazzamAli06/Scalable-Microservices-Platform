@@ -45,6 +45,8 @@ export interface Company {
   country: string;
   websiteUrl: string;
   isActive: boolean;
+  isFavourite: boolean;
+  isUserAssociated: boolean;
   companyType: number;
   companyIndustries: CompanyIndustry[];
   companyCategories: CompanyCategory[];

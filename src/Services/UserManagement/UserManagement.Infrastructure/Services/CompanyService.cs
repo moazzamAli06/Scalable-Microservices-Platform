@@ -22,6 +22,7 @@ using UserManagement.Application.Common.Models.CompanyCategory;
 using UserManagement.Application.Common.Models.Company;
 using UserManagement.Application.Common.Models.CompanyFavourite;
 using UserManagement.Application.Common.Models.Claim;
+using UserManagement.Application.Common.Models.AssociatedUser;
 
 namespace UserManagement.Infrastructure.Services
 {
@@ -80,8 +81,8 @@ namespace UserManagement.Infrastructure.Services
                 var searchTerm = request.SearchQuery.ToLower();
                 query = query.Where(c =>
                     c.Name.ToLower().Contains(searchTerm) ||
-                    c.Description.ToLower().Contains(searchTerm) ||
-                    c.Address.ToLower().Contains(searchTerm) ||
+                    //c.Description.ToLower().Contains(searchTerm) ||
+                    //c.Address.ToLower().Contains(searchTerm) ||
                     c.City.ToLower().Contains(searchTerm) ||
                     c.Country.ToLower().Contains(searchTerm));
             }
@@ -135,13 +136,23 @@ namespace UserManagement.Infrastructure.Services
                 {
                     Id = c.Id,
                     Name = c.Name,
+                    OwnerId = c.OwnerId,
+                    CvrNumber = c.CvrNumber,
+                    Email = c.Email,
+                    ImageUrl = c.ImageUrl,
+                    Position = c.Position,
+                    Zipcode = c.Zipcode,
+                    PhoneNumber = c.PhoneNumber,
+                    IsCompanyAlreadyClaimedByUser = c.ClaimRequests.Any(cr => cr.RequestUserId == request.UserId && cr.Status == ClaimRequestStatus.Pending),
                     Description = c.Description,
                     Address = c.Address,
+                    IsFavourite = c.CompanyFavourites.Any(cr => cr.UserId == request.UserId),
                     City = c.City,
                     Country = c.Country,
                     WebsiteUrl = c.WebsiteUrl,
                     IsActive = c.IsActive,
                     IsPublished = c.IsPublished,
+                    IsUserAssociated = c.AssociatedUsers.Any(cr => cr.UserId == request.UserId),
                     InvestmentStage = c.InvestmentStage != null ? (UserManagement.Application.Common.Models.Company.InvestmentStage)c.InvestmentStage : null,
                     InvestmentSize = c.InvestmentSize != null ? (UserManagement.Application.Common.Models.Company.InvestmentSize)c.InvestmentSize : null,
                     InvestmentPreference = c.InvestmentPreference != null ? (UserManagement.Application.Common.Models.Company.InvestmentPreference)c.InvestmentPreference : null,
