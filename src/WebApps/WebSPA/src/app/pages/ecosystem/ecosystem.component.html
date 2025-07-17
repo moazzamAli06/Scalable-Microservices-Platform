@@ -242,7 +242,7 @@
                  <app-button
                   [class]="'py-1.5 px-4 font-semibold text-sm rounded-md text-redButton border border-redButton'"
                   [text]="'Delete'"
-                  [url]="'/'"
+                  (click)="RemoveCompany(item.id)"
                 >
                   Delete
                 </app-button>

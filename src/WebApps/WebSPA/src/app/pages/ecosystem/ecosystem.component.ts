@@ -268,6 +268,22 @@ export class EcosystemComponent implements OnDestroy, OnInit {
     }
   }
 
+  RemoveCompany(companyId: string): void {
+    const company = this.companies.find(item => item.id === companyId);
+    if (company) {
+      this._companyService.RemoveCompany(companyId).subscribe({
+        next: () => {
+          this.companies = this.companies.filter((item: Company) => item.id !== companyId);
+          this.totalItems -= 1;
+          this.totalPages = Math.ceil(this.totalItems / this.itemsPerPage);
+        },
+        error: err => {
+          this._errorHandler.showMessage({ severity: 'error', summary: 'Error', detail: 'Failed to update favorite status' });
+        }
+      });
+    }
+  }
+
   ngOnDestroy(): void {
     this.destroy$.next();
     this.destroy$.complete();
