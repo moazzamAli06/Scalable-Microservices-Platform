@@ -5,3 +5,4 @@ export * from './associated-user-type.enum';
 export * from './investment-preference.enum';
 export * from './investment-size.enum';
 export * from './investment-stage.enum';
+export * from './eco.enum';

@@ -116,15 +116,12 @@ namespace UserManagement.Infrastructure.Services
             var totalRecords = await query.CountAsync();
 
             // Apply sorting
-            query = request.SortBy.ToLower() switch
+            query = request.SortBy switch
             {
-                "name" => request.SortDescending
-                    ? query.OrderByDescending(c => c.Name)
-                    : query.OrderBy(c => c.Name),
-                "createdon" => request.SortDescending
-                    ? query.OrderByDescending(c => c.CreatedOn)
-                    : query.OrderBy(c => c.CreatedOn),
-                _ => query.OrderBy(c => c.Name)
+                SortbyOrder.AlphabeticAsc => query.OrderBy(c => c.Name),
+                SortbyOrder.AlphabeticDesc => query.OrderByDescending(c => c.Name),
+                SortbyOrder.RecentlyAdded => query.OrderByDescending(c => c.CreatedOn),
+
             };
 
             // Apply pagination

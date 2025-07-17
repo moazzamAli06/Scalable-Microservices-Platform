@@ -1,3 +1,7 @@
+import { InvestmentPreference } from '@lib/enums/investment-preference.enum';
+import { InvestmentSize } from '@lib/enums/investment-size.enum';
+import { InvestmentStage } from '@lib/enums/investment-stage.enum';
+
 export interface CompanyIndustry {
   companyId: string;
   title: string;
@@ -16,6 +20,13 @@ export interface CompanyServiceModel {
   companyId: string;
   serviceId: string;
 }
+
+export interface CompanyResponse {
+    data: Company[];
+    totalRecords: number;
+    pageSize: number;
+    pageNumber: number;
+  }
 
 export interface Company {
   id: string;
@@ -62,4 +73,18 @@ export interface AssociatedUser {
   name: string;
   position: string | null;
   userId: string;
+}
+
+export interface CompanyFilter {
+  categoryIds?: string[];
+  userId?: string;
+  industryIds?: string[];
+  investmentStage?: InvestmentStage | null;
+  investmentSize?: InvestmentSize | null;
+  investmentPreference?: InvestmentPreference | null;
+  searchQuery?: string | null;
+  pageNumber?: number;
+  pageSize?: number;
+  sortBy?: number | null;
+  onlyFavourites?: boolean;
 }

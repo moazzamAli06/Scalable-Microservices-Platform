@@ -66,8 +66,7 @@ namespace UserManagement.API.Controllers
             [FromQuery] string? searchQuery = null,
             [FromQuery] int pageNumber = 1,
             [FromQuery] int pageSize = 10,
-            [FromQuery] string sortBy = "Name",
-            [FromQuery] bool sortDescending = false,
+            [FromQuery] SortbyOrder sortBy = SortbyOrder.AlphabeticAsc,
             [FromQuery] bool onlyFavourites = false)
         {
             // Validate pagination parameters
@@ -75,11 +74,6 @@ namespace UserManagement.API.Controllers
                 return BadRequest("Page number must be greater than 0");
             if (pageSize < 1 || pageSize > 100)
                 return BadRequest("Page size must be between 1 and 100");
-
-            // Validate sortBy parameter
-            var validSortFields = new[] { "Name", "CreatedOn"}; // Add valid sort fields
-            if (!validSortFields.Contains(sortBy, StringComparer.OrdinalIgnoreCase))
-                return BadRequest("Invalid sort field specified");
 
             var request = new CompanyFilterRequest
             {
@@ -99,7 +93,6 @@ namespace UserManagement.API.Controllers
                 PageNumber = pageNumber,
                 PageSize = pageSize,
                 SortBy = sortBy,
-                SortDescending = sortDescending,
                 OnlyFavourites = onlyFavourites
             };
 

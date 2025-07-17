@@ -18,17 +18,19 @@
       </svg>
     </button>
     <div [class.hidden]="!isAccordionOpen('category')" class="mt-2">
-      <select
-        class="border-gray-300 h-8 w-full appearance-none rounded border bg-white p-1 text-sm focus:border-primary focus:outline-none focus:ring-0"
-        [(ngModel)]="selectedCategory"
-        (change)="onCategoryChange($event)"
-      >
-        <option value="" disabled selected>Select category</option>
-        <option value="0">Corporates</option>
-        <option value="1">Events, awards, and competitions</option>
-        <option value="2">Seed and capital ventures</option>
-        <option value="3">National clusters</option>
-      </select>
+      
+      <p-floatLabel>
+              <p-multiSelect
+                [options]="categories"
+                [(ngModel)]="selectedCategory"
+                [maxSelectedLabels]="1000"
+                [filter]="true"
+                optionLabel="name"
+                (change)="onCategoryChange($event)"
+                display="chip"
+              />
+              <label for="float-label">Select category</label>
+            </p-floatLabel>
     </div>
   </div>
 
@@ -47,7 +49,18 @@
       </svg>
     </button>
     <div [class.hidden]="!isAccordionOpen('industry')" class="mt-2">
-      <input type="text" placeholder="Select industry" class="border-gray-300 h-8 w-full rounded border p-1 text-sm" />
+      <p-floatLabel>
+              <p-multiSelect
+                [options]="industries"
+                [(ngModel)]="selectedIndustries"
+                [maxSelectedLabels]="1000"
+                [filter]="true"
+                optionLabel="title"
+                (change)="onIndustryChange($event)"
+                display="chip"
+              />
+              <label for="float-label">Select industry</label>
+            </p-floatLabel>
     </div>
   </div>
 
@@ -68,11 +81,12 @@
     <div [class.hidden]="!isAccordionOpen('preference')" class="mt-2 flex gap-2">
       <label class="relative">
         <input
-          type="checkbox"
+          type="radio"
+          name="preference"
+          value="investors"
           [checked]="isSelected('preference', 'investors')"
-          (change)="toggleSelection('preference', 'investors')"
+          (change)="selectOption('preference', 'investors')"
           class="absolute h-0 w-0 opacity-0"
-          value="0"
         />
         <div
           [class.bg-selectedBlue]="isSelected('preference', 'investors')"
@@ -84,11 +98,12 @@
       </label>
       <label class="relative">
         <input
-          type="checkbox"
+          type="radio"
+          name="preference"
+          value="partners"
           [checked]="isSelected('preference', 'partners')"
-          (change)="toggleSelection('preference', 'partners')"
+          (change)="selectOption('preference', 'partners')"
           class="absolute h-0 w-0 opacity-0"
-          value="1"
         />
         <div
           [class.bg-selectedBlue]="isSelected('preference', 'partners')"
@@ -118,11 +133,12 @@
     <div [class.hidden]="!isAccordionOpen('size')" class="mt-2 flex flex-wrap gap-2">
       <label class="relative">
         <input
-          type="checkbox"
+          type="radio"
+          name="size"
+          value="250k-500k"
           [checked]="isSelected('size', '250k-500k')"
-          (change)="toggleSelection('size', '250k-500k')"
+          (change)="selectOption('size', '250k-500k')"
           class="absolute h-0 w-0 opacity-0"
-          value="0"
         />
         <div
           [class.bg-selectedBlue]="isSelected('size', '250k-500k')"
@@ -134,38 +150,41 @@
       </label>
       <label class="relative">
         <input
-          type="checkbox"
+          type="radio"
+          name="size"
+          value="500k-1M"
           [checked]="isSelected('size', '500k-1M')"
-          (change)="toggleSelection('size', '500k-1M')"
+          (change)="selectOption('size', '500k-1M')"
           class="absolute h-0 w-0 opacity-0"
-          value="1"
         />
         <div
           [class.bg-selectedBlue]="isSelected('size', '500k-1M')"
           [class.text-white]="isSelected('size', '500k-1M')"
           class="cursor-pointer rounded-md border border-gray px-2 py-1 text-sm text-grayDark transition-colors"
         >
-          Above $1M
+          $500k – $1M
         </div>
       </label>
       <label class="relative">
         <input
-          type="checkbox"
+          type="radio"
+          name="size"
+          value="1M-5M"
           [checked]="isSelected('size', '1M-5M')"
-          (change)="toggleSelection('size', '1M-5M')"
+          (change)="selectOption('size', '1M-5M')"
           class="absolute h-0 w-0 opacity-0"
-          value="2"
         />
         <div
           [class.bg-selectedBlue]="isSelected('size', '1M-5M')"
           [class.text-white]="isSelected('size', '1M-5M')"
           class="cursor-pointer rounded-md border border-gray px-2 py-1 text-sm text-grayDark transition-colors"
         >
-          Below $1M
+          Above $1M
         </div>
       </label>
     </div>
   </div>
+
   <!-- Investment Stage -->
   <div class="p-3">
     <button (click)="toggleAccordion('stage')" class="flex w-full items-center justify-between">
@@ -183,11 +202,12 @@
     <div [class.hidden]="!isAccordionOpen('stage')" class="mt-2 flex gap-2">
       <label class="relative">
         <input
-          type="checkbox"
+          type="radio"
+          name="stage"
+          value="early"
           [checked]="isSelected('stage', 'early')"
-          (change)="toggleSelection('stage', 'early')"
+          (change)="selectOption('stage', 'early')"
           class="absolute h-0 w-0 opacity-0"
-          value="0"
         />
         <div
           [class.bg-selectedBlue]="isSelected('stage', 'early')"
@@ -199,11 +219,12 @@
       </label>
       <label class="relative">
         <input
-          type="checkbox"
+          type="radio"
+          name="stage"
+          value="late"
           [checked]="isSelected('stage', 'late')"
-          (change)="toggleSelection('stage', 'late')"
+          (change)="selectOption('stage', 'late')"
           class="absolute h-0 w-0 opacity-0"
-          value="1"
         />
         <div
           [class.bg-selectedBlue]="isSelected('stage', 'late')"
@@ -215,11 +236,12 @@
       </label>
       <label class="relative">
         <input
-          type="checkbox"
+          type="radio"
+          name="stage"
+          value="turnaround"
           [checked]="isSelected('stage', 'turnaround')"
-          (change)="toggleSelection('stage', 'turnaround')"
+          (change)="selectOption('stage', 'turnaround')"
           class="absolute h-0 w-0 opacity-0"
-          value="2"
         />
         <div
           [class.bg-selectedBlue]="isSelected('stage', 'turnaround')"
