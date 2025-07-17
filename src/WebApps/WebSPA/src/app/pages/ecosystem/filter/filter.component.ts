@@ -67,7 +67,11 @@ export class FilterComponent {
   }
 
   onIndustryChange(event: any) {
-    this.selectedIndustries = Array.from(event.selectedOptions, (option: any) => option.value);
+    this.selectedIndustries = event.value;
+    if (event.value.length) {
+      this.selectedIndustries = event.value.map((x: { id: string }) => x.id);
+    }
+    ///this.selectedIndustries = Array.from(event.selectedOptions, (option: any) => option.value);
     this.emitFilter();
   }
 
