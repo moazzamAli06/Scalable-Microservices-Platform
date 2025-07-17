@@ -1,5 +1,5 @@
 import { Component } from '@angular/core';
-import { FormsModule } from '@angular/forms'; // Uncomment if using forms
+import { FormsModule } from '@angular/forms';
 
 @Component({
   selector: 'app-filter',
@@ -25,27 +25,29 @@ export class FilterComponent {
   isAccordionOpen(section: string): boolean {
     return this.accordionStates[section];
   }
-// Track selections for each section
-selectedOptions: { [section: string]: string[] } = {
-  preference: [],
-  size: [],
-  stage: []
-};
 
-// Toggle selection state
-toggleSelection(section: string, option: string) {
-  if (this.selectedOptions[section].includes(option)) {
-    this.selectedOptions[section] = this.selectedOptions[section].filter(item => item !== option);
-  } else {
-    this.selectedOptions[section].push(option);
+  // Track selections for each section (single selection)
+  selectedOptions: { [section: string]: string } = {
+    preference: '',
+    size: '',
+    stage: ''
+  };
+
+  // Toggle selection state (single selection)
+  toggleSelection(section: string, option: string) {
+    if (this.selectedOptions[section] === option) {
+      this.selectedOptions[section] = ''; // Deselect if already selected
+    } else {
+      this.selectedOptions[section] = option; // Select new option
+    }
   }
-}
 
-// Check if an option is selected
-isSelected(section: string, option: string): boolean {
-  return this.selectedOptions[section].includes(option);
-}
-onCategoryChange(event: any) {
-  this.selectedCategory = event.target.value;
-}
+  // Check if an option is selected
+  isSelected(section: string, option: string): boolean {
+    return this.selectedOptions[section] === option;
+  }
+
+  onCategoryChange(event: any) {
+    this.selectedCategory = event.target.value;
+  }
 }
