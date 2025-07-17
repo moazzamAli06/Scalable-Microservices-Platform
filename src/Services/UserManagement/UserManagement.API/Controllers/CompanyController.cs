@@ -12,6 +12,7 @@ using UserManagement.Application.Common.Contracts;
 using UserManagement.Application.Common.Models.AssociatedUser;
 using UserManagement.Application.Common.Models.Company;
 using UserManagement.Application.Common.Models.Request.Company;
+using UserManagement.Application.Common.Models.Request.CompanyFavourite;
 using UserManagement.Application.Common.Models.Response.Company;
 using UserManagement.Infrastructure.Services;
 
@@ -25,34 +26,24 @@ namespace UserManagement.API.Controllers
         private readonly ICompanyService _companyService;
         private readonly IAssociatedUserService _associatedUserService;
         private readonly ICompanyClaimRequestService _companyClaimRequestService;
+        private readonly ICompanyFavouriteService _companyFavouriteService;
         private readonly ILogger<CompanyController> _logger;
         private readonly ICvrService _cvrService;
         public CompanyController(ICompanyService companyService,
             IAssociatedUserService associatedUserService,
             ICompanyClaimRequestService companyClaimRequestService,
+            ICompanyFavouriteService companyFavouriteService,
             ILogger<CompanyController> logger, ICvrService cvrService)
         {
             _companyService = companyService;
             _logger = logger;
             _cvrService = cvrService;
+            _companyFavouriteService = companyFavouriteService;
             _companyClaimRequestService = companyClaimRequestService;
             _associatedUserService = associatedUserService;
         }
-        /// <summary>
-        /// Retrieves filtered companies based on specified criteria
-        /// </summary>
-        /// <param name="categoryIds">List of category IDs to filter by</param>
-        /// <param name="industryIds">List of industry IDs to filter by</param>
-        /// <param name="investmentStage">Investment stage filter (optional)</param>
-        /// <param name="investmentSize">Investment size filter (optional)</param>
-        /// <param name="investmentPreference">Investment preference filter (optional)</param>
-        /// <param name="searchQuery">Search term for company name/description (optional)</param>
-        /// <param name="pageNumber">Page number (default: 1)</param>
-        /// <param name="pageSize">Number of items per page (default: 10, max: 100)</param>
-        /// <param name="sortBy">Field to sort by (default: Name)</param>
-        /// <param name="sortDescending">Sort direction (default: false)</param>
-        /// <returns>Paginated list of filtered companies</returns>
-        [AllowAnonymous]
+       
+        //[AllowAnonymous]
         [HttpGet("eco")]
         [ProducesResponseType(typeof(PagedResponse<CompanyResponse>), StatusCodes.Status200OK)]
         [ProducesResponseType(StatusCodes.Status400BadRequest)]
@@ -397,7 +388,35 @@ namespace UserManagement.API.Controllers
 
             return result.Success ? Ok(result) : NotFound(result.Message);
         }
-
+        [HttpPost("favourite")]
+        public async Task<IActionResult> CreateCompanyFavourite([FromBody] CompanyFavouriteRequest request)
+        {
+            if (request == null)
+            {
+                _logger.LogWarning("CreateCompanyFavourite failed due to null request model");
+                return BadRequest("Request model cannot be null");
+            }
+            if (!ModelState.IsValid)
+            {
+                _logger.LogWarning("CreateCompanyFavourite failed due to invalid model state");
+                return BadRequest(ModelState);
+            }
+            _logger.LogInformation($"Going to create favourite for companyId = {request.CompanyId} and userId = {request.UserId}");
+            if (request.IsFavourite)
+            {
+                var existingFavourite = await _companyFavouriteService.GetByCompanyIdAndUserIdAsync(request.CompanyId, request.UserId);
+                if (existingFavourite.Success)
+                {
+                    _logger.LogWarning("Company favourite already exists for companyId: {CompanyId} and userId: {UserId}", request.CompanyId, request.UserId);
+                    return BadRequest("Company favourite already exists");
+                }
+                _logger.LogInformation("Creating new company favourite for companyId: {CompanyId} and userId: {UserId}", request.CompanyId, request.UserId);
+                await _companyFavouriteService.CreateCompanyFavouriteAsync(new Application.Common.Models.CompanyFavourite.CompanyFavouriteDto { CompanyId = request.CompanyId, UserId = request.UserId});
+                return Ok(new ApiResponse<bool>(true,"Company marked as favourite.",true));
+            }
+                var result = await _companyFavouriteService.DeleteCompanyFavouriteAsync(request.CompanyId, request.UserId);
+            return Ok(new ApiResponse<bool>(true, "Company unmarked as favourite.", true));
+        }
         [HttpDelete("removeProfileImage/{id}")]
         public async Task<IActionResult> RemoveImage(Guid id)
         {

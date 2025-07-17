@@ -28,6 +28,8 @@ namespace UserManagement.Application.Common.Models.Response.Company
         public string? WebsiteUrl { get; set; }
         public bool IsActive { get; set; }
         public bool IsPublished { get; set; }
+        public bool IsUserAssociated { get; set; }
+        public bool IsFavourite { get; set; }
         public DateTimeOffset? CreatedOn { get; set; }
         public UserManagement.Application.Common.Models.Company.InvestmentStage? InvestmentStage { get; set; }
         public UserManagement.Application.Common.Models.Company.InvestmentSize? InvestmentSize { get; set; }

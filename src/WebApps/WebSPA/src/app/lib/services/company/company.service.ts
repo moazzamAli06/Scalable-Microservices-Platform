@@ -99,4 +99,11 @@ export class CompanyService {
       { params }
     );
   }
+  favouriteCompany(companyId: string, userId: string, isFavourite: boolean): Observable<void> {
+    return this.http.post<void>(`${environment.API_BASE_URL}/us/company/favourite`, { companyId, userId, isFavourite });
+  }
+  JoinCompany(companyId: string, userId: string): Observable<void> {
+    const associatedUserType = 1;
+    return this.http.post<void>(`${environment.API_BASE_URL}/us/associatedUser`, { companyId, userId, associatedUserType });
+  }
 }

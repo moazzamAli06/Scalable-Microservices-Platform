@@ -127,7 +127,7 @@
                   </a>
                   }
                   <button (click)="favourite(item.id); $event.stopPropagation()" class="cursor-pointer pl-3">
-                    <ng-container *ngIf="!item.isFavorite; else favoriteIcon">
+                    <ng-container *ngIf="!item.isFavourite; else favoriteIcon">
                       <svg
                         xmlns="http://www.w3.org/2000/svg"
                         width="18.566"
@@ -209,6 +209,8 @@
                 </div>
               </div>
               <div class="mb-2 mt-3 flex justify-end align-middle gap-2">
+                @if(item.ownerId !== currentUserId){
+                  @if(!item.isCompanyAlreadyClaimedByUser && !item.ownerId){
                 <app-button
                   [class]="'py-2 px-4 font-semibold text-sm rounded-md text-white bg-primary'"
                   [text]="'Claim'"
@@ -216,13 +218,17 @@
                 >
                   Claim
                 </app-button>
+                }
+                @if(item.ownerId && item.ownerId !== currentUserId && !item.isUserAssociated){
                 <app-button
                   [class]="'py-1.5 px-4 font-semibold text-sm rounded-md text-primary border border-primary'"
                   [text]="'Join'"
-                  [url]="'/'"
+                  (click)="JoinCompany(item.id)"
                 >
                   Join
                 </app-button>
+                }
+                @if(item.isCompanyAlreadyClaimedByUser){
                  <app-button
                   [class]="'py-2 px-4 font-semibold text-sm rounded-md text-borderGray bg-disabledBackground'"
                   [text]="'Pending Approval'"
@@ -230,6 +236,8 @@
                 >
                   Pending Approval
                 </app-button>
+                }
+              }
                 @if(item.ownerId === currentUserId){
                  <app-button
                   [class]="'py-1.5 px-4 font-semibold text-sm rounded-md text-redButton border border-redButton'"

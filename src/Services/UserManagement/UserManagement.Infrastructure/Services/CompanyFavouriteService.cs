@@ -67,7 +67,7 @@ namespace UserManagement.Infrastructure.Services
                 if (companyFavourite == null)
                 {
                     _logger.LogWarning($"Company favourite for CompanyId {companyId} and UserId {userId} not found");
-                    throw new ApiException("Company favourite not found", 404);
+                    return new ApiResponse<CompanyFavouriteDto>(false, "Company favourite found no record", null);
                 }
 
                 var companyFavouriteDto = _mapper.Map<CompanyFavouriteDto>(companyFavourite);
