@@ -1,12 +1,14 @@
 import { Component } from '@angular/core';
+import { FormsModule } from '@angular/forms'; // Uncomment if using forms
 
 @Component({
   selector: 'app-filter',
   standalone: true,
-  imports: [],
+  imports: [FormsModule],
   templateUrl: './filter.component.html'
 })
 export class FilterComponent {
+  selectedCategory: string = '';
   // Track open state for each accordion
   accordionStates: Record<string, boolean> = {
     category: true,
@@ -42,5 +44,8 @@ toggleSelection(section: string, option: string) {
 // Check if an option is selected
 isSelected(section: string, option: string): boolean {
   return this.selectedOptions[section].includes(option);
+}
+onCategoryChange(event: any) {
+  this.selectedCategory = event.target.value;
 }
 }
