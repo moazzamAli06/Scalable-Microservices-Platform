@@ -5,13 +5,15 @@ using Microsoft.IdentityModel.Tokens;
 using Polly;
 using Promentum.Shared.Common.Constant;
 using Promentum.Shared.Common.Exceptions;
+using Swashbuckle.AspNetCore.Annotations;
 using System.Security.Claims;
 using UserManagement.Application.Common;
 using UserManagement.Application.Common.Contracts;
 using UserManagement.Application.Common.Models.AssociatedUser;
+using UserManagement.Application.Common.Models.Company;
 using UserManagement.Application.Common.Models.Request.Company;
+using UserManagement.Application.Common.Models.Request.CompanyFavourite;
 using UserManagement.Application.Common.Models.Response.Company;
-using UserManagement.Domain.Entities;
 using UserManagement.Infrastructure.Services;
 
 namespace UserManagement.API.Controllers
@@ -24,19 +26,71 @@ namespace UserManagement.API.Controllers
         private readonly ICompanyService _companyService;
         private readonly IAssociatedUserService _associatedUserService;
         private readonly ICompanyClaimRequestService _companyClaimRequestService;
+        private readonly ICompanyFavouriteService _companyFavouriteService;
         private readonly ILogger<CompanyController> _logger;
         private readonly ICvrService _cvrService;
         public CompanyController(ICompanyService companyService,
             IAssociatedUserService associatedUserService,
             ICompanyClaimRequestService companyClaimRequestService,
+            ICompanyFavouriteService companyFavouriteService,
             ILogger<CompanyController> logger, ICvrService cvrService)
         {
             _companyService = companyService;
             _logger = logger;
             _cvrService = cvrService;
+            _companyFavouriteService = companyFavouriteService;
             _companyClaimRequestService = companyClaimRequestService;
             _associatedUserService = associatedUserService;
         }
+       
+        //[AllowAnonymous]
+        [HttpGet("eco")]
+        [ProducesResponseType(typeof(PagedResponse<CompanyResponse>), StatusCodes.Status200OK)]
+        [ProducesResponseType(StatusCodes.Status400BadRequest)]
+        public async Task<IActionResult> GetCompanies(
+            [FromQuery] List<Guid>? categoryIds = null,
+            [FromQuery] Guid? userId = null,
+            [FromQuery] List<Guid>? industryIds = null,
+            [FromQuery] int? investmentStage = null,
+            [FromQuery] int? investmentSize = null,
+            [FromQuery] int? investmentPreference = null,
+            [FromQuery] string? searchQuery = null,
+            [FromQuery] int pageNumber = 1,
+            [FromQuery] int pageSize = 10,
+            [FromQuery] SortbyOrder sortBy = SortbyOrder.AlphabeticAsc,
+            [FromQuery] bool onlyFavourites = false)
+        {
+            // Validate pagination parameters
+            if (pageNumber < 1)
+                return BadRequest("Page number must be greater than 0");
+            if (pageSize < 1 || pageSize > 100)
+                return BadRequest("Page size must be between 1 and 100");
+
+            var request = new CompanyFilterRequest
+            {
+                UserId = userId,
+                CategoryIds = categoryIds ?? new List<Guid>(),
+                IndustryIds = industryIds ?? new List<Guid>(),
+                InvestmentStage = investmentStage.HasValue
+                    ? (InvestmentStage?)investmentStage.Value
+                    : null,
+                InvestmentSize = investmentSize.HasValue
+                    ? (InvestmentSize?)investmentSize.Value
+                    : null,
+                InvestmentPreference = investmentPreference.HasValue
+                    ? (InvestmentPreference?)investmentPreference.Value
+                    : null,
+                SearchQuery = string.IsNullOrWhiteSpace(searchQuery) ? null : searchQuery.Trim(),
+                PageNumber = pageNumber,
+                PageSize = pageSize,
+                SortBy = sortBy,
+                OnlyFavourites = onlyFavourites
+            };
+
+            var companies = await _companyService.GetFilteredCompaniesAsync(request);
+            return Ok(companies);
+        }
+
         [AllowAnonymous]
         [HttpGet("verify-cvr/{cvrNumber}")]
         public async Task<IActionResult> VerifyCvrNumber(string cvrNumber)
@@ -251,7 +305,7 @@ namespace UserManagement.API.Controllers
                     var associationResult = await _companyService.CreateCompanyAssociation(
                         id,
                         model.UserId.Value, // Assuming UserId is part of UpdateCompanyRequest
-                        AssociatedUserType.Member // Adjust type as needed
+                        Domain.Entities.AssociatedUserType.Member // Adjust type as needed
                     );
                     if (!associationResult.Success)
                     {
@@ -334,7 +388,35 @@ namespace UserManagement.API.Controllers
 
             return result.Success ? Ok(result) : NotFound(result.Message);
         }
-
+        [HttpPost("favourite")]
+        public async Task<IActionResult> CreateCompanyFavourite([FromBody] CompanyFavouriteRequest request)
+        {
+            if (request == null)
+            {
+                _logger.LogWarning("CreateCompanyFavourite failed due to null request model");
+                return BadRequest("Request model cannot be null");
+            }
+            if (!ModelState.IsValid)
+            {
+                _logger.LogWarning("CreateCompanyFavourite failed due to invalid model state");
+                return BadRequest(ModelState);
+            }
+            _logger.LogInformation($"Going to create favourite for companyId = {request.CompanyId} and userId = {request.UserId}");
+            if (request.IsFavourite)
+            {
+                var existingFavourite = await _companyFavouriteService.GetByCompanyIdAndUserIdAsync(request.CompanyId, request.UserId);
+                if (existingFavourite.Success)
+                {
+                    _logger.LogWarning("Company favourite already exists for companyId: {CompanyId} and userId: {UserId}", request.CompanyId, request.UserId);
+                    return BadRequest("Company favourite already exists");
+                }
+                _logger.LogInformation("Creating new company favourite for companyId: {CompanyId} and userId: {UserId}", request.CompanyId, request.UserId);
+                await _companyFavouriteService.CreateCompanyFavouriteAsync(new Application.Common.Models.CompanyFavourite.CompanyFavouriteDto { CompanyId = request.CompanyId, UserId = request.UserId});
+                return Ok(new ApiResponse<bool>(true,"Company marked as favourite.",true));
+            }
+                var result = await _companyFavouriteService.DeleteCompanyFavouriteAsync(request.CompanyId, request.UserId);
+            return Ok(new ApiResponse<bool>(true, "Company unmarked as favourite.", true));
+        }
         [HttpDelete("removeProfileImage/{id}")]
         public async Task<IActionResult> RemoveImage(Guid id)
         {
@@ -359,7 +441,7 @@ namespace UserManagement.API.Controllers
             {
                 UserId = model.UserId,
                 CompanyId = company.Id,
-                AssociatedUserType = AssociatedUserType.Member,
+                AssociatedUserType = Domain.Entities.AssociatedUserType.Member,
                 CreatedOn = DateTimeOffset.UtcNow,
                 CreatedBy = model.OwnerId
             });
@@ -385,7 +467,7 @@ namespace UserManagement.API.Controllers
             {
                 UserId = model.UserId,
                 CompanyId = company.Id,
-                AssociatedUserType = AssociatedUserType.Admin,
+                AssociatedUserType =  Domain.Entities.AssociatedUserType.Admin,
                 CreatedOn = DateTimeOffset.UtcNow,
                 CreatedBy = model.OwnerId
             });

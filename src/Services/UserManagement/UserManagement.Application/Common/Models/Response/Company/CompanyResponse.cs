@@ -29,6 +29,7 @@ namespace UserManagement.Application.Common.Models.Response.Company
         public string? WebsiteUrl { get; set; }
         public bool IsActive { get; set; }
         public bool IsPublished { get; set; }
+        public DateTimeOffset? CreatedOn { get; set; }
         public InvestmentStage? InvestmentStage { get; set; }
         public InvestmentSize? InvestmentSize { get; set; }
         public InvestmentPreference? InvestmentPreference { get; set; }
@@ -41,4 +42,5 @@ namespace UserManagement.Application.Common.Models.Response.Company
         public ICollection<CompanyCategoryDto>? CompanyCategories { get; set; }
         public virtual ICollection<CompanyClaimRequestDto> ClaimRequests { get; set; }
     }
+
 }

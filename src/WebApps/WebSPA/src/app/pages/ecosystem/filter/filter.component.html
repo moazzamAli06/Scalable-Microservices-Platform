@@ -18,7 +18,17 @@
       </svg>
     </button>
     <div [class.hidden]="!isAccordionOpen('category')" class="mt-2">
-      <input type="text" placeholder="Select category" class="border-gray-300 h-8 w-full rounded border p-1 text-sm" />
+      <p-floatLabel class="filters-multiselect">
+        <p-multiSelect
+          [options]="categories"
+          [maxSelectedLabels]="2"
+          [filter]="true"
+          optionLabel="name"
+          (onChange)="onCategoryChange($event)"
+          display="chip"
+        />
+        <!-- <label for="float-label">Select category</label> -->
+      </p-floatLabel>
     </div>
   </div>
 
@@ -37,133 +47,207 @@
       </svg>
     </button>
     <div [class.hidden]="!isAccordionOpen('industry')" class="mt-2">
-      <input type="text" placeholder="Select industry" class="border-gray-300 h-8 w-full rounded border p-1 text-sm" />
+      <p-floatLabel class="filters-multiselect">
+        <p-multiSelect
+          [options]="industries"
+          [maxSelectedLabels]="2"
+          [filter]="true"
+          optionLabel="title"
+          (onChange)="onIndustryChange($event)"
+          display="chip"
+        />
+        <!-- <label for="float-label">Select industry</label> -->
+      </p-floatLabel>
     </div>
   </div>
 
   <!-- Investment Preference -->
-<div class="p-3">
-  <button (click)="toggleAccordion('preference')" class="flex w-full items-center justify-between">
-    <div class="text-sm font-semibold text-primary">Investment preference</div>
-    <svg
-      class="h-3 w-3 text-primary transition-transform"
-      [class.rotate-180]="!isAccordionOpen('preference')"
-      fill="none"
-      viewBox="0 0 24 24"
-      stroke="currentColor"
-    >
-      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
-    </svg>
-  </button>
-  <div [class.hidden]="!isAccordionOpen('preference')" class="flex gap-2 mt-2">
-    <div 
-      (click)="toggleSelection('preference', 'investors')"
-      [class.bg-selectedBlue]="isSelected('preference', 'investors')"
-      [class.text-white]="isSelected('preference', 'investors')"
-      class="rounded-md border border-gray px-2 py-1 text-grayDark text-sm cursor-pointer transition-colors"
-    >
-      Investors
-    </div>
-    <div 
-      (click)="toggleSelection('preference', 'partners')"
-      [class.bg-selectedBlue]="isSelected('preference', 'partners')"
-      [class.text-white]="isSelected('preference', 'partners')"
-      class="rounded-md border border-gray px-2 py-1 text-grayDark text-sm cursor-pointer transition-colors"
-    >
-      Business partners
+  <div class="p-3">
+    <button (click)="toggleAccordion('preference')" class="flex w-full items-center justify-between">
+      <div class="text-sm font-semibold text-primary">Investment preference</div>
+      <svg
+        class="h-3 w-3 text-primary transition-transform"
+        [class.rotate-180]="!isAccordionOpen('preference')"
+        fill="none"
+        viewBox="0 0 24 24"
+        stroke="currentColor"
+      >
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+      </svg>
+    </button>
+    <div [class.hidden]="!isAccordionOpen('preference')" class="mt-2 flex gap-2">
+      <label class="relative">
+        <input
+          type="radio"
+          name="preference"
+          value="0"
+          [checked]="isSelected('preference', 0)"
+          (change)="selectOption('preference', 0)"
+          class="absolute h-0 w-0 opacity-0"
+        />
+        <div
+          [class.bg-selectedBlue]="isSelected('preference', 0)"
+          [class.text-white]="isSelected('preference', 0)"
+          class="cursor-pointer rounded-md border border-gray px-2 py-1 text-sm text-grayDark transition-colors"
+        >
+          Venture capital cases
+        </div>
+      </label>
+      <label class="relative">
+        <input
+          type="radio"
+          name="preference"
+          value="1"
+          [checked]="isSelected('preference', 1)"
+          (change)="selectOption('preference', 1)"
+          class="absolute h-0 w-0 opacity-0"
+        />
+        <div
+          [class.bg-selectedBlue]="isSelected('preference', 1)"
+          [class.text-white]="isSelected('preference', 1)"
+          class="cursor-pointer rounded-md border border-gray px-2 py-1 text-sm text-grayDark transition-colors"
+        >
+          Traditional cases
+        </div>
+      </label>
     </div>
   </div>
-</div>
 
-<!-- Investment Size -->
-<div class="p-3">
-  <button (click)="toggleAccordion('size')" class="flex w-full items-center justify-between">
-    <div class="text-sm font-semibold text-primary">Investment size</div>
-    <svg
-      class="h-3 w-3 text-primary transition-transform"
-      [class.rotate-180]="!isAccordionOpen('size')"
-      fill="none"
-      viewBox="0 0 24 24"
-      stroke="currentColor"
-    >
-      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
-    </svg>
-  </button>
-  <div [class.hidden]="!isAccordionOpen('size')" class="mt-2 flex flex-wrap gap-2">
-    <div 
-      (click)="toggleSelection('size', '250k-500k')"
-      [class.bg-selectedBlue]="isSelected('size', '250k-500k')"
-      [class.text-white]="isSelected('size', '250k-500k')"
-      class="rounded-md border border-gray px-2 py-1 text-sm text-grayDark cursor-pointer transition-colors"
-    >
-      $250k – $500k
-    </div>
-    <div 
-      (click)="toggleSelection('size', '500k-1M')"
-      [class.bg-selectedBlue]="isSelected('size', '500k-1M')"
-      [class.text-white]="isSelected('size', '500k-1M')"
-      class="rounded-md border border-gray px-2 py-1 text-sm text-grayDark cursor-pointer transition-colors"
-    >
-      $500k — $1M
-    </div>
-    <div 
-      (click)="toggleSelection('size', '1M-5M')"
-      [class.bg-selectedBlue]="isSelected('size', '1M-5M')"
-      [class.text-white]="isSelected('size', '1M-5M')"
-      class="rounded-md border border-gray px-2 py-1 text-sm text-grayDark cursor-pointer transition-colors"
-    >
-      $1M — $5M
-    </div>
-    <div 
-      (click)="toggleSelection('size', 'above5M')"
-      [class.bg-selectedBlue]="isSelected('size', 'above5M')"
-      [class.text-white]="isSelected('size', 'above5M')"
-      class="rounded-md border border-gray px-2 py-1 text-sm text-grayDark cursor-pointer transition-colors"
-    >
-      Above $5M
+  <!-- Investment Size -->
+  <div class="p-3">
+    <button (click)="toggleAccordion('size')" class="flex w-full items-center justify-between">
+      <div class="text-sm font-semibold text-primary">Investment size</div>
+      <svg
+        class="h-3 w-3 text-primary transition-transform"
+        [class.rotate-180]="!isAccordionOpen('size')"
+        fill="none"
+        viewBox="0 0 24 24"
+        stroke="currentColor"
+      >
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+      </svg>
+    </button>
+    <div [class.hidden]="!isAccordionOpen('size')" class="mt-2 flex flex-wrap gap-2">
+      <label class="relative">
+        <input
+          type="radio"
+          name="size"
+          value="0"
+          [checked]="isSelected('size', 0)"
+          (change)="selectOption('size', 0)"
+          class="absolute h-0 w-0 opacity-0"
+        />
+        <div
+          [class.bg-selectedBlue]="isSelected('size', 0)"
+          [class.text-white]="isSelected('size', 0)"
+          class="cursor-pointer rounded-md border border-gray px-2 py-1 text-sm text-grayDark transition-colors"
+        >
+          Upto 250k
+        </div>
+      </label>
+      <label class="relative">
+        <input
+          type="radio"
+          name="size"
+          value="1"
+          [checked]="isSelected('size', 1)"
+          (change)="selectOption('size', 1)"
+          class="absolute h-0 w-0 opacity-0"
+        />
+        <div
+          [class.bg-selectedBlue]="isSelected('size', 1)"
+          [class.text-white]="isSelected('size', 1)"
+          class="cursor-pointer rounded-md border border-gray px-2 py-1 text-sm text-grayDark transition-colors"
+        >
+          Above 1M
+        </div>
+      </label>
+      <label class="relative">
+        <input
+          type="radio"
+          name="size"
+          value="2"
+          [checked]="isSelected('size', 2)"
+          (change)="selectOption('size', 2)"
+          class="absolute h-0 w-0 opacity-0"
+        />
+        <div
+          [class.bg-selectedBlue]="isSelected('size', 2)"
+          [class.text-white]="isSelected('size', 2)"
+          class="cursor-pointer rounded-md border border-gray px-2 py-1 text-sm text-grayDark transition-colors"
+        >
+          Below 1M
+        </div>
+      </label>
     </div>
   </div>
-</div>
 
-<!-- Investment Stage -->
-<div class="p-3">
-  <button (click)="toggleAccordion('stage')" class="flex w-full items-center justify-between">
-    <div class="text-sm font-semibold text-primary">Investment stage</div>
-    <svg
-      class="h-3 w-3 text-primary transition-transform"
-      [class.rotate-180]="!isAccordionOpen('stage')"
-      fill="none"
-      viewBox="0 0 24 24"
-      stroke="currentColor"
-    >
-      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
-    </svg>
-  </button>
-  <div [class.hidden]="!isAccordionOpen('stage')" class="mt-2 flex gap-2">
-    <div 
-      (click)="toggleSelection('stage', 'early')"
-      [class.bg-selectedBlue]="isSelected('stage', 'early')"
-      [class.text-white]="isSelected('stage', 'early')"
-      class="rounded-md border border-gray px-2 py-1 text-sm text-grayDark cursor-pointer transition-colors"
-    >
-      Early
-    </div>
-    <div 
-      (click)="toggleSelection('stage', 'late')"
-      [class.bg-selectedBlue]="isSelected('stage', 'late')"
-      [class.text-white]="isSelected('stage', 'late')"
-      class="rounded-md border border-gray px-2 py-1 text-sm text-grayDark cursor-pointer transition-colors"
-    >
-      Late
-    </div>
-    <div 
-      (click)="toggleSelection('stage', 'turnaround')"
-      [class.bg-selectedBlue]="isSelected('stage', 'turnaround')"
-      [class.text-white]="isSelected('stage', 'turnaround')"
-      class="rounded-md border border-gray px-2 py-1 text-sm text-grayDark cursor-pointer transition-colors"
-    >
-      Turnaround
+  <!-- Investment Stage -->
+  <div class="p-3">
+    <button (click)="toggleAccordion('stage')" class="flex w-full items-center justify-between">
+      <div class="text-sm font-semibold text-primary">Investment stage</div>
+      <svg
+        class="h-3 w-3 text-primary transition-transform"
+        [class.rotate-180]="!isAccordionOpen('stage')"
+        fill="none"
+        viewBox="0 0 24 24"
+        stroke="currentColor"
+      >
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+      </svg>
+    </button>
+    <div [class.hidden]="!isAccordionOpen('stage')" class="mt-2 flex gap-2">
+      <label class="relative">
+        <input
+          type="radio"
+          name="stage"
+          value="0"
+          [checked]="isSelected('stage', 0)"
+          (change)="selectOption('stage', 0)"
+          class="absolute h-0 w-0 opacity-0"
+        />
+        <div
+          [class.bg-selectedBlue]="isSelected('stage', 0)"
+          [class.text-white]="isSelected('stage', 0)"
+          class="cursor-pointer rounded-md border border-gray px-2 py-1 text-sm text-grayDark transition-colors"
+        >
+          Early
+        </div>
+      </label>
+      <label class="relative">
+        <input
+          type="radio"
+          name="stage"
+          value="1"
+          [checked]="isSelected('stage', 1)"
+          (change)="selectOption('stage', 1)"
+          class="absolute h-0 w-0 opacity-0"
+        />
+        <div
+          [class.bg-selectedBlue]="isSelected('stage', 1)"
+          [class.text-white]="isSelected('stage', 1)"
+          class="cursor-pointer rounded-md border border-gray px-2 py-1 text-sm text-grayDark transition-colors"
+        >
+          Late
+        </div>
+      </label>
+      <label class="relative">
+        <input
+          type="radio"
+          name="stage"
+          value="2"
+          [checked]="isSelected('stage', 2)"
+          (change)="selectOption('stage', 2)"
+          class="absolute h-0 w-0 opacity-0"
+        />
+        <div
+          [class.bg-selectedBlue]="isSelected('stage', 2)"
+          [class.text-white]="isSelected('stage', 2)"
+          class="cursor-pointer rounded-md border border-gray px-2 py-1 text-sm text-grayDark transition-colors"
+        >
+          Turnaround
+        </div>
+      </label>
     </div>
   </div>
-</div>
 </div>

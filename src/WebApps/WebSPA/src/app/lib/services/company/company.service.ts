@@ -1,7 +1,7 @@
-import { HttpClient } from '@angular/common/http';
+import { HttpClient ,HttpParams } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { environment } from '@env/environment';
-import { Company, Industry, Category } from '@lib/interfaces';
+import { Company, Industry, Category, CompanyFilter, CompanyResponse } from '@lib/interfaces';
 import { ApiResponse } from '@lib/interfaces/apiResponse';
 import { Observable } from 'rxjs';
 
@@ -51,5 +51,59 @@ export class CompanyService {
     return this.http.delete<ApiResponse<Company>>(
       `${environment.API_BASE_URL}/us/company/removeprofileimage/${companyId}`,
     );
+  }
+
+  filterCompanies(filter: CompanyFilter): Observable<CompanyResponse> {
+    let params = new HttpParams();
+
+    if (filter.categoryIds?.length) {
+      filter.categoryIds.forEach(id => {
+        params = params.append('categoryIds', id);
+      });
+    }
+    if (filter.userId) {
+      params = params.set('userId', filter.userId);
+    }
+    if (filter.industryIds?.length) {
+      filter.industryIds.forEach(id => {
+        params = params.append('industryIds', id);
+      });
+    }
+    if (filter.investmentStage != null) {
+      params = params.set('investmentStage', filter.investmentStage.toString());
+    }
+    if (filter.investmentSize != null) {
+      params = params.set('investmentSize', filter.investmentSize.toString());
+    }
+    if (filter.investmentPreference != null) {
+      params = params.set('investmentPreference', filter.investmentPreference.toString());
+    }
+    if (filter.searchQuery) {
+      params = params.set('searchQuery', filter.searchQuery);
+    }
+    if (filter.pageNumber != null) {
+      params = params.set('pageNumber', filter.pageNumber.toString());
+    }
+    if (filter.pageSize != null) {
+      params = params.set('pageSize', filter.pageSize.toString());
+    }
+    if (filter.sortBy) {
+      params = params.set('sortBy', filter.sortBy);
+    }
+    if (filter.onlyFavourites != null) {
+      params = params.set('onlyFavourites', filter.onlyFavourites.toString());
+    }
+
+    return this.http.get<CompanyResponse>(
+      `${environment.API_BASE_URL}/us/company/eco`,
+      { params }
+    );
+  }
+  favouriteCompany(companyId: string, userId: string, isFavourite: boolean): Observable<void> {
+    return this.http.post<void>(`${environment.API_BASE_URL}/us/company/favourite`, { companyId, userId, isFavourite });
+  }
+  JoinCompany(companyId: string, userId: string): Observable<void> {
+    const associatedUserType = 1;
+    return this.http.post<void>(`${environment.API_BASE_URL}/us/associatedUser`, { companyId, userId, associatedUserType });
   }
 }

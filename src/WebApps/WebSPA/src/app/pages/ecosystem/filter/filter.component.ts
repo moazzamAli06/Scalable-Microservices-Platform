@@ -1,19 +1,41 @@
-import { Component } from '@angular/core';
+import { Component, EventEmitter, Input, Output } from '@angular/core';
+import { FormsModule } from '@angular/forms';
+import { Industry, CompanyFilter, Category } from '@lib/interfaces';
+import { FloatLabelModule } from 'primeng/floatlabel';
+import { MultiSelectModule } from 'primeng/multiselect';
+import { SortingType } from '@lib/enums/network.enum';
+import { InvestmentPreference } from '@lib/enums/investment-preference.enum';
+import { InvestmentSize } from '@lib/enums/investment-size.enum';
+import { InvestmentStage } from '@lib/enums/investment-stage.enum';
 
 @Component({
   selector: 'app-filter',
   standalone: true,
-  imports: [],
-  templateUrl: './filter.component.html'
+  imports: [FormsModule, MultiSelectModule, FloatLabelModule],
+  templateUrl: './filter.component.html',
 })
 export class FilterComponent {
-  // Track open state for each accordion
+  @Output() filterChange = new EventEmitter<CompanyFilter>();
+  @Input() industries: Industry[] = [];
+  @Input() categories: Category[] = []; // Add categories input for dynamic category loading
+
+  selectedCategory: string[] = [];
+  selectedIndustries: string[] = [];
+  selectedOptions: {
+  preference: InvestmentPreference | null;
+  size: InvestmentSize | null;
+  stage: InvestmentStage | null;
+} = {
+  preference: null,
+  size: null,
+  stage: null
+};
   accordionStates: Record<string, boolean> = {
     category: true,
     industry: true,
     preference: true,
     size: true,
-    stage: true
+    stage: true,
   };
 
   toggleAccordion(section: string) {
@@ -23,24 +45,50 @@ export class FilterComponent {
   isAccordionOpen(section: string): boolean {
     return this.accordionStates[section];
   }
-// Track selections for each section
-selectedOptions: { [section: string]: string[] } = {
-  preference: [],
-  size: [],
-  stage: []
-};
 
-// Toggle selection state
-toggleSelection(section: string, option: string) {
-  if (this.selectedOptions[section].includes(option)) {
-    this.selectedOptions[section] = this.selectedOptions[section].filter(item => item !== option);
-  } else {
-    this.selectedOptions[section].push(option);
+  isSelected(section: keyof typeof this.selectedOptions, value: number): boolean {
+    return this.selectedOptions[section] === value;
   }
+
+  selectOption<K extends keyof typeof this.selectedOptions>(
+  section: K,
+  value: typeof this.selectedOptions[K]
+): void {
+  this.selectedOptions[section] = value;
+  this.emitFilter();
 }
 
-// Check if an option is selected
-isSelected(section: string, option: string): boolean {
-  return this.selectedOptions[section].includes(option);
-}
+  onCategoryChange(event: any) {
+    this.selectedCategory = event.value;
+    if (event.value.length) {
+      this.selectedCategory = event.value.map((x: { id: string }) => x.id);
+    }
+    this.emitFilter();
+  }
+
+  onIndustryChange(event: any) {
+    this.selectedIndustries = event.value;
+    if (event.value.length) {
+      this.selectedIndustries = event.value.map((x: { id: string }) => x.id);
+    }
+    ///this.selectedIndustries = Array.from(event.selectedOptions, (option: any) => option.value);
+    this.emitFilter();
+  }
+
+  private emitFilter() {
+    const filter: CompanyFilter = {
+      categoryIds: this.selectedCategory,
+      industryIds: this.selectedIndustries,
+      investmentStage: this.selectedOptions.stage,
+      investmentSize: this.selectedOptions.size,
+      investmentPreference: this.selectedOptions.preference,
+      searchQuery: null,
+      pageNumber: 1,
+      pageSize: 10,
+      sortBy: SortingType.AlphabeticAsc,
+      onlyFavourites: false,
+      userId: '',
+    };
+    this.filterChange.emit(filter);
+  }
 }
