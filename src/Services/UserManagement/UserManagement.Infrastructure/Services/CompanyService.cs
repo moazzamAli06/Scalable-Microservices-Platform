@@ -318,8 +318,8 @@ namespace UserManagement.Infrastructure.Services
                     WebsiteUrl = model.WebsiteUrl,
                     CreatedBy = model.UserId,
                     CreatedOn = DateTime.UtcNow,
-                    IsPublished = model.IsPublished,
-                    IsActive = model.IsActive,
+                    IsPublished = true,
+                    IsActive = true,
                     CompanyType = (UserManagement.Domain.Entities.CompanyType)model.CompanyType
                 };
                 await _context.Companies.AddAsync(company);
@@ -410,8 +410,8 @@ namespace UserManagement.Infrastructure.Services
                 company.CompanyType = model.CompanyType == Application.Common.Models.Company.CompanyType.Business ? Domain.Entities.CompanyType.Business : Domain.Entities.CompanyType.Holding;
                 company.ModifiedBy = model.UserId;
                 company.ModifiedOn = DateTime.UtcNow;
-                company.IsPublished = model.IsPublished;
-                company.IsActive = model.IsActive;
+                company.IsPublished = true;
+                company.IsActive = true;
                 company.InvestmentPreference = model.InvestmentPreference != null ? (UserManagement.Domain.Entities.InvestmentPreference)model.InvestmentPreference : null;
                 company.InvestmentSize = model.InvestmentSize != null ? (UserManagement.Domain.Entities.InvestmentSize)model.InvestmentSize : null;
                 company.InvestmentStage = model.InvestmentStage != null ? (UserManagement.Domain.Entities.InvestmentStage)model.InvestmentStage : null;

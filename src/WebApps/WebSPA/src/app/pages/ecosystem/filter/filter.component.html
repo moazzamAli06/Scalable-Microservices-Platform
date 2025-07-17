@@ -18,19 +18,17 @@
       </svg>
     </button>
     <div [class.hidden]="!isAccordionOpen('category')" class="mt-2">
-      
-      <p-floatLabel>
-              <p-multiSelect
-                [options]="categories"
-                [(ngModel)]="selectedCategory"
-                [maxSelectedLabels]="1000"
-                [filter]="true"
-                optionLabel="name"
-                (change)="onCategoryChange($event)"
-                display="chip"
-              />
-              <label for="float-label">Select category</label>
-            </p-floatLabel>
+      <p-floatLabel class="filters-multiselect">
+        <p-multiSelect
+          [options]="categories"
+          [maxSelectedLabels]="2"
+          [filter]="true"
+          optionLabel="name"
+          (onChange)="onCategoryChange($event)"
+          display="chip"
+        />
+        <!-- <label for="float-label">Select category</label> -->
+      </p-floatLabel>
     </div>
   </div>
 
@@ -49,18 +47,17 @@
       </svg>
     </button>
     <div [class.hidden]="!isAccordionOpen('industry')" class="mt-2">
-      <p-floatLabel>
-              <p-multiSelect
-                [options]="industries"
-                [(ngModel)]="selectedIndustries"
-                [maxSelectedLabels]="1000"
-                [filter]="true"
-                optionLabel="title"
-                (change)="onIndustryChange($event)"
-                display="chip"
-              />
-              <label for="float-label">Select industry</label>
-            </p-floatLabel>
+      <p-floatLabel class="filters-multiselect">
+        <p-multiSelect
+          [options]="industries"
+          [maxSelectedLabels]="2"
+          [filter]="true"
+          optionLabel="title"
+          (onChange)="onIndustryChange($event)"
+          display="chip"
+        />
+        <!-- <label for="float-label">Select industry</label> -->
+      </p-floatLabel>
     </div>
   </div>
 
@@ -83,34 +80,34 @@
         <input
           type="radio"
           name="preference"
-          value="investors"
-          [checked]="isSelected('preference', 'investors')"
-          (change)="selectOption('preference', 'investors')"
+          value="0"
+          [checked]="isSelected('preference', 0)"
+          (change)="selectOption('preference', 0)"
           class="absolute h-0 w-0 opacity-0"
         />
         <div
-          [class.bg-selectedBlue]="isSelected('preference', 'investors')"
-          [class.text-white]="isSelected('preference', 'investors')"
+          [class.bg-selectedBlue]="isSelected('preference', 0)"
+          [class.text-white]="isSelected('preference', 0)"
           class="cursor-pointer rounded-md border border-gray px-2 py-1 text-sm text-grayDark transition-colors"
         >
-          Investors
+          Venture capital cases
         </div>
       </label>
       <label class="relative">
         <input
           type="radio"
           name="preference"
-          value="partners"
-          [checked]="isSelected('preference', 'partners')"
-          (change)="selectOption('preference', 'partners')"
+          value="1"
+          [checked]="isSelected('preference', 1)"
+          (change)="selectOption('preference', 1)"
           class="absolute h-0 w-0 opacity-0"
         />
         <div
-          [class.bg-selectedBlue]="isSelected('preference', 'partners')"
-          [class.text-white]="isSelected('preference', 'partners')"
+          [class.bg-selectedBlue]="isSelected('preference', 1)"
+          [class.text-white]="isSelected('preference', 1)"
           class="cursor-pointer rounded-md border border-gray px-2 py-1 text-sm text-grayDark transition-colors"
         >
-          Business partners
+          Traditional cases
         </div>
       </label>
     </div>
@@ -135,51 +132,51 @@
         <input
           type="radio"
           name="size"
-          value="250k-500k"
-          [checked]="isSelected('size', '250k-500k')"
-          (change)="selectOption('size', '250k-500k')"
+          value="0"
+          [checked]="isSelected('size', 0)"
+          (change)="selectOption('size', 0)"
           class="absolute h-0 w-0 opacity-0"
         />
         <div
-          [class.bg-selectedBlue]="isSelected('size', '250k-500k')"
-          [class.text-white]="isSelected('size', '250k-500k')"
+          [class.bg-selectedBlue]="isSelected('size', 0)"
+          [class.text-white]="isSelected('size', 0)"
           class="cursor-pointer rounded-md border border-gray px-2 py-1 text-sm text-grayDark transition-colors"
         >
-          Upto $250k
+          Upto 250k
         </div>
       </label>
       <label class="relative">
         <input
           type="radio"
           name="size"
-          value="500k-1M"
-          [checked]="isSelected('size', '500k-1M')"
-          (change)="selectOption('size', '500k-1M')"
+          value="1"
+          [checked]="isSelected('size', 1)"
+          (change)="selectOption('size', 1)"
           class="absolute h-0 w-0 opacity-0"
         />
         <div
-          [class.bg-selectedBlue]="isSelected('size', '500k-1M')"
-          [class.text-white]="isSelected('size', '500k-1M')"
+          [class.bg-selectedBlue]="isSelected('size', 1)"
+          [class.text-white]="isSelected('size', 1)"
           class="cursor-pointer rounded-md border border-gray px-2 py-1 text-sm text-grayDark transition-colors"
         >
-          $500k – $1M
+          Above 1M
         </div>
       </label>
       <label class="relative">
         <input
           type="radio"
           name="size"
-          value="1M-5M"
-          [checked]="isSelected('size', '1M-5M')"
-          (change)="selectOption('size', '1M-5M')"
+          value="2"
+          [checked]="isSelected('size', 2)"
+          (change)="selectOption('size', 2)"
           class="absolute h-0 w-0 opacity-0"
         />
         <div
-          [class.bg-selectedBlue]="isSelected('size', '1M-5M')"
-          [class.text-white]="isSelected('size', '1M-5M')"
+          [class.bg-selectedBlue]="isSelected('size', 2)"
+          [class.text-white]="isSelected('size', 2)"
           class="cursor-pointer rounded-md border border-gray px-2 py-1 text-sm text-grayDark transition-colors"
         >
-          Above $1M
+          Below 1M
         </div>
       </label>
     </div>
@@ -204,14 +201,14 @@
         <input
           type="radio"
           name="stage"
-          value="early"
-          [checked]="isSelected('stage', 'early')"
-          (change)="selectOption('stage', 'early')"
+          value="0"
+          [checked]="isSelected('stage', 0)"
+          (change)="selectOption('stage', 0)"
           class="absolute h-0 w-0 opacity-0"
         />
         <div
-          [class.bg-selectedBlue]="isSelected('stage', 'early')"
-          [class.text-white]="isSelected('stage', 'early')"
+          [class.bg-selectedBlue]="isSelected('stage', 0)"
+          [class.text-white]="isSelected('stage', 0)"
           class="cursor-pointer rounded-md border border-gray px-2 py-1 text-sm text-grayDark transition-colors"
         >
           Early
@@ -221,14 +218,14 @@
         <input
           type="radio"
           name="stage"
-          value="late"
-          [checked]="isSelected('stage', 'late')"
-          (change)="selectOption('stage', 'late')"
+          value="1"
+          [checked]="isSelected('stage', 1)"
+          (change)="selectOption('stage', 1)"
           class="absolute h-0 w-0 opacity-0"
         />
         <div
-          [class.bg-selectedBlue]="isSelected('stage', 'late')"
-          [class.text-white]="isSelected('stage', 'late')"
+          [class.bg-selectedBlue]="isSelected('stage', 1)"
+          [class.text-white]="isSelected('stage', 1)"
           class="cursor-pointer rounded-md border border-gray px-2 py-1 text-sm text-grayDark transition-colors"
         >
           Late
@@ -238,14 +235,14 @@
         <input
           type="radio"
           name="stage"
-          value="turnaround"
-          [checked]="isSelected('stage', 'turnaround')"
-          (change)="selectOption('stage', 'turnaround')"
+          value="2"
+          [checked]="isSelected('stage', 2)"
+          (change)="selectOption('stage', 2)"
           class="absolute h-0 w-0 opacity-0"
         />
         <div
-          [class.bg-selectedBlue]="isSelected('stage', 'turnaround')"
-          [class.text-white]="isSelected('stage', 'turnaround')"
+          [class.bg-selectedBlue]="isSelected('stage', 2)"
+          [class.text-white]="isSelected('stage', 2)"
           class="cursor-pointer rounded-md border border-gray px-2 py-1 text-sm text-grayDark transition-colors"
         >
           Turnaround

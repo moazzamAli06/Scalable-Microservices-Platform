@@ -16,6 +16,10 @@ import { DropdownModule } from 'primeng/dropdown';
 import { debounceTime, distinctUntilChanged, Subject, switchMap, takeUntil, forkJoin, of } from 'rxjs';
 import { FilterComponent } from './filter/filter.component';
 import {  InvestmentPreferencePipe, InvestmentSizePipe,InvestmentStagePipe } from '@lib/pipes/associated-user-type.pipe';
+import { InvestmentPreference } from '@lib/enums/investment-preference.enum';
+import { InvestmentSize } from '@lib/enums/investment-size.enum';
+import { InvestmentStage } from '@lib/enums/investment-stage.enum';
+
 @Component({
   selector: 'app-user',
   standalone: true,
@@ -43,7 +47,7 @@ export class EcosystemComponent implements OnDestroy, OnInit {
     { name: 'Descending', code: SortingType.AlphabeticDesc },
     { name: 'Recent', code: SortingType.RecentlyAdded },
   ];
-
+  currentUserId: string;
   companies: Company[] = [];
   industries: Industry[] = [];
   categories: Category[] = [];
@@ -80,7 +84,10 @@ export class EcosystemComponent implements OnDestroy, OnInit {
     private _companyService: CompanyService,
     private _categoryService: CategoryService,
     private _errorHandler: ErrorHandlerService
-  ) {}
+  ) {
+    this.currentUserId = storage.getUserId();
+
+  }
 
   ngOnInit(): void {
     this.searchSubject
@@ -124,8 +131,8 @@ export class EcosystemComponent implements OnDestroy, OnInit {
       categoryIds: filter.categoryIds,
       industryIds: filter.industryIds,
       investmentStage: filter.investmentStage,
-      investmentSize: filter.investmentSize,
-      investmentPreference: filter.investmentPreference,
+    investmentSize: filter.investmentSize,
+    investmentPreference: filter.investmentPreference,
       pageNumber: 1,
       searchQuery: this.search
     };
