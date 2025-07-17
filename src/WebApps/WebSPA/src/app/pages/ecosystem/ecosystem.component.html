@@ -33,7 +33,7 @@
 </div>
 <div class="grid grid-cols-12 gap-3">
   <div class="col-span-3">
-    <app-filter></app-filter>
+    <app-filter [industries]="industries" [categories]="categories" (filterChange)="onFilterChange($event)"></app-filter>
   </div>
   <div class="col-span-9">
     <div class="w-ful flex flex-col gap-3">
@@ -41,15 +41,15 @@
         <div class="flex flex-row justify-between text-md text-borderGray">
           <div class="flex gap-10">
             <span
-              [ngClass]="{ active: networkType === searchType.Community }"
+              [ngClass]="{ active: selectedSearchType === searchType.EcoSystem }"
               class="cursor-pointer p-0"
-              (click)="toggleNetworkType(searchType.Community)"
+              (click)="toggleSearchType(searchType.EcoSystem)"
               >Eco system</span
             >
             <span
-              [ngClass]="{ active: networkType === searchType.Connections }"
+              [ngClass]="{ active: selectedSearchType === searchType.Favorites }"
               class="cursor-pointer p-0"
-              (click)="toggleNetworkType(searchType.Connections)"
+              (click)="toggleSearchType(searchType.Favorites)"
               >Favorites</span
             >
           </div>
@@ -72,7 +72,7 @@
         }@else{ @if(totalItems > 0){
         <div class="w-full">
           <div class="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-2">
-            @for (item of networkRecords; track $index) {
+            @for (item of companies; track $index) {
             <!-- Single Community -->
             <div class="rounded-md bg-lightBlueCardEcosystem p-3">
               <div class="flex flex-row items-center justify-between gap-2">
@@ -170,8 +170,7 @@
                 </div>
               </div>
               <div class="py-3 text-sm">
-                Our goal is to power a thriving entrepreneurial ecosystem in Aarhus, by uniting the local community and
-                creating an entrepreneurial revolution. We encourage everyone with an entrepreneurial soul to join.
+                {{ item.description }}
               </div>
               <!-- Details grid -->
               <div class="grid grid-cols-12 gap-1">
@@ -180,7 +179,7 @@
                   <p class="text-xs font-semibold">Industry:</p>
                 </div>
                 <div class="col-span-8">
-                  <p class="text-sm">{{ item.industry || 'Fintech' }}</p>
+                  <p class="text-sm">{{ item.companyIndustries.join(', ')  }}</p>
                 </div>
 
                 <!-- Stage -->
@@ -188,7 +187,7 @@
                   <p class="text-xs font-semibold">Stage:</p>
                 </div>
                 <div class="col-span-8">
-                  <p class="text-sm">{{ item.stage || 'Early' }}</p>
+                  <p class="text-sm">{{ item.investmentStage | investmentStage }}</p>
                 </div>
 
                 <!-- Preference -->
@@ -196,7 +195,7 @@
                   <p class="text-xs font-semibold">Preference:</p>
                 </div>
                 <div class="col-span-8">
-                  <p class="text-sm">{{ item.preference || 'Venture capital cases' }}</p>
+                  <p class="text-sm">{{ item.investmentPreference | investmentPreference }}</p>
                 </div>
 
                 <!-- Investment size -->
@@ -204,7 +203,7 @@
                   <p class="text-xs font-semibold">Investment size:</p>
                 </div>
                 <div class="col-span-8">
-                  <p class="text-sm">{{ item.investmentSize || '$500k – $1M' }}</p>
+                  <p class="text-sm">{{ item.investmentSize | investmentSize }}</p>
                 </div>
               </div>
               <div class="mb-2 mt-3 flex justify-end align-middle gap-2">

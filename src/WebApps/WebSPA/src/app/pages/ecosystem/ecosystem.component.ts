@@ -6,16 +6,16 @@ import { ButtonComponent } from '@lib/components/shared/button/button.component'
 import { CardComponent } from '@lib/components/shared/card/card.component';
 import { PaginationComponent } from '@lib/components/shared/pagination/pagination.component';
 import { SkeletonLoaderComponent } from '@lib/components/shared/skeleton-loader/skeleton-loader.component';
-import { SearchType, SortingType } from '@lib/enums/network.enum';
-import { UserRole } from '@lib/enums/user-role.enum';
-import { NetworkItem, NetworkPayload } from '@lib/interfaces';
-import { ErrorHandlerService, NetworkService } from '@lib/services';
+import { EcoSearchType } from '@lib/enums/eco.enum';
+import { SortingType } from '@lib/enums/network.enum';
+import { CompanyService, ErrorHandlerService, CategoryService } from '@lib/services';
+import { CompanyFilter, Company, Industry, Category } from '@lib/interfaces';
 import { common, storage } from '@lib/utils';
 import { TranslateModule } from '@ngx-translate/core';
 import { DropdownModule } from 'primeng/dropdown';
-import { debounceTime, distinctUntilChanged, Subject, switchMap, takeUntil } from 'rxjs';
+import { debounceTime, distinctUntilChanged, Subject, switchMap, takeUntil, forkJoin, of } from 'rxjs';
 import { FilterComponent } from './filter/filter.component';
-
+import {  InvestmentPreferencePipe, InvestmentSizePipe,InvestmentStagePipe } from '@lib/pipes/associated-user-type.pipe';
 @Component({
   selector: 'app-user',
   standalone: true,
@@ -30,132 +30,215 @@ import { FilterComponent } from './filter/filter.component';
     DropdownModule,
     SkeletonLoaderComponent,
     FilterComponent,
+    InvestmentPreferencePipe,
+    InvestmentSizePipe,
+    InvestmentStagePipe
   ],
   templateUrl: './ecosystem.component.html',
   styleUrl: './ecosystem.component.css',
 })
 export class EcosystemComponent implements OnDestroy, OnInit {
   sortingOptions = [
-    { name: 'Descending', code: SortingType.AlphabeticDesc },
     { name: 'Ascending', code: SortingType.AlphabeticAsc },
+    { name: 'Descending', code: SortingType.AlphabeticDesc },
     { name: 'Recent', code: SortingType.RecentlyAdded },
   ];
-  
+
+  companies: Company[] = [];
+  industries: Industry[] = [];
+  categories: Category[] = [];
   isLoading = true;
-  searchType = SearchType;
   selectedSort = this.sortingOptions[0];
-  networkType = SearchType.Community;
+  searchType = EcoSearchType;
+  selectedSearchType = EcoSearchType.EcoSystem;
   search = '';
-  networkRecords: any[] = []; // Using any[] to avoid type errors
   currentPage = 1;
   itemsPerPage = 10;
   totalItems = 0;
   totalPages = Math.ceil(this.totalItems / this.itemsPerPage);
   userRole = storage.getUserRole();
   commonUtils = common;
-  
+
+  filter: CompanyFilter = {
+    categoryIds: [],
+    userId: storage.getUserId() || '',
+    industryIds: [],
+    investmentStage: null,
+    investmentSize: null,
+    investmentPreference: null,
+    searchQuery: null,
+    pageNumber: this.currentPage,
+    pageSize: this.itemsPerPage,
+    sortBy: SortingType.AlphabeticAsc,
+    onlyFavourites: false
+  };
+
   private destroy$ = new Subject<void>();
-  private searchSubject = new Subject<NetworkPayload>();
+  private searchSubject = new Subject<CompanyFilter>();
 
   constructor(
-    private _networkService: NetworkService,
+    private _companyService: CompanyService,
+    private _categoryService: CategoryService,
     private _errorHandler: ErrorHandlerService
   ) {}
 
   ngOnInit(): void {
-    if (this.userRole === UserRole.Advisor) {
-      this.networkType = SearchType.Entrepreneur;
-    }
-    
     this.searchSubject
       .pipe(
         debounceTime(300),
         distinctUntilChanged(),
         switchMap(query => {
           this.isLoading = true;
-          this.search = query.query || '';
-          return this._networkService.getNetwork(this.getPayload());
+          this.filter = { ...this.filter, ...query };
+          return this._companyService.filterCompanies(this.filter);
         }),
         takeUntil(this.destroy$),
       )
       .subscribe({
         next: response => {
-          if (response.success) {
-            this.networkRecords = response.data.data.map((item: NetworkItem) => ({
+          if (response) {
+            this.totalItems = response.totalRecords;
+            this.currentPage = response.pageNumber;
+            this.totalPages = Math.ceil(this.totalItems / this.itemsPerPage);
+            this.companies = response.data.map((item: Company) => ({
               ...item,
-              isFavorite: false, // Initialize favorite property
-              isPendingApproval: false // Initialize pending approval property
+              // isFavorite: item.isFavorite ?? false,
+              // isPendingApproval: item.isPendingApproval ?? false
             }));
-            this.totalItems = response.data.totalRecords;
-            this.currentPage = response.data.pageNumber;
+          }
+          this.isLoading = false;
+        },
+        error: err => {
+          this.isLoading = false;
+          this.companies = [];
+          this._errorHandler.showMessage({ severity: 'error', summary: 'Error', detail: err.message });
+        },
+      });
+
+    this.getIndustriesCategoriesAndCompanies();
+  }
+
+  onFilterChange(filter: CompanyFilter): void {
+    this.filter = {
+      ...this.filter,
+      categoryIds: filter.categoryIds,
+      industryIds: filter.industryIds,
+      investmentStage: filter.investmentStage,
+      investmentSize: filter.investmentSize,
+      investmentPreference: filter.investmentPreference,
+      pageNumber: 1,
+      searchQuery: this.search
+    };
+    this.currentPage = 1;
+    this.getCompanies();
+  }
+
+  getIndustriesCategoriesAndCompanies(): void {
+    this.isLoading = true;
+    forkJoin({
+      industries: this._companyService.getIndustries(),
+      categories: this._categoryService.getCategories()
+    })
+      .pipe(
+        takeUntil(this.destroy$),
+        switchMap(({ industries, categories }) => {
+          this.industries = industries.data.sort((a, b) =>
+            a.title.localeCompare(b.title)
+          );
+          this.categories = categories.data.sort((a, b) =>
+            a.name.localeCompare(b.name)
+          );
+          return this.companies.length < 1
+            ? this._companyService.filterCompanies(this.filter)
+            : of({ data: this.companies, totalRecords: this.totalItems, pageNumber: this.currentPage });
+        })
+      )
+      .subscribe({
+        next: response => {
+          if (response) {
+            this.companies = response.data.map((item: Company) => ({
+              ...item,
+              // isFavorite: item.isFavorite ?? false,
+              // isPendingApproval: item.isPendingApproval ?? false
+            }));
+            this.totalItems = response.totalRecords;
+            this.currentPage = response.pageNumber;
             this.totalPages = Math.ceil(this.totalItems / this.itemsPerPage);
           }
           this.isLoading = false;
         },
         error: err => {
           this.isLoading = false;
-          this.networkRecords = [];
-          this._errorHandler.showMessage({ severity: 'error', summary: '', detail: err.message });
-        },
+          this._errorHandler.showMessage({ severity: 'error', summary: 'Error', detail: err.message });
+        }
       });
-      
-    this.getNetworks();
   }
 
-  getNetworks(): void {
-    this.searchSubject.next(this.getPayload());
-  }
-
-  private getPayload(): NetworkPayload {
-    return {
-      userId: storage.getUserId(),
-      pageNumber: this.currentPage,
-      pageSize: this.itemsPerPage,
-      query: this.search,
-      searchType: this.networkType,
-      orderType: this.selectedSort.code,
-    };
+  getCompanies(): void {
+    this.searchSubject.next(this.filter);
   }
 
   onPageChange(page: number): void {
     this.currentPage = page;
-    this.getNetworks();
+    this.filter.pageNumber = page;
+    this.getCompanies();
   }
 
   onSearch(): void {
-    this.getNetworks();
+    this.filter.searchQuery = this.search;
+    this.currentPage = 1;
+    this.filter.pageNumber = 1;
+    this.getCompanies();
   }
 
-  toggleNetworkType(type: SearchType): void {
+  toggleSearchType(type: EcoSearchType): void {
     this.isLoading = true;
     this.currentPage = 1;
     this.search = '';
-    this.networkType = type;
-    this.getNetworks();
+    this.selectedSearchType = type;
+    this.filter = {
+      ...this.filter,
+      onlyFavourites: type === EcoSearchType.Favorites,
+      pageNumber: 1,
+      searchQuery: ''
+    };
+    this.getCompanies();
   }
 
- onSort(event: any): void {
+  onSort(event: any): void {
     this.selectedSort = event.value;
-    this.searchSubject.next(this.getPayload());
-    this.getNetworks();
+    this.filter.sortBy = event.value.code;
+    this.getCompanies();
   }
+
   onSearchInput(event: Event): void {
     const input = (event.target as HTMLInputElement).value.trim();
     this.search = input;
-    this.searchSubject.next(this.getPayload());
+    this.filter.searchQuery = input;
+    this.currentPage = 1;
+    this.filter.pageNumber = 1;
+    this.getCompanies();
   }
 
-  favourite(userId: string): void {
-  this.networkRecords = this.networkRecords.map((item: any) => {
-    if (item.id === userId) {
-      return {
-        ...item,
-        isFavorite: !item.isFavorite
-      };
-    }
-    return item;
-  });
-}
+  // favourite(userId: string): void {
+  //   const company = this.companies.find(item => item.id === userId);
+  //   if (company) {
+  //     const newFavoriteStatus = !company.isFavorite;
+  //     this._companyService.favouriteCompany(userId, newFavoriteStatus).subscribe({
+  //       next: () => {
+  //         this.companies = this.companies.map((item: Company) => {
+  //           if (item.id === userId) {
+  //             return { ...item, isFavorite: newFavoriteStatus };
+  //           }
+  //           return item;
+  //         });
+  //       },
+  //       error: err => {
+  //         this._errorHandler.showMessage({ severity: 'error', summary: 'Error', detail: 'Failed to update favorite status' });
+  //       }
+  //     });
+  //   }
+  // }
 
   ngOnDestroy(): void {
     this.destroy$.next();

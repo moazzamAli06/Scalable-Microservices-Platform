@@ -42,4 +42,5 @@ namespace UserManagement.Application.Common.Models.Response.Company
         public ICollection<CompanyCategoryDto>? CompanyCategories { get; set; }
         public virtual ICollection<CompanyClaimRequestDto> ClaimRequests { get; set; }
     }
+
 }
