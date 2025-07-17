@@ -1,0 +1,12 @@
+/* In your component's CSS file */
+:host ::ng-deep .p-dropdown {
+  font-size: 0.875rem !important; /* 12px */
+}
+
+:host ::ng-deep .p-dropdown .p-dropdown-label {
+  font-size: 0.875rem !important;
+}
+
+:host ::ng-deep .p-dropdown-panel .p-dropdown-item {
+  font-size: 0.875rem !important;
+}
