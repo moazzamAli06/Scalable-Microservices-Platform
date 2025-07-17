@@ -1,5 +1,5 @@
 export enum InvestmentStage {
-  Early,
-  Late,
-  Turnaround
+  Early = 1,
+  Late = 2,
+  Turnaround = 3
 }
