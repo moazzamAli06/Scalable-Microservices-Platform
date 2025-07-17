@@ -18,19 +18,17 @@
       </svg>
     </button>
     <div [class.hidden]="!isAccordionOpen('category')" class="mt-2">
-      
-      <p-floatLabel>
-              <p-multiSelect
-                [options]="categories"
-                [(ngModel)]="selectedCategory"
-                [maxSelectedLabels]="1000"
-                [filter]="true"
-                optionLabel="name"
-                (change)="onCategoryChange($event)"
-                display="chip"
-              />
-              <label for="float-label">Select category</label>
-            </p-floatLabel>
+      <p-floatLabel class="filters-multiselect">
+        <p-multiSelect
+          [options]="categories"
+          [maxSelectedLabels]="2"
+          [filter]="true"
+          optionLabel="name"
+          (onChange)="onCategoryChange($event)"
+          display="chip"
+        />
+        <!-- <label for="float-label">Select category</label> -->
+      </p-floatLabel>
     </div>
   </div>
 
@@ -49,18 +47,17 @@
       </svg>
     </button>
     <div [class.hidden]="!isAccordionOpen('industry')" class="mt-2">
-      <p-floatLabel>
-              <p-multiSelect
-                [options]="industries"
-                [(ngModel)]="selectedIndustries"
-                [maxSelectedLabels]="1000"
-                [filter]="true"
-                optionLabel="title"
-                (change)="onIndustryChange($event)"
-                display="chip"
-              />
-              <label for="float-label">Select industry</label>
-            </p-floatLabel>
+      <p-floatLabel class="filters-multiselect">
+        <p-multiSelect
+          [options]="industries"
+          [maxSelectedLabels]="2"
+          [filter]="true"
+          optionLabel="title"
+          (onChange)="onIndustryChange($event)"
+          display="chip"
+        />
+        <!-- <label for="float-label">Select industry</label> -->
+      </p-floatLabel>
     </div>
   </div>
 

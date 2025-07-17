@@ -12,7 +12,7 @@ import { InvestmentStage } from '@lib/enums/investment-stage.enum';
   selector: 'app-filter',
   standalone: true,
   imports: [FormsModule, MultiSelectModule, FloatLabelModule],
-  templateUrl: './filter.component.html'
+  templateUrl: './filter.component.html',
 })
 export class FilterComponent {
   @Output() filterChange = new EventEmitter<CompanyFilter>();
@@ -35,7 +35,7 @@ export class FilterComponent {
     industry: true,
     preference: true,
     size: true,
-    stage: true
+    stage: true,
   };
 
   toggleAccordion(section: string) {
@@ -59,15 +59,15 @@ export class FilterComponent {
 }
 
   onCategoryChange(event: any) {
-    this.selectedCategory = event.target.value;
+    this.selectedCategory = event.value;
     if (event.value.length) {
-          this.selectedCategory = event.value.map((x: { id: string }) => x.id);
-        }
+      this.selectedCategory = event.value.map((x: { id: string }) => x.id);
+    }
     this.emitFilter();
   }
-  
+
   onIndustryChange(event: any) {
-    this.selectedIndustries = Array.from(event.target.selectedOptions, (option: any) => option.value);
+    this.selectedIndustries = Array.from(event.selectedOptions, (option: any) => option.value);
     this.emitFilter();
   }
 
@@ -83,7 +83,7 @@ export class FilterComponent {
       pageSize: 10,
       sortBy: SortingType.AlphabeticAsc,
       onlyFavourites: false,
-      userId: ''
+      userId: '',
     };
     this.filterChange.emit(filter);
   }
