@@ -23,18 +23,18 @@ import { debounceTime, distinctUntilChanged, of, Subject, switchMap, takeUntil, 
 
 // Enum values as objects for display
 const INVESTMENT_STAGES = [
-  { value: 0, label: 'Early Stage' },
-  { value: 1, label: 'Late Stage' },
-  { value: 2, label: 'Turnaround' }
+  { value: 1, label: 'Early Stage' },
+  { value: 2, label: 'Late Stage' },
+  { value: 3, label: 'Turnaround' }
 ];
 const INVESTMENT_SIZES = [
-  { value: 0, label: 'Up to 250k' },
-  { value: 1, label: 'Above 1M' },
-  { value: 2, label: 'Below 1M' }
+  { value: 1, label: 'Up to 250k' },
+  { value: 2, label: 'Above 1M' },
+  { value: 3, label: 'Below 1M' }
 ];
 const INVESTMENT_PREFERENCES = [
-  { value: 0, label: 'Venture Capital Cases' },
-  { value: 1, label: 'Traditional Cases' }
+  { value: 1, label: 'Venture Capital Cases' },
+  { value: 2, label: 'Traditional Cases' }
 ];
 
 @Component({
@@ -197,9 +197,9 @@ getIndustriesCategoriesAndCompany(): void {
       userId: storage.getUserId(),
       companyIndustries: this.getSelectedCompanyIndustries(),
       companyCategories: this.getSelectedCompanyCategories(),
-      investmentStage: this.businessForm.value.investmentStage ? this.businessForm.value.investmentStage: null,
-      investmentSize: this.businessForm.value.investmentSize ? this.businessForm.value.investmentSize: null,
-      investmentPreference: this.businessForm.value.investmentPreference ? this.businessForm.value.investmentPreference: null,
+      investmentStage: this.businessForm.value.investmentStage,
+      investmentSize: this.businessForm.value.investmentSize,
+      investmentPreference: this.businessForm.value.investmentPreference,
     };
     /* const selectedServices =
       formData.services.length > 0 ? formData.services.map((service: { id: string }) => service.id) : []; 

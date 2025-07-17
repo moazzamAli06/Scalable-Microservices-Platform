@@ -106,4 +106,7 @@ export class CompanyService {
     const associatedUserType = 1;
     return this.http.post<void>(`${environment.API_BASE_URL}/us/associatedUser`, { companyId, userId, associatedUserType });
   }
+  RemoveCompany(companyId: string): Observable<ApiResponse<boolean>> {
+    return this.http.delete<ApiResponse<boolean>>(`${environment.API_BASE_URL}/us/company/${companyId}`);
+  }
 }
