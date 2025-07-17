@@ -80,14 +80,14 @@
         <input
           type="radio"
           name="preference"
-          value="0"
-          [checked]="isSelected('preference', 0)"
-          (change)="selectOption('preference', 0)"
+          value="1"
+          [checked]="isSelected('preference', 1)"
+          (change)="selectOption('preference', 1)"
           class="absolute h-0 w-0 opacity-0"
         />
         <div
-          [class.bg-selectedBlue]="isSelected('preference', 0)"
-          [class.text-white]="isSelected('preference', 0)"
+          [class.bg-selectedBlue]="isSelected('preference', 1)"
+          [class.text-white]="isSelected('preference', 1)"
           class="cursor-pointer rounded-md border border-gray px-2 py-1 text-sm text-grayDark transition-colors"
         >
           Venture capital cases
@@ -97,14 +97,14 @@
         <input
           type="radio"
           name="preference"
-          value="1"
-          [checked]="isSelected('preference', 1)"
-          (change)="selectOption('preference', 1)"
+          value="2"
+          [checked]="isSelected('preference', 2)"
+          (change)="selectOption('preference', 2)"
           class="absolute h-0 w-0 opacity-0"
         />
         <div
-          [class.bg-selectedBlue]="isSelected('preference', 1)"
-          [class.text-white]="isSelected('preference', 1)"
+          [class.bg-selectedBlue]="isSelected('preference', 2)"
+          [class.text-white]="isSelected('preference', 2)"
           class="cursor-pointer rounded-md border border-gray px-2 py-1 text-sm text-grayDark transition-colors"
         >
           Traditional cases
@@ -132,23 +132,6 @@
         <input
           type="radio"
           name="size"
-          value="0"
-          [checked]="isSelected('size', 0)"
-          (change)="selectOption('size', 0)"
-          class="absolute h-0 w-0 opacity-0"
-        />
-        <div
-          [class.bg-selectedBlue]="isSelected('size', 0)"
-          [class.text-white]="isSelected('size', 0)"
-          class="cursor-pointer rounded-md border border-gray px-2 py-1 text-sm text-grayDark transition-colors"
-        >
-          Upto 250k
-        </div>
-      </label>
-      <label class="relative">
-        <input
-          type="radio"
-          name="size"
           value="1"
           [checked]="isSelected('size', 1)"
           (change)="selectOption('size', 1)"
@@ -159,7 +142,7 @@
           [class.text-white]="isSelected('size', 1)"
           class="cursor-pointer rounded-md border border-gray px-2 py-1 text-sm text-grayDark transition-colors"
         >
-          Above 1M
+          Upto 250k
         </div>
       </label>
       <label class="relative">
@@ -174,6 +157,23 @@
         <div
           [class.bg-selectedBlue]="isSelected('size', 2)"
           [class.text-white]="isSelected('size', 2)"
+          class="cursor-pointer rounded-md border border-gray px-2 py-1 text-sm text-grayDark transition-colors"
+        >
+          Above 1M
+        </div>
+      </label>
+      <label class="relative">
+        <input
+          type="radio"
+          name="size"
+          value="3"
+          [checked]="isSelected('size', 3)"
+          (change)="selectOption('size', 3)"
+          class="absolute h-0 w-0 opacity-0"
+        />
+        <div
+          [class.bg-selectedBlue]="isSelected('size', 3)"
+          [class.text-white]="isSelected('size', 3)"
           class="cursor-pointer rounded-md border border-gray px-2 py-1 text-sm text-grayDark transition-colors"
         >
           Below 1M
@@ -201,23 +201,6 @@
         <input
           type="radio"
           name="stage"
-          value="0"
-          [checked]="isSelected('stage', 0)"
-          (change)="selectOption('stage', 0)"
-          class="absolute h-0 w-0 opacity-0"
-        />
-        <div
-          [class.bg-selectedBlue]="isSelected('stage', 0)"
-          [class.text-white]="isSelected('stage', 0)"
-          class="cursor-pointer rounded-md border border-gray px-2 py-1 text-sm text-grayDark transition-colors"
-        >
-          Early
-        </div>
-      </label>
-      <label class="relative">
-        <input
-          type="radio"
-          name="stage"
           value="1"
           [checked]="isSelected('stage', 1)"
           (change)="selectOption('stage', 1)"
@@ -228,7 +211,7 @@
           [class.text-white]="isSelected('stage', 1)"
           class="cursor-pointer rounded-md border border-gray px-2 py-1 text-sm text-grayDark transition-colors"
         >
-          Late
+          Early
         </div>
       </label>
       <label class="relative">
@@ -243,6 +226,23 @@
         <div
           [class.bg-selectedBlue]="isSelected('stage', 2)"
           [class.text-white]="isSelected('stage', 2)"
+          class="cursor-pointer rounded-md border border-gray px-2 py-1 text-sm text-grayDark transition-colors"
+        >
+          Late
+        </div>
+      </label>
+      <label class="relative">
+        <input
+          type="radio"
+          name="stage"
+          value="3"
+          [checked]="isSelected('stage', 3)"
+          (change)="selectOption('stage', 3)"
+          class="absolute h-0 w-0 opacity-0"
+        />
+        <div
+          [class.bg-selectedBlue]="isSelected('stage', 3)"
+          [class.text-white]="isSelected('stage', 3)"
           class="cursor-pointer rounded-md border border-gray px-2 py-1 text-sm text-grayDark transition-colors"
         >
           Turnaround
