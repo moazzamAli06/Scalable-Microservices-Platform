@@ -81,6 +81,7 @@ namespace UserManagement.Infrastructure.Services
                 var searchTerm = request.SearchQuery.ToLower();
                 query = query.Where(c =>
                     c.Name.ToLower().Contains(searchTerm) ||
+                    c.CvrNumber == searchTerm ||
                     //c.Description.ToLower().Contains(searchTerm) ||
                     //c.Address.ToLower().Contains(searchTerm) ||
                     c.City.ToLower().Contains(searchTerm) ||
