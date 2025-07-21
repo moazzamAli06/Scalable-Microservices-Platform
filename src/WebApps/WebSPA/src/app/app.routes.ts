@@ -13,11 +13,6 @@ export const routes: Routes = [
     canMatch: [authGuard()],
   }, */
   {
-    path: 'users/:username',
-    loadChildren: async () => (await import('@pages/user')).routes,
-    canMatch: [authGuard()],
-  },
-  {
     path: 'settings',
     loadChildren: async () => (await import('@pages/settings')).routes,
     canMatch: [authGuard()],
@@ -29,9 +24,33 @@ export const routes: Routes = [
     canMatch: [authGuard()],
   },
   {
+    path: 'ecosystem',
+    title: 'Ecosystem',
+    loadComponent: async () => (await import('@pages/ecosystem/ecosystem.component')).EcosystemComponent,
+    canMatch: [authGuard()],
+  },
+  {
     path: 'welcome',
     title: 'Welcome',
     loadComponent: async () => (await import('@pages/welcome/welcome.component')).WelcomeComponent,
+    canMatch: [authGuard()],
+  },
+  {
+    path: 'super-admin',
+    title: 'Super Admin Dashboard',
+    loadComponent: async () => (await import('@pages/super-admin/dashboard/dashboard.component')).DashboardComponent,
+    canMatch: [authGuard()],
+  },
+  {
+    path: 'super-admin/broadcast',
+    title: 'Super Admin Broadcast',
+    loadComponent: async () => (await import('@pages/super-admin/broadcast/broadcast.component')).BroadcastComponent,
+    canMatch: [authGuard()],
+  },
+   {
+    path: 'super-admin/user',
+    title: 'Super Admin User',
+    loadComponent: async () => (await import('@pages/super-admin/user/user.component')).UserComponent,
     canMatch: [authGuard()],
   },
   {

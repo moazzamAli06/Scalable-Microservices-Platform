@@ -4,7 +4,7 @@
       type="search"
       name="search"
       id="search"
-      [placeholder]="'auth.profile.network.searchPlaceholder' | translate"
+      [placeholder]="'profile.network.searchPlaceholder' | translate"
       [value]="search"
       (input)="onSearchInput($event)"
       class="peer block flex-1 appearance-none border-0 p-0 text-dark placeholder:text-gray focus:border-transparent focus:outline-none focus:ring-0 sm:text-sm sm:leading-6 md:text-base"
@@ -44,20 +44,20 @@
               [ngClass]="{ active: networkType === searchType.Entrepreneur }"
               class="cursor-pointer p-0"
               (click)="toggleNetworkType(searchType.Entrepreneur)"
-              >{{ 'auth.profile.network.myEntrepreneur' | translate }}</span
+              >{{ 'profile.network.myEntrepreneur' | translate }}</span
             >
             }
             <span
               [ngClass]="{ active: networkType === searchType.Community }"
               class="cursor-pointer p-0"
               (click)="toggleNetworkType(searchType.Community)"
-              >{{ 'auth.profile.network.community' | translate }}</span
+              >{{ 'profile.network.community' | translate }}</span
             >
             <span
               [ngClass]="{ active: networkType === searchType.Connections }"
               class="cursor-pointer p-0"
               (click)="toggleNetworkType(searchType.Connections)"
-              >{{ 'auth.profile.network.myNetwork' | translate }}</span
+              >{{ 'profile.network.myNetwork' | translate }}</span
             >
           </div>
           <div class="flex gap-3">
@@ -125,7 +125,7 @@
                   </app-button>
 
                   } @case (1) {
-                  <!-- [text]="'auth.profile.network.chatBtn' | translate" -->
+                  <!-- [text]="'profile.network.chatBtn' | translate" -->
                   <app-button
                     [type]="'button'"
                     (click)="openChat(item)"
@@ -210,7 +210,7 @@
                     </button>
                   </div>
                   } } }@else {
-                  <!-- [text]="'auth.profile.network.chatBtn' | translate" -->
+                  <!-- [text]="'profile.network.chatBtn' | translate" -->
                   <app-button
                     [type]="'button'"
                     [dataCy]="'signup-button'"

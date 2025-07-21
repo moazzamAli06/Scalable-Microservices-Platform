@@ -1,0 +1,46 @@
+﻿using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+using UserManagement.Application.Common.Models.AssociatedUser;
+using UserManagement.Application.Common.Models.Claim;
+using UserManagement.Application.Common.Models.CompanyCategory;
+using UserManagement.Application.Common.Models.CompanyFavourite;
+
+namespace UserManagement.Application.Common.Models.Response.Company
+{
+    public class CompanyFilterResponse
+    {
+        public Guid Id { get; set; }
+        public Guid? OwnerId { get; set; }
+        public string Name { get; set; }
+        public string CvrNumber { get; set; }
+        public string? Email { get; set; }
+        public string? PhoneNumber { get; set; }
+        public string? ImageUrl { get; set; }
+        public string? Position { get; set; }
+        public string? Description { get; set; }
+        public string? Address { get; set; }
+        public string? Zipcode { get; set; }
+        public string? City { get; set; }
+        public string? Country { get; set; }
+        public string? WebsiteUrl { get; set; }
+        public bool IsActive { get; set; }
+        public bool IsPublished { get; set; }
+        public bool IsUserAssociated { get; set; }
+        public bool IsFavourite { get; set; }
+        public DateTimeOffset? CreatedOn { get; set; }
+        public UserManagement.Application.Common.Models.Company.InvestmentStage? InvestmentStage { get; set; }
+        public UserManagement.Application.Common.Models.Company.InvestmentSize? InvestmentSize { get; set; }
+        public UserManagement.Application.Common.Models.Company.InvestmentPreference? InvestmentPreference { get; set; }
+        public bool IsCompanyAlreadyClaimedByUser { get; set; }
+        public UserManagement.Application.Common.Models.Company.CompanyType? CompanyType { get; set; }
+        //public ICollection<CompanyServiceDto> CompanySerivces { get; set; }
+        public virtual ICollection<AssociatedUserDto> AssociatedUsers { get; set; }
+        public List<string> CompanyIndustries { get; set; }
+        public List<string> CompanyCategories { get; set; }
+        public virtual ICollection<CompanyClaimRequestDto>? ClaimRequests { get; set; }
+        public virtual ICollection<CompanyFavouriteDto>? CompanyFavourites { get; set; }
+    }
+}

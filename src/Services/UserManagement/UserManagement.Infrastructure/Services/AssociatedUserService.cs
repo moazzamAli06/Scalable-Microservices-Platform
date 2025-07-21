@@ -28,7 +28,7 @@ namespace UserManagement.Infrastructure.Services
             _mapper = mapper;
             _logger = logger;
         }
-
+ 
         public async Task<ApiResponse<bool>> AddAssociatedUserAsync(AssociatedUserDto dto)
         {
             try

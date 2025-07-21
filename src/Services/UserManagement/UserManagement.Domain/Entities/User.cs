@@ -31,6 +31,8 @@ namespace UserManagement.Domain.Entities
         public virtual ICollection<Company> Companies { get; set; }
         public virtual ICollection<UserInterest> UserInterests { get; set; }
         public virtual ICollection<BusinessPartnerRequest> BusinessPartnerRequests { get; set; }
+        public virtual ICollection<CompanyClaimRequest> ClaimRequests { get; set; }
+        public virtual ICollection<CompanyFavourite> CompanyFavourites { get; set; }
     }
 
     public enum Visibility

@@ -24,7 +24,10 @@ namespace UserManagement.Infrastructure.Extensions
             services.AddHttpClient<ICvrService, CvrService>();
             services.AddScoped<IAssociatedUserService, AssociatedUserService>();
             services.AddScoped<IBroadcastMessageService, BroadcastMessageService>();
+            services.AddScoped<ICompanyClaimRequestService, CompanyClaimRequestService>();
             services.AddScoped<IGroupService, GroupService>();
+            services.AddScoped<ICategoryService, CategoryService>();
+            services.AddScoped<ICompanyCategoryService, CompanyCategoryService>();
             services.AddScoped<IIndustryService, IndustryService>();
             services.AddScoped<ICompanyService, CompanyService>();
             services.AddScoped<IServiceService, ServiceService>();
@@ -32,6 +35,7 @@ namespace UserManagement.Infrastructure.Extensions
             services.AddScoped<IUserInterestService, UserInterestService>();
             services.AddScoped<IBusinessPartnerRequestService, BusinessPartnerRequestService>();
             services.AddScoped<IStorageManagerService, DigitalOceanSpaceService>();
+            services.AddScoped<ICompanyFavouriteService, CompanyFavouriteService>();
             services.AddTransient<IdentityUserOnboardedIntegrationEventHandler>();
             services.AddTransient<IUserManagementIntegrationEventService, UserManagementIntegrationEventService>();
             //services.AddScoped<IMailManagerService, SmtpService>();

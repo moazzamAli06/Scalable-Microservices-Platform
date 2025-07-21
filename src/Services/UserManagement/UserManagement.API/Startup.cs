@@ -69,9 +69,6 @@ namespace UserManagement.API
             // Configuring services
             services.ConfigureService();
 
-            // Configuring Services
-            //services.ConfigureGrpc(Configuration);
-
             // Configuring HTTP context
             services.AddHttpContextAccessor();
 

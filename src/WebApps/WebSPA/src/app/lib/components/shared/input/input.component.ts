@@ -23,6 +23,7 @@ export class InputComponent implements ControlValueAccessor, OnInit {
   @Input() placeholder?: string;
 
   value: string | undefined = ''; // To hold the input value locally
+  disabled = false;
 
   onChange = (_value: string): void => {};
   onTouched = (): void => {};
@@ -46,6 +47,11 @@ export class InputComponent implements ControlValueAccessor, OnInit {
 
   registerOnTouched(onTouched: () => void): void {
     this.onTouched = onTouched;
+  }
+
+  setDisabledState(isDisabled: boolean): void {
+    this.disabled = isDisabled;
+    this.class = ' bg-black/5 cursor-not-allowed ';
   }
 
   // Method to handle input changes

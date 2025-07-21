@@ -1,18 +1,18 @@
 import { Component, OnDestroy, OnInit } from '@angular/core';
+import { ButtonComponent } from '@lib/components/shared/button/button.component';
 import { UserRole } from '@lib/enums/user-role.enum';
+import { ConnectedUser, InvitePayload, NetworkItem } from '@lib/interfaces';
+import { ErrorHandlerService, MessagingService, NetworkService } from '@lib/services';
 import { storage } from '@lib/utils';
+import { TranslateModule } from '@ngx-translate/core';
 import { EntrepreneurComponent } from '@pages/advisor/entrepreneur/entrepreneur.component';
 import { NewAssignedUserComponent } from '@pages/advisor/new-assigned-user/new-assigned-user.component';
+import { CommunicationCenterComponent } from '@pages/dashboard/advisor/communication-center/communication-center.component';
+import { Subject, takeUntil } from 'rxjs';
 import { AdvisorComponent } from '../advisor/advisor.component';
 import { CommunityComponent } from '../community/community.component';
 import { ResourcesComponent } from '../resources/resources.component';
 import { UserProfileComponent } from '../user-profile/user-profile.component';
-import { ErrorHandlerService, MessagingService, NetworkService } from '@lib/services';
-import { Subject, takeUntil } from 'rxjs';
-import { ConnectedUser, InvitePayload, NetworkItem } from '@lib/interfaces';
-import { CommunicationCenterComponent } from '@pages/dashboard/advisor/communication-center/communication-center.component';
-import { ButtonComponent } from '@lib/components/shared/button/button.component';
-import { TranslateModule } from '@ngx-translate/core';
 
 @Component({
   selector: 'app-dashboard',
@@ -45,6 +45,7 @@ export class DashboardComponent implements OnInit, OnDestroy {
 
   ngOnInit(): void {
     this.getUnconnectedUsers();
+    console.log('User Role:', this.userRole);
   }
 
   getUnconnectedUsers(): void {

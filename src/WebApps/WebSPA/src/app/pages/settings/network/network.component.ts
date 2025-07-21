@@ -6,16 +6,15 @@ import { ButtonComponent } from '@lib/components/shared/button/button.component'
 import { CardComponent } from '@lib/components/shared/card/card.component';
 import { FiltersComponent } from '@lib/components/shared/filters/filters.component';
 import { PaginationComponent } from '@lib/components/shared/pagination/pagination.component';
-import { TranslateModule } from '@ngx-translate/core';
-import { ConnectedUser, Filter, InvitePayload, NetworkItem, NetworkPayload } from '@lib/interfaces';
-import { DropdownModule } from 'primeng/dropdown';
-import { SearchType, SortingType } from '@lib/enums/network.enum';
-import { debounceTime, distinctUntilChanged, Subject, switchMap, takeUntil } from 'rxjs';
-import { MessagingService, NetworkService } from '@lib/services';
-import { storage, common } from '@lib/utils';
 import { SkeletonLoaderComponent } from '@lib/components/shared/skeleton-loader/skeleton-loader.component';
-import { ErrorHandlerService } from '@lib/services';
+import { SearchType, SortingType } from '@lib/enums/network.enum';
 import { UserRole } from '@lib/enums/user-role.enum';
+import { ConnectedUser, Filter, InvitePayload, NetworkItem, NetworkPayload } from '@lib/interfaces';
+import { ErrorHandlerService, MessagingService, NetworkService } from '@lib/services';
+import { common, storage } from '@lib/utils';
+import { TranslateModule } from '@ngx-translate/core';
+import { DropdownModule } from 'primeng/dropdown';
+import { debounceTime, distinctUntilChanged, Subject, switchMap, takeUntil } from 'rxjs';
 
 @Component({
   selector: 'app-network',

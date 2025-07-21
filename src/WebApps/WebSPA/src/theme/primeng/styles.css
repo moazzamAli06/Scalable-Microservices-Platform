@@ -121,7 +121,7 @@ p-messages.p-element {
   background: #ddd;
 }
 
-.p-multiselect-token-label {
+.p-multiselect-token-label:not(.filters-multiselect .p-multiselect-token-label) {
   max-width: initial;
 }
 
@@ -131,8 +131,10 @@ p-messages.p-element {
   text-overflow: initial;
 }
 
-.p-inputwrapper-filled .p-multiselect.p-multiselect-chip .p-multiselect-label,
-.p-float-label .p-inputtext {
+.p-inputwrapper-filled
+  .p-multiselect.p-multiselect-chip
+  .p-multiselect-label:not(.filters-multiselect .p-multiselect-label),
+.p-float-label .p-inputtext:not(.p-multiselect-filter, .p-dropdown-filter) {
   @apply pt-8;
   @apply pl-5;
 }
@@ -156,4 +158,29 @@ p-messages.p-element {
 
 .new-assigned-user-count-section .p-accordion-content {
   padding: 10px 0;
+}
+
+.filters-multiselect .p-multiselect-token,
+.filters-multiselect label,
+.filters-multiselect .p-multiselect-items .p-multiselect-item,
+.filters-multiselect .p-multiselect-filter {
+  @apply text-sm;
+}
+
+.filters-multiselect .p-multiselect-filter {
+  @apply rounded-md;
+}
+
+.filters-multiselect .p-multiselect {
+  @apply min-h-min;
+  @apply border border-gray;
+}
+
+.filters-multiselect .p-multiselect-label {
+  @apply p-1;
+  @apply whitespace-nowrap;
+}
+
+.filters-multiselect .p-multiselect-token {
+  @apply mb-0;
 }
