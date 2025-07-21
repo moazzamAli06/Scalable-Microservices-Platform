@@ -13,6 +13,7 @@ namespace UserManagement.Application.Common.Models.Request.Company
     {
         public Guid Id { get; set; }
         public Guid? OwnerId { get; set; }
+        public Guid? UserId { get; set; }
         public string Name { get; set; }
         public string CvrNumber { get; set; }
         public string? Email { get; set; }
@@ -26,13 +27,15 @@ namespace UserManagement.Application.Common.Models.Request.Company
         public string? Country { get; set; }
         public string? WebsiteUrl { get; set; }
         public bool IsActive { get; set; }
+        public bool IsCompanyClaimed { get; set; }
+        public bool IsCompanyAlreadyClaimedByUser { get; set; }
         public bool IsPublished { get; set; }
         public InvestmentStage? InvestmentStage { get; set; }
         public InvestmentSize? InvestmentSize { get; set; }
         public InvestmentPreference? InvestmentPreference { get; set; }
         public CompanyType? CompanyType { get; set; }
         //public ICollection<CompanyServiceDto> CompanySerivces { get; set; }
-        public ICollection<CompanyIndustryDto>? CompanyIndustries { get; set; }
-        public ICollection<CompanyCategoryDto>? CompanyCategories { get; set; }
+        public ICollection<CompanyIndustryRequest>? CompanyIndustries { get; set; }
+        public ICollection<CompanyCategoryRequest>? CompanyCategories { get; set; }
     }
 }

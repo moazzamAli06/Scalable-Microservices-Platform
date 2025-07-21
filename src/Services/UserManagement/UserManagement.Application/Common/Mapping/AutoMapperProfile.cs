@@ -199,6 +199,30 @@ namespace UserManagement.Application.Common.Mapping
                 .ForMember(des => des.Message, opt => opt.MapFrom(src => src.Message))
                 .ReverseMap();
 
+            CreateMap<Models.CompanyFavourite.CompanyFavouriteDto, UserManagement.Domain.Entities.CompanyFavourite>()
+                .ForMember(des => des.CompanyId, opt => opt.MapFrom(src => src.CompanyId))
+                .ForMember(des => des.UserId, opt => opt.MapFrom(src => src.UserId))
+                .ReverseMap();
+
+            CreateMap<UserManagement.Domain.Entities.CompanyFavourite, Models.CompanyFavourite.CompanyFavouriteDto>()
+                .ForMember(des => des.CompanyId, opt => opt.MapFrom(src => src.CompanyId))
+                .ForMember(des => des.UserId, opt => opt.MapFrom(src => src.UserId))
+                .ReverseMap();
+
+            CreateMap<Models.Claim.CompanyClaimRequestDto, UserManagement.Domain.Entities.CompanyClaimRequest>()
+                .ForMember(des => des.CompanyId, opt => opt.MapFrom(src => src.CompanyId))
+                .ForMember(des => des.RequestUserId, opt => opt.MapFrom(src => src.RequestUserId))
+                .ForMember(des => des.CreatedOn, opt => opt.MapFrom(src => src.CreatedOn))
+                .ForMember(des => des.Status, opt => opt.MapFrom(src => src.Status))
+                .ReverseMap();
+
+            CreateMap<UserManagement.Domain.Entities.CompanyClaimRequest, Models.Claim.CompanyClaimRequestDto>()
+                .ForMember(des => des.CompanyId, opt => opt.MapFrom(src => src.CompanyId))
+                .ForMember(des => des.RequestUserId, opt => opt.MapFrom(src => src.RequestUserId))
+                .ForMember(des => des.CreatedOn, opt => opt.MapFrom(src => src.CreatedOn))
+                .ForMember(des => des.Status, opt => opt.MapFrom(src => src.Status))
+                .ReverseMap();
+
             CreateMap<AssociatedUserDto, UserManagement.Domain.Entities.AssociatedUser>()
                 .ForMember(des => des.Id, opt => opt.MapFrom(src => src.Id))
                 .ForMember(des => des.CompanyId, opt => opt.MapFrom(src => src.CompanyId))

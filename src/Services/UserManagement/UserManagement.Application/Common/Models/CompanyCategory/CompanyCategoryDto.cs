@@ -12,4 +12,10 @@ namespace UserManagement.Application.Common.Models.CompanyCategory
         public Guid CategoryId { get; set; }
     }
 
+    public record CompanyCategoryRequest
+    {
+        public Guid? CompanyId { get; set; }
+        public Guid CategoryId { get; set; }
+    }
+
 }

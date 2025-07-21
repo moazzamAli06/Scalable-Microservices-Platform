@@ -4,6 +4,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 using UserManagement.Application.Common.Models.AssociatedUser;
+using UserManagement.Application.Common.Models.Claim;
 using UserManagement.Application.Common.Models.Company;
 using UserManagement.Application.Common.Models.CompanyCategory;
 using UserManagement.Application.Common.Models.User;
@@ -28,6 +29,7 @@ namespace UserManagement.Application.Common.Models.Response.Company
         public string? WebsiteUrl { get; set; }
         public bool IsActive { get; set; }
         public bool IsPublished { get; set; }
+        public DateTimeOffset? CreatedOn { get; set; }
         public InvestmentStage? InvestmentStage { get; set; }
         public InvestmentSize? InvestmentSize { get; set; }
         public InvestmentPreference? InvestmentPreference { get; set; }
@@ -38,5 +40,7 @@ namespace UserManagement.Application.Common.Models.Response.Company
         public virtual ICollection<AssociatedUserDto> AssociatedUsers { get; set; }
         public ICollection<CompanyIndustryDto>? CompanyIndustries { get; set; }
         public ICollection<CompanyCategoryDto>? CompanyCategories { get; set; }
+        public virtual ICollection<CompanyClaimRequestDto> ClaimRequests { get; set; }
     }
+
 }

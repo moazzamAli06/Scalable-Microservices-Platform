@@ -18,6 +18,11 @@ using UserManagement.Application.Common.Models.Request.Company;
 using UserManagement.Application.Common;
 using UserManagement.Application.Common.Models.Response.Company;
 using System.Runtime.CompilerServices;
+using UserManagement.Application.Common.Models.CompanyCategory;
+using UserManagement.Application.Common.Models.Company;
+using UserManagement.Application.Common.Models.CompanyFavourite;
+using UserManagement.Application.Common.Models.Claim;
+using UserManagement.Application.Common.Models.AssociatedUser;
 
 namespace UserManagement.Infrastructure.Services
 {
@@ -55,12 +60,134 @@ namespace UserManagement.Infrastructure.Services
             }
         }
 
+        public async Task<PagedResponse<CompanyFilterResponse>> GetFilteredCompaniesAsync(CompanyFilterRequest request)
+        {
+            IQueryable<Company> query = _context.Companies
+                .Include(c => c.CompanyCategories).ThenInclude(cc => cc.Category)
+                .Include(c => c.CompanyIndustries).ThenInclude(ci => ci.Industry)
+                .Include(c => c.CompanyFavourites).ThenInclude(cf => cf.Company)
+                .Include(c => c.ClaimRequests).ThenInclude(cr => cr.Company)
+                .Where(c => c.IsActive && c.IsPublished);
+
+            // Apply favorites filter if OnlyFavourites is true and UserId is provided
+            if (request.OnlyFavourites && request.UserId.HasValue)
+            {
+                query = query.Where(c => c.CompanyFavourites.Any(cf => cf.UserId == request.UserId.Value));
+            }
+
+            // Apply search query
+            if (!string.IsNullOrWhiteSpace(request.SearchQuery))
+            {
+                var searchTerm = request.SearchQuery.ToLower();
+                query = query.Where(c =>
+                    c.Name.ToLower().Contains(searchTerm) ||
+                    c.CvrNumber == searchTerm ||
+                    //c.Description.ToLower().Contains(searchTerm) ||
+                    //c.Address.ToLower().Contains(searchTerm) ||
+                    c.City.ToLower().Contains(searchTerm) ||
+                    c.Country.ToLower().Contains(searchTerm));
+            }
+
+            // Apply filters
+            if (request.CategoryIds.Any())
+            {
+                query = query.Where(c => c.CompanyCategories.Any(cc => request.CategoryIds.Contains(cc.CategoryId)));
+            }
+
+            if (request.IndustryIds.Any())
+            {
+                query = query.Where(c => c.CompanyIndustries.Any(ci => request.IndustryIds.Contains(ci.IndustryId)));
+            }
+
+            if (request.InvestmentStage.HasValue)
+            {
+                query = query.Where(c => c.InvestmentStage == (UserManagement.Domain.Entities.InvestmentStage)request.InvestmentStage);
+            }
+
+            if (request.InvestmentSize.HasValue)
+            {
+                query = query.Where(c => c.InvestmentSize == (UserManagement.Domain.Entities.InvestmentSize)request.InvestmentSize.Value);
+            }
+
+            if (request.InvestmentPreference.HasValue)
+            {
+                query = query.Where(c => c.InvestmentPreference == (UserManagement.Domain.Entities.InvestmentPreference)request.InvestmentPreference.Value);
+            }
+
+            // Get total count before pagination
+            var totalRecords = await query.CountAsync();
+
+            // Apply sorting
+            query = request.SortBy switch
+            {
+                SortbyOrder.AlphabeticAsc => query.OrderBy(c => c.Name),
+                SortbyOrder.AlphabeticDesc => query.OrderByDescending(c => c.Name),
+                SortbyOrder.RecentlyAdded => query.OrderByDescending(c => c.CreatedOn),
+
+            };
+
+            // Apply pagination
+            query = query
+                .Skip((request.PageNumber - 1) * request.PageSize)
+                .Take(request.PageSize);
+
+            // Project to DTO
+            var companies = await query
+                .Select(c => new CompanyFilterResponse
+                {
+                    Id = c.Id,
+                    Name = c.Name,
+                    OwnerId = c.OwnerId,
+                    CvrNumber = c.CvrNumber,
+                    Email = c.Email,
+                    ImageUrl = c.ImageUrl,
+                    Position = c.Position,
+                    Zipcode = c.Zipcode,
+                    PhoneNumber = c.PhoneNumber,
+                    IsCompanyAlreadyClaimedByUser = c.ClaimRequests.Any(cr => cr.RequestUserId == request.UserId && cr.Status == ClaimRequestStatus.Pending),
+                    Description = c.Description,
+                    Address = c.Address,
+                    IsFavourite = c.CompanyFavourites.Any(cr => cr.UserId == request.UserId),
+                    City = c.City,
+                    Country = c.Country,
+                    WebsiteUrl = c.WebsiteUrl,
+                    IsActive = c.IsActive,
+                    IsPublished = c.IsPublished,
+                    IsUserAssociated = c.AssociatedUsers.Any(cr => cr.UserId == request.UserId),
+                    InvestmentStage = c.InvestmentStage != null ? (UserManagement.Application.Common.Models.Company.InvestmentStage)c.InvestmentStage : null,
+                    InvestmentSize = c.InvestmentSize != null ? (UserManagement.Application.Common.Models.Company.InvestmentSize)c.InvestmentSize : null,
+                    InvestmentPreference = c.InvestmentPreference != null ? (UserManagement.Application.Common.Models.Company.InvestmentPreference)c.InvestmentPreference : null,
+                    CompanyCategories = c.CompanyCategories.Select(cc => cc.Category.Name).ToList(),
+                    CompanyIndustries = c.CompanyIndustries.Select(ci => ci.Industry.Title).ToList(),
+                    CompanyFavourites = c.CompanyFavourites.Count() > 0 ? c.CompanyFavourites.Select(cf => new CompanyFavouriteDto
+                    {
+                        UserId = cf.UserId,
+                        CompanyId = cf.CompanyId
+                    }).ToList() : new List<CompanyFavouriteDto>(),
+                    ClaimRequests = c.ClaimRequests.Select(cr => new CompanyClaimRequestDto
+                    {
+                        CompanyId = cr.CompanyId,
+                        RequestUserId = cr.RequestUserId,
+                        Status = cr.Status,
+                        CreatedOn = cr.CreatedOn
+                    }).ToList(),
+                    CreatedOn = c.CreatedOn
+                })
+                .ToListAsync();
+
+            return new PagedResponse<CompanyFilterResponse>(
+                companies,
+                request.PageNumber,
+                request.PageSize,
+                totalRecords
+            );
+        }
         public async Task<ApiResponse<CompanyResponse>> GetCompanyByIdAsync(Guid id)
         {
             try
             {
                 _logger.LogInformation($"Getting company with ID {id}");
-                var company = await _context.Companies.Include(x => x.CompanyIndustries).ThenInclude(x => x.CompanyServices).Include(x => x.AssociatedUsers).Include(x => x.CompanyCategories).FirstOrDefaultAsync(x => x.Id == id);
+                var company = await _context.Companies.Include(x => x.CompanyIndustries).ThenInclude(x => x.CompanyServices).Include(x => x.AssociatedUsers).Include(x => x.CompanyCategories).Include(x => x.ClaimRequests).FirstOrDefaultAsync(x => x.Id == id);
                 if (company == null)
                 {
                     _logger.LogWarning($"Company with ID {id} not found");
@@ -188,7 +315,7 @@ namespace UserManagement.Infrastructure.Services
                 // Create company
                 var company = new Company
                 {
-                    OwnerId = null,
+                    OwnerId = model.OwnerId,
                     CvrNumber = model.CvrNumber,
                     Name = model.Name,
                     Email = model.Email,
@@ -201,6 +328,10 @@ namespace UserManagement.Infrastructure.Services
                     City = model.City,
                     Country = model.Country,
                     WebsiteUrl = model.WebsiteUrl,
+                    CreatedBy = model.UserId,
+                    CreatedOn = DateTime.UtcNow,
+                    IsPublished = true,
+                    IsActive = true,
                     CompanyType = (UserManagement.Domain.Entities.CompanyType)model.CompanyType
                 };
                 await _context.Companies.AddAsync(company);
@@ -289,9 +420,14 @@ namespace UserManagement.Infrastructure.Services
                 company.Zipcode = model.Zipcode;
                 company.WebsiteUrl = model.WebsiteUrl;
                 company.CompanyType = model.CompanyType == Application.Common.Models.Company.CompanyType.Business ? Domain.Entities.CompanyType.Business : Domain.Entities.CompanyType.Holding;
-                company.ModifiedBy = model.OwnerId;
+                company.ModifiedBy = model.UserId;
                 company.ModifiedOn = DateTime.UtcNow;
-                company.IsActive = model.IsActive;
+                company.IsPublished = true;
+                company.IsActive = true;
+                company.InvestmentPreference = model.InvestmentPreference != null ? (UserManagement.Domain.Entities.InvestmentPreference)model.InvestmentPreference : null;
+                company.InvestmentSize = model.InvestmentSize != null ? (UserManagement.Domain.Entities.InvestmentSize)model.InvestmentSize : null;
+                company.InvestmentStage = model.InvestmentStage != null ? (UserManagement.Domain.Entities.InvestmentStage)model.InvestmentStage : null;
+
 
                 // Clear existing industries and services
                 await ClearExistingIndustriesAndServicesAsync(model.Id);
@@ -344,8 +480,6 @@ namespace UserManagement.Infrastructure.Services
                 throw new ApiException(ResponseMessages.ErrorUpdatingCompany, 500, ex);
             }
         }
-
-
 
         public async Task<ApiResponse<bool>> DeleteCompanyAsync(Guid id)
         {
@@ -435,6 +569,77 @@ namespace UserManagement.Infrastructure.Services
             }
             return new ApiResponse<bool>(false, "Failed to delete image", false);
         }
+        public async Task<ApiResponse<bool>> CreateCompanyAssociation(Guid companyId, Guid userId, AssociatedUserType type)
+        {
+
+            _logger.LogInformation($"Going to associate with company {companyId}");
+
+            try
+            {
+                var company = await _context.Companies.FindAsync(companyId);
+                if (company == null)
+                {
+                    _logger.LogWarning($"Company with ID {companyId} not found");
+                    throw new ApiException("Company not found", 404);
+                }
+                await _context.AssociatedUsers.AddAsync(new Domain.Entities.AssociatedUser
+                {
+                    CompanyId = companyId,
+                    UserId = userId,
+                    AssociatedUserType = type,
+                    CreatedOn = DateTime.UtcNow
+                });
+
+                await _context.SaveChangesAsync();
+
+                return new ApiResponse<bool>(true, "user associated with company as member.", true);
+            }
+            catch (ApiException ex)
+            {
+                throw ex; // Already handled
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError($"Error occurred while user association with company request with ID {companyId}: {ex.Message}");
+                throw new ApiException("Error user association with company", 500);
+            }
+        }
+        public async Task<ApiResponse<bool>> CreateCompanyClaim(Guid companyId, Guid userId)
+        {
+
+            _logger.LogInformation($"Going to claim company with companyId {companyId}");
+
+            try
+            {
+                var company = await _context.Companies.FindAsync(companyId);
+                if (company == null)
+                {
+                    _logger.LogWarning($"Company with ID {companyId} not found");
+                    throw new ApiException("Company not found", 404);
+                }
+
+                await _context.CompanyClaimRequests.AddAsync(new Domain.Entities.CompanyClaimRequest
+                {
+                    CompanyId = companyId,
+                    RequestUserId = userId,
+                    Status = ClaimRequestStatus.Pending,
+                    CreatedOn = DateTime.UtcNow
+                });
+
+                await _context.SaveChangesAsync();
+
+                return new ApiResponse<bool>(true, "company claim requested.", true);
+            }
+            catch (ApiException ex)
+            {
+                throw ex; // Already handled
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError($"Error occurred while creating company request with ID {companyId}: {ex.Message}");
+                throw new ApiException("Error claiming company", 500);
+            }
+        }
         public async Task<ApiResponse<bool>> UpdateCompanyOwner(Guid companyId, Guid userId)
         {
             _logger.LogInformation($"Going to update company owner {userId} with companyId {companyId}");
@@ -459,7 +664,7 @@ namespace UserManagement.Infrastructure.Services
             catch (Exception ex)
             {
                 _logger.LogError($"Error occurred while updating owner of company with ID {companyId}: {ex.Message}");
-                throw new ApiException("Error deleting company", 500);
+                throw new ApiException("Error update owner of company", 500);
             }
         }
         #region private
@@ -513,7 +718,7 @@ namespace UserManagement.Infrastructure.Services
 
             return (industries, services);
         }
-        private async Task<List<CompanyCategory>> CreateCompanyCategoriesAsync(Guid companyId, ICollection<Application.Common.Models.CompanyCategory.CompanyCategoryDto> companyCategoryRequests)
+        private async Task<List<CompanyCategory>> CreateCompanyCategoriesAsync(Guid companyId, ICollection<Application.Common.Models.CompanyCategory.CompanyCategoryRequest> companyCategoryRequests)
         {
             var categories = new List<CompanyCategory>();
 
@@ -584,7 +789,7 @@ namespace UserManagement.Infrastructure.Services
         }
 
         private (List<CompanyIndustry> Industries, List<Domain.Entities.CompanyService> Services)
-            CreateIndustriesAndServices(Guid companyId, IEnumerable<Application.Common.Models.Company.CompanyIndustryDto> industryRequests)
+            CreateIndustriesAndServices(Guid companyId, IEnumerable<Application.Common.Models.Company.CompanyIndustryRequest> industryRequests)
         {
             var industries = new List<CompanyIndustry>();
             var services = new List<Domain.Entities.CompanyService>();

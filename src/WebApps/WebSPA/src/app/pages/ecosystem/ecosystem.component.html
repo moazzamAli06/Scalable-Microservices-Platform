@@ -33,7 +33,7 @@
 </div>
 <div class="grid grid-cols-12 gap-3">
   <div class="col-span-3">
-    <app-filter></app-filter>
+    <app-filter [industries]="industries" [categories]="categories" (filterChange)="onFilterChange($event)"></app-filter>
   </div>
   <div class="col-span-9">
     <div class="w-ful flex flex-col gap-3">
@@ -41,15 +41,15 @@
         <div class="flex flex-row justify-between text-md text-borderGray">
           <div class="flex gap-10">
             <span
-              [ngClass]="{ active: networkType === searchType.Community }"
+              [ngClass]="{ active: selectedSearchType === searchType.EcoSystem }"
               class="cursor-pointer p-0"
-              (click)="toggleNetworkType(searchType.Community)"
+              (click)="toggleSearchType(searchType.EcoSystem)"
               >Eco system</span
             >
             <span
-              [ngClass]="{ active: networkType === searchType.Connections }"
+              [ngClass]="{ active: selectedSearchType === searchType.Favorites }"
               class="cursor-pointer p-0"
-              (click)="toggleNetworkType(searchType.Connections)"
+              (click)="toggleSearchType(searchType.Favorites)"
               >Favorites</span
             >
           </div>
@@ -72,7 +72,7 @@
         }@else{ @if(totalItems > 0){
         <div class="w-full">
           <div class="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-2">
-            @for (item of networkRecords; track $index) {
+            @for (item of companies; track $index) {
             <!-- Single Community -->
             <div class="rounded-md bg-lightBlueCardEcosystem p-3">
               <div class="flex flex-row items-center justify-between gap-2">
@@ -92,16 +92,17 @@
                         {{ item.name ?? '' }}
                       </a>
                     </h6>
-                    <p class="text-sm text-grayDark">
+                    <!-- <p class="text-sm text-grayDark">
                       {{ item.businessCompanyPosition }} @if(item.businessCompanyName){
                       <span class="lowercase">at </span>
                       <span>{{ item.businessCompanyName }}</span
                       >}
-                    </p>
+                    </p> -->
                   </div>
                 </div>
                 <div class="dropdown-container relative flex">
-                  <button class="cursor-pointer">
+                  @if(item.websiteUrl){
+                  <a target="_blank" href="{{item.websiteUrl}}" class="cursor-pointer">
                     <svg xmlns="http://www.w3.org/2000/svg" width="15.875" height="15.877" viewBox="0 0 15.875 15.877">
                       <!-- Your original non-favorite icon SVG code -->
                       <g id="Group_8996" data-name="Group 8996" transform="translate(-505.718 -250.718)">
@@ -123,9 +124,10 @@
                         />
                       </g>
                     </svg>
-                  </button>
+                  </a>
+                  }
                   <button (click)="favourite(item.id); $event.stopPropagation()" class="cursor-pointer pl-3">
-                    <ng-container *ngIf="!item.isFavorite; else favoriteIcon">
+                    <ng-container *ngIf="!item.isFavourite; else favoriteIcon">
                       <svg
                         xmlns="http://www.w3.org/2000/svg"
                         width="18.566"
@@ -170,8 +172,7 @@
                 </div>
               </div>
               <div class="py-3 text-sm">
-                Our goal is to power a thriving entrepreneurial ecosystem in Aarhus, by uniting the local community and
-                creating an entrepreneurial revolution. We encourage everyone with an entrepreneurial soul to join.
+                {{ item.description }}
               </div>
               <!-- Details grid -->
               <div class="grid grid-cols-12 gap-1">
@@ -180,7 +181,7 @@
                   <p class="text-xs font-semibold">Industry:</p>
                 </div>
                 <div class="col-span-8">
-                  <p class="text-sm">{{ item.industry || 'Fintech' }}</p>
+                  <p class="text-sm">{{ item.companyIndustries.join(', ')  }}</p>
                 </div>
 
                 <!-- Stage -->
@@ -188,7 +189,7 @@
                   <p class="text-xs font-semibold">Stage:</p>
                 </div>
                 <div class="col-span-8">
-                  <p class="text-sm">{{ item.stage || 'Early' }}</p>
+                  <p class="text-sm">{{ item.investmentStage | investmentStage }}</p>
                 </div>
 
                 <!-- Preference -->
@@ -196,7 +197,7 @@
                   <p class="text-xs font-semibold">Preference:</p>
                 </div>
                 <div class="col-span-8">
-                  <p class="text-sm">{{ item.preference || 'Venture capital cases' }}</p>
+                  <p class="text-sm">{{ item.investmentPreference | investmentPreference }}</p>
                 </div>
 
                 <!-- Investment size -->
@@ -204,10 +205,12 @@
                   <p class="text-xs font-semibold">Investment size:</p>
                 </div>
                 <div class="col-span-8">
-                  <p class="text-sm">{{ item.investmentSize || '$500k – $1M' }}</p>
+                  <p class="text-sm">{{ item.investmentSize | investmentSize }}</p>
                 </div>
               </div>
               <div class="mb-2 mt-3 flex justify-end align-middle gap-2">
+                @if(item.ownerId !== currentUserId){
+                  @if(!item.isCompanyAlreadyClaimedByUser && !item.ownerId){
                 <app-button
                   [class]="'py-2 px-4 font-semibold text-sm rounded-md text-white bg-primary'"
                   [text]="'Claim'"
@@ -215,13 +218,17 @@
                 >
                   Claim
                 </app-button>
+                }
+                @if(item.ownerId && item.ownerId !== currentUserId && !item.isUserAssociated){
                 <app-button
                   [class]="'py-1.5 px-4 font-semibold text-sm rounded-md text-primary border border-primary'"
                   [text]="'Join'"
-                  [url]="'/'"
+                  (click)="JoinCompany(item.id)"
                 >
                   Join
                 </app-button>
+                }
+                @if(item.isCompanyAlreadyClaimedByUser){
                  <app-button
                   [class]="'py-2 px-4 font-semibold text-sm rounded-md text-borderGray bg-disabledBackground'"
                   [text]="'Pending Approval'"
@@ -229,13 +236,17 @@
                 >
                   Pending Approval
                 </app-button>
+                }
+              }
+                @if(item.ownerId === currentUserId){
                  <app-button
                   [class]="'py-1.5 px-4 font-semibold text-sm rounded-md text-redButton border border-redButton'"
                   [text]="'Delete'"
-                  [url]="'/'"
+                  (click)="RemoveCompany(item.id)"
                 >
                   Delete
                 </app-button>
+                }
               </div>
             </div>
             }
@@ -245,13 +256,13 @@
         <div class="flex h-[500px] w-full flex-col items-center justify-center rounded-lg bg-white p-4 text-center">
           <div>
             <h3 class="text-gray-800 custom-lg-size my-1 text-md font-semibold">
-              There is no one in your network right now.
+              There is no record right now.
             </h3>
-            <p class="text-gray-600 mb-4 text-sm">Start building your network.</p>
+            <p class="text-gray-600 mb-4 text-sm">Start creating your companies.</p>
             <app-button
               [class]="'py-2 px-4 font-semibold text-sm rounded-lg btn-primary'"
-              [url]="'/settings/network'"
-              [text]="'Find people'"
+              [url]="'/settings/add-business'"
+              [text]="'Register company'"
               [dataCy]="'find-people-button'"
             />
           </div>

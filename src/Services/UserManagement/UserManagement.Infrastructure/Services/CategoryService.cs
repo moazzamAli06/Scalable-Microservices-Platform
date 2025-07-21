@@ -28,16 +28,16 @@ namespace UserManagement.Infrastructure.Services
             _logger = logger;
         }
 
-        public async Task<ApiResponse<PagedResponse<CategoryDto>>> GetCategoriesAsync(int pageNumber, int pageSize)
+        public async Task<PagedResponse<CategoryDto>> GetCategoriesAsync(int pageNumber, int pageSize)
         {
             try
             {
                 _logger.LogInformation("Fetching categories");
 
                 var paginatedList = await _context.Categories.Skip((pageNumber - 1) * pageSize).Take(pageSize).ToListAsync();
-                var totalRecords = await _context.Interests.CountAsync();
+                var totalRecords = await _context.Categories.CountAsync();
                 var CategoryDtos = _mapper.Map<IEnumerable<CategoryDto>>(paginatedList);
-                return new ApiResponse<PagedResponse<CategoryDto>>(true, "Categories retrieved successfully", new PagedResponse<CategoryDto>(CategoryDtos, pageNumber, pageSize, totalRecords));
+                return new PagedResponse<CategoryDto>(CategoryDtos, pageNumber, pageSize, totalRecords);
             }
             catch (Exception ex)
             {

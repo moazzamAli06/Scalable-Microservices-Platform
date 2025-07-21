@@ -35,6 +35,7 @@ namespace UserManagement.Infrastructure.Extensions
             services.AddScoped<IUserInterestService, UserInterestService>();
             services.AddScoped<IBusinessPartnerRequestService, BusinessPartnerRequestService>();
             services.AddScoped<IStorageManagerService, DigitalOceanSpaceService>();
+            services.AddScoped<ICompanyFavouriteService, CompanyFavouriteService>();
             services.AddTransient<IdentityUserOnboardedIntegrationEventHandler>();
             services.AddTransient<IUserManagementIntegrationEventService, UserManagementIntegrationEventService>();
             //services.AddScoped<IMailManagerService, SmtpService>();

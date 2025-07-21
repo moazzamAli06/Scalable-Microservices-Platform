@@ -6,17 +6,21 @@ using System.Threading.Tasks;
 using Microsoft.AspNetCore.Http;
 using UserManagement.Application.Common.Models.Request.Company;
 using UserManagement.Application.Common.Models.Response.Company;
+using UserManagement.Domain.Entities;
 
 namespace UserManagement.Application.Common.Contracts
 {
     public interface ICompanyService
     {
+        Task<PagedResponse<CompanyFilterResponse>> GetFilteredCompaniesAsync(CompanyFilterRequest request);
         Task<PagedResponse<CompanyResponse>> GetCompaniesAsync(int pageNumber, int pageSize);
         Task<ApiResponse<CompanyResponse>> GetCompanyByIdAsync(Guid id);
         Task<ApiResponse<CompanyResponse>> GetCompanyByCvrNumberAsync(string cvrNumber);
         Task<ApiResponse<CompanyResponse>> GetCompanyByNameAsync(string companyName);
         Task<ApiResponse<List<CompanyResponse>>> GetUserCompaniesAsync(Guid userId);
         Task<bool> IsCompanyExist(string companyName);
+        Task<ApiResponse<bool>> CreateCompanyClaim(Guid companyId, Guid userId);
+        Task<ApiResponse<bool>> CreateCompanyAssociation(Guid companyId, Guid userId, AssociatedUserType type);
         Task<ApiResponse<CompanyResponse>> CreateCompanyAsync(CreateCompanyRequest model);
         Task<ApiResponse<CompanyResponse>> UpdateCompanyAsync(UpdateCompanyRequest model);
         Task<ApiResponse<bool>> DeleteCompanyAsync(Guid id);

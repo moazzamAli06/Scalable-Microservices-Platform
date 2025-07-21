@@ -35,6 +35,7 @@ namespace UserManagement.Domain.Entities
         public virtual ICollection<BroadcastMessage> BroadcastMessages { get; set; }
         public virtual ICollection<CompanyCategory> CompanyCategories { get; set; }
         public virtual ICollection<CompanyClaimRequest> ClaimRequests { get; set; }
+        public virtual ICollection<CompanyFavourite> CompanyFavourites { get; set; }
     }
 
     public enum CompanyType
@@ -45,19 +46,19 @@ namespace UserManagement.Domain.Entities
 
     public enum InvestmentStage
     {
-        Early,
-        Late,
-        Turnaround
+        Early = 1,
+        Late = 2,
+        Turnaround = 3
     }
     public enum InvestmentSize
     {
-        Upto_250k,
-        Above_1M,
-        Below_1M
+        Upto_250k = 1,
+        Above_1M = 2,
+        Below_1M = 3
     }
     public enum InvestmentPreference
     {
-        Venture_capital_cases,
-        Traditional_cases
+        Venture_capital_cases = 1,
+        Traditional_cases = 2
     }
 }
