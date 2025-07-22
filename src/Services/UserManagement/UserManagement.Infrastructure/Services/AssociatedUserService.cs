@@ -1,4 +1,5 @@
 ﻿using AutoMapper;
+using Microsoft.AspNetCore.Http;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using Polly.Caching;
@@ -11,6 +12,8 @@ using System.Threading.Tasks;
 using UserManagement.Application.Common;
 using UserManagement.Application.Common.Contracts;
 using UserManagement.Application.Common.Models.AssociatedUser;
+using UserManagement.Application.Common.Models.Company;
+using UserManagement.Application.Common.Models.Response.Company;
 using UserManagement.Domain.Entities;
 using UserManagement.Persistence;
 
@@ -28,43 +31,148 @@ namespace UserManagement.Infrastructure.Services
             _mapper = mapper;
             _logger = logger;
         }
- 
+
+        public async Task<PagedResponse<AssociatedUserDto>> GetCompanyUsersAsync(Guid companyId, int pageNumber, int pageSize)
+        {
+            var users = await _context.AssociatedUsers
+                .Where(x => x.CompanyId == companyId && !x.IsDeleted)
+                .Skip((pageNumber - 1) * pageSize).Take(pageSize).ToListAsync();
+
+            var totalRecords = await _context.AssociatedUsers.Where(x => x.CompanyId == companyId && !x.IsDeleted).CountAsync();
+
+            return new PagedResponse<AssociatedUserDto>(_mapper.Map<IEnumerable<AssociatedUserDto>>(users), pageNumber, pageSize, totalRecords);
+        }
         public async Task<ApiResponse<bool>> AddAssociatedUserAsync(AssociatedUserDto dto)
         {
+            ArgumentNullException.ThrowIfNull(dto, nameof(dto));
+
             try
             {
-                // Optional: check for existing association
-                var exists = await _context.AssociatedUsers
-                    .AnyAsync(x => x.UserId == dto.UserId && x.CompanyId == dto.CompanyId && !x.IsDeleted);
+                // Look for existing association (including deleted)
+                var existingAssociation = await _context.AssociatedUsers
+                    .FirstOrDefaultAsync(x => x.UserId == dto.UserId && x.CompanyId == dto.CompanyId)
+                    .ConfigureAwait(false);
 
-                if (exists)
+                if (existingAssociation != null)
                 {
-                    return new ApiResponse<bool>(false, "User is already associated with the company.", false);
+                    if (!existingAssociation.IsDeleted)
+                    {
+                        return new ApiResponse<bool>(false, "User is already associated with the company.", false);
+                    }
+
+                    // Reactivate soft-deleted record
+                    existingAssociation.IsDeleted = false;
+                    existingAssociation.ModifiedOn = DateTimeOffset.UtcNow;
+                    existingAssociation.ModifiedBy = dto.CreatedBy ?? Guid.Empty;
+                    existingAssociation.AssociatedUserType = dto.AssociatedUserType;
+
+                    _context.AssociatedUsers.Update(existingAssociation);
+                    await _context.SaveChangesAsync().ConfigureAwait(false);
+
+                    return new ApiResponse<bool>(true, "User re-associated successfully.", true);
                 }
 
+                // Create new association if no record exists
                 var entity = _mapper.Map<AssociatedUser>(dto);
                 entity.CreatedOn = DateTimeOffset.UtcNow;
+                entity.IsDeleted = false;
 
-                await _context.AssociatedUsers.AddAsync(entity);
-                await _context.SaveChangesAsync();
+                await _context.AssociatedUsers.AddAsync(entity).ConfigureAwait(false);
+                await _context.SaveChangesAsync().ConfigureAwait(false);
 
                 return new ApiResponse<bool>(true, "User associated successfully.", true);
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, "Failed to associate user.");
-                throw new ApiException("Error while associating user.", 500);
+                _logger.LogError(ex, "Failed to associate user with company {CompanyId}.", dto.CompanyId);
+                return new ApiResponse<bool>(false, "Error while associating user.", false);
             }
         }
 
-        public async Task<IEnumerable<AssociatedUserDto>> GetCompanyUsersAsync(Guid companyId)
+        public async Task<ApiResponse<AssociatedUserDto>> UpdateAssociatedUserAsync(AssociatedUserDto dto)
         {
-            var users = await _context.AssociatedUsers
-                .Where(x => x.CompanyId == companyId && !x.IsDeleted)
-                .ToListAsync();
+            ArgumentNullException.ThrowIfNull(dto, nameof(dto));
 
-            return _mapper.Map<IEnumerable<AssociatedUserDto>>(users);
+            try
+            {
+                // Retrieve the existing user association
+                if (await _context.AssociatedUsers
+                    .AsNoTracking() // Improve performance by avoiding tracking
+                    .FirstOrDefaultAsync(x => x.UserId == dto.UserId && x.CompanyId == dto.CompanyId && !x.IsDeleted) is not { } existingUser)
+                {
+                    return new ApiResponse<AssociatedUserDto>(false, "User is not associated with the company.", null);
+                }
+
+                // Update entity properties
+                existingUser.AssociatedUserType = dto.AssociatedUserType;
+                existingUser.IsDeleted = dto.IsDeleted;
+                existingUser.ModifiedBy = dto.ModifiedBy ?? existingUser.ModifiedBy; // Preserve existing value if null
+                existingUser.ModifiedOn = DateTimeOffset.UtcNow;
+
+                // Explicitly mark entity as modified since AsNoTracking is used
+                _context.AssociatedUsers.Update(existingUser);
+                await _context.SaveChangesAsync();
+
+                // Map to DTO
+                var updatedDto = _mapper.Map<AssociatedUserDto>(existingUser);
+
+                return new ApiResponse<AssociatedUserDto>(true, "User association updated successfully.", updatedDto);
+            }
+            catch (DbUpdateConcurrencyException ex)
+            {
+                _logger.LogWarning(ex, "Concurrency conflict while updating user association for UserId: {UserId}, CompanyId: {CompanyId}", dto.UserId, dto.CompanyId);
+                return new ApiResponse<AssociatedUserDto>(false, "Concurrency conflict occurred while updating user association.", null);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Failed to update user association for UserId: {UserId}, CompanyId: {CompanyId}", dto.UserId, dto.CompanyId);
+                return new ApiResponse<AssociatedUserDto>(false, "Error while updating user association.", null);
+            }
         }
+        public async Task<ApiResponse<bool>> RemoveAssociationAsync(Guid currentUserId, Guid userId, Guid companyId)
+        {
+            try
+            {
+                // Step 1: Validate if the current user is a company admin
+                var isAdmin = await this.IsCompanyAdminAsync(companyId, currentUserId).ConfigureAwait(false);
+                if (!isAdmin)
+                {
+                    _logger.LogWarning("Unauthorized removal attempt by user {UserId} for company {CompanyId}", currentUserId, companyId);
+                    return new ApiResponse<bool>(false, "You are not authorized to remove this association.", false);
+                }
+
+                // Step 2: Fetch the association from the database (or other store)
+                var association = await _context.AssociatedUsers.FirstOrDefaultAsync(x => x.UserId == userId && x.CompanyId == companyId).ConfigureAwait(false);
+                if (association == null)
+                {
+                    return new ApiResponse<bool>(false, "Association not found.", false);
+                }
+
+                // Step 3: Mark as deleted (soft delete) and update metadata
+                association.IsDeleted = true;
+                association.ModifiedBy = currentUserId;
+                association.ModifiedOn = DateTimeOffset.UtcNow;
+
+                 _context.AssociatedUsers.Update(association);
+
+                _logger.LogInformation("User {UserId} removed associated userId {AssociationId} from company {CompanyId}", currentUserId, userId, companyId);
+                return new ApiResponse<bool>(true, "Association removed successfully.", true);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Failed to remove associated userId {AssociationId} for company {CompanyId}", userId, companyId);
+                return new ApiResponse<bool>(false, "An error occurred while removing the association.", false);
+            }
+        }
+        public async Task<bool> IsCompanyAdminAsync(Guid companyId, Guid userId)
+        {
+            var user = await _context.AssociatedUsers
+                .FirstOrDefaultAsync(u => u.CompanyId == companyId && u.UserId == userId && !u.IsDeleted);
+
+            return user != null && user.AssociatedUserType == AssociatedUserType.Admin;
+        }
+
+
     }
 
 }

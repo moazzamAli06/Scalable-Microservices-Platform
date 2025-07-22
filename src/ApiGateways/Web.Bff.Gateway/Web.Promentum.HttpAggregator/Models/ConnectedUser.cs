@@ -9,8 +9,6 @@ namespace Web.Promentum.HttpAggregator.Models
         public string Name { get; set; }
         public string PhoneNumber { get; set; }
         public string? ImageUrl { get; set; }
-        public string? BusinessCompanyName { get; set; }
-        public string? BusinessCompanyPosition { get; set; }
         public Guid? LastMessageSenderId { get; set; }
         public int UnreadMessageCount { get; set; }
         public string LastMessage { get; set; }

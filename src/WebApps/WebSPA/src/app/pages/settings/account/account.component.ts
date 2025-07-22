@@ -13,6 +13,7 @@ import { ButtonComponent } from '@lib/components/shared/button/button.component'
 import { TranslateModule } from '@ngx-translate/core';
 import { UserCardComponent } from '@pages/dashboard/user/community/user-card/user-card.component';
 import { AssociatedUserTypePipe } from '@lib/pipes/associated-user-type.pipe';
+import { AssociatedUserType } from '@lib/enums/associated-user-type.enum';
 
 @Component({
   standalone: true,
@@ -237,7 +238,7 @@ export class AccountComponent implements OnInit, OnDestroy {
         user => user.userId === currentUserId
       );
       if (currentUser) {
-        return currentUser.associatedUserType === 0;
+        return currentUser.associatedUserType === AssociatedUserType.Admin;
       }
     }
     return false;
