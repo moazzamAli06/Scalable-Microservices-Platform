@@ -257,8 +257,6 @@ namespace Promentum.Shared.utility
         public string PhoneNumber { get; set; }
         public string? ImageUrl { get; set; }
         public bool IsBusinessPartner { get; set; }
-        public string? BusinessCompanyName { get; set; }
-        public string? BusinessCompanyPosition { get; set; }
         public Guid? AdvisorId { get; set; }
         public SubscriptionType SubscriptionType { get; set; }
         public Visibility ProfileImageVisibility { get; set; } = Visibility.Anyone;
@@ -266,8 +264,6 @@ namespace Promentum.Shared.utility
         public Visibility PhoneNumberVisibility { get; set; } = Visibility.Anyone;
         public Visibility UserInterestVisibility { get; set; } = Visibility.Anyone;
         public bool IsActive { get; set; }
-        public Guid? BusinessCompanyId { get; set; }
-        public Guid? HoldingCompanyId { get; set; }
         public DateTimeOffset? CreatedOn { get; set; }
         public DateTimeOffset? ModifiedOn { get; set; }
         public string? Bio { get; set; }

@@ -1,5 +1,6 @@
 export enum AssociatedUserType {
-  Admin = 0,
-  Member = 1,
-  Contributor = 2
+  Admin = 1,
+  Member = 2,
+  Contributor = 3,
+  All = 4
 }

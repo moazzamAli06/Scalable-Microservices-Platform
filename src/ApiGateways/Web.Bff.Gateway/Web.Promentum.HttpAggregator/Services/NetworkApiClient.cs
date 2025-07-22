@@ -64,8 +64,6 @@ namespace Web.Promentum.HttpAggregator.Services
                     item.IsActive = user.IsActive;
                     item.ImageUrl = user.ImageUrl;
                     item.Status = status;
-                    item.BusinessCompanyPosition = user.BusinessCompanyPosition;
-                    item.BusinessCompanyName = user.BusinessCompanyName;
                     item.ProfileImageVisibility = user.ProfileImageVisibility;
                     item.EmailVisibility = user.EmailVisibility;
                     item.PhoneNumberVisibility = user.PhoneNumberVisibility;
@@ -129,8 +127,6 @@ namespace Web.Promentum.HttpAggregator.Services
                     item.IsActive = user.IsActive;
                     item.ImageUrl = user.ImageUrl;
                     item.Bio = user.Bio;
-                    item.BusinessCompanyPosition = user.BusinessCompanyPosition;
-                    item.BusinessCompanyName = user.BusinessCompanyName;
                     item.ProfileImageVisibility = user.ProfileImageVisibility;
                     item.EmailVisibility = user.EmailVisibility;
                     item.PhoneNumberVisibility = user.PhoneNumberVisibility;
@@ -193,8 +189,6 @@ namespace Web.Promentum.HttpAggregator.Services
                     item.Email = user.Email;
                     item.IsActive = user.IsActive;
                     item.ImageUrl = user.ImageUrl;
-                    item.BusinessCompanyPosition = user.BusinessCompanyPosition;
-                    item.BusinessCompanyName = user.BusinessCompanyName;
                     item.ProfileImageVisibility = user.ProfileImageVisibility;
                     item.EmailVisibility = user.EmailVisibility;
                     item.PhoneNumberVisibility = user.PhoneNumberVisibility;
@@ -275,8 +269,6 @@ namespace Web.Promentum.HttpAggregator.Services
                     item.IsActive = user.IsActive;
                     item.ImageUrl = user.ImageUrl;
                     item.Status = status;
-                    item.BusinessCompanyPosition = user.BusinessCompanyPosition;
-                    item.BusinessCompanyName = user.BusinessCompanyName;
                     item.ProfileImageVisibility = user.ProfileImageVisibility;
                     item.EmailVisibility = user.EmailVisibility;
                     item.PhoneNumberVisibility = user.PhoneNumberVisibility;
@@ -341,8 +333,6 @@ namespace Web.Promentum.HttpAggregator.Services
                 item.Email = user.Email;
                 item.IsActive = user.IsActive;
                 item.ImageUrl = user.ImageUrl;
-                item.BusinessCompanyPosition = user.BusinessCompanyPosition;
-                item.BusinessCompanyName = user.BusinessCompanyName;
                 item.ProfileImageVisibility = user.ProfileImageVisibility;
                 item.EmailVisibility = user.EmailVisibility;
                 item.PhoneNumberVisibility = user.PhoneNumberVisibility;
@@ -395,8 +385,6 @@ namespace Web.Promentum.HttpAggregator.Services
                 item.Email = user.Email;
                 item.IsActive = user.IsActive;
                 item.ImageUrl = user.ImageUrl;
-                item.BusinessCompanyPosition = user.BusinessCompanyPosition;
-                item.BusinessCompanyName = user.BusinessCompanyName;
                 item.ProfileImageVisibility = user.ProfileImageVisibility;
                 item.EmailVisibility = user.EmailVisibility;
                 item.PhoneNumberVisibility = user.PhoneNumberVisibility;

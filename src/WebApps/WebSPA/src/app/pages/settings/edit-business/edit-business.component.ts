@@ -102,6 +102,7 @@ export class EditBusinessComponent implements OnInit, OnDestroy {
       cvrNumber: [''],
       address: [''],
       zipcode: ['', [Validators.maxLength(10)]],
+      position: ['', [Validators.maxLength(10)]],
       city: ['', [Validators.maxLength(20)]],
       country: ['', Validators.required],
       industry: [[]],
