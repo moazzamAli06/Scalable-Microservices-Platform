@@ -17,19 +17,20 @@ import { MultiSelectModule } from 'primeng/multiselect';
 export class FilterComponent {
   @Output() filterChange = new EventEmitter<CompanyFilter>();
   @Input() industries: Industry[] = [];
-  @Input() categories: Category[] = []; // Add categories input for dynamic category loading
+  @Input() categories: Category[] = [];
 
   selectedCategory: string[] = [];
   selectedIndustries: string[] = [];
   selectedOptions: {
-  preference: InvestmentPreference | null;
-  size: InvestmentSize | null;
-  stage: InvestmentStage | null;
-} = {
-  preference: null,
-  size: null,
-  stage: null
-};
+    preference: InvestmentPreference | null;
+    size: InvestmentSize | null;
+    stage: InvestmentStage | null;
+  } = {
+    preference: null,
+    size: null,
+    stage: null
+  };
+  
   accordionStates: Record<string, boolean> = {
     category: true,
     industry: true,
@@ -50,13 +51,23 @@ export class FilterComponent {
     return this.selectedOptions[section] === value;
   }
 
-  selectOption<K extends keyof typeof this.selectedOptions>(
-  section: K,
-  value: typeof this.selectedOptions[K]
-): void {
-  this.selectedOptions[section] = value;
-  this.emitFilter();
-}
+  toggleOption<K extends keyof typeof this.selectedOptions>(
+    section: K,
+    value: typeof this.selectedOptions[K],
+    event: MouseEvent
+  ): void {
+    // Prevent default radio button behavior
+    event.preventDefault();
+    
+    // If the clicked option is already selected, unselect it
+    if (this.selectedOptions[section] === value) {
+      this.selectedOptions[section] = null;
+    } else {
+      // Otherwise, select the new option
+      this.selectedOptions[section] = value;
+    }
+    this.emitFilter();
+  }
 
   onCategoryChange(event: any) {
     this.selectedCategory = event.value;
@@ -71,7 +82,6 @@ export class FilterComponent {
     if (event.value.length) {
       this.selectedIndustries = event.value.map((x: { id: string }) => x.id);
     }
-    ///this.selectedIndustries = Array.from(event.selectedOptions, (option: any) => option.value);
     this.emitFilter();
   }
 

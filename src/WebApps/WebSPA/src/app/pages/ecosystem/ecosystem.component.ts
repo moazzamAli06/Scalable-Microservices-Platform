@@ -8,17 +8,14 @@ import { PaginationComponent } from '@lib/components/shared/pagination/paginatio
 import { SkeletonLoaderComponent } from '@lib/components/shared/skeleton-loader/skeleton-loader.component';
 import { EcoSearchType } from '@lib/enums/eco.enum';
 import { SortingType } from '@lib/enums/network.enum';
-import { CompanyService, ErrorHandlerService, CategoryService } from '@lib/services';
-import { CompanyFilter, Company, Industry, Category } from '@lib/interfaces';
+import { Category, Company, CompanyFilter, Industry } from '@lib/interfaces';
+import { InvestmentPreferencePipe, InvestmentSizePipe, InvestmentStagePipe } from '@lib/pipes/associated-user-type.pipe';
+import { CategoryService, CompanyService, ErrorHandlerService } from '@lib/services';
 import { common, storage } from '@lib/utils';
 import { TranslateModule } from '@ngx-translate/core';
 import { DropdownModule } from 'primeng/dropdown';
-import { debounceTime, distinctUntilChanged, Subject, switchMap, takeUntil, forkJoin, of } from 'rxjs';
+import { debounceTime, distinctUntilChanged, forkJoin, of, Subject, switchMap, takeUntil } from 'rxjs';
 import { FilterComponent } from './filter/filter.component';
-import {  InvestmentPreferencePipe, InvestmentSizePipe,InvestmentStagePipe } from '@lib/pipes/associated-user-type.pipe';
-import { InvestmentPreference } from '@lib/enums/investment-preference.enum';
-import { InvestmentSize } from '@lib/enums/investment-size.enum';
-import { InvestmentStage } from '@lib/enums/investment-stage.enum';
 
 @Component({
   selector: 'app-user',
