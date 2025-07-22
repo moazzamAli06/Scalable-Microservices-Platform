@@ -10,6 +10,8 @@ namespace UserManagement.Application.Common.Contracts
     public interface IAssociatedUserService
     {
         Task<ApiResponse<bool>> AddAssociatedUserAsync(AssociatedUserDto dto);
-        Task<IEnumerable<AssociatedUserDto>> GetCompanyUsersAsync(Guid companyId);
+        Task<ApiResponse<AssociatedUserDto>> UpdateAssociatedUserAsync(AssociatedUserDto dto);
+        Task<PagedResponse<AssociatedUserDto>> GetCompanyUsersAsync(Guid companyId, int pageNumber, int pageSize);
+        Task<ApiResponse<bool>> RemoveAssociationAsync(Guid currentUserId, Guid userId, Guid companyId);
     }
 }

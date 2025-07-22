@@ -14,8 +14,6 @@ namespace UserManagement.Application.Common.Models.Response.User
         public string Name { get; set; }
         public string? Headline { get; set; }
         public string? PhoneNumber { get; set; }
-        public string? BusinessCompanyName { get; set; }
-        public string? BusinessCompanyPosition { get; set; }
         public string? LinkedInUrl { get; set; }
         public string? FacebookUrl { get; set; }
         public string? InstaUrl { get; set; }
@@ -28,8 +26,6 @@ namespace UserManagement.Application.Common.Models.Response.User
         public bool IsBusinessPartner { get; set; }
         public Guid? AdvisorId { get; set; }
         public bool IsActive { get; set; }
-        public Guid? BusinessCompanyId { get; set; }
-        public Guid? HoldingCompanyId { get; set; }
         public DateTimeOffset? CreatedOn { get; set; }
         public DateTimeOffset? ModifiedOn { get; set; }
         public string? Bio { get; set; }

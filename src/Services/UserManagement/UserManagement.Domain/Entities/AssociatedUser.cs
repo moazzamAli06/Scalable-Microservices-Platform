@@ -21,8 +21,9 @@ namespace UserManagement.Domain.Entities
 
     public enum AssociatedUserType
     {
-        Admin,
-        Member,
-        Contributor
+        Admin = 1,
+        Member = 2,
+        Contributor = 3,
+        All = 4
     }
 }

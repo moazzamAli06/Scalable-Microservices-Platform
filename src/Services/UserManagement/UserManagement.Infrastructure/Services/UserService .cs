@@ -77,8 +77,6 @@ namespace UserManagement.Infrastructure.Services
                         .FirstOrDefault(x => x.Id == item.Id)?
                         .Companies
                         .FirstOrDefault(x => x.CompanyType == Domain.Entities.CompanyType.Business);
-                    item.BusinessCompanyName = businessCompany?.Name;
-                    item.BusinessCompanyPosition = businessCompany?.Position;
                 }
 
                 return new PagedResponse<UserReponse>(result, pageNumber, pageSize, totalRecords);
@@ -106,8 +104,6 @@ namespace UserManagement.Infrastructure.Services
                     if(item.Companies != null && item.Companies.Any(x => x.CompanyType == Domain.Entities.CompanyType.Business))
                     {
                         var businessCompany = item?.Companies.FirstOrDefault(x => x.CompanyType == Domain.Entities.CompanyType.Business);
-                        user.BusinessCompanyName = businessCompany?.Name;
-                        user.BusinessCompanyPosition = businessCompany?.Position;
                     }
 
                     results.Add(user);
@@ -138,8 +134,6 @@ namespace UserManagement.Infrastructure.Services
                     if (item.Companies != null && item.Companies.Any(x => x.CompanyType == Domain.Entities.CompanyType.Business))
                     {
                         var businessCompany = item?.Companies.FirstOrDefault(x => x.CompanyType == Domain.Entities.CompanyType.Business);
-                        user.BusinessCompanyName = businessCompany?.Name;
-                        user.BusinessCompanyPosition = businessCompany?.Position;
                     }
 
                     results.Add(user);
@@ -167,14 +161,6 @@ namespace UserManagement.Infrastructure.Services
                 }
 
                 var result = _mapper.Map<UserReponse>(user);
-
-                var businessCompany = user.Companies.FirstOrDefault(x => x.CompanyType == Domain.Entities.CompanyType.Business);
-                var holdingCompany = user.Companies.FirstOrDefault(x => x.CompanyType == Domain.Entities.CompanyType.Holding);
-
-                result.BusinessCompanyId = businessCompany?.Id ?? null;
-                result.BusinessCompanyName = businessCompany?.Name ?? string.Empty;
-                result.BusinessCompanyPosition = businessCompany?.Position ?? string.Empty;
-                result.HoldingCompanyId = holdingCompany?.Id ?? null;
 
                 return new ApiResponse<UserReponse>(true, ResponseMessages.UserGetSuccessfully, result);
             }

@@ -62,20 +62,26 @@ export interface Company {
 export interface AssociatedUser {
   associatedUserType: number;
   companyId: string;
-  createdBy: string;
-  createdOn: string;
-  profileImageVisibility:boolean;
-  status:boolean;
-  email: string;
-  id: string;
-  imageUrl: string;
-  isDeleted: boolean;
-  modifiedBy: string | null;
-  modifiedOn: string | null;
-  name: string;
-  position: string | null;
+  createdBy?: string;
+  createdOn?: string;
+  profileImageVisibility?:boolean;
+  status?:boolean;
+  email?: string;
+  imageUrl?: string;
+  isDeleted?: boolean;
+  modifiedBy?: string | null;
+  modifiedOn?: string | null;
+  name?: string;
+  position?: string | null;
   userId: string;
 }
+
+export interface AssociatedUserResponse {
+    data: AssociatedUser[];
+    totalRecords: number;
+    pageSize: number;
+    pageNumber: number;
+  }
 
 export interface CompanyFilter {
   categoryIds?: string[];
@@ -89,4 +95,13 @@ export interface CompanyFilter {
   pageSize?: number;
   sortBy?: number | null;
   onlyFavourites?: boolean;
+}
+
+export interface ManageCompanyAssociatedUserFilter {
+  companyId?: string;
+  searchQuery?: string | null;
+  pageNumber?: number;
+  pageSize?: number;
+  sortBy?: number | null;
+  userType?: number;
 }
