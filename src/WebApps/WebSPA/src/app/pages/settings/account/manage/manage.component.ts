@@ -190,6 +190,7 @@ export class ManageComponent implements OnDestroy, OnInit {
       : AssociatedUserType.All;
 
     return {
+      currentUserId: storage.getUserId(),
       companyId: this.companyId,
       pageNumber: this.currentPage,
       pageSize: this.itemsPerPage,

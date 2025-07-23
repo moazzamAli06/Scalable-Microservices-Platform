@@ -112,6 +112,9 @@ export class CompanyService {
   getCompanyAssociatedUsers(filter: ManageCompanyAssociatedUserFilter): Observable<ApiResponse<AssociatedUserResponse>> {
 
     let params = new HttpParams();
+    if (filter.currentUserId) {
+      params = params.set('currentUserId', filter.currentUserId);
+    }
     if (filter.companyId) {
       params = params.set('companyId', filter.companyId);
     }

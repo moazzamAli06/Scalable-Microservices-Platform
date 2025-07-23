@@ -298,7 +298,7 @@
             } -->
             @if(userProfileData.userInfo.bio) {
             <div class="mt-2 flex flex-wrap gap-1">
-              <span class="font-semibold">{{ 'auth.profile.form.about' | translate }}:</span>
+              <span class="font-semibold">{{ 'profile.form.about' | translate }}:</span>
               <p>{{ userProfileData.userInfo.bio }}</p>
             </div>
             }
@@ -561,15 +561,15 @@
                   <img
                     class="h-9 w-9 rounded-full object-cover"
                     [src]="
-                      userProfileData.userInfo.imageUrl
-                        ? userProfileData.userInfo.imageUrl
-                        : commonUtils.getAvatarUrl(userProfileData.userInfo.name || userProfileData.userInfo.email)
+                      company.owner.imageUrl
+                        ? company.owner.imageUrl
+                        : commonUtils.getAvatarUrl(company.owner.name || company.owner.email)
                     "
-                    [alt]="userProfileData.userInfo.name"
+                    [alt]="company.owner.name"
                   />
                   <div class="flex flex-col items-start">
-                    <h5 class="mb-0 text-xs font-semibold capitalize">{{ userProfileData.userInfo.name }}</h5>
-                    <p class="text-xs text-borderGray" *ngIf="isCurrentUserCompanyOwner(company.id)">
+                    <h5 class="mb-0 text-xs font-semibold capitalize">{{ company.owner.name }}</h5>
+                    <p class="text-xs text-borderGray">
                       CEO
                       <!-- {{company.position }} -->
                       <!-- {{ userProfileData.userInfo.associatedUserType | associatedUserType }} -->

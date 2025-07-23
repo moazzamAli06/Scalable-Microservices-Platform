@@ -42,8 +42,8 @@
         public Guid CompanyId { get; set; }
         public string Name { get; set; }
         public string Email { get; set; }
-        public string Position { get; set; }
-        public string ImageUrl { get; set; }
+        public string? Position { get; set; }
+        public string? ImageUrl { get; set; }
         public Guid? CreatedBy { get; set; }
         public DateTimeOffset? CreatedOn { get; set; }
         public Guid? ModifiedBy { get; set; }

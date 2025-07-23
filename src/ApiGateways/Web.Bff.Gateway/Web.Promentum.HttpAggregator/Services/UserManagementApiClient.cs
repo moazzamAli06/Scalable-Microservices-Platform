@@ -74,13 +74,16 @@ namespace Web.Promentum.HttpAggregator.Services
 
                 foreach (var businessCompany in userProfileCollection.BusinessCompanies)
                 {
-                    businessCompany.AssociatedUsers = businessCompany.AssociatedUsers.Where(x => !x.IsDeleted && x.UserId != businessCompany.OwnerId).ToList();
+                    businessCompany.AssociatedUsers = businessCompany.AssociatedUsers.Where(x => !x.IsDeleted).ToList();
                     foreach (var item in businessCompany.AssociatedUsers)
                     {
                         var user = await _userCache.GetUserAsync(item.UserId);
                         item.Name = user.Name;
                         item.Email = user.Email;
-                        item.ImageUrl = user.ImageUrl;
+                        // Set ImageUrl only if profile visibility allows
+                        item.ImageUrl = item.UserId.ToString() == userId ? user.ImageUrl :  ((user.ProfileImageVisibility == Visibility.Anyone ||
+                                       (user.ProfileImageVisibility == Visibility.OnlyConnects))
+                                       ? user.ImageUrl : null);
                         item.Position = item.Position;
                     }
                 }
@@ -214,6 +217,22 @@ namespace Web.Promentum.HttpAggregator.Services
                 // Log successful retrieval
                 Log.Information("User profile retrieved successfully for User ID: {UserId}", userId);
 
+                foreach (var businessCompany in userProfileCollection.BusinessCompanies)
+                {
+                    businessCompany.AssociatedUsers = businessCompany.AssociatedUsers.Where(x => !x.IsDeleted && x.UserId != businessCompany.OwnerId).ToList();
+                    foreach (var item in businessCompany.AssociatedUsers)
+                    {
+                        var user = await _userCache.GetUserAsync(item.UserId);
+                        item.Name = user.Name;
+                        item.Email = user.Email;
+                        // Set ImageUrl only if profile visibility allows
+                        item.ImageUrl = (user.ProfileImageVisibility == Visibility.Anyone ||
+                                       (user.ProfileImageVisibility == Visibility.OnlyConnects && userStatus == UserStatus.Connected))
+                                       ? user.ImageUrl : null;
+                        item.Position = item.Position;
+                    }
+                }
+
                 if (industryList != null)
                 {
                     foreach (var item in industryList.Data)
@@ -335,6 +354,7 @@ namespace Web.Promentum.HttpAggregator.Services
         }
         public async Task<ApiResponse<PagedResponse<AssociatedUserDto>>> GetCompanyAssociatedUsersAsync(
             string query,
+            string currentUserId,
             string companyId,
             int pageNumber,
             int pageSize,
@@ -371,7 +391,9 @@ namespace Web.Promentum.HttpAggregator.Services
                         item.IsCompanyOwner = company?.Data.OwnerId == item.UserId;
                         item.Name = user?.Name ?? string.Empty;
                         item.Email = user?.Email ?? string.Empty;
-                        item.ImageUrl = user?.ImageUrl;
+                        item.ImageUrl = item.UserId.ToString() == currentUserId ? user.ImageUrl : ((user.ProfileImageVisibility == Visibility.Anyone ||
+                                       (user.ProfileImageVisibility == Visibility.OnlyConnects))
+                                       ? user.ImageUrl : null);
                         item.Position = item?.Position?? string.Empty;
                         return item;
                     });
