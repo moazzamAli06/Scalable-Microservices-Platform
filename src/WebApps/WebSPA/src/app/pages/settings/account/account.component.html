@@ -561,14 +561,14 @@
                   <img
                     class="h-9 w-9 rounded-full object-cover"
                     [src]="
-                      company.owner.imageUrl
-                        ? company.owner.imageUrl
-                        : commonUtils.getAvatarUrl(company.owner.name || company.owner.email)
+                      company.owner?.imageUrl
+                        ? company.owner?.imageUrl
+                        : commonUtils.getAvatarUrl(company.owner?.name || company.owner?.email)
                     "
-                    [alt]="company.owner.name"
+                    [alt]="company.owner?.name"
                   />
                   <div class="flex flex-col items-start">
-                    <h5 class="mb-0 text-xs font-semibold capitalize">{{ company.owner.name }}</h5>
+                    <h5 class="mb-0 text-xs font-semibold capitalize">{{ company.owner?.name }}</h5>
                     <p class="text-xs text-borderGray">
                       CEO
                       <!-- {{company.position }} -->
