@@ -74,13 +74,16 @@ namespace Web.Promentum.HttpAggregator.Services
 
                 foreach (var businessCompany in userProfileCollection.BusinessCompanies)
                 {
-
+                    businessCompany.AssociatedUsers = businessCompany.AssociatedUsers.Where(x => !x.IsDeleted).ToList();
                     foreach (var item in businessCompany.AssociatedUsers)
                     {
                         var user = await _userCache.GetUserAsync(item.UserId);
                         item.Name = user.Name;
                         item.Email = user.Email;
-                        item.ImageUrl = user.ImageUrl;
+                        // Set ImageUrl only if profile visibility allows
+                        item.ImageUrl = item.UserId.ToString() == userId ? user.ImageUrl :  ((user.ProfileImageVisibility == Visibility.Anyone ||
+                                       (user.ProfileImageVisibility == Visibility.OnlyConnects))
+                                       ? user.ImageUrl : null);
                         item.Position = item.Position;
                     }
                 }
@@ -214,6 +217,22 @@ namespace Web.Promentum.HttpAggregator.Services
                 // Log successful retrieval
                 Log.Information("User profile retrieved successfully for User ID: {UserId}", userId);
 
+                foreach (var businessCompany in userProfileCollection.BusinessCompanies)
+                {
+                    businessCompany.AssociatedUsers = businessCompany.AssociatedUsers.Where(x => !x.IsDeleted && x.UserId != businessCompany.OwnerId).ToList();
+                    foreach (var item in businessCompany.AssociatedUsers)
+                    {
+                        var user = await _userCache.GetUserAsync(item.UserId);
+                        item.Name = user.Name;
+                        item.Email = user.Email;
+                        // Set ImageUrl only if profile visibility allows
+                        item.ImageUrl = (user.ProfileImageVisibility == Visibility.Anyone ||
+                                       (user.ProfileImageVisibility == Visibility.OnlyConnects && userStatus == UserStatus.Connected))
+                                       ? user.ImageUrl : null;
+                        item.Position = item.Position;
+                    }
+                }
+
                 if (industryList != null)
                 {
                     foreach (var item in industryList.Data)
@@ -335,6 +354,7 @@ namespace Web.Promentum.HttpAggregator.Services
         }
         public async Task<ApiResponse<PagedResponse<AssociatedUserDto>>> GetCompanyAssociatedUsersAsync(
             string query,
+            string currentUserId,
             string companyId,
             int pageNumber,
             int pageSize,
@@ -348,10 +368,13 @@ namespace Web.Promentum.HttpAggregator.Services
             try
             {
                 var userManagementUrl = $"{_urls.UserManagementApi}{UrlsConfig.UserManagementOperations.GetCompanyAssociatedUsers(companyId, pageNumber, pageSize)}";
+                var companyUrl = $"{_urls.UserManagementApi}{UrlsConfig.UserManagementOperations.GetCompanyById(companyId)}";
 
+                var companyResponse = await _apiClient.GetAsync(companyUrl).ConfigureAwait(false);
                 var response = await _apiClient.GetAsync(userManagementUrl).ConfigureAwait(false);
                 response.EnsureSuccessStatusCode();
 
+                var company = await DeserializeResponseAsync< ApiResponse<CompanyProfileData>>(companyResponse).ConfigureAwait(false);
                 var associatedUsers = await DeserializeResponseAsync<PagedResponse<AssociatedUserDto>>(response).ConfigureAwait(false);
 
                 if (associatedUsers == null || associatedUsers.Data == null)
@@ -361,13 +384,16 @@ namespace Web.Promentum.HttpAggregator.Services
                 }
 
                 // Fetch all user details in parallel (instead of sequentially)
-                var userTasks = associatedUsers.Data
+                var userTasks = associatedUsers.Data.Where(x => !x.IsDeleted)
                     .Select(async item =>
                     {
                         var user = await _userCache.GetUserAsync(item.UserId).ConfigureAwait(false);
+                        item.IsCompanyOwner = company?.Data.OwnerId == item.UserId;
                         item.Name = user?.Name ?? string.Empty;
                         item.Email = user?.Email ?? string.Empty;
-                        item.ImageUrl = user?.ImageUrl;
+                        item.ImageUrl = item.UserId.ToString() == currentUserId ? user.ImageUrl : ((user.ProfileImageVisibility == Visibility.Anyone ||
+                                       (user.ProfileImageVisibility == Visibility.OnlyConnects))
+                                       ? user.ImageUrl : null);
                         item.Position = item?.Position?? string.Empty;
                         return item;
                     });

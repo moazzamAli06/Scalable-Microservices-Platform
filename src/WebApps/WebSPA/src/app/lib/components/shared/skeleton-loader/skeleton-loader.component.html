@@ -1,23 +1,56 @@
-@if(type === 'card'){
-<div class="mb-6 grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3" [ngClass]="for">
-  @for (item of placeholders; track $index) {
-  <div class="skeleton-card h-full w-full rounded-lg bg-white p-6 text-sm shadow-xl">
-    @if (for === 'account' || for === 'network') {
-    <div class="skeleton-circle"></div>
-    }
-    <div class="skeleton-line"></div>
-    <div class="skeleton-line short"></div>
-    <div class="skeleton-line"></div>
-    @if (for === 'network') {
-    <div class="skeleton-line btn"></div>
+@if(type === 'card') {
+  <div class="mb-6 grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3" [ngClass]="for">
+    @for (item of placeholders; track $index) {
+      <div class="skeleton-card h-full w-full rounded-lg bg-white p-6 text-sm shadow-xl">
+        @if (for === 'account' || for === 'network') {
+          <div class="skeleton-circle"></div>
+        }
+        <div class="skeleton-line"></div>
+        <div class="skeleton-line short"></div>
+        <div class="skeleton-line"></div>
+        @if (for === 'network') {
+          <div class="skeleton-line btn"></div>
+        }
+      </div>
     }
   </div>
-  }
-</div>
-} @if(type === 'circle') {
-<div class="flex justify-center gap-4">
-  @for (item of placeholders; track $index) {
-  <div class="skeleton-circle"></div>
-  }
-</div>
+} 
+
+@if(type === 'circle') {
+  <div class="flex justify-center gap-4">
+    @for (item of placeholders; track $index) {
+      <div class="skeleton-circle"></div>
+    }
+  </div>
+}
+
+@if(type === 'ecosystem') {
+  <div class="mb-6 grid grid-cols-1 gap-6 md:grid-cols-1 lg:grid-cols-2">
+    @for (item of placeholders; track $index) {
+      <div class="skeleton-ecosystem rounded-md bg-white p-3 shadow-xl">
+        <!-- Header Row -->
+        <div class="flex flex-row items-center justify-between gap-2">
+          <div class="flex flex-row items-center gap-2">
+            <div class="skeleton-circle-sm h-9 w-9 rounded-full"></div>
+            <div class="flex flex-col">
+              <div class="skeleton-line h-4 w-32 mb-1 rounded"></div>
+            </div>
+          </div>
+          <div class="flex gap-2">
+            <div class="skeleton-square h-4 w-4 rounded"></div>
+            <div class="skeleton-square h-4 w-4 rounded"></div>
+          </div>
+        </div>
+
+        <!-- Description -->
+        <div class="skeleton-line mt-4 mb-2 h-4 w-full rounded"></div>
+        <div class="skeleton-line mb-2 h-4 w-2/3 rounded"></div>
+
+        <!-- Buttons -->
+        <div class="mt-3 flex justify-end gap-2">
+          <div class="skeleton-line  h-8 w-24  rounded-md"></div>
+        </div>
+      </div>
+    }
+  </div>
 }

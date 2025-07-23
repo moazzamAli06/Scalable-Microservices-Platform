@@ -18,10 +18,10 @@ namespace Web.Promentum.HttpAggregator.Controllers
             this._userManagementApiClient = userManagementApiClient;
         }
         [HttpGet("{companyId}")]
-        public async Task<IActionResult> GetCompanyUsers(string? searchQuery, string companyId, int pageNumber = 1, int pageSize = 20, AssociatedUserType userType = AssociatedUserType.All, SortbyOrder sortBy = SortbyOrder.AlphabeticAsc)
+        public async Task<IActionResult> GetCompanyUsers(string? searchQuery, string currentUserId, string companyId, int pageNumber = 1, int pageSize = 20, AssociatedUserType userType = AssociatedUserType.All, SortbyOrder sortBy = SortbyOrder.AlphabeticAsc)
         {
             
-            var result = await _userManagementApiClient.GetCompanyAssociatedUsersAsync(searchQuery, companyId, pageNumber, pageSize, userType, sortBy);
+            var result = await _userManagementApiClient.GetCompanyAssociatedUsersAsync(searchQuery, currentUserId , companyId, pageNumber, pageSize, userType, sortBy);
             return Ok(result);
         }
     }

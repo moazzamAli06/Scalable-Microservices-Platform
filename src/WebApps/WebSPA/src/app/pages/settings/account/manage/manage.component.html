@@ -38,7 +38,7 @@
           <!-- Admin Checkbox -->
           <div class="flex items-center">
             <input type="checkbox" id="filter-admin" [checked]="isRoleSelected('Admin')" (change)="selectRole('Admin')"
-              class="h-4 w-4 rounded border-gray-300 text-primary focus:ring-primary" />
+              class="h-5 w-5 rounded border-2 checked:border-primary checked:bg-primary hover:border-[#2F69C6] checked:hover:bg-[#2F69C6] focus:border-primary focus:ring-1 focus:ring-primary focus:ring-offset-0 active:border-black active:bg-[#2F69C6] disabled:bg-[#D9D9D9] disabled:checked:bg-[#D9D9D9]" />
             <label for="filter-admin" class="ml-2 text-sm text-grayDark">Admin</label>
           </div>
 
@@ -46,14 +46,15 @@
           <div class="flex items-center">
             <input type="checkbox" id="filter-contributor" [checked]="isRoleSelected('Contributor')"
               (change)="selectRole('Contributor')"
-              class="h-4 w-4 rounded border-gray-300 text-primary focus:ring-primary" />
+              class="h-5 w-5 rounded border-2 checked:border-primary checked:bg-primary hover:border-[#2F69C6] checked:hover:bg-[#2F69C6] focus:border-primary focus:ring-1 focus:ring-primary focus:ring-offset-0 active:border-black active:bg-[#2F69C6] disabled:bg-[#D9D9D9] disabled:checked:bg-[#D9D9D9]" />
             <label for="filter-contributor" class="ml-2 text-sm text-grayDark">Contributor</label>
           </div>
 
           <!-- Member Checkbox -->
           <div class="flex items-center">
             <input type="checkbox" id="filter-member" [checked]="isRoleSelected('Member')"
-              (change)="selectRole('Member')" class="h-4 w-4 rounded border-gray-300 text-primary focus:ring-primary" />
+              (change)="selectRole('Member')"
+              class="h-5 w-5 rounded border-2 checked:border-primary checked:bg-primary hover:border-[#2F69C6] checked:hover:bg-[#2F69C6] focus:border-primary focus:ring-1 focus:ring-primary focus:ring-offset-0 active:border-black active:bg-[#2F69C6] disabled:bg-[#D9D9D9] disabled:checked:bg-[#D9D9D9]" />
             <label for="filter-member" class="ml-2 text-sm text-grayDark">Member</label>
           </div>
         </div>
@@ -79,7 +80,7 @@
         <div class="w-full">
           <div class="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
             @for (item of associatedUsers; track $index) {
-            <div class="rounded-lg bg-graishBlue p-2">
+            <div class="rounded-md bg-graishBlue py-2 pr-3 pl-2">
               <div class="flex flex-row items-center justify-between gap-2">
                 <div class="flex flex-row items-center gap-2">
                   <span class="">
@@ -94,17 +95,19 @@
                         {{ item.name ?? '' }}
                       </a>
                     </h6>
-                    <p class="text-sm text-grayDark">
+                    <!-- <p class="text-sm text-grayDark">
                       {{ item.businessCompanyPosition }} @if(item.businessCompanyName){
                       <span class="lowercase">at </span>
-                      <span>{{ item.businessCompanyName }}</span>}
-                    </p>
+                      <span>{{ item.businessCompanyName }}</span
+                      >}
+                    </p> -->
                     <!-- <div class="text-sm text-borderGray">R&D Officer</div> -->
-                    <div class="text-sm text-dark italic">{{ item.associatedUserType | associatedUserType }}</div>
+                    <div class="text-sm italic text-dark">{{ item.associatedUserType | associatedUserType }}</div>
                   </div>
                 </div>
+                @if(!item.isCompanyOwner){
                 <div class="dropdown-container relative">
-                  <button (click)="toggleDropdown(item.id); $event.stopPropagation()" class="cursor-pointer">
+                  <button (click)="toggleDropdown(item.userId); $event.stopPropagation()" class="cursor-pointer">
                     <svg xmlns="http://www.w3.org/2000/svg" width="6" height="22" viewBox="0 0 6 22">
                       <g id="Group_8995" data-name="Group 8995" transform="translate(-222 -21)">
                         <circle id="Ellipse_424" data-name="Ellipse 424" cx="3" cy="3" r="3"
@@ -116,47 +119,94 @@
                       </g>
                     </svg>
                   </button>
-
-                  @if(activeDropdown === item.id) {
+                  @if(activeDropdown === item.userId) {
                   <div
-                    class="border-gray-800 absolute right-full top-0 z-20 mr-2 w-48 rounded-lg border bg-white py-2 text-black shadow-lg">
-                    <!-- View Profile Button -->
-                    <a [routerLink]="['/settings/user', item?.userId]"
-                      class="block w-full px-4 py-2 text-left text-sm hover:bg-grayLight">
-                      View Profile
-                    </a>
-
-                    <!-- Role Change Dropdown -->
-                    <div class="group relative">
-                      <button
-                        class="flex w-full items-center justify-between px-4 py-2 text-left text-sm hover:bg-grayLight">
-                        <span>Change Role</span>
-                        <span class="icon-[mdi--chevron-right] text-primary"></span>
-                      </button>
-
-                      <!-- Role Change Options -->
-                      <div
-                        class="border-gray-800 absolute left-full top-0 ml-2 hidden w-48 rounded-lg border bg-white py-2 shadow-lg group-hover:block">
-                        <a (click)="
-                            changeRole(item.userId, AssociatedUserType.Contributor); $event.stopPropagation()
-                          " class="block w-full px-4 py-2 text-left text-sm hover:bg-grayLight">
-                          Make Contributor
+                    class="dropdown-container absolute right-full top-0 z-20 mr-1 w-48 rounded-md border border-dark bg-white py-2 text-black shadow-lg"
+                    (mouseleave)="onDropdownMouseLeave($event)">
+                    <!-- View Profile Link -->
+                    <ul class="list-none">
+                      <li>
+                        <a [routerLink]="['/settings/user', item?.userId]"
+                          class="block w-full cursor-pointer px-4 py-2 text-left text-sm transition-colors duration-150 hover:bg-grayLight">
+                          View Profile
                         </a>
-                        <a (click)="changeRole(item.userId, AssociatedUserType.Member); $event.stopPropagation()"
-                          class="block w-full px-4 py-2 text-left text-sm hover:bg-grayLight">
-                          Make Member
-                        </a>
-                      </div>
-                    </div>
+                      </li>
+                      <hr class="mx-3 border-disabledBackground" />
 
-                    <!-- Remove from Company Button -->
-                    <button (click)="remove(item.id); $event.stopPropagation()"
-                      class="text-red-500 block w-full px-4 py-2 text-left text-sm hover:bg-grayLight">
-                      Remove
-                    </button>
+                      <!-- Role Change Dropdown -->
+                      <li class="relative" (mouseenter)="onRoleChangeParentMouseEnter()"
+                        (mouseleave)="onRoleChangeParentMouseLeave()">
+                        <div
+                          class="flex w-full cursor-pointer items-center justify-between px-4 py-2 text-left text-sm transition-colors duration-150 hover:bg-grayLight">
+                          <span>Change Role</span>
+                          <svg xmlns="http://www.w3.org/2000/svg" width="6.048" height="11.665"
+                            viewBox="0 0 6.048 11.665"
+                            class="transition-transform duration-150 group-hover:translate-x-0.5">
+                            <g id="_004__arrow_down" data-name="004__arrow_down"
+                              transform="translate(0.551 11.114) rotate(-90)">
+                              <g id="Group_126" data-name="Group 126" transform="translate(0)">
+                                <g id="Group_125" data-name="Group 125">
+                                  <path id="Path_1677" data-name="Path 1677"
+                                    d="M18.772,22.547a2.336,2.336,0,0,1-1.463-.569l-3.738-3.738a.4.4,0,1,1,.569-.569l3.738,3.738a1.178,1.178,0,0,0,1.706,0l3.738-3.738a.4.4,0,1,1,.569.569l-3.738,3.738A1.96,1.96,0,0,1,18.772,22.547Z"
+                                    transform="translate(-13.45 -17.55)" fill="none" stroke="#204c93"
+                                    stroke-width="1" />
+                                </g>
+                              </g>
+                            </g>
+                          </svg>
+                        </div>
+
+                        <!-- Role Change Options -->
+                        <ul
+                          class="role-change-menu absolute left-full top-0 ml-1 w-48 list-none rounded-md border border-dark bg-white py-2 shadow-lg"
+                          [class.hidden]="!showRoleChangeMenu" (mouseenter)="onRoleChangeMenuMouseEnter()"
+                          (mouseleave)="onRoleChangeMenuMouseLeave()">
+                          @if(item.associatedUserType !== AssociatedUserType.Admin) {
+                          <li>
+                            <a (click)="
+                                changeRole(item.userId, AssociatedUserType.Admin); $event.stopPropagation()
+                              "
+                              class="block w-full cursor-pointer px-4 py-2 text-left text-sm transition-colors duration-150 hover:bg-grayLight">
+                              Make Admin
+                            </a>
+                          </li>
+                          <hr class="mx-3 border-disabledBackground" />
+                        }
+                        @if(item.associatedUserType !== AssociatedUserType.Contributor) {
+                          <li>
+                            <a (click)="
+                                changeRole(item.userId, AssociatedUserType.Contributor); $event.stopPropagation()
+                              "
+                              class="block w-full cursor-pointer px-4 py-2 text-left text-sm transition-colors duration-150 hover:bg-grayLight">
+                              Make Contributor
+                            </a>
+                          </li>
+                          <hr class="mx-3 border-disabledBackground" />
+                        }
+                        @if(item.associatedUserType !== AssociatedUserType.Member) {
+                          <li>
+                            <a (click)="changeRole(item.userId, AssociatedUserType.Member); $event.stopPropagation()"
+                              class="block w-full cursor-pointer px-4 py-2 text-left text-sm transition-colors duration-150 hover:bg-grayLight">
+                              Make Member
+                            </a>
+                          </li>
+                        }
+                        </ul>
+                      </li>
+                      <hr class="mx-3 border-disabledBackground" />
+
+                      <!-- Remove from Company Option -->
+                      <li>
+                        <a (click)="RemoveUserAssociation(item.userId); $event.stopPropagation()"
+                          class="text-red-500 block w-full cursor-pointer px-4 py-2 text-left text-sm transition-colors duration-150 hover:bg-grayLight">
+                          Remove
+                        </a>
+                      </li>
+                    </ul>
                   </div>
                   }
                 </div>
+                }
               </div>
             </div>
             }
