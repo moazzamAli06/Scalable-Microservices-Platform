@@ -153,8 +153,8 @@ namespace UserManagement.Infrastructure.Services
                 association.ModifiedBy = currentUserId;
                 association.ModifiedOn = DateTimeOffset.UtcNow;
 
-                 _context.AssociatedUsers.Update(association);
-
+                _context.AssociatedUsers.Update(association);
+                await _context.SaveChangesAsync();
                 _logger.LogInformation("User {UserId} removed associated userId {AssociationId} from company {CompanyId}", currentUserId, userId, companyId);
                 return new ApiResponse<bool>(true, "Association removed successfully.", true);
             }

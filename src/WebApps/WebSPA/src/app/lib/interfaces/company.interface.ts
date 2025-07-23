@@ -1,6 +1,7 @@
 import { InvestmentPreference } from '@lib/enums/investment-preference.enum';
 import { InvestmentSize } from '@lib/enums/investment-size.enum';
 import { InvestmentStage } from '@lib/enums/investment-stage.enum';
+import { AssociatedUserType } from '@lib/enums/associated-user-type.enum';
 
 export interface CompanyIndustry {
   companyId: string;
@@ -30,7 +31,6 @@ export interface CompanyResponse {
 
 export interface Company {
   id: string;
-  userId: string;
   ownerId: string;
   name: string;
   email: string;
@@ -60,7 +60,8 @@ export interface Company {
 }
 
 export interface AssociatedUser {
-  associatedUserType: number;
+  associatedUserType: AssociatedUserType;
+  isCompanyOwner?: boolean;
   companyId: string;
   createdBy?: string;
   createdOn?: string;

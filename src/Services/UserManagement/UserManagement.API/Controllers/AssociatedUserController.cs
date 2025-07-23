@@ -1,5 +1,7 @@
 ﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using System.IdentityModel.Tokens.Jwt;
+using System.Security.Claims;
 using UserManagement.Application.Common.Contracts;
 using UserManagement.Application.Common.Models.AssociatedUser;
 
@@ -74,7 +76,7 @@ namespace UserManagement.API.Controllers
             if (companyId == null || userId == null || companyId == Guid.Empty || userId == Guid.Empty)
                 return BadRequest("Invalid request data.");
 
-            var currentUserId = User.FindFirst("sub")?.Value; // Assuming the user ID is stored in the "sub" claim
+            var currentUserId = User.Claims.FirstOrDefault(x => x.Type == ClaimTypes.NameIdentifier)?.Value; // Assuming the user ID is stored in the "sub" claim
             if (currentUserId == null)
             {
                 _logger.LogWarning("Unauthorized attempt to remove association for User {UserId} in Company {CompanyId}", userId, companyId);

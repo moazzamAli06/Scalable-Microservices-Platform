@@ -234,12 +234,7 @@ export class AccountComponent implements OnInit, OnDestroy {
       company => company.id === companyId
     );
     if (businessCompany) {
-      const currentUser = (businessCompany.associatedUsers || []).find(
-        user => user.userId === currentUserId
-      );
-      if (currentUser) {
-        return currentUser.associatedUserType === AssociatedUserType.Admin;
-      }
+      return businessCompany.ownerId === currentUserId;
     }
     return false;
   }

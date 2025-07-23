@@ -551,7 +551,7 @@
         <div class="col-span-12 md:col-span-4">
           <app-card [title]="''" [class]="'px-4 pb-0 flex-grow-0 flex flex-col text-sm rounded-lg bg-white'">
             <div class="flex flex-col gap-2">
-              @if(isCurrentUserCompanyOwner(company.id)){
+              @if(isCurrentUserCompanyOwner(company.id) && company.associatedUsers.length > 0) {
               <span>
                 <a class="float-right text-right text-sm text-primary" [routerLink]="'/settings/account/manage/' +company.id">Manage</a>
               </span>
@@ -570,12 +570,13 @@
                   <div class="flex flex-col items-start">
                     <h5 class="mb-0 text-xs font-semibold capitalize">{{ userProfileData.userInfo.name }}</h5>
                     <p class="text-xs text-borderGray" *ngIf="isCurrentUserCompanyOwner(company.id)">
-                      {{company.position }}
+                      CEO
+                      <!-- {{company.position }} -->
                       <!-- {{ userProfileData.userInfo.associatedUserType | associatedUserType }} -->
                     </p>
                   </div>
                 </div>
-                 @if(isCurrentUserCompanyOwner(company.id)){
+                 <!-- @if(isCurrentUserCompanyOwner(company.id)){
                 <a href="#" class="broadcast-btn">
                   <svg xmlns="http://www.w3.org/2000/svg" width="36" height="36" viewBox="0 0 36 36">
                     <g id="Group_8979" data-name="Group 8979" transform="translate(0.125 0.125)">
@@ -599,8 +600,9 @@
                     </g>
                   </svg>
                 </a>
-              }
+              } -->
               </div>
+              
               <div class="flex h-[180px] flex-col gap-3 overflow-y-auto py-2">
                 @for (user of company.associatedUsers; track $index) {
                 <div class="flex items-center gap-2">

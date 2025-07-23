@@ -74,7 +74,7 @@ namespace Web.Promentum.HttpAggregator.Services
 
                 foreach (var businessCompany in userProfileCollection.BusinessCompanies)
                 {
-
+                    businessCompany.AssociatedUsers = businessCompany.AssociatedUsers.Where(x => !x.IsDeleted && x.UserId != businessCompany.OwnerId).ToList();
                     foreach (var item in businessCompany.AssociatedUsers)
                     {
                         var user = await _userCache.GetUserAsync(item.UserId);
@@ -348,10 +348,13 @@ namespace Web.Promentum.HttpAggregator.Services
             try
             {
                 var userManagementUrl = $"{_urls.UserManagementApi}{UrlsConfig.UserManagementOperations.GetCompanyAssociatedUsers(companyId, pageNumber, pageSize)}";
+                var companyUrl = $"{_urls.UserManagementApi}{UrlsConfig.UserManagementOperations.GetCompanyById(companyId)}";
 
+                var companyResponse = await _apiClient.GetAsync(companyUrl).ConfigureAwait(false);
                 var response = await _apiClient.GetAsync(userManagementUrl).ConfigureAwait(false);
                 response.EnsureSuccessStatusCode();
 
+                var company = await DeserializeResponseAsync< ApiResponse<CompanyProfileData>>(companyResponse).ConfigureAwait(false);
                 var associatedUsers = await DeserializeResponseAsync<PagedResponse<AssociatedUserDto>>(response).ConfigureAwait(false);
 
                 if (associatedUsers == null || associatedUsers.Data == null)
@@ -361,10 +364,11 @@ namespace Web.Promentum.HttpAggregator.Services
                 }
 
                 // Fetch all user details in parallel (instead of sequentially)
-                var userTasks = associatedUsers.Data
+                var userTasks = associatedUsers.Data.Where(x => !x.IsDeleted)
                     .Select(async item =>
                     {
                         var user = await _userCache.GetUserAsync(item.UserId).ConfigureAwait(false);
+                        item.IsCompanyOwner = company?.Data.OwnerId == item.UserId;
                         item.Name = user?.Name ?? string.Empty;
                         item.Email = user?.Email ?? string.Empty;
                         item.ImageUrl = user?.ImageUrl;
