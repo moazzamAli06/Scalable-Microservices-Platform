@@ -1,7 +1,7 @@
 import { CommonModule } from '@angular/common';
 import { Component, HostListener, OnDestroy, OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { RouterModule, ActivatedRoute } from '@angular/router';
+import { ActivatedRoute, RouterModule } from '@angular/router';
 import { ButtonComponent } from '@lib/components/shared/button/button.component';
 import { CardComponent } from '@lib/components/shared/card/card.component';
 import { PaginationComponent } from '@lib/components/shared/pagination/pagination.component';
@@ -10,7 +10,7 @@ import { AssociatedUserType } from '@lib/enums/associated-user-type.enum';
 import { SearchType, SortingType } from '@lib/enums/network.enum';
 import { AssociatedUser, ManageCompanyAssociatedUserFilter } from '@lib/interfaces';
 import { AssociatedUserTypePipe } from '@lib/pipes/associated-user-type.pipe';
-import { ErrorHandlerService, CompanyService } from '@lib/services';
+import { CompanyService, ErrorHandlerService } from '@lib/services';
 import { common, storage } from '@lib/utils';
 import { TranslateModule } from '@ngx-translate/core';
 import { DropdownModule } from 'primeng/dropdown';
@@ -40,14 +40,12 @@ export class ManageComponent implements OnDestroy, OnInit {
     { name: 'Descending', code: SortingType.AlphabeticDesc },
     { name: 'Recent', code: SortingType.RecentlyAdded },
   ];
-  // Single accordion state for "By roles"
   accordionOpen = true;
-  // Track selected role (only one can be selected)
   selectedRole: string | null = null;
-  companyId!: string; // Holds the ID from the route
+  companyId!: string;
   isLoading = true;
   searchType = SearchType;
-  AssociatedUserType = AssociatedUserType; // Expose enum to template
+  AssociatedUserType = AssociatedUserType;
   selectedUserType: AssociatedUserType = AssociatedUserType.All;
   selectedSort = this.sortingOptions[0];
   search = '';
@@ -59,6 +57,11 @@ export class ManageComponent implements OnDestroy, OnInit {
   userRole = storage.getUserRole();
   commonUtils = common;
   activeDropdown: string | null = null;
+  
+  // Dropdown state management
+  showRoleChangeMenu = false;
+  private closeMenuTimeout: any;
+  private isHoveringRoleChange = false;
 
   private destroy$ = new Subject<void>();
   private searchSubject = new Subject<ManageCompanyAssociatedUserFilter>();
@@ -105,6 +108,78 @@ export class ManageComponent implements OnDestroy, OnInit {
     this.getAssociatedUsers();
   }
 
+  // Dropdown management methods
+  toggleDropdown(id: string, event?: Event): void {
+    if (event) {
+      event.stopPropagation();
+    }
+    this.activeDropdown = this.activeDropdown === id ? null : id;
+    this.showRoleChangeMenu = false;
+    this.isHoveringRoleChange = false;
+    clearTimeout(this.closeMenuTimeout);
+  }
+
+  @HostListener('document:click', ['$event'])
+  clickOutside(event: Event): void {
+    const target = event.target as HTMLElement;
+    const dropdownContainer = target.closest('.dropdown-container');
+    const roleChangeMenu = target.closest('.role-change-menu');
+    
+    if (!dropdownContainer && !roleChangeMenu && this.activeDropdown) {
+      this.activeDropdown = null;
+      this.showRoleChangeMenu = false;
+      this.isHoveringRoleChange = false;
+    }
+  }
+
+  onRoleChangeParentMouseEnter(): void {
+    clearTimeout(this.closeMenuTimeout);
+    this.showRoleChangeMenu = true;
+    this.isHoveringRoleChange = true;
+  }
+
+  onRoleChangeParentMouseLeave(): void {
+    this.isHoveringRoleChange = false;
+    if (!this.showRoleChangeMenu) {
+      this.closeMenuTimeout = setTimeout(() => {
+        if (!this.isHoveringRoleChange) {
+          this.showRoleChangeMenu = false;
+        }
+      }, 200);
+    }
+  }
+
+  onRoleChangeMenuMouseEnter(): void {
+    clearTimeout(this.closeMenuTimeout);
+    this.isHoveringRoleChange = true;
+    this.showRoleChangeMenu = true;
+  }
+
+  onRoleChangeMenuMouseLeave(): void {
+    this.isHoveringRoleChange = false;
+    this.showRoleChangeMenu = false;
+    this.closeMenuTimeout = setTimeout(() => {
+      if (!this.isHoveringRoleChange) {
+        this.showRoleChangeMenu = false;
+      }
+    }, 200);
+  }
+
+  onDropdownMouseLeave(event: MouseEvent): void {
+    const relatedTarget = event.relatedTarget as HTMLElement;
+    const isMovingToRoleMenu = relatedTarget?.closest('.role-change-menu');
+    
+    if (!isMovingToRoleMenu) {
+      this.closeMenuTimeout = setTimeout(() => {
+        if (!this.isHoveringRoleChange) {
+          this.activeDropdown = null;
+          this.showRoleChangeMenu = false;
+        }
+      }, 200);
+    }
+  }
+
+  // Other component methods
   getAssociatedUsers(): void {
     this.searchSubject.next(this.getPayload());
   }
@@ -153,49 +228,24 @@ export class ManageComponent implements OnDestroy, OnInit {
     this.searchSubject.next(this.getPayload());
   }
 
-  toggleDropdown(id: string): void {
-    this.activeDropdown = this.activeDropdown === id ? null : id;
-  }
-
-  @HostListener('document:click', ['$event'])
-  clickOutside(event: Event) {
-    const dropdownContainer = (event.target as HTMLElement).closest('.dropdown-container');
-    if (!dropdownContainer && this.activeDropdown) {
-      this.activeDropdown = null;
-    }
-  }
-
   remove(userId: string): void {
-    // Implement your remove logic here
     console.log('Removing user:', userId);
-    // You might want to call a service to remove the user from the network
-    // Then update the networkRecords array
     this.associatedUsers = this.associatedUsers.filter(item => item.userId !== userId);
     this.totalItems--;
     this.totalPages = Math.ceil(this.totalItems / this.itemsPerPage);
   }
 
   assignAdvisor(userId: string): void {
-    // Implement your assign advisor logic here
     console.log('Assigning advisor to user:', userId);
-    // You might want to call a service to assign an advisor
-    // Then update the networkRecords array
     this.associatedUsers = this.associatedUsers.map(item => {
       if (item.userId === userId) {
-        return {
-          ...item,
-        };
+        return { ...item };
       }
       return item;
     });
   }
 
-  ngOnDestroy(): void {
-    this.destroy$.next();
-    this.destroy$.complete();
-  }
   viewProfile(userId: string): void {
-    // Navigate to user profile or show profile modal
     console.log('Viewing profile for user:', userId);
   }
 
@@ -203,29 +253,19 @@ export class ManageComponent implements OnDestroy, OnInit {
     this.updateUserAssociation(userId, role);
   }
 
-  // Toggle accordion visibility
   toggleAccordion(): void {
     this.accordionOpen = !this.accordionOpen;
   }
 
-  // Select a single role
   selectRole(role: string): void {
-    if (this.selectedRole === role) {
-      // Deselect if clicking the same role
-      this.selectedRole = null;
-    } else {
-      // Select the new role
-      this.selectedRole = role;
-    }
+    this.selectedRole = this.selectedRole === role ? null : role;
     this.applyFilters();
   }
 
-  // Check if a role is selected
   isRoleSelected(role: string): boolean {
     return this.selectedRole === role;
   }
 
-  // Apply filters (you'll need to implement this)
   applyFilters(): void {
     this.currentPage = 1;
     this.getAssociatedUsers();
@@ -237,7 +277,6 @@ export class ManageComponent implements OnDestroy, OnInit {
       return;
     }
 
-    // Construct params object with all required AssociatedUser properties
     const params: AssociatedUser = {
       userId: userId,
       companyId: this.companyId,
@@ -248,16 +287,19 @@ export class ManageComponent implements OnDestroy, OnInit {
       next: (response) => {
         if (response.success) {
           console.log('User association updated:', response.data);
-          // Handle success (e.g., show success message, update UI)
         } else {
           console.error('Update failed:', response.message);
-          // Handle failure (e.g., show error message)
         }
       },
       error: (error) => {
         console.error('API error:', error);
-        // Handle error (e.g., show error message)
       }
     });
+  }
+
+  ngOnDestroy(): void {
+    this.destroy$.next();
+    this.destroy$.complete();
+    clearTimeout(this.closeMenuTimeout);
   }
 }
