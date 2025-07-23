@@ -1,0 +1,44 @@
+<div class="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-50" [class.hidden]="!isVisible">
+  <div class="rounded-lg bg-lightAccent px-4 pb-5 pt-4">
+    <div class="w-full">
+      <!-- Close SVG button -->
+      <div class="flex justify-end">
+        <svg 
+          id="_270-cancel-circle" 
+          data-name="270-cancel-circle" 
+          xmlns="http://www.w3.org/2000/svg" 
+          width="22.411" 
+          height="22.411" 
+          viewBox="0 0 22.411 22.411"
+          class="cursor-pointer hover:opacity-80 transition-opacity" 
+          (click)="cancel()"
+        >
+          <path id="Path_1675" data-name="Path 1675" d="M11.206,0A11.206,11.206,0,1,0,22.411,11.206,11.206,11.206,0,0,0,11.206,0Zm0,20.31a9.1,9.1,0,1,1,9.1-9.1A9.1,9.1,0,0,1,11.206,20.31Z" fill="#204c93"/>
+          <path id="Path_1676" data-name="Path 1676" d="M13.1,4,9.6,7.5,6.1,4,4,6.1,7.5,9.6,4,13.1l2.1,2.1,3.5-3.5,3.5,3.5,2.1-2.1L11.7,9.6l3.5-3.5Z" transform="translate(1.603 1.603)" fill="#204c93"/>
+        </svg>
+      </div>
+      
+      <!-- Dialog content -->
+      <div class="flex flex-col items-center text-center pl-10 pr-4">
+        <div class="text-primary font-semibold mb-5 text-lg">{{ title }}</div>
+        <span class="text-md text-dark mb-8">{{ message }}</span>
+      </div>
+
+      <!-- Action buttons -->
+      <div class="mt-4 flex justify-center gap-4">
+        <button
+          (click)="cancel()"
+          class="rounded px-3 py-1 text-primary text-sm font-semibold hover:bg-gray-100 transition-colors"
+        >
+          Cancel
+        </button>
+        <button
+          (click)="onConfirm.emit()"
+          class="rounded bg-primary px-3 py-1 text-sm font-semibold text-white hover:bg-primary-dark transition-colors"
+        >
+          Confirm
+        </button>
+      </div>
+    </div>
+  </div>
+</div>

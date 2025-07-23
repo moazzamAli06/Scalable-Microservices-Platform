@@ -4,12 +4,17 @@ import { FormsModule } from '@angular/forms';
 import { RouterModule } from '@angular/router';
 import { ButtonComponent } from '@lib/components/shared/button/button.component';
 import { CardComponent } from '@lib/components/shared/card/card.component';
+import { ConfirmDialogComponent } from '@lib/components/shared/confirm-dialog/confirm-dialog.component';
 import { PaginationComponent } from '@lib/components/shared/pagination/pagination.component';
 import { SkeletonLoaderComponent } from '@lib/components/shared/skeleton-loader/skeleton-loader.component';
 import { EcoSearchType } from '@lib/enums/eco.enum';
 import { SortingType } from '@lib/enums/network.enum';
 import { Category, Company, CompanyFilter, Industry } from '@lib/interfaces';
-import { InvestmentPreferencePipe, InvestmentSizePipe, InvestmentStagePipe } from '@lib/pipes/associated-user-type.pipe';
+import {
+  InvestmentPreferencePipe,
+  InvestmentSizePipe,
+  InvestmentStagePipe,
+} from '@lib/pipes/associated-user-type.pipe';
 import { CategoryService, CompanyService, ErrorHandlerService } from '@lib/services';
 import { common, storage } from '@lib/utils';
 import { TranslateModule } from '@ngx-translate/core';
@@ -33,7 +38,8 @@ import { FilterComponent } from './filter/filter.component';
     FilterComponent,
     InvestmentPreferencePipe,
     InvestmentSizePipe,
-    InvestmentStagePipe
+    InvestmentStagePipe,
+    ConfirmDialogComponent,
   ],
   templateUrl: './ecosystem.component.html',
   styleUrl: './ecosystem.component.css',
@@ -59,6 +65,8 @@ export class EcosystemComponent implements OnDestroy, OnInit {
   totalPages = Math.ceil(this.totalItems / this.itemsPerPage);
   userRole = storage.getUserRole();
   commonUtils = common;
+  showDeleteAlert = false;
+  companyIdToDelete: string | null = null;
 
   filter: CompanyFilter = {
     categoryIds: [],
@@ -71,7 +79,7 @@ export class EcosystemComponent implements OnDestroy, OnInit {
     pageNumber: this.currentPage,
     pageSize: this.itemsPerPage,
     sortBy: SortingType.AlphabeticAsc,
-    onlyFavourites: false
+    onlyFavourites: false,
   };
 
   private destroy$ = new Subject<void>();
@@ -80,10 +88,9 @@ export class EcosystemComponent implements OnDestroy, OnInit {
   constructor(
     private _companyService: CompanyService,
     private _categoryService: CategoryService,
-    private _errorHandler: ErrorHandlerService
+    private _errorHandler: ErrorHandlerService,
   ) {
     this.currentUserId = storage.getUserId();
-
   }
 
   ngOnInit(): void {
@@ -128,10 +135,10 @@ export class EcosystemComponent implements OnDestroy, OnInit {
       categoryIds: filter.categoryIds,
       industryIds: filter.industryIds,
       investmentStage: filter.investmentStage,
-    investmentSize: filter.investmentSize,
-    investmentPreference: filter.investmentPreference,
+      investmentSize: filter.investmentSize,
+      investmentPreference: filter.investmentPreference,
       pageNumber: 1,
-      searchQuery: this.search
+      searchQuery: this.search,
     };
     this.currentPage = 1;
     this.getCompanies();
@@ -141,21 +148,17 @@ export class EcosystemComponent implements OnDestroy, OnInit {
     this.isLoading = true;
     forkJoin({
       industries: this._companyService.getIndustries(),
-      categories: this._categoryService.getCategories()
+      categories: this._categoryService.getCategories(),
     })
       .pipe(
         takeUntil(this.destroy$),
         switchMap(({ industries, categories }) => {
-          this.industries = industries.data.sort((a, b) =>
-            a.title.localeCompare(b.title)
-          );
-          this.categories = categories.data.sort((a, b) =>
-            a.name.localeCompare(b.name)
-          );
+          this.industries = industries.data.sort((a, b) => a.title.localeCompare(b.title));
+          this.categories = categories.data.sort((a, b) => a.name.localeCompare(b.name));
           return this.companies.length < 1
             ? this._companyService.filterCompanies(this.filter)
             : of({ data: this.companies, totalRecords: this.totalItems, pageNumber: this.currentPage });
-        })
+        }),
       )
       .subscribe({
         next: response => {
@@ -174,7 +177,7 @@ export class EcosystemComponent implements OnDestroy, OnInit {
         error: err => {
           this.isLoading = false;
           this._errorHandler.showMessage({ severity: 'error', summary: 'Error', detail: err.message });
-        }
+        },
       });
   }
 
@@ -204,7 +207,7 @@ export class EcosystemComponent implements OnDestroy, OnInit {
       ...this.filter,
       onlyFavourites: type === EcoSearchType.Favorites,
       pageNumber: 1,
-      searchQuery: ''
+      searchQuery: '',
     };
     this.getCompanies();
   }
@@ -239,8 +242,12 @@ export class EcosystemComponent implements OnDestroy, OnInit {
           });
         },
         error: err => {
-          this._errorHandler.showMessage({ severity: 'error', summary: 'Error', detail: 'Failed to update favorite status' });
-        }
+          this._errorHandler.showMessage({
+            severity: 'error',
+            summary: 'Error',
+            detail: 'Failed to update favorite status',
+          });
+        },
       });
     }
   }
@@ -259,10 +266,32 @@ export class EcosystemComponent implements OnDestroy, OnInit {
           });
         },
         error: err => {
-          this._errorHandler.showMessage({ severity: 'error', summary: 'Error', detail: 'Failed to update favorite status' });
-        }
+          this._errorHandler.showMessage({
+            severity: 'error',
+            summary: 'Error',
+            detail: 'Failed to update favorite status',
+          });
+        },
       });
     }
+  }
+
+  openDeleteConfirmation(companyId: string): void {
+    this.companyIdToDelete = companyId;
+    this.showDeleteAlert = true;
+  }
+
+  confirmDelete(): void {
+    if (this.companyIdToDelete) {
+      this.RemoveCompany(this.companyIdToDelete);
+      this.showDeleteAlert = false;
+      this.companyIdToDelete = null;
+    }
+  }
+
+  cancelDelete(): void {
+    this.showDeleteAlert = false;
+    this.companyIdToDelete = null;
   }
 
   RemoveCompany(companyId: string): void {
@@ -275,8 +304,12 @@ export class EcosystemComponent implements OnDestroy, OnInit {
           this.totalPages = Math.ceil(this.totalItems / this.itemsPerPage);
         },
         error: err => {
-          this._errorHandler.showMessage({ severity: 'error', summary: 'Error', detail: 'Failed to update favorite status' });
-        }
+          this._errorHandler.showMessage({
+            severity: 'error',
+            summary: 'Error',
+            detail: 'Failed to delete company', // Updated error message
+          });
+        },
       });
     }
   }
