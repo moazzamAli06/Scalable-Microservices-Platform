@@ -1,24 +1,20 @@
 import { CommonModule } from '@angular/common';
 import { Component, HostListener, OnDestroy, OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { RouterModule } from '@angular/router';
+import { ActivatedRoute, RouterModule } from '@angular/router';
 import { ButtonComponent } from '@lib/components/shared/button/button.component';
 import { CardComponent } from '@lib/components/shared/card/card.component';
 import { PaginationComponent } from '@lib/components/shared/pagination/pagination.component';
 import { SkeletonLoaderComponent } from '@lib/components/shared/skeleton-loader/skeleton-loader.component';
+import { AssociatedUserType } from '@lib/enums/associated-user-type.enum';
 import { SearchType, SortingType } from '@lib/enums/network.enum';
-import { UserRole } from '@lib/enums/user-role.enum';
-import { NetworkItem, NetworkPayload } from '@lib/interfaces';
-import { ErrorHandlerService, NetworkService } from '@lib/services';
+import { AssociatedUser, ManageCompanyAssociatedUserFilter } from '@lib/interfaces';
+import { AssociatedUserTypePipe } from '@lib/pipes/associated-user-type.pipe';
+import { CompanyService, ErrorHandlerService } from '@lib/services';
 import { common, storage } from '@lib/utils';
 import { TranslateModule } from '@ngx-translate/core';
 import { DropdownModule } from 'primeng/dropdown';
 import { debounceTime, distinctUntilChanged, Subject, switchMap, takeUntil } from 'rxjs';
-
-interface ExtendedNetworkItem extends NetworkItem {
-  isFavorite?: boolean;
-  isPendingApproval?: boolean;
-}
 
 @Component({
   selector: 'app-user',
@@ -33,26 +29,27 @@ interface ExtendedNetworkItem extends NetworkItem {
     PaginationComponent,
     DropdownModule,
     SkeletonLoaderComponent,
+    AssociatedUserTypePipe,
   ],
   templateUrl: './manage.component.html',
   styleUrl: './manage.component.css',
 })
 export class ManageComponent implements OnDestroy, OnInit {
   sortingOptions = [
-    { name: 'Descending', code: SortingType.AlphabeticDesc },
     { name: 'Ascending', code: SortingType.AlphabeticAsc },
+    { name: 'Descending', code: SortingType.AlphabeticDesc },
     { name: 'Recent', code: SortingType.RecentlyAdded },
   ];
-   // Single accordion state for "By roles"
-accordionOpen = true;
-// Track selected role (only one can be selected)
-selectedRole: string | null = null;
+  accordionOpen = true;
+  selectedRole: string | null = null;
+  companyId!: string;
   isLoading = true;
   searchType = SearchType;
+  AssociatedUserType = AssociatedUserType;
+  selectedUserType: AssociatedUserType = AssociatedUserType.All;
   selectedSort = this.sortingOptions[0];
-  networkType = SearchType.Community;
   search = '';
-  networkRecords: ExtendedNetworkItem[] = [];
+  associatedUsers: AssociatedUser[] = [];
   currentPage = 1;
   itemsPerPage = 18;
   totalItems = 0;
@@ -60,38 +57,40 @@ selectedRole: string | null = null;
   userRole = storage.getUserRole();
   commonUtils = common;
   activeDropdown: string | null = null;
-  
+
+  // Dropdown state management
+  showRoleChangeMenu = false;
+  private closeMenuTimeout: any;
+  private isHoveringRoleChange = false;
+
   private destroy$ = new Subject<void>();
-  private searchSubject = new Subject<NetworkPayload>();
+  private searchSubject = new Subject<ManageCompanyAssociatedUserFilter>();
 
   constructor(
-    private _networkService: NetworkService,
-    private _errorHandler: ErrorHandlerService
+    private route: ActivatedRoute,
+    private _companyService: CompanyService,
+    private _errorHandler: ErrorHandlerService,
   ) {}
 
   ngOnInit(): void {
-    if (this.userRole === UserRole.Advisor) {
-      this.networkType = SearchType.Entrepreneur;
-    }
-    
+    this.companyId = this.route.snapshot.paramMap.get('id') ?? '';
+
     this.searchSubject
       .pipe(
         debounceTime(300),
         distinctUntilChanged(),
         switchMap(query => {
           this.isLoading = true;
-          this.search = query.query || '';
-          return this._networkService.getNetwork(this.getPayload());
+          this.search = query.searchQuery || '';
+          return this._companyService.getCompanyAssociatedUsers(this.getPayload());
         }),
         takeUntil(this.destroy$),
       )
       .subscribe({
         next: response => {
           if (response.success) {
-            this.networkRecords = response.data.data.map((item: NetworkItem) => ({
+            this.associatedUsers = response.data.data.map((item: AssociatedUser) => ({
               ...item,
-              isFavorite: false,
-              isPendingApproval: false
             }));
             this.totalItems = response.data.totalRecords;
             this.currentPage = response.data.pageNumber;
@@ -101,51 +100,127 @@ selectedRole: string | null = null;
         },
         error: err => {
           this.isLoading = false;
-          this.networkRecords = [];
+          this.associatedUsers = [];
           this._errorHandler.showMessage({ severity: 'error', summary: '', detail: err.message });
         },
       });
-      
-    this.getNetworks();
+
+    this.getAssociatedUsers();
   }
 
-  getNetworks(): void {
+  // Dropdown management methods
+  toggleDropdown(id: string, event?: Event): void {
+    if (event) {
+      event.stopPropagation();
+    }
+    this.activeDropdown = this.activeDropdown === id ? null : id;
+    this.showRoleChangeMenu = false;
+    this.isHoveringRoleChange = false;
+    clearTimeout(this.closeMenuTimeout);
+  }
+
+  @HostListener('document:click', ['$event'])
+  clickOutside(event: Event): void {
+    const target = event.target as HTMLElement;
+    const dropdownContainer = target.closest('.dropdown-container');
+    const roleChangeMenu = target.closest('.role-change-menu');
+
+    if (!dropdownContainer && !roleChangeMenu && this.activeDropdown) {
+      this.activeDropdown = null;
+      this.showRoleChangeMenu = false;
+      this.isHoveringRoleChange = false;
+    }
+  }
+
+  onRoleChangeParentMouseEnter(): void {
+    clearTimeout(this.closeMenuTimeout);
+    this.showRoleChangeMenu = true;
+    this.isHoveringRoleChange = true;
+  }
+
+  onRoleChangeParentMouseLeave(): void {
+    this.isHoveringRoleChange = false;
+    if (!this.showRoleChangeMenu) {
+      this.closeMenuTimeout = setTimeout(() => {
+        if (!this.isHoveringRoleChange) {
+          this.showRoleChangeMenu = false;
+        }
+      }, 200);
+    }
+  }
+
+  onRoleChangeMenuMouseEnter(): void {
+    clearTimeout(this.closeMenuTimeout);
+    this.isHoveringRoleChange = true;
+    this.showRoleChangeMenu = true;
+  }
+
+  onRoleChangeMenuMouseLeave(): void {
+    this.isHoveringRoleChange = false;
+    this.showRoleChangeMenu = false;
+    this.closeMenuTimeout = setTimeout(() => {
+      if (!this.isHoveringRoleChange) {
+        this.showRoleChangeMenu = false;
+      }
+    }, 200);
+  }
+
+  onDropdownMouseLeave(event: MouseEvent): void {
+    const relatedTarget = event.relatedTarget as HTMLElement;
+    const isMovingToRoleMenu = relatedTarget?.closest('.role-change-menu');
+
+    if (!isMovingToRoleMenu) {
+      this.closeMenuTimeout = setTimeout(() => {
+        if (!this.isHoveringRoleChange) {
+          this.activeDropdown = null;
+          this.showRoleChangeMenu = false;
+        }
+      }, 200);
+    }
+  }
+
+  // Other component methods
+  getAssociatedUsers(): void {
     this.searchSubject.next(this.getPayload());
   }
 
-  private getPayload(): NetworkPayload {
+  private getPayload(): ManageCompanyAssociatedUserFilter {
+    this.selectedUserType = this.selectedRole
+      ? AssociatedUserType[this.selectedRole as keyof typeof AssociatedUserType]
+      : AssociatedUserType.All;
+
     return {
-      userId: storage.getUserId(),
+      currentUserId: storage.getUserId(),
+      companyId: this.companyId,
       pageNumber: this.currentPage,
       pageSize: this.itemsPerPage,
-      query: this.search,
-      searchType: this.networkType,
-      orderType: this.selectedSort.code,
+      searchQuery: this.search,
+      userType: this.selectedUserType,
+      sortBy: this.selectedSort.code,
     };
   }
 
   onPageChange(page: number): void {
     this.currentPage = page;
-    this.getNetworks();
+    this.getAssociatedUsers();
   }
 
   onSearch(): void {
     this.currentPage = 1;
-    this.getNetworks();
+    this.getAssociatedUsers();
   }
 
   toggleNetworkType(type: SearchType): void {
     this.isLoading = true;
     this.currentPage = 1;
     this.search = '';
-    this.networkType = type;
-    this.getNetworks();
+    this.getAssociatedUsers();
   }
 
   onSort(event: any): void {
     this.selectedSort = event.value;
     this.searchSubject.next(this.getPayload());
-    this.getNetworks();
+    this.getAssociatedUsers();
   }
 
   onSearchInput(event: Event): void {
@@ -154,107 +229,91 @@ selectedRole: string | null = null;
     this.searchSubject.next(this.getPayload());
   }
 
-  toggleDropdown(id: string): void {
-    this.activeDropdown = this.activeDropdown === id ? null : id;
-  }
-
-  @HostListener('document:click', ['$event'])
-  clickOutside(event: Event) {
-    const dropdownContainer = (event.target as HTMLElement).closest('.dropdown-container');
-    if (!dropdownContainer && this.activeDropdown) {
-      this.activeDropdown = null;
-    }
-  }
-
-  favourite(userId: string): void {
-    this.networkRecords = this.networkRecords.map(item => {
-      if (item.id === userId) {
-        return {
-          ...item,
-          isFavorite: !item.isFavorite
-        };
-      }
-      return item;
-    });
-  }
-
   remove(userId: string): void {
-    // Implement your remove logic here
     console.log('Removing user:', userId);
-    // You might want to call a service to remove the user from the network
-    // Then update the networkRecords array
-    this.networkRecords = this.networkRecords.filter(item => item.id !== userId);
+    this.associatedUsers = this.associatedUsers.filter(item => item.userId !== userId);
     this.totalItems--;
     this.totalPages = Math.ceil(this.totalItems / this.itemsPerPage);
   }
 
-  assignAdvisor(userId: string): void {
-    // Implement your assign advisor logic here
-    console.log('Assigning advisor to user:', userId);
-    // You might want to call a service to assign an advisor
-    // Then update the networkRecords array
-    this.networkRecords = this.networkRecords.map(item => {
-      if (item.id === userId) {
-        return {
-          ...item,
-          isPendingApproval: true
-        };
-      }
-      return item;
+  viewProfile(userId: string): void {
+    console.log('Viewing profile for user:', userId);
+  }
+
+  changeRole(userId: string, role: AssociatedUserType): void {
+    this.updateUserAssociation(userId, role);
+  }
+
+  toggleAccordion(): void {
+    this.accordionOpen = !this.accordionOpen;
+  }
+
+  selectRole(role: string): void {
+    this.selectedRole = this.selectedRole === role ? null : role;
+    this.applyFilters();
+  }
+
+  isRoleSelected(role: string): boolean {
+    return this.selectedRole === role;
+  }
+
+  applyFilters(): void {
+    this.currentPage = 1;
+    this.getAssociatedUsers();
+  }
+
+  updateUserAssociation(userId: string, userType: AssociatedUserType): void {
+    if (!userType) {
+      console.error('No role selected');
+      return;
+    }
+
+    const params: AssociatedUser = {
+      userId: userId,
+      companyId: this.companyId,
+      associatedUserType: userType,
+    };
+
+    this._companyService.updateUserAssociationInCompany(params).subscribe({
+      next: response => {
+        if (response.success) {
+          this.associatedUsers = this.associatedUsers.map((user: AssociatedUser) => {
+            if (user.userId === userId) {
+              return { ...user, associatedUserType: userType };
+            }
+            return user;
+          });
+          this._errorHandler.showMessage({ severity: 'success', summary: '', detail: response.message });
+        } else {
+          this._errorHandler.showMessage({ severity: 'error', summary: '', detail: response.message });
+        }
+      },
+      error: error => {
+        console.error('API error:', error);
+      },
+    });
+  }
+
+  RemoveUserAssociation(userId: string): void {
+
+    this._companyService.RemoveUserAssociationInCompany(userId, this.companyId).subscribe({
+      next: response => {
+        if (response.success) {
+          this.associatedUsers = this.associatedUsers.filter((user: AssociatedUser) => user.userId !== userId);
+          this._errorHandler.showMessage({ severity: 'success', summary: '', detail: response.message });
+        } else {
+          this._errorHandler.showMessage({ severity: 'error', summary: '', detail: response.message });
+        }
+      },
+      error: error => {
+        console.error('API error:', error);
+      },
     });
   }
 
   ngOnDestroy(): void {
     this.destroy$.next();
     this.destroy$.complete();
+    clearTimeout(this.closeMenuTimeout);
   }
-  viewProfile(userId: string): void {
-  // Navigate to user profile or show profile modal
-  console.log('Viewing profile for user:', userId);
-}
-
-changeRole(userId: string, role: 'contributor' | 'member'): void {
-  // Implement role change logic
-  console.log(`Changing role for user ${userId} to ${role}`);
-  // You might want to call a service to update the user's role
-  // Then update the networkRecords array
-  this.networkRecords = this.networkRecords.map(item => {
-    if (item.id === userId) {
-      return {
-        ...item,
-        role: role
-      };
-    } 
-    return item;
-  });
-}
-
-// Toggle accordion visibility
-toggleAccordion(): void {
-  this.accordionOpen = !this.accordionOpen;
-}
-
-// Select a single role
-selectRole(role: string): void {
-  if (this.selectedRole === role) {
-    // Deselect if clicking the same role
-    this.selectedRole = null;
-  } else {
-    // Select the new role
-    this.selectedRole = role;
-  }
-  this.applyFilters();
-}
-
-// Check if a role is selected
-isRoleSelected(role: string): boolean {
-  return this.selectedRole === role;
-}
-
-// Apply filters (you'll need to implement this)
-applyFilters(): void {
-  this.currentPage = 1;
-  this.getNetworks();
-}
-
 }

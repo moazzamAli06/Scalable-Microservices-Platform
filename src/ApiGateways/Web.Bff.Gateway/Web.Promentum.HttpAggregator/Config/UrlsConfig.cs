@@ -18,6 +18,7 @@ namespace Web.Promentum.HttpAggregator.Config
             public static string GetUserInterestByUserId(string userId) => $"/api/UserInterest/user/{userId}";
             public static string GetIndustries(int pageNumber, int pageSize) => $"/api/Industry?pageNumber={pageNumber}&pageSize={pageSize}";
             public static string GetUserIndustries(string companyId) => $"/api/CompanyIndustry/company/{companyId}/Industry";
+            public static string GetCompanyAssociatedUsers(string companyId, int pageNumber, int pageSize) => $"/api/associatedUser/company/{companyId}?pageNumber={pageNumber}&pageSize={pageSize}";
         }
 
         public class NetworkOperations

@@ -53,24 +53,24 @@
 >
   <small class="block font-medium" *ngIf="controlDir.control?.errors?.['required']">
     <!-- Translate this in your actual project -->
-    {{ 'auth.formErrors.required' | translate }}
+    {{ 'formErrors.required' | translate }}
   </small>
   <small class="block font-medium" *ngIf="controlDir.control?.errors?.['maxlength']">
     <!-- Translate this in your actual project -->
-    {{ 'auth.formErrors.maxLength' | translate: { maxLength: controlDir.control?.errors?.['maxlength']?.requiredLength } }}
+    {{ 'formErrors.maxLength' | translate: { maxLength: controlDir.control?.errors?.['maxlength']?.requiredLength } }}
   </small>
   <!-- Add other error messages as needed -->
   <small class="block font-medium" *ngIf="controlDir.control?.errors?.['email']">
     <!-- Translate this in your actual project -->
-    {{ 'auth.formErrors.invalid' | translate }}
+    {{ 'formErrors.invalid' | translate }}
   </small>
   <small class="block font-medium" *ngIf="controlDir.control?.errors?.['passwordStrength']">
-    {{ 'auth.formErrors.passwordStrength' | translate }}
+    {{ 'formErrors.passwordStrength' | translate }}
   </small>
   <small class="block font-medium" *ngIf="controlDir.control?.errors?.['invalidUrl']">
-    {{ 'auth.formErrors.invalidUrl' | translate }}
+    {{ 'formErrors.invalidUrl' | translate }}
   </small>
   <small class="block font-medium" *ngIf="controlDir.control?.errors?.['strictEmail']">
-    {{ 'auth.formErrors.invalid' | translate }}
+    {{ 'formErrors.invalid' | translate }}
   </small>
 </div>

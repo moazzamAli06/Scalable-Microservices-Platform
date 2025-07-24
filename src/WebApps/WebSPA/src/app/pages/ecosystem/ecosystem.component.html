@@ -33,7 +33,11 @@
 </div>
 <div class="grid grid-cols-12 gap-3">
   <div class="col-span-3">
-    <app-filter [industries]="industries" [categories]="categories" (filterChange)="onFilterChange($event)"></app-filter>
+    <app-filter
+      [industries]="industries"
+      [categories]="categories"
+      (filterChange)="onFilterChange($event)"
+    ></app-filter>
   </div>
   <div class="col-span-9">
     <div class="w-ful flex flex-col gap-3">
@@ -68,17 +72,22 @@
       </app-card>
       <app-card class="flex flex-wrap rounded-xl bg-white sm:shadow-none">
         @if(isLoading){
-        <!-- <app-skeleton-loader type="card" for="account" class="w-full" [count]="itemsPerPage"></app-skeleton-loader> -->
+        <app-skeleton-loader
+          type="ecosystem"
+          for="ecosystem"
+          class="w-full"
+          [count]="itemsPerPage"
+        ></app-skeleton-loader>
         }@else{ @if(totalItems > 0){
         <div class="w-full">
           <div class="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-2">
             @for (item of companies; track $index) {
-            <!-- Single Community -->
             <div class="rounded-md bg-lightBlueCardEcosystem p-3">
               <div class="flex flex-row items-center justify-between gap-2">
                 <div class="flex flex-row items-center gap-2">
+                  @if(item.ownerId === currentUserId){
                   <span class="">
-                    <a [routerLink]="['/settings/user', item?.id]">
+                    <a [routerLink]="['/settings/edit-business', item?.id]">
                       <img
                         [src]="item.imageUrl ? item.imageUrl : commonUtils.getAvatarUrl(item.name || item.email)"
                         [alt]="item.name ?? ''"
@@ -88,21 +97,29 @@
                   </span>
                   <div class="flex flex-col capitalize">
                     <h6 class="m-0 text-sm font-semibold">
-                      <a [routerLink]="['/settings/user', item?.id]">
+                      <a [routerLink]="['/settings/edit-business', item?.id]">
                         {{ item.name ?? '' }}
                       </a>
                     </h6>
-                    <!-- <p class="text-sm text-grayDark">
-                      {{ item.businessCompanyPosition }} @if(item.businessCompanyName){
-                      <span class="lowercase">at </span>
-                      <span>{{ item.businessCompanyName }}</span
-                      >}
-                    </p> -->
                   </div>
+                  } @else{
+                  <span class="">
+                    <img
+                      [src]="item.imageUrl ? item.imageUrl : commonUtils.getAvatarUrl(item.name || item.email)"
+                      [alt]="item.name ?? ''"
+                      class="h-9 w-9 rounded-full"
+                    />
+                  </span>
+                  <div class="flex flex-col capitalize">
+                    <h6 class="m-0 text-sm font-semibold">
+                      {{ item.name ?? '' }}
+                    </h6>
+                  </div>
+                  }
                 </div>
                 <div class="dropdown-container relative flex">
                   @if(item.websiteUrl){
-                  <a target="_blank" href="{{item.websiteUrl}}" class="cursor-pointer">
+                  <a target="_blank" href="{{ item.websiteUrl }}" class="cursor-pointer">
                     <svg xmlns="http://www.w3.org/2000/svg" width="15.875" height="15.877" viewBox="0 0 15.875 15.877">
                       <!-- Your original non-favorite icon SVG code -->
                       <g id="Group_8996" data-name="Group 8996" transform="translate(-505.718 -250.718)">
@@ -181,7 +198,7 @@
                   <p class="text-xs font-semibold">Industry:</p>
                 </div>
                 <div class="col-span-8">
-                  <p class="text-sm">{{ item.companyIndustries.join(', ')  }}</p>
+                  <p class="text-sm">{{ item.companyIndustries.join(', ') }}</p>
                 </div>
 
                 <!-- Stage -->
@@ -208,9 +225,8 @@
                   <p class="text-sm">{{ item.investmentSize | investmentSize }}</p>
                 </div>
               </div>
-              <div class="mb-2 mt-3 flex justify-end align-middle gap-2">
-                @if(item.ownerId !== currentUserId){
-                  @if(!item.isCompanyAlreadyClaimedByUser && !item.ownerId){
+              <div class="mb-2 mt-3 flex justify-end gap-2 align-middle">
+                @if(item.ownerId !== currentUserId){ @if(!item.isCompanyAlreadyClaimedByUser && !item.ownerId){
                 <app-button
                   [class]="'py-2 px-4 font-semibold text-sm rounded-md text-white bg-primary'"
                   [text]="'Claim'"
@@ -218,8 +234,7 @@
                 >
                   Claim
                 </app-button>
-                }
-                @if(item.ownerId && item.ownerId !== currentUserId && !item.isUserAssociated){
+                } @if(item.ownerId && item.ownerId !== currentUserId && !item.isUserAssociated){
                 <app-button
                   [class]="'py-1.5 px-4 font-semibold text-sm rounded-md text-primary border border-primary'"
                   [text]="'Join'"
@@ -227,26 +242,31 @@
                 >
                   Join
                 </app-button>
-                }
-                @if(item.isCompanyAlreadyClaimedByUser){
-                 <app-button
+                } @if(item.isCompanyAlreadyClaimedByUser){
+                <app-button
                   [class]="'py-2 px-4 font-semibold text-sm rounded-md text-borderGray bg-disabledBackground'"
                   [text]="'Pending Approval'"
                   [url]="'/'"
                 >
                   Pending Approval
                 </app-button>
-                }
-              }
-                @if(item.ownerId === currentUserId){
-                 <app-button
+                } }@if (item.ownerId === currentUserId) {
+                <app-button
                   [class]="'py-1.5 px-4 font-semibold text-sm rounded-md text-redButton border border-redButton'"
                   [text]="'Delete'"
-                  (click)="RemoveCompany(item.id)"
+                  (click)="openDeleteConfirmation(item.id)"
                 >
                   Delete
                 </app-button>
-                }
+                @if (showDeleteAlert) {
+                <app-confirm-dialog
+                  [title]="'Do you wish to delete?'"
+                  [message]="'If you continue, the resource would be deleted permanently!'"
+                  [isVisible]="showDeleteAlert"
+                  (onConfirm)="confirmDelete()"
+                  (onCancel)="cancelDelete()"
+                ></app-confirm-dialog>
+                } }
               </div>
             </div>
             }
@@ -255,9 +275,7 @@
         } @else {
         <div class="flex h-[500px] w-full flex-col items-center justify-center rounded-lg bg-white p-4 text-center">
           <div>
-            <h3 class="text-gray-800 custom-lg-size my-1 text-md font-semibold">
-              There is no record right now.
-            </h3>
+            <h3 class="text-gray-800 custom-lg-size my-1 text-md font-semibold">There is no record right now.</h3>
             <p class="text-gray-600 mb-4 text-sm">Start creating your companies.</p>
             <app-button
               [class]="'py-2 px-4 font-semibold text-sm rounded-lg btn-primary'"

@@ -1,5 +1,5 @@
-import { Component, Input, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { Component, Input, OnInit } from '@angular/core';
 
 @Component({
   selector: 'app-skeleton-loader',
@@ -10,7 +10,7 @@ import { CommonModule } from '@angular/common';
 })
 export class SkeletonLoaderComponent implements OnInit {
   @Input() count = 1; // Number of placeholders to display
-  @Input() type: 'card' | 'circle' = 'card'; // Type of loader
+  @Input() type: 'card' | 'circle' | 'ecosystem' = 'card'; // Type of loader
   @Input() for = '';
   placeholders = Array(this.count);
 

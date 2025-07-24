@@ -3,7 +3,7 @@
     public class CompanyProfileData
     {
         public Guid Id { get; set; }
-        public Guid UserId { get; set; }
+        public Guid OwnerId { get; set; }
         public string? Email { get; set; }
         public string Name { get; set; }
         public string? ImageUrl { get; set; }
@@ -42,19 +42,21 @@
         public Guid CompanyId { get; set; }
         public string Name { get; set; }
         public string Email { get; set; }
-        public string Position { get; set; }
-        public string ImageUrl { get; set; }
+        public string? Position { get; set; }
+        public string? ImageUrl { get; set; }
         public Guid? CreatedBy { get; set; }
         public DateTimeOffset? CreatedOn { get; set; }
         public Guid? ModifiedBy { get; set; }
         public DateTimeOffset? ModifiedOn { get; set; }
         public bool IsDeleted { get; set; } = false;
+        public bool IsCompanyOwner { get; set; } = false;
         public AssociatedUserType AssociatedUserType { get; set; }
     }
     public enum AssociatedUserType
     {
-        Admin,
-        Member,
-        Contributor
+        Admin = 1,
+        Member = 2,
+        Contributor = 3,
+        All = 4
     }
 }

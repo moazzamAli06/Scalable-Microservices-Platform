@@ -64,6 +64,7 @@ export default {
       },
       fontSize: {
         // override the default 'text-sm'
+        xs: ['0.625rem', { lineHeight: '0.875rem' }], 
         sm: ['0.75rem', { lineHeight: '1rem' }],
         md: ['0.875rem', { lineHeight: '1.25rem' }],
       },
