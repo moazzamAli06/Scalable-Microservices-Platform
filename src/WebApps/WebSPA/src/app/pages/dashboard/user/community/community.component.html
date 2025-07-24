@@ -1,10 +1,10 @@
-<h5 class="dull-bg font-semibold text-primary">Community</h5>
+<h5 class="dull-bg font-semibold text-primary">{{ 'dashboard.user.community.community' | translate }}</h5>
 <div class="community-container p-3">
   <!-- Community Header -->
 
   <div class="community-header mb-2 flex flex-row-reverse text-primary">
     <a [routerLink]="'/settings/network'" class="flex items-center">
-      <div class="mr-2 text-sm font-semibold">Explore all</div>
+      <div class="mr-2 text-sm font-semibold">{{ 'dashboard.user.community.exploreAll' | translate }}</div>
       <svg xmlns="http://www.w3.org/2000/svg" width="19" height="12.55" viewBox="0 0 19 12.55">
         <g id="_022__arrow2_right" data-name="022__arrow2_right" transform="translate(-12.9 -15.55)">
           <g id="Group_123" data-name="Group 123" transform="translate(12.9 15.55)">
@@ -47,7 +47,7 @@
         class="w-1/2 text-sm font-medium transition-all duration-300"
         [ngClass]="searchType === 1 ? 'text-dark' : 'text-[#8A8E95]'"
       >
-        My network
+        {{ 'dashboard.user.community.myNetwork' | translate }}
       </button>
 
       <!-- Freemium Tab -->
@@ -57,7 +57,7 @@
         class="w-1/2 text-sm font-medium transition-all duration-300"
         [ngClass]="searchType === 0 ? 'text-dark' : 'text-[#8A8E95]'"
       >
-        Others
+        {{ 'dashboard.user.community.other' | translate }}
       </button>
 
       <!-- Active Tab Indicator -->
@@ -90,8 +90,8 @@
     } @if(users.length === 0 && !isLoading) {
     <div class="flex h-96 flex-col items-center justify-center">
       <p class="mb-2 flex items-center justify-center text-center text-sm">
-        There is no one in your <br />
-        network right now.
+        {{ 'dashboard.user.community.thereIsNoOneInYour' | translate }} <br />
+        {{ 'dashboard.user.community.networkRightNow' | translate }}
       </p>
       <app-button
         [class]="'py-2 px-4 font-semibold text-sm rounded-lg btn-primary'"

@@ -1,4 +1,4 @@
-<h5 class="dull-bg font-semibold text-primary">My advisor</h5>
+<h5 class="dull-bg font-semibold text-primary">{{ 'dashboard.user.advisor.myAdvisor' | translate }}</h5>
 <div class="advisor-container">
   <div class="rounded-lg bg-white p-3">
     @if(!advisorId){
@@ -23,8 +23,8 @@
           </g>
         </svg>
       </div>
-      <h2 class="title text-md">Hang in there!</h2>
-      <p class="description text-sm">We’re carefully matching you with the best advisor.</p>
+      <h2 class="title text-md">{{ 'dashboard.user.advisor.hangInThere' | translate }}</h2>
+      <p class="description text-sm">{{ 'dashboard.user.advisor.weAreCarefullyMatching' | translate }}.</p>
     </div>
     } @if(advisorDetails){
     <div class="mb-3 flex items-center gap-3">

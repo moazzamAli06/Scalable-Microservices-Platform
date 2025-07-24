@@ -14,6 +14,7 @@ import { UserProfile } from '@lib/interfaces';
 import { AuthService, MessagingService, SessionSyncService, UserService } from '@lib/services';
 import { SignalrService } from '@lib/services/hubs/signalr.service';
 import { common, storage } from '@lib/utils';
+import { TranslateModule } from '@ngx-translate/core';
 import { LogoComponent } from '../logo/logo.component';
 import { NotificationComponent } from '../notification/notification.component';
 
@@ -21,7 +22,7 @@ import { NotificationComponent } from '../notification/notification.component';
 @Component({
   selector: 'app-navbar',
   standalone: true,
-  imports: [CommonModule, RouterModule, LogoComponent, NotificationComponent],
+  imports: [CommonModule, RouterModule, LogoComponent, NotificationComponent, TranslateModule],
   templateUrl: './navbar.component.html',
   styleUrl: './navbar.component.css',
   changeDetection: ChangeDetectionStrategy.OnPush,

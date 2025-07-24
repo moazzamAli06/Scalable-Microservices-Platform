@@ -20,7 +20,7 @@
         <ng-container *ngIf="!isSuperAdmin; else superAdminNav">
           <!-- Regular user navigation -->
           <a [routerLink]="'/'" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }" class="text-white"
-            >Dashboard</a
+            > {{ 'auth.navbar.dashboard' | translate }}</a
           >
 
           <a
@@ -28,14 +28,14 @@
             routerLinkActive="active"
             [routerLinkActiveOptions]="{ exact: true }"
             class="text-white"
-            >Network</a
+            >{{ 'auth.navbar.network' | translate }}</a
           >
            <a
             [routerLink]="'/ecosystem'"
             routerLinkActive="active"
             [routerLinkActiveOptions]="{ exact: true }"
             class="text-white"
-            >Ecosystem</a
+            >{{ 'auth.navbar.ecosystem' | translate }}</a
           >
         </ng-container>
 
@@ -47,7 +47,7 @@
             class="rounded-md px-3 py-2  hover:text-primary"
             [routerLinkActiveOptions]="{ exact: true }"
             class="text-borderGray"
-            >Dashboard</a
+            >{{ 'auth.navbar.dashboard' | translate }}</a
           >
 
           <a
@@ -56,7 +56,7 @@
             class="rounded-md px-3 py-2"
             [routerLinkActiveOptions]="{ exact: true }"
             class="text-borderGray"
-            >Users</a
+            >{{ 'auth.navbar.user' | translate }}</a
           >
 
           <a
@@ -65,7 +65,7 @@
             class="rounded-md px-3 py-2 hover:text-primary"
             [routerLinkActiveOptions]="{ exact: true }"
             class="text-borderGray"
-            >Requests</a
+            >{{ 'auth.navbar.request' | translate }}</a
           >
 
           <a
@@ -74,7 +74,7 @@
             class="rounded-md px-3 py-2 hover:text-primary"
             [routerLinkActiveOptions]="{ exact: true }"
             class="text-borderGray"
-            >Broadcast</a
+            >{{ 'auth.navbar.broadcast' | translate }}</a
           >
 
           <a
@@ -83,7 +83,7 @@
             class="rounded-md px-3 py-2 hover:text-primary"
             [routerLinkActiveOptions]="{ exact: true }"
             class="text-borderGray"
-            >Resources</a
+            >{{ 'dashboard.user.resources.resource' | translate }}</a
           >
 
           <a
@@ -92,7 +92,7 @@
             class="rounded-md px-3 py-2 hover:text-primary"
             [routerLinkActiveOptions]="{ exact: true }"
             class="text-borderGray"
-            >Ecosystem</a
+            >{{ 'auth.navbar.ecosystem' | translate }}</a
           >
 
           <a
@@ -101,7 +101,7 @@
             class="rounded-md px-3 py-2 hover:text-primary"
             [routerLinkActiveOptions]="{ exact: true }"
             class="text-borderGray"
-            >Invoices</a
+            >{{ 'auth.navbar.invoice' | translate }}</a
           >
         </ng-template>
       </nav>
@@ -158,7 +158,7 @@
           class="absolute right-0 z-20 mt-2 w-52 rounded-lg bg-white py-5 text-black shadow-lg"
         >
           <a [routerLink]="'/settings/account'" (click)="toggleDropdown()" class="block px-4 py-2 hover:bg-grayLight"
-            >Profile</a
+            >{{ 'auth.navbar.profile' | translate }}</a
           >
           <!-- <a
             (click)="toggleDropdown()"
@@ -166,7 +166,7 @@
             class="hover:bg-gray-200 block px-4 py-2"
             >Settings</a
           > -->
-          <a href="javascript:void(0)" class="block px-4 py-2 hover:bg-grayLight" (click)="onClickSignOut()">Logout</a>
+          <a href="javascript:void(0)" class="block px-4 py-2 hover:bg-grayLight" (click)="onClickSignOut()">{{ 'auth.navbar.logout' | translate }}</a>
         </div>
       </div>
 
@@ -188,9 +188,9 @@
     <!-- Mobile menu -->
     <div *ngIf="isMobileMenuOpen" class="w-full md:hidden">
       <nav class="mt-4 flex flex-col space-y-2">
-        <a [routerLink]="'/'" class="hover:text-gray-300 text-white">Dashboard</a>
-        <a href="#" class="hover:text-gray-300 text-white">Resources</a>
-        <a [routerLink]="'/settings/network'" class="hover:text-gray-300 text-white">Network</a>
+        <a [routerLink]="'/'" class="hover:text-gray-300 text-white">{{ 'auth.navbar.dashboard' | translate }}</a>
+        <a href="#" class="hover:text-gray-300 text-white">{{ 'auth.navbar.resource' | translate }}</a>
+        <a [routerLink]="'/settings/network'" class="hover:text-gray-300 text-white">{{ 'auth.navbar.network' | translate }}</a>
       </nav>
     </div>
   </div>
