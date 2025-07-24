@@ -1,5 +1,6 @@
 ﻿using Promentum.Shared.utility;
 using Web.Promentum.HttpAggregator.Models;
+using Web.Promentum.HttpAggregator.Models.Enum;
 
 namespace Web.Promentum.HttpAggregator.Services
 {
@@ -8,5 +9,13 @@ namespace Web.Promentum.HttpAggregator.Services
         Task<ApiResponse<UserProfileCollection>> GetUserProfileAsync(string userId);
         Task<ApiResponse<UserProfileCollection>> GetUserPublicProfileAsync(string currentUserId, string userId);
         Task<ApiResponse<UserProfileCollection>> GetSimpleUserProfileInfoAsync(string currentUserId, string userId);
+        Task<ApiResponse<PagedResponse<AssociatedUserDto>>> GetCompanyAssociatedUsersAsync(
+            string query,
+            string currentUserId,
+            string companyId,
+            int pageNumber,
+            int pageSize,
+            AssociatedUserType userType,
+            SortbyOrder sortBy);
     }
 }

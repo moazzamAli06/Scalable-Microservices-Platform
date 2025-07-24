@@ -1,15 +1,18 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using Amazon.Runtime.Internal;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Options;
+using Org.BouncyCastle.Asn1.Ocsp;
 using Promentum.Shared.Common.Contract;
 using Promentum.Shared.utility;
 using Serilog;
 using System.Text.Json;
 using Web.Promentum.HttpAggregator.Config;
 using Web.Promentum.HttpAggregator.Models;
+using Web.Promentum.HttpAggregator.Models.Enum;
 
 namespace Web.Promentum.HttpAggregator.Services
 {
-    public class UserManagementApiClient: IUserManagementApiClient
+    public class UserManagementApiClient : IUserManagementApiClient
     {
         private readonly HttpClient _apiClient;
         private readonly ILogger<UserManagementApiClient> _logger;
@@ -59,7 +62,7 @@ namespace Web.Promentum.HttpAggregator.Services
                 var companyList = await DeserializeResponseAsync<ApiResponse<List<CompanyProfileData>>>(userCompaniesTask.Result);
                 var userInterestList = await DeserializeResponseAsync<ApiResponse<List<UserInterestDto>>>(userInterestsTask.Result);
 
-                
+
 
                 // Populate UserProfileCollection with the retrieved data
                 userProfileCollection.UserInfo = userProfile.Data ?? null;
@@ -69,27 +72,30 @@ namespace Web.Promentum.HttpAggregator.Services
                 userProfileCollection.Industries = industryList.Data?.ToList();
                 userProfileCollection.UserInterests = userInterestList.Data?.ToList();
 
-                foreach(var businessCompany in userProfileCollection.BusinessCompanies)
+                foreach (var businessCompany in userProfileCollection.BusinessCompanies)
                 {
-
+                    businessCompany.AssociatedUsers = businessCompany.AssociatedUsers.Where(x => !x.IsDeleted).ToList();
                     foreach (var item in businessCompany.AssociatedUsers)
                     {
                         var user = await _userCache.GetUserAsync(item.UserId);
                         item.Name = user.Name;
                         item.Email = user.Email;
-                        item.ImageUrl = user.ImageUrl;
-                        item.Position = user.BusinessCompanyPosition;
+                        // Set ImageUrl only if profile visibility allows
+                        item.ImageUrl = item.UserId.ToString() == userId ? user.ImageUrl :  ((user.ProfileImageVisibility == Visibility.Anyone ||
+                                       (user.ProfileImageVisibility == Visibility.OnlyConnects))
+                                       ? user.ImageUrl : null);
+                        item.Position = item.Position;
                     }
                 }
 
                 // Log successful retrieval
                 Log.Information("User profile retrieved successfully for User ID: {UserId}", userId);
 
-                if(industryList != null)
+                if (industryList != null)
                 {
                     foreach (var item in industryList.Data)
                     {
-                        foreach(var innerItem in item.Services)
+                        foreach (var innerItem in item.Services)
                         {
                             serviceCollection.Add(new ServiceDto
                             {
@@ -101,7 +107,7 @@ namespace Web.Promentum.HttpAggregator.Services
                     }
                 }
 
-                foreach(var businessCompany in userProfileCollection.BusinessCompanies)
+                foreach (var businessCompany in userProfileCollection.BusinessCompanies)
                 {
                     userProfileCollection.UserInfo.BusinessCompanyId = businessCompany.Id;
 
@@ -116,10 +122,10 @@ namespace Web.Promentum.HttpAggregator.Services
                     }
                 }
 
-                if(userProfileCollection.HoldingCompany != null)
+                if (userProfileCollection.HoldingCompany != null)
                 {
                     userProfileCollection.UserInfo.HoldingCompanyId = userProfileCollection.HoldingCompany.Id;
-                    
+
                     foreach (var item in userProfileCollection.HoldingCompany.CompanyIndustries)
                     {
                         item.Title = industryList.Data.FirstOrDefault(x => x.Id == item.IndustryId).Title;
@@ -206,10 +212,26 @@ namespace Web.Promentum.HttpAggregator.Services
                 userProfileCollection.BusinessCompanies = companyList.Data?.Where(x => x.CompanyType == CompanyType.Business).ToList();
                 userProfileCollection.Interests = interestList.Data?.Where(x => x.IsActive == true && x.IsDeleted == false).ToList();
                 userProfileCollection.Industries = industryList.Data?.ToList();
-                
+
                 userProfileCollection.UserInfo.Status = userStatus;
                 // Log successful retrieval
                 Log.Information("User profile retrieved successfully for User ID: {UserId}", userId);
+
+                foreach (var businessCompany in userProfileCollection.BusinessCompanies)
+                {
+                    businessCompany.AssociatedUsers = businessCompany.AssociatedUsers.Where(x => !x.IsDeleted && x.UserId != businessCompany.OwnerId).ToList();
+                    foreach (var item in businessCompany.AssociatedUsers)
+                    {
+                        var user = await _userCache.GetUserAsync(item.UserId);
+                        item.Name = user.Name;
+                        item.Email = user.Email;
+                        // Set ImageUrl only if profile visibility allows
+                        item.ImageUrl = (user.ProfileImageVisibility == Visibility.Anyone ||
+                                       (user.ProfileImageVisibility == Visibility.OnlyConnects && userStatus == UserStatus.Connected))
+                                       ? user.ImageUrl : null;
+                        item.Position = item.Position;
+                    }
+                }
 
                 if (industryList != null)
                 {
@@ -280,7 +302,7 @@ namespace Web.Promentum.HttpAggregator.Services
             try
             {
                 // Prepare all URLs
-                
+
                 var userProfileUrl = $"{_urls.UserManagementApi}{UrlsConfig.UserManagementOperations.GetUserProfileById(userId)}";
                 var userStatusUrl = $"{_urls.NetworkApi}{UrlsConfig.NetworkOperations.GetUserConnectionStatusById(currentUserId, userId)}";
                 // Send all requests in parallel to optimize response time
@@ -330,6 +352,109 @@ namespace Web.Promentum.HttpAggregator.Services
                 return new ApiResponse<UserProfileCollection>(false, "An error occurred while retrieving the user profile", null);
             }
         }
+        public async Task<ApiResponse<PagedResponse<AssociatedUserDto>>> GetCompanyAssociatedUsersAsync(
+            string query,
+            string currentUserId,
+            string companyId,
+            int pageNumber,
+            int pageSize,
+            AssociatedUserType userType,
+            SortbyOrder sortBy)
+        {
+            ArgumentNullException.ThrowIfNull(companyId, nameof(companyId));
+            if (pageNumber < 1) throw new ArgumentOutOfRangeException(nameof(pageNumber), "Page number must be greater than 0.");
+            if (pageSize < 1) throw new ArgumentOutOfRangeException(nameof(pageSize), "Page size must be greater than 0.");
+
+            try
+            {
+                var userManagementUrl = $"{_urls.UserManagementApi}{UrlsConfig.UserManagementOperations.GetCompanyAssociatedUsers(companyId, pageNumber, pageSize)}";
+                var companyUrl = $"{_urls.UserManagementApi}{UrlsConfig.UserManagementOperations.GetCompanyById(companyId)}";
+
+                var companyResponse = await _apiClient.GetAsync(companyUrl).ConfigureAwait(false);
+                var response = await _apiClient.GetAsync(userManagementUrl).ConfigureAwait(false);
+                response.EnsureSuccessStatusCode();
+
+                var company = await DeserializeResponseAsync< ApiResponse<CompanyProfileData>>(companyResponse).ConfigureAwait(false);
+                var associatedUsers = await DeserializeResponseAsync<PagedResponse<AssociatedUserDto>>(response).ConfigureAwait(false);
+
+                if (associatedUsers == null || associatedUsers.Data == null)
+                {
+                    _logger.LogWarning("Deserialization returned null for companyId: {CompanyId}", companyId);
+                    return new ApiResponse<PagedResponse<AssociatedUserDto>>(false, "Failed to retrieve company users: Invalid response.", null);
+                }
+
+                // Fetch all user details in parallel (instead of sequentially)
+                var userTasks = associatedUsers.Data.Where(x => !x.IsDeleted)
+                    .Select(async item =>
+                    {
+                        var user = await _userCache.GetUserAsync(item.UserId).ConfigureAwait(false);
+                        item.IsCompanyOwner = company?.Data.OwnerId == item.UserId;
+                        item.Name = user?.Name ?? string.Empty;
+                        item.Email = user?.Email ?? string.Empty;
+                        item.ImageUrl = item.UserId.ToString() == currentUserId ? user.ImageUrl : ((user.ProfileImageVisibility == Visibility.Anyone ||
+                                       (user.ProfileImageVisibility == Visibility.OnlyConnects))
+                                       ? user.ImageUrl : null);
+                        item.Position = item?.Position?? string.Empty;
+                        return item;
+                    });
+                var enrichedUsers = await Task.WhenAll(userTasks).ConfigureAwait(false);
+
+                // Build query pipeline (filters, sorting, pagination)
+                IEnumerable<AssociatedUserDto> filtered = enrichedUsers;
+
+                if (!string.IsNullOrWhiteSpace(query))
+                {
+                    var searchTerm = query.Trim().ToLower();
+                    filtered = filtered.Where(x =>
+                        (!string.IsNullOrEmpty(x.Name) && x.Name.ToLower().Contains(searchTerm)) ||
+                        (!string.IsNullOrEmpty(x.Email) && x.Email.ToLower().Contains(searchTerm)));
+                }
+
+                if (userType != AssociatedUserType.All)
+                {
+                    filtered = filtered.Where(x => x.AssociatedUserType == userType);
+                }
+
+                // Apply sorting
+                filtered = sortBy switch
+                {
+                    SortbyOrder.AlphabeticAsc => filtered.OrderBy(c => c.Name),
+                    SortbyOrder.AlphabeticDesc => filtered.OrderByDescending(c => c.Name),
+                    SortbyOrder.RecentlyAdded => filtered.OrderByDescending(c => c.CreatedOn),
+                    _ => filtered
+                };
+
+                // Count after filtering
+                var totalRecords = filtered.Count();
+
+                // Apply pagination
+                var paginated = filtered
+                    .Skip((pageNumber - 1) * pageSize)
+                    .Take(pageSize)
+                    .ToList();
+
+                return new ApiResponse<PagedResponse<AssociatedUserDto>>(
+                    success: true,
+                    message: "Company associated users retrieved successfully.",
+                    data: new PagedResponse<AssociatedUserDto>(
+                        data: paginated,
+                        pageNumber: pageNumber,
+                        pageSize: pageSize,
+                        totalRecords: totalRecords
+                    )
+                );
+            }
+            catch (HttpRequestException ex)
+            {
+                _logger.LogError(ex, "Failed to retrieve company users for companyId: {CompanyId}", companyId);
+                return new ApiResponse<PagedResponse<AssociatedUserDto>>(false, "Error communicating with user management API.", null);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Unexpected error while retrieving company users for companyId: {CompanyId}", companyId);
+                return new ApiResponse<PagedResponse<AssociatedUserDto>>(false, "Unexpected error while retrieving company users.", null);
+            }
+        }
 
         // Helper method to deserialize HTTP response content
         private async Task<T> DeserializeResponseAsync<T>(HttpResponseMessage response)
@@ -338,6 +463,7 @@ namespace Web.Promentum.HttpAggregator.Services
             var responseData = await response.Content.ReadAsStringAsync();
             return JsonSerializer.Deserialize<T>(responseData, new JsonSerializerOptions { PropertyNameCaseInsensitive = true });
         }
+
 
     }
 }

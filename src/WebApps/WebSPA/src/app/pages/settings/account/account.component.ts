@@ -1,7 +1,7 @@
 import { CommonModule } from '@angular/common';
 import { Component, OnInit, OnDestroy } from '@angular/core';
 import { CardComponent } from '@lib/components/shared/card/card.component';
-import { UserProfile, Interest, UserProfileData, InvitePayload } from '@lib/interfaces';
+import { UserProfile, Interest, UserProfileData, InvitePayload, AssociatedUser } from '@lib/interfaces';
 import { ErrorHandlerService, MessagingService, NetworkService, UserService } from '@lib/services';
 import { common, storage } from '@lib/utils';
 import { Observable, Subject, takeUntil } from 'rxjs';
@@ -13,6 +13,7 @@ import { ButtonComponent } from '@lib/components/shared/button/button.component'
 import { TranslateModule } from '@ngx-translate/core';
 import { UserCardComponent } from '@pages/dashboard/user/community/user-card/user-card.component';
 import { AssociatedUserTypePipe } from '@lib/pipes/associated-user-type.pipe';
+import { AssociatedUserType } from '@lib/enums/associated-user-type.enum';
 
 @Component({
   standalone: true,
@@ -91,6 +92,20 @@ export class AccountComponent implements OnInit, OnDestroy {
         next: response => {
           if (response.success) {
             this.userProfileData = response.data;
+            // Map owner to each company
+            if (response.data.businessCompanies) {
+              response.data.businessCompanies.forEach((company: any) => {
+                company.owner = company.associatedUsers?.find(
+                  (user: AssociatedUser) => user.userId === company.ownerId
+                );
+                // Remove owner from associatedUsers if found
+                if (company.owner) {
+                  company.associatedUsers = company.associatedUsers?.filter(
+                    (user: AssociatedUser) => user.userId !== company.ownerId
+                  );
+                }
+              });
+            }
             if (response.data?.businessCompanies)
               if (response.data?.holdingCompany)
                 //this.editBusinessProfileUrl = '/settings/edit-business/'.concat(response.data?.businessCompany?.id);
@@ -233,12 +248,7 @@ export class AccountComponent implements OnInit, OnDestroy {
       company => company.id === companyId
     );
     if (businessCompany) {
-      const currentUser = (businessCompany.associatedUsers || []).find(
-        user => user.userId === currentUserId
-      );
-      if (currentUser) {
-        return currentUser.associatedUserType === 0;
-      }
+      return businessCompany.ownerId === currentUserId;
     }
     return false;
   }

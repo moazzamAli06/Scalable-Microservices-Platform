@@ -187,7 +187,7 @@ namespace UserManagement.Infrastructure.Services
             try
             {
                 _logger.LogInformation($"Getting company with ID {id}");
-                var company = await _context.Companies.Include(x => x.CompanyIndustries).ThenInclude(x => x.CompanyServices).Include(x => x.AssociatedUsers).Include(x => x.CompanyCategories).Include(x => x.ClaimRequests).FirstOrDefaultAsync(x => x.Id == id);
+                var company = await _context.Companies.Include(x => x.CompanyIndustries).ThenInclude(x => x.CompanyServices).Include(x => x.AssociatedUsers).Include(x => x.CompanyCategories).Include(x => x.ClaimRequests).FirstOrDefaultAsync(x => x.Id == id && x.AssociatedUsers.Any(x => x.IsDeleted == false));
                 if (company == null)
                 {
                     _logger.LogWarning($"Company with ID {id} not found");
@@ -240,7 +240,7 @@ namespace UserManagement.Infrastructure.Services
             try
             {
                 _logger.LogInformation($"Getting company with userId {userId}");
-                var results = await _context.Companies.Include(x => x.CompanyIndustries).ThenInclude(x => x.CompanyServices).Include(x => x.AssociatedUsers).Where(x => x.OwnerId == userId || x.AssociatedUsers.Any(x => x.UserId == userId)).ToListAsync();
+                var results = await _context.Companies.Include(x => x.CompanyIndustries).ThenInclude(x => x.CompanyServices).Include(x => x.AssociatedUsers).Where(x => x.OwnerId == userId || x.AssociatedUsers.Any(x => x.UserId == userId && !x.IsDeleted)).ToListAsync();
                 if (results == null)
                 {
                     _logger.LogWarning($"Company with userID {userId} not found");

@@ -1,7 +1,7 @@
 import { HttpClient ,HttpParams } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { environment } from '@env/environment';
-import { Company, Industry, Category, CompanyFilter, CompanyResponse } from '@lib/interfaces';
+import { Company, Industry, Category, CompanyFilter, CompanyResponse, ManageCompanyAssociatedUserFilter, AssociatedUserResponse, AssociatedUser } from '@lib/interfaces';
 import { ApiResponse } from '@lib/interfaces/apiResponse';
 import { Observable } from 'rxjs';
 
@@ -108,5 +108,47 @@ export class CompanyService {
   }
   RemoveCompany(companyId: string): Observable<ApiResponse<boolean>> {
     return this.http.delete<ApiResponse<boolean>>(`${environment.API_BASE_URL}/us/company/${companyId}`);
+  }
+  getCompanyAssociatedUsers(filter: ManageCompanyAssociatedUserFilter): Observable<ApiResponse<AssociatedUserResponse>> {
+
+    let params = new HttpParams();
+    if (filter.currentUserId) {
+      params = params.set('currentUserId', filter.currentUserId);
+    }
+    if (filter.companyId) {
+      params = params.set('companyId', filter.companyId);
+    }
+    if (filter.searchQuery) {
+      params = params.set('searchQuery', filter.searchQuery);
+    }
+    if (filter.pageNumber) {
+      params = params.set('pageNumber', filter.pageNumber);
+    }
+    if (filter.pageSize) {
+      params = params.set('pageSize', filter.pageSize);
+    }
+    if (filter.userType) {
+      params = params.set('userType', filter.userType);
+    }
+    if (filter.sortBy) {
+      params = params.set('sortBy', filter.sortBy);
+    }
+    return this.http.get<ApiResponse<AssociatedUserResponse>>(`${environment.API_BASE_URL}/agg/company/${filter.companyId}`,{params});
+  }
+  updateUserAssociationInCompany(associtedUser: AssociatedUser): Observable<ApiResponse<AssociatedUser>> {
+    let params = new HttpParams();
+    if (associtedUser.companyId) {
+      params = params.set('companyId', associtedUser.companyId);
+    }
+    if (associtedUser.userId) {
+      params = params.set('userId', associtedUser.userId);
+    }
+    if (associtedUser.associatedUserType) {
+      params = params.set('associatedUserType', associtedUser.associatedUserType);
+    }
+    return this.http.put<ApiResponse<AssociatedUser>>(`${environment.API_BASE_URL}/us/associatedUser`, associtedUser);
+  }
+  RemoveUserAssociationInCompany(userId: string, companyId: string): Observable<ApiResponse<boolean>> {
+    return this.http.delete<ApiResponse<boolean>>(`${environment.API_BASE_URL}/us/associatedUser/remove?userId=${userId}&companyId=${companyId}`);
   }
 }
