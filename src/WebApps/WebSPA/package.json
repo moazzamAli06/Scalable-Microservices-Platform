@@ -38,6 +38,7 @@
     "@microsoft/signalr": "^8.0.7",
     "@ngx-translate/core": "^15.0.0",
     "@ngx-translate/http-loader": "^8.0.0",
+    "axios": "^1.11.0",
     "esbuild": "^0.24.0",
     "jwt-decode": "^4.0.0",
     "moment": "^2.30.1",

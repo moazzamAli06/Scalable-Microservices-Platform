@@ -61,6 +61,7 @@ export class EditBusinessComponent implements OnInit, OnDestroy {
   holdingCompanyId!: string;
   submitBtnTxt:string = this.translate.instant('Save');
   cvr: string = '';
+  isCvrTxtDisable: boolean = false;
   private destroy$ = new Subject<void>();
   private searchSubject = new Subject<string>();
   search = '';
@@ -533,6 +534,7 @@ getIndustriesCategoriesAndCompany(): void {
   private updateSubmitButtonText(company: Company): void {
     if ((!company.isCompanyAlreadyClaimedByUser && !company.isCompanyAlreadyExist && company.ownerId === null) || (company.isCompanyAlreadyExist && company.ownerId === storage.getUserId())) {
       this.submitBtnTxt = this.translate.instant('Save');
+      this.isCvrTxtDisable = true;
     } else if (!company.isCompanyAlreadyClaimedByUser && company.isCompanyAlreadyExist && company.ownerId !== null) {
       this.submitBtnTxt = this.translate.instant('Join');
       this.businessForm.disable();
