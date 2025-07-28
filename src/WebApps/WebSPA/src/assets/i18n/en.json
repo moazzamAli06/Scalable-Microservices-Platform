@@ -66,6 +66,7 @@
       "ecosystem": "Ecosystem",
       "invoice": "Invoices",
       "profile": "Profile",
+      "resources": "Resources",
       "logout": "Logout"
     },
     "networktab": {
@@ -79,7 +80,6 @@
       "noNotificationsFound": "No notifications found!",
       "loadMore": "Load more"
     }
-
   },
   "entrepreneur": {
     "myEntrepreneur": "My entrepreneurs",
@@ -151,8 +151,35 @@
   },
   "setting": {
     "account": {
+      "manage": {
+        "manage": "Manage",
+        "filter": "Filters",
+        "byRole": "By roles",
+        "admin": "Admin",
+        "contributor": "Contributor",
+        "member": "Member",
+        "sort": "Sort",
+        "viewProfile": "View profile",
+        "changeRole": "Change Role",
+        "makeContributor": "Make Contributor",
+        "makeMember": "Make Member",
+        "remove": "Remove",
+        "thereAreNoOne": "There is no one in your network right now",
+        "startBuildingNetwork": "Start building your network"
+      },
       "back": "Back",
-      "edit": "Edit"
+      "edit": "Edit",
+      "companyInfo": "Company info",
+      "addCompany": "Add company",
+      "memberInfo": "Member info",
+      "joined": "Joined",
+      "industry": "Industry",
+      "description": "Description",
+      "noHoldingCompany": "No holding company yet",
+      "addHoldingCompany": "Add your holding company",
+      "noBussinessCompany": "No business company yet",
+      "addBussinessCompany": "Add your business company"
+
     },
     "network": {
       "thereAreNoOne": "There is no one in your network right now",
@@ -182,9 +209,18 @@
       "title": "Title",
       "message": "Message",
       "cancel": "Cancel",
-      "broadcastHistory": "Broadcast history"
+      "broadcastHistory": "Broadcast history",
+      "mobileUser": "Mobile user",
+      "investors": "Investors",
+      "businessPartners": "Business partners"
     },
     "dashboard": {
+      "newAssignedUser": {
+        "totalUser": "Total users",
+        "premium": "Premium",
+        "freemium": "Freemium",
+        "userBreakdown": "Users breakdown"
+      },
       "usersBreakdown": "Users breakdown",
       "newOnboardedUser": "New onboarded users",
       "exploreAll": "Explore all",
@@ -203,7 +239,7 @@
     },
     "user": {
       "allUser": "All Users",
-      "newOnboardUser": "New onboard users",
+      "newOnboardedUser": "New onboarded users",
       "premiumUser": "Premium users",
       "freemiumUser": "Freemium users",
       "sort": "Sort",
@@ -257,7 +293,9 @@
       "website": "Website",
       "personalInformation": "Personal information",
       "businessCompany": "Business company",
-      "holdingCompany": "Holding company"
+      "holdingCompany": "Holding company",
+      "enterCVR": "Enter CVR here",
+      "companyDescription": "Company description"
     },
     "network": {
       "searchPlaceholder": "Search",
@@ -290,5 +328,57 @@
       "skip": "Skip",
       "submit": "Get started"
     }
+  },
+  "confirmDialog": {
+    "cancel": "Cancel",
+    "confirm": "Confirm"
+  },
+  "filter": {
+    "filter": "Filters",
+    "category": "Category",
+    "industry": "Industry",
+    "investmentPreference": "Investment preference",
+    "ventureCapital": "Venture capital cases",
+    "traditional": "Traditional cases",
+    "investmentSize": "Investment size",
+    "upTo250k": "Upto 250k",
+    "above1M": "Above 1M",
+    "below1M": "Below 1M",
+    "investmentStage": "Investment stage",
+    "early": "Early",
+    "late": "Late",
+    "turnaround": "Turnaround"
+  },
+  "ecosystem": {
+    "title": "Eco system",
+    "favorite": "Favorites",
+    "sort": "Sort",
+    "industry": "Industry",
+    "stage": "Stage",
+    "preference": "Preference",
+    "investmentSize": "Investment size",
+    "claim": "Claim",
+    "join": "Join",
+    "pendingApproval": "Pending Approval",
+    "delete": "Delete",
+    "noRecord": "There is no record right now",
+    "createCompanies": "Start creating your companies"
+  },
+  "imageCropper": {
+    "chooseFile": "Choose file"
+  },
+  "common": {
+    "cancel": "Cancel",
+    "confirm": "Confirm",
+    "save": "Save",
+    "edit": "Edit",
+    "exploreAll": "Explore all",
+    "connect": "Connect",
+    "findPeople": "Find people",
+    "search": "Search",
+    "accept": "Accept",
+    "reject": "Reject",
+    "message": "Message",
+    "back": "Back"
   }
 }
