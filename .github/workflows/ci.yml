@@ -281,7 +281,6 @@ jobs:
           domains:
             - domain: webapp.promentum.com  # e.g., dev.example.com
               type: PRIMARY
-              zone: promentum.com  # e.g., example.com (optional, if DigitalOcean manages DNS)
           services:
             - name: web
               image:
