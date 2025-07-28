@@ -4,8 +4,8 @@ FROM mcr.microsoft.com/dotnet/aspnet:8.0 AS base
 USER app
 WORKDIR /app
 
-EXPOSE 6106
-EXPOSE 6006
+EXPOSE 6107
+EXPOSE 6007
 
 EXPOSE 80
 EXPOSE 443
@@ -13,7 +13,7 @@ FROM mcr.microsoft.com/dotnet/sdk:8.0 AS build
 ARG BUILD_CONFIGURATION=Release
 WORKDIR /src
 COPY ["src/Services/Translation/Translation.API/Translation.API.csproj", "src/Services/Translation/Translation.API/"]
-RUN dotnet restore "./src/Services/Translation/Translation.API/Translation.API.csproj"
+RUN dotnet restore "src/Services/Translation/Translation.API/Translation.API.csproj"
 COPY . .
 WORKDIR "/src/src/Services/Translation/Translation.API"
 RUN dotnet build "./Translation.API.csproj" -c $BUILD_CONFIGURATION -o /app/build

@@ -1,5 +1,9 @@
+require('dotenv').config({
+  path: `.env.${process.env.ENVIRONMENT || 'localhost'}`
+});
 const fs = require('fs');
 const axios = require('axios');
+const https = require('https');
 
 function flattenObject(obj, prefix = '') {
   const result = {};
@@ -15,12 +19,15 @@ function flattenObject(obj, prefix = '') {
 
 async function fetchAndFlattenTranslations() {
   try {
-    const response = await axios.get('http://localhost:6107/api/translations/download'
-    //   , {
-    //   headers: {
-    //     Authorization: 'Bearer your-token-here' // Replace with your token if required, or remove if not needed
-    //   }
-    // }
+    const response = await axios.get(`${process.env.API_BASE_URL}/tr/translations/download`
+      , {
+      // headers: {
+      //   Authorization: 'Bearer your-token-here' // Replace with your token if required, or remove if not needed
+      // }
+      httpsAgent: new https.Agent({
+           rejectUnauthorized: false // Disable SSL verification for non-production
+         })
+    }
   );
     const translations = response.data;
 
