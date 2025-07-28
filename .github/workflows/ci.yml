@@ -247,6 +247,7 @@ jobs:
           if [ "${{ github.ref_name }}" == "development" ]; then
             doctl apps update ${{ secrets.DO_DEV_CLIENTAPP_ID }} --spec - <<EOF
           name: "promentum-${{env.K8_ENV}}-webapp"
+          region: fra1  # e.g., nyc, ams, sfo2
           services:
             - name: web
               image:
@@ -261,6 +262,7 @@ jobs:
           elif [ "${{ github.ref_name }}" == "staging" ]; then
             doctl apps update ${{ secrets.DO_STAGING_CLIENTAPP_ID }} --spec - <<EOF
           name: "promentum-${{env.K8_ENV}}-webapp"
+          region: fra1  # e.g., nyc, ams, sfo2
           services:
             - name: web
               image:
@@ -275,6 +277,11 @@ jobs:
           elif [ "${{ github.ref_name }}" == "master" ]; then
             doctl apps update ${{ secrets.DO_PRODUCTION_CLIENTAPP_ID }} --spec - <<EOF
           name: "promentum-${{env.K8_ENV}}-webapp"
+          region: fra1  # e.g., nyc, ams, sfo2
+          domains:
+            - domain: webapp.promentum.com  # e.g., dev.example.com
+              type: PRIMARY
+              zone: promentum.com  # e.g., example.com (optional, if DigitalOcean manages DNS)
           services:
             - name: web
               image:
