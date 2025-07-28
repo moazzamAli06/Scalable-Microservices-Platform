@@ -1,0 +1,46 @@
+const fs = require('fs');
+const axios = require('axios');
+
+function flattenObject(obj, prefix = '') {
+  const result = {};
+  for (const key in obj) {
+    if (typeof obj[key] === 'object' && !Array.isArray(obj[key])) {
+      Object.assign(result, flattenObject(obj[key], `${prefix}${key}.`));
+    } else {
+      result[`${prefix}${key}`] = obj[key];
+    }
+  }
+  return result;
+}
+
+async function fetchAndFlattenTranslations() {
+  try {
+    const response = await axios.get('http://localhost:6107/api/translations/download'
+    //   , {
+    //   headers: {
+    //     Authorization: 'Bearer your-token-here' // Replace with your token if required, or remove if not needed
+    //   }
+    // }
+  );
+    const translations = response.data;
+
+    // Ensure the output directory exists
+    const outputDir = './src/assets/i18n/';
+    if (!fs.existsSync(outputDir)) {
+      fs.mkdirSync(outputDir, { recursive: true });
+    }
+
+    // Process each locale (en, da)
+    for (const locale in translations) {
+      //const flattenedTranslations = flattenObject(translations[locale]);
+      const outputFile = `${outputDir}${locale}.json`;
+      fs.writeFileSync(outputFile, JSON.stringify(translations[locale], null, 2), 'utf8');
+      console.log(`Generated ${outputFile}`);
+    }
+  } catch (error) {
+    console.error('Error fetching translations:', error.message);
+    process.exit(1);
+  }
+}
+
+fetchAndFlattenTranslations();
