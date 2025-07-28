@@ -1,16 +1,16 @@
 <div class="mt-5 flex items-center gap-10 text-lg">
-  <span class="active">Personal information</span>
+  <span class="active">{{ 'profile.businessForm.personalInformation' | translate }}</span>
   @if(businessCompanyId){
   <a
     class="text-black/50"
     [routerLink]="businessCompanyId ? ['/settings/edit-business', businessCompanyId] : ['/settings/add-business']"
-    >Business company</a
+    >{{ 'profile.businessForm.businessCompany' | translate }}</a
   >
   } @if(holdingCompanyId){
   <a
     class="text-black/50"
     [routerLink]="holdingCompanyId ? ['/settings/edit-holding', holdingCompanyId] : ['/settings/add-holding']"
-    >Holding company</a
+    >{{ 'profile.businessForm.holdingCompany' | translate }}</a
   >
   }
 </div>
@@ -171,13 +171,13 @@
       </app-card>
       <div class="mt-4 flex flex-row items-center justify-end gap-2 text-right align-middle">
         <app-button
-          [text]="'Back' | translate"
+          [text]="'common' | translate"
           [url]="'/settings/account'"
           [dataCy]="'signup-button'"
           [class]="' font-semibold text-primary btn-primary bg-white/0'"
         />
         <app-button
-          [text]="'Save' | translate"
+          [text]="'common.save' | translate"
           [type]="'submit'"
           [dataCy]="'signup-button'"
           [class]="'px-5 py-2 font-semibold btn-primary'"

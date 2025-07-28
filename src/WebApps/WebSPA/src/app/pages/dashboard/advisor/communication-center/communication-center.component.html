@@ -1,4 +1,4 @@
-<h5 class="dull-bg mb-2 font-semibold text-primary">Communication center</h5>
+<h5 class="dull-bg mb-2 font-semibold text-primary">{{ 'dashboard.communicationCenter.communicationCenter' | translate }} </h5>
 <div class="community-container flex justify-center gap-4 p-3">
   <div class="w-1/3 rounded-lg bg-grayLight py-3">
     <!-- All and Unread Buttons with Gray Line -->
@@ -11,7 +11,7 @@
           class="w-1/2 text-sm font-medium transition-all duration-300"
           [ngClass]="searchType === 1 ? 'text-dark' : 'text-[#8A8E95]'"
         >
-          My entrepreneurs
+          {{ 'dashboard.communicationCenter.myEntrepreneur' | translate }}
         </button>
 
         <!-- Freemium Tab -->
@@ -21,7 +21,7 @@
           class="w-1/2 text-sm font-medium transition-all duration-300"
           [ngClass]="searchType === 0 ? 'text-dark' : 'text-[#8A8E95]'"
         >
-          My network
+          {{ 'dashboard.communicationCenter.myNetwork' | translate }}
         </button>
 
         <!-- Active Tab Indicator -->
@@ -56,8 +56,8 @@
       } @if(activeTabState.users.length === 0 && !isLoading) {
       <div class="flex h-96 flex-col items-center justify-center">
         <small class="mb-2 flex items-center justify-center text-center text-sm">
-          There are no chats in your <br />
-          chatbox.
+          {{ 'dashboard.communicationCenter.thereAreNoChatsInYour' | translate }} <br />
+          {{ 'dashboard.communicationCenter.chatbox' | translate }}.
         </small>
       </div>
       }

@@ -1,6 +1,7 @@
 import { CommonModule } from '@angular/common';
 import { Component, EventEmitter, Output } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { TranslateModule } from '@ngx-translate/core';
 import { CommunicationCenterComponent } from '@pages/dashboard/advisor/communication-center/communication-center.component';
 import { CalendarModule } from 'primeng/calendar';
 import { NewAssignedUserComponent } from './new-assigned-user/new-assigned-user.component';
@@ -15,7 +16,8 @@ import { NewOnbaordUsersComponent } from './new-onbaord-users/new-onbaord-users.
     NewAssignedUserComponent, 
     CommonModule, 
     FormsModule, 
-    CalendarModule 
+    CalendarModule, 
+    TranslateModule
   ],
   templateUrl: './dashboard.component.html',
   styleUrl: './dashboard.component.css'

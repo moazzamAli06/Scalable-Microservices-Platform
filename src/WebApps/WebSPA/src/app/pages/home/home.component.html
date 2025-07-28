@@ -1,7 +1,7 @@
 <section>
-  <h1>Home</h1>
+  <h1>{{ 'home.home' | translate }}</h1>
 
-  <h2 class="mb-4">Choose your theme</h2>
+  <h2 class="mb-4">{{ 'home.chooseYourTheme' | translate }}</h2>
 
   <div class="mb-6 flex flex-wrap gap-3">
     <button
@@ -10,7 +10,7 @@
     >
       <span class="icon-[carbon--screen] mr-2"></span>
 
-      System
+      {{ 'home.system' | translate }}
     </button>
     <button
       data-cy="theme-light-button"
@@ -19,7 +19,7 @@
     >
       <span class="icon-[carbon--sun] mr-2"></span>
 
-      Light
+      {{ 'home.light' | translate }}
     </button>
     <button
       data-cy="theme-dark-button"
@@ -28,27 +28,27 @@
     >
       <span class="icon-[carbon--moon] mr-2"></span>
 
-      Dark
+      {{ 'home.dark' | translate }}
     </button>
   </div>
 
   <div class="mt-12">
-    <h3 class="h5">Settings</h3>
+    <h3 class="h5">{{ 'home.setting' | translate }}</h3>
     <ul>
       <li>
-        <a class="link text-sm" [routerLink]="'/settings/accessibility'"> Accessibility </a>
+        <a class="link text-sm" [routerLink]="'/settings/accessibility'"> {{ 'home.accessibility' | translate }} </a>
       </li>
       <li>
-        <a class="link text-sm" [routerLink]="'/settings/account'"> Account </a>
+        <a class="link text-sm" [routerLink]="'/settings/account'"> {{ 'home.account' | translate }} </a>
       </li>
       <li>
-        <a class="link text-sm" [routerLink]="'/settings/appearance'"> Appearance </a>
+        <a class="link text-sm" [routerLink]="'/settings/appearance'"> {{ 'home.apperance' | translate }} </a>
       </li>
     </ul>
   </div>
 
   <div class="mt-6">
-    <h3 class="h5">Profiles</h3>
+    <h3 class="h5">{{ 'home.profile' | translate }}</h3>
     <ul>
       <li>
         <a class="link text-sm" [routerLink]="'/users/maria'" text-sm> Maria </a>

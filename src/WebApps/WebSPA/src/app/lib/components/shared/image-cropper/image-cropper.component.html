@@ -13,7 +13,7 @@
     (click)="fileInput.click()"
   >
     <button type="button" class="mx-auto my-0 rounded-md bg-slate-100 px-4 py-2 text-dark shadow-md">
-      Choose file
+      {{ 'imageCropper.chooseFile' | translate }}
     </button>
     <input type="file" #fileInput class="hidden" (change)="onUpload($event)" accept="image/*" />
   </div>
@@ -34,15 +34,15 @@
 
   <p-footer class="mt-4 flex flex-row items-center justify-end gap-2 align-middle">
     <app-button
-      [text]="'Cancel'"
+      [text]="'common.cancel' | translate"
       [type]="'button'"
       (click)="onClose()"
       [dataCy]="'signup-button'"
       [class]="'font-semibold text-primary btn-primary bg-white/0'"
     />
     <app-button
-      [text]="'Save'"
-      [type]="'butt'"
+      [text]="'common.save' | translate"
+      [type]="'button'"
       (click)="saveCroppedImage()"
       [dataCy]="'signup-button'"
       [class]="'px-5 py-2 font-semibold btn-primary'"

@@ -1,5 +1,5 @@
 <div class="new-assigned-user-count-section mb-7">
-  <h5 class="mb-2 font-semibold text-primary">New assigned users</h5>
+  <h5 class="mb-2 font-semibold text-primary">{{ 'newAssignedUser.newAssignedUser' | translate }}</h5>
 
   <div class="rounded-lg bg-white p-3">
     <!-- All and Unread Buttons with Gray Line -->
@@ -12,7 +12,7 @@
           class="w-1/2 text-sm transition-all duration-300"
           [ngClass]="activeTab === 1 ? 'text-dark' : 'text-[#8A8E95]'"
         >
-          Premium ({{ premiumUsers.length > 0 ? premiumUsers.length.toString().padStart(2, '0') : 0 }})
+          {{ 'newAssignedUser.premium' | translate }} ({{ premiumUsers.length > 0 ? premiumUsers.length.toString().padStart(2, '0') : 0 }})
         </button>
 
         <!-- Freemium Tab -->
@@ -22,7 +22,7 @@
           class="w-1/2 text-sm transition-all duration-300"
           [ngClass]="activeTab === 0 ? 'text-dark' : 'text-[#8A8E95]'"
         >
-          Freemium ({{ freemiumUsers.length > 0 ? freemiumUsers.length.toString().padStart(2, '0') : 0 }})
+          {{ 'newAssignedUser.freemium' | translate }} ({{ freemiumUsers.length > 0 ? freemiumUsers.length.toString().padStart(2, '0') : 0 }})
         </button>
 
         <!-- Active Tab Indicator -->
@@ -48,7 +48,7 @@
       } } @else {
       <div class="flex min-h-28 flex-col items-center justify-center">
         <small class="mb-2 text-center text-sm">
-          Currently there are no new {{ activeTab === 1 ? 'premium' : 'freemium' }} entrepreneurs assigned to you.
+          {{ 'newAssignedUser.currentlyThereAreNoNew' | translate }} {{ activeTab === 1 ? 'premium' : 'freemium' }} {{ 'newAssignedUser.entrepreneurAssignedToYou' | translate }}
         </small>
       </div>
       }
