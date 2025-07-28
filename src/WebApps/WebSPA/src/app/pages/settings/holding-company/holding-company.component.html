@@ -1,13 +1,13 @@
 <div class="mt-5 flex items-center gap-10 text-lg">
-  <a class="text-black/50" [routerLink]="'/settings/edit-profile'">Personal information</a>
+  <a class="text-black/50" [routerLink]="'/settings/edit-profile'">{{ 'profile.businessForm.personalInformation' | translate }}</a>
   @if(businessCompanyId){
   <a
     class="text-black/50"
     [routerLink]="businessCompanyId ? ['/settings/edit-business', businessCompanyId] : ['/settings/add-business']"
-    >Business company</a
+    >{{ 'profile.businessForm.businessCompany' | translate }}</a
   >
   }
-  <span class="active">Holding company</span>
+  <span class="active">{{ 'profile.businessForm.holdingCompany' | translate }}</span>
 </div>
 <div class="grid grid-cols-12 gap-3 md:grid-cols-12 lg:grid-cols-12">
   <div class="col-span-12 w-auto py-4 md:col-span-4 md:w-72 lg:col-span-3">
@@ -64,19 +64,19 @@
             <app-input
               [name]="'name'"
               formControlName="name"
-              [label]="'auth.profile.businessForm.companyName' | translate"
+              [label]="'profile.businessForm.companyName' | translate"
               [type]="'text'"
             ></app-input>
             <app-input
               [name]="'position'"
               formControlName="position"
-              [label]="'auth.profile.businessForm.position' | translate"
+              [label]="'profile.businessForm.position' | translate"
               [type]="'text'"
             ></app-input>
             <app-input
               [name]="'address'"
               formControlName="address"
-              [label]="'auth.profile.businessForm.address' | translate"
+              [label]="'profile.businessForm.address' | translate"
               [type]="'text'"
             >
             </app-input>
@@ -85,14 +85,14 @@
                 class="flex-1"
                 [name]="'zipcode'"
                 formControlName="zipcode"
-                [label]="'auth.profile.businessForm.zip' | translate"
+                [label]="'profile.businessForm.zip' | translate"
                 [type]="'text'"
               ></app-input>
               <app-input
                 class="flex-1"
                 [name]="'city'"
                 formControlName="city"
-                [label]="'auth.profile.businessForm.city' | translate"
+                [label]="'profile.businessForm.city' | translate"
                 [type]="'text'"
               ></app-input>
             </div>
@@ -103,15 +103,15 @@
                 scrollHeight="250px"
                 [filter]="true"
                 [showClear]="false"
-                [placeholder]="'auth.profile.businessForm.country' | translate"
+                [placeholder]="'profile.businessForm.country' | translate"
                 optionLabel="name"
               />
-              <label for="float-label">{{ 'auth.profile.businessForm.country' | translate }}</label>
+              <label for="float-label">{{ 'profile.businessForm.country' | translate }}</label>
             </p-floatLabel>
             <app-input
               [name]="'phoneNumber'"
               formControlName="phoneNumber"
-              [label]="'auth.profile.form.phone' | translate"
+              [label]="'profile.form.phone' | translate"
               [type]="'number'"
             >
               <!-- <div class="absolute inset-y-0 flex items-center">
@@ -139,7 +139,7 @@
             <app-input
               [name]="'websiteUrl'"
               formControlName="websiteUrl"
-              [label]="'auth.profile.businessForm.website' | translate"
+              [label]="'profile.businessForm.website' | translate"
               [type]="'text'"
             ></app-input>
           </div>
@@ -167,20 +167,20 @@
                 (onChange)="onChangeIndustries($event)"
                 display="chip"
               />
-              <label for="float-label">{{ 'auth.profile.businessForm.industory' | translate }}</label>
+              <label for="float-label">{{ 'profile.businessForm.industory' | translate }}</label>
             </p-floatLabel>
           </div>
         </div>
       </app-card>
       <div class="mt-4 flex flex-row items-center justify-end gap-2 text-right align-middle">
         <app-button
-          [text]="'Back' | translate"
+          [text]="'common.back' | translate"
           [url]="'/settings/account'"
           [dataCy]="'signup-button'"
           [class]="'font-semibold text-primary btn-primary bg-white/0'"
         />
         <app-button
-          [text]="'Save' | translate"
+          [text]="'common.save' | translate"
           [type]="'submit'"
           [dataCy]="'signup-button'"
           [class]="'px-5 py-2 font-semibold btn-primary'"

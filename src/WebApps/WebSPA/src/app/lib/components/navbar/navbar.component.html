@@ -83,7 +83,7 @@
             class="rounded-md px-3 py-2 hover:text-primary"
             [routerLinkActiveOptions]="{ exact: true }"
             class="text-borderGray"
-            >{{ 'dashboard.user.resources.resource' | translate }}</a
+            >{{ 'auth.navbar.resources' | translate }}</a
           >
 
           <a
@@ -189,7 +189,7 @@
     <div *ngIf="isMobileMenuOpen" class="w-full md:hidden">
       <nav class="mt-4 flex flex-col space-y-2">
         <a [routerLink]="'/'" class="hover:text-gray-300 text-white">{{ 'auth.navbar.dashboard' | translate }}</a>
-        <a href="#" class="hover:text-gray-300 text-white">{{ 'auth.navbar.resource' | translate }}</a>
+        <a href="#" class="hover:text-gray-300 text-white">{{ 'auth.navbar.resources' | translate }}</a>
         <a [routerLink]="'/settings/network'" class="hover:text-gray-300 text-white">{{ 'auth.navbar.network' | translate }}</a>
       </nav>
     </div>

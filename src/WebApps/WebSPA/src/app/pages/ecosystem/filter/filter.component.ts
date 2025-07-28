@@ -5,13 +5,14 @@ import { InvestmentSize } from '@lib/enums/investment-size.enum';
 import { InvestmentStage } from '@lib/enums/investment-stage.enum';
 import { SortingType } from '@lib/enums/network.enum';
 import { Category, CompanyFilter, Industry } from '@lib/interfaces';
+import { TranslateModule } from '@ngx-translate/core';
 import { FloatLabelModule } from 'primeng/floatlabel';
 import { MultiSelectModule } from 'primeng/multiselect';
 
 @Component({
   selector: 'app-filter',
   standalone: true,
-  imports: [FormsModule, MultiSelectModule, FloatLabelModule],
+  imports: [FormsModule, MultiSelectModule, FloatLabelModule, TranslateModule],
   templateUrl: './filter.component.html',
 })
 export class FilterComponent {

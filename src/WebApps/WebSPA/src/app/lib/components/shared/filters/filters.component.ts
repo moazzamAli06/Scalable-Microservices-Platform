@@ -1,14 +1,15 @@
-import { Component, EventEmitter, Input, Output } from '@angular/core';
-import { CardComponent } from '../card/card.component';
-import { AccordionModule } from 'primeng/accordion';
-import { Filter } from '@lib/interfaces';
 import { CommonModule } from '@angular/common';
+import { Component, EventEmitter, Input, Output } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { Filter } from '@lib/interfaces';
+import { TranslateModule } from '@ngx-translate/core';
+import { AccordionModule } from 'primeng/accordion';
+import { CardComponent } from '../card/card.component';
 
 @Component({
   selector: 'app-filters',
   standalone: true,
-  imports: [CardComponent, AccordionModule, CommonModule, FormsModule],
+  imports: [CardComponent, AccordionModule, CommonModule, FormsModule, TranslateModule],
   templateUrl: './filters.component.html',
   styleUrl: './filters.component.css',
 })

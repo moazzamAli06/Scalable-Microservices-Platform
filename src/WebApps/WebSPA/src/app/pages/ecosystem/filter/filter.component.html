@@ -1,12 +1,12 @@
 <div class="rounded-lg bg-white">
   <!-- Filters Header -->
-  <div class="p-3 font-semibold text-primary">Filters</div>
+  <div class="p-3 font-semibold text-primary">{{ 'filter.filter' | translate }}</div>
   <hr class="border-light" />
 
   <!-- Category Filter -->
   <div class="p-3">
     <button (click)="toggleAccordion('category')" class="flex w-full items-center justify-between">
-      <div class="text-sm font-semibold text-primary">Category</div>
+      <div class="text-sm font-semibold text-primary">{{ 'filter.category' | translate }}</div>
       <svg
         class="h-3 w-3 text-primary transition-transform"
         [class.rotate-180]="!isAccordionOpen('category')"
@@ -35,7 +35,7 @@
   <!-- Industry Filter -->
   <div class="p-3">
     <button (click)="toggleAccordion('industry')" class="flex w-full items-center justify-between">
-      <div class="text-sm font-semibold text-primary">Industry</div>
+      <div class="text-sm font-semibold text-primary">{{ 'filter.industry' | translate }}</div>
       <svg
         class="h-3 w-3 text-primary transition-transform"
         [class.rotate-180]="!isAccordionOpen('industry')"
@@ -64,7 +64,7 @@
   <!-- Investment Preference -->
 <div class="p-3">
   <button (click)="toggleAccordion('preference')" class="flex w-full items-center justify-between">
-    <div class="text-sm font-semibold text-primary">Investment preference</div>
+    <div class="text-sm font-semibold text-primary">{{ 'filter.investmentPreference' | translate }}</div>
     <svg
       class="h-3 w-3 text-primary transition-transform"
       [class.rotate-180]="!isAccordionOpen('preference')"
@@ -90,7 +90,7 @@
         [class.text-white]="isSelected('preference', 1)"
         class="cursor-pointer rounded-md border border-gray px-2 py-1 text-sm text-grayDark transition-colors"
       >
-        Venture capital cases
+        {{ 'filter.ventureCapital' | translate }}
       </div>
     </label>
     <label class="relative">
@@ -107,7 +107,7 @@
         [class.text-white]="isSelected('preference', 2)"
         class="cursor-pointer rounded-md border border-gray px-2 py-1 text-sm text-grayDark transition-colors"
       >
-        Traditional cases
+        {{ 'filter.traditional' | translate }}
       </div>
     </label>
   </div>
@@ -116,7 +116,7 @@
 <!-- Investment Size -->
 <div class="p-3">
   <button (click)="toggleAccordion('size')" class="flex w-full items-center justify-between">
-    <div class="text-sm font-semibold text-primary">Investment size</div>
+    <div class="text-sm font-semibold text-primary">{{ 'filter.investmentSize' | translate }}</div>
     <svg
       class="h-3 w-3 text-primary transition-transform"
       [class.rotate-180]="!isAccordionOpen('size')"
@@ -142,7 +142,7 @@
         [class.text-white]="isSelected('size', 1)"
         class="cursor-pointer rounded-md border border-gray px-2 py-1 text-sm text-grayDark transition-colors"
       >
-        Upto 250k
+        {{ 'filter.upTo250k' | translate }}
       </div>
     </label>
     <label class="relative">
@@ -159,7 +159,7 @@
         [class.text-white]="isSelected('size', 2)"
         class="cursor-pointer rounded-md border border-gray px-2 py-1 text-sm text-grayDark transition-colors"
       >
-        Above 1M
+        {{ 'filter.above1M' | translate }}
       </div>
     </label>
     <label class="relative">
@@ -176,7 +176,7 @@
         [class.text-white]="isSelected('size', 3)"
         class="cursor-pointer rounded-md border border-gray px-2 py-1 text-sm text-grayDark transition-colors"
       >
-        Below 1M
+        {{ 'filter.below1M' | translate }}
       </div>
     </label>
   </div>
@@ -185,7 +185,7 @@
 <!-- Investment Stage -->
 <div class="p-3">
   <button (click)="toggleAccordion('stage')" class="flex w-full items-center justify-between">
-    <div class="text-sm font-semibold text-primary">Investment stage</div>
+    <div class="text-sm font-semibold text-primary">{{ 'filter.investmentStage' | translate }}</div>
     <svg
       class="h-3 w-3 text-primary transition-transform"
       [class.rotate-180]="!isAccordionOpen('stage')"
@@ -211,7 +211,7 @@
         [class.text-white]="isSelected('stage', 1)"
         class="cursor-pointer rounded-md border border-gray px-2 py-1 text-sm text-grayDark transition-colors"
       >
-        Early
+        {{ 'filter.early' | translate }}
       </div>
     </label>
     <label class="relative">
@@ -228,7 +228,7 @@
         [class.text-white]="isSelected('stage', 2)"
         class="cursor-pointer rounded-md border border-gray px-2 py-1 text-sm text-grayDark transition-colors"
       >
-        Late
+        {{ 'filter.late' | translate }}
       </div>
     </label>
     <label class="relative">
@@ -245,7 +245,7 @@
         [class.text-white]="isSelected('stage', 3)"
         class="cursor-pointer rounded-md border border-gray px-2 py-1 text-sm text-grayDark transition-colors"
       >
-        Turnaround
+        {{ 'filter.turnaround' | translate }}
       </div>
     </label>
   </div>

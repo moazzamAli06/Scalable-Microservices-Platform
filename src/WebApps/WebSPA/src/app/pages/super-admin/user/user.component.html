@@ -36,33 +36,33 @@
   <app-card class="rounded-lg bg-white sm:shadow-none">
     <div class="flex flex-row justify-between text-md text-borderGray">
       <div class="flex gap-10">
-  <span
-    [ngClass]="{ active: networkType === searchType.Community }"
-    class="cursor-pointer p-0"
-    (click)="toggleNetworkType(searchType.Community)"
-    >All Users</span
-  >
-  <span
-    [ngClass]="{ active: networkType === searchType.Connections }"
-    class="cursor-pointer p-0"
-    (click)="toggleNetworkType(searchType.Connections)"
-    >New onboarded users</span
-  >
-  <span
-    [ngClass]="{ active: isPremiumActive() }"
-    class="cursor-pointer p-0"
-    (click)="toggleNetworkType(subscriptiontype.Premium)"
-    >Premium users</span
-  >
-  <span
-    [ngClass]="{ active: isFreemiumActive() }"
-    class="cursor-pointer p-0"
-    (click)="toggleNetworkType(subscriptiontype.Freemium)"
-    >Freemium users</span
-  >
-</div>
+        <span
+          [ngClass]="{ active: networkType === searchType.Community }"
+          class="cursor-pointer p-0"
+          (click)="toggleNetworkType(searchType.Community)"
+          >{{ 'superAdmin.user.allUser' | translate }}</span
+        >
+        <span
+          [ngClass]="{ active: networkType === searchType.Connections }"
+          class="cursor-pointer p-0"
+          (click)="toggleNetworkType(searchType.Connections)"
+          >{{ 'superAdmin.user.newOnboardedUser' | translate }}</span
+        >
+        <span
+          [ngClass]="{ active: isPremiumActive() }"
+          class="cursor-pointer p-0"
+          (click)="toggleNetworkType(subscriptiontype.Premium)"
+          >{{ 'superAdmin.user.premiumUser' | translate }}</span
+        >
+        <span
+          [ngClass]="{ active: isFreemiumActive() }"
+          class="cursor-pointer p-0"
+          (click)="toggleNetworkType(subscriptiontype.Freemium)"
+          >{{ 'superAdmin.user.freemiumUser' | translate }}</span
+        >
+      </div>
       <div class="flex gap-3 text-sm">
-        <div class="mb-0 text-primary">Sort:</div>
+        <div class="mb-0 text-primary">{{ 'superAdmin.user.sort' | translate }}:</div>
         <p-dropdown
           [options]="sortingOptions"
           [(ngModel)]="selectedSort"
@@ -107,61 +107,61 @@
                 </p>
               </div>
             </div>
-          <div class="relative dropdown-container">
-  <button (click)="toggleDropdown(item.id); $event.stopPropagation()" class="cursor-pointer">
-    <svg xmlns="http://www.w3.org/2000/svg" width="6" height="22" viewBox="0 0 6 22">
-      <g id="Group_8995" data-name="Group 8995" transform="translate(-222 -21)">
-        <circle
-          id="Ellipse_424"
-          data-name="Ellipse 424"
-          cx="3"
-          cy="3"
-          r="3"
-          transform="translate(222 43) rotate(-90)"
-          fill="#202020"
-        />
-        <circle
-          id="Ellipse_425"
-          data-name="Ellipse 425"
-          cx="3"
-          cy="3"
-          r="3"
-          transform="translate(222 35) rotate(-90)"
-          fill="#202020"
-        />
-        <circle
-          id="Ellipse_426"
-          data-name="Ellipse 426"
-          cx="3"
-          cy="3"
-          r="3"
-          transform="translate(222 27) rotate(-90)"
-          fill="#202020"
-        />
-      </g>
-    </svg>
-  </button>
+            <div class="dropdown-container relative">
+              <button (click)="toggleDropdown(item.id); $event.stopPropagation()" class="cursor-pointer">
+                <svg xmlns="http://www.w3.org/2000/svg" width="6" height="22" viewBox="0 0 6 22">
+                  <g id="Group_8995" data-name="Group 8995" transform="translate(-222 -21)">
+                    <circle
+                      id="Ellipse_424"
+                      data-name="Ellipse 424"
+                      cx="3"
+                      cy="3"
+                      r="3"
+                      transform="translate(222 43) rotate(-90)"
+                      fill="#202020"
+                    />
+                    <circle
+                      id="Ellipse_425"
+                      data-name="Ellipse 425"
+                      cx="3"
+                      cy="3"
+                      r="3"
+                      transform="translate(222 35) rotate(-90)"
+                      fill="#202020"
+                    />
+                    <circle
+                      id="Ellipse_426"
+                      data-name="Ellipse 426"
+                      cx="3"
+                      cy="3"
+                      r="3"
+                      transform="translate(222 27) rotate(-90)"
+                      fill="#202020"
+                    />
+                  </g>
+                </svg>
+              </button>
 
-  @if(activeDropdown === item.id) {
-  <div class="absolute right-0 z-20 mt-2 w-48 rounded-lg bg-white py-2 text-black shadow-lg">
-    @if(networkType === searchType.Community){
-      <button
-        (click)="remove(item.id); toggleDropdown(item.id); $event.stopPropagation()"
-        class="text-red-500 block w-full px-4 py-2 text-left hover:bg-grayLight"
-      >
-        Remove User
-      </button>
-    } @else {
-      <button
-        (click)="assignAdvisor(item.id); toggleDropdown(item.id); $event.stopPropagation()"
-        class="block w-full px-4 py-2 text-left hover:bg-grayLight"
-      >
-        Assign Advisor
-      </button>
-    }
-  </div>
-  }
-</div>
+              @if(activeDropdown === item.id) {
+              <div class="absolute right-0 z-20 mt-2 w-48 rounded-lg bg-white py-2 text-black shadow-lg">
+                @if(networkType === searchType.Community){
+                <button
+                  (click)="remove(item.id); toggleDropdown(item.id); $event.stopPropagation()"
+                  class="text-red-500 block w-full px-4 py-2 text-left hover:bg-grayLight"
+                >
+                  {{ 'superAdmin.user.removeUser' | translate }}
+                </button>
+                } @else {
+                <button
+                  (click)="assignAdvisor(item.id); toggleDropdown(item.id); $event.stopPropagation()"
+                  class="block w-full px-4 py-2 text-left hover:bg-grayLight"
+                >
+                  {{ 'superAdmin.user.assignAdvisor' | translate }}
+                </button>
+                }
+              </div>
+              }
+            </div>
           </div>
         </div>
         }
@@ -171,9 +171,9 @@
     <div class="flex h-[500px] w-full flex-col items-center justify-center rounded-lg bg-white p-4 text-center">
       <div>
         <h3 class="text-gray-800 custom-lg-size my-1 text-md font-semibold">
-          There is no one in your network right now.
+            {{ 'superAdmin.user.thereIsNoOneInYourNetwork' | translate }}.
         </h3>
-        <p class="text-gray-600 mb-4 text-sm">Start building your network.</p>
+        <p class="text-gray-600 mb-4 text-sm">{{ 'superAdmin.user.startBuildingYourNetwork' | translate }}.</p>
         <app-button
           [class]="'py-2 px-4 font-semibold text-sm rounded-lg btn-primary'"
           [url]="'/settings/network'"
