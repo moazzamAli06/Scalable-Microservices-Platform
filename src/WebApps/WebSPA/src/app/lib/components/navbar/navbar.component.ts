@@ -13,11 +13,13 @@ import { Router, RouterModule } from '@angular/router';
 import { UserProfile } from '@lib/interfaces';
 import { AuthService, MessagingService, SessionSyncService, UserService } from '@lib/services';
 import { SignalrService } from '@lib/services/hubs/signalr.service';
+import { AppLang, LangService } from '@lib/services/language';
 import { common, storage } from '@lib/utils';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslateModule, TranslateService } from '@ngx-translate/core';
+import { Subject } from 'rxjs';
+import { takeUntil } from 'rxjs/operators';
 import { LogoComponent } from '../logo/logo.component';
 import { NotificationComponent } from '../notification/notification.component';
-
 
 @Component({
   selector: 'app-navbar',
@@ -32,8 +34,12 @@ export class NavbarComponent implements OnInit, OnDestroy {
   commonUtils = common;
   role: string = storage.getUserRole();
   isSuperAdmin: boolean = this.role === 'Promentum';
-    isActive = true;
+  isActive = true;
+  activeLanguage: AppLang = 'en'; // Initialize with default value
+
   @ViewChild('dropdownMenu') dropdownMenu!: ElementRef;
+  private destroy$ = new Subject<void>();
+
   constructor(
     private signalrService: SignalrService,
     private _router: Router,
@@ -41,31 +47,45 @@ export class NavbarComponent implements OnInit, OnDestroy {
     private _userService: UserService,
     private sessionSyncService: SessionSyncService,
     private _messagingService: MessagingService,
+    private langService: LangService,
+    private translate: TranslateService
   ) {}
   
   _userInfo: UserProfile | null = null;
-
   isDropdownOpen = false;
   isMobileMenuOpen = false;
+
   ngOnInit(): void {
-    // Start the connections when the component initializes
-    // this.signalrService.startNetworkConnection();
-    // this.signalrService.startNotificationConnection();
-    
-    // Listen to events from the Notification Hub
+    // Initialize language with fallback to 'en' if null
+    const initialLang = this.langService.currentLang || 'en';
+    this.activeLanguage = initialLang;
+    this.translate.use(initialLang);
+
+    // Subscribe to language changes
+    this.langService.currentLang$
+      .pipe(takeUntil(this.destroy$))
+      .subscribe(lang => {
+        if (lang) {
+          this.activeLanguage = lang;
+          this.translate.use(lang);
+        }
+      });
+
     this.signalrService.onNotificationEvent('ReceiveNotification', (notification: string) => {
       console.log('Notification Hub:', notification);
     });
 
-    // Subscribe to user data
     this.userService.user$.subscribe(user => {
       this._userInfo = user;
     });
 
-    // Fetch user info if it's not already loaded
     if (!this._userInfo) {
       this.userService.getUserProfileInfo(storage.getUserId()).subscribe();
     }
+  }
+
+  switchLanguage(lang: AppLang): void {
+    this.langService.setLang(lang);
   }
 
   onClickSignOut(): void {
@@ -103,8 +123,7 @@ export class NavbarComponent implements OnInit, OnDestroy {
   }
 
   ngOnDestroy(): void {
-    // Stop the connections when the component is destroyed
-    //this.signalrService.stopNetworkConnection();
-    //this.signalrService.stopNotificationConnection();
+    this.destroy$.next();
+    this.destroy$.complete();
   }
 }
