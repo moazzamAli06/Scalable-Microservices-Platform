@@ -1,6 +1,8 @@
 import { InvestmentPreference } from '@lib/enums/investment-preference.enum';
 import { InvestmentSize } from '@lib/enums/investment-size.enum';
 import { InvestmentStage } from '@lib/enums/investment-stage.enum';
+import { AssociatedUserType } from '@lib/enums/associated-user-type.enum';
+import { UserProfile } from '@lib/interfaces/user.interface';
 
 export interface CompanyIndustry {
   companyId: string;
@@ -30,7 +32,6 @@ export interface CompanyResponse {
 
 export interface Company {
   id: string;
-  userId: string;
   ownerId: string;
   name: string;
   email: string;
@@ -57,10 +58,12 @@ export interface Company {
   isCompanyAlreadyExist: boolean;
   isCompanyAlreadyClaimedByUser: boolean;
   associatedUsers: AssociatedUser[];
+  owner?: UserProfile | null; // Assuming UserProfile is defined elsewhere
 }
 
 export interface AssociatedUser {
-  associatedUserType: number;
+  associatedUserType: AssociatedUserType;
+  isCompanyOwner?: boolean;
   companyId: string;
   createdBy?: string;
   createdOn?: string;
@@ -98,6 +101,7 @@ export interface CompanyFilter {
 }
 
 export interface ManageCompanyAssociatedUserFilter {
+  currentUserId?: string;
   companyId?: string;
   searchQuery?: string | null;
   pageNumber?: number;

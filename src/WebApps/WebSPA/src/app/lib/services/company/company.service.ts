@@ -112,6 +112,9 @@ export class CompanyService {
   getCompanyAssociatedUsers(filter: ManageCompanyAssociatedUserFilter): Observable<ApiResponse<AssociatedUserResponse>> {
 
     let params = new HttpParams();
+    if (filter.currentUserId) {
+      params = params.set('currentUserId', filter.currentUserId);
+    }
     if (filter.companyId) {
       params = params.set('companyId', filter.companyId);
     }
@@ -143,7 +146,7 @@ export class CompanyService {
     if (associtedUser.associatedUserType) {
       params = params.set('associatedUserType', associtedUser.associatedUserType);
     }
-    return this.http.put<ApiResponse<AssociatedUser>>(`${environment.API_BASE_URL}/us/associatedUser`, {params});
+    return this.http.put<ApiResponse<AssociatedUser>>(`${environment.API_BASE_URL}/us/associatedUser`, associtedUser);
   }
   RemoveUserAssociationInCompany(userId: string, companyId: string): Observable<ApiResponse<boolean>> {
     return this.http.delete<ApiResponse<boolean>>(`${environment.API_BASE_URL}/us/associatedUser/remove?userId=${userId}&companyId=${companyId}`);

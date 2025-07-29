@@ -57,7 +57,7 @@ export class ManageComponent implements OnDestroy, OnInit {
   userRole = storage.getUserRole();
   commonUtils = common;
   activeDropdown: string | null = null;
-  
+
   // Dropdown state management
   showRoleChangeMenu = false;
   private closeMenuTimeout: any;
@@ -124,7 +124,7 @@ export class ManageComponent implements OnDestroy, OnInit {
     const target = event.target as HTMLElement;
     const dropdownContainer = target.closest('.dropdown-container');
     const roleChangeMenu = target.closest('.role-change-menu');
-    
+
     if (!dropdownContainer && !roleChangeMenu && this.activeDropdown) {
       this.activeDropdown = null;
       this.showRoleChangeMenu = false;
@@ -168,7 +168,7 @@ export class ManageComponent implements OnDestroy, OnInit {
   onDropdownMouseLeave(event: MouseEvent): void {
     const relatedTarget = event.relatedTarget as HTMLElement;
     const isMovingToRoleMenu = relatedTarget?.closest('.role-change-menu');
-    
+
     if (!isMovingToRoleMenu) {
       this.closeMenuTimeout = setTimeout(() => {
         if (!this.isHoveringRoleChange) {
@@ -190,6 +190,7 @@ export class ManageComponent implements OnDestroy, OnInit {
       : AssociatedUserType.All;
 
     return {
+      currentUserId: storage.getUserId(),
       companyId: this.companyId,
       pageNumber: this.currentPage,
       pageSize: this.itemsPerPage,
@@ -235,16 +236,6 @@ export class ManageComponent implements OnDestroy, OnInit {
     this.totalPages = Math.ceil(this.totalItems / this.itemsPerPage);
   }
 
-  assignAdvisor(userId: string): void {
-    console.log('Assigning advisor to user:', userId);
-    this.associatedUsers = this.associatedUsers.map(item => {
-      if (item.userId === userId) {
-        return { ...item };
-      }
-      return item;
-    });
-  }
-
   viewProfile(userId: string): void {
     console.log('Viewing profile for user:', userId);
   }
@@ -280,20 +271,43 @@ export class ManageComponent implements OnDestroy, OnInit {
     const params: AssociatedUser = {
       userId: userId,
       companyId: this.companyId,
-      associatedUserType: userType
+      associatedUserType: userType,
     };
 
     this._companyService.updateUserAssociationInCompany(params).subscribe({
-      next: (response) => {
+      next: response => {
         if (response.success) {
-          console.log('User association updated:', response.data);
+          this.associatedUsers = this.associatedUsers.map((user: AssociatedUser) => {
+            if (user.userId === userId) {
+              return { ...user, associatedUserType: userType };
+            }
+            return user;
+          });
+          this._errorHandler.showMessage({ severity: 'success', summary: '', detail: response.message });
         } else {
-          console.error('Update failed:', response.message);
+          this._errorHandler.showMessage({ severity: 'error', summary: '', detail: response.message });
         }
       },
-      error: (error) => {
+      error: error => {
         console.error('API error:', error);
-      }
+      },
+    });
+  }
+
+  RemoveUserAssociation(userId: string): void {
+
+    this._companyService.RemoveUserAssociationInCompany(userId, this.companyId).subscribe({
+      next: response => {
+        if (response.success) {
+          this.associatedUsers = this.associatedUsers.filter((user: AssociatedUser) => user.userId !== userId);
+          this._errorHandler.showMessage({ severity: 'success', summary: '', detail: response.message });
+        } else {
+          this._errorHandler.showMessage({ severity: 'error', summary: '', detail: response.message });
+        }
+      },
+      error: error => {
+        console.error('API error:', error);
+      },
     });
   }
 
