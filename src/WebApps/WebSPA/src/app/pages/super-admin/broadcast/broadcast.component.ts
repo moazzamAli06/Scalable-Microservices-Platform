@@ -2,11 +2,12 @@ import { CommonModule } from '@angular/common';
 import { Component } from '@angular/core';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { InputComponent } from '@lib/components/shared/input/input.component';
+import { TranslateModule } from '@ngx-translate/core';
 
 @Component({
   selector: 'app-broadcast',
   standalone: true,
-  imports: [CommonModule, InputComponent, ReactiveFormsModule],
+  imports: [CommonModule, InputComponent, ReactiveFormsModule, TranslateModule],
   templateUrl: './broadcast.component.html',
 })
 export class BroadcastComponent {

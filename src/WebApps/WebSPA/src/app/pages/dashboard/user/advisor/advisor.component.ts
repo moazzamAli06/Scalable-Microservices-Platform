@@ -3,15 +3,15 @@ import { Component, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { RouterModule } from '@angular/router';
 import { ChatboxComponent } from '@lib/components/shared/chatbox/chatbox.component';
 import { NetworkItem } from '@lib/interfaces';
-import { UserService } from '@lib/services';
-import { ChatService } from '@lib/services';
+import { ChatService, UserService } from '@lib/services';
 import { common } from '@lib/utils';
+import { TranslateModule } from '@ngx-translate/core';
 import { Subject, takeUntil } from 'rxjs';
 
 @Component({
   selector: 'app-advisor',
   standalone: true,
-  imports: [CommonModule, RouterModule, ChatboxComponent],
+  imports: [CommonModule, RouterModule, ChatboxComponent, TranslateModule],
   templateUrl: './advisor.component.html',
   styleUrls: ['./advisor.component.css'],
 })

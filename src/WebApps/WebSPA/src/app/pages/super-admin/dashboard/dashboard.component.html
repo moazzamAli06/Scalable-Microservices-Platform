@@ -10,7 +10,7 @@
       [class.font-semibold]="selectedRange === 'day'"
       (click)="updateRange('day')"
     >
-      Day
+      {{ 'superAdmin.dashboard.day' | translate }}
     </button>
     <button
       class="text-gray-700 hover:bg-gray-50 pl-5 pr-5 py-3"
@@ -20,7 +20,7 @@
       [class.font-semibold]="selectedRange === 'week'"
       (click)="updateRange('week')"
     >
-      Week
+      {{ 'superAdmin.dashboard.week' | translate }}
     </button>
     <button
       class="text-gray-700 hover:bg-gray-50 pl-5 pr-6 py-3"
@@ -30,7 +30,7 @@
       [class.font-semibold]="selectedRange === 'month'"
       (click)="updateRange('month')"
     >
-      Month
+      {{ 'superAdmin.dashboard.month' | translate }}
     </button>
   </div>
   
@@ -40,7 +40,7 @@
       (click)="togglePicker()"
       class="text-gray-700 flex items-center gap-1 rounded border-[0.5px] border-borderGrayDatePicker bg-white px-3 py-3 font-medium text-primary shadow-sm transition"
     >
-      Date Range
+      {{ 'superAdmin.dashboard.dateRange' | translate }}
       <svg
         [class.rotate-180]="showPicker"
         class="w-4 transition-transform duration-200"
@@ -67,7 +67,7 @@
           (click)="applyDateRange()"
           class="h-7 px-6 py-1 bg-primary text-white rounded text-sm font-semibold"
         >
-          Apply
+          {{ 'superAdmin.dashboard.apply' | translate }}
         </button>
       </div>
       <p-calendar 
@@ -93,14 +93,14 @@
     <div class="overflow-hidden rounded-lg bg-white">
       <!-- Card content -->
       <div class="p-5 pb-0">
-        <div class="mb-5 text-md font-semibold">Total revenue</div>
+        <div class="mb-5 text-md font-semibold">{{ 'superAdmin.dashboard.totalRevenue' | translate }}</div>
         <p class="mb-4 text-3xl font-semibold">2300DKK</p>
       </div>
 
       <!-- Card footer -->
       <div class="flex items-center justify-between bg-lightRed px-3 py-4 text-md">
         <div class="flex items-center">
-          <span>Invoice amount:</span> &nbsp;
+          <span>{{ 'superAdmin.dashboard.invoiceAmount' | translate }}:</span> &nbsp;
           <span class="font-semibold">100DKK</span>
         </div>
         <div class="flex items-center">
@@ -122,14 +122,14 @@
     <div class="overflow-hidden rounded-lg bg-white">
       <!-- Card content -->
       <div class="p-5 pb-0">
-        <div class="mb-5 text-md font-semibold">Downloads</div>
+        <div class="mb-5 text-md font-semibold">{{ 'superAdmin.dashboard.downloads' | translate }}</div>
         <p class="mb-4 text-3xl font-semibold">750</p>
       </div>
 
       <!-- Card footer -->
       <div class="flex items-center justify-between bg-lightGreen px-3 py-4 text-md">
         <div class="flex items-center">
-          <span>New downloads:</span> &nbsp;
+          <span>{{ 'superAdmin.dashboard.newDownload' | translate }}:</span> &nbsp;
           <span class="font-semibold">100</span>
         </div>
         <div class="flex items-center">

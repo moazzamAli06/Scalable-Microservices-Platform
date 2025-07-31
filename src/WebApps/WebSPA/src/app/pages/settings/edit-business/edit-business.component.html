@@ -40,9 +40,15 @@
       <app-card [class]="'h-full text-sm bg-slate-100'">
         <div class="grid grid-cols-1 sm:gap-6 lg:grid-cols-2">
           <div class="flex w-full flex-col text-left lg:w-4/5">
-            <h6 class="mb-2 text-md font-semibold text-primary">Enter CVR here</h6>
-            <app-search-bar [search]="cvr" [parentClass]="'company-form'" [classes]="'bg-white'"
-              [disabled]="isCvrTxtDisable" [placeholder]="'CVR'" (searchInput)="onSearchInput($event)" />
+            <h6 class="mb-2 text-md font-semibold text-primary">{{ 'profile.businessForm.enterCVR' | translate }}</h6>
+            <app-search-bar
+              [search]="cvr"
+              [parentClass]="'company-form'"
+              [classes]="'bg-white'"
+              [disabled]="false"
+              [placeholder]="'CVR'"
+              (searchInput)="onSearchInput($event)"
+            />
           </div>
           <div class="flex w-full flex-col gap-4 text-left">
             <app-input [name]="'name'" formControlName="name" [label]="'profile.businessForm.companyName' | translate"
@@ -86,12 +92,26 @@
                 </select>
               </div> -->
             </app-input>
-            <app-input [name]="'email'" formControlName="email" [label]="'auth.signup.form.email' | translate"
-              [type]="'text'" />
-            <app-input [name]="'websiteUrl'" formControlName="websiteUrl"
-              [label]="'profile.businessForm.website' | translate" [type]="'text'"></app-input>
-            <app-input class="w-full" [name]="'description'" formControlName="description"
-              [label]="'Company description' | translate" [type]="'textarea'" [rows]="8" />
+            <app-input
+              [name]="'email'"
+              formControlName="email"
+              [label]="'auth.signup.form.email' | translate"
+              [type]="'text'"
+            />
+            <app-input
+              [name]="'websiteUrl'"
+              formControlName="websiteUrl"
+              [label]="'profile.businessForm.website' | translate"
+              [type]="'text'"
+            ></app-input>
+            <app-input
+              class="w-full"
+              [name]="'description'"
+              formControlName="description"
+              [label]="'setting.account.companyDescription' | translate"
+              [type]="'textarea'"
+              [rows]="8"
+            />
             @if(companyId){
             <p-floatLabel>
               <p-multiSelect [options]="categories" formControlName="category" [maxSelectedLabels]="1000"
@@ -145,10 +165,18 @@
         </div>
       </app-card>
       <div class="mt-4 flex flex-row items-center justify-end gap-2 text-right align-middle">
-        <app-button [text]="'Back' | translate" [url]="'/settings/account'" [dataCy]="'signup-button'"
-          [class]="'font-semibold text-primary btn-primary bg-white/0'" />
-        <app-button [text]="submitBtnTxt" [type]="'submit'" [dataCy]="'signup-button'"
-          [class]="'px-5 py-2 font-semibold btn-primary'" />
+        <app-button
+          [text]="'common.back' | translate"
+          [url]="'/settings/account'"
+          [dataCy]="'signup-button'"
+          [class]="'font-semibold text-primary btn-primary bg-white/0'"
+        />
+        <app-button
+          [text]="submitBtnTxt"
+          [type]="'submit'"
+          [dataCy]="'signup-button'"
+          [class]="'px-5 py-2 font-semibold btn-primary'"
+        />
       </div>
     </form>
   </div>

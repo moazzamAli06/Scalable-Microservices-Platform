@@ -30,7 +30,7 @@
           </g>
         </svg>
       </span>
-      <span class="text-base"> Back </span>
+      <span class="text-base"> {{ 'setting.account.back' | translate }} </span>
     </button>
   </div>
 
@@ -49,7 +49,7 @@
             class="float-right mb-2 text-base text-primary hover:underline"
             [routerLink]="'/settings/edit-profile'"
           >
-            Edit
+            {{ 'setting.account.edit' | translate }}
           </a>
           <div class="relative mx-auto max-w-40">
             <img
@@ -247,14 +247,14 @@
       </app-card>
       @if (isPublicProfile) { @if(userProfileData.userInfo.status === 3) {
       <app-button
-        [text]="'Accept'"
+        [text]="'common.accept' | translate"
         (click)="accept(userProfileData.userInfo.id)"
         [type]="'button'"
         [dataCy]="'accept-button'"
         [class]="'py-3 mt-3 font-semibold w-full rounded-lg text-sm text-white btn-primary'"
       />
       <app-button
-        [text]="'Reject'"
+        [text]="'common.reject' | translate"
         (click)="reject(userProfileData.userInfo.id)"
         [type]="'button'"
         [dataCy]="'chat-button'"
@@ -275,7 +275,7 @@
       />
       }@else if(userProfileData.userInfo.status === 1){
       <app-button
-        [text]="'Message'"
+        [text]="'common.message' | translate"
         (click)="openChat(userProfileData.userInfo)"
         [type]="'button'"
         [dataCy]="'chat-button'"
@@ -285,7 +285,7 @@
       />
       }@else {
       <app-button
-        [text]="'Connect'"
+        [text]="'common.connect' | translate"
         (click)="sendInvite(userProfileData.userInfo.id)"
         [isLoading]="btnLoadingState"
         [type]="'button'"
@@ -308,7 +308,7 @@
             class="float-right mb-2 text-base text-primary hover:underline"
             [routerLink]="editBusinessProfileUrl"
           >
-            Edit
+            {{ 'setting.account.edit' | translate }}
           </a>
           <div class="relative mx-auto max-w-40">
             <img
@@ -522,7 +522,7 @@
             class="float-right mb-2 text-base text-primary hover:underline"
             [routerLink]="editHoldingProfileUrl"
           >
-            Edit
+            {{ 'setting.account.edit' | translate }}
           </a>
           <div class="relative mx-auto max-w-40">
             <img
@@ -661,7 +661,7 @@
               class="flex flex-wrap content-center items-start justify-start justify-items-center gap-1"
               *ngIf="userProfileData.holdingCompany.companyIndustries.length"
             >
-              <strong class="max-w-20 font-bold leading-tight">Industry: </strong>
+              <strong class="max-w-20 font-bold leading-tight">{{ 'setting.account.industry' | translate }}: </strong>
               @if(userProfileData && userProfileData.holdingCompany) { @for (industries of
               userProfileData.holdingCompany.companyIndustries; track $index) {
               <span class="max-w-80 leading-tight"
@@ -714,7 +714,7 @@
             </a>
             }
             <span class="block text-base font-semibold text-black">
-              {{ isPublicProfile ? 'No holding company yet' : 'Add your holding company' }}
+              {{ isPublicProfile ? ('setting.account.noHoldingCompany' | translate) : ('setting.account.addHoldingCompany' | translate) }}
             </span>
           </div>
         </div>

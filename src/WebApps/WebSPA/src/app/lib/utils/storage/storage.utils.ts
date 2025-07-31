@@ -1,6 +1,6 @@
-import { StorageObjectData, StorageObjectType } from './storage.types';
-import { jwtDecode } from 'jwt-decode';
 import { UserProfile } from '@lib/interfaces';
+import { jwtDecode } from 'jwt-decode';
+import { StorageObjectData, StorageObjectType } from './storage.types';
 
 type StorageOptions = {
   api?: 'LocalStorage' | 'SessionStorage';

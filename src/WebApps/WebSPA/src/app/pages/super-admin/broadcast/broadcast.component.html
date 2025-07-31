@@ -1,7 +1,7 @@
 <div class="dashboard-layout">
   <!-- Page Title -->
   <div class="col-span-12 mb-3 pb-0">
-    <div class="m-0 p-0 text-lg font-semibold leading-tight text-primary">Broadcast</div>
+    <div class="m-0 p-0 text-lg font-semibold leading-tight text-primary">{{ 'superAdmin.broadcast.broadcast' | translate }}</div>
   </div>
 
   <!-- Grid with 2 equal-height cards -->
@@ -11,11 +11,11 @@
       <form class="text-dark" [formGroup]="broadcastForm" (ngSubmit)="onBroadcastSubmit()">
         <!-- Recipients Criteria -->
         <div class="mb-6">
-          <div class="mb-3 font-semibold text-primary">Recipients Criteria</div>
+          <div class="mb-3 font-semibold text-primary">{{ 'superAdmin.broadcast.recipientsCriteria' | translate }}</div>
 
           <!-- User Type -->
           <div class="mb-4">
-            <label class="mb-2 block text-md font-semibold">User type:</label>
+            <label class="mb-2 block text-md font-semibold">{{ 'superAdmin.broadcast.userType' | translate }}:</label>
             <div class="flex gap-10">
               <label class="flex items-center gap-2">
                 <input
@@ -23,7 +23,7 @@
                   formControlName="entrepreneur"
                   class="h-5 w-5 rounded border-2 checked:border-primary checked:bg-primary hover:border-[#2F69C6] checked:hover:bg-[#2F69C6] focus:border-primary focus:ring-1 focus:ring-primary focus:ring-offset-0 active:border-black active:bg-[#2F69C6] disabled:bg-[#D9D9D9] disabled:checked:bg-[#D9D9D9]"
                 />
-                <span class="text-sm">Entrepreneur</span>
+                <span class="text-sm">{{ 'superAdmin.broadcast.entrepreneur' | translate }}</span>
               </label>
               <label class="flex items-center gap-2">
                 <input
@@ -31,7 +31,7 @@
                   formControlName="advisor"
                   class="h-5 w-5 rounded border-2 checked:border-primary checked:bg-primary hover:border-[#2F69C6] checked:hover:bg-[#2F69C6] focus:border-primary focus:ring-1 focus:ring-primary focus:ring-offset-0 active:border-black active:bg-[#2F69C6] disabled:bg-[#D9D9D9] disabled:checked:bg-[#D9D9D9]"
                 />
-                <span class="text-sm">Advisor</span>
+                <span class="text-sm">{{ 'superAdmin.broadcast.advisor' | translate }}</span>
               </label>
               <label class="flex items-center gap-2">
                 <input
@@ -39,14 +39,14 @@
                   formControlName="investor"
                   class="h-5 w-5 rounded border-2 checked:border-primary checked:bg-primary hover:border-[#2F69C6] checked:hover:bg-[#2F69C6] focus:border-primary focus:ring-1 focus:ring-primary focus:ring-offset-0 active:border-black active:bg-[#2F69C6] disabled:bg-[#D9D9D9] disabled:checked:bg-[#D9D9D9]"
                 />
-                <span class="text-sm">Investor</span>
+                <span class="text-sm">{{ 'superAdmin.broadcast.investor' | translate }}</span>
               </label>
             </div>
           </div>
 
           <!-- Subscription -->
           <div class="mb-4">
-            <label class="mb-2 block text-md font-semibold">Subscription:</label>
+            <label class="mb-2 block text-md font-semibold">{{ 'superAdmin.broadcast.subscription' | translate }}:</label>
             <div class="flex gap-10">
               <label class="flex items-center gap-2">
                 <input
@@ -54,7 +54,7 @@
                   formControlName="premium"
                   class="h-5 w-5 rounded border-2 checked:border-primary checked:bg-primary hover:border-[#2F69C6] checked:hover:bg-[#2F69C6] focus:border-primary focus:ring-1 focus:ring-primary focus:ring-offset-0 active:border-black active:bg-[#2F69C6] disabled:bg-[#D9D9D9] disabled:checked:bg-[#D9D9D9]"
                 />
-                <span class="text-sm">Premium</span>
+                <span class="text-sm">{{ 'superAdmin.broadcast.premium' | translate }}</span>
               </label>
               <label class="flex items-center gap-2">
                 <input
@@ -62,14 +62,14 @@
                   formControlName="freemium"
                   class="h-5 w-5 rounded border-2 checked:border-primary checked:bg-primary hover:border-[#2F69C6] checked:hover:bg-[#2F69C6] focus:border-primary focus:ring-1 focus:ring-primary focus:ring-offset-0 active:border-black active:bg-[#2F69C6] disabled:bg-[#D9D9D9] disabled:checked:bg-[#D9D9D9]"
                 />
-                <span class="text-sm">Freemium</span>
+                <span class="text-sm">{{ 'superAdmin.broadcast.freemium' | translate }}</span>
               </label>
             </div>
           </div>
 
           <!-- Plan -->
           <div class="mb-4">
-            <label class="mb-2 block text-md font-semibold">Plan:</label>
+            <label class="mb-2 block text-md font-semibold">{{ 'superAdmin.broadcast.plan' | translate }}:</label>
             <div class="flex gap-10">
               <label class="flex items-center gap-2">
                 <input
@@ -77,7 +77,7 @@
                   formControlName="starter"
                   class="h-5 w-5 rounded border-2 checked:border-primary checked:bg-primary hover:border-[#2F69C6] checked:hover:bg-[#2F69C6] focus:border-primary focus:ring-1 focus:ring-primary focus:ring-offset-0 active:border-black active:bg-[#2F69C6] disabled:bg-[#D9D9D9] disabled:checked:bg-[#D9D9D9]"
                 />
-                <span class="text-sm">Starter</span>
+                <span class="text-sm">{{ 'superAdmin.broadcast.starter' | translate }}</span>
               </label>
               <label class="flex items-center gap-2">
                 <input
@@ -85,7 +85,7 @@
                   formControlName="advanced"
                   class="h-5 w-5 rounded border-2 checked:border-primary checked:bg-primary hover:border-[#2F69C6] checked:hover:bg-[#2F69C6] focus:border-primary focus:ring-1 focus:ring-primary focus:ring-offset-0 active:border-black active:bg-[#2F69C6] disabled:bg-[#D9D9D9] disabled:checked:bg-[#D9D9D9]"
                 />
-                <span class="text-sm">Advanced</span>
+                <span class="text-sm">{{ 'superAdmin.broadcast.advanced' | translate }}</span>
               </label>
               <label class="flex items-center gap-2">
                 <input
@@ -93,14 +93,14 @@
                   formControlName="intensive"
                   class="h-5 w-5 rounded border-2 checked:border-primary checked:bg-primary hover:border-[#2F69C6] checked:hover:bg-[#2F69C6] focus:border-primary focus:ring-1 focus:ring-primary focus:ring-offset-0 active:border-black active:bg-[#2F69C6] disabled:bg-[#D9D9D9] disabled:checked:bg-[#D9D9D9]"
                 />
-                <span class="text-sm">Intensive</span>
+                <span class="text-sm">{{ 'superAdmin.broadcast.intensive' | translate }}</span>
               </label>
             </div>
           </div>
 
           <!-- Mobile User -->
           <div class="mb-6">
-            <label class="mb-2 block text-md font-semibold">Platform:</label>
+            <label class="mb-2 block text-md font-semibold">{{ 'superAdmin.broadcast.platform' | translate }}:</label>
             <div class="flex gap-10">
               <!-- Desktop Option -->
               <label class="flex items-center gap-2">
@@ -110,7 +110,7 @@
                   (change)="setMobileUser('desktop')"
                   class="h-5 w-5 rounded border-2 checked:border-primary checked:bg-primary hover:border-[#2F69C6] checked:hover:bg-[#2F69C6] focus:border-primary focus:ring-1 focus:ring-primary focus:ring-offset-0"
                 />
-                <span class="text-sm">Desktop only</span>
+                <span class="text-sm">{{ 'superAdmin.broadcast.desktopOnly' | translate }}</span>
               </label>
 
               <!-- Mobile Option -->
@@ -121,7 +121,7 @@
                   (change)="setMobileUser('mobile')"
                   class="h-5 w-5 rounded border-2 checked:border-primary checked:bg-primary hover:border-[#2F69C6] checked:hover:bg-[#2F69C6] focus:border-primary focus:ring-1 focus:ring-primary focus:ring-offset-0"
                 />
-                <span class="text-sm">Mobile only</span>
+                <span class="text-sm">{{ 'superAdmin.broadcast.mobileOnly' | translate }}</span>
               </label>
 
               <!-- Both Option -->
@@ -132,7 +132,7 @@
                   (change)="setMobileUser('both')"
                   class="h-5 w-5 rounded border-2 checked:border-primary checked:bg-primary hover:border-[#2F69C6] checked:hover:bg-[#2F69C6] focus:border-primary focus:ring-1 focus:ring-primary focus:ring-offset-0"
                 />
-                <span class="text-sm">Both</span>
+                <span class="text-sm">{{ 'superAdmin.broadcast.both' | translate }}</span>
               </label>
             </div>
           </div>
@@ -141,7 +141,7 @@
         <div class="text-grayDark">
   <!-- Recipients Input with Selectable Options -->
   <div class="mb-3 flex items-start justify-between gap-5">
-    <label class="text-md font-semibold text-dark w-20 pt-2">Recipients</label>
+    <label class="text-md font-semibold text-dark w-20 pt-2">{{ 'superAdmin.broadcast.recipient' | translate }}</label>
 
     <div class="flex-1">
       <!-- Input Container with Light Background -->
@@ -152,28 +152,28 @@
             *ngFor="let type of selectedUserTypes"
             class="bg-gray-100 flex items-center rounded-md border px-4 py-1 text-sm"
           >
-            User Type: &nbsp; <span class="font-bold">{{ type }}</span>
+            {{ 'superAdmin.broadcast.userType' | translate }}: &nbsp; <span class="font-bold">{{ type }}</span>
           </span>
 
           <span
             *ngIf="selectedSubscription"
             class="bg-gray-100 flex items-center rounded-md border px-3 py-1 text-sm"
           >
-            Subscription: &nbsp; <span class="font-bold"> {{ selectedSubscription }}</span>
+            {{ 'superAdmin.broadcast.subscription' | translate }}: &nbsp; <span class="font-bold"> {{ selectedSubscription }}</span>
           </span>
         </div>
 
         <!-- Selected Options Row 2 -->
         <div class="flex flex-wrap gap-2">
           <span *ngIf="selectedPlan" class="bg-gray-100 flex items-center rounded-md border px-3 py-1 text-sm">
-            Plan: &nbsp; <span class="font-bold"> {{ selectedPlan }}</span>
+            {{ 'superAdmin.broadcast.plan' | translate }}: &nbsp; <span class="font-bold"> {{ selectedPlan }}</span>
           </span>
 
           <span
             *ngIf="mobileUserSelection"
             class="bg-gray-100 flex items-center rounded-md border px-3 py-1 text-sm"
           >
-            Mobile user: &nbsp; <span class="font-bold"> {{ mobileUserSelection }}</span>
+            {{ 'superAdmin.broadcast.mobileUser' | translate }}: &nbsp; <span class="font-bold"> {{ mobileUserSelection }}</span>
           </span>
         </div>
       </div>
@@ -182,7 +182,7 @@
 
   <!-- Title -->
   <div class="mb-3 flex items-center gap-5">
-    <label class="text-md font-semibold text-dark w-20 ">Title</label>
+    <label class="text-md font-semibold text-dark w-20 ">{{ 'superAdmin.broadcast.title' | translate }}</label>
     <app-input
       [name]="'title'"
       formControlName="title"
@@ -193,7 +193,7 @@
 
   <!-- Message -->
   <div class="mb-11 flex items-start gap-5">
-    <label class="text-md font-semibold text-dark w-20  mt-2">Message</label>
+    <label class="text-md font-semibold text-dark w-20  mt-2">{{ 'superAdmin.broadcast.message' | translate }}</label>
     <app-input
       [name]="'message'"
       formControlName="message"
@@ -208,12 +208,12 @@
         <div class="flex items-center justify-end space-x-4 text-sm font-semibold">
           <button type="cancel" class="flex items-center rounded py-1 text-primary">
             <span class="flex items-center">
-              <span>Cancel</span>
+              <span>{{ 'superAdmin.broadcast.cancel' | translate }}</span>
             </span>
           </button>
           <button type="submit" class="flex items-center space-x-2 rounded bg-primary px-3 py-1 text-white">
             <span class="flex items-center">
-              <span>Broadcast</span>
+              <span>{{ 'superAdmin.broadcast.broadcast' | translate }}</span>
             </span>
           </button>
         </div>
@@ -225,7 +225,7 @@
       class="mt-4 overflow-y-auto bg-white p-4 lg:col-span-4 lg:mt-0 rounded-xl"
       style="scrollbar-width: thin; scrollbar-color: #6b7280 transparent"
     >
-      <div class="pb-3 text-md font-semibold">Broadcast history</div>
+      <div class="pb-3 text-md font-semibold">{{ 'superAdmin.broadcast.broadcastHistory' | translate }}</div>
       <!-- Vertical timeline line -->
       <div class="absolute bottom-4 left-4 top-14 w-px"></div>
 
@@ -240,9 +240,9 @@
           <div class="mb-2">{{ item.message }}</div>
           <hr class="mx-auto w-[70%] border-gray pb-2" />
           <div class="flex items-center gap-2">
-            <div class="font-semibold">Recipients:</div>
-            <div class="rounded-md border border-gray px-2 py-1 text-grayDark">Investors</div>
-            <div class="rounded-md border border-gray px-2 py-1 text-grayDark">Business partners</div>
+            <div class="font-semibold">{{ 'superAdmin.broadcast.recipient' | translate }}:</div>
+            <div class="rounded-md border border-gray px-2 py-1 text-grayDark">{{ 'superAdmin.broadcast.investors' | translate }}</div>
+            <div class="rounded-md border border-gray px-2 py-1 text-grayDark">{{ 'superAdmin.broadcast.businessPartners' | translate }}</div>
           </div>
 
           <div class="flex justify-end pt-2">
