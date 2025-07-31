@@ -39,7 +39,7 @@
     "signup": {
       "title": "Sign up",
       "description": {
-        "content": "You are signing up for {{plan}} plan",
+        "content": "You are signing up for {{plan}} plan for DKK {{price}}",
         "button": "Change plan",
         "buttonUrl": "https://www.essential.com"
       },
@@ -285,10 +285,6 @@
       "city": "City",
       "country": "Select Country",
       "industory": "Select Industry",
-      "category": "Select Category",
-      "investmentStage": "Select Investment Stage",
-      "investmentSize": "Select Investment Size",
-      "investmentPreference": "Select Investment Preference",
       "services": "Select Services",
       "website": "Website",
       "personalInformation": "Personal information",
@@ -316,7 +312,7 @@
     "maxLength": "Maximum allowed length is {{maxLength}} characters",
     "invalid": "Please enter correct email address",
     "passwordMaxLength": "Maximum allowed length is 20 characters",
-    "passwordStrength": "The password must contain at least 8 characters including 1 capital letter and 1 special character @#$%%^!",
+    "passwordStrength": "The password must contain at least 8 characters including 1 capital letter and 1 special character @#$%^!",
     "missmatch": "The passwords do not match",
     "termsRequired": "You must accept the terms and conditions",
     "invalidUrl": "Please enter valid URL"

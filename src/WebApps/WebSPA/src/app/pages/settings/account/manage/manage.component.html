@@ -212,8 +212,6 @@
                             </a>
                           </li>
                           <hr class="mx-3 border-disabledBackground" />
-                        }
-                        @if(item.associatedUserType !== AssociatedUserType.Member) {
                           <li>
                             <a
                               (click)="changeRole(item.userId, AssociatedUserType.Member); $event.stopPropagation()"

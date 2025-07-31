@@ -343,6 +343,23 @@ services:
       #- ${APPDATA}/Microsoft/UserSecrets:/root/.microsoft/usersecrets:ro
       - keys:/root/.aspnet/DataProtection-Keys
 
+  translation-service:
+    depends_on:
+      - mongodb
+      - rabbitmq
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Development
+      - ASPNETCORE_URLS=https://+:6007;http://+:6107
+      # - Certificate_Path=/app/certs/localhost.cert.pfx
+      - HTTP_PORT=8080
+      - HTTPS_PORT=8443
+      - HOST=localhost
+    ports:
+      - "6007:8443"
+      - "6107:8080"
+    volumes:
+      - keys:/root/.aspnet/DataProtection-Keys
+
 volumes:
   keys:
   nm_web:
