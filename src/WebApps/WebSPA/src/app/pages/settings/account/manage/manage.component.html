@@ -2,7 +2,12 @@
   <!-- Search Bar -->
   <div class="col-span-12">
     <div class="form-control relative flex items-center gap-2 rounded-lg bg-white p-4 text-sm">
-      <input type="search" name="search" id="search" placeholder="Search" [value]="search"
+      <input
+        type="search"
+        name="search"
+        id="search"
+        placeholder="{{ 'common.search' | translate }}"
+        [value]="search"
         (input)="onSearchInput($event)"
         class="peer block flex-1 appearance-none border-0 p-0 text-dark placeholder:text-gray focus:border-transparent focus:outline-none focus:ring-0 sm:text-sm sm:leading-6 md:text-sm" />
       <div class="flex items-center">
@@ -21,15 +26,20 @@
   <div class="col-span-3">
     <div class="rounded-lg bg-white">
       <!-- Filters Header -->
-      <div class="p-3 font-semibold text-primary">Filters</div>
+      <div class="p-3 font-semibold text-primary">{{ 'setting.account.manage.filter' | translate }}</div>
       <hr class="border-light" />
 
       <!-- Roles Filter -->
       <div class="p-3">
         <button (click)="toggleAccordion()" class="flex w-full items-center justify-between">
-          <div class="text-sm font-semibold text-primary">By roles</div>
-          <svg class="h-3 w-3 text-primary transition-transform" [class.rotate-180]="!accordionOpen" fill="none"
-            viewBox="0 0 24 24" stroke="currentColor">
+          <div class="text-sm font-semibold text-primary">{{ 'setting.account.manage.byRole' | translate }}</div>
+          <svg
+            class="h-3 w-3 text-primary transition-transform"
+            [class.rotate-180]="!accordionOpen"
+            fill="none"
+            viewBox="0 0 24 24"
+            stroke="currentColor"
+          >
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
           </svg>
         </button>
@@ -37,25 +47,32 @@
         <div [class.hidden]="!accordionOpen" class="mt-2 space-y-2">
           <!-- Admin Checkbox -->
           <div class="flex items-center">
-            <input type="checkbox" id="filter-admin" [checked]="isRoleSelected('Admin')" (change)="selectRole('Admin')"
-              class="h-5 w-5 rounded border-2 checked:border-primary checked:bg-primary hover:border-[#2F69C6] checked:hover:bg-[#2F69C6] focus:border-primary focus:ring-1 focus:ring-primary focus:ring-offset-0 active:border-black active:bg-[#2F69C6] disabled:bg-[#D9D9D9] disabled:checked:bg-[#D9D9D9]" />
-            <label for="filter-admin" class="ml-2 text-sm text-grayDark">Admin</label>
+            <input
+              type="checkbox"
+              id="filter-admin"
+              [checked]="isRoleSelected('Admin')"
+              (change)="selectRole('Admin')"
+              class="h-5 w-5 rounded border-2 checked:border-primary checked:bg-primary hover:border-[#2F69C6] checked:hover:bg-[#2F69C6] focus:border-primary focus:ring-1 focus:ring-primary focus:ring-offset-0 active:border-black active:bg-[#2F69C6] disabled:bg-[#D9D9D9] disabled:checked:bg-[#D9D9D9]"
+            />
+            <label for="filter-admin" class="ml-2 text-sm text-grayDark">{{ 'setting.account.manage.admin' | translate }}</label>
           </div>
 
           <!-- Contributor Checkbox -->
           <div class="flex items-center">
             <input type="checkbox" id="filter-contributor" [checked]="isRoleSelected('Contributor')"
               (change)="selectRole('Contributor')"
-              class="h-5 w-5 rounded border-2 checked:border-primary checked:bg-primary hover:border-[#2F69C6] checked:hover:bg-[#2F69C6] focus:border-primary focus:ring-1 focus:ring-primary focus:ring-offset-0 active:border-black active:bg-[#2F69C6] disabled:bg-[#D9D9D9] disabled:checked:bg-[#D9D9D9]" />
-            <label for="filter-contributor" class="ml-2 text-sm text-grayDark">Contributor</label>
+              class="h-5 w-5 rounded border-2 checked:border-primary checked:bg-primary hover:border-[#2F69C6] checked:hover:bg-[#2F69C6] focus:border-primary focus:ring-1 focus:ring-primary focus:ring-offset-0 active:border-black active:bg-[#2F69C6] disabled:bg-[#D9D9D9] disabled:checked:bg-[#D9D9D9]"
+            />
+            <label for="filter-contributor" class="ml-2 text-sm text-grayDark">{{ 'setting.account.manage.contributor' | translate }}</label>
           </div>
 
           <!-- Member Checkbox -->
           <div class="flex items-center">
             <input type="checkbox" id="filter-member" [checked]="isRoleSelected('Member')"
               (change)="selectRole('Member')"
-              class="h-5 w-5 rounded border-2 checked:border-primary checked:bg-primary hover:border-[#2F69C6] checked:hover:bg-[#2F69C6] focus:border-primary focus:ring-1 focus:ring-primary focus:ring-offset-0 active:border-black active:bg-[#2F69C6] disabled:bg-[#D9D9D9] disabled:checked:bg-[#D9D9D9]" />
-            <label for="filter-member" class="ml-2 text-sm text-grayDark">Member</label>
+              class="h-5 w-5 rounded border-2 checked:border-primary checked:bg-primary hover:border-[#2F69C6] checked:hover:bg-[#2F69C6] focus:border-primary focus:ring-1 focus:ring-primary focus:ring-offset-0 active:border-black active:bg-[#2F69C6] disabled:bg-[#D9D9D9] disabled:checked:bg-[#D9D9D9]"
+            />
+            <label for="filter-member" class="ml-2 text-sm text-grayDark">{{ 'setting.account.manage.member' | translate }}</label>
           </div>
         </div>
       </div>
@@ -67,9 +84,15 @@
         <div class="flex flex-row justify-between text-md text-borderGray">
           <div class="flex gap-10"></div>
           <div class="flex gap-3 text-sm">
-            <div class="mb-0 text-primary">Sort:</div>
-            <p-dropdown [options]="sortingOptions" [(ngModel)]="selectedSort" (onChange)="onSort($event)"
-              optionLabel="name" class="sorting-dropdown" styleClass="custom-dropdown text-sm" />
+            <div class="mb-0 text-primary">{{ 'setting.account.manage.sort' | translate }}:</div>
+            <p-dropdown
+              [options]="sortingOptions"
+              [(ngModel)]="selectedSort"
+              (onChange)="onSort($event)"
+              optionLabel="name"
+              class="sorting-dropdown"
+              styleClass="custom-dropdown text-sm"
+            />
           </div>
         </div>
       </app-card>
@@ -126,9 +149,11 @@
                     <!-- View Profile Link -->
                     <ul class="list-none">
                       <li>
-                        <a [routerLink]="['/settings/user', item?.userId]"
-                          class="block w-full cursor-pointer px-4 py-2 text-left text-sm transition-colors duration-150 hover:bg-grayLight">
-                          View Profile
+                        <a
+                          [routerLink]="['/settings/user', item?.userId]"
+                          class="block w-full cursor-pointer px-4 py-2 text-left text-sm transition-colors duration-150 hover:bg-grayLight"
+                        >
+                          {{ 'setting.account.manage.viewProfile' | translate }}
                         </a>
                       </li>
                       <hr class="mx-3 border-disabledBackground" />
@@ -137,9 +162,13 @@
                       <li class="relative" (mouseenter)="onRoleChangeParentMouseEnter()"
                         (mouseleave)="onRoleChangeParentMouseLeave()">
                         <div
-                          class="flex w-full cursor-pointer items-center justify-between px-4 py-2 text-left text-sm transition-colors duration-150 hover:bg-grayLight">
-                          <span>Change Role</span>
-                          <svg xmlns="http://www.w3.org/2000/svg" width="6.048" height="11.665"
+                          class="flex w-full cursor-pointer items-center justify-between px-4 py-2 text-left text-sm transition-colors duration-150 hover:bg-grayLight"
+                        >
+                          <span>{{ 'setting.account.manage.changeRole' | translate }}</span>
+                          <svg
+                            xmlns="http://www.w3.org/2000/svg"
+                            width="6.048"
+                            height="11.665"
                             viewBox="0 0 6.048 11.665"
                             class="transition-transform duration-150 group-hover:translate-x-0.5">
                             <g id="_004__arrow_down" data-name="004__arrow_down"
@@ -177,17 +206,18 @@
                             <a (click)="
                                 changeRole(item.userId, AssociatedUserType.Contributor); $event.stopPropagation()
                               "
-                              class="block w-full cursor-pointer px-4 py-2 text-left text-sm transition-colors duration-150 hover:bg-grayLight">
-                              Make Contributor
+                              class="block w-full cursor-pointer px-4 py-2 text-left text-sm transition-colors duration-150 hover:bg-grayLight"
+                            >
+                              {{ 'setting.account.manage.makeContributor' | translate }}
                             </a>
                           </li>
                           <hr class="mx-3 border-disabledBackground" />
-                        }
-                        @if(item.associatedUserType !== AssociatedUserType.Member) {
                           <li>
-                            <a (click)="changeRole(item.userId, AssociatedUserType.Member); $event.stopPropagation()"
-                              class="block w-full cursor-pointer px-4 py-2 text-left text-sm transition-colors duration-150 hover:bg-grayLight">
-                              Make Member
+                            <a
+                              (click)="changeRole(item.userId, AssociatedUserType.Member); $event.stopPropagation()"
+                              class="block w-full cursor-pointer px-4 py-2 text-left text-sm transition-colors duration-150 hover:bg-grayLight"
+                            >
+                              {{ 'setting.account.manage.makeMember' | translate }}
                             </a>
                           </li>
                         }
@@ -197,9 +227,11 @@
 
                       <!-- Remove from Company Option -->
                       <li>
-                        <a (click)="RemoveUserAssociation(item.userId); $event.stopPropagation()"
-                          class="text-red-500 block w-full cursor-pointer px-4 py-2 text-left text-sm transition-colors duration-150 hover:bg-grayLight">
-                          Remove
+                        <a
+                          (click)="remove(item.userId); $event.stopPropagation()"
+                          class="text-red-500 block w-full cursor-pointer px-4 py-2 text-left text-sm transition-colors duration-150 hover:bg-grayLight"
+                        >
+                          {{ 'setting.account.manage.remove' | translate }}
                         </a>
                       </li>
                     </ul>
@@ -216,11 +248,15 @@
         <div class="flex h-[500px] w-full flex-col items-center justify-center rounded-lg bg-white p-4 text-center">
           <div>
             <h3 class="text-gray-800 custom-lg-size my-1 text-md font-semibold">
-              There is no one in your network right now.
+              {{ 'setting.account.manage.thereAreNoOne' | translate }}.
             </h3>
-            <p class="text-gray-600 mb-4 text-sm">Start building your network.</p>
-            <app-button [class]="'py-2 px-4 font-semibold text-sm rounded-lg btn-primary'" [url]="'/settings/network'"
-              [text]="'Find people'" [dataCy]="'find-people-button'" />
+            <p class="text-gray-600 mb-4 text-sm">{{ 'setting.account.manage.startBuildingNetwork' | translate }}</p>
+            <app-button
+              [class]="'py-2 px-4 font-semibold text-sm rounded-lg btn-primary'"
+              [url]="'/settings/network'"
+              [text]="'Find people'"
+              [dataCy]="'find-people-button'"
+            />
           </div>
         </div>
         } @if (totalItems > 1 && totalPages > 1){

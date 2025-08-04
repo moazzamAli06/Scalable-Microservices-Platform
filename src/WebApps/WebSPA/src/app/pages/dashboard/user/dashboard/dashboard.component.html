@@ -16,7 +16,7 @@
   <div class="user-profile col-span-12 md:col-span-1">
     <app-user-profile
       [user]="user"
-      [buttonLabel]="'Connect'"
+      [buttonLabel]="'common.connect' | translate"
       [isLoading]="btnLoadingState[user.id]"
       (onConnect)="sendInvite(user.id)"
     ></app-user-profile>

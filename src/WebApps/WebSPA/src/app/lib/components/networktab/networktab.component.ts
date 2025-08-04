@@ -5,13 +5,14 @@ import { SearchType } from '@lib/enums/network.enum';
 import { ConnectedUser, NetworkPayload, UserProfile } from '@lib/interfaces';
 import { ErrorHandlerService, MessagingService, NetworkService, SignalrService, UserService } from '@lib/services';
 import { common, storage } from '@lib/utils';
+import { TranslateModule } from '@ngx-translate/core';
 import { debounceTime, distinctUntilChanged, Subject, switchMap, takeUntil } from 'rxjs';
 import { SearchBarComponent } from '../shared/search-bar/search-bar.component';
 
 @Component({
   selector: 'app-networktab',
   standalone: true,
-  imports: [CommonModule, SearchBarComponent, ScrollingModule],
+  imports: [CommonModule, SearchBarComponent, ScrollingModule, TranslateModule],
   templateUrl: './networktab.component.html',
   styleUrl: './networktab.component.css',
 })

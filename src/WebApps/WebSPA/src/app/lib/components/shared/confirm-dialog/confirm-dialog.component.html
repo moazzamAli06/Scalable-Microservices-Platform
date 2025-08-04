@@ -30,13 +30,13 @@
           (click)="cancel()"
           class="rounded px-3 py-1 text-primary text-sm font-semibold hover:bg-gray-100 transition-colors"
         >
-          Cancel
+          {{ 'confirmDialog.cancel' | translate }}
         </button>
         <button
           (click)="onConfirm.emit()"
           class="rounded bg-primary px-3 py-1 text-sm font-semibold text-white hover:bg-primary-dark transition-colors"
         >
-          Confirm
+          {{ 'confirmDialog.confirm' | translate }}
         </button>
       </div>
     </div>

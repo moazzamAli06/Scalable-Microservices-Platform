@@ -2,14 +2,15 @@ import { ScrollingModule } from '@angular/cdk/scrolling';
 import { CommonModule } from '@angular/common';
 import { ChangeDetectorRef, Component } from '@angular/core';
 import { RouterModule } from '@angular/router';
+import { SearchBarComponent } from '@lib/components/shared/search-bar/search-bar.component';
 import { SearchType } from '@lib/enums/network.enum';
 import { NetworkItem } from '@lib/interfaces';
-import { NetworkService, ErrorHandlerService, MessagingService, SignalrService } from '@lib/services';
+import { ErrorHandlerService, MessagingService, NetworkService, SignalrService } from '@lib/services';
 import { storage } from '@lib/utils';
+import { TranslateModule } from '@ngx-translate/core';
 import { BehaviorSubject, Subject, debounceTime, distinctUntilChanged, switchMap, takeUntil } from 'rxjs';
-import { UserChatComponent } from './user-chat/user-chat.component';
 import { AdvisorChatboxComponent } from './advisor-chatbox/advisor-chatbox.component';
-import { SearchBarComponent } from '@lib/components/shared/search-bar/search-bar.component';
+import { UserChatComponent } from './user-chat/user-chat.component';
 
 type TabData = {
   users: NetworkItem[];
@@ -30,6 +31,7 @@ type TabData = {
     ScrollingModule,
     AdvisorChatboxComponent,
     SearchBarComponent,
+    TranslateModule
   ],
   templateUrl: './communication-center.component.html',
   styleUrl: './communication-center.component.css',

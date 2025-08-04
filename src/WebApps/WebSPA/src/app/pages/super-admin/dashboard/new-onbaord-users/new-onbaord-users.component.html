@@ -1,9 +1,9 @@
-<h5 class="mb-2 font-semibold text-primary">New onboarded users</h5>
+<h5 class="mb-2 font-semibold text-primary">{{ 'superAdmin.user.newOnboardedUser' | translate }}</h5>
 
 <div class="rounded-lg bg-white p-3">
   <div class="mb-2 flex flex-row-reverse text-primary">
     <a [routerLink]="'/settings/network'" class="flex items-center">
-      <div class="mr-2 text-sm font-semibold">Explore all</div>
+      <div class="mr-2 text-sm font-semibold">{{ 'superAdmin.dashboard.exploreAll' | translate }}</div>
       <svg xmlns="http://www.w3.org/2000/svg" width="19" height="12.55" viewBox="0 0 19 12.55">
         <g id="_022__arrow2_right" data-name="022__arrow2_right" transform="translate(-12.9 -15.55)">
           <g id="Group_123" data-name="Group 123" transform="translate(12.9 15.55)">
@@ -109,7 +109,7 @@
                   (click)="assignAdvisor(item.id); toggleDropdown(item.id)"
                   class="block w-full px-4 py-2 text-left hover:bg-grayLight"
                 >
-                  Assign Advisor
+                  {{ 'superAdmin.user.assignAdvisor' | translate }}
                 </button>
               </div>
               }
@@ -123,9 +123,9 @@
     <div class="flex h-[500px] w-full flex-col items-center justify-center rounded-lg bg-white p-4 text-center">
       <div>
         <h3 class="text-gray-800 custom-lg-size my-1 text-md font-semibold">
-          There is no one in your network right now.
+          {{ 'superAdmin.user.thereIsNoOneInYourNetwork' | translate }}.
         </h3>
-        <p class="text-gray-600 mb-4 text-sm">Start building your network.</p>
+        <p class="text-gray-600 mb-4 text-sm">{{ 'superAdmin.user.startBuildingYourNetwork' | translate }}.</p>
         <app-button
           [class]="'py-2 px-4 font-semibold text-sm rounded-lg btn-primary'"
           [url]="'/settings/network'"

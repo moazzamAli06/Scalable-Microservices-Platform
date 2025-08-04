@@ -1,10 +1,11 @@
 import { Component, OnInit } from '@angular/core';
 import { storage } from '@lib/utils'; // Import your storage utility
+import { TranslateModule } from '@ngx-translate/core'; // Import TranslateModule for translation support
 
 @Component({
   selector: 'app-welcome',
   standalone: true,
-  imports: [],
+  imports: [TranslateModule],
   templateUrl: './welcome.component.html',
   styles: ``,
 })
