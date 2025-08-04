@@ -1,18 +1,19 @@
 import { CommonModule } from '@angular/common';
 import { Component, OnDestroy, OnInit } from '@angular/core';
-import { UserCardComponent } from '@pages/dashboard/user/community/user-card/user-card.component';
-import { PanelModule } from 'primeng/panel';
-import { AccordionModule } from 'primeng/accordion';
-import { NetworkService, MessagingService } from '@lib/services';
-import { Subject, takeUntil } from 'rxjs';
-import { storage } from '@lib/utils';
-import { NetworkItem } from '@lib/interfaces';
 import { SubscriptionType } from '@lib/enums/network.enum';
+import { NetworkItem } from '@lib/interfaces';
+import { MessagingService, NetworkService } from '@lib/services';
+import { storage } from '@lib/utils';
+import { TranslateModule } from '@ngx-translate/core';
+import { UserCardComponent } from '@pages/dashboard/user/community/user-card/user-card.component';
+import { AccordionModule } from 'primeng/accordion';
+import { PanelModule } from 'primeng/panel';
+import { Subject, takeUntil } from 'rxjs';
 
 @Component({
   selector: 'app-new-assigned-user',
   standalone: true,
-  imports: [CommonModule, PanelModule, UserCardComponent, AccordionModule],
+  imports: [CommonModule, PanelModule, UserCardComponent, AccordionModule, TranslateModule],
   templateUrl: './new-assigned-user.component.html',
   styleUrls: ['./new-assigned-user.component.css'],
 })

@@ -48,17 +48,17 @@
               [ngClass]="{ active: selectedSearchType === searchType.EcoSystem }"
               class="cursor-pointer p-0"
               (click)="toggleSearchType(searchType.EcoSystem)"
-              >Eco system</span
+              >{{ 'ecosystem.title' | translate }}</span
             >
             <span
               [ngClass]="{ active: selectedSearchType === searchType.Favorites }"
               class="cursor-pointer p-0"
               (click)="toggleSearchType(searchType.Favorites)"
-              >Favorites</span
+              >{{ 'ecosystem.favorite' | translate }}</span
             >
           </div>
           <div class="flex gap-3 text-sm">
-            <div class="mb-0 text-primary">Sort:</div>
+            <div class="mb-0 text-primary">{{ 'ecosystem.sort' | translate }}:</div>
             <p-dropdown
               [options]="sortingOptions"
               [(ngModel)]="selectedSort"
@@ -90,7 +90,7 @@
                     <a [routerLink]="['/settings/edit-business', item?.id]">
                       <img
                         [src]="item.imageUrl ? item.imageUrl : commonUtils.getAvatarUrl(item.name || item.email)"
-                        [alt]="item.name ?? ''"
+                        [alt]="item.name"
                         class="h-9 w-9 rounded-full"
                       />
                     </a>
@@ -98,7 +98,7 @@
                   <div class="flex flex-col capitalize">
                     <h6 class="m-0 text-sm font-semibold">
                       <a [routerLink]="['/settings/edit-business', item?.id]">
-                        {{ item.name ?? '' }}
+                        {{ item.name }}
                       </a>
                     </h6>
                   </div>
@@ -106,13 +106,13 @@
                   <span class="">
                     <img
                       [src]="item.imageUrl ? item.imageUrl : commonUtils.getAvatarUrl(item.name || item.email)"
-                      [alt]="item.name ?? ''"
+                      [alt]="item.name"
                       class="h-9 w-9 rounded-full"
                     />
                   </span>
                   <div class="flex flex-col capitalize">
                     <h6 class="m-0 text-sm font-semibold">
-                      {{ item.name ?? '' }}
+                      {{ item.name }}
                     </h6>
                   </div>
                   }
@@ -195,7 +195,7 @@
               <div class="grid grid-cols-12 gap-1">
                 <!-- Industry -->
                 <div class="col-span-4">
-                  <p class="text-xs font-semibold">Industry:</p>
+                  <p class="text-xs font-semibold">{{ 'ecosystem.industry' | translate }}:</p>
                 </div>
                 <div class="col-span-8">
                   <p class="text-sm">{{ item.companyIndustries.join(', ') }}</p>
@@ -203,7 +203,7 @@
 
                 <!-- Stage -->
                 <div class="col-span-4">
-                  <p class="text-xs font-semibold">Stage:</p>
+                  <p class="text-xs font-semibold">{{ 'ecosystem.stage' | translate }}:</p>
                 </div>
                 <div class="col-span-8">
                   <p class="text-sm">{{ item.investmentStage | investmentStage }}</p>
@@ -211,7 +211,7 @@
 
                 <!-- Preference -->
                 <div class="col-span-4">
-                  <p class="text-xs font-semibold">Preference:</p>
+                  <p class="text-xs font-semibold">{{ 'ecosystem.preference' | translate }}:</p>
                 </div>
                 <div class="col-span-8">
                   <p class="text-sm">{{ item.investmentPreference | investmentPreference }}</p>
@@ -219,7 +219,7 @@
 
                 <!-- Investment size -->
                 <div class="col-span-4">
-                  <p class="text-xs font-semibold">Investment size:</p>
+                  <p class="text-xs font-semibold">{{ 'ecosystem.investmentSize' | translate }}:</p>
                 </div>
                 <div class="col-span-8">
                   <p class="text-sm">{{ item.investmentSize | investmentSize }}</p>
@@ -232,7 +232,7 @@
                   [text]="'Claim'"
                   [url]="'/'"
                 >
-                  Claim
+                  {{ 'ecosystem.claim' | translate }}
                 </app-button>
                 } @if(item.ownerId && item.ownerId !== currentUserId && !item.isUserAssociated){
                 <app-button
@@ -240,7 +240,7 @@
                   [text]="'Join'"
                   (click)="JoinCompany(item.id)"
                 >
-                  Join
+                  {{ 'ecosystem.join' | translate }}
                 </app-button>
                 } @if(item.isCompanyAlreadyClaimedByUser){
                 <app-button
@@ -248,7 +248,7 @@
                   [text]="'Pending Approval'"
                   [url]="'/'"
                 >
-                  Pending Approval
+                  {{ 'ecosystem.pendingApproval' | translate }}
                 </app-button>
                 } }@if (item.ownerId === currentUserId) {
                 <app-button
@@ -256,7 +256,7 @@
                   [text]="'Delete'"
                   (click)="openDeleteConfirmation(item.id)"
                 >
-                  Delete
+                  {{ 'ecosystem.delete' | translate }}
                 </app-button>
                 @if (showDeleteAlert) {
                 <app-confirm-dialog
@@ -275,8 +275,8 @@
         } @else {
         <div class="flex h-[500px] w-full flex-col items-center justify-center rounded-lg bg-white p-4 text-center">
           <div>
-            <h3 class="text-gray-800 custom-lg-size my-1 text-md font-semibold">There is no record right now.</h3>
-            <p class="text-gray-600 mb-4 text-sm">Start creating your companies.</p>
+            <h3 class="text-gray-800 custom-lg-size my-1 text-md font-semibold">{{ 'ecosystem.noRecord' | translate }}</h3>
+            <p class="text-gray-600 mb-4 text-sm">{{ 'ecosystem.createCompanies' | translate }}</p>
             <app-button
               [class]="'py-2 px-4 font-semibold text-sm rounded-lg btn-primary'"
               [url]="'/settings/add-business'"

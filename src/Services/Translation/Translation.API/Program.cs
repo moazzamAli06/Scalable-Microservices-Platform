@@ -113,8 +113,7 @@ builder.Services.AddSwaggerGen(c =>
 });
 
 // Configure JSON storage
-builder.Services.AddSingleton(new JsonStorageService(
-    Path.Combine(builder.Environment.ContentRootPath, "translations.json")));
+builder.Services.AddSingleton<Translation.API.Utilities.TranslationService>();
 
 var app = builder.Build();
 

@@ -238,13 +238,13 @@
         <div class="flex h-[500px] w-full flex-col items-center justify-center rounded-lg bg-white p-4 text-center">
           <div>
             <h3 class="text-gray-800 custom-lg-size my-1 text-md font-semibold">
-              There is no one in your network right now.
+              {{'profile.network.thereAreNoOne' | translate}}.
             </h3>
-            <p class="text-gray-600 mb-4 text-sm">Start building your network.</p>
+            <p class="text-gray-600 mb-4 text-sm">{{'profile.network.startBuildingNetwork' | translate}}.</p>
             <app-button
               [class]="'py-2 px-4 font-semibold text-sm rounded-lg btn-primary'"
               [url]="'/settings/network'"
-              [text]="'Find people'"
+              [text]="'common.findPeople' | translate"
               [dataCy]="'find-people-button'"
             />
           </div>

@@ -2,19 +2,19 @@ import { ScrollingModule } from '@angular/cdk/scrolling';
 import { CommonModule } from '@angular/common';
 import { Component, OnDestroy, OnInit } from '@angular/core';
 import { RouterModule } from '@angular/router';
-import { SearchType, SubscriptionType } from '@lib/enums/network.enum';
+import { SearchBarComponent } from '@lib/components/shared/search-bar/search-bar.component';
+import { SubscriptionType } from '@lib/enums/network.enum';
 import { InvitePayload, NetworkItem, NetworkPayload } from '@lib/interfaces';
-import { ErrorHandlerService, NetworkService } from '@lib/services';
+import { ErrorHandlerService, NetworkService, SignalrService } from '@lib/services';
 import { storage } from '@lib/utils';
+import { TranslateModule } from '@ngx-translate/core';
 import { UserCardComponent } from '@pages/dashboard/user/community/user-card/user-card.component';
 import { debounceTime, distinctUntilChanged, Subject, switchMap, takeUntil } from 'rxjs';
-import { SignalrService } from '@lib/services';
-import { SearchBarComponent } from '@lib/components/shared/search-bar/search-bar.component';
 
 @Component({
   selector: 'app-entrepreneur',
   standalone: true,
-  imports: [CommonModule, RouterModule, ScrollingModule, UserCardComponent, SearchBarComponent],
+  imports: [CommonModule, RouterModule, ScrollingModule, UserCardComponent, SearchBarComponent, TranslateModule],
   templateUrl: './entrepreneur.component.html',
   styleUrls: ['./entrepreneur.component.css'],
 })

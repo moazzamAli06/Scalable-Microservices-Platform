@@ -1,12 +1,13 @@
 import { CommonModule } from '@angular/common';
 import { Component } from '@angular/core';
+import { TranslateModule } from '@ngx-translate/core';
 import { UserCardComponent } from '@pages/dashboard/user/community/user-card/user-card.component';
 import { AccordionModule } from 'primeng/accordion';
 
 @Component({
   selector: 'app-new-assigned-user',
   standalone: true,
-  imports: [CommonModule, AccordionModule, UserCardComponent],
+  imports: [CommonModule, AccordionModule, UserCardComponent, TranslateModule],
   templateUrl: './new-assigned-user.component.html',
   styleUrls: ['./new-assigned-user.component.css']
 })

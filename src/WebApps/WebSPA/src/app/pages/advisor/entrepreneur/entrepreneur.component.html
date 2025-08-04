@@ -1,9 +1,9 @@
-<h5 class="mb-2 font-semibold text-primary">My entrepreneurs</h5>
+<h5 class="mb-2 font-semibold text-primary">{{ 'entrepreneur.myEntrepreneur' | translate }}</h5>
 
 <div class="rounded-lg bg-white p-3">
   <div class="mb-2 flex flex-row-reverse text-primary">
     <a [routerLink]="'/settings/network'" class="flex items-center">
-      <div class="mr-2 text-sm font-semibold">Explore all</div>
+      <div class="mr-2 text-sm font-semibold">{{ 'common.exploreAll' | translate }}</div>
       <svg xmlns="http://www.w3.org/2000/svg" width="19" height="12.55" viewBox="0 0 19 12.55">
         <g id="_022__arrow2_right" data-name="022__arrow2_right" transform="translate(-12.9 -15.55)">
           <g id="Group_123" data-name="Group 123" transform="translate(12.9 15.55)">
@@ -46,7 +46,7 @@
         class="w-1/2 text-sm font-medium transition-all duration-300"
         [ngClass]="searchType === 1 ? 'text-dark' : 'text-[#8A8E95]'"
       >
-        Premium
+        {{ 'entrepreneur.premium' | translate }}
       </button>
 
       <!-- Freemium Tab -->
@@ -56,7 +56,7 @@
         class="w-1/2 text-sm font-medium transition-all duration-300"
         [ngClass]="searchType === 0 ? 'text-dark' : 'text-[#8A8E95]'"
       >
-        Freemium
+        {{ 'entrepreneur.freemium' | translate }}
       </button>
 
       <!-- Active Tab Indicator -->
@@ -82,8 +82,8 @@
     } @if(users.length === 0 && !isLoading) {
     <div class="flex h-96 flex-col items-center justify-center">
       <small class="mb-2 text-center text-sm">
-        Currently there are no <br />
-        {{ searchType === 1 ? 'premium' : 'freemium' }} entrepreneurs assigned to you.
+                {{ 'entrepreneur.currentlyThereAreNoNew' | translate }} &nbsp;<br />
+        {{ searchType === 1 ? 'premium' : 'freemium' }} &nbsp; {{ 'entrepreneur.entrepreneurAssignedToYou' | translate }}.
       </small>
     </div>
     }

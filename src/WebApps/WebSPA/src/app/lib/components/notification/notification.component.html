@@ -43,7 +43,7 @@
   >
     <div class="notification-tab">
       <div class="tab-header flex items-center justify-between p-4">
-        <h3 class="text-lg font-bold">Notifications</h3>
+        <h3 class="text-lg font-bold">{{ 'auth.notification.notification' | translate }}</h3>
       </div>
 
       <!-- All and Unread Buttons with Gray Line -->
@@ -56,7 +56,7 @@
             class="w-1/2 text-sm font-medium transition-all duration-300"
             [ngClass]="activeTab === 'unread' ? 'text-primary' : 'text-[#8A8E95]'"
           >
-            Unread
+            {{ 'auth.notification.unread' | translate }}
           </button>
 
           <!-- All Tab -->
@@ -66,7 +66,7 @@
             class="w-1/2 text-sm font-medium transition-all duration-300"
             [ngClass]="activeTab === 'all' ? 'text-primary' : 'text-[#8A8E95]'"
           >
-            All
+            {{ 'auth.notification.all' | translate }}
           </button>
 
           <!-- Active Tab Indicator -->
@@ -130,7 +130,7 @@
 
         }@else if(!isLoading && filteredNotifications.length === 0){
         <div class="flex items-center justify-center pb-5">
-          <small>No notifications found!</small>
+          <small>{{ 'auth.notification.noNotificationsFound' | translate }}</small>
         </div>
         }
         <div *ngIf="isLoading" class="flex justify-center py-2">
@@ -145,7 +145,7 @@
         class="load-more text-blue-500 cursor-pointer rounded-b-lg py-2 text-center"
         (click)="loadMore()"
       >
-        Load more
+        {{ 'auth.notification.loadMore' | translate }}
       </div>
     </div>
   </div>

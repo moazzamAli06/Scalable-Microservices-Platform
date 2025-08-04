@@ -8,6 +8,7 @@ import { SubscriptionType } from '@lib/enums/network.enum';
 import { ConnectedUser, NetworkItem } from '@lib/interfaces';
 import { MessagingService, NetworkService } from '@lib/services';
 import { common, storage } from '@lib/utils';
+import { TranslateModule } from '@ngx-translate/core';
 import { AccordionModule } from 'primeng/accordion';
 import { PanelModule } from 'primeng/panel';
 import { Subject, takeUntil } from 'rxjs';
@@ -22,7 +23,8 @@ import { Subject, takeUntil } from 'rxjs';
     ButtonComponent,
     RouterModule,
     CardComponent,
-    SkeletonLoaderComponent
+    SkeletonLoaderComponent,
+    TranslateModule
   ],
   templateUrl: './new-onbaord-users.component.html',
   styleUrl: './new-onbaord-users.component.css',

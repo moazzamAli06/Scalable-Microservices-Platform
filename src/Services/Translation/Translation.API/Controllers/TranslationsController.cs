@@ -1,4 +1,5 @@
 ﻿using ClosedXML.Excel;
+using DocumentFormat.OpenXml.EMMA;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using OfficeOpenXml;
@@ -13,58 +14,107 @@ namespace Translation.API.Controllers
 {
     [Route("api/[controller]")]
     [ApiController]
-    //[Authorize]
-    public class TranslationsController : Controller
+    public class TranslationController : ControllerBase
     {
-        private readonly JsonStorageService _storageService;
+        private readonly TranslationService _translationService;
 
-        public TranslationsController(JsonStorageService storageService)
+        public TranslationController(TranslationService translationService)
         {
-            _storageService = storageService;
+            _translationService = translationService;
         }
 
-        // GET: api/translations
-        [HttpGet]
-        public async Task<ActionResult<IEnumerable<TranslationDto>>> GetTranslations()
+        // Upload Excel file with pivoted language columns
+        [HttpPost("upload")]
+        public async Task<IActionResult> UploadExcel(IFormFile file)
         {
-            var translations = await _storageService.ReadTranslationsAsync();
-            return Ok(translations.Select(t => new TranslationDto
+            if (file == null || file.Length == 0)
+                return BadRequest("No file uploaded.");
+
+            try
             {
-                Id = t.Id,
-                Key = t.Key,
-                LanguageCode = t.LanguageCode,
-                Value = t.Value
-            }));
-        }
+                using var stream = new MemoryStream();
+                await file.CopyToAsync(stream);
+                stream.Position = 0; // Reset stream position
 
-        // GET: api/translations/key/auth.login.title
-        [HttpGet("key/{key}")]
-        public async Task<ActionResult<IEnumerable<TranslationDto>>> GetTranslationsByKey(string key)
-        {
-            var translations = await _storageService.ReadTranslationsAsync();
-            var filtered = translations.Where(t => t.Key == key)
-                .Select(t => new TranslationDto
+                var workbook = new XLWorkbook(stream);
+                var worksheet = workbook.Worksheets.First(); // Assuming first worksheet
+                var range = worksheet.RangeUsed();
+                int rowCount = range.RowCount();
+                int colCount = range.ColumnCount();
+
+                var translations = await _translationService.GetTranslationsAsync();
+                int maxId = translations.Any() ? translations.Max(t => t.Id) : 0;
+                int nextId = maxId + 1;
+
+                // Get language codes from header row (row 1), columns 2 to colCount - 2
+                var languageCodes = new List<string>();
+                for (int col = 2; col <= colCount - 2; col++)
                 {
-                    Id = t.Id,
-                    Key = t.Key,
-                    LanguageCode = t.LanguageCode,
-                    Value = t.Value
-                })
-                .ToList();
+                    var langCode = worksheet.Cell(1, col).GetString().Trim();
+                    if (!string.IsNullOrEmpty(langCode))
+                        languageCodes.Add(langCode);
+                }
 
-            if (!filtered.Any())
-            {
-                return NotFound();
+                // Process each row starting from row 2
+                for (int row = 2; row <= rowCount; row++)
+                {
+                    var translationKey = worksheet.Cell(row, 1).GetString().Trim();
+                    if (string.IsNullOrEmpty(translationKey))
+                        continue; // Skip empty keys
+
+                    var context = worksheet.Cell(row, colCount - 1).GetString().Trim();
+                    var status = worksheet.Cell(row, colCount).GetString().Trim();
+
+                    // Process each language column
+                    for (int col = 2; col <= colCount - 2; col++)
+                    {
+                        var languageCode = worksheet.Cell(1, col).GetString().Trim();
+                        var value = worksheet.Cell(row, col).GetString().Trim();
+
+                        if (string.IsNullOrEmpty(value))
+                            continue; // Skip empty translations
+
+                        var translation = new Models.Translation
+                        {
+                            Key = translationKey,
+                            Value = value,
+                            LanguageCode = languageCode,
+                            Status = status
+                        };
+
+                        // Check if translation exists
+                        var existing = translations.FirstOrDefault(t =>
+                            t.Key == translation.Key &&
+                            t.LanguageCode == translation.LanguageCode);
+
+                        if (existing != null)
+                        {
+                            // Update existing translation
+                            existing.Value = translation.Value;
+                            existing.Status = translation.Status;
+                        }
+                        else
+                        {
+                            // Add new translation with a new Id
+                            translation.Id = nextId++;
+                            translations.Add(translation);
+                        }
+                    }
+                }
+
+                await _translationService.SaveTranslationsAsync(translations);
+                return Ok("Translations updated successfully.");
             }
-
-            return Ok(filtered);
+            catch (Exception ex)
+            {
+                return StatusCode(500, $"Error processing file: {ex.Message}");
+            }
         }
-
         // GET: api/translations/download
         [HttpGet("download")]
         public async Task<IActionResult> DownloadTranslations()
         {
-            var translations = await _storageService.ReadTranslationsAsync();
+            var translations = await _translationService.GetTranslationsAsync();
             var nested = NestedJsonConverter.ConvertToNestedStructureByLanguage(translations);
 
             var json = JsonSerializer.Serialize(nested, new JsonSerializerOptions
@@ -75,189 +125,103 @@ namespace Translation.API.Controllers
             var bytes = System.Text.Encoding.UTF8.GetBytes(json);
             return File(bytes, "application/json", "translations.json");
         }
-        // GET: api/translations/download/excel
+        // Download translations as Excel file with pivoted language columns
         [HttpGet("download/excel")]
-        public async Task<IActionResult> DownloadTranslationsAsExcel()
+        public async Task<IActionResult> DownloadExcel()
         {
-            var translations = await _storageService.ReadTranslationsAsync();
-
-            using (var workbook = new XLWorkbook())
-            {
-                var worksheet = workbook.Worksheets.Add("Translations");
-
-                // Add headers
-                worksheet.Cell(1, 1).Value = "Id";
-                worksheet.Cell(1, 2).Value = "Key";
-                worksheet.Cell(1, 3).Value = "LanguageCode";
-                worksheet.Cell(1, 4).Value = "Value";
-
-                // Add data
-                for (int i = 0; i < translations.Count; i++)
-                {
-                    var translation = translations[i];
-                    worksheet.Cell(i + 2, 1).Value = translation.Id;
-                    worksheet.Cell(i + 2, 2).Value = translation.Key;
-                    worksheet.Cell(i + 2, 3).Value = translation.LanguageCode;
-                    worksheet.Cell(i + 2, 4).Value = translation.Value;
-                }
-
-                // Auto-fit columns
-                worksheet.Columns().AdjustToContents();
-
-                using (var stream = new MemoryStream())
-                {
-                    workbook.SaveAs(stream);
-                    var bytes = stream.ToArray();
-                    return File(bytes, "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", "translations.xlsx");
-                }
-            }
-        }
-
-        // POST: api/translations/upload/excel
-        [HttpPost("upload/excel")]
-        public async Task<IActionResult> UploadExcel(IFormFile file)
-        {
-            if (file == null || file.Length == 0)
-            {
-                return BadRequest("No file uploaded.");
-            }
-
-            if (!file.FileName.EndsWith(".xlsx", StringComparison.OrdinalIgnoreCase))
-            {
-                return BadRequest("Invalid file format. Please upload an .xlsx file.");
-            }
-
-            var translations = new List<Translation.API.Models.Translation>();
-            var keyValidator = new RegularExpressionAttribute(@"^[\w]+(\.[\w]+)*$");
-            var langValidator = new RegularExpressionAttribute("^[a-z]{2}(-[A-Z]{2})?$");
-
             try
             {
-                using (var stream = file.OpenReadStream())
-                using (var workbook = new XLWorkbook(stream))
+                var translations = await _translationService.GetTranslationsAsync();
+
+                // Get unique language codes and keys
+                var languageCodes = translations.Select(t => t.LanguageCode).Distinct().OrderBy(l => l).ToList();
+                var translationKeys = translations.Select(t => t.Key).Distinct().OrderBy(k => k).ToList();
+
+                using (var workbook = new XLWorkbook())
                 {
-                    var worksheet = workbook.Worksheet(1);
-                    var rowCount = worksheet.RowsUsed().Count();
+                    var worksheet = workbook.Worksheets.Add("Translations");
 
-                    if (rowCount < 2)
+                    // Add headers
+                    worksheet.Cell(1, 1).Value = "Key";
+                    for (int i = 0; i < languageCodes.Count; i++)
                     {
-                        return BadRequest("Excel file is empty or missing headers.");
+                        worksheet.Cell(1, i + 2).Value = languageCodes[i];
+                    }
+                    worksheet.Cell(1, languageCodes.Count + 3).Value = "Status";
+
+                    // Add data
+                    for (int row = 0; row < translationKeys.Count; row++)
+                    {
+                        var key = translationKeys[row];
+                        worksheet.Cell(row + 2, 1).Value = key;
+
+                        foreach (var lang in languageCodes)
+                        {
+                            var translation = translations.FirstOrDefault(t =>
+                                t.Key == key && t.LanguageCode == lang);
+                            if (translation != null)
+                            {
+                                int col = languageCodes.IndexOf(lang) + 2;
+                                worksheet.Cell(row + 2, col).Value = translation.Value;
+                            }
+                        }
+
+                        var firstTranslation = translations.FirstOrDefault(t => t.Key == key);
+                        if (firstTranslation != null)
+                        {
+                            int contextCol = languageCodes.Count + 2;
+                            int statusCol = languageCodes.Count + 3;
+                            worksheet.Cell(row + 2, statusCol).Value = firstTranslation.Status;
+                        }
                     }
 
-                    // Validate headers
-                    var expectedHeaders = new[] { "Id", "Key", "LanguageCode", "Value"};
-                    for (int col = 1; col <= 4; col++)
+                    // AutoFit columns
+                    worksheet.Columns().AdjustToContents();
+
+                    using (var stream = new MemoryStream())
                     {
-                        if (worksheet.Cell(1, col).GetString() != expectedHeaders[col - 1])
-                        {
-                            return BadRequest($"Invalid header at column {col}. Expected '{expectedHeaders[col - 1]}'.");
-                        }
-                    }
-
-                    for (int row = 2; row <= rowCount; row++)
-                    {
-                        var translation = new Translation.API.Models.Translation
-                        {
-                            Id = int.TryParse(worksheet.Cell(row, 1).GetString(), out var id) ? id : 0,
-                            Key = worksheet.Cell(row, 2).GetString() ?? string.Empty,
-                            LanguageCode = worksheet.Cell(row, 3).GetString() ?? string.Empty,
-                            Value = worksheet.Cell(row, 4).GetString() ?? string.Empty,
-                            CreatedAt = DateTime.TryParse(worksheet.Cell(row, 5).GetString(), out var createdAt) ? createdAt : DateTime.UtcNow,
-                            UpdatedAt = DateTime.TryParse(worksheet.Cell(row, 6).GetString(), out var updatedAt) ? updatedAt : DateTime.UtcNow
-                        };
-
-                        if (string.IsNullOrEmpty(translation.Key) || string.IsNullOrEmpty(translation.LanguageCode) || string.IsNullOrEmpty(translation.Value))
-                        {
-                            return BadRequest($"Invalid data at row {row}: Key, LanguageCode, and Value are required.");
-                        }
-
-                        if (!keyValidator.IsValid(translation.Key))
-                        {
-                            return BadRequest($"Invalid key format at row {row}: Use dot notation (e.g., 'auth.login.title').");
-                        }
-
-                        if (!langValidator.IsValid(translation.LanguageCode))
-                        {
-                            return BadRequest($"Invalid language code format at row {row}: Use ISO 639-1 (e.g., 'en', 'es', 'fr-FR').");
-                        }
-
-                        translations.Add(translation);
+                        workbook.SaveAs(stream);
+                        var bytes = stream.ToArray();
+                        return File(bytes, "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", "translations.xlsx");
                     }
                 }
-
-                // Merge with existing translations, preserving existing IDs and Updating duplicates
-                var existingTranslations = await _storageService.ReadTranslationsAsync();
-                var maxId = existingTranslations.Any() ? existingTranslations.Max(t => t.Id) : 0;
-
-                foreach (var translation in translations)
-                {
-                    if (translation.Id == 0)
-                    {
-                        translation.Id = ++maxId;
-                    }
-                    else if (existingTranslations.Any(t => t.Id == translation.Id))
-                    {
-                        // Update existing translation
-                        var existing = existingTranslations.First(t => t.Id == translation.Id);
-                        existing.Key = translation.Key;
-                        existing.LanguageCode = translation.LanguageCode;
-                        existing.Value = translation.Value;
-                        existing.UpdatedAt = DateTime.UtcNow;
-                    }
-                    else
-                    {
-                        existingTranslations.Add(translation);
-                    }
-                }
-
-                // Remove duplicates (keep the latest by ID for same key and language code)
-                var uniqueTranslations = existingTranslations
-                    .GroupBy(t => (t.Key, t.LanguageCode))
-                    .Select(g => g.OrderByDescending(t => t.Id).First())
-                    .ToList();
-
-                await _storageService.WriteTranslationsAsync(uniqueTranslations);
-                return Ok("Translations uploaded successfully.");
             }
             catch (Exception ex)
             {
-                return BadRequest($"Error processing Excel file: {ex.Message}");
+                return StatusCode(500, $"Error generating file: {ex.Message}");
             }
         }
 
-        // PUT: api/translations/5
-        [HttpPut("{id}")]
-        public async Task<IActionResult> UpdateTranslation(int id, CreateTranslationDto updateDto)
+        // CRUD endpoints
+        [HttpGet]
+        public async Task<IActionResult> GetTranslations()
         {
-            var translations = await _storageService.ReadTranslationsAsync();
-            var translation = translations.FirstOrDefault(t => t.Id == id);
-            if (translation == null)
-            {
+            var translations = await _translationService.GetTranslationsAsync();
+            return Ok(translations);
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> AddTranslation([FromBody] Models.Translation translation)
+        {
+            var addedTranslation = await _translationService.AddTranslationAsync(translation);
+            return CreatedAtAction(nameof(GetTranslations), new { id = addedTranslation.Id }, addedTranslation);
+        }
+
+        [HttpPut("{id}")]
+        public async Task<IActionResult> UpdateTranslation(int id, [FromBody] Models.Translation translation)
+        {
+            var updatedTranslation = await _translationService.UpdateTranslationAsync(id, translation);
+            if (updatedTranslation == null)
                 return NotFound();
-            }
-
-            translation.Key = updateDto.Key;
-            translation.LanguageCode = updateDto.LanguageCode;
-            translation.Value = updateDto.Value;
-            translation.UpdatedAt = DateTime.UtcNow;
-
-            await _storageService.WriteTranslationsAsync(translations);
             return NoContent();
         }
 
-        // DELETE: api/translations/5
         [HttpDelete("{id}")]
         public async Task<IActionResult> DeleteTranslation(int id)
         {
-            var translations = await _storageService.ReadTranslationsAsync();
-            var translation = translations.FirstOrDefault(t => t.Id == id);
-            if (translation == null)
-            {
+            var deleted = await _translationService.DeleteTranslationAsync(id);
+            if (!deleted)
                 return NotFound();
-            }
-
-            translations.Remove(translation);
-            await _storageService.WriteTranslationsAsync(translations);
             return NoContent();
         }
     }

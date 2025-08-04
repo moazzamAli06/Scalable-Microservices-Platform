@@ -7,20 +7,24 @@
   [class.shadow-md]="isSuperAdmin"
 >
   <div
-  class="container mx-auto flex flex-wrap items-center justify-between px-4 pt-2"
-  [ngClass]="{ 'pb-1.5': !isSuperAdmin &&  role !=='Advisor', 'pb-1': isSuperAdmin || role ==='Advisor' }"
->
-
+    class="container mx-auto flex flex-wrap items-center justify-between px-4 pt-2"
+    [ngClass]="{ 'pb-1.5': !isSuperAdmin && role !== 'Advisor', 'pb-1': isSuperAdmin || role === 'Advisor' }"
+  >
     <div class="flex items-center">
       <!-- Logo with Admin text for superAdmin -->
       <app-logo />
 
       <!-- Desktop Navigation -->
-      <nav class="main-nav text-md ml-16 md:flex md:gap-8" [class.super-admin]="isSuperAdmin">
+      <nav class="main-nav ml-16 text-md md:flex md:gap-8" [class.super-admin]="isSuperAdmin">
         <ng-container *ngIf="!isSuperAdmin; else superAdminNav">
           <!-- Regular user navigation -->
-          <a [routerLink]="'/'" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }" class="text-white"
-            >Dashboard</a
+          <a
+            [routerLink]="'/'"
+            routerLinkActive="active"
+            [routerLinkActiveOptions]="{ exact: true }"
+            class="text-white"
+          >
+            {{ 'auth.navbar.dashboard' | translate }}</a
           >
 
           <a
@@ -28,14 +32,14 @@
             routerLinkActive="active"
             [routerLinkActiveOptions]="{ exact: true }"
             class="text-white"
-            >Network</a
+            >{{ 'auth.navbar.network' | translate }}</a
           >
-           <a
+          <a
             [routerLink]="'/ecosystem'"
             routerLinkActive="active"
             [routerLinkActiveOptions]="{ exact: true }"
             class="text-white"
-            >Ecosystem</a
+            >{{ 'auth.navbar.ecosystem' | translate }}</a
           >
         </ng-container>
 
@@ -44,10 +48,10 @@
           <a
             [routerLink]="'/super-admin'"
             routerLinkActive="active"
-            class="rounded-md px-3 py-2  hover:text-primary"
+            class="rounded-md px-3 py-2 hover:text-primary"
             [routerLinkActiveOptions]="{ exact: true }"
             class="text-borderGray"
-            >Dashboard</a
+            >{{ 'auth.navbar.dashboard' | translate }}</a
           >
 
           <a
@@ -56,7 +60,7 @@
             class="rounded-md px-3 py-2"
             [routerLinkActiveOptions]="{ exact: true }"
             class="text-borderGray"
-            >Users</a
+            >{{ 'auth.navbar.user' | translate }}</a
           >
 
           <a
@@ -65,7 +69,7 @@
             class="rounded-md px-3 py-2 hover:text-primary"
             [routerLinkActiveOptions]="{ exact: true }"
             class="text-borderGray"
-            >Requests</a
+            >{{ 'auth.navbar.request' | translate }}</a
           >
 
           <a
@@ -74,7 +78,7 @@
             class="rounded-md px-3 py-2 hover:text-primary"
             [routerLinkActiveOptions]="{ exact: true }"
             class="text-borderGray"
-            >Broadcast</a
+            >{{ 'auth.navbar.broadcast' | translate }}</a
           >
 
           <a
@@ -83,7 +87,7 @@
             class="rounded-md px-3 py-2 hover:text-primary"
             [routerLinkActiveOptions]="{ exact: true }"
             class="text-borderGray"
-            >Resources</a
+            >{{ 'auth.navbar.resources' | translate }}</a
           >
 
           <a
@@ -92,7 +96,7 @@
             class="rounded-md px-3 py-2 hover:text-primary"
             [routerLinkActiveOptions]="{ exact: true }"
             class="text-borderGray"
-            >Ecosystem</a
+            >{{ 'auth.navbar.ecosystem' | translate }}</a
           >
 
           <a
@@ -101,7 +105,7 @@
             class="rounded-md px-3 py-2 hover:text-primary"
             [routerLinkActiveOptions]="{ exact: true }"
             class="text-borderGray"
-            >Invoices</a
+            >{{ 'auth.navbar.invoice' | translate }}</a
           >
         </ng-template>
       </nav>
@@ -125,19 +129,8 @@
             "
             class="size-8 rounded-full border"
             [class.border-gray-200]="isSuperAdmin"
-
             [class.border-gray-600]="!isSuperAdmin"
           />
-          <!-- <span
-            class="hidden text-md capitalize md:inline-block"
-            [class.text-white]="!isSuperAdmin"
-            [class.text-primary]="isSuperAdmin"
-            >{{
-              (userService.user$ | async)?.name ||
-                (_userInfo?.name ?? (userService.user$ | async)?.email) ||
-                _userInfo?.email
-            }}</span
-          > -->
           <svg
             class="-mr-1 h-5 w-5"
             viewBox="0 0 20 20"
@@ -157,16 +150,12 @@
           *ngIf="isDropdownOpen"
           class="absolute right-0 z-20 mt-2 w-52 rounded-lg bg-white py-5 text-black shadow-lg"
         >
-          <a [routerLink]="'/settings/account'" (click)="toggleDropdown()" class="block px-4 py-2 hover:bg-grayLight"
-            >Profile</a
-          >
-          <!-- <a
-            (click)="toggleDropdown()"
-            [routerLink]="'/settings/accessibility'"
-            class="hover:bg-gray-200 block px-4 py-2"
-            >Settings</a
-          > -->
-          <a href="javascript:void(0)" class="block px-4 py-2 hover:bg-grayLight" (click)="onClickSignOut()">Logout</a>
+          <a [routerLink]="'/settings/account'" (click)="toggleDropdown()" class="block px-4 py-2 hover:bg-grayLight">{{
+            'auth.navbar.profile' | translate
+          }}</a>
+          <a href="javascript:void(0)" class="block px-4 py-2 hover:bg-grayLight" (click)="onClickSignOut()">{{
+            'auth.navbar.logout' | translate
+          }}</a>
         </div>
       </div>
 
@@ -183,14 +172,41 @@
           </svg>
         </button>
       </div>
+
+      <!-- Language selector -->
+      <div class="mr-2 flex items-center space-x-1">
+        <a
+          h ref="#"
+          class="text-sm cursor-pointer"
+          [class.text-secondary]="activeLanguage === 'en'"
+          [class.font-semibold]="activeLanguage === 'en'"
+          [class.text-white]="activeLanguage !== 'en' && !isSuperAdmin"
+          [class.text-borderGray]="activeLanguage !== 'en' && isSuperAdmin"
+          (click)="switchLanguage('en'); $event.preventDefault()"
+          >EN</a
+        >
+        <span class="text-sm" [class.text-white]="!isSuperAdmin" [class.text-borderGray]="isSuperAdmin">|</span>
+        <a
+          href="#"
+          class="text-sm cursor-pointer"
+          [class.text-secondary]="activeLanguage === 'da'"
+          [class.font-semibold]="activeLanguage === 'da'"
+          [class.text-white]="activeLanguage !== 'da' && !isSuperAdmin"
+          [class.text-borderGray]="activeLanguage !== 'da' && isSuperAdmin"
+          (click)="switchLanguage('da'); $event.preventDefault()"
+          >DA</a
+        >
+      </div>
     </div>
 
     <!-- Mobile menu -->
     <div *ngIf="isMobileMenuOpen" class="w-full md:hidden">
       <nav class="mt-4 flex flex-col space-y-2">
-        <a [routerLink]="'/'" class="hover:text-gray-300 text-white">Dashboard</a>
-        <a href="#" class="hover:text-gray-300 text-white">Resources</a>
-        <a [routerLink]="'/settings/network'" class="hover:text-gray-300 text-white">Network</a>
+        <a [routerLink]="'/'" class="hover:text-gray-300 text-white">{{ 'auth.navbar.dashboard' | translate }}</a>
+        <a href="#" class="hover:text-gray-300 text-white">{{ 'auth.navbar.resources' | translate }}</a>
+        <a [routerLink]="'/settings/network'" class="hover:text-gray-300 text-white">{{
+          'auth.navbar.network' | translate
+        }}</a>
       </nav>
     </div>
   </div>

@@ -1,5 +1,6 @@
 import { CommonModule } from '@angular/common';
 import { Component, EventEmitter, Input, Output } from '@angular/core';
+import { TranslateModule } from '@ngx-translate/core';
 import { ImageCroppedEvent, ImageCropperComponent } from 'ngx-image-cropper';
 import { DialogModule } from 'primeng/dialog';
 import { FileUploadModule } from 'primeng/fileupload';
@@ -8,7 +9,7 @@ import { ButtonComponent } from '../button/button.component';
 @Component({
   selector: 'app-image-cropper',
   standalone: true,
-  imports: [DialogModule, CommonModule, ImageCropperComponent, FileUploadModule, ButtonComponent],
+  imports: [DialogModule, CommonModule, ImageCropperComponent, FileUploadModule, ButtonComponent, TranslateModule],
   templateUrl: './image-cropper.component.html',
   styleUrl: './image-cropper.component.css',
 })

@@ -8,13 +8,14 @@ import { SearchType } from '@lib/enums/network.enum';
 import { InvitePayload, NetworkItem, NetworkPayload } from '@lib/interfaces';
 import { ErrorHandlerService, NetworkService } from '@lib/services';
 import { storage } from '@lib/utils';
+import { TranslateModule } from '@ngx-translate/core';
 import { debounceTime, distinctUntilChanged, Subject, switchMap, takeUntil } from 'rxjs';
 import { UserCardComponent } from './user-card/user-card.component';
 
 @Component({
   selector: 'app-community',
   standalone: true,
-  imports: [CommonModule, UserCardComponent, RouterModule, ScrollingModule, ButtonComponent, SearchBarComponent],
+  imports: [CommonModule, UserCardComponent, RouterModule, ScrollingModule, ButtonComponent, SearchBarComponent, TranslateModule],
   templateUrl: './community.component.html',
   styleUrls: ['./community.component.css'],
 })

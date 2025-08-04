@@ -1,18 +1,19 @@
 import { CommonModule } from '@angular/common';
 import { Component, ElementRef, HostListener, OnInit, inject } from '@angular/core';
-import { storage, common } from '@lib/utils';
+import { RouterModule } from '@angular/router';
+import { InvitePayload, Notification, NotificationPayload, UserProfile } from '@lib/interfaces';
+import { ErrorHandlerService, NetworkService, NotificationService, SignalrService, UserService } from '@lib/services';
+import { common, storage } from '@lib/utils';
+import { TranslateModule } from '@ngx-translate/core';
+import moment from 'moment';
 import { BehaviorSubject } from 'rxjs';
 import { map } from 'rxjs/operators';
-import { NotificationService, ErrorHandlerService, UserService, NetworkService, SignalrService } from '@lib/services';
-import { NotificationPayload, Notification, UserProfile, InvitePayload } from '@lib/interfaces';
-import moment from 'moment';
 import { ButtonComponent } from '../shared/button/button.component';
-import { RouterModule } from '@angular/router';
 
 @Component({
   selector: 'app-notification',
   standalone: true,
-  imports: [CommonModule, ButtonComponent, RouterModule],
+  imports: [CommonModule, ButtonComponent, RouterModule, TranslateModule],
   templateUrl: './notification.component.html',
   styleUrls: ['./notification.component.css'],
 })
