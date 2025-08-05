@@ -18,10 +18,10 @@ COPY . .
 
 
 # Add the file and ensure write permission
-COPY "/src/Services/Translation/Translation.API/translations.json" /app/translations.json
+COPY "src/Services/Translation/Translation.API/translations.json" /app/translations.json
 RUN chmod 664 /app/translations.json
 
-WORKDIR "/src/src/Services/Translation/Translation.API"
+WORKDIR "src/Services/Translation/Translation.API"
 RUN dotnet build "./Translation.API.csproj" -c $BUILD_CONFIGURATION -o /app/build
 
 FROM build AS publish
