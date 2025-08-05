@@ -39,7 +39,7 @@
     "signup": {
       "title": "Sign up",
       "description": {
-        "content": "You are signing up for {{plan}} plan for DKK {{price}}",
+        "content": "You are signing up for {{plan}} plan",
         "button": "Change plan",
         "buttonUrl": "https://www.essential.com"
       },
@@ -66,7 +66,8 @@
       "ecosystem": "Ecosystem",
       "invoice": "Invoices",
       "profile": "Profile",
-      "logout": "Logout"
+      "logout": "Logout",
+      "resources": "Resources"
     },
     "networktab": {
       "messaging": "Messaging",
@@ -151,7 +152,33 @@
   "setting": {
     "account": {
       "back": "Back",
-      "edit": "Edit"
+      "edit": "Edit",
+      "manage": {
+        "manage": "Manage",
+        "filter": "Filters",
+        "byRole": "By roles",
+        "admin": "Admin",
+        "contributor": "Contributor",
+        "member": "Member",
+        "sort": "Sort",
+        "viewProfile": "View profile",
+        "changeRole": "Change Role",
+        "makeContributor": "Make Contributor",
+        "makeMember": "Make Member",
+        "remove": "Remove",
+        "thereAreNoOne": "There is no one in your network right now",
+        "startBuildingNetwork": "Start building your network"
+      },
+      "companyInfo": "Company info",
+      "addCompany": "Add company",
+      "memberInfo": "Member info",
+      "joined": "Joined",
+      "industry": "Industry",
+      "description": "Description",
+      "noHoldingCompany": "No holding company yet",
+      "addHoldingCompany": "Add your holding company",
+      "noBussinessCompany": "No business company yet",
+      "addBussinessCompany": "Add your business company"
     },
     "network": {
       "thereAreNoOne": "There is no one in your network right now",
@@ -181,7 +208,10 @@
       "title": "Title",
       "message": "Message",
       "cancel": "Cancel",
-      "broadcastHistory": "Broadcast history"
+      "broadcastHistory": "Broadcast history",
+      "mobileUser": "Mobile user",
+      "investors": "Investors",
+      "businessPartners": "Business partners"
     },
     "dashboard": {
       "usersBreakdown": "Users breakdown",
@@ -198,7 +228,13 @@
       "totalRevenue": "Total revenue",
       "invoiceAmount": "Invoice amount",
       "downloads": "Downloads",
-      "newDownload": "New downloads"
+      "newDownload": "New downloads",
+      "newAssignedUser": {
+        "totalUser": "Total users",
+        "premium": "Premium",
+        "freemium": "Freemium",
+        "userBreakdown": "Users breakdown"
+      }
     },
     "user": {
       "allUser": "All Users",
@@ -211,7 +247,8 @@
       "editUser": "Edit User",
       "assignAdvisor": "Assign Advisor",
       "thereIsNoOneInYourNetwork": "There is no one in your network right now",
-      "startBuildingYourNetwork": "Start building your network"
+      "startBuildingYourNetwork": "Start building your network",
+      "newOnboardedUser": "New onboarded users"
     }
   },
   "user": {
@@ -252,7 +289,13 @@
       "website": "Website",
       "personalInformation": "Personal information",
       "businessCompany": "Business company",
-      "holdingCompany": "Holding company"
+      "holdingCompany": "Holding company",
+      "category": "Select Category",
+      "investmentStage": "Select Investment Stage",
+      "investmentSize": "Select Investment Size",
+      "investmentPreference": "Select Investment Preference",
+      "enterCVR": "Enter CVR here",
+      "companyDescription": "Company description"
     },
     "network": {
       "searchPlaceholder": "Search",
@@ -273,7 +316,7 @@
     "maxLength": "Maximum allowed length is {{maxLength}} characters",
     "invalid": "Please enter correct email address",
     "passwordMaxLength": "Maximum allowed length is 20 characters",
-    "passwordStrength": "The password must contain at least 8 characters including 1 capital letter and 1 special character @#$%^!",
+    "passwordStrength": "The password must contain at least 8 characters including 1 capital letter and 1 special character @#$%%^!",
     "missmatch": "The passwords do not match",
     "termsRequired": "You must accept the terms and conditions",
     "invalidUrl": "Please enter valid URL"
@@ -285,5 +328,57 @@
       "skip": "Skip",
       "submit": "Get started"
     }
+  },
+  "confirmDialog": {
+    "cancel": "Cancel",
+    "confirm": "Confirm"
+  },
+  "filter": {
+    "filter": "Filters",
+    "category": "Category",
+    "industry": "Industry",
+    "investmentPreference": "Investment preference",
+    "ventureCapital": "Venture capital cases",
+    "traditional": "Traditional cases",
+    "investmentSize": "Investment size",
+    "upTo250k": "Upto 250k",
+    "above1M": "Above 1M",
+    "below1M": "Below 1M",
+    "investmentStage": "Investment stage",
+    "early": "Early",
+    "late": "Late",
+    "turnaround": "Turnaround"
+  },
+  "ecosystem": {
+    "title": "Eco system",
+    "favorite": "Favorites",
+    "sort": "Sort",
+    "industry": "Industry",
+    "stage": "Stage",
+    "preference": "Preference",
+    "investmentSize": "Investment size",
+    "claim": "Claim",
+    "join": "Join",
+    "pendingApproval": "Pending Approval",
+    "delete": "Delete",
+    "noRecord": "There is no record right now",
+    "createCompanies": "Start creating your companies"
+  },
+  "imageCropper": {
+    "chooseFile": "Choose file"
+  },
+  "common": {
+    "cancel": "Cancel",
+    "confirm": "Confirm",
+    "save": "Save",
+    "edit": "Edit",
+    "exploreAll": "Explore all",
+    "connect": "Connect",
+    "findPeople": "Find people",
+    "search": "Search",
+    "accept": "Accept",
+    "reject": "Reject",
+    "message": "Message",
+    "back": "Back"
   }
 }
