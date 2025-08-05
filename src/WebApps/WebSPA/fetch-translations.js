@@ -18,6 +18,8 @@ function flattenObject(obj, prefix = '') {
 }
 
 async function fetchAndFlattenTranslations() {
+  console.log('Fetching translations...');
+  console.log(`API Base URL: ${process.env.API_BASE_URL}/tr/translation/download`);
   try {
     const response = await axios.get(`${process.env.API_BASE_URL}/tr/translations/download`
       , {
