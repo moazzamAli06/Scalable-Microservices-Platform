@@ -43,6 +43,7 @@ async function fetchAndFlattenTranslations() {
     for (const locale in translations) {
       //const flattenedTranslations = flattenObject(translations[locale]);
       const outputFile = `${outputDir}${locale}.json`;
+      console.log(`Processing locale: ${locale}`);
       fs.writeFileSync(outputFile, JSON.stringify(translations[locale], null, 2), 'utf8');
       console.log(`Generated ${outputFile}`);
     }
