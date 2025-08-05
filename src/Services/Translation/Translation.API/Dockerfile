@@ -15,6 +15,12 @@ WORKDIR /src
 COPY ["src/Services/Translation/Translation.API/Translation.API.csproj", "src/Services/Translation/Translation.API/"]
 RUN dotnet restore "src/Services/Translation/Translation.API/Translation.API.csproj"
 COPY . .
+
+
+# Add the file and ensure write permission
+COPY "/src/src/Services/Translation/Translation.API/translations.json" /app/translations.json
+RUN chmod 664 /app/translations.json
+
 WORKDIR "/src/src/Services/Translation/Translation.API"
 RUN dotnet build "./Translation.API.csproj" -c $BUILD_CONFIGURATION -o /app/build
 
