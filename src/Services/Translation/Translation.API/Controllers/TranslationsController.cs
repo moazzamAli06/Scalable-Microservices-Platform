@@ -5,10 +5,9 @@ using Microsoft.AspNetCore.Mvc;
 using OfficeOpenXml;
 using System.ComponentModel.DataAnnotations;
 using System.Text.Json;
-using Translation.API.Data;
-using Translation.API.Dtos;
-using Translation.API.Models;
 using Translation.API.Utilities;
+using Promentum.Shared.Common.Contract;
+using Promentum.Shared.Common.Dtos;
 
 namespace Translation.API.Controllers
 {
@@ -16,9 +15,9 @@ namespace Translation.API.Controllers
     [ApiController]
     public class TranslationController : ControllerBase
     {
-        private readonly TranslationService _translationService;
+        private readonly ITranslationManagerService _translationService;
 
-        public TranslationController(TranslationService translationService)
+        public TranslationController(ITranslationManagerService translationService)
         {
             _translationService = translationService;
         }
@@ -74,12 +73,11 @@ namespace Translation.API.Controllers
                         if (string.IsNullOrEmpty(value))
                             continue; // Skip empty translations
 
-                        var translation = new Models.Translation
+                        var translation = new TranslationDto
                         {
                             Key = translationKey,
                             Value = value,
-                            LanguageCode = languageCode,
-                            Status = status
+                            LanguageCode = languageCode
                         };
 
                         // Check if translation exists
@@ -91,7 +89,6 @@ namespace Translation.API.Controllers
                         {
                             // Update existing translation
                             existing.Value = translation.Value;
-                            existing.Status = translation.Status;
                         }
                         else
                         {
@@ -166,13 +163,13 @@ namespace Translation.API.Controllers
                             }
                         }
 
-                        var firstTranslation = translations.FirstOrDefault(t => t.Key == key);
-                        if (firstTranslation != null)
-                        {
-                            int contextCol = languageCodes.Count + 2;
-                            int statusCol = languageCodes.Count + 3;
-                            worksheet.Cell(row + 2, statusCol).Value = firstTranslation.Status;
-                        }
+                        // var firstTranslation = translations.FirstOrDefault(t => t.Key == key);
+                        // if (firstTranslation != null)
+                        // {
+                        //     int contextCol = languageCodes.Count + 2;
+                        //     int statusCol = languageCodes.Count + 3;
+                        //     worksheet.Cell(row + 2, statusCol).Value = firstTranslation.Status;
+                        // }
                     }
 
                     // AutoFit columns
@@ -201,16 +198,16 @@ namespace Translation.API.Controllers
         }
 
         [HttpPost]
-        public async Task<IActionResult> AddTranslation([FromBody] Models.Translation translation)
+        public async Task<IActionResult> AddTranslation([FromBody] TranslationDto translation)
         {
-            var addedTranslation = await _translationService.AddTranslationAsync(translation);
-            return CreatedAtAction(nameof(GetTranslations), new { id = addedTranslation.Id }, addedTranslation);
+            var addedTranslation = await _translationService.SaveTranslationsAsync(translation);
+            return CreatedAtAction(nameof(GetTranslations), new { id = translation.Id }, translation);
         }
 
         [HttpPut("{id}")]
-        public async Task<IActionResult> UpdateTranslation(int id, [FromBody] Models.Translation translation)
+        public async Task<IActionResult> UpdateTranslation(int id, [FromBody] TranslationDto translation)
         {
-            var updatedTranslation = await _translationService.UpdateTranslationAsync(id, translation);
+            var updatedTranslation = await _translationService.UpdateTranslationAsync(translation);
             if (updatedTranslation == null)
                 return NotFound();
             return NoContent();
