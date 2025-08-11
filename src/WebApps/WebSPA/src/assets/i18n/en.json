@@ -66,8 +66,8 @@
       "ecosystem": "Ecosystem",
       "invoice": "Invoices",
       "profile": "Profile",
-      "resources": "Resources",
-      "logout": "Logout"
+      "logout": "Logout",
+      "resources": "Resources"
     },
     "networktab": {
       "messaging": "Messaging",
@@ -151,6 +151,8 @@
   },
   "setting": {
     "account": {
+      "back": "Back",
+      "edit": "Edit",
       "manage": {
         "manage": "Manage",
         "filter": "Filters",
@@ -167,8 +169,6 @@
         "thereAreNoOne": "There is no one in your network right now",
         "startBuildingNetwork": "Start building your network"
       },
-      "back": "Back",
-      "edit": "Edit",
       "companyInfo": "Company info",
       "addCompany": "Add company",
       "memberInfo": "Member info",
@@ -179,7 +179,6 @@
       "addHoldingCompany": "Add your holding company",
       "noBussinessCompany": "No business company yet",
       "addBussinessCompany": "Add your business company"
-
     },
     "network": {
       "thereAreNoOne": "There is no one in your network right now",
@@ -215,12 +214,6 @@
       "businessPartners": "Business partners"
     },
     "dashboard": {
-      "newAssignedUser": {
-        "totalUser": "Total users",
-        "premium": "Premium",
-        "freemium": "Freemium",
-        "userBreakdown": "Users breakdown"
-      },
       "usersBreakdown": "Users breakdown",
       "newOnboardedUser": "New onboarded users",
       "exploreAll": "Explore all",
@@ -235,11 +228,17 @@
       "totalRevenue": "Total revenue",
       "invoiceAmount": "Invoice amount",
       "downloads": "Downloads",
-      "newDownload": "New downloads"
+      "newDownload": "New downloads",
+      "newAssignedUser": {
+        "totalUser": "Total users",
+        "premium": "Premium",
+        "freemium": "Freemium",
+        "userBreakdown": "Users breakdown"
+      }
     },
     "user": {
       "allUser": "All Users",
-      "newOnboardedUser": "New onboarded users",
+      "newOnboardUser": "New onboard users",
       "premiumUser": "Premium users",
       "freemiumUser": "Freemium users",
       "sort": "Sort",
@@ -248,7 +247,8 @@
       "editUser": "Edit User",
       "assignAdvisor": "Assign Advisor",
       "thereIsNoOneInYourNetwork": "There is no one in your network right now",
-      "startBuildingYourNetwork": "Start building your network"
+      "startBuildingYourNetwork": "Start building your network",
+      "newOnboardedUser": "New onboarded users"
     }
   },
   "user": {
@@ -285,15 +285,15 @@
       "city": "City",
       "country": "Select Country",
       "industory": "Select Industry",
-      "category": "Select Category",
-      "investmentStage": "Select Investment Stage",
-      "investmentSize": "Select Investment Size",
-      "investmentPreference": "Select Investment Preference",
       "services": "Select Services",
       "website": "Website",
       "personalInformation": "Personal information",
       "businessCompany": "Business company",
       "holdingCompany": "Holding company",
+      "category": "Select Category",
+      "investmentStage": "Select Investment Stage",
+      "investmentSize": "Select Investment Size",
+      "investmentPreference": "Select Investment Preference",
       "enterCVR": "Enter CVR here",
       "companyDescription": "Company description"
     },

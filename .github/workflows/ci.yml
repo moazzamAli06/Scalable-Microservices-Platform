@@ -55,7 +55,7 @@ jobs:
       - name: Build WebSPA
         run: |
           cd src/WebApps/WebSPA
-          npm run build
+          npm run build:${{env.K8_ENV}}
 
       - name: Build Docker Image for WebSPA
         run: |

@@ -87,6 +87,15 @@ services:
     restart: on-failure
     networks:
       - promentum-network
+  
+  translation-service:
+    image: ${DOCKER_REGISTRY:-promentum-hub}/translationapi:${TAG:-latest}
+    build:
+      context: .
+      dockerfile: src/Services/Translation/Translation.API/Dockerfile
+    restart: on-failure
+    networks:
+      - promentum-network
 
 networks:
   promentum-network:
