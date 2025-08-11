@@ -36,6 +36,7 @@ namespace Promentum.Shared.Common.Constant
                 var r when r.Equals(Investor, StringComparison.OrdinalIgnoreCase) => Investor,
                 var r when r.Equals(BusinessPartner, StringComparison.OrdinalIgnoreCase) => BusinessPartner,
                 var r when r.Equals(Advisor, StringComparison.OrdinalIgnoreCase) => Advisor,
+                var r when r.Equals(SuperAdmin, StringComparison.OrdinalIgnoreCase) => SuperAdmin,
                 _ => throw new KeyNotFoundException($"No role found for the plan: {plan}"),
             };
         }
