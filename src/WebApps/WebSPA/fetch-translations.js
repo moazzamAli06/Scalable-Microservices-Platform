@@ -18,8 +18,10 @@ function flattenObject(obj, prefix = '') {
 }
 
 async function fetchAndFlattenTranslations() {
+  console.log('Fetching translations...');
+  console.log(`API Base URL: ${process.env.API_BASE_URL}/tr/translation/download`);
   try {
-    const response = await axios.get(`${process.env.API_BASE_URL}/tr/translations/download`
+    const response = await axios.get(`${process.env.API_BASE_URL}/tr/translation/download`
       , {
       // headers: {
       //   Authorization: 'Bearer your-token-here' // Replace with your token if required, or remove if not needed
@@ -41,6 +43,7 @@ async function fetchAndFlattenTranslations() {
     for (const locale in translations) {
       //const flattenedTranslations = flattenObject(translations[locale]);
       const outputFile = `${outputDir}${locale}.json`;
+      console.log(`Processing locale: ${locale}`);
       fs.writeFileSync(outputFile, JSON.stringify(translations[locale], null, 2), 'utf8');
       console.log(`Generated ${outputFile}`);
     }

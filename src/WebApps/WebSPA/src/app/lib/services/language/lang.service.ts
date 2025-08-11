@@ -4,25 +4,24 @@ import { storage } from '@lib/utils';
 import { BehaviorSubject, Subject, fromEventPattern } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
 import { AppLang } from './lang.config';
+import { TranslateService } from '@ngx-translate/core';
 
 @Injectable({
   providedIn: 'root',
 })
 export class LangService implements OnDestroy {
+  constructor(private readonly _translateService: TranslateService) {
+
+  }
   currentLang$ = new BehaviorSubject<AppLang | null>(this._storedLang);
 
   private readonly _document = inject(DOCUMENT);
 
   private readonly _destroy$ = new Subject();
 
-  private readonly _mediaQuery = window.matchMedia('(prefers-color-scheme: light)');
 
   public get currentLang(): AppLang | null {
     return this.currentLang$.getValue();
-  }
-
-  public get systemLang(): AppLang {
-    return this._mediaQuery.matches ? 'da' : 'en';
   }
 
   private get _storedLang(): AppLang | null {
@@ -51,31 +50,8 @@ export class LangService implements OnDestroy {
     this._clearLangs();
     this._storedLang = lang;
 
-    let bodyClass = lang;
-    this.currentLang$.next(bodyClass);
-
-    if (lang === 'en') {
-      bodyClass = this.systemLang;
-    }
-    this._document.body.classList.add(bodyClass);
-  }
-
-  /**
-   * Handles system theme changes & applies theme automatically
-   *
-   */
-  private _listenForMediaQueryChanges(): void {
-    fromEventPattern<MediaQueryListEvent>(
-      this._mediaQuery.addListener.bind(this._mediaQuery),
-      this._mediaQuery.removeListener.bind(this._mediaQuery)
-    )
-      .pipe(takeUntil(this._destroy$))
-      .subscribe(() => {
-        // Only applies changes when the current language is "en"
-        if (this._storedLang === 'en') {
-          this.setLang('en');
-        }
-      });
+    this.currentLang$.next(lang);
+    this._translateService.use(lang);
   }
 
   /**

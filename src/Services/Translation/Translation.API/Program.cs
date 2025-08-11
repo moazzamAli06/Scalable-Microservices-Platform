@@ -7,7 +7,9 @@ using Newtonsoft.Json;
 using StackExchange.Redis;
 using System.Security.Claims;
 using System.Text;
-using Translation.API.Data;
+using Promentum.Shared.utility;
+using Promentum.Shared.Common.Contract;
+using Promentum.Shared.Settings;
 
 var builder = WebApplication.CreateBuilder(args);
 // Extract configuration into a separate variable for better readability
@@ -112,8 +114,9 @@ builder.Services.AddSwaggerGen(c =>
     c.SwaggerDoc("v1", new OpenApiInfo { Title = "Translation Backend.API", Version = "v1" });
 });
 
+builder.Services.Configure<StorageSettings>(configuration.GetSection("StorageSettings"));
 // Configure JSON storage
-builder.Services.AddSingleton<Translation.API.Utilities.TranslationService>();
+builder.Services.AddScoped<ITranslationManagerService, DigitalOceanSpaceService>();
 
 var app = builder.Build();
 
