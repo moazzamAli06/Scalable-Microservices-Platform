@@ -371,7 +371,7 @@
               <!-- Confirm Dialog -->
               <app-confirm-dialog
                 *ngIf="showConfirmDialog"
-                (title)="('Leave Company')"
+                [title]="'Do you wish to leave the Company?'"
                 [message]="'Are you sure you want to leave this company?'"
                 [isVisible]="showConfirmDialog"
                 (onConfirm)="handleLeaveConfirm()"
