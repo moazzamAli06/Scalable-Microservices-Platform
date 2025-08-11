@@ -178,7 +178,13 @@
       "noHoldingCompany": "No holding company yet",
       "addHoldingCompany": "Add your holding company",
       "noBussinessCompany": "No business company yet",
-      "addBussinessCompany": "Add your business company"
+      "addBussinessCompany": "Add your business company",
+      "leaveCompany": "Leave company",
+      "leaveCompanyConfirmTitle": "Do you wish to leave the Company?",
+      "leaveCompanyConfirm": "Are you sure you want to leave this company?",
+      "stage": "Stage",
+      "preferredCases": "Preferred cases",
+      "investmentSize": "Investment size"
     },
     "network": {
       "thereAreNoOne": "There is no one in your network right now",

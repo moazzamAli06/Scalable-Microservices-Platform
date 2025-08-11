@@ -365,14 +365,14 @@
               </a>
               }@else{
               <a href="#" class="float-right mb-2 text-sm text-red" (click)="openLeaveConfirmation($event)">
-                Leave company
+                {{ 'setting.account.leaveCompany' | translate }}
               </a>
 
               <!-- Confirm Dialog -->
               <app-confirm-dialog
                 *ngIf="showConfirmDialog"
-                [title]="'Do you wish to leave the Company?'"
-                [message]="'Are you sure you want to leave this company?'"
+                [title]="'setting.account.leaveCompanyConfirmTitle' | translate"
+                [message]="'setting.account.leaveCompanyConfirm' | translate"
                 [isVisible]="showConfirmDialog"
                 (onConfirm)="handleLeaveConfirm()"
                 (onCancel)="handleDialogCancel()"
@@ -404,17 +404,17 @@
                   </a>
                   }
                   <div class="mt-5 flex flex-col items-center">
-                    <div class="whitespace-nowrap text-xs font-semibold text-borderGray">Stage:</div>
+                    <div class="whitespace-nowrap text-xs font-semibold text-borderGray">{{'setting.account.stage' | translate  }}:</div>
                     <div class="text-xs">{{ company.investmentStage | investmentStage }}</div>
                   </div>
 
                   <div class="mt-2 flex flex-col items-center">
-                    <div class="whitespace-nowrap text-xs font-semibold text-borderGray">Prefered cases:</div>
+                    <div class="whitespace-nowrap text-xs font-semibold text-borderGray">{{'setting.account.preferredCases' | translate  }}:</div>
                     <div class="text-xs">{{ company.investmentPreference | investmentPreference }}</div>
                   </div>
 
                   <div class="my-2 flex flex-col items-center">
-                    <div class="whitespace-nowrap text-xs font-semibold text-borderGray">Investment size:</div>
+                    <div class="whitespace-nowrap text-xs font-semibold text-borderGray">{{'setting.account.investmentSize' | translate  }}:</div>
                     <div class="text-xs">{{ company.investmentSize | investmentSize }}</div>
                   </div>
                 </div>
