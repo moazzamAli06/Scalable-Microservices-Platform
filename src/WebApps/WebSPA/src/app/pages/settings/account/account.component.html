@@ -566,7 +566,7 @@
                   />
                   <div class="flex flex-col items-start">
                     <h5 class="mb-0 text-xs font-semibold capitalize">{{ company.owner?.name }}</h5>
-                    @if (!editPositionState) {
+                    <!-- @if (!editPositionState) {
                     <p class="flex items-center text-xs text-borderGray">
                       CEO
                       <span class="ml-3 cursor-pointer hover:underline" (click)="editPosition()">
@@ -591,11 +591,12 @@
                     <div class="relative h-6 w-full">
                       <input
                         type="text"
-                        placeholder="CEO"
+                        name="position"
+                        [(ngModel)]="positionInputValue"
                         class="h-6 w-full rounded-md border border-borderGray pr-8 text-xs hover:border-borderGray focus:border-borderGray focus:outline-none focus:ring-0 active:border-borderGray active:outline-none active:ring-0"
                       />
-                      <span
-                        class="absolute inset-y-0 right-0 flex items-center justify-center overflow-hidden rounded-r-md"
+                      <a
+                        class="absolute inset-y-0 right-0 flex items-center justify-center overflow-hidden rounded-r-md cursor-pointer"
                       >
                         <svg
                           xmlns="http://www.w3.org/2000/svg"
@@ -612,9 +613,9 @@
                             fill="#fff"
                           />
                         </svg>
-                      </span>
+                      </a>
                     </div>
-                    }
+                    } -->
                   </div>
                 </div>
                 @if(isCurrentUserCompanyOwner(company.id)){

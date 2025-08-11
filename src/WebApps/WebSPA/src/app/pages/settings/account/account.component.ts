@@ -1,5 +1,6 @@
 import { CommonModule } from '@angular/common';
 import { Component, OnDestroy, OnInit } from '@angular/core';
+import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, RouterModule } from '@angular/router';
 import { ButtonComponent } from '@lib/components/shared/button/button.component';
 import { CardComponent } from '@lib/components/shared/card/card.component';
@@ -33,6 +34,7 @@ import { Observable, Subject, takeUntil } from 'rxjs';
     InvestmentPreferencePipe,
     InvestmentSizePipe, 
     InvestmentStagePipe,
+    FormsModule,
   ],
   templateUrl: './account.component.html',
 })
@@ -50,7 +52,7 @@ export class AccountComponent implements OnInit, OnDestroy {
   commonUtils = common;
    showConfirmDialog = false;
    editPositionState = false;
-    inputValue: string = '';
+   positionInputValue: string = '';
   constructor(
     private _userService: UserService,
     private _notificationService: ErrorHandlerService,
