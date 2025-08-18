@@ -373,6 +373,9 @@
   "imageCropper": {
     "chooseFile": "Choose file"
   },
+  "chatbox": {
+    "placeholder": "Type your message here..."
+  },
   "common": {
     "cancel": "Cancel",
     "confirm": "Confirm",
