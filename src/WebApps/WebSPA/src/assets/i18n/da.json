@@ -384,6 +384,7 @@
     "accept": "Accept",
     "reject": "Reject",
     "message": "Message",
-    "back": "Back"
+    "back": "Back",
+     "by": "By"
   }
 }

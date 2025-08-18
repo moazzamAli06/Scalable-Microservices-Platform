@@ -52,6 +52,7 @@ export default {
         lightBlue: '#E5F2FF', // light Blue
         lightBlueCard: '#5793F21A', // Light Blue Card
         red: '#ED4A4A', // Red
+        redbg: '#F0142F', // Red Background
         lightRed: '#ED4A4A29', // Light Red
         darkGreen: '#3A983A', // Dark Green
         lightGreen: '#3A983A29', // Light Green
@@ -61,6 +62,7 @@ export default {
         grayblack: '#707070',
         redButton: '#E63946', // Red Button
         selectedBlue: '#5793F2', // Selected Blue
+        lightestGray: '#d3d3d3'
       },
       fontSize: {
         // override the default 'text-sm'
