@@ -121,7 +121,7 @@ COPY ["src/WebApps/WebSPA/angular.json", "src/WebApps/WebSPA/tsconfig.json", "sr
 COPY ["src/WebApps/WebSPA", "./"]
 
 # Build the Angular application for production
-RUN npm run build
+RUN npm run build:localhost
 
 # Expose port 4200 for Angular development server
 EXPOSE 443
