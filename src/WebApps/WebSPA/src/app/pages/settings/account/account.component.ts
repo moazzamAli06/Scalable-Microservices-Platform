@@ -110,6 +110,10 @@ export class AccountComponent implements OnInit, OnDestroy {
                 company.owner = company.associatedUsers?.find(
                   (user: AssociatedUser) => user.userId === company.ownerId
                 );
+                // Remove current user from listing
+                company.associatedUsers = company.associatedUsers?.filter(
+                    (user: AssociatedUser) => user.userId !== userId
+                  );
                 // Remove owner from associatedUsers if found
                 if (company.owner) {
                   company.associatedUsers = company.associatedUsers?.filter(

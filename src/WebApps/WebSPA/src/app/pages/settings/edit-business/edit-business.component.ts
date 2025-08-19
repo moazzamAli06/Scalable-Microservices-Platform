@@ -110,7 +110,7 @@ export class EditBusinessComponent implements OnInit, OnDestroy {
       category:[[]],
       // services: [[]],
       websiteUrl: ['', formValidations.urlValidator()],
-      description: ['', Validators.maxLength(150)],
+      description: ['', Validators.maxLength(500)],
       isCompanyAlreadyExist: [false],
       investmentStage: [''],
       investmentSize: [''],
