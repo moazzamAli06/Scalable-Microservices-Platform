@@ -1,20 +1,24 @@
 import { CommonModule } from '@angular/common';
-import { Component, OnInit, OnDestroy } from '@angular/core';
-import { CardComponent } from '@lib/components/shared/card/card.component';
-import { UserProfile, Interest, UserProfileData, InvitePayload, AssociatedUser } from '@lib/interfaces';
-import { ErrorHandlerService, MessagingService, NetworkService, UserService } from '@lib/services';
-import { common, storage } from '@lib/utils';
-import { Observable, Subject, takeUntil } from 'rxjs';
+import { Component, OnDestroy, OnInit } from '@angular/core';
+import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, RouterModule } from '@angular/router';
+import { ButtonComponent } from '@lib/components/shared/button/button.component';
+import { CardComponent } from '@lib/components/shared/card/card.component';
+import { ConfirmDialogComponent } from '@lib/components/shared/confirm-dialog/confirm-dialog.component';
+import { SkeletonLoaderComponent } from '@lib/components/shared/skeleton-loader/skeleton-loader.component';
 import { countries } from '@lib/constants';
 import { SensitiveProfileFields } from '@lib/enums/fields-visibility.enum';
-import { SkeletonLoaderComponent } from '@lib/components/shared/skeleton-loader/skeleton-loader.component';
-import { ButtonComponent } from '@lib/components/shared/button/button.component';
+import { AssociatedUser, Interest, InvitePayload, UserProfile, UserProfileData } from '@lib/interfaces';
+import {
+  AssociatedUserTypePipe, InvestmentPreferencePipe,
+  InvestmentSizePipe,
+  InvestmentStagePipe
+} from '@lib/pipes/associated-user-type.pipe';
+import { ErrorHandlerService, MessagingService, NetworkService, UserService } from '@lib/services';
+import { common, storage } from '@lib/utils';
 import { TranslateModule } from '@ngx-translate/core';
 import { UserCardComponent } from '@pages/dashboard/user/community/user-card/user-card.component';
-import { AssociatedUserTypePipe } from '@lib/pipes/associated-user-type.pipe';
-import { AssociatedUserType } from '@lib/enums/associated-user-type.enum';
-
+import { Observable, Subject, takeUntil } from 'rxjs';
 @Component({
   standalone: true,
   imports: [
@@ -26,6 +30,11 @@ import { AssociatedUserType } from '@lib/enums/associated-user-type.enum';
     ButtonComponent,
     TranslateModule,
     AssociatedUserTypePipe,
+    ConfirmDialogComponent,
+    InvestmentPreferencePipe,
+    InvestmentSizePipe, 
+    InvestmentStagePipe,
+    FormsModule,
   ],
   templateUrl: './account.component.html',
 })
@@ -41,6 +50,9 @@ export class AccountComponent implements OnInit, OnDestroy {
   isPublicProfile = false;
   btnLoadingState = false;
   commonUtils = common;
+   showConfirmDialog = false;
+   editPositionState = false;
+   positionInputValue: string = '';
   constructor(
     private _userService: UserService,
     private _notificationService: ErrorHandlerService,
@@ -260,5 +272,23 @@ export class AccountComponent implements OnInit, OnDestroy {
   ngOnDestroy(): void {
     this.destroy$.next();
     this.destroy$.complete();
+  }
+  // Leave Company Confirmation Dialog
+   openLeaveConfirmation(event: Event) {
+    event.preventDefault(); 
+    this.showConfirmDialog = true;
+  }
+   handleLeaveConfirm() {
+   
+    console.log('User confirmed leaving');
+    this.showConfirmDialog = false;
+   
+  }
+
+  handleDialogCancel() {
+    this.showConfirmDialog = false;
+  }
+  editPosition() {
+    this.editPositionState = true;
   }
 }

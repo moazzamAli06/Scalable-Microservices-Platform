@@ -10,7 +10,7 @@ services:
       - POSTGRES_USER=postgres
       - POSTGRES_PASSWORD=postgres
     ports:
-      - "5432:5432"
+      - "5442:5432"
     volumes:
       - Promentum-postgredb:/var/lib/postgresql/data
 
@@ -78,11 +78,11 @@ services:
   webnginxapigw:
       ports:
         - "5101:8080"  # Map HTTP port
-        - "5001:8443"  # Map HTTPS port
+        # - "5001:8443"  # Map HTTPS port
       volumes:
         - ./src/ApiGateways/Nginx/nginx.dev.conf:/etc/nginx/nginx.conf  # Mount custom NGINX config
-        - ./src/ApiGateways/Nginx/Certs/tls.crt:/etc/ssl/certs/tls.crt  # Mount SSL certificate
-        - ./src/ApiGateways/Nginx/Certs/tls.key:/etc/ssl/certs/tls.key  # Mount SSL private key
+        # - ./src/ApiGateways/Nginx/Certs/tls.crt:/etc/ssl/certs/tls.crt  # Mount SSL certificate
+        # - ./src/ApiGateways/Nginx/Certs/tls.key:/etc/ssl/certs/tls.key  # Mount SSL private key
       healthcheck:
         test: ["CMD", "curl", "--fail", "http://localhost:8080/"]
         interval: 30s
@@ -127,8 +127,8 @@ services:
       - rabbitmq
     environment:
       - ASPNETCORE_ENVIRONMENT=development
-      - ASPNETCORE_URLS=https://+;http://+
-      - Certificate_Path=/app/certs/localhost.cert.pfx
+      - ASPNETCORE_URLS=http://+
+      # - Certificate_Path=/app/certs/localhost.cert.pfx
       - HTTP_PORT=6105
       - HTTPS_PORT=6005
       - HOST=localhost
@@ -154,10 +154,10 @@ services:
       - rabbitmq
     environment:
       ASPNETCORE_ENVIRONMENT: "Development"
-      ASPNETCORE_URLS: "https://+:6001;http://+:6101"
+      ASPNETCORE_URLS: "http://+:6101"
       ASPNETCORE_HTTPS_PORT: "6001"
-      ASPNETCORE_Kestrel__Certificates__Default__Password: "P@ssw0rd"
-      ASPNETCORE_Kestrel__Certificates__Default__Path: "/app/certs/localhost.cert.pfx"
+      # ASPNETCORE_Kestrel__Certificates__Default__Password: "P@ssw0rd"
+      # ASPNETCORE_Kestrel__Certificates__Default__Path: "/app/certs/localhost.cert.pfx"
       ConnectionString: "${PROMENTUM_IDENTITY_DB:-Host=postgres; Database=Promentum.IdentityDb; Username=postgres; Password=postgres}"
       EventBusConnection: "rabbitmq"
       EventBusPort: "5672" # Use the RabbitMQ service name
@@ -172,7 +172,7 @@ services:
       JwtSettings__RefreshTokenExpiryDays: 15
       RedisConnection: "redis:6379"
     ports:
-      - "6001:443"
+      # - "6001:443"
       - "6101:80"
     volumes:
       - ./src/Services/Identity/Identity.API/Certificate:/app/certs
@@ -185,10 +185,10 @@ services:
       - rabbitmq
     environment:
       - ASPNETCORE_ENVIRONMENT=Development
-      - ASPNETCORE_URLS=https://+:6002;http://+:6102
+      - ASPNETCORE_URLS=http://+:6102
       - ASPNETCORE_HTTPS_PORT=6002
-      - ASPNETCORE_Kestrel__Certificates__Default__Password=P@ssw0rd
-      - ASPNETCORE_Kestrel__Certificates__Default__Path=/app/certs/localhost.cert.pfx
+      # - ASPNETCORE_Kestrel__Certificates__Default__Password=P@ssw0rd
+      # - ASPNETCORE_Kestrel__Certificates__Default__Path=/app/certs/localhost.cert.pfx
       - ConnectionString=${PROMENTUM_IDENTITY_DB:-Host=postgres; Database=Promentum.UserManagementDb; Username=postgres; Password=postgres}
       - EventBusConnection=rabbitmq
       - EventBusPort=5672 # Use the RabbitMQ service name
@@ -203,10 +203,10 @@ services:
       - JwtSettings__AccessTokenExpiryMinutes=30
       - JwtSettings__RefreshTokenExpiryDays=15
     ports:
-      - "6002:443"
+      # - "6002:443"
       - "6102:80"
     volumes:
-      - ./src/Services/UserManagement/UserManagement.API/Certificate:/app/certs
+      # - ./src/Services/UserManagement/UserManagement.API/Certificate:/app/certs
       #- ${APPDATA}/Microsoft/UserSecrets:/root/.microsoft/usersecrets:ro
       - keys:/root/.aspnet/DataProtection-Keys
 
@@ -216,10 +216,10 @@ services:
       - rabbitmq
     environment:
       - ASPNETCORE_ENVIRONMENT=Development
-      - ASPNETCORE_URLS=https://+:6003;http://+:6103
+      - ASPNETCORE_URLS=http://+:6103
       - ASPNETCORE_HTTPS_PORT=6003
-      - ASPNETCORE_Kestrel__Certificates__Default__Password=P@ssw0rd
-      - ASPNETCORE_Kestrel__Certificates__Default__Path=/app/certs/localhost.cert.pfx
+      # - ASPNETCORE_Kestrel__Certificates__Default__Password=P@ssw0rd
+      # - ASPNETCORE_Kestrel__Certificates__Default__Path=/app/certs/localhost.cert.pfx
       - ConnectionString=${PROMENTUM_IDENTITY_DB:-Host=postgres; Database=Promentum.SubscriptionDb; Username=postgres; Password=postgres}
       - EventBusConnection=rabbitmq
       - EventBusPort=5672 # Use the RabbitMQ service name
@@ -234,10 +234,10 @@ services:
       - JwtSettings__AccessTokenExpiryMinutes=30
       - JwtSettings__RefreshTokenExpiryDays=15
     ports:
-      - "6003:443"
+      # - "6003:443"
       - "6103:80"
     volumes:
-      - ./src/Services/Subscription/Subscription.API/Certificate:/app/certs
+      # - ./src/Services/Subscription/Subscription.API/Certificate:/app/certs
       #- ${APPDATA}/Microsoft/UserSecrets:/root/.microsoft/usersecrets:ro
       - keys:/root/.aspnet/DataProtection-Keys
 
@@ -248,10 +248,10 @@ services:
       - redis
     environment:
       - ASPNETCORE_ENVIRONMENT=Development
-      - ASPNETCORE_URLS=https://+:6004;http://+:6104
+      - ASPNETCORE_URLS=http://+:6104
       - ASPNETCORE_HTTPS_PORT=6004
-      - ASPNETCORE_Kestrel__Certificates__Default__Password=P@ssw0rd
-      - ASPNETCORE_Kestrel__Certificates__Default__Path=/app/certs/localhost.cert.pfx
+      # - ASPNETCORE_Kestrel__Certificates__Default__Password=P@ssw0rd
+      # - ASPNETCORE_Kestrel__Certificates__Default__Path=/app/certs/localhost.cert.pfx
       - ConnectionString=${PROMENTUM_IDENTITY_DB:-Host=postgres; Database=Promentum.NetworkDb; Username=postgres; Password=postgres}
       - EventBusConnection=rabbitmq
       - EventBusPort=5672 # Use the RabbitMQ service name
@@ -266,10 +266,10 @@ services:
       - JwtSettings__AccessTokenExpiryMinutes=30
       - JwtSettings__RefreshTokenExpiryDays=15
     ports:
-      - "6004:443"
+      # - "6004:443"
       - "6104:80"
     volumes:
-      - ./src/Services/Network/Network.API/Certificate:/app/certs
+      # - ./src/Services/Network/Network.API/Certificate:/app/certs
       #- ${APPDATA}/Microsoft/UserSecrets:/root/.microsoft/usersecrets:ro
       - keys:/root/.aspnet/DataProtection-Keys
 
@@ -280,10 +280,10 @@ services:
       - redis
     environment:
       - ASPNETCORE_ENVIRONMENT=Development
-      - ASPNETCORE_URLS=https://+:6006;http://+:6106
+      - ASPNETCORE_URLS=http://+:6106
       - ASPNETCORE_HTTPS_PORT=6006
-      - ASPNETCORE_Kestrel__Certificates__Default__Password=P@ssw0rd
-      - ASPNETCORE_Kestrel__Certificates__Default__Path=/app/certs/localhost.cert.pfx
+      # - ASPNETCORE_Kestrel__Certificates__Default__Password=P@ssw0rd
+      # - ASPNETCORE_Kestrel__Certificates__Default__Path=/app/certs/localhost.cert.pfx
       - ConnectionString=${PROMENTUM_IDENTITY_DB:-Host=postgres; Database=Promentum.NotificationDb; Username=postgres; Password=postgres}
       - EventBusConnection=rabbitmq
       - EventBusPort=5672 # Use the RabbitMQ service name
@@ -304,10 +304,10 @@ services:
       # - MailSettings__SmtpHost=smtp.outlook.com
       # - MailSettings__SmtpPort=587
     ports:
-      - "6006:443"
+      # - "6006:443"
       - "6106:80"
     volumes:
-      - ./src/Services/Notification/Notification.API/Certificate:/app/certs
+      # - ./src/Services/Notification/Notification.API/Certificate:/app/certs
       #- ${APPDATA}/Microsoft/UserSecrets:/root/.microsoft/usersecrets:ro
       - keys:/root/.aspnet/DataProtection-Keys
 
@@ -317,8 +317,8 @@ services:
       - rabbitmq
     environment:
       - ASPNETCORE_ENVIRONMENT=Development
-      - ASPNETCORE_URLS=https://+:6005;http://+:6105
-      - Certificate_Path=/app/certs/localhost.cert.pfx
+      - ASPNETCORE_URLS=http://+:6105
+      # - Certificate_Path=/app/certs/localhost.cert.pfx
       - HTTP_PORT=8080
       - HTTPS_PORT=8443
       - HOST=localhost
@@ -336,7 +336,7 @@ services:
       - JwtSettings__AccessTokenExpiryMinutes=30
       - JwtSettings__RefreshTokenExpiryDays=15
     ports:
-      - "6005:8443"
+      # - "6005:8443"
       - "6105:8080"
     volumes:
       - ./src/Services/Resource/Resource.API/Certificate:/app/certs
@@ -349,7 +349,7 @@ services:
       - rabbitmq
     environment:
       - ASPNETCORE_ENVIRONMENT=Development
-      - ASPNETCORE_URLS=https://+:6007;http://+:6107
+      - ASPNETCORE_URLS=http://+:6107
       # - Certificate_Path=/app/certs/localhost.cert.pfx
       - HTTP_PORT=8080
       - HTTPS_PORT=8443

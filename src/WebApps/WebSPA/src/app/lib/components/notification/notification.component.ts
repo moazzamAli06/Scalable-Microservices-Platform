@@ -8,12 +8,11 @@ import { TranslateModule } from '@ngx-translate/core';
 import moment from 'moment';
 import { BehaviorSubject } from 'rxjs';
 import { map } from 'rxjs/operators';
-import { ButtonComponent } from '../shared/button/button.component';
 
 @Component({
   selector: 'app-notification',
   standalone: true,
-  imports: [CommonModule, ButtonComponent, RouterModule, TranslateModule],
+  imports: [CommonModule, RouterModule, TranslateModule],
   templateUrl: './notification.component.html',
   styleUrls: ['./notification.component.css'],
 })
@@ -25,9 +24,10 @@ export class NotificationComponent implements OnInit {
     private _errorHandler: ErrorHandlerService,
     private eRef: ElementRef,
   ) {}
+
   commonUtils = common;
   isNotificationTabOpen: boolean = false;
-  activeTab: 'all' | 'unread' = 'unread';
+  activeTab: 'notification' | 'broadcast' = 'notification';
   isLoading = true;
   currentPage = 1;
   itemsPerPage = 12;
@@ -37,36 +37,78 @@ export class NotificationComponent implements OnInit {
   _userInfo: UserProfile | null = storage.getUserInfo();
   notifications: Notification[] = [];
   notifications$ = new BehaviorSubject<Notification[]>([]);
-  unreadCount$ =
-    this.notifications$.pipe(map(notifications => (notifications || []).filter(n => !n.isRead).length || 0)) || 0;
+
+  // Dummy broadcast data
+  broadcastNotifications: Notification[] = [
+    {
+      id: 'broadcast-1',
+      senderId: 'promentum',
+      receiverId: 'all',
+      title: 'Big investment, big opportunities',
+      details: 'A cash bank deposit is the simplest, most easily understandable investment asset...',
+      createdOn: new Date(Date.now() - 12 * 60 * 1000), // 12 minutes ago
+      isRead: false,
+      senderName: 'Promentum',
+      senderProfileImageUrl: '',
+      type: 3,
+      createdBy: 'system',
+      modifiedBy: '',
+      modifiedOn: new Date(0) ,
+      isDeleted: false,
+    },
+    {
+      id: 'broadcast-2',
+      senderId: 'dinero',
+      receiverId: 'all',
+      title: 'Dinero affolder et webinar',
+      details: 'Er du klar til at tage kontrol over din ekonomiske fremtid? Deltag i et indsigtsfulat webinar...',
+      createdOn: new Date(Date.now() - 2 * 24 * 60 * 60 * 1000), // 2 days ago
+      isRead: false,
+      senderName: 'Dinero',
+      senderProfileImageUrl: '',
+      type: 3,
+      createdBy: 'system',
+      modifiedBy: '',
+      modifiedOn: new Date(0) ,
+      isDeleted: false,
+    },
+  ];
+
+  // Combined unread count for both notifications and broadcasts
+  unreadCount$ = this.notifications$.pipe(
+    map(notifications => {
+      const regularUnread = (notifications || []).filter(n => !n.isRead).length;
+      const broadcastUnread = this.broadcastNotifications.filter(n => !n.isRead).length;
+      return regularUnread + broadcastUnread;
+    }),
+  );
 
   ngOnInit(): void {
-    this._signalrService.onNotificationEvent('ReceiveNotification', (notificaiton: Notification) => {
+    this._signalrService.onNotificationEvent('ReceiveNotification', (notification: Notification) => {
       this.notifications.unshift({
-        id: notificaiton.id,
-        senderId: notificaiton.senderId,
-        receiverId: notificaiton.receiverId,
-        title: notificaiton.title,
-        details: notificaiton.details,
-        createdOn: notificaiton.createdOn,
-        isRead: notificaiton.isRead,
-        senderName: notificaiton.senderName,
-        senderProfileImageUrl: notificaiton.senderProfileImageUrl,
-        type: notificaiton.type,
-        createdBy: notificaiton.createdBy,
-        modifiedBy: notificaiton.modifiedBy,
-        modifiedOn: notificaiton.modifiedOn,
-        isDeleted: notificaiton.isDeleted,
+        id: notification.id,
+        senderId: notification.senderId,
+        receiverId: notification.receiverId,
+        title: notification.title,
+        details: notification.details,
+        createdOn: notification.createdOn,
+        isRead: notification.isRead,
+        senderName: notification.senderName,
+        senderProfileImageUrl: notification.senderProfileImageUrl,
+        type: notification.type,
+        createdBy: notification.createdBy,
+        modifiedBy: notification.modifiedBy,
+        modifiedOn: notification.modifiedOn,
+        isDeleted: notification.isDeleted,
       });
       const updatedNotification = [...this.notifications, ...this.notifications$.getValue()];
       this.notifications$.next(updatedNotification);
     });
-    // Subscribe to user data
+
     this.userService.user$.subscribe(user => {
       this._userInfo = user;
     });
     this.currentPage = 1;
-
     this.getNotifications();
   }
 
@@ -85,7 +127,6 @@ export class NotificationComponent implements OnInit {
           this.currentPage = response.data.pageNumber;
           this.totalPages = Math.ceil(this.totalItems / this.itemsPerPage);
           this.isLoading = false;
-          console.log({ updatedNotification });
         }
       },
       error: err => {
@@ -96,12 +137,11 @@ export class NotificationComponent implements OnInit {
     });
   }
 
-  // eslint-disable-next-line @typescript-eslint/explicit-function-return-type
   get filteredNotifications() {
-    if (this.activeTab === 'all') {
+    if (this.activeTab === 'notification') {
       return this.notifications$.getValue();
     }
-    return this.notifications$.getValue().filter(n => !n.isRead);
+    return this.broadcastNotifications; // Return broadcast data when tab is active
   }
 
   toggleNotificationTab(): void {
@@ -120,14 +160,18 @@ export class NotificationComponent implements OnInit {
     this.isNotificationTabOpen = false;
   }
 
-  setTab(tab: 'all' | 'unread'): void {
+  setTab(tab: 'notification' | 'broadcast'): void {
     this.activeTab = tab;
   }
 
-  /* viewProfile(notification: any): void {
-    notification.unread = false; // Mark as read
-    this.notifications$.next(this.notifications);
-  } */
+  markAsRead(notification: Notification): void {
+    notification.isRead = true;
+    if (this.activeTab === 'notification') {
+      this.notifications$.next([...this.notifications$.getValue()]);
+    } else {
+      this.broadcastNotifications = [...this.broadcastNotifications];
+    }
+  }
 
   accept(notification: Notification): void {
     const payload: InvitePayload = {
