@@ -16,12 +16,31 @@
         public string? Country { get; set; }
         public string? WebsiteUrl { get; set; }
         public bool IsActive { get; set; }
-        public CompanyType? CompanyType { get; set; }
+		public InvestmentStage? InvestmentStage { get; set; }
+		public InvestmentSize? InvestmentSize { get; set; }
+		public InvestmentPreference? InvestmentPreference { get; set; }
+		public CompanyType? CompanyType { get; set; }
         public virtual ICollection<AssociatedUserDto> AssociatedUsers { get; set; }
         public ICollection<CompanyIndustryDto>? CompanyIndustries { get; set; }
     }
-
-    public record CompanyServiceDto
+	public enum InvestmentStage
+	{
+		Early = 1,
+		Late = 2,
+		Turnaround = 3
+	}
+	public enum InvestmentSize
+	{
+		Upto_250k = 1,
+		Above_1M = 2,
+		Below_1M = 3
+	}
+	public enum InvestmentPreference
+	{
+		Venture_capital_cases = 1,
+		Traditional_cases = 2
+	}
+	public record CompanyServiceDto
     {
         public Guid CompanyId { get; set; }
         public string Title { get; set; }

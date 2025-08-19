@@ -7,7 +7,7 @@
     "dev": "ng serve --hmr",
     "start:dev": "cross-env ng serve --configuration=development",
     "start:staging": "cross-env ng serve --configuration=staging",
-    "start:localhost": "cross-env ng serve --configuration=localhost",
+    "start:localhost": "ng serve --configuration=localhost",
     "start": "cross-env ENVIRONMENT=localhost ng serve",
     "prebuild": "node fetch-translations.js",
     "build:localhost": "ng build --configuration=localhost",
