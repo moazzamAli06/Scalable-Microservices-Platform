@@ -66,7 +66,7 @@ namespace Web.Promentum.HttpAggregator.Services
 
                 // Populate UserProfileCollection with the retrieved data
                 userProfileCollection.UserInfo = userProfile.Data ?? null;
-                userProfileCollection.HoldingCompany = companyList.Data?.SingleOrDefault(x => x.CompanyType == CompanyType.Holding);
+                //userProfileCollection.HoldingCompany = companyList.Data?.SingleOrDefault(x => x.CompanyType == CompanyType.Holding);
                 userProfileCollection.BusinessCompanies = companyList.Data?.Where(x => x.CompanyType == CompanyType.Business).ToList();
                 userProfileCollection.Interests = interestList.Data?.Where(x => x.IsActive == true && x.IsDeleted == false).ToList();
                 userProfileCollection.Industries = industryList.Data?.ToList();
