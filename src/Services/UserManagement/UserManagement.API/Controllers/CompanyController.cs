@@ -43,7 +43,7 @@ namespace UserManagement.API.Controllers
             _associatedUserService = associatedUserService;
         }
        
-        //[AllowAnonymous]
+        [AllowAnonymous]
         [HttpGet("eco")]
         [ProducesResponseType(typeof(PagedResponse<CompanyResponse>), StatusCodes.Status200OK)]
         [ProducesResponseType(StatusCodes.Status400BadRequest)]
