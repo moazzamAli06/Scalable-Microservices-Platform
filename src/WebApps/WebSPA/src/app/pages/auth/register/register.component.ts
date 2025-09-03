@@ -5,16 +5,16 @@ import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angula
 import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import { ButtonComponent } from '@lib/components/shared/button/button.component';
 import { InputComponent } from '@lib/components/shared/input/input.component';
+import { Interest } from '@lib/interfaces';
 import { AuthService, SignalrService, UserService } from '@lib/services';
 import { formValidations, storage } from '@lib/utils';
 import { TranslateModule } from '@ngx-translate/core';
-import { PlanType, User } from '../../../lib/interfaces/user.interface';
-import { HeaderComponent } from '../header/header.component';
-import { PageTitleComponent } from '../page-title/page-title.component';
-import { Interest } from '@lib/interfaces';
-import { InterestsComponent } from '../interests/interests.component';
 import { ToastModule } from 'primeng/toast';
 import { Subject, takeUntil } from 'rxjs';
+import { PlanType, User } from '../../../lib/interfaces/user.interface';
+import { HeaderComponent } from '../header/header.component';
+import { InterestsComponent } from '../interests/interests.component';
+import { PageTitleComponent } from '../page-title/page-title.component';
 
 @Component({
   standalone: true,
@@ -57,7 +57,6 @@ export class RegisterComponent implements OnDestroy {
     this.signupForm = this._fb.group(
       {
         name: ['', [Validators.required, Validators.maxLength(50)]],
-        company: ['', [Validators.maxLength(50)]],
         email: ['', [Validators.required, formValidations.strictEmailValidator]],
         password: ['', [Validators.required, Validators.maxLength(20), formValidations.passwordValidator()]],
         confirmPassword: ['', Validators.required],

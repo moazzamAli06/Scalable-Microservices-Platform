@@ -381,8 +381,125 @@
     "getStartedbyBuildingManagement": "Let’s get started by building and managing your business network",
     "scanQRCodeOrClick": "Scan the QR code or click below to install our mobile apps",
     "stayConnected": "and stay connected anytime, anywhere",
-    "stepsToEmpowerBusiness": "You’ve taken the first step toward empowering your business",
-    "to": "to",
-    "welcome": "Welcome"
+    "downloadFromAppstore": "Download from Appstore",
+    "downloadFromPlaystore": "Download from Playstore"
+  },
+  "profile": {
+    "form": {
+      "phone": "Phone",
+      "headline": "Headline",
+      "linkedIn": "LinkedIn",
+      "facebook": "Facebook",
+      "instagram": "Instagram",
+      "twitter": "Twitter",
+      "about": "Short Bio"
+    },
+    "businessForm": {
+      "companyName": "Company Name",
+      "position": "Position",
+      "address": "Address line",
+      "zip": "Zip",
+      "city": "City",
+      "country": "Select Country",
+      "industory": "Select Industry",
+      "category": "Select Category",
+      "investmentStage": "Select Investment Stage",
+      "investmentSize": "Select Investment Size",
+      "investmentPreference": "Select Investment Preference",
+      "services": "Select Services",
+      "website": "Website",
+      "personalInformation": "Personal information",
+      "businessCompany": "Business company",
+      "holdingCompany": "Holding company",
+      "enterCVR": "Enter CVR here",
+      "companyDescription": "Company description"
+    },
+    "network": {
+      "searchPlaceholder": "Search",
+      "searchSubmit": "Search",
+      "connect": "Connect",
+      "community": "Community",
+      "myNetwork": "My network",
+      "invited": "Pending",
+      "inviter": "Inviter",
+      "chatBtn": "Chat",
+      "myEntrepreneur": "My entrepreneurs",
+      "thereAreNoOne": "There is no one in your network right now",
+      "startBuildingNetwork": "Start building your network"
+    }
+  },
+  "formErrors": {
+    "required": "This field is missing",
+    "maxLength": "Maximum allowed length is {{maxLength}} characters",
+    "invalid": "Please enter correct email address",
+    "passwordMaxLength": "Maximum allowed length is 20 characters",
+    "passwordStrength": "The password must contain at least 8 characters including 1 capital letter and 1 special character @#$%%^!",
+    "missmatch": "The passwords do not match",
+    "termsRequired": "You must accept the terms and conditions",
+    "invalidUrl": "Please enter valid URL"
+  },
+  "interests": {
+    "title": "Share your interests with us!",
+    "description": "Help us customize the content (resources) you will see",
+    "form": {
+      "skip": "Skip",
+      "submit": "Get started"
+    }
+  },
+  "confirmDialog": {
+    "cancel": "Cancel",
+    "confirm": "Confirm"
+  },
+  "filter": {
+    "filter": "Filters",
+    "category": "Category",
+    "industry": "Industry",
+    "investmentPreference": "Investment preference",
+    "ventureCapital": "Venture capital cases",
+    "traditional": "Traditional cases",
+    "investmentSize": "Investment size",
+    "upTo250k": "Upto 250k",
+    "above1M": "Above 1M",
+    "below1M": "Below 1M",
+    "investmentStage": "Investment stage",
+    "early": "Early",
+    "late": "Late",
+    "turnaround": "Turnaround"
+  },
+  "ecosystem": {
+    "title": "Eco system",
+    "favorite": "Favorites",
+    "sort": "Sort",
+    "industry": "Industry",
+    "stage": "Stage",
+    "preference": "Preference",
+    "investmentSize": "Investment size",
+    "claim": "Claim",
+    "join": "Join",
+    "pendingApproval": "Pending Approval",
+    "delete": "Delete",
+    "noRecord": "There is no record right now",
+    "createCompanies": "Start creating your companies"
+  },
+  "imageCropper": {
+    "chooseFile": "Choose file"
+  },
+    "chatbox": {
+    "placeholder": "Type your message here..."
+  },
+  "common": {
+    "cancel": "Cancel",
+    "confirm": "Confirm",
+    "save": "Save",
+    "edit": "Edit",
+    "exploreAll": "Explore all",
+    "connect": "Connect",
+    "findPeople": "Find people",
+    "search": "Search",
+    "accept": "Accept",
+    "reject": "Reject",
+    "message": "Message",
+    "back": "Back",
+     "by": "By"
   }
 }
