@@ -19,7 +19,7 @@ namespace UserManagement.API.Controllers
             _categoryService = groupService;
             _logger = logger;
         }
-
+        [AllowAnonymous]
         [HttpGet]
         public async Task<IActionResult> GetCategoriesAsync([FromQuery] int pageNumber = 1, [FromQuery] int pageSize = 10)
         {
