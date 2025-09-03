@@ -9,7 +9,7 @@ namespace Web.Promentum.HttpAggregator.Config
         {
             public static string GetUserProfileById(string userId) => $"/api/user/{userId}";
 
-            public static string GetUserCompanies(string userId) => $"/api/user/{userId}/company";
+            public static string GetUserCompanies(string userId, int pageNumber, int pageSize) => $"/api/user/{userId}/company?pageNumber={pageNumber}&pageSize={pageSize}";
             public static string GetCompanyById(string companyId) => $"/api/company/{companyId}";
             public static string GetUsers(int pageNumber, int pageSize) => $"/api/user?pageNumber={pageNumber}&pageSize={pageSize}";
             

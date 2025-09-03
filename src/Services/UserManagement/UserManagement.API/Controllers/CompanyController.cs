@@ -156,17 +156,11 @@ namespace UserManagement.API.Controllers
         }
 
         [HttpGet("/api/user/{userId:guid}/company")]
-        public async Task<IActionResult> GetUserCompanies(Guid userId)
+        public async Task<IActionResult> GetUserCompanies(Guid userId, int pageNumber = 1, int pageSize = 20)
         {
             _logger.LogInformation("API call: GetCompany with userID:", userId);
 
-            var result = await _companyService.GetUserCompaniesAsync(userId);
-
-            if (!result.Success)
-            {
-                _logger.LogWarning("GetCompany failed for userID: {userId}, Reason: {Reason}", userId, result.Message);
-                return NotFound(result.Message);
-            }
+            var result = await _companyService.GetUserCompaniesAsync(userId, pageNumber, pageSize);
 
             return Ok(result);
         }
