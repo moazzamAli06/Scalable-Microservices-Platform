@@ -57,17 +57,19 @@ namespace Subscription.Infrastructure.IntegrationEvents.EventHandling
 
                     if (await _context.SubscriptionPlans.AnyAsync(x => x.Name == @event.SubscriptionPlan))
                     {
-                        var subscriptionPlan = await _context.SubscriptionPlans.FirstAsync(x => x.Name == @event.SubscriptionPlan);
+                        var currentSubscriptionPlan = await _context.SubscriptionPlans.FirstAsync(x => x.Name == Promentum.Shared.Common.Constant.UserRoles.EntrepreneurFree);
+                        var requestedSubscriptionPlan = await _context.SubscriptionPlans.FirstAsync(x => x.Name == @event.SubscriptionPlan);
                         await _context.UserSubscriptions.AddAsync(new Domain.Entities.UserSubscription
                         {
                             UserId = new Guid(@event.UserId),
-                            PlanId = subscriptionPlan.Id
+                            RequestedPlanId = requestedSubscriptionPlan.Id,
+                            PlanId = currentSubscriptionPlan.Id
                         });
 
                         await _context.SaveChangesAsync();
 
                         await _redisCache.SaveUserSubscriptionAsync(_mapper.Map<Promentum.Shared.utility.UserSubscriptionDto>
-                                (new UserSubscriptionDto { PlanId = subscriptionPlan.Id, UserId = new Guid(@event.UserId) }));
+                                (new UserSubscriptionDto { PlanId = currentSubscriptionPlan.Id, UserId = new Guid(@event.UserId) }));
                     }
                     await transation.CommitAsync();
 

@@ -1,0 +1,18 @@
+.ecosystem {
+  position: relative;
+  background-image: url('/assets/images/ecosystem-banner4.png');
+  background-size: cover;
+  background-position: center;
+  height: 286px;
+}
+
+.ecosystem::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: rgba(0, 59, 113, 0.5); /* blue overlay tint */
+}
+.ecosystem > div {
+  position: relative;
+  z-index: 1; /* ensures text is above overlay */
+}

@@ -28,7 +28,7 @@ namespace Web.Promentum.HttpAggregator.Services
             _logger = logger;
             _urls = config.Value;
         }
-        public async Task<ApiResponse<UserProfileCollection>> GetUserProfileAsync(string userId)
+        public async Task<ApiResponse<UserProfileCollection>> GetUserProfileAsync(string userId, int pageNumber, int pageSize)
         {
             // Initialize user profile collection for aggregated response
             var userProfileCollection = new UserProfileCollection();
@@ -42,7 +42,7 @@ namespace Web.Promentum.HttpAggregator.Services
                 var interestsUrl = $"{_urls.UserManagementApi}{UrlsConfig.UserManagementOperations.GetInterests(1, 1000)}";
                 var industriesUrl = $"{_urls.UserManagementApi}{UrlsConfig.UserManagementOperations.GetIndustries(1, 1000)}";
                 var userProfileUrl = $"{_urls.UserManagementApi}{UrlsConfig.UserManagementOperations.GetUserProfileById(userId)}";
-                var userCompaniesUrl = $"{_urls.UserManagementApi}{UrlsConfig.UserManagementOperations.GetUserCompanies(userId)}";
+                var userCompaniesUrl = $"{_urls.UserManagementApi}{UrlsConfig.UserManagementOperations.GetUserCompanies(userId, pageNumber, pageSize)}";
                 var userInterestsUrl = $"{_urls.UserManagementApi}{UrlsConfig.UserManagementOperations.GetUserInterestByUserId(userId)}";
 
                 // Send all requests in parallel to optimize response time
@@ -149,7 +149,7 @@ namespace Web.Promentum.HttpAggregator.Services
         }
 
 
-        public async Task<ApiResponse<UserProfileCollection>> GetUserPublicProfileAsync(string currentUserId, string userId)
+        public async Task<ApiResponse<UserProfileCollection>> GetUserPublicProfileAsync(string currentUserId, string userId, int pageNumber, int pageSize)
         {
             // Initialize user profile collection for aggregated response
             var userProfileCollection = new UserProfileCollection();
@@ -163,7 +163,7 @@ namespace Web.Promentum.HttpAggregator.Services
                 var interestsUrl = $"{_urls.UserManagementApi}{UrlsConfig.UserManagementOperations.GetInterests(1, 1000)}";
                 var industriesUrl = $"{_urls.UserManagementApi}{UrlsConfig.UserManagementOperations.GetIndustries(1, 1000)}";
                 var userProfileUrl = $"{_urls.UserManagementApi}{UrlsConfig.UserManagementOperations.GetUserProfileById(userId)}";
-                var userCompaniesUrl = $"{_urls.UserManagementApi}{UrlsConfig.UserManagementOperations.GetUserCompanies(userId)}";
+                var userCompaniesUrl = $"{_urls.UserManagementApi}{UrlsConfig.UserManagementOperations.GetUserCompanies(userId, pageNumber, pageSize)}";
                 var userInterestsUrl = $"{_urls.UserManagementApi}{UrlsConfig.UserManagementOperations.GetUserInterestByUserId(userId)}";
                 var userStatusUrl = $"{_urls.NetworkApi}{UrlsConfig.NetworkOperations.GetUserConnectionStatusById(currentUserId, userId)}";
                 // Send all requests in parallel to optimize response time

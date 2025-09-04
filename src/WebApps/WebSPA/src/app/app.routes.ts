@@ -56,11 +56,17 @@ export const routes: Routes = [
   {
     path: 'broadcast',
     title: 'Broadcast',
-    loadComponent: async () => (await import('@pages/dashboard/user/broadcast/broadcast.component')).BroadcastComponent,
+    loadComponent: async () => (await import('@pages/dashboard/user/broadcast/broadcast.component')).BroadcastComponent,  
     canMatch: [authGuard()],
+  },
+  {
+    path: 'eco',
+    title: 'Ecosystem',
+    loadComponent: async () => (await import('@pages/eco/eco.component')).EcoComponent
   },
   {
     path: '**',
     loadComponent: async () => (await import('@pages/screens/not-found/not-found.component')).NotFoundComponent,
   },
+  
 ];

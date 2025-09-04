@@ -8,7 +8,7 @@
         "ASPNETCORE_ENVIRONMENT": "Development"
       },
       "dotnetRunMessages": true,
-      "applicationUrl": "http://localhost:6003"
+      "applicationUrl": "http://localhost:6103"
     },
     "https": {
       "commandName": "Project",
@@ -18,7 +18,7 @@
         "ASPNETCORE_ENVIRONMENT": "Development"
       },
       "dotnetRunMessages": true,
-      "applicationUrl": "https://localhost:6103;http://localhost:6003"
+      "applicationUrl": "https://localhost:6003;http://localhost:6103"
     },
     "IIS Express": {
       "commandName": "IISExpress",
@@ -33,8 +33,8 @@
       "launchBrowser": true,
       "launchUrl": "{Scheme}://{ServiceHost}:{ServicePort}/swagger",
       "environmentVariables": {
-        "ASPNETCORE_HTTPS_PORTS": "6103",
-        "ASPNETCORE_HTTP_PORTS": "6003"
+        "ASPNETCORE_HTTPS_PORTS": "6003",
+        "ASPNETCORE_HTTP_PORTS": "6103"
       },
       "publishAllPorts": true,
       "useSSL": true
@@ -45,7 +45,7 @@
     "windowsAuthentication": false,
     "anonymousAuthentication": true,
     "iisExpress": {
-      "applicationUrl": "http://localhost:6003",
+      "applicationUrl": "http://localhost:6103",
       ///"sslPort": 6003
     }
   }
