@@ -117,9 +117,12 @@
                 [placeholder]="'profile.businessForm.country' | translate"
                 optionLabel="name"
               />
-
               <label for="float-label">{{ 'profile.businessForm.country' | translate }}</label>
             </p-floatLabel>
+            <!-- Error message for validation -->
+            <div *ngIf="businessForm.get('country')?.invalid && (businessForm.get('country')?.touched || businessForm.get('country')?.dirty)" class="error-message">
+              {{ 'formErrors.required' | translate }}
+            </div>
             <app-input
               [name]="'phoneNumber'"
               formControlName="phoneNumber"
@@ -251,7 +254,7 @@
         <app-button
           [text]="'common.back' | translate"
           [url]="'/settings/account'"
-          [dataCy]="'signup-button'"
+          [dataCy]="'canel-button'"
           [class]="'font-semibold text-primary btn-primary bg-white/0'"
         />
         <app-button
