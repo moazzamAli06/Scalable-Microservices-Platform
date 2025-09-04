@@ -68,7 +68,9 @@ export const authGuard =
     if (currentPath === 'auth/login') {
       return true;
     }
-
+    if(currentPath === 'eco'){
+      return true;
+    }
     const isAuthenticated = authService.isAuthenticated;
 
     if (options.requiresAuthentication) {
