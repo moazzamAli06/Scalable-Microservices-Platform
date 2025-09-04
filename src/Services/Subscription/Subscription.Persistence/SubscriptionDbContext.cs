@@ -22,20 +22,20 @@ namespace Subscription.Persistence
 
 		protected override void OnModelCreating(ModelBuilder modelBuilder)
 		{
-			modelBuilder.Entity<UserSubscription>()
-				.HasKey(us => new { us.UserId, us.PlanId });
+            modelBuilder.Entity<UserSubscription>()
+        .HasKey(us => new { us.UserId, us.PlanId });
 
-			modelBuilder.Entity<UserSubscription>()
-				.HasOne(us => us.User)
-				.WithMany(u => u.UserSubscriptions)
-				.HasForeignKey(us => us.UserId);
+            modelBuilder.Entity<UserSubscription>()
+                .HasOne(us => us.User)
+                .WithMany(u => u.UserSubscriptions)
+                .HasForeignKey(us => us.UserId);
 
-			modelBuilder.Entity<UserSubscription>()
-				.HasOne(us => us.SubscriptionPlan)
-				.WithMany(p => p.UserSubscriptions)
-				.HasForeignKey(us => us.PlanId);
+            modelBuilder.Entity<UserSubscription>()
+                .HasOne(us => us.SubscriptionPlan)
+                .WithMany(p => p.UserSubscriptions)
+                .HasForeignKey(us => us.PlanId);
 
-			base.OnModelCreating(modelBuilder);
-		}
+            base.OnModelCreating(modelBuilder);
+        }
 	}
 }

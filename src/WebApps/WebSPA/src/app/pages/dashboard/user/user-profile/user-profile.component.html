@@ -1,5 +1,5 @@
-<div class="user-profile-card rounded-lg p-3">
-  <div class="flex items-center justify-center gap-4">
+<div class="user-profile-card rounded-lg p-3 flex h-full">
+  <div class="flex items-start justify-start gap-4">
     <a [routerLink]="['/settings/user', user.id]">
       <img
         [src]="
@@ -11,20 +11,20 @@
         class="profile-picture"
       />
     </a>
-    <div class="user-info">
-      <a [routerLink]="['/settings/user', user.id]"
-        ><h3 class="mb-0 text-base text-primary">{{ user.name }}</h3></a
-      >
-      <p class="designation text-sm" *ngIf="user.businessCompanyPosition">{{ user.businessCompanyPosition }}</p>
-      <p class="description text-sm" *ngIf="user.bio">{{ user.bio }}</p>
+    <div class="user-info flex flex-col justify-start text-dark mt-2">
+      <a [routerLink]="['/settings/user', user.id]">
+        <h3 class="mb-0 text-base text-primary">{{ user.name }}</h3>
+      </a>
+      <p class=" text-sm" *ngIf="user.businessCompanyPosition">{{ user.businessCompanyPosition }}</p>
+      <p class="text-sm pt-2" *ngIf="user.bio">{{ user.bio }}</p>
+      <app-button
+        [class]="'py-1 px-4 font-semibold text-sm rounded-md btn-primary mt-3 self-start hover:accent'"
+        [type]="'button'"
+        [isLoading]="isLoading"
+        [text]="buttonLabel"
+        [dataCy]="'connect-button'"
+        (click)="connect()"
+      />
     </div>
   </div>
-  <app-button
-    [class]="'py-2 px-4 font-semibold text-sm rounded-lg btn-primary'"
-    [type]="'button'"
-    [isLoading]="isLoading"
-    [text]="buttonLabel"
-    [dataCy]="'connect-button'"
-    (click)="connect()"
-  />
 </div>

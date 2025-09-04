@@ -130,6 +130,9 @@ namespace Subscription.Persistence.Data.Migrations.Application
                     b.Property<Guid>("PlanId")
                         .HasColumnType("uuid");
 
+                    b.Property<Guid>("RequestedPlanId")
+                        .HasColumnType("uuid");
+
                     b.HasKey("UserId", "PlanId");
 
                     b.HasIndex("PlanId");

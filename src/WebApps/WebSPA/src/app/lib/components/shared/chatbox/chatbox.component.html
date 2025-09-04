@@ -47,13 +47,13 @@
   <div class="chat--box--search relative mt-4 flex items-center" *ngIf="!isCollapsed">
     <input
       class="bg--light--sky w-full rounded-lg border-none p-4 pr-10 text-sm focus:outline-none focus:ring-0 active:outline-none active:ring-0"
-      placeholder="Type your message here..."
+      placeholder="{{ 'chatbox.placeholder' | translate }}"
       type="text"
       [(ngModel)]="newMessage"
       (ngModelChange)="newMessageChange.emit($event)"
       (keydown.enter)="onSend()"
     />
-    <span class="send--icon absolute" (click)="onSend()">
+    <span class="send--icon absolute cursor-pointer" (click)="onSend()">
       <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 28 28">
         <path
           id="send-hor-svgrepo-com"
