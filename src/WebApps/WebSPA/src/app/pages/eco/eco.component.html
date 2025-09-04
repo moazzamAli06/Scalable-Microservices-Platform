@@ -7,7 +7,11 @@
         If you are part of the entrepreneurial ecosystem—whether as angel investor, fund manager, family office, or just
         have an interest in the ecosystem—join Promentum to enhance your visibility and accessibility to other players.
       </p>
-      <app-button class="rounded-md bg-white px-6 py-2 text-md font-semibold text-primary"> Join now </app-button>
+      <app-button
+       class="rounded-md bg-white px-6 py-2 text-md font-semibold text-primary"
+       [url]="'/auth/signup'"
+       [text]="'Join now'"
+       /> 
     </div>
   </div>
   <div class="mb-3 grid grid-cols-12">
