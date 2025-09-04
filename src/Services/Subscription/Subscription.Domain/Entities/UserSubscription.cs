@@ -12,9 +12,10 @@ namespace Subscription.Domain.Entities
 	{
         public Guid UserId { get; set; }
 		public Guid PlanId { get; set; }
-		[ForeignKey(nameof(UserId))]
+        public Guid RequestedPlanId { get; set; }
+        [ForeignKey(nameof(UserId))]
 		public virtual ApplicationUser User { get; set; }
 		[ForeignKey(nameof(PlanId))]
-		public virtual SubscriptionPlan SubscriptionPlan { get; set; }
+        public virtual SubscriptionPlan SubscriptionPlan { get; set; }
     }
 }

@@ -10,5 +10,6 @@ namespace Subscription.Application.Common.Dtos
     {
         public Guid UserId { get; set; }
         public Guid PlanId { get; set; }
+        public Guid RequestedPlanId { get; set; }
     }
 }

@@ -66,11 +66,13 @@ namespace Subscription.Application.Common.Mapping
 
             CreateMap<UserSubscription, UserSubscriptionDto>()
                 .ForMember(des => des.PlanId, opt => opt.MapFrom(src => src.PlanId))
+                .ForMember(des => des.RequestedPlanId, opt => opt.MapFrom(src => src.RequestedPlanId))
                 .ForMember(des => des.UserId, opt => opt.MapFrom(src => src.UserId))
                 .ReverseMap();
 
             CreateMap<UserSubscriptionDto, UserSubscription>()
                 .ForMember(des => des.PlanId, opt => opt.MapFrom(src => src.PlanId))
+                .ForMember(des => des.RequestedPlanId, opt => opt.MapFrom(src => src.RequestedPlanId))
                 .ForMember(des => des.UserId, opt => opt.MapFrom(src => src.UserId))
                 .ReverseMap();
 
