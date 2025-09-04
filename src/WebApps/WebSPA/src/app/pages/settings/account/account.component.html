@@ -182,85 +182,13 @@
               <span class="icon-[mdi--lock-outline]"></span>
               } @case (1) {
               <span class="icon-[mingcute--group-3-line] size-4"></span>
-              } @case (2) {
+              } @case(2) {
               <span class="icon-[bi--globe-americas]"></span>
               } @default {
               <span class="icon-[mdi--eye-outline]"></span>
               } } }
             </div>
             } }
-            <!-- @if(userProfileData.userInfo.linkedInUrl){
-            <div class="flex flex-wrap content-center items-center justify-start justify-items-center gap-2">
-              <span class="w-5">
-                <svg class="text-primary" xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 15 15">
-                  <path
-                    id="linkedin"
-                    d="M13.929,32H1.068A1.076,1.076,0,0,0,0,33.081V45.919A1.076,1.076,0,0,0,1.068,47h12.86A1.079,1.079,0,0,0,15,45.919V33.081A1.079,1.079,0,0,0,13.929,32Zm-9.4,12.857H2.31V37.7H4.537v7.158ZM3.422,36.721a1.289,1.289,0,1,1,1.289-1.289A1.29,1.29,0,0,1,3.422,36.721Zm9.445,8.136H10.644V41.375c0-.83-.017-1.9-1.155-1.9-1.158,0-1.336.9-1.336,1.838v3.542H5.93V37.7H8.063v.978h.03A2.342,2.342,0,0,1,10.2,37.521c2.25,0,2.669,1.483,2.669,3.412Z"
-                    transform="translate(0 -32)"
-                    fill="#204c93"
-                  />
-                </svg>
-              </span>
-              <a
-                class="ellipsis w-3/4 text-primary underline hover:no-underline"
-                [href]="userProfileData.userInfo.linkedInUrl"
-                target="_blank"
-              >
-                {{ userProfileData.userInfo.linkedInUrl }}
-              </a>
-              <span class="icon-[bi--globe-americas]"></span>
-            </div>
-            } @if(userProfileData.userInfo.twitterUrl){
-            <div class="flex flex-wrap content-center items-center justify-start justify-items-center gap-2">
-              <span class="w-5">
-                <svg
-                  class="text-primary"
-                  xmlns="http://www.w3.org/2000/svg"
-                  width="15.002"
-                  height="15.002"
-                  viewBox="0 0 15.002 15.002"
-                >
-                  <path
-                    id="Subtraction_1"
-                    data-name="Subtraction 1"
-                    d="M13.5,15H1.5A1.5,1.5,0,0,1,0,13.5V1.5A1.5,1.5,0,0,1,1.5,0h12A1.5,1.5,0,0,1,15,1.5v12A1.5,1.5,0,0,1,13.5,15ZM6.95,9.034h0l2.637,3.57h3.368l-4.3-5.888L12.31,2.39H10.636L7.879,5.655,5.495,2.39H2.041L6.168,7.978,2.257,12.605H3.931l3.018-3.57Zm4.027,2.533h-.927L4,3.373H4.99l5.985,8.193Z"
-                    transform="translate(0.003 0.002)"
-                    fill="#204c93"
-                  />
-                </svg>
-              </span>
-              <a
-                class="ellipsis w-3/4 text-primary underline hover:no-underline"
-                [href]="userProfileData.userInfo.twitterUrl"
-                target="_blank"
-              >
-                {{ userProfileData.userInfo.twitterUrl }}
-              </a>
-              <span class="icon-[bi--globe-americas]"></span>
-            </div>
-            } @if(userProfileData.userInfo.facebookUrl){
-            <div class="flex flex-wrap content-center items-center justify-start justify-items-center gap-2">
-              <span class="icon-[lineicons--facebook] size-5 text-primary"></span>
-              <a
-                class="ellipsis w-3/4 text-primary underline hover:no-underline"
-                [href]="userProfileData.userInfo.facebookUrl"
-                target="_blank"
-                >{{ userProfileData.userInfo.facebookUrl }}</a
-              >
-              <span class="icon-[bi--globe-americas]"></span>
-            </div>
-            } @if(userProfileData.userInfo.instaUrl){
-            <div class="flex flex-wrap content-center items-center justify-start justify-items-center gap-2">
-              <span class="icon-[line-md--instagram] size-5 text-primary"></span>
-              <a
-                class="ellipsis w-3/4 text-primary underline hover:no-underline"
-                [href]="userProfileData.userInfo.instaUrl"
-                target="_blank"
-                >{{ userProfileData.userInfo.instaUrl }}</a
-              >
-              <span class="icon-[bi--globe-americas]"></span>
-            </div>
-            } -->
             @if(userProfileData.userInfo.bio) {
             <div class="mt-2 flex flex-wrap gap-1">
               <span class="font-semibold">{{ 'profile.form.about' | translate }}:</span>
@@ -350,12 +278,12 @@
         </div>
       </div>
       <div class="grid grid-cols-12 gap-4">
-        @for (company of userProfileData.businessCompanies; track $index) {
+        @if(!isLoading){
+        @for (company of paginatedCompanies; track $index) {
         <div class="col-span-12 md:col-span-8">
           <app-card [class]="'flex flex-col text-sm flex-grow-0 rounded-lg bg-white h-full overflow-y-auto'">
             <div class="rounded-b-lg bg-white">
               @if(isCurrentUserCompanyOwner(company.id)){
-
               <a
                 *ngIf="!isPublicProfile"
                 class="float-right mb-2 text-sm text-primary hover:underline"
@@ -566,56 +494,6 @@
                   />
                   <div class="flex flex-col items-start">
                     <h5 class="mb-0 text-xs font-semibold capitalize">{{ company.owner?.name }}</h5>
-                    <!-- @if (!editPositionState) {
-                    <p class="flex items-center text-xs text-borderGray">
-                      CEO
-                      <span class="ml-3 cursor-pointer hover:underline" (click)="editPosition()">
-                        <svg
-                          xmlns="http://www.w3.org/2000/svg"
-                          width="10.649"
-                          height="10.597"
-                          viewBox="0 0 10.649 10.597"
-                        >
-                          <g id="pencil-edit-button" transform="translate(-0.001 -1.289)">
-                            <path
-                              id="Path_9297"
-                              data-name="Path 9297"
-                              d="M6.623,3.057,8.789,5.224,3.305,10.707,1.14,8.541Zm3.81-.522-.966-.966a.959.959,0,0,0-1.354,0l-.925.925L9.353,4.66l1.079-1.079A.739.739,0,0,0,10.433,2.535ZM.007,11.586a.247.247,0,0,0,.3.293l2.414-.585L.554,9.127Z"
-                              transform="translate(0)"
-                            />
-                          </g>
-                        </svg>
-                      </span>
-                    </p>
-                    } @else {
-                    <div class="relative h-6 w-full">
-                      <input
-                        type="text"
-                        name="position"
-                        [(ngModel)]="positionInputValue"
-                        class="h-6 w-full rounded-md border border-borderGray pr-8 text-xs hover:border-borderGray focus:border-borderGray focus:outline-none focus:ring-0 active:border-borderGray active:outline-none active:ring-0"
-                      />
-                      <a
-                        class="absolute inset-y-0 right-0 flex items-center justify-center overflow-hidden rounded-r-md cursor-pointer"
-                      >
-                        <svg
-                          xmlns="http://www.w3.org/2000/svg"
-                          width="13.096"
-                          height="11.459"
-                          viewBox="0 0 13.096 11.459"
-                          class="h-6 w-6 bg-primary overflow-hidden"
-                        >
-                          <path
-                            id="tick-svgrepo-com_1_"
-                            data-name="tick-svgrepo-com (1)"
-                            d="M11.185,30l-6,7.911L1.637,34.366,0,36l5.456,5.456,7.64-9.822Z"
-                            transform="translate(0 -30)"
-                            fill="#fff"
-                          />
-                        </svg>
-                      </a>
-                    </div>
-                    } -->
                   </div>
                 </div>
                 @if(isCurrentUserCompanyOwner(company.id)){
@@ -659,7 +537,6 @@
                   />
                   <div class="flex flex-col items-start">
                     <h5 class="mb-0 text-xs font-semibold capitalize">{{ user.name }}</h5>
-                    <!-- <p class="text-xs text-borderGray">{{ user?.Position }}</p> -->
                     <p class="text-[10px] italic">{{ user.associatedUserType | associatedUserType }}</p>
                   </div>
                 </div>
@@ -669,6 +546,17 @@
           </app-card>
         </div>
         }
+        @if (paginatedCompanies.length < totalItems){
+          <div class="col-span-12 mb-0 mt-14 flex w-full justify-center lg:mb-4">
+            <app-button
+              [text]="'Load more'"
+              (click)="loadMore()"
+              [type]="'button'"
+              [class]="'py-2 px-5 font-semibold rounded-md text-sm text-white btn-primary'"
+            />
+          </div>
+        }
+      }
       </div>
     </div>
     } @else {
@@ -717,7 +605,6 @@
     </div>
     }
 
-    <!-- Card 3: Holding Company -->
   </div>
   } @else {
   <app-skeleton-loader type="account"></app-skeleton-loader>
