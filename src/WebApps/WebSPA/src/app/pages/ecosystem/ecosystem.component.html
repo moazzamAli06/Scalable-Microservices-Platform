@@ -82,7 +82,7 @@
         <div class="w-full">
           <div class="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-2">
             @for (item of companies; track $index) {
-            <div class="rounded-md bg-lightBlueCardEcosystem p-3">
+<div class="rounded-md bg-lightBlueCardEcosystem p-3 flex flex-col h-full">
               <div class="flex flex-row items-center justify-between gap-2">
                 <div class="flex flex-row items-center gap-2">
                   @if(item.ownerId === currentUserId){
@@ -188,11 +188,11 @@
                   </button>
                 </div>
               </div>
-              <div class="py-3 text-sm">
+  <div class="py-3 text-sm flex-1">
                 {{ item.description }}
               </div>
               <!-- Details grid -->
-              <div class="grid grid-cols-12 gap-1">
+  <div class="grid grid-cols-12 gap-1 mb-3">
                 <!-- Industry -->
                 <div class="col-span-4">
                   <p class="text-xs font-semibold">{{ 'ecosystem.industry' | translate }}:</p>
@@ -225,7 +225,7 @@
                   <p class="text-sm">{{ item.investmentSize | investmentSize }}</p>
                 </div>
               </div>
-              <div class="mb-2 mt-3 flex justify-end gap-2 align-middle">
+              <div class="mt-auto flex justify-end gap-2">
                 @if(item.ownerId !== currentUserId){ @if(!item.isCompanyAlreadyClaimedByUser && !item.ownerId){
                 <app-button
                   [class]="'py-2 px-4 font-semibold text-sm rounded-md text-white bg-primary'"
@@ -250,7 +250,7 @@
                 >
                   {{ 'ecosystem.pendingApproval' | translate }}
                 </app-button>
-                } }@if (item.ownerId === currentUserId) {
+                } } @if (item.ownerId === currentUserId) {
                 <app-button
                   [class]="'py-1.5 px-4 font-semibold text-sm rounded-md text-redButton border border-redButton'"
                   [text]="'Delete'"
@@ -275,7 +275,9 @@
         } @else {
         <div class="flex h-[500px] w-full flex-col items-center justify-center rounded-lg bg-white p-4 text-center">
           <div>
-            <h3 class="text-gray-800 custom-lg-size my-1 text-md font-semibold">{{ 'ecosystem.noRecord' | translate }}</h3>
+            <h3 class="text-gray-800 custom-lg-size my-1 text-md font-semibold">
+              {{ 'ecosystem.noRecord' | translate }}
+            </h3>
             <p class="text-gray-600 mb-4 text-sm">{{ 'ecosystem.createCompanies' | translate }}</p>
             <app-button
               [class]="'py-2 px-4 font-semibold text-sm rounded-lg btn-primary'"

@@ -19,7 +19,7 @@ namespace UserManagement.API.Controllers
             _IndustryService = IndustryService;
             _logger = logger;
         }
-
+        [AllowAnonymous]
         [HttpGet]
         public async Task<IActionResult> GetIndustries([FromQuery] int pageNumber = 1, [FromQuery] int pageSize = 10)
         {
