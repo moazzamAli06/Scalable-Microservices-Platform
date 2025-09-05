@@ -254,7 +254,7 @@ namespace UserManagement.Infrastructure.Services
                     .Include(x => x.CompanyIndustries)
                     .ThenInclude(x => x.CompanyServices)
                     .Include(x => x.AssociatedUsers)
-                    .Where(x => x.OwnerId == userId || x.AssociatedUsers.Any(u => u.UserId == userId && !u.IsDeleted));
+                    .Where(x => x.OwnerId == userId || x.AssociatedUsers.Any(u => u.UserId == userId && !u.IsDeleted)).OrderBy(x => x.Name);
 
                 // Execute queries sequentially
                 var totalRecordsCount = await query.CountAsync();
