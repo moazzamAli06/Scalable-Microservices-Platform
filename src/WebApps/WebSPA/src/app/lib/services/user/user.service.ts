@@ -1,9 +1,9 @@
 /* eslint-disable indent */
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { environment } from '@env/environment';
 import { SensitiveProfileFields } from '@lib/enums/fields-visibility.enum';
-import { InterestResponse, UserInterestResponse, UserProfile, UserProfileResponse } from '@lib/interfaces';
+import { InterestResponse, UserInterestResponse, UserProfile, UserProfileResponse, CompanyResponse } from '@lib/interfaces';
 import { ApiResponse } from '@lib/interfaces/apiResponse';
 import { storage } from '@lib/utils';
 import { BehaviorSubject, catchError, Observable, of, tap } from 'rxjs';
@@ -103,6 +103,15 @@ export class UserService {
           return of(null as unknown as UserProfileResponse); // Fallback in case of error
         }),
       );
+  }
+
+  getUserCompanies(userId: string, pageNumber: number, pageSize: number): Observable<CompanyResponse> {
+    let params = new HttpParams()
+      .set('userId', userId)
+      .set('pageNumber', pageNumber.toString())
+      .set('pageSize', pageSize.toString());
+
+    return this.http.get<CompanyResponse>(`${environment.API_BASE_URL}/agg/userprofile`, { params });
   }
 
   updateProfileWithImage(userId: string, file: File): Observable<UserProfileResponse> {
