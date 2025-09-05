@@ -8,7 +8,7 @@ namespace Web.Promentum.HttpAggregator.Models
         public List<UserInterestDto> UserInterests { get; set; }
         public List<InterestData> Interests { get; set; }
         public List<IndustryData> Industries { get; set; }
-        public ICollection<CompanyProfileData> BusinessCompanies { get; set; }
+        public PagedResponse<CompanyProfileData> BusinessCompanies { get; set; }
         public CompanyProfileData? HoldingCompany { get; set; }
     }
 }
