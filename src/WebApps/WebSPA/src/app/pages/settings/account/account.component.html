@@ -175,7 +175,7 @@
     </div>
 
     <!-- Card 2: Business Companies -->
-    @if(userProfileData.businessCompanies && userProfileData.businessCompanies.length > 0) {
+    @if(userProfileData.businessCompanies?.data && userProfileData.businessCompanies?.data.length > 0) {
     <div class="col-span-12 md:col-span-3">
       <div class="grid grid-cols-12 gap-4">
         <div class="col-span-12 md:col-span-8">
@@ -200,7 +200,7 @@
       </div>
       <div class="grid grid-cols-12 gap-4">
         @if(!isLoading){
-        @for (company of paginatedCompanies; track $index) {
+        @for (company of userProfileData.businessCompanies?.data; track $index) {
         <div class="col-span-12 md:col-span-8">
           <app-card [class]="'flex flex-col text-sm flex-grow-0 rounded-lg bg-white h-full overflow-y-auto'">
             <div class="rounded-b-lg bg-white">
@@ -448,8 +448,7 @@
           </app-card>
         </div>
         }
-        @if (paginatedCompanies.length < totalItems){
-          <div class="col-span-12 mb-0 mt-14 flex w-full justify-center lg:mb-4">
+        <div class="col-span-12 mb-0 mt-14 flex w-full justify-center lg:mb-4" *ngIf="hasMore">
             <app-button
               [text]="'Load more'"
               (click)="loadMore()"
@@ -457,7 +456,6 @@
               [class]="'py-2 px-5 font-semibold rounded-md text-sm text-white btn-primary'"
             />
           </div>
-        }
       }
       </div>
     </div>

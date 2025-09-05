@@ -8,7 +8,7 @@ import { ConfirmDialogComponent } from '@lib/components/shared/confirm-dialog/co
 import { SkeletonLoaderComponent } from '@lib/components/shared/skeleton-loader/skeleton-loader.component';
 import { countries } from '@lib/constants';
 import { SensitiveProfileFields } from '@lib/enums/fields-visibility.enum';
-import { AssociatedUser, Interest, InvitePayload, UserProfile, UserProfileData } from '@lib/interfaces';
+import { AssociatedUser, Interest, InvitePayload, UserProfile, UserProfileData, CompanyResponse, Company } from '@lib/interfaces';
 import {
   AssociatedUserTypePipe, InvestmentPreferencePipe,
   InvestmentSizePipe,
@@ -54,11 +54,11 @@ export class AccountComponent implements OnInit, OnDestroy {
   showConfirmDialog = false;
   editPositionState = false;
   positionInputValue: string = '';
-  isLoading = true;
-  currentPage = 1;
-  itemsPerPage = 10;
-  totalItems = 0;
-  totalPages = 0;
+  isLoading = false;
+  pageNumber: number = 1;
+  pageSize: number = 10;
+  totalRecords: number = 0;
+  hasMore: boolean = true;
   paginatedCompanies: any[] = [];
 
   constructor(
@@ -83,16 +83,6 @@ export class AccountComponent implements OnInit, OnDestroy {
     });
   }
 
-  loadMore(): void {
-    if (this.paginatedCompanies.length < this.totalItems) {
-      this.currentPage++;
-      const startIndex = (this.currentPage - 1) * this.itemsPerPage;
-      const endIndex = Math.min(startIndex + this.itemsPerPage, this.totalItems);
-      const nextCompanies = this.userProfileData?.businessCompanies?.slice(startIndex, endIndex) || [];
-      this.paginatedCompanies = [...this.paginatedCompanies, ...nextCompanies];
-    }
-  }
-
   userPublicProfile(userId: string): void {
     this._userService
       .getUserPublicProfile(userId)
@@ -102,7 +92,6 @@ export class AccountComponent implements OnInit, OnDestroy {
           if (response.success) {
             this.userProfileData = response.data;
             this.isProfileLoaded = true;
-            this.updatePagination();
             this.isLoading = false;
           }
         },
@@ -122,7 +111,7 @@ export class AccountComponent implements OnInit, OnDestroy {
           if (response.success) {
             this.userProfileData = response.data;
             if (response.data.businessCompanies) {
-              response.data.businessCompanies.forEach((company: any) => {
+              response.data.businessCompanies?.data?.forEach((company: any) => {
                 company.owner = company.associatedUsers?.find(
                   (user: AssociatedUser) => user.userId === company.ownerId
                 );
@@ -142,7 +131,6 @@ export class AccountComponent implements OnInit, OnDestroy {
               if (response.data?.holdingCompany)
                 this.editHoldingProfileUrl = '/settings/edit-holding/'.concat(response.data?.holdingCompany?.id);
             this.getSelectedInterests();
-            this.updatePagination();
             this.isProfileLoaded = true;
             this.isLoading = false;
           }
@@ -154,13 +142,26 @@ export class AccountComponent implements OnInit, OnDestroy {
       });
   }
 
-  updatePagination(): void {
-    this.totalItems = this.userProfileData?.businessCompanies?.length || 0;
-    this.totalPages = Math.ceil(this.totalItems / this.itemsPerPage);
-    const startIndex = (this.currentPage - 1) * this.itemsPerPage;
-    const endIndex = Math.min(startIndex + this.itemsPerPage, this.totalItems);
-    this.paginatedCompanies = this.userProfileData?.businessCompanies?.slice(startIndex, endIndex) || [];
+  loadMore(): void {
+    if (this.hasMore && !this.isLoading) {
+      this.pageNumber++;
+      //this.isLoading = true;
+      this._userService
+        .getUserCompanies(storage.getUserId(), this.pageNumber, this.pageSize)
+        .pipe(takeUntil(this.destroy$))
+        .subscribe({
+          next: (response: CompanyResponse) => {
+            this.processCompanies(response, storage.getUserId());
+            this.isLoading = false;
+          },
+          error: (error) => {
+            console.error('Error loading more companies:', error);
+            this.isLoading = false;
+          },
+        });
+    }
   }
+
 
   getSelectedInterests(): void {
     this.selectedInterestIds = this.userProfileData
@@ -283,7 +284,7 @@ export class AccountComponent implements OnInit, OnDestroy {
       return false;
     }
 
-    const businessCompany = (this.userProfileData.businessCompanies || []).find(
+    const businessCompany = (this.userProfileData.businessCompanies?.data || []).find(
       company => company.id === companyId
     );
     if (businessCompany) {
@@ -317,5 +318,30 @@ export class AccountComponent implements OnInit, OnDestroy {
 
   editPosition() {
     this.editPositionState = true;
+  }
+
+  private processCompanies(businessCompanies: CompanyResponse | undefined, userId: string): void {
+    if (businessCompanies?.data) {
+      businessCompanies.data.forEach((company: any) => {
+        // Set owner
+        company.owner = company.associatedUsers?.find(
+          (user: AssociatedUser) => user.userId === company.ownerId
+        );
+        // Remove current user from associatedUsers
+        company.associatedUsers = company.associatedUsers?.filter(
+          (user: AssociatedUser) => user.userId !== userId
+        );
+        // Remove owner from associatedUsers if found
+        if (company.owner) {
+          company.associatedUsers = company.associatedUsers?.filter(
+            (user: AssociatedUser) => user.userId !== company.ownerId
+          );
+        }
+      });
+      this.userProfileData?.businessCompanies?.data.push(...businessCompanies.data);
+      this.pageNumber = businessCompanies.pageNumber;
+      this.totalRecords = businessCompanies.totalRecords;
+      this.hasMore = this.pageNumber < this.totalRecords;
+    }
   }
 }
