@@ -110,23 +110,7 @@ export class AccountComponent implements OnInit, OnDestroy {
         next: response => {
           if (response.success) {
             this.userProfileData = response.data;
-            if (response.data.businessCompanies) {
-              response.data.businessCompanies?.data?.forEach((company: any) => {
-                company.owner = company.associatedUsers?.find(
-                  (user: AssociatedUser) => user.userId === company.ownerId
-                );
-                // Remove current user from listing
-                company.associatedUsers = company.associatedUsers?.filter(
-                    (user: AssociatedUser) => user.userId !== userId
-                  );
-                // Remove owner from associatedUsers if found
-                if (company.owner) {
-                  company.associatedUsers = company.associatedUsers?.filter(
-                    (user: AssociatedUser) => user.userId !== company.ownerId
-                  );
-                }
-              });
-            }
+            this.processCompanies(response.data.businessCompanies, userId);
             if (response.data?.businessCompanies)
               if (response.data?.holdingCompany)
                 this.editHoldingProfileUrl = '/settings/edit-holding/'.concat(response.data?.holdingCompany?.id);
@@ -341,7 +325,7 @@ export class AccountComponent implements OnInit, OnDestroy {
       this.userProfileData?.businessCompanies?.data.push(...businessCompanies.data);
       this.pageNumber = businessCompanies.pageNumber;
       this.totalRecords = businessCompanies.totalRecords;
-      this.hasMore = this.pageNumber < this.totalRecords;
+      this.hasMore = this.pageNumber < this.totalRecords/this.pageSize;
     }
   }
 }
