@@ -1,5 +1,5 @@
 import { Interest, UserInterest } from './auth.interface';
-import { Company } from './company.interface';
+import { Company, CompanyResponse } from './company.interface';
 import { NetworkItem } from '@lib/interfaces';
 
 export interface User {
@@ -39,7 +39,7 @@ export interface UserProfileData {
   userInfo: UserProfile;
   userInterests: UserInterest[];
   interests: Interest[];
-  businessCompanies?: Company[]; // Replace `any` with the actual interface if available
+  businessCompanies?: CompanyResponse; // Replace `any` with the actual interface if available
   holdingCompany?: Company; // Replace `any` with the actual interface if available
 }
 export interface UserProfileResponse {
@@ -47,7 +47,6 @@ export interface UserProfileResponse {
   success: boolean;
   data: UserProfileData;
 }
-
 export type PlanType =
   | 'BusinessPartner'
   | 'Promentum'

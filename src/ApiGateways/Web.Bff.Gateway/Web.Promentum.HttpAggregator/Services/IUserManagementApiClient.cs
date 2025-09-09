@@ -6,8 +6,8 @@ namespace Web.Promentum.HttpAggregator.Services
 {
     public interface IUserManagementApiClient
     {
-        Task<ApiResponse<UserProfileCollection>> GetUserProfileAsync(string userId);
-        Task<ApiResponse<UserProfileCollection>> GetUserPublicProfileAsync(string currentUserId, string userId);
+        Task<ApiResponse<UserProfileCollection>> GetUserProfileAsync(string userId, int pageNumber, int pageSize);
+        Task<ApiResponse<UserProfileCollection>> GetUserPublicProfileAsync(string currentUserId, string userId, int pageNumber, int pageSize);
         Task<ApiResponse<UserProfileCollection>> GetSimpleUserProfileInfoAsync(string currentUserId, string userId);
         Task<ApiResponse<PagedResponse<AssociatedUserDto>>> GetCompanyAssociatedUsersAsync(
             string query,
@@ -17,5 +17,7 @@ namespace Web.Promentum.HttpAggregator.Services
             int pageSize,
             AssociatedUserType userType,
             SortbyOrder sortBy);
+
+        Task<PagedResponse<CompanyProfileData>> GetUserCompaniesAsync(string userId, int pageNumber, int pageSize);
     }
 }

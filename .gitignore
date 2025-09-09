@@ -363,7 +363,7 @@ MigrationBackup/
 
 # Fody - auto-generated XML schema
 FodyWeavers.xsd
-/src/Services/Resource/Resource.API/dist
+src/Services/Resource/Resource.API/dist
 .angular
 .DS_Store
 
@@ -395,3 +395,6 @@ src/Web Apps/WebSPA/Certificate/key.pem
 /src/Services/Resource/Resource.API/Certificate/localhost.cert.pfx
 /src/ApiGateways/Envoy/certs
 /src/Services/Resource/package-lock.json
+/src/Services/Resource/Resource.API/.vscode
+*.config
+/src/Services/Resource/Resource.API/package-lock.json

@@ -235,28 +235,47 @@ namespace UserManagement.Infrastructure.Services
                 throw new ApiException(ResponseMessages.ErrorGetCompany, 500);
             }
         }
-        public async Task<ApiResponse<List<CompanyResponse>>> GetUserCompaniesAsync(Guid userId)
+        public async Task<PagedResponse<CompanyResponse>> GetUserCompaniesAsync(Guid userId, int pageNumber, int pageSize)
         {
             try
             {
-                _logger.LogInformation($"Getting company with userId {userId}");
-                var results = await _context.Companies.Include(x => x.CompanyIndustries).ThenInclude(x => x.CompanyServices).Include(x => x.AssociatedUsers).Where(x => x.OwnerId == userId || x.AssociatedUsers.Any(x => x.UserId == userId && !x.IsDeleted)).ToListAsync();
-                if (results == null)
+                _logger.LogInformation("Retrieving companies for user {UserId}", userId);
+
+                // Validate pagination parameters
+                if (pageNumber < 1 || pageSize < 1)
                 {
-                    _logger.LogWarning($"Company with userID {userId} not found");
-                    throw new ApiException(ResponseMessages.ErrorCompanyNotFound, 404);
+                    _logger.LogWarning("Invalid pagination parameters: pageNumber={PageNumber}, pageSize={PageSize}", pageNumber, pageSize);
+                    throw new ApiException("Invalid pagination parameters", 400);
                 }
 
-                var response = _mapper.Map<List<CompanyResponse>>(results);
-                return new ApiResponse<List<CompanyResponse>>(true, ResponseMessages.CompanyGetSuccessfully, response);
+                // Define the query
+                var query = _context.Companies
+                    .AsNoTracking() // Improve performance by disabling change tracking
+                    .Include(x => x.CompanyIndustries)
+                    .ThenInclude(x => x.CompanyServices)
+                    .Include(x => x.AssociatedUsers)
+                    .Where(x => x.OwnerId == userId || x.AssociatedUsers.Any(u => u.UserId == userId && !u.IsDeleted)).OrderBy(x => x.Name);
+
+                // Execute queries sequentially
+                var totalRecordsCount = await query.CountAsync();
+                var companiesList = await query.Skip((pageNumber - 1) * pageSize).Take(pageSize).ToListAsync();
+
+                if (!companiesList.Any())
+                {
+                    _logger.LogInformation("No companies found for user {UserId}", userId);
+                    return new PagedResponse<CompanyResponse>([], pageNumber, pageSize, 0);
+                }
+
+                var companyResponses = _mapper.Map<List<CompanyResponse>>(companiesList);
+                return new PagedResponse<CompanyResponse>(companyResponses, pageNumber, pageSize, totalRecordsCount);
             }
-            catch (ApiException ex)
+            catch (ApiException)
             {
-                throw ex; // Already handled
+                throw; // Propagate ApiException as is
             }
             catch (Exception ex)
             {
-                _logger.LogError($"Error occurred while getting company with userId {userId}: {ex.Message}");
+                _logger.LogError(ex, "Failed to retrieve companies for user {UserId}", userId);
                 throw new ApiException(ResponseMessages.ErrorGetCompany, 500);
             }
         }

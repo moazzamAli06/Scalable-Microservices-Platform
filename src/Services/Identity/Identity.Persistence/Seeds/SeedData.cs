@@ -113,26 +113,26 @@ namespace Identity.Persistence.Seeds
                 });
             }
             // Seeding super admin
-            var result = await userManager.FindByNameAsync("promentum@yopmail.com");
-            if (result == null)
-            {
-                var superAdmin = new ApplicationUser()
-                {
-                    Id = Guid.NewGuid(),
-                    UserName = "promentum",
-                    Name = "promentum",
-                    Email = "promentum@yopmail.com",
-                    LockoutEnabled = false,
-                    PhoneNumber = "12345678",
-                    EmailConfirmed = true,
-                    CreateAt = DateTime.UtcNow,
-                    ModifiedAt  = DateTime.UtcNow,
-                    IsActive = true
-                };
+            //var result = await userManager.FindByNameAsync("promentum@yopmail.com");
+            //if (result == null)
+            //{
+            //    var superAdmin = new ApplicationUser()
+            //    {
+            //        Id = Guid.NewGuid(),
+            //        UserName = "promentum",
+            //        Name = "promentum",
+            //        Email = "promentum@yopmail.com",
+            //        LockoutEnabled = false,
+            //        PhoneNumber = "12345678",
+            //        EmailConfirmed = true,
+            //        CreateAt = DateTime.UtcNow,
+            //        ModifiedAt  = DateTime.UtcNow,
+            //        IsActive = true
+            //    };
 
-                var isUserCreated = await userManager.CreateAsync(superAdmin, "Pa$$w0rd");
-                await userManager.AddToRoleAsync(superAdmin, UserRoles.SuperAdmin);
-            }
+            //    var isUserCreated = await userManager.CreateAsync(superAdmin, "Pa$$w0rd");
+            //    await userManager.AddToRoleAsync(superAdmin, UserRoles.SuperAdmin);
+            //}
         }
 
     }
