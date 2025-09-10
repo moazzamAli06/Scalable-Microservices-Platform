@@ -6,6 +6,7 @@
         public Guid OwnerId { get; set; }
         public string? Email { get; set; }
         public string Name { get; set; }
+        public string? CvrNumber { get; set; }
         public string? ImageUrl { get; set; }
         public string? Position { get; set; }
         public string? PhoneNumber { get; set; }
