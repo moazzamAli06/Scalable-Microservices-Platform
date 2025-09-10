@@ -21,13 +21,14 @@
               class="mb-5 h-32 w-full rounded-full border-2 border-black/30 object-cover" />
             @if(!isPublicProfile){
             <div
-              class="absolute inset-0 flex h-32 content-end items-end justify-center rounded-full bg-gradient-to-t from-black to-50% p-4">
+              class="absolute inset-0 flex h-32 content-end items-end justify-center rounded-full bg-gradient-to-t  to-50% p-4" [ngClass]="
+                userProfileData.userInfo.profileImageVisibility != 2 ? 'from-black' : ''">
               @switch (userProfileData.userInfo.profileImageVisibility) { @case (0) {
               <span class="icon-[mdi--lock-outline] size-6 text-white"></span>
               } @case (1) {
               <span class="icon-[mingcute--group-3-line] size-8 text-white"></span>
               } @case(2) {
-              <span class="icon-[bi--globe-americas] size-6 text-white"></span>
+              <!-- <span class="icon-[bi--globe-americas] size-6 text-white"></span> -->
               } @default {
               <span class="icon-[mdi--eye-outline] size-6 text-white"></span>
               } }
