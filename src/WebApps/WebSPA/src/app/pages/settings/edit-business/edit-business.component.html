@@ -68,13 +68,35 @@
               [classes]="companyId ? 'bg-white cursor-not-allowed text-lightestGray' : 'bg-white text-lightest'"
               [disabled]="!!companyId"
               [placeholder]="'CVR'"
+              [maxlength]="8"
               (searchInput)="onSearchInput($event)"
             />
+            <!-- Error message for CVR validation -->
+            <div
+              *ngIf="
+                businessForm.get('cvr')?.hasError('pattern') &&
+                (businessForm.get('cvr')?.touched || businessForm.get('cvr')?.dirty)
+              "
+              class="error-message"
+            >
+              {{ 'formErrors.cvrMaxLength' | translate }}
+            </div>
+            <div
+              *ngIf="
+                businessForm.get('cvr')?.hasError('required') &&
+                (businessForm.get('cvr')?.touched || businessForm.get('cvr')?.dirty)
+              "
+              class="error-message"
+            >
+              {{ 'formErrors.required' | translate }}
+            </div>
           </div>
           <div class="flex w-full flex-col gap-4 text-left">
             <app-input
               [name]="'name'"
               formControlName="name"
+              [disabled]="!!companyId"
+              [class]="companyId ? 'bg-white cursor-not-allowed text-lightestGray' : 'bg-white text-lightest'"
               [label]="'profile.businessForm.companyName' | translate"
               [type]="'text'"
             ></app-input>
@@ -120,7 +142,13 @@
               <label for="float-label">{{ 'profile.businessForm.country' | translate }}</label>
             </p-floatLabel>
             <!-- Error message for validation -->
-            <div *ngIf="businessForm.get('country')?.invalid && (businessForm.get('country')?.touched || businessForm.get('country')?.dirty)" class="error-message">
+            <div
+              *ngIf="
+                businessForm.get('country')?.invalid &&
+                (businessForm.get('country')?.touched || businessForm.get('country')?.dirty)
+              "
+              class="error-message"
+            >
               {{ 'formErrors.required' | translate }}
             </div>
             <app-input
