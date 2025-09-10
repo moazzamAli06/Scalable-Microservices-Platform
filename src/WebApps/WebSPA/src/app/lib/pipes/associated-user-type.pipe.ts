@@ -18,7 +18,7 @@ export class AssociatedUserTypePipe implements PipeTransform {
       case AssociatedUserType.Contributor:
         return 'Contributor';
       default:
-        return 'Unknown';
+        return 'undisclosed';
     }
   }
 }
@@ -38,7 +38,7 @@ export class InvestmentStagePipe implements PipeTransform {
       case InvestmentStage.Turnaround:
         return 'Turnaround';
       default:
-        return 'Unknown';
+        return 'undisclosed';
     }
   }
 }
@@ -57,7 +57,7 @@ export class InvestmentSizePipe implements PipeTransform {
       case InvestmentSize.Below_1M:
         return 'Below $1M';
       default:
-        return 'Unknown';
+        return 'undisclosed';
     }
   }
 }
@@ -74,7 +74,7 @@ export class InvestmentPreferencePipe implements PipeTransform {
       case InvestmentPreference.Traditional_cases:
         return 'Traditional';
       default:
-        return 'Unknown';
+        return 'undisclosed';
     }
   }
 }

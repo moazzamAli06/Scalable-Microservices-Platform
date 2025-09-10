@@ -167,6 +167,10 @@ p-messages.p-element {
   @apply text-sm;
 }
 
+.p-multiselect-panel .p-multiselect-items .p-multiselect-item{
+  @apply whitespace-normal
+}
+
 .filters-multiselect .p-multiselect-filter {
   @apply rounded-md;
 }
