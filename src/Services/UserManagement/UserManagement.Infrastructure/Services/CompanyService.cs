@@ -84,7 +84,7 @@ namespace UserManagement.Infrastructure.Services
                     c.CvrNumber == searchTerm ||
                     //c.Description.ToLower().Contains(searchTerm) ||
                     //c.Address.ToLower().Contains(searchTerm) ||
-                    c.City.ToLower().Contains(searchTerm) ||
+                    //c.City.ToLower().Contains(searchTerm) ||
                     c.Country.ToLower().Contains(searchTerm));
             }
 
