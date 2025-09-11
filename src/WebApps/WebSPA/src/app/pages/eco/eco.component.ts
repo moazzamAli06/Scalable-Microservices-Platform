@@ -1,6 +1,7 @@
 import { CommonModule } from '@angular/common';
 import { Component, OnDestroy, OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import { ButtonComponent } from '@lib/components/shared/button/button.component';
 import { CardComponent } from '@lib/components/shared/card/card.component';
 import { PaginationComponent } from '@lib/components/shared/pagination/pagination.component';
@@ -35,7 +36,8 @@ import { debounceTime, distinctUntilChanged, forkJoin, of, Subject, switchMap, t
     PaginationComponent,
     InvestmentPreferencePipe,
     InvestmentSizePipe,
-    InvestmentStagePipe,    
+    InvestmentStagePipe,
+    RouterModule  
   ],
   templateUrl: './eco.component.html',
   styleUrl: './eco.component.css',
