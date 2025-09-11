@@ -9,7 +9,7 @@
       </p>
       <app-button
        class="rounded-md bg-white px-6 py-2 text-md font-semibold text-primary"
-       [url]="'/auth/signup'"
+       [url]="'/auth/signup?plan=entrepreneur-free'"
        [text]="'Join now'"
        /> 
     </div>
@@ -183,7 +183,7 @@
                 <app-button
                   [class]="'py-1.5 px-4 font-semibold text-sm rounded-md text-primary border border-primary'"
                   [text]="'Join'"
-                  [url]="'/auth/signup'"
+                  [url]="'/auth/signup?plan=entrepreneur-free'"
                 >
                   {{ 'ecosystem.join' | translate }}
                 </app-button>
@@ -201,7 +201,7 @@
               <p class="text-gray-600 mb-4 text-sm">Sign up to create your company profile</p>
               <app-button
                 [class]="'py-2 px-4 font-semibold text-sm rounded-lg btn-primary'"
-                [url]="'/auth/signup'"
+                [url]="'/auth/signup?plan=entrepreneur-free'"
                 [text]="'Sign up'"
                 [dataCy]="'eco-signup-button'"
               />
