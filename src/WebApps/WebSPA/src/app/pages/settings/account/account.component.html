@@ -214,7 +214,7 @@
                 {{ 'setting.account.edit' | translate }}
               </a>
               }@else{
-              <a href="#" class="float-right mb-2 text-sm text-red" (click)="openLeaveConfirmation($event)">
+              <a href="#" class="float-right mb-2 text-sm text-red" (click)="openLeaveConfirmation($event, company.id)">
                 {{ 'setting.account.leaveCompany' | translate }}
               </a>
 
