@@ -56,7 +56,7 @@ namespace Network.Infrastructure.Services
                             .Include(x => x.SentInvitationRequests)
                             .Include(x => x.ReceivedInvitationRequests)
                             .Where(u => (u.Name.ToLower().Contains(lowerQuery) ||
-                                          u.Email.ToLower().Contains(lowerQuery)) &&
+                                          u.Email == lowerQuery) &&
                                           u.Id != userId &&
                                           !u.IsDeleted);
                     }
