@@ -98,7 +98,12 @@
                   <div class="flex flex-col capitalize">
                     <h6 class="m-0 text-sm font-semibold">
                       <a [routerLink]="['/settings/edit-business', item?.id]">
-                        {{ item.name }} - {{item.cvrNumber}}
+                        <div class="flex flex-col capitalize">
+                    <h6 class="m-0 text-sm font-semibold">
+                      {{ item.name }}
+                    </h6>
+                    <div class="text-xs font-medium">{{item.cvrNumber}}</div>
+                  </div>
                       </a>
                     </h6>
                   </div>
@@ -112,8 +117,9 @@
                   </span>
                   <div class="flex flex-col capitalize">
                     <h6 class="m-0 text-sm font-semibold">
-                      {{ item.name }} - {{item.cvrNumber}}
+                      {{ item.name }}
                     </h6>
+                    <div class="text-xs font-medium">{{item.cvrNumber}}</div>
                   </div>
                   }
                 </div>
