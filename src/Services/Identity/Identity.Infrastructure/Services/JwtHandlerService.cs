@@ -1,7 +1,6 @@
 ﻿using Identity.Application.Common.Contracts;
 using Identity.Application.Common.Models;
 using Identity.Domain.Entities;
-using Identity.Domain.Settings;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Options;

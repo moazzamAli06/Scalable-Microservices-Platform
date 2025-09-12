@@ -30,66 +30,42 @@ namespace Notification.API
         {
             // Register MVC services
             services.AddControllers();
-            // Configuring and registering appSettings.json
-            services.RegisterAppSettings(Configuration);
-            // Configuring database
-            services.ConfigureDatabase(Configuration);
 
-            // Configuring Authentication
-            services.ConfigureAuthentication(Configuration);
+            // Configure standard microservice settings using shared configuration
+            services.AddStandardMicroserviceConfiguration<Notification.Persistence.NotificationDbContext>(
+                Configuration,
+                Environment,
+                new MicroserviceConfigurationOptions
+                {
+                    SwaggerTitle = "Notification Backend API",
+                    SwaggerDescription = "The Notification Microservice HTTP API. This is a Data-Driven/CRUD microservice",
+                    AutoMapperAssemblies = new[] { typeof(AutoMapperProfile).Assembly },
+                    IncludeMailSettings = true,
+                    ConfigureSignalR = true,
+                    ConfigureAuthentication = true,
+                    ConfigureAuthorization = true,
+                    SignalRChannelPrefix = "SignalR",
+                    IncludeJwtSettings = true
+                });
 
-            // Configuring Authorization
-            services.ConfigureAuthorization(Configuration);
-
-            // Configuring Redis Server
-            services.ConfigureRedisCache(Environment, Configuration);
-
-            // Configuring CORS policies
-            services.ConfigureCorsPolicy(Environment, "AllowSpecificOrigins");
-
-            services.AddEventBus(Configuration);
-
+            // Service-specific configurations
             services.AddIntegrationServices(Configuration);
-            
+
+            // Register NotificationHub for SignalR
+            services.RegisterSignalRHub<Notification.Infrastructure.Services.NotificationHub>();
+
             // Seeding data
             services.CheckAndSeedData(Program.IsStartedWithMain);
-
-            // Configuring API version
-            services.ConfigureVersion(ApiVersion.Default, true);
-
-            // Configuring Auto mapper
-            services.ConfigureAutoMapper(typeof(AutoMapperProfile));
-
-            // Configuring MediatR
-            //services.AddAndConfigureMediatR();
-
-            // Configuring Health check
-            services.ConfigureHealthCheckService(Configuration);
 
             // Configuring services
             services.ConfigureService();
 
-            // Configuring Services
-            //services.ConfigureGrpc(Configuration);
-
             // Configuring HTTP context
             services.AddHttpContextAccessor();
 
-            // Configuring SignalR
-            //services.AddSignalR(Environment, Configuration);
-
-            //services.AddGrpc();
-            // Configuring Cache
-            //services.ConfigureCacheLayer(Environment, Configuration);
-
-            services.AddSwaggerGen(c =>
-            {
-                c.SwaggerDoc("v1", new OpenApiInfo { Title = "Notificaiton Backend.API", Version = "v1" });
-            });
-
-            //// Adding Exception filter
+            // Adding Exception filter using shared base class
             services.AddControllersWithViews(options =>
-                options.Filters.Add<ApiExceptionFilterAttribute>());
+                options.Filters.Add<NotificationApiExceptionFilterAttribute>());
         }
 
         public void Configure(IApplicationBuilder app)

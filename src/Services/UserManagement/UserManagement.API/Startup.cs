@@ -33,38 +33,27 @@ namespace UserManagement.API
         {
             // Register MVC services
             services.AddControllers();
-            // Configuring and registering appSettings.json
-            services.RegisterAppSettings(Configuration);
-            // Configuring database
-            services.ConfigureDatabase(Configuration);
-            // Configuring Redis Server
-            services.ConfigureRedisCache(Environment, Configuration);
-            // Configuring Authentication
-            services.ConfigureAuthentication(Configuration);
 
-            // Configuring Authorization
-            services.ConfigureAuthorization(Configuration);
+            // Configure standard microservice settings using shared configuration
+            services.AddStandardMicroserviceConfiguration<UserManagement.Persistence.UserManagementDbContext>(
+                Configuration,
+                Environment,
+                new MicroserviceConfigurationOptions
+                {
+                    SwaggerTitle = "UserManagement Backend API",
+                    SwaggerDescription = "The UserManagement Microservice HTTP API. This is a Data-Driven/CRUD microservice",
+                    AutoMapperAssemblies = new[] { typeof(AutoMapperProfile).Assembly },
+                    ConfigureAuthentication = true,
+                    ConfigureAuthorization = true,
+                    ConfigureRedisCache = true,
+                    IncludeJwtSettings = true
+                });
 
-            // Configuring CORS policies
-            services.ConfigureCorsPolicy(Environment, "AllowSpecificOrigins");
-
-            services.AddEventBus(Configuration);
-
+            // Service-specific configurations
             services.AddIntegrationServices(Configuration);
+            
             // Seeding data
             services.CheckAndSeedData(Program.IsStartedWithMain);
-
-            // Configuring API version
-            services.ConfigureVersion(ApiVersion.Default, true);
-
-            // Configuring Auto mapper
-            services.ConfigureAutoMapper(typeof(AutoMapperProfile));
-
-            // Configuring MediatR
-            //services.AddAndConfigureMediatR();
-
-            // Configuring Health check
-            services.ConfigureHealthCheckService(Configuration);
 
             // Configuring services
             services.ConfigureService();
@@ -72,20 +61,11 @@ namespace UserManagement.API
             // Configuring HTTP context
             services.AddHttpContextAccessor();
 
-            //services.AddGrpc();
-            // Configuring Cache
-            //services.ConfigureCacheLayer(Environment, Configuration);
-
             services.AddHostedService<CacheUserStartupService>();
 
-            services.AddSwaggerGen(c =>
-            {
-                c.SwaggerDoc("v1", new OpenApiInfo { Title = "UserManagement Backend.API", Version = "v1" });
-            });
-
-            //// Adding Exception filter
+            // Adding Exception filter using shared base class
             services.AddControllersWithViews(options =>
-                options.Filters.Add<ApiExceptionFilterAttribute>());
+                options.Filters.Add<UserManagementApiExceptionFilterAttribute>());
         }
 
         public void Configure(IApplicationBuilder app)

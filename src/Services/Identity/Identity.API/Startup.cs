@@ -30,73 +30,39 @@ namespace Identity.API
 
         public void ConfigureServices(IServiceCollection services)
         {
-            // Configuring and registering appSettings.json
-            services.RegisterAppSettings(Configuration);
+            // Configure standard microservice settings using shared configuration
+            services.AddStandardMicroserviceConfiguration<Identity.Persistence.ApplicationDbContext>(
+                Configuration,
+                Environment,
+                new MicroserviceConfigurationOptions
+                {
+                    SwaggerTitle = "Promentum - Auth HTTP API",
+                    SwaggerDescription = "The centralized Microservice HTTP API. This is a Data-Driven/CRUD microservice",
+                    AutoMapperAssemblies = new[] { typeof(AutoMapperProfile).Assembly },
+                    IncludeJwtSettings = true
+                });
 
-            // Configuring database
-            services.ConfigureDatabase(Configuration);
-
-            // Configuring Identity server
+            // Identity-specific configurations
             services.ConfigureIdentityServer(Environment, Configuration);
-
-            // Configuring Authentication
-            services.ConfigureAuthentication(Configuration);
-
-            // Configuring Authorization
-            services.ConfigureAuthorization(Configuration);
-
-            // Configuring Redis Server
-            services.ConfigureRedisCache(Environment, Configuration);
-
-            // Configuring CORS policies
-            services.ConfigureCorsPolicy(Environment, "AllowSpecificOrigins");
-
+            
             // Seeding data
             services.CheckAndSeedData(Program.IsStartedWithMain);
 
-            // Configuring API version
-            services.ConfigureVersion(ApiVersion.Default, true);
-
-            // Configuring Auto mapper
-            services.ConfigureAutoMapper(typeof(AutoMapperProfile));
-
-            services.AddEventBus(Configuration);
-            
             // Configuring Integration Services
             services.AddIntegrationServices(Configuration);
 
-            // Configuring MediatR
-            //services.AddAndConfigureMediatR();
-
-            // Configuring Health check
-            services.ConfigureHealthCheckService(Configuration);
+            // Register Identity-specific EventBus handlers
+            services.AddTransient<UpdateUserNameIntegrationEventHandler>();
 
             // Configuring services
             services.ConfigureService();
 
-            // Configuring Services
-            //services.ConfigureGrpc(Configuration);
-
             // Configuring HTTP context
             services.AddHttpContextAccessor();
 
-            //services.AddGrpc();
-            // Configuring Cache
-            //services.ConfigureCacheLayer(Environment, Configuration);
-
-            services.AddSwaggerGen(c =>
-            {
-                c.SwaggerDoc("v1", new OpenApiInfo
-                {
-                    Title = "Promentum - Auth HTTP API",
-                    Version = "v1",
-                    Description = "The centralized Microservice HTTP API. This is a Data-Driven/CRUD microservice"
-                });
-            });
-
-            // Adding Exception filter
+            // Adding Exception filter using shared base class
             services.AddControllersWithViews(options =>
-                options.Filters.Add<ApiExceptionFilterAttribute>());
+                options.Filters.Add<IdentityApiExceptionFilterAttribute>());
         }
 
         public void Configure(IApplicationBuilder app)

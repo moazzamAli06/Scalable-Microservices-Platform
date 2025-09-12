@@ -29,68 +29,41 @@ namespace Network.API
         {
             // Register MVC services
             services.AddControllers();
-            // Configuring and registering appSettings.json
-            services.RegisterAppSettings(Configuration);
-            // Configuring database
-            services.ConfigureDatabase(Configuration);
 
-            // Configuring Authentication
-            services.ConfigureAuthentication(Configuration);
+            // Configure standard microservice settings using shared configuration
+            services.AddStandardMicroserviceConfiguration<Network.Persistence.NetworkDbContext>(
+                Configuration,
+                Environment,
+                new MicroserviceConfigurationOptions
+                {
+                    SwaggerTitle = "Network Backend API",
+                    SwaggerDescription = "The Network Microservice HTTP API. This is a Data-Driven/CRUD microservice",
+                    AutoMapperAssemblies = new[] { typeof(AutoMapperProfile).Assembly },
+                    ConfigureSignalR = true,
+                    SignalRChannelPrefix = "SignalR",
+                    ConfigureAuthentication = true,
+                    ConfigureAuthorization = true,
+                    IncludeJwtSettings = true
+                });
 
-            // Configuring Authorization
-            services.ConfigureAuthorization(Configuration);
-
-            // Configuring Redis Server
-            services.ConfigureRedisCache(Environment, Configuration);
-
-            // Configuring CORS policies
-            services.ConfigureCorsPolicy(Environment, "AllowSpecificOrigins");
-
-            services.AddEventBus(Configuration);
-
+            // Service-specific configurations
             services.AddIntegrationServices(Configuration);
-            // Seeding data
-            //services.CheckAndSeedData(Program.IsStartedWithMain);
-
-            // Configuring API version
-            services.ConfigureVersion(ApiVersion.Default, true);
-
-            // Configuring Auto mapper
-            services.ConfigureAutoMapper(typeof(AutoMapperProfile));
-
-            // Configuring MediatR
-            //services.AddAndConfigureMediatR();
-
+            
+            // Register NetworkHub for SignalR
+            services.RegisterSignalRHub<Network.Infrastructure.Services.NetworkHub>();
+            
             // Seeding data
             services.CheckAndSeedData(Program.IsStartedWithMain);
-
-            // Configuring Health check
-            services.ConfigureHealthCheckService(Configuration);
 
             // Configuring services
             services.ConfigureService();
 
-            // Configuring Services
-            //services.ConfigureGrpc(Configuration);
-
             // Configuring HTTP context
             services.AddHttpContextAccessor();
 
-            // Configuring SignalR
-            //services.AddSignalR(Environment, Configuration);
-
-            //services.AddGrpc();
-            // Configuring Cache
-            //services.ConfigureCacheLayer(Environment, Configuration);
-
-            services.AddSwaggerGen(c =>
-            {
-                c.SwaggerDoc("v1", new OpenApiInfo { Title = "Network Backend.API", Version = "v1" });
-            });
-
-            //// Adding Exception filter
+            // Adding Exception filter using shared base class
             services.AddControllersWithViews(options =>
-                options.Filters.Add<ApiExceptionFilterAttribute>());
+                options.Filters.Add<NetworkApiExceptionFilterAttribute>());
         }
 
         public void Configure(IApplicationBuilder app)
