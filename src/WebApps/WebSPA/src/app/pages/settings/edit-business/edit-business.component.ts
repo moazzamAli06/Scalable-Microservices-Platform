@@ -469,6 +469,7 @@ export class EditBusinessComponent implements OnInit, OnDestroy {
       },
       { emitEvent: false }
     );
+    if(data?.id) this.companyId = data?.id;
     if (data?.companyIndustries) this.setSelectedCompanyIndustries(data?.companyIndustries);
     if (data?.companyCategories) this.setSelectedCompanyCategories(data?.companyCategories);
     this.companyProfileImage = data.imageUrl ?? '';

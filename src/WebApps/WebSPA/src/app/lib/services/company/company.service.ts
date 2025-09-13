@@ -109,6 +109,10 @@ export class CompanyService {
   RemoveCompany(companyId: string): Observable<ApiResponse<boolean>> {
     return this.http.delete<ApiResponse<boolean>>(`${environment.API_BASE_URL}/us/company/${companyId}`);
   }
+
+  claimCompany(companyId: string): Observable<ApiResponse<boolean>> {
+    return this.http.post<ApiResponse<boolean>>(`${environment.API_BASE_URL}/us/company/${companyId}/claim`, {});
+  }
   getCompanyAssociatedUsers(filter: ManageCompanyAssociatedUserFilter): Observable<ApiResponse<AssociatedUserResponse>> {
 
     let params = new HttpParams();
