@@ -93,7 +93,7 @@ export class EditBusinessComponent implements OnInit, OnDestroy {
     private translate: TranslateService
   ) {
     this.businessForm = this._fb.group({
-      name: ['', [Validators.maxLength(200)]],
+      name: ['', [Validators.required, Validators.maxLength(200)]], // required validator
       email: ['', [formValidations.strictEmailValidator]],
       phoneNumber: ['', [Validators.maxLength(13)]],
       cvrNumber: ['', [Validators.required, Validators.maxLength(8), Validators.minLength(8)]],
@@ -151,17 +151,17 @@ export class EditBusinessComponent implements OnInit, OnDestroy {
       )
       .subscribe(response => {
         if (response) {
-          this.businessForm.patchValue(
-            {
-              ...response.data,
-              cvrNumber: response.data.cvrNumber || this.businessForm.get('cvrNumber')?.value,
-              country: countries.find(x => x.code === response.data.country) ?? null,
-              investmentStage: response.data.investmentStage || '',
-              investmentSize: response.data.investmentSize || '',
-              investmentPreference: response.data.investmentPreference || '',
-            },
-            { emitEvent: false }
-          );
+          const patchData: any = {
+            cvrNumber: response.data.cvrNumber || this.businessForm.get('cvrNumber')?.value,
+            country: countries.find(x => x.code === response.data.country) ?? null,
+            investmentStage: response.data.investmentStage || '',
+            investmentSize: response.data.investmentSize || '',
+            investmentPreference: response.data.investmentPreference || '',
+          };
+          if (response.data.name && response.data.name.trim()) {
+            patchData.name = response.data.name;
+          }
+          this.businessForm.patchValue(patchData, { emitEvent: false });
           if (response?.data?.companyIndustries) this.setSelectedCompanyIndustries(response?.data?.companyIndustries);
           if (response?.data?.companyCategories) this.setSelectedCompanyCategories(response?.data?.companyCategories);
           this.companyProfileImage = response.data.imageUrl;
@@ -178,20 +178,20 @@ export class EditBusinessComponent implements OnInit, OnDestroy {
       return;
     }
     const formData = {
-      ...this.businessForm.value,
+      ...this.businessForm.getRawValue(), // Use getRawValue to include disabled fields
       id: this.companyId,
-      name: this.businessForm.value.name ? this.businessForm.value.name.trim() : '',
-      address: this.businessForm.value.address ? this.businessForm.value.address.trim() : '',
-      city: this.businessForm.value.city ? this.businessForm.value.city.trim() : '',
+      name: this.businessForm.getRawValue().name ? this.businessForm.getRawValue().name.trim() : '', // Ensure name is included
+      address: this.businessForm.getRawValue().address ? this.businessForm.getRawValue().address.trim() : '',
+      city: this.businessForm.getRawValue().city ? this.businessForm.getRawValue().city.trim() : '',
       companyType: 1,
-      country: this.businessForm.value.country.code,
+      country: this.businessForm.getRawValue().country.code,
       imageUrl: this.companyProfileImage,
       userId: storage.getUserId(),
       companyIndustries: this.getSelectedCompanyIndustries(),
       companyCategories: this.getSelectedCompanyCategories(),
-      investmentStage: this.businessForm.value.investmentStage ? this.businessForm.value.investmentStage : null,
-      investmentSize: this.businessForm.value.investmentSize ? this.businessForm.value.investmentSize : null,
-      investmentPreference: this.businessForm.value.investmentPreference ? this.businessForm.value.investmentPreference : null,
+      investmentStage: this.businessForm.getRawValue().investmentStage ? this.businessForm.getRawValue().investmentStage : null,
+      investmentSize: this.businessForm.getRawValue().investmentSize ? this.businessForm.getRawValue().investmentSize : null,
+      investmentPreference: this.businessForm.getRawValue().investmentPreference ? this.businessForm.getRawValue().investmentPreference : null,
     };
     if (this.companyId) {
       this._companyService
@@ -457,18 +457,18 @@ export class EditBusinessComponent implements OnInit, OnDestroy {
     this.isLoading = false;
     if (!response?.data) {
       const cvrValue = this.businessForm.get('cvrNumber')?.value;
-      this.businessForm.reset({ cvrNumber: cvrValue }, { emitEvent: false });
+      this.businessForm.patchValue({ cvrNumber: cvrValue }, { emitEvent: false });
       return;
     }
     const { data } = response;
-    this.businessForm.patchValue(
-      {
-        ...data,
-        cvrNumber: data.cvrNumber || this.businessForm.get('cvrNumber')?.value,
-        country: countries.find(x => x.code === data.country) ?? null,
-      },
-      { emitEvent: false }
-    );
+    const patchData: any = {
+      cvrNumber: data.cvrNumber || this.businessForm.get('cvrNumber')?.value,
+      country: countries.find(x => x.code === data.country) ?? null,
+    };
+    if (data.name && data.name.trim()) {
+      patchData.name = data.name;
+    }
+    this.businessForm.patchValue(patchData, { emitEvent: false });
     if (data?.companyIndustries) this.setSelectedCompanyIndustries(data?.companyIndustries);
     if (data?.companyCategories) this.setSelectedCompanyCategories(data?.companyCategories);
     this.companyProfileImage = data.imageUrl ?? '';
