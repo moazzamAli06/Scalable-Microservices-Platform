@@ -40,7 +40,7 @@ export class NewAssignedUserComponent implements OnInit, OnDestroy {
     });
 
     this._networkService
-      .getAdvisorUncontectedEntrepreneurs(storage.getUserId())
+      .getAdvisorUncontectedEntrepreneurs()
       .pipe(takeUntil(this.destroy$))
       .subscribe(response => {
         if (response.success) {

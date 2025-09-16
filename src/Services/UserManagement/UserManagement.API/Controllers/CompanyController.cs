@@ -121,54 +121,108 @@ namespace UserManagement.API.Controllers
 
             return Ok(result);
         }
+        //[HttpGet("{id:guid}")]
+        //public async Task<IActionResult> GetCompany(Guid id)
+        //{
+        //    _logger.LogInformation("API call: GetCompany with ID: {CompanyId}", id);
+
+        //    var result = await _companyService.GetCompanyByIdAsync(id);
+
+        //    if (!result.Success)
+        //    {
+        //        _logger.LogWarning("GetCompany failed for ID: {CompanyId}, Reason: {Reason}", id, result.Message);
+        //        return NotFound(result.Message);
+        //    }
+
+        //    return Ok(result);
+        //}
+
+        /// <summary>
+        /// Retrieves a company by its unique identifier
+        /// </summary>
+        /// <param name="id">The unique identifier of the company</param>
+        /// <returns>Returns company details including claim status</returns>
+        /// <response code="200">Company retrieved successfully</response>
+        /// <response code="401">User not authenticated</response>
+        /// <response code="404">Company not found</response>
+        /// <response code="500">Internal server error</response>
         [HttpGet("{id:guid}")]
+        [SwaggerOperation(Summary = "Get company by ID", Description = "Retrieves company details for the authenticated user")]
+        [ProducesResponseType(typeof(ApiResponse<CompanyResponse>), StatusCodes.Status200OK)]
+        [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+        [ProducesResponseType(StatusCodes.Status404NotFound)]
+        [ProducesResponseType(StatusCodes.Status500InternalServerError)]
         public async Task<IActionResult> GetCompany(Guid id)
         {
-            _logger.LogInformation("API call: GetCompany with ID: {CompanyId}", id);
-
-            var result = await _companyService.GetCompanyByIdAsync(id);
-
-            if (!result.Success)
+            try
             {
-                _logger.LogWarning("GetCompany failed for ID: {CompanyId}, Reason: {Reason}", id, result.Message);
-                return NotFound(result.Message);
+                var userIdClaim = User.Claims.FirstOrDefault(x => x.Type == ClaimTypes.NameIdentifier);
+                if (userIdClaim == null || !Guid.TryParse(userIdClaim.Value, out var userId))
+                {
+                    _logger.LogWarning("API call: GetCompany failed - User ID not found in claims");
+                    return Unauthorized("User ID not found");
+                }
+
+                _logger.LogInformation("API call: GetCompany with ID: {CompanyId}, UserId: {UserId}", id, userId);
+
+                var result = await _companyService.GetCompanyByIdAsync(id);
+                var claim = await _companyClaimRequestService.GetClaimRequestAsync(id, userId);
+
+                result.Data.IsCompanyAlreadyClaimedByUser = claim != null ? true : false;
+                if (!result.Success)
+                {
+                    _logger.LogWarning("GetCompany failed for ID: {CompanyId}, Reason: {Reason}", id, result.Message);
+                    return NotFound(result.Message);
+                }
+
+                return Ok(result);
             }
-
-            return Ok(result);
-        }
-
-        [HttpGet("{id:guid}/userId/{userId:guid}")]
-        public async Task<IActionResult> GetCompany(Guid id, Guid userId)
-        {
-            _logger.LogInformation("API call: GetCompany with ID: {CompanyId}", id);
-
-            var result = await _companyService.GetCompanyByIdAsync(id);
-            var claim = await _companyClaimRequestService.GetClaimRequestAsync(id, userId);
-
-            result.Data.IsCompanyAlreadyClaimedByUser = claim != null ? true : false;
-            if (!result.Success)
+            catch (Exception ex)
             {
-                _logger.LogWarning("GetCompany failed for ID: {CompanyId}, Reason: {Reason}", id, result.Message);
-                return NotFound(result.Message);
+                _logger.LogError("API call: GetCompany failed for ID: {CompanyId}, Error: {Error}", id, ex.Message);
+                return StatusCode(500, "An error occurred while retrieving the company");
             }
-
-            return Ok(result);
         }
 
-        [HttpGet("/api/user/{userId:guid}/company")]
-        public async Task<IActionResult> GetUserCompanies(Guid userId, int pageNumber = 1, int pageSize = 20)
+        [HttpGet("/api/user/companies")]
+        public async Task<IActionResult> GetUserCompanies(int pageNumber = 1, int pageSize = 20)
         {
-            _logger.LogInformation("API call: GetCompany with userID:", userId);
+            try
+            {
+                var userIdClaim = User.Claims.FirstOrDefault(x => x.Type == ClaimTypes.NameIdentifier);
+                if (userIdClaim == null || !Guid.TryParse(userIdClaim.Value, out var userId))
+                {
+                    _logger.LogWarning("API call: GetUserCompanies failed - User ID not found in claims");
+                    return Unauthorized("User ID not found");
+                }
 
-            var result = await _companyService.GetUserCompaniesAsync(userId, pageNumber, pageSize);
+                _logger.LogInformation("API call: GetUserCompanies with userID: {UserId}", userId);
 
-            return Ok(result);
+                var result = await _companyService.GetUserCompaniesAsync(userId, pageNumber, pageSize);
+
+                return Ok(result);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError("API call: GetUserCompanies failed, Error: {Error}", ex.Message);
+                return StatusCode(500, "An error occurred while retrieving user companies");
+            }
         }
 
+        /// <summary>
+        /// Claims a company for the authenticated user
+        /// </summary>
+        /// <param name="companyId">The unique identifier of the company to claim</param>
+        /// <returns>Returns success status and message</returns>
+        /// <response code="200">Company claim request submitted successfully</response>
+        /// <response code="400">Invalid request or company already claimed</response>
+        /// <response code="401">User not authenticated</response>
+        /// <response code="404">Company not found</response>
         [HttpPost("{companyId}/claim")]
         [SwaggerOperation(Summary = "Claim a company", Description = "Creates a claim request for a company")]
         [ProducesResponseType(typeof(ApiResponse<bool>), StatusCodes.Status200OK)]
         [ProducesResponseType(StatusCodes.Status400BadRequest)]
+        [ProducesResponseType(StatusCodes.Status401Unauthorized)]
         [ProducesResponseType(StatusCodes.Status404NotFound)]
         public async Task<IActionResult> ClaimCompany(Guid companyId)
         {

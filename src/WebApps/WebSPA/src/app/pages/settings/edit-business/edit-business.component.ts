@@ -145,7 +145,7 @@ export class EditBusinessComponent implements OnInit, OnDestroy {
             a.name.localeCompare(b.name)
           );
           return this.companyId
-            ? this._companyService.getCompany(this.companyId, storage.getUserId())
+            ? this._companyService.getCompany(this.companyId)
             : of(null);
         })
       )

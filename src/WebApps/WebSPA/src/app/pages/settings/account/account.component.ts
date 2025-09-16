@@ -156,7 +156,7 @@ export class AccountComponent implements OnInit, OnDestroy {
 
   onSelectedInterests(interestsIds: string[]): void {
     this._userService
-      .saveUserInterests(storage.getUserId(), interestsIds)
+      .saveUserInterests(interestsIds)
       .pipe(takeUntil(this.destroy$))
       .subscribe(response => {
         if (response.success) {

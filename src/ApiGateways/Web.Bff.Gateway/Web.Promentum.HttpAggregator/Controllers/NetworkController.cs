@@ -5,6 +5,7 @@ using Web.Promentum.HttpAggregator.Models;
 using Web.Promentum.HttpAggregator.Models.Enum;
 using Web.Promentum.HttpAggregator.Services;
 using Promentum.Shared.utility;
+using System.Security.Claims;
 
 namespace Web.Promentum.HttpAggregator.Controllers
 {
@@ -20,18 +21,18 @@ namespace Web.Promentum.HttpAggregator.Controllers
             this._networkApiClient = networkApiClient;
         }
 
-        [Route("{userId:guid}")]
         [HttpGet]
         [ProducesResponseType((int)HttpStatusCode.BadRequest)]
         [ProducesResponseType(typeof(ApiResponse<PagedResponse<UserProfileData>>), (int)HttpStatusCode.OK)]
-        public async Task<IActionResult> GetUserNetowrkAsync(Guid userId, string? query, int? pageNumber = 1, int? pageSize = 10, SortbyOrder orderType = SortbyOrder.AlphabeticAsc, SearchType searchType = SearchType.community)
+        public async Task<IActionResult> GetUserNetowrkAsync(string? query, int? pageNumber = 1, int? pageSize = 10, SortbyOrder orderType = SortbyOrder.AlphabeticAsc, SearchType searchType = SearchType.community)
         {
-            if (string.IsNullOrWhiteSpace(userId.ToString()))
+            var userId = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+            if (string.IsNullOrWhiteSpace(userId))
             {
-                return BadRequest("Need a valid userId");
+                return BadRequest("User not authenticated");
             }
             // Get the basket data and build a order draft based on it
-            var networkCollection = await _networkApiClient.GetNetworkBasedOnQueryAsync(userId.ToString(), query, pageNumber, pageSize, orderType, searchType);
+            var networkCollection = await _networkApiClient.GetNetworkBasedOnQueryAsync(userId, query, pageNumber, pageSize, orderType, searchType);
 
             if (networkCollection == null)
             {
@@ -41,18 +42,19 @@ namespace Web.Promentum.HttpAggregator.Controllers
             return Ok(networkCollection);
         }
 
-        [Route("{userId:guid}/connectedUsers")]
+        [Route("connectedUsers")]
         [HttpGet]
         [ProducesResponseType((int)HttpStatusCode.BadRequest)]
         [ProducesResponseType(typeof(ApiResponse<PagedResponse<UserProfileData>>), (int)HttpStatusCode.OK)]
-        public async Task<IActionResult> GetConnectedUsersAsync(Guid userId, string? query, int? pageNumber = 1, int? pageSize = 10)
+        public async Task<IActionResult> GetConnectedUsersAsync(string? query, int? pageNumber = 1, int? pageSize = 10)
         {
-            if (string.IsNullOrWhiteSpace(userId.ToString()))
+            var userId = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+            if (string.IsNullOrWhiteSpace(userId))
             {
-                return BadRequest("Need a valid userId");
+                return BadRequest("User not authenticated");
             }
             // Get the basket data and build a order draft based on it
-            var networkCollection = await _networkApiClient.GetConnectedUsersAsync(userId.ToString(), query, pageNumber, pageSize);
+            var networkCollection = await _networkApiClient.GetConnectedUsersAsync(userId, query, pageNumber, pageSize);
 
             if (networkCollection == null)
             {
@@ -62,18 +64,19 @@ namespace Web.Promentum.HttpAggregator.Controllers
             return Ok(networkCollection);
         }
 
-        [Route("{userId:guid}/unconnectedUsers")]
+        [Route("unconnectedUsers")]
         [HttpGet]
         [ProducesResponseType((int)HttpStatusCode.BadRequest)]
         [ProducesResponseType(typeof(ApiResponse<IEnumerable<UserDto>>), (int)HttpStatusCode.OK)]
-        public async Task<IActionResult> GetUnConnectedUsersAsync(Guid userId, int? pageNumber = 1, int? pageSize = 2)
+        public async Task<IActionResult> GetUnConnectedUsersAsync(int? pageNumber = 1, int? pageSize = 2)
         {
-            if (string.IsNullOrWhiteSpace(userId.ToString()))
+            var userId = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+            if (string.IsNullOrWhiteSpace(userId))
             {
-                return BadRequest("Need a valid userId");
+                return BadRequest("User not authenticated");
             }
             // Get the basket data and build a order draft based on it
-            var networkCollection = await _networkApiClient.GetUnConnectedUsersAsync(userId.ToString(), pageNumber, pageSize);
+            var networkCollection = await _networkApiClient.GetUnConnectedUsersAsync(userId, pageNumber, pageSize);
 
             if (networkCollection == null)
             {

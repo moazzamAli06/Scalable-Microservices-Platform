@@ -13,37 +13,37 @@ export class NetworkService {
 
   getNetwork(payload: NetworkPayload): Observable<ApiResponse<NetworkResponse>> {
     return this.http.get<ApiResponse<NetworkResponse>>(
-      `${environment.API_BASE_URL}/agg/network/${payload.userId}?query=${payload.query}&pageNumber=${payload.pageNumber}&pageSize=${payload.pageSize}&orderType=${payload.orderType}&searchType=${payload.searchType}`,
+      `${environment.API_BASE_URL}/agg/network?query=${payload.query}&pageNumber=${payload.pageNumber}&pageSize=${payload.pageSize}&orderType=${payload.orderType}&searchType=${payload.searchType}`,
     );
   }
 
   getConnectedUserNetwork(payload: NetworkPayload): Observable<ApiResponse<ConnectedUserNetworkResponse>> {
     return this.http.get<ApiResponse<ConnectedUserNetworkResponse>>(
-      `${environment.API_BASE_URL}/agg/network/${payload.userId}/connectedusers?query=${payload.query}&pageNumber=${payload.pageNumber}&pageSize=${payload.pageSize}`,
+      `${environment.API_BASE_URL}/agg/network/connectedUsers?query=${payload.query}&pageNumber=${payload.pageNumber}&pageSize=${payload.pageSize}`,
     );
   }
 
   getUnconnectedUserNetwork(payload: NetworkPayload): Observable<ApiResponse<NetworkResponse>> {
     return this.http.get<ApiResponse<NetworkResponse>>(
-      `${environment.API_BASE_URL}/agg/network/${payload.userId}/unconnectedUsers?query=${payload.query}&pageNumber=${payload.pageNumber}&pageSize=${payload.pageSize}`,
+      `${environment.API_BASE_URL}/agg/network/unconnectedUsers?query=${payload.query}&pageNumber=${payload.pageNumber}&pageSize=${payload.pageSize}`,
     );
   }
 
   getAdvisorEntrepreneurs(payload: NetworkPayload): Observable<ApiResponse<ConnectedUserNetworkResponse>> {
     return this.http.get<ApiResponse<ConnectedUserNetworkResponse>>(
-      `${environment.API_BASE_URL}/agg/advisor/${payload.userId}/entrepreneurs?query=${payload.query}&pageNumber=${payload.pageNumber}&pageSize=${payload.pageSize}&orderType=${payload.orderType}`,
+      `${environment.API_BASE_URL}/agg/advisor/entrepreneurs?query=${payload.query}&pageNumber=${payload.pageNumber}&pageSize=${payload.pageSize}&orderType=${payload.orderType}`,
     );
   }
 
-  getAdvisorUncontectedEntrepreneurs(userId: string): Observable<ApiResponse<ConnectedUserNetworkResponse>> {
+  getAdvisorUncontectedEntrepreneurs(): Observable<ApiResponse<ConnectedUserNetworkResponse>> {
     return this.http.get<ApiResponse<ConnectedUserNetworkResponse>>(
-      `${environment.API_BASE_URL}/agg/advisor/${userId}/uncontacted-entrepreneurs`,
+      `${environment.API_BASE_URL}/agg/advisor/uncontacted-entrepreneurs`,
     );
   }
 
   getAdvisorAssignedUsers(payload: NetworkPayload): Observable<ApiResponse<NetworkResponse>> {
     return this.http.get<ApiResponse<NetworkResponse>>(
-      `${environment.API_BASE_URL}/agg/advisor/${payload.userId}/assigned-users?subscriptionType=${payload.searchType}&pageNumber=${payload.pageNumber}&pageSize=${payload.pageSize}&query=${payload.query}`,
+      `${environment.API_BASE_URL}/agg/advisor/assigned-users?subscriptionType=${payload.searchType}&pageNumber=${payload.pageNumber}&pageSize=${payload.pageSize}&query=${payload.query}`,
     );
   }
 
@@ -53,13 +53,13 @@ export class NetworkService {
 
   acceptInvite(payload: InvitePayload): Observable<ApiResponse<boolean>> {
     return this.http.put<ApiResponse<boolean>>(
-      `${environment.API_BASE_URL}/net/invitationRequest/${payload.receiverId}`,
+      `${environment.API_BASE_URL}/agg/invitationRequest`,
       payload,
     );
   }
   rejectInvite(payload: InvitePayload): Observable<ApiResponse<boolean>> {
     return this.http.delete<ApiResponse<boolean>>(
-      `${environment.API_BASE_URL}/net/invitationRequest/${payload.receiverId}?senderId=${payload.senderId}`,
+      `${environment.API_BASE_URL}/net/invitationRequest/${payload.senderId}`,
     );
   }
 }

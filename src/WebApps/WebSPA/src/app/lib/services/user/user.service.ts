@@ -16,15 +16,15 @@ export class UserService {
   user$ = this.userSubject.asObservable();
   constructor(private http: HttpClient) {}
 
-  saveUserInterests(userId: string, userInterests: string[]): Observable<InterestResponse> {
+  saveUserInterests(userInterests: string[]): Observable<InterestResponse> {
     return this.http.put<InterestResponse>(
-      `${environment.API_BASE_URL}/us/UserInterest/${userId}/interests`,
+      `${environment.API_BASE_URL}/us/UserInterest/interests`,
       userInterests,
     );
   }
 
-  getUserInterests(userId: string): Observable<UserInterestResponse> {
-    return this.http.get<UserInterestResponse>(`${environment.API_BASE_URL}/us/UserInterest/user/${userId}`);
+  getUserInterests(): Observable<UserInterestResponse> {
+    return this.http.get<UserInterestResponse>(`${environment.API_BASE_URL}/us/UserInterest/user/interests`);
   }
 
   updateProfile(userId: string, profile: UserProfile): Observable<UserProfileResponse> {
@@ -68,7 +68,7 @@ export class UserService {
 
   getUserProfile(userId: string): Observable<UserProfileResponse> {
     // Otherwise, fetch data from the API and cache it
-    return this.http.get<UserProfileResponse>(`${environment.API_BASE_URL}/agg/userprofile/${userId}`).pipe(
+    return this.http.get<UserProfileResponse>(`${environment.API_BASE_URL}/agg/userprofile`).pipe(
       tap(userData => this.userSubject.next(userData.data.userInfo)), // Cache data
       catchError(error => {
         console.error('Error fetching user profile:', error);
@@ -80,7 +80,7 @@ export class UserService {
   getUserPublicProfile(userId: string): Observable<UserProfileResponse> {
     return this.http
       .get<UserProfileResponse>(
-        `${environment.API_BASE_URL}/agg/userprofile/currentUserId/${storage.getUserId()}/userId/${userId}`,
+        `${environment.API_BASE_URL}/agg/userprofile/userId/${userId}`,
       )
       .pipe(
         catchError(error => {
@@ -95,7 +95,7 @@ export class UserService {
       .get<UserProfileResponse>(
         `${
           environment.API_BASE_URL
-        }/agg/userprofile/simplePublic/currentUserId/${storage.getUserId()}/userId/${userId}`,
+        }/agg/userprofile/simple-public-profile/userId/${userId}`,
       )
       .pipe(
         catchError(error => {
@@ -114,18 +114,16 @@ export class UserService {
     return this.http.get<CompanyResponse>(`${environment.API_BASE_URL}/agg/userprofile`, { params });
   }
 
-  updateProfileWithImage(userId: string, file: File): Observable<UserProfileResponse> {
+  updateProfileWithImage(file: File): Observable<UserProfileResponse> {
     const formData = new FormData();
 
-    // Append profile data to the FormData object
-    formData.append('userId', userId);
     // Append the image file
     if (file) {
       formData.append('image', file, file.name);
     }
 
     return this.http
-      .post<UserProfileResponse>(`${environment.API_BASE_URL}/us/User/updateprofileimage/${userId}`, formData)
+      .post<UserProfileResponse>(`${environment.API_BASE_URL}/us/User/updateprofileimage`, formData)
       .pipe(
         tap(response => {
           // Update the image in the current user state
@@ -140,9 +138,9 @@ export class UserService {
       );
   }
 
-  removeProfileImage(userId: string): Observable<ApiResponse<UserProfileResponse>> {
+  removeProfileImage(): Observable<ApiResponse<UserProfileResponse>> {
     return this.http
-      .delete<ApiResponse<UserProfileResponse>>(`${environment.API_BASE_URL}/us/user/removeimage/${userId}`)
+      .delete<ApiResponse<UserProfileResponse>>(`${environment.API_BASE_URL}/us/user/removeimage`)
       .pipe(
         tap(response => {
           // Update the image in the current user state

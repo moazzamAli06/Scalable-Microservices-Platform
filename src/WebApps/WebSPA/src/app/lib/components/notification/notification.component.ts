@@ -114,7 +114,6 @@ export class NotificationComponent implements OnInit {
 
   getNotifications(): void {
     const payload: NotificationPayload = {
-      userId: storage.getUserId(),
       pageNumber: this.currentPage,
       pageSize: this.itemsPerPage,
     };

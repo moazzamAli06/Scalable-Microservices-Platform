@@ -1,18 +1,18 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
-import { ImageCropperComponent } from './image-cropper.component';
+import { ImgCropperComponent } from './image-cropper.component';
 
-describe('ImageCropperComponent', () => {
-  let component: ImageCropperComponent;
-  let fixture: ComponentFixture<ImageCropperComponent>;
+describe('ImgCropperComponent', () => {
+  let component: ImgCropperComponent;
+  let fixture: ComponentFixture<ImgCropperComponent>;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [ImageCropperComponent]
+      imports: [ImgCropperComponent]
     })
     .compileComponents();
     
-    fixture = TestBed.createComponent(ImageCropperComponent);
+    fixture = TestBed.createComponent(ImgCropperComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
   });

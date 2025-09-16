@@ -80,7 +80,50 @@ namespace UserManagement.API
 
             services.AddSwaggerGen(c =>
             {
-                c.SwaggerDoc("v1", new OpenApiInfo { Title = "UserManagement Backend.API", Version = "v1" });
+                c.SwaggerDoc("v1", new OpenApiInfo 
+                { 
+                    Title = "UserManagement Backend.API", 
+                    Version = "v1",
+                    Description = "User Management Service API for Promentum Platform",
+                    Contact = new OpenApiContact
+                    {
+                        Name = "Promentum Development Team",
+                        Email = "dev@promentum.com"
+                    }
+                });
+                
+                // Add JWT Bearer authentication to Swagger
+                c.AddSecurityDefinition("Bearer", new OpenApiSecurityScheme
+                {
+                    Description = "JWT Authorization header using the Bearer scheme. Example: \"Authorization: Bearer {token}\"",
+                    Name = "Authorization",
+                    In = ParameterLocation.Header,
+                    Type = SecuritySchemeType.ApiKey,
+                    Scheme = "Bearer"
+                });
+                
+                c.AddSecurityRequirement(new OpenApiSecurityRequirement
+                {
+                    {
+                        new OpenApiSecurityScheme
+                        {
+                            Reference = new OpenApiReference
+                            {
+                                Type = ReferenceType.SecurityScheme,
+                                Id = "Bearer"
+                            }
+                        },
+                        Array.Empty<string>()
+                    }
+                });
+                
+                // Enable XML comments for better documentation
+                var xmlFile = $"{System.Reflection.Assembly.GetExecutingAssembly().GetName().Name}.xml";
+                var xmlPath = Path.Combine(AppContext.BaseDirectory, xmlFile);
+                if (File.Exists(xmlPath))
+                {
+                    c.IncludeXmlComments(xmlPath);
+                }
             });
 
             //// Adding Exception filter
@@ -98,7 +141,18 @@ namespace UserManagement.API
                 app.UseDeveloperExceptionPage();
                 //app.UseDatabaseErrorPage();
                 app.UseSwagger();
-                app.UseSwaggerUI(c => c.SwaggerEndpoint("/swagger/v1/swagger.json", "UserManagement Backend.API v1"));
+                app.UseSwaggerUI(c => 
+                {
+                    c.SwaggerEndpoint("/swagger/v1/swagger.json", "UserManagement Backend.API v1");
+                    c.RoutePrefix = "swagger";
+                    c.DocumentTitle = "UserManagement API Documentation";
+                    c.DefaultModelsExpandDepth(-1);
+                    c.DisplayRequestDuration();
+                    c.EnableDeepLinking();
+                    c.EnableFilter();
+                    c.ShowExtensions();
+                    c.EnableValidator();
+                });
             }
 
             app.UseStaticFiles();

@@ -141,7 +141,7 @@ export class EditProfileComponent implements OnInit, OnDestroy {
   handleCroppedFile(file: File, base64Image: string): void {
     if (file) {
       this._userService
-        .updateProfileWithImage(storage.getUserId(), file)
+        .updateProfileWithImage(file)
         .pipe(takeUntil(this.destroy$))
         .subscribe(response => {
           if (response.success) {
@@ -158,7 +158,7 @@ export class EditProfileComponent implements OnInit, OnDestroy {
 
   removeProfileImage(): void {
     this._userService
-      .removeProfileImage(storage.getUserId())
+      .removeProfileImage()
       .pipe(takeUntil(this.destroy$))
       .subscribe(response => {
         if (response.success) {

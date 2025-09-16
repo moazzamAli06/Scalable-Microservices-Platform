@@ -25,7 +25,7 @@ namespace Web.Promentum.HttpAggregator.Services
         }
         public async Task<ApiResponse<PagedResponse<NotificationData>>> GetNotificationAsync(string userId, int? pageNumber, int? pageSize)
         {
-            var notificationUrl = $"{_urls.NotificationApi}{UrlsConfig.NotificationOperations.GetNotification(userId, pageNumber, pageSize)}";
+            var notificationUrl = $"{_urls.NotificationApi}{UrlsConfig.NotificationOperations.GetNotification(pageNumber, pageSize)}";
 
             Log.Information("Get app user notification: {userId}", userId);
 

@@ -37,7 +37,7 @@ namespace Web.Promentum.HttpAggregator.Services
 
         public async Task<ApiResponse<NetworkPagedResponse<ConnectedUser>>> GetConnectedUsersAsync(string userId, string? query, int? pageNumber, int? pageSize)
         {
-            var networkUrl = $"{_urls.NetworkApi}{UrlsConfig.NetworkOperations.GetConnectedUsers(userId, query, pageNumber, pageSize)}";
+            var networkUrl = $"{_urls.NetworkApi}{UrlsConfig.NetworkOperations.GetConnectedUsers(query, pageNumber, pageSize)}";
 
             Log.Information("Get app users based on query: {query}", query);
 
@@ -101,7 +101,7 @@ namespace Web.Promentum.HttpAggregator.Services
 
         public async Task<ApiResponse<IEnumerable<UserDto>>> GetUnConnectedUsersAsync(string userId, int? pageNumber, int? pageSize)
         {
-            var networkUrl = $"{_urls.NetworkApi}{UrlsConfig.NetworkOperations.GetUnconnectedUsersAsync(userId, pageNumber, pageSize)}";
+            var networkUrl = $"{_urls.NetworkApi}{UrlsConfig.NetworkOperations.GetUnconnectedUsersAsync(pageNumber, pageSize)}";
 
             Log.Information($"Get unconnected users list for userId {userId}");
 
@@ -163,7 +163,7 @@ namespace Web.Promentum.HttpAggregator.Services
 
         public async Task<ApiResponse<PagedResponse<UserProfileData>>> GetNetworkBasedOnQueryAsync(string userId, string? query, int? pageNumber, int? pageSize, SortbyOrder orderType, SearchType searchType)
         {
-            var networkUrl = $"{_urls.NetworkApi}{UrlsConfig.NetworkOperations.GetUsersBasedOnQuery(userId, query, pageNumber, pageSize, orderType, searchType)}";
+            var networkUrl = $"{_urls.NetworkApi}{UrlsConfig.NetworkOperations.GetUsersBasedOnQuery(query, pageNumber, pageSize, orderType, searchType)}";
 
             Log.Information("Get app users based on query: {query}", query);
 
@@ -241,7 +241,7 @@ namespace Web.Promentum.HttpAggregator.Services
 
         public async Task<ApiResponse<NetworkPagedResponse<ConnectedUser>>> GetAllAssignedUsersAsync(string userId, string? query, int? pageNumber, int? pageSize)
         {
-            var networkUrl = $"{_urls.NetworkApi}{UrlsConfig.NetworkOperations.GetAllAssignedUsersAsync(userId, query, pageNumber, pageSize)}";
+            var networkUrl = $"{_urls.NetworkApi}{UrlsConfig.NetworkOperations.GetAllAssignedUsersAsync(query, pageNumber, pageSize)}";
 
             Log.Information("Get app users based on query: {query}", query);
 
@@ -312,7 +312,7 @@ namespace Web.Promentum.HttpAggregator.Services
 
         public async Task<ApiResponse<IEnumerable<ConnectedUser>>> GetUncontactedAdvisorUsersAsync(string userId)
         {
-            var requestUrl = $"{_urls.NetworkApi}{UrlsConfig.NetworkOperations.GetUncontactedUsersAsync(userId)}";
+            var requestUrl = $"{_urls.NetworkApi}{UrlsConfig.NetworkOperations.GetUncontactedUsersAsync()}";
 
             var networkResponse = await _apiClient.GetAsync(requestUrl).ConfigureAwait(false);
 
@@ -364,7 +364,7 @@ namespace Web.Promentum.HttpAggregator.Services
 
         public async Task<ApiResponse<PagedResponse<ConnectedUser>>> GetAssignedUsersBasedOnSubscriptionAsync(Guid userId, string? query, SubscriptionType subscriptionType = SubscriptionType.Premium, int pageNumber = 1, int pageSize = 10)
         {
-            var requestUrl = $"{_urls.NetworkApi}{UrlsConfig.NetworkOperations.GetAssignedUsersBySubscriptionAsync(userId, query, subscriptionType, pageNumber, pageSize)}";
+            var requestUrl = $"{_urls.NetworkApi}{UrlsConfig.NetworkOperations.GetAssignedUsersBySubscriptionAsync(query, subscriptionType, pageNumber, pageSize)}";
 
             var networkResponse = await _apiClient.GetAsync(requestUrl).ConfigureAwait(false);
 

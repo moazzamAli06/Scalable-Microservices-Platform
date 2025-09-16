@@ -62,7 +62,7 @@ export class NewOnbaordUsersComponent implements OnInit, OnDestroy {
   loadUsers(): void {
     this.isLoading = true;
     this._networkService
-      .getAdvisorUncontectedEntrepreneurs(storage.getUserId())
+      .getAdvisorUncontectedEntrepreneurs()
       .pipe(takeUntil(this.destroy$))
       .subscribe({
         next: (response) => {
