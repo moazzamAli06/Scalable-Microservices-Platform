@@ -63,11 +63,6 @@ namespace UserManagement.API
 
             services.AddHostedService<CacheUserStartupService>();
 
-            services.AddSwaggerGen(c =>
-            {
-                c.SwaggerDoc("v1", new OpenApiInfo { Title = "UserManagement Backend.API", Version = "v1" });
-            });
-
             //// Adding Exception filter
             services.AddControllersWithViews(options =>
                 options.Filters.Add<UserManagementApiExceptionFilterAttribute>());
