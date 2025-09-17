@@ -1,5 +1,6 @@
 ﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using System.Security.Claims;
 using UserManagement.Application.Common.Contracts;
 using UserManagement.Application.Common.Models.User;
 using UserManagement.Application.Common.Models.UserInterest;
@@ -36,12 +37,27 @@ namespace UserManagement.API.Controllers
             return result.Success ? Ok(result) : NotFound(result.Message);
         }
 
-        [HttpGet("user/{userId:guid}")]
-        public async Task<IActionResult> GetUserInterestByUserId(Guid userId)
+        [HttpGet("user/interests")]
+        public async Task<IActionResult> GetUserInterestByUserId()
         {
-            _logger.LogInformation($"API call: GetUserInterestByUserId with userID {userId}");
-            var result = await _userInterestService.GetUserInterestByUserIdAsync(userId);
-            return result.Success ? Ok(result) : NotFound(result.Message);
+            try
+            {
+                var userIdClaim = User.Claims.FirstOrDefault(x => x.Type == ClaimTypes.NameIdentifier);
+                if (userIdClaim == null || !Guid.TryParse(userIdClaim.Value, out var userId))
+                {
+                    _logger.LogWarning("API call: GetUserInterestByUserId failed - User ID not found in claims");
+                    return Unauthorized("User ID not found");
+                }
+
+                _logger.LogInformation($"API call: GetUserInterestByUserId with userID {userId}");
+                var result = await _userInterestService.GetUserInterestByUserIdAsync(userId);
+                return result.Success ? Ok(result) : NotFound(result.Message);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError("API call: GetUserInterestByUserId failed, Error: {Error}", ex.Message);
+                return StatusCode(500, "An error occurred while retrieving user interests");
+            }
         }
 
         [HttpPost]
@@ -52,43 +68,90 @@ namespace UserManagement.API.Controllers
             return CreatedAtAction(nameof(GetUserInterestById), new { interestId = result.Data.InterestId }, result);
         }
 
-        [HttpPut("{userId:guid}")]
-        public async Task<IActionResult> UpdateUserInterest(Guid userId, [FromBody] UserInterestDto userInterestDto)
+        [HttpPut]
+        public async Task<IActionResult> UpdateUserInterest([FromBody] UserInterestDto userInterestDto)
         {
-            if (userId != userInterestDto.UserId)
+            try
             {
-                return BadRequest("UserID mismatch");
-            }
+                var userIdClaim = User.Claims.FirstOrDefault(x => x.Type == ClaimTypes.NameIdentifier);
+                if (userIdClaim == null || !Guid.TryParse(userIdClaim.Value, out var userId))
+                {
+                    _logger.LogWarning("API call: UpdateUserInterest failed - User ID not found in claims");
+                    return Unauthorized("User ID not found");
+                }
 
-            _logger.LogInformation($"API call: UpdateUserInterest with userID {userId}");
-            var result = await _userInterestService.UpdateUserInterestAsync(userInterestDto);
-            return result.Success ? Ok(result) : NotFound(result.Message);
+                if (userId != userInterestDto.UserId)
+                {
+                    _logger.LogWarning("API call: UpdateUserInterest failed - UserID mismatch. Token userId: {TokenUserId}, Request userId: {RequestUserId}", userId, userInterestDto.UserId);
+                    return BadRequest("UserID mismatch");
+                }
+
+                _logger.LogInformation($"API call: UpdateUserInterest with userID {userId}");
+                var result = await _userInterestService.UpdateUserInterestAsync(userInterestDto);
+                return result.Success ? Ok(result) : NotFound(result.Message);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError("API call: UpdateUserInterest failed, Error: {Error}", ex.Message);
+                return StatusCode(500, "An error occurred while updating user interest");
+            }
         }
 
-        [HttpPut("{userId:guid}/interests")]
-        public async Task<IActionResult> UpdateUserInterests(Guid userId, [FromBody] List<Guid> interestIds)
+        [HttpPut("interests")]
+        public async Task<IActionResult> UpdateUserInterests([FromBody] List<Guid> interestIds)
         {
-            if (userId == Guid.Empty)
+            try
             {
-                return BadRequest("UserID cannot be empty");
-            }
+                var userIdClaim = User.Claims.FirstOrDefault(x => x.Type == ClaimTypes.NameIdentifier);
+                if (userIdClaim == null || !Guid.TryParse(userIdClaim.Value, out var userId))
+                {
+                    _logger.LogWarning("API call: UpdateUserInterests failed - User ID not found in claims");
+                    return Unauthorized("User ID not found");
+                }
 
-            _logger.LogInformation($"API call: UpdateUserInterests with userID {userId}");
-            var result = await _userInterestService.UpdateUserInterestsAsync(userId, interestIds);
-            return result.Success ? Ok(result) : NotFound(result.Message);
+                if (userId == Guid.Empty)
+                {
+                    return BadRequest("UserID cannot be empty");
+                }
+
+                _logger.LogInformation($"API call: UpdateUserInterests with userID {userId}");
+                var result = await _userInterestService.UpdateUserInterestsAsync(userId, interestIds);
+                return result.Success ? Ok(result) : NotFound(result.Message);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError("API call: UpdateUserInterests failed, Error: {Error}", ex.Message);
+                return StatusCode(500, "An error occurred while updating user interests");
+            }
         }
 
-        [HttpDelete("{userId:guid}")]
-        public async Task<IActionResult> DeleteUserInterest(Guid userId, [FromBody] UserInterestDto userInterestDto)
+        [HttpDelete]
+        public async Task<IActionResult> DeleteUserInterest([FromBody] UserInterestDto userInterestDto)
         {
-            if (userId != userInterestDto.UserId)
+            try
             {
-                return BadRequest("UserID mismatch");
-            }
+                var userIdClaim = User.Claims.FirstOrDefault(x => x.Type == ClaimTypes.NameIdentifier);
+                if (userIdClaim == null || !Guid.TryParse(userIdClaim.Value, out var userId))
+                {
+                    _logger.LogWarning("API call: DeleteUserInterest failed - User ID not found in claims");
+                    return Unauthorized("User ID not found");
+                }
 
-            _logger.LogInformation($"API call: DeleteUserInterest with userID {userInterestDto.UserId} and interestId {userInterestDto.InterestId}");
-            var result = await _userInterestService.DeleteUserInterestAsync(userId, userInterestDto.InterestId);
-            return result.Success ? Ok(result) : NotFound(result.Message);
+                if (userId != userInterestDto.UserId)
+                {
+                    _logger.LogWarning("API call: DeleteUserInterest failed - UserID mismatch. Token userId: {TokenUserId}, Request userId: {RequestUserId}", userId, userInterestDto.UserId);
+                    return BadRequest("UserID mismatch");
+                }
+
+                _logger.LogInformation($"API call: DeleteUserInterest with userID {userInterestDto.UserId} and interestId {userInterestDto.InterestId}");
+                var result = await _userInterestService.DeleteUserInterestAsync(userId, userInterestDto.InterestId);
+                return result.Success ? Ok(result) : NotFound(result.Message);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError("API call: DeleteUserInterest failed, Error: {Error}", ex.Message);
+                return StatusCode(500, "An error occurred while deleting user interest");
+            }
         }
     }
 }

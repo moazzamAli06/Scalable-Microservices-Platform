@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Mvc;
 using Network.Application.Common.Contracts;
 using Network.Application.Common.Dtos;
 using Network.Application.Common.Dtos.Enum;
+using System.Security.Claims;
 
 namespace Network.API.Controllers
 {
@@ -20,41 +21,95 @@ namespace Network.API.Controllers
             _logger = logger;
         }
 
-        [HttpGet("{userId}")]
-        public async Task<IActionResult> GetUsers(Guid userId, string? query, int pageNumber = 1, int pageSize = 10, SortbyOrder orderType = SortbyOrder.AlphabeticAsc, SearchType searchType = SearchType.community)
-        {
-            _logger.LogInformation("API call: GetUsers based on query");
-            var result = await _userService.SearchUsersAsync(userId, pageNumber, pageSize, query, orderType, searchType);
-            return Ok(result);
-        }
-
-        [HttpGet("{userId}/connectedUsers")]
-        public async Task<IActionResult> GetConnectedUsers(Guid userId, string? query, int pageNumber = 1, int pageSize = 10)
-        {
-            _logger.LogInformation("API call: Get connected Users based on query");
-            var result = await _userService.GetConnectedUsersAsync(userId, pageNumber, pageSize, query);
-            return Ok(result);
-        }
-
-        [HttpGet("currentUserId/{currentUserId}/userId/{userId}")]
-        public async Task<IActionResult> GetConnectedUsers(Guid currentUserId, Guid userId)
-        {
-            _logger.LogInformation("API call: Get connected Users based on query");
-            var result = await _userService.UserConnectionStatus(currentUserId, userId);
-            return Ok(result);
-        }
-
-        [HttpGet("{userId}/unconnected-users")]
-        public async Task<IActionResult> GetUncontactedUsersAsync(Guid userId, int pageNumber = 1, int pageSize = 2)
+        [HttpGet("search")]
+        public async Task<IActionResult> GetUsers(string? query, int pageNumber = 1, int pageSize = 10, SortbyOrder orderType = SortbyOrder.AlphabeticAsc, SearchType searchType = SearchType.community)
         {
             try
             {
+                var userIdClaim = User.Claims.FirstOrDefault(x => x.Type == ClaimTypes.NameIdentifier);
+                if (userIdClaim == null || !Guid.TryParse(userIdClaim.Value, out var userId))
+                {
+                    _logger.LogWarning("API call: GetUsers failed - User ID not found in claims");
+                    return Unauthorized("User ID not found");
+                }
+
+                _logger.LogInformation("API call: GetUsers based on query for userId: {UserId}", userId);
+                var result = await _userService.SearchUsersAsync(userId, pageNumber, pageSize, query, orderType, searchType);
+                return Ok(result);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError("API call: GetUsers failed, Error: {Error}", ex.Message);
+                return StatusCode(500, "An error occurred while searching users");
+            }
+        }
+
+        [HttpGet("connectedUsers")]
+        public async Task<IActionResult> GetConnectedUsers(string? query, int pageNumber = 1, int pageSize = 10)
+        {
+            try
+            {
+                var userIdClaim = User.Claims.FirstOrDefault(x => x.Type == ClaimTypes.NameIdentifier);
+                if (userIdClaim == null || !Guid.TryParse(userIdClaim.Value, out var userId))
+                {
+                    _logger.LogWarning("API call: GetConnectedUsers failed - User ID not found in claims");
+                    return Unauthorized("User ID not found");
+                }
+
+                _logger.LogInformation("API call: Get connected Users based on query for userId: {UserId}", userId);
+                var result = await _userService.GetConnectedUsersAsync(userId, pageNumber, pageSize, query);
+                return Ok(result);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError("API call: GetConnectedUsers failed, Error: {Error}", ex.Message);
+                return StatusCode(500, "An error occurred while retrieving connected users");
+            }
+        }
+
+        [HttpGet("connection-status/{userId}")]
+        public async Task<IActionResult> GetUserConnectionStatus(Guid userId)
+        {
+            try
+            {
+                var userIdClaim = User.Claims.FirstOrDefault(x => x.Type == ClaimTypes.NameIdentifier);
+                if (userIdClaim == null || !Guid.TryParse(userIdClaim.Value, out var currentUserId))
+                {
+                    _logger.LogWarning("API call: GetUserConnectionStatus failed - User ID not found in claims");
+                    return Unauthorized("User ID not found");
+                }
+
+                _logger.LogInformation("API call: GetUserConnectionStatus for currentUserId: {CurrentUserId}, targetUserId: {TargetUserId}", currentUserId, userId);
+                var result = await _userService.UserConnectionStatus(currentUserId, userId);
+                return Ok(result);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError("API call: GetUserConnectionStatus failed, Error: {Error}", ex.Message);
+                return StatusCode(500, "An error occurred while checking user connection status");
+            }
+        }
+
+        [HttpGet("unconnectedUsers")]
+        public async Task<IActionResult> GetUncontactedUsersAsync(int pageNumber = 1, int pageSize = 2)
+        {
+            try
+            {
+                var userIdClaim = User.Claims.FirstOrDefault(x => x.Type == ClaimTypes.NameIdentifier);
+                if (userIdClaim == null || !Guid.TryParse(userIdClaim.Value, out var userId))
+                {
+                    _logger.LogWarning("API call: GetUncontactedUsersAsync failed - User ID not found in claims");
+                    return Unauthorized("User ID not found");
+                }
+
+                _logger.LogInformation("API call: GetUncontactedUsersAsync for userId: {UserId}", userId);
                 var result = await _userService.GetUncontactedUsersAsync(userId, pageNumber, pageSize);
                 return Ok(result);
             }
             catch (Exception ex)
             {
-                return BadRequest(new { Message = ex.Message });
+                _logger.LogError("API call: GetUncontactedUsersAsync failed, Error: {Error}", ex.Message);
+                return StatusCode(500, "An error occurred while retrieving uncontacted users");
             }
         }
     }

@@ -19,8 +19,8 @@ export class CompanyService {
     return this.http.get<ApiResponse<Company>>(`${environment.API_BASE_URL}/us/company/verify-cvr/${cvrNumber}`);
   }
 
-  getCompany(companyId: string, userId: string): Observable<ApiResponse<Company>> {
-    return this.http.get<ApiResponse<Company>>(`${environment.API_BASE_URL}/us/company/${companyId}/userId/${userId}`);
+  getCompany(companyId: string): Observable<ApiResponse<Company>> {
+    return this.http.get<ApiResponse<Company>>(`${environment.API_BASE_URL}/us/company/${companyId}`);
   }
 
   createCompany(company: Company): Observable<ApiResponse<Company>> {
@@ -108,6 +108,10 @@ export class CompanyService {
   }
   RemoveCompany(companyId: string): Observable<ApiResponse<boolean>> {
     return this.http.delete<ApiResponse<boolean>>(`${environment.API_BASE_URL}/us/company/${companyId}`);
+  }
+
+  claimCompany(companyId: string): Observable<ApiResponse<boolean>> {
+    return this.http.post<ApiResponse<boolean>>(`${environment.API_BASE_URL}/us/company/${companyId}/claim`, {});
   }
   getCompanyAssociatedUsers(filter: ManageCompanyAssociatedUserFilter): Observable<ApiResponse<AssociatedUserResponse>> {
 

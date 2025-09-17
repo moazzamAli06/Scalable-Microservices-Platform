@@ -10,16 +10,15 @@ import { ImgCropperComponent } from '@lib/components/shared/image-cropper/image-
 import { InputComponent } from '@lib/components/shared/input/input.component';
 import { SearchBarComponent } from '@lib/components/shared/search-bar/search-bar.component';
 import { countries } from '@lib/constants';
-import { Company, CompanyIndustry, Industry, Service, Category, CompanyCategory } from '@lib/interfaces';
-import { CompanyService, ErrorHandlerService, UserService, CategoryService } from '@lib/services';
+import { Category, Company, CompanyCategory, CompanyIndustry, Industry, Service } from '@lib/interfaces';
+import { ApiResponse } from '@lib/interfaces/apiResponse';
+import { CategoryService, CompanyService, ErrorHandlerService, UserService } from '@lib/services';
 import { formValidations, storage } from '@lib/utils';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { DropdownModule } from 'primeng/dropdown';
 import { FloatLabelModule } from 'primeng/floatlabel';
 import { MultiSelectModule } from 'primeng/multiselect';
-import { ApiResponse } from '@lib/interfaces/apiResponse';
-import { TranslateService } from '@ngx-translate/core';
-import { debounceTime, distinctUntilChanged, of, Subject, switchMap, takeUntil, forkJoin } from 'rxjs';
+import { debounceTime, distinctUntilChanged, forkJoin, of, Subject, switchMap, takeUntil } from 'rxjs';
 
 // Enum values as objects for display
 const INVESTMENT_STAGES = [
@@ -57,9 +56,9 @@ const INVESTMENT_PREFERENCES = [
 })
 export class EditBusinessComponent implements OnInit, OnDestroy {
   businessForm: FormGroup;
-  companyId!: string; // Holds the ID from the route
+  companyId!: string;
   holdingCompanyId!: string;
-  submitBtnTxt:string = this.translate.instant('Save');
+  submitBtnTxt: string = this.translate.instant('Save');
   cvr: string = '';
   isCvrTxtDisable: boolean = false;
   private destroy$ = new Subject<void>();
@@ -83,7 +82,6 @@ export class EditBusinessComponent implements OnInit, OnDestroy {
   investmentSizes = INVESTMENT_SIZES;
   investmentPreferences = INVESTMENT_PREFERENCES;
 
-
   constructor(
     private route: ActivatedRoute,
     private _fb: FormBuilder,
@@ -96,19 +94,15 @@ export class EditBusinessComponent implements OnInit, OnDestroy {
   ) {
     this.businessForm = this._fb.group({
       name: ['', [Validators.maxLength(200)]],
-      // position: ['', [Validators.maxLength(50)]],
       email: ['', [formValidations.strictEmailValidator]],
       phoneNumber: ['', [Validators.maxLength(13)]],
-      // countryCode: ['+45'],
-      cvrNumber: [''],
+      cvrNumber: ['', [Validators.required, Validators.maxLength(8), Validators.minLength(8)]],
       address: [''],
       zipcode: ['', [Validators.maxLength(10)]],
-      //position: ['', [Validators.maxLength(10)]],
       city: ['', [Validators.maxLength(20)]],
       country: ['', Validators.required],
       industry: [[]],
-      category:[[]],
-      // services: [[]],
+      category: [[]],
       websiteUrl: ['', formValidations.urlValidator()],
       description: ['', Validators.maxLength(500)],
       isCompanyAlreadyExist: [false],
@@ -119,12 +113,10 @@ export class EditBusinessComponent implements OnInit, OnDestroy {
   }
 
   ngOnInit(): void {
-    // Initialize component state
     this.initializeComponent();
-
-    // Set up search observable pipeline
     this.setupSearchPipeline();
   }
+
   getUser(): void {
     this._userService.getUserProfileInfo(storage.getUserId()).subscribe({
       next: response => {
@@ -138,77 +130,69 @@ export class EditBusinessComponent implements OnInit, OnDestroy {
     });
   }
 
-getIndustriesCategoriesAndCompany(): void {
-  forkJoin({
-    industries: this._companyService.getIndustries(),
-    categories: this._categoryService.getCategories()
-  })
-    .pipe(
-      takeUntil(this.destroy$),
-
-      /* After both calls finish… */
-      switchMap(({ industries, categories }) => {
-        // Save & sort the lists for your UI
-        this.industries = industries.data.sort((a, b) =>
-          a.title.localeCompare(b.title)
-        );
-        this.categories = categories.data.sort((a, b) =>
-          a.name.localeCompare(b.name)
-        );
-
-        // Only call getCompany if we have a companyId
-        return this.companyId
-          ? this._companyService.getCompany(this.companyId, storage.getUserId())
-          : of(null);
-      })
-    )
-    .subscribe(response => {
-      if (response) {
-        this.businessForm.patchValue(
-          {
-            ...response.data,
-            country: countries.find(x => x.code === response.data.country),
-            investmentStage: response.data.investmentStage || '',
-            investmentSize: response.data.investmentSize || '',
-            investmentPreference: response.data.investmentPreference || '',
-          },
-          { emitEvent: false } // keep form events quiet
-        );
-        if (response?.data?.companyIndustries) this.setSelectedCompanyIndustries(response?.data?.companyIndustries);
-        if (response?.data?.companyCategories) this.setSelectedCompanyCategories(response?.data?.companyCategories);
-        
-        this.companyProfileImage = response.data.imageUrl;
-        this.cvr = response.data.cvrNumber;
-        this.updateSubmitButtonText(response.data);
-      }
-    });
-}
+  getIndustriesCategoriesAndCompany(): void {
+    forkJoin({
+      industries: this._companyService.getIndustries(),
+      categories: this._categoryService.getCategories()
+    })
+      .pipe(
+        takeUntil(this.destroy$),
+        switchMap(({ industries, categories }) => {
+          this.industries = industries.data.sort((a, b) =>
+            a.title.localeCompare(b.title)
+          );
+          this.categories = categories.data.sort((a, b) =>
+            a.name.localeCompare(b.name)
+          );
+          return this.companyId
+            ? this._companyService.getCompany(this.companyId)
+            : of(null);
+        })
+      )
+      .subscribe(response => {
+        if (response) {
+          this.businessForm.patchValue(
+            {
+              ...response.data,
+              cvrNumber: response.data.cvrNumber || this.businessForm.get('cvrNumber')?.value,
+              country: countries.find(x => x.code === response.data.country) ?? null,
+              investmentStage: response.data.investmentStage || '',
+              investmentSize: response.data.investmentSize || '',
+              investmentPreference: response.data.investmentPreference || '',
+            },
+            { emitEvent: false }
+          );
+          if (response?.data?.companyIndustries) this.setSelectedCompanyIndustries(response?.data?.companyIndustries);
+          if (response?.data?.companyCategories) this.setSelectedCompanyCategories(response?.data?.companyCategories);
+          this.companyProfileImage = response.data.imageUrl;
+          this.cvr = response.data.cvrNumber || this.cvr;
+          this.updateSubmitButtonText(response.data);
+        }
+      });
+  }
 
   onSubmit(): void {
     if (this.businessForm.invalid) {
       this.businessForm.markAllAsTouched();
+      console.log('EditBusinessComponent: Form Errors:', this.businessForm.errors, 'CVR Value:', this.businessForm.get('cvrNumber')?.value, 'Name Disabled:', this.businessForm.get('name')?.disabled);
       return;
     }
     const formData = {
       ...this.businessForm.value,
       id: this.companyId,
+      name: this.businessForm.value.name ? this.businessForm.value.name.trim() : '',
+      address: this.businessForm.value.address ? this.businessForm.value.address.trim() : '',
+      city: this.businessForm.value.city ? this.businessForm.value.city.trim() : '',
       companyType: 1,
-      // phoneNumber: `${this.businessForm.value.countryCode} ${this.businessForm.value.phoneNumber}`,
       country: this.businessForm.value.country.code,
       imageUrl: this.companyProfileImage,
       userId: storage.getUserId(),
       companyIndustries: this.getSelectedCompanyIndustries(),
       companyCategories: this.getSelectedCompanyCategories(),
       investmentStage: this.businessForm.value.investmentStage ? this.businessForm.value.investmentStage : null,
-      investmentSize: this.businessForm.value.investmentSize ? this.businessForm.value.investmentSize: null,
-      investmentPreference: this.businessForm.value.investmentPreference ? this.businessForm.value.investmentPreference: null,
+      investmentSize: this.businessForm.value.investmentSize ? this.businessForm.value.investmentSize : null,
+      investmentPreference: this.businessForm.value.investmentPreference ? this.businessForm.value.investmentPreference : null,
     };
-    /* const selectedServices =
-      formData.services.length > 0 ? formData.services.map((service: { id: string }) => service.id) : []; 
-    formData.services = selectedServices; */
-    // const selectedIndustries =
-    //   formData.industry.length > 0 ? formData.industry.map((industry: { id: string }) => industry.id) : [];
-    //formData.industry = selectedIndustries;
     if (this.companyId) {
       this._companyService
         .updateCompany(formData)
@@ -217,7 +201,6 @@ getIndustriesCategoriesAndCompany(): void {
           if (response.success) {
             if (response?.data?.companyIndustries) this.setSelectedCompanyIndustries(response?.data?.companyIndustries);
             if (response?.data?.companyCategories) this.setSelectedCompanyCategories(response?.data?.companyCategories);
-            
             this._errorHandler.showMessage({ severity: 'success', summary: '', detail: response.message });
           } else {
             this._errorHandler.showMessage({ severity: 'error', summary: '', detail: response.message });
@@ -250,45 +233,25 @@ getIndustriesCategoriesAndCompany(): void {
   getSelectedCompanyIndustries(): any {
     if (this.selectedIndustries.length) {
       return this.selectedIndustries.map(industryId => {
-        // Filter services related to the current industry
-        /*         const selectedServices =
-          this.businessForm.value.services.length > 0
-            ? this.businessForm.value.services.filter(
-                (service: { industryId: string }) => service.industryId === industryId,
-              )
-            : [];
- */
         if (this.companyId) {
           return {
             industryId: industryId,
             companyId: this.companyId,
-            /* companyServices: selectedServices.map((service: { id: string }) => ({
-              industryId: industryId,
-              serviceId: service.id,
-              companyId: this.companyId,
-            })), */
           };
         } else {
           return {
             industryId: industryId,
             companyId: null,
-            /*  companyServices: selectedServices.map((service: { id: string }) => ({
-              industryId: industryId,
-              serviceId: service.id,
-              companyId: null,
-            })), */
           };
         }
-        // Return the correct format for the industry
       });
     }
-    return []; // Return an empty array if no industries are selected
+    return [];
   }
 
   getSelectedCompanyCategories(): any {
     if (this.selectedCategories.length) {
       return this.selectedCategories.map(categoryId => {
-
         if (this.companyId) {
           return {
             categoryId: categoryId,
@@ -300,27 +263,21 @@ getIndustriesCategoriesAndCompany(): void {
             companyId: null,
           };
         }
-        // Return the correct format for the industry
       });
     }
-    return []; // Return an empty array if no industries are selected
+    return [];
   }
 
   setSelectedCompanyCategories(companyCategories: CompanyCategory[]): void {
     if (!companyCategories.length) {
       return;
     }
-    // Map the selected industries
     const selectedCategories = companyCategories.map(
-      (category: any) => this.categories.find((x: Category) => x.id === category.categoryId), // Check if the industry exists in the list
-    ); // Map the selected industries
-    
+      (category: any) => this.categories.find((x: Category) => x.id === category.categoryId),
+    );
     this.selectedCategories = selectedCategories.map((x: any) => x.id);
-    
-    // Update the form controls with the selected industries and services
     this.businessForm.patchValue({
-      category: selectedCategories, // Set the selected industries
-      // services: this.selectedServices, // Set the selected services
+      category: selectedCategories,
     });
   }
 
@@ -328,12 +285,10 @@ getIndustriesCategoriesAndCompany(): void {
     if (!companyIndustries.length) {
       return;
     }
-    let selectedServices: any[] = []; // To store the services related to selected industries
-
-    // Map the selected industries
+    let selectedServices: any[] = [];
     const selectedIndustries = companyIndustries.map(
-      (industry: any) => this.industries.find((x: Industry) => x.id === industry.industryId), // Check if the industry exists in the list
-    ); // Map the selected industries
+      (industry: any) => this.industries.find((x: Industry) => x.id === industry.industryId),
+    );
     this.services = selectedIndustries.map((x: any) => ({ items: x.services, label: x.title })).flat();
     this.selectedIndustries = selectedIndustries.map((x: any) => x.id);
     const selectedServicesId = companyIndustries.flatMap((industry: any) =>
@@ -346,17 +301,14 @@ getIndustriesCategoriesAndCompany(): void {
       .map((x: any) => x.services.map((y: any) => selectedServicesId.find(id => y.id === id)))
       .flat()
       .filter(serv => serv);
-
     this.selectedServices = selectedIndustries
       .flatMap(industry => industry?.services)
       .filter(service => selectedServices.includes(service?.id));
     if (selectedIndustries.length > 0) {
       this.showServices = true;
     }
-    // Update the form controls with the selected industries and services
     this.businessForm.patchValue({
-      industry: selectedIndustries, // Set the selected industries
-      // services: this.selectedServices, // Set the selected services
+      industry: selectedIndustries,
     });
   }
 
@@ -373,7 +325,6 @@ getIndustriesCategoriesAndCompany(): void {
         .flat();
       this.selectedIndustries = e.value.map((x: { id: string }) => x.id);
       this.showServices = true;
-      // this.onChangeServices(e);
     }
     if (!e.value.length) {
       this.showServices = !this.showServices;
@@ -411,8 +362,7 @@ getIndustriesCategoriesAndCompany(): void {
         this.tempCompanyImage = file;
       }
     }
-    // Handle the cropped file (e.g., upload or display it)
-    this.isCropperVisible = false; // Close the cropper after handling the file
+    this.isCropperVisible = false;
   }
 
   uploadImage(file: File): void {
@@ -456,6 +406,8 @@ getIndustriesCategoriesAndCompany(): void {
   }
 
   onSearchInput(input: string): void {
+    this.businessForm.get('cvrNumber')?.setValue(input, { emitEvent: false });
+    this.cvr = input;
     this.searchSubject.next(input);
   }
 
@@ -464,12 +416,12 @@ getIndustriesCategoriesAndCompany(): void {
     this.destroy$.complete();
   }
 
-
   private initializeComponent(): void {
-    // Safely retrieve companyId from route parameters
     this.companyId = this.route.snapshot.paramMap.get('id') ?? '';
-
-    // Fetch initial data
+    console.log('EditBusinessComponent: Company ID:', this.companyId, 'Name Disabled:', this.businessForm.get('name')?.disabled);
+    if (this.companyId) {
+      this.businessForm.get('name')?.disable({ emitEvent: false });
+    }
     this.getUser();
     this.getIndustriesCategoriesAndCompany();
   }
@@ -481,9 +433,10 @@ getIndustriesCategoriesAndCompany(): void {
         distinctUntilChanged(),
         switchMap((input: string) => {
           this.search = input ?? '';
-          return this.search 
-            ? this._companyService.getCompanyByCvrNumber(this.search)
-            : of(null);
+          if (this.search && this.search.length === 8 && /^\d{8}$/.test(this.search)) {
+            return this._companyService.getCompanyByCvrNumber(this.search);
+          }
+          return of(null);
         }),
         takeUntil(this.destroy$),
       )
@@ -495,7 +448,6 @@ getIndustriesCategoriesAndCompany(): void {
           this.handleSearchError(err);
         },
         complete: () => {
-          // Optional: Handle completion if needed
           this.isLoading = false;
         }
       });
@@ -503,45 +455,42 @@ getIndustriesCategoriesAndCompany(): void {
 
   private handleSearchResponse(response: ApiResponse<Company> | null): void {
     this.isLoading = false;
-    
     if (!response?.data) {
-      // Clear form when no data is received
-      this.businessForm.reset({}, { emitEvent: false });
+      const cvrValue = this.businessForm.get('cvrNumber')?.value;
+      this.businessForm.reset({ cvrNumber: cvrValue }, { emitEvent: false });
       return;
     }
-
     const { data } = response;
-    
-    // Update form with company data
     this.businessForm.patchValue(
       {
         ...data,
+        cvrNumber: data.cvrNumber || this.businessForm.get('cvrNumber')?.value,
         country: countries.find(x => x.code === data.country) ?? null,
       },
       { emitEvent: false }
     );
-
-    // Update component state
+    if(data?.id) this.companyId = data?.id;
     if (data?.companyIndustries) this.setSelectedCompanyIndustries(data?.companyIndustries);
     if (data?.companyCategories) this.setSelectedCompanyCategories(data?.companyCategories);
     this.companyProfileImage = data.imageUrl ?? '';
-    this.cvr = data.cvrNumber ?? '';
-
-    // Update submit button text based on company status
+    this.cvr = data.cvrNumber || this.cvr;
     this.updateSubmitButtonText(data);
   }
 
   private updateSubmitButtonText(company: Company): void {
-    if ((!company.isCompanyAlreadyClaimedByUser && !company.isCompanyAlreadyExist && company.ownerId === null) || (company.isCompanyAlreadyExist && company.ownerId === storage.getUserId())) {
+    if (
+      (!company.isCompanyAlreadyClaimedByUser && !company.isCompanyAlreadyExist && company.ownerId === null) ||
+      (company.isCompanyAlreadyExist && company.ownerId === storage.getUserId())
+    ) {
       this.submitBtnTxt = this.translate.instant('Save');
       this.isCvrTxtDisable = true;
     } else if (!company.isCompanyAlreadyClaimedByUser && company.isCompanyAlreadyExist && company.ownerId !== null) {
       this.submitBtnTxt = this.translate.instant('Join');
       this.businessForm.disable();
-    } else if (!company.isCompanyAlreadyClaimedByUser && company.isCompanyAlreadyExist && company.ownerId === null) {
-      this.submitBtnTxt = this.translate.instant('Claim');
-      this.businessForm.disable();
-    }else if (company.isCompanyAlreadyClaimedByUser && company.isCompanyAlreadyExist && company.ownerId === null) {
+    } else if (
+      (!company.isCompanyAlreadyClaimedByUser && company.isCompanyAlreadyExist && company.ownerId === null) ||
+      (company.isCompanyAlreadyClaimedByUser && company.isCompanyAlreadyExist && company.ownerId === null)
+    ) {
       this.submitBtnTxt = this.translate.instant('Claim');
       this.businessForm.disable();
     }
@@ -550,7 +499,6 @@ getIndustriesCategoriesAndCompany(): void {
   private handleSearchError(err: any): void {
     this.isLoading = false;
     const errorMessage = err?.message || 'An error occurred while fetching company data';
-    
     this._errorHandler.showMessage({
       severity: 'error',
       summary: 'Error',

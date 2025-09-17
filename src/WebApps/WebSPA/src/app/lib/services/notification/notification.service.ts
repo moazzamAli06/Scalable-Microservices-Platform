@@ -13,7 +13,7 @@ export class NotificationService {
 
   getNotifications(payload: NotificationPayload): Observable<ApiResponse<NotificationResponse>> {
     return this.http.get<ApiResponse<NotificationResponse>>(
-      `${environment.API_BASE_URL}/agg/notification/${payload.userId}?pageNumber=${payload.pageNumber}&pageSize=${payload.pageSize}`,
+      `${environment.API_BASE_URL}/agg/notification?pageNumber=${payload.pageNumber}&pageSize=${payload.pageSize}`,
     );
   }
 

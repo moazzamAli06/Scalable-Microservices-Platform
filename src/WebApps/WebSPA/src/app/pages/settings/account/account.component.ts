@@ -8,13 +8,14 @@ import { ConfirmDialogComponent } from '@lib/components/shared/confirm-dialog/co
 import { SkeletonLoaderComponent } from '@lib/components/shared/skeleton-loader/skeleton-loader.component';
 import { countries } from '@lib/constants';
 import { SensitiveProfileFields } from '@lib/enums/fields-visibility.enum';
-import { AssociatedUser, Interest, InvitePayload, UserProfile, UserProfileData, CompanyResponse, Company } from '@lib/interfaces';
+import { AssociatedUser, CompanyResponse, Interest, InvitePayload, UserProfile, UserProfileData } from '@lib/interfaces';
+import { ApiResponse } from '@lib/interfaces/apiResponse';
 import {
   AssociatedUserTypePipe, InvestmentPreferencePipe,
   InvestmentSizePipe,
   InvestmentStagePipe
 } from '@lib/pipes/associated-user-type.pipe';
-import { ErrorHandlerService, MessagingService, NetworkService, UserService } from '@lib/services';
+import { CompanyService, ErrorHandlerService, MessagingService, NetworkService, UserService } from '@lib/services';
 import { common, storage } from '@lib/utils';
 import { TranslateModule } from '@ngx-translate/core';
 import { UserCardComponent } from '@pages/dashboard/user/community/user-card/user-card.component';
@@ -33,7 +34,7 @@ import { Observable, Subject, takeUntil } from 'rxjs';
     AssociatedUserTypePipe,
     ConfirmDialogComponent,
     InvestmentPreferencePipe,
-    InvestmentSizePipe, 
+    InvestmentSizePipe,
     InvestmentStagePipe,
     FormsModule,
   ],
@@ -60,9 +61,11 @@ export class AccountComponent implements OnInit, OnDestroy {
   totalRecords: number = 0;
   hasMore: boolean = true;
   paginatedCompanies: any[] = [];
+  companyIdToLeave: string | null = null;
 
   constructor(
     private _userService: UserService,
+    private _companyService: CompanyService,
     private _notificationService: ErrorHandlerService,
     private route: ActivatedRoute,
     private _networkService: NetworkService,
@@ -129,7 +132,6 @@ export class AccountComponent implements OnInit, OnDestroy {
   loadMore(): void {
     if (this.hasMore && !this.isLoading) {
       this.pageNumber++;
-      //this.isLoading = true;
       this._userService
         .getUserCompanies(storage.getUserId(), this.pageNumber, this.pageSize)
         .pipe(takeUntil(this.destroy$))
@@ -146,7 +148,6 @@ export class AccountComponent implements OnInit, OnDestroy {
     }
   }
 
-
   getSelectedInterests(): void {
     this.selectedInterestIds = this.userProfileData
       ? this.userProfileData.userInterests.map(userInterest => userInterest.interestId)
@@ -155,7 +156,7 @@ export class AccountComponent implements OnInit, OnDestroy {
 
   onSelectedInterests(interestsIds: string[]): void {
     this._userService
-      .saveUserInterests(storage.getUserId(), interestsIds)
+      .saveUserInterests(interestsIds)
       .pipe(takeUntil(this.destroy$))
       .subscribe(response => {
         if (response.success) {
@@ -281,51 +282,84 @@ export class AccountComponent implements OnInit, OnDestroy {
     this._messagingService.setActiveUser(user);
   }
 
-  ngOnDestroy(): void {
-    this.destroy$.next();
-    this.destroy$.complete();
-  }
-
-  openLeaveConfirmation(event: Event) {
-    event.preventDefault(); 
+  openLeaveConfirmation(event: Event, companyId: string): void {
+    event.preventDefault();
+    this.companyIdToLeave = companyId;
     this.showConfirmDialog = true;
   }
 
-  handleLeaveConfirm() {
-    console.log('User confirmed leaving');
+  handleLeaveConfirm(): void {
+    if (this.companyIdToLeave) {
+      this.leaveCompany(this.companyIdToLeave);
+    }
     this.showConfirmDialog = false;
+    this.companyIdToLeave = null;
   }
 
-  handleDialogCancel() {
+  handleDialogCancel(): void {
     this.showConfirmDialog = false;
+    this.companyIdToLeave = null;
   }
 
-  editPosition() {
+  leaveCompany(companyId: string): void {
+    const company = this.userProfileData?.businessCompanies?.data.find(item => item.id === companyId);
+    if (company) {
+      this._companyService.RemoveUserAssociationInCompany(storage.getUserId(), companyId).subscribe({
+        next: (response: ApiResponse<boolean>) => {
+          if (response.data) {
+            if (this.userProfileData && this.userProfileData.businessCompanies) {
+              this.userProfileData.businessCompanies.data = this.userProfileData.businessCompanies.data.filter(
+                (item: any) => item.id !== companyId
+              );
+              this.totalRecords -= 1;
+              this.hasMore = this.pageNumber < Math.ceil(this.totalRecords / this.pageSize);
+              this._notificationService.showMessage({
+                severity: 'success',
+                summary: 'Success',
+                detail: 'Successfully left the company',
+              });
+            }
+          }
+        },
+        error: err => {
+          this._notificationService.showMessage({
+            severity: 'error',
+            summary: 'Error',
+            detail: 'Failed to leave company',
+          });
+        },
+      });
+    }
+  }
+
+  editPosition(): void {
     this.editPositionState = true;
   }
 
   private processCompanies(businessCompanies: CompanyResponse | undefined, userId: string): void {
     if (businessCompanies?.data) {
       businessCompanies.data.forEach((company: any) => {
-        // Set owner
         company.owner = company.associatedUsers?.find(
           (user: AssociatedUser) => user.userId === company.ownerId
         );
-        // Remove current user from associatedUsers
         company.associatedUsers = company.associatedUsers?.filter(
           (user: AssociatedUser) => user.userId !== userId
         );
-        // Remove owner from associatedUsers if found
         if (company.owner) {
           company.associatedUsers = company.associatedUsers?.filter(
             (user: AssociatedUser) => user.userId !== company.ownerId
           );
         }
       });
-      this.userProfileData?.businessCompanies?.data.push(...businessCompanies.data);
+      this.userProfileData!.businessCompanies!.data.push(...businessCompanies.data);
       this.pageNumber = businessCompanies.pageNumber;
       this.totalRecords = businessCompanies.totalRecords;
-      this.hasMore = this.pageNumber < this.totalRecords/this.pageSize;
+      this.hasMore = this.pageNumber < Math.ceil(this.totalRecords / this.pageSize);
     }
+  }
+
+  ngOnDestroy(): void {
+    this.destroy$.next();
+    this.destroy$.complete();
   }
 }

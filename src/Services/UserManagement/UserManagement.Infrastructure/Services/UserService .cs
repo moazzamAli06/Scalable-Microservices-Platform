@@ -69,17 +69,11 @@ namespace UserManagement.Infrastructure.Services
                 var totalRecords = users.Count;
                 var pagedUsers = users.Skip((pageNumber - 1) * pageSize).Take(pageSize);
 
-                var result = _mapper.Map<IEnumerable<UserReponse>>(pagedUsers);
+                var usersList = _mapper.Map<IEnumerable<UserReponse>>(pagedUsers);
+                
+                usersList = usersList.OrderBy(u => u.Name);
 
-                foreach (var item in result)
-                {
-                    var businessCompany = pagedUsers
-                        .FirstOrDefault(x => x.Id == item.Id)?
-                        .Companies
-                        .FirstOrDefault(x => x.CompanyType == Domain.Entities.CompanyType.Business);
-                }
-
-                return new PagedResponse<UserReponse>(result, pageNumber, pageSize, totalRecords);
+                return new PagedResponse<UserReponse>(usersList, pageNumber, pageSize, totalRecords);
             }
             catch (Exception ex)
             {
@@ -109,7 +103,7 @@ namespace UserManagement.Infrastructure.Services
                     results.Add(user);
 
                 }
-                return new PagedResponse<UserReponse>(results, pageNumber, pageSize, totalRecords);
+                return new PagedResponse<UserReponse>(results.OrderBy(x => x.Name), pageNumber, pageSize, totalRecords);
             }
             catch (Exception ex)
             {

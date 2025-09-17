@@ -98,7 +98,12 @@
                   <div class="flex flex-col capitalize">
                     <h6 class="m-0 text-sm font-semibold">
                       <a [routerLink]="['/settings/edit-business', item?.id]">
-                        {{ item.name }}
+                        <div class="flex flex-col capitalize">
+                    <h6 class="m-0 text-sm font-semibold">
+                      {{ item.name }}
+                    </h6>
+                    <div class="text-xs font-medium">{{item.cvrNumber}}</div>
+                  </div>
                       </a>
                     </h6>
                   </div>
@@ -114,6 +119,7 @@
                     <h6 class="m-0 text-sm font-semibold">
                       {{ item.name }}
                     </h6>
+                    <div class="text-xs font-medium">{{item.cvrNumber}}</div>
                   </div>
                   }
                 </div>
@@ -194,13 +200,14 @@
               <!-- Details grid -->
   <div class="grid grid-cols-12 gap-1 mb-3">
                 <!-- Industry -->
+                @if(item.companyIndustries.length > 0){
                 <div class="col-span-4">
                   <p class="text-xs font-semibold">{{ 'ecosystem.industry' | translate }}:</p>
                 </div>
                 <div class="col-span-8">
                   <p class="text-sm">{{ item.companyIndustries.join(', ') }}</p>
                 </div>
-
+                }
                 <!-- Stage -->
                 <div class="col-span-4">
                   <p class="text-xs font-semibold">{{ 'ecosystem.stage' | translate }}:</p>
@@ -226,11 +233,11 @@
                 </div>
               </div>
               <div class="mt-auto flex justify-end gap-2">
-                @if(item.ownerId !== currentUserId){ @if(!item.isCompanyAlreadyClaimedByUser && !item.ownerId){
+                @if(item.ownerId !== currentUserId){                 @if(!item.isCompanyAlreadyClaimedByUser && !item.ownerId){
                 <app-button
                   [class]="'py-2 px-4 font-semibold text-sm rounded-md text-white bg-primary'"
                   [text]="'Claim'"
-                  [url]="'/'"
+                  (click)="claimCompany(item.id)"
                 >
                   {{ 'ecosystem.claim' | translate }}
                 </app-button>

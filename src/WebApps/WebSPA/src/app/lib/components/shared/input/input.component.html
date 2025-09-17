@@ -1,67 +1,73 @@
 <div class="form-control relative">
-  <!-- [(ngModel)]="value" -->
   @if(type == 'textarea') {
-  <textarea
-    [name]="name"
-    [id]="name"
-    [value]="value"
-    [disabled]="disabled"
-    [readOnly]="readOnly"
-    (input)="handleInputChange($event)"
-    (blur)="handleBlur()"
-    [placeholder]="placeholder ? placeholder : ''"
-    [ngClass]="
-      controlDir.control?.invalid && controlDir.control?.touched
-        ? 'border-red-500 focus:border-red-500'
-        : 'border-transparent' + class
-    "
-    class="peer block w-full appearance-none rounded-lg px-5 pb-3 pt-7 text-dark focus:border-transparent focus:outline-none focus:ring-0 sm:text-sm sm:leading-6 md:text-base"
-    [rows]="rows"
-  ></textarea>
-  }@else {
-  <!-- [(ngModel)]="value" -->
-  <input
-    [type]="type"
-    [value]="value"
-    [name]="name"
-    [id]="name"
-    [readOnly]="readOnly"
-    [disabled]="disabled"
-    (input)="handleInputChange($event)"
-    (blur)="handleBlur()"
-    [placeholder]="placeholder ? placeholder : ''"
-    [ngClass]="
-      controlDir.control?.invalid && controlDir.control?.touched
-        ? 'border-red-500 focus:border-red-500'
-        : 'border-transparent' + class
-    "
-    class="peer block w-full appearance-none rounded-lg px-5 pb-3 pt-7 text-dark focus:border-transparent focus:outline-none focus:ring-0 sm:text-sm sm:leading-6 md:text-base"
-  />
+    <textarea
+      [name]="name"
+      [id]="name"
+      [value]="value"
+      [disabled]="disabled"
+      [readOnly]="readOnly"
+      (input)="handleInputChange($event)"
+      (blur)="handleBlur()"
+      [placeholder]="placeholder ? placeholder : ''"
+      [ngClass]="
+        (controlDir.control?.invalid && controlDir.control?.touched)
+          ? ('border-red-500 focus:border-red-500 ' + class)
+          : ('border-transparent ' + class)
+      "
+      class="peer block w-full appearance-none rounded-lg px-5 pb-3 pt-7 text-dark
+             focus:border-transparent focus:outline-none focus:ring-0
+             sm:text-sm sm:leading-6 md:text-base
+             {{ disabled ? ' cursor-not-allowed bg-black/5 ' : '' }}"
+      [rows]="rows"
+    ></textarea>
+  } @else {
+    <input
+      [type]="type"
+      [value]="value"
+      [name]="name"
+      [id]="name"
+      [readOnly]="readOnly"
+      [disabled]="disabled"
+      (input)="handleInputChange($event)"
+      (blur)="handleBlur()"
+      [placeholder]="placeholder ? placeholder : ''"
+      [ngClass]="
+        (controlDir.control?.invalid && controlDir.control?.touched)
+          ? ('border-red-500 focus:border-red-500 ' + class)
+          : ('border-transparent ' + class)
+      "
+      class="peer block w-full appearance-none rounded-lg px-5 pb-3 pt-7 text-dark
+             focus:border-transparent focus:outline-none focus:ring-0
+             sm:text-sm sm:leading-6 md:text-base
+             {{ disabled ? ' cursor-not-allowed bg-black/5 ' : '' }}"
+    />
   }
   <label
     [for]="name"
     [ngClass]="controlDir.control?.value ? 'text-secondary' : 'text-grayDark'"
-    class="dark:text-gray-400 absolute left-[20px] top-5 z-10 origin-[0] -translate-y-4 scale-75 transform cursor-text duration-300 peer-placeholder-shown:translate-y-0 peer-placeholder-shown:scale-100 peer-focus:-translate-y-4 peer-focus:scale-75 peer-focus:text-secondary peer-focus:dark:text-secondary sm:text-sm sm:leading-6 md:text-base rtl:peer-focus:left-auto rtl:peer-focus:translate-x-1/4"
+    class="dark:text-gray-400 absolute left-[20px] top-5 z-10 origin-[0]
+           -translate-y-4 scale-75 transform cursor-text duration-300
+           peer-placeholder-shown:translate-y-0 peer-placeholder-shown:scale-100
+           peer-focus:-translate-y-4 peer-focus:scale-75 peer-focus:text-secondary
+           peer-focus:dark:text-secondary sm:text-sm sm:leading-6 md:text-base
+           rtl:peer-focus:left-auto rtl:peer-focus:translate-x-1/4"
     >{{ label }}</label
   >
   <ng-content></ng-content>
 </div>
+
 <div
   class="text-red-800 dark:text-red-400 text-base"
   role="alert"
   *ngIf="controlDir.control?.invalid && controlDir.control?.touched"
 >
   <small class="block font-medium" *ngIf="controlDir.control?.errors?.['required']">
-    <!-- Translate this in your actual project -->
     {{ 'formErrors.required' | translate }}
   </small>
   <small class="block font-medium" *ngIf="controlDir.control?.errors?.['maxlength']">
-    <!-- Translate this in your actual project -->
     {{ 'formErrors.maxLength' | translate: { maxLength: controlDir.control?.errors?.['maxlength']?.requiredLength } }}
   </small>
-  <!-- Add other error messages as needed -->
   <small class="block font-medium" *ngIf="controlDir.control?.errors?.['email']">
-    <!-- Translate this in your actual project -->
     {{ 'formErrors.invalid' | translate }}
   </small>
   <small class="block font-medium" *ngIf="controlDir.control?.errors?.['passwordStrength']">

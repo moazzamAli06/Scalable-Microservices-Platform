@@ -42,8 +42,8 @@ namespace Web.Promentum.HttpAggregator.Services
                 var interestsUrl = $"{_urls.UserManagementApi}{UrlsConfig.UserManagementOperations.GetInterests(1, 1000)}";
                 var industriesUrl = $"{_urls.UserManagementApi}{UrlsConfig.UserManagementOperations.GetIndustries(1, 1000)}";
                 var userProfileUrl = $"{_urls.UserManagementApi}{UrlsConfig.UserManagementOperations.GetUserProfileById(userId)}";
-                var userCompaniesUrl = $"{_urls.UserManagementApi}{UrlsConfig.UserManagementOperations.GetUserCompanies(userId, pageNumber, pageSize)}";
-                var userInterestsUrl = $"{_urls.UserManagementApi}{UrlsConfig.UserManagementOperations.GetUserInterestByUserId(userId)}";
+                var userCompaniesUrl = $"{_urls.UserManagementApi}{UrlsConfig.UserManagementOperations.GetUserCompanies(pageNumber, pageSize)}";
+                var userInterestsUrl = $"{_urls.UserManagementApi}{UrlsConfig.UserManagementOperations.GetUserInterest()}";
 
                 // Send all requests in parallel to optimize response time
                 var interestTask = _apiClient.GetAsync(interestsUrl);
@@ -163,9 +163,9 @@ namespace Web.Promentum.HttpAggregator.Services
                 var interestsUrl = $"{_urls.UserManagementApi}{UrlsConfig.UserManagementOperations.GetInterests(1, 1000)}";
                 var industriesUrl = $"{_urls.UserManagementApi}{UrlsConfig.UserManagementOperations.GetIndustries(1, 1000)}";
                 var userProfileUrl = $"{_urls.UserManagementApi}{UrlsConfig.UserManagementOperations.GetUserProfileById(userId)}";
-                var userCompaniesUrl = $"{_urls.UserManagementApi}{UrlsConfig.UserManagementOperations.GetUserCompanies(userId, pageNumber, pageSize)}";
-                var userInterestsUrl = $"{_urls.UserManagementApi}{UrlsConfig.UserManagementOperations.GetUserInterestByUserId(userId)}";
-                var userStatusUrl = $"{_urls.NetworkApi}{UrlsConfig.NetworkOperations.GetUserConnectionStatusById(currentUserId, userId)}";
+                var userCompaniesUrl = $"{_urls.UserManagementApi}{UrlsConfig.UserManagementOperations.GetUserCompanies(pageNumber, pageSize)}";
+                var userInterestsUrl = $"{_urls.UserManagementApi}{UrlsConfig.UserManagementOperations.GetUserInterest()}";
+                var userStatusUrl = $"{_urls.NetworkApi}{UrlsConfig.NetworkOperations.GetUserConnectionStatusById(userId)}";
                 // Send all requests in parallel to optimize response time
                 var interestTask = _apiClient.GetAsync(interestsUrl);
                 var industryTask = _apiClient.GetAsync(industriesUrl);
@@ -302,7 +302,7 @@ namespace Web.Promentum.HttpAggregator.Services
             {
                 // Prepare all URLs
                 var industriesUrl = $"{_urls.UserManagementApi}{UrlsConfig.UserManagementOperations.GetIndustries(1, 1000)}";
-                var userCompaniesUrl = $"{_urls.UserManagementApi}{UrlsConfig.UserManagementOperations.GetUserCompanies(userId, pageNumber, pageSize)}";
+                var userCompaniesUrl = $"{_urls.UserManagementApi}{UrlsConfig.UserManagementOperations.GetUserCompanies(pageNumber, pageSize)}";
 
                 // Send all requests in parallel to optimize response time
                 var industryTask = _apiClient.GetAsync(industriesUrl);
@@ -393,7 +393,7 @@ namespace Web.Promentum.HttpAggregator.Services
                 // Prepare all URLs
 
                 var userProfileUrl = $"{_urls.UserManagementApi}{UrlsConfig.UserManagementOperations.GetUserProfileById(userId)}";
-                var userStatusUrl = $"{_urls.NetworkApi}{UrlsConfig.NetworkOperations.GetUserConnectionStatusById(currentUserId, userId)}";
+                var userStatusUrl = $"{_urls.NetworkApi}{UrlsConfig.NetworkOperations.GetUserConnectionStatusById(userId)}";
                 // Send all requests in parallel to optimize response time
                 var userProfileTask = _apiClient.GetAsync(userProfileUrl);
                 var userStatusTask = _apiClient.GetAsync(userStatusUrl);

@@ -35,8 +35,8 @@ import { debounceTime, distinctUntilChanged, Subject, switchMap, takeUntil } fro
 })
 export class NetworkComponent implements OnDestroy, OnInit {
   sortingOptions = [
-    { name: 'Descending', code: SortingType.AlphabeticDesc },
     { name: 'Ascending', code: SortingType.AlphabeticAsc },
+    { name: 'Descending', code: SortingType.AlphabeticDesc },
     { name: 'Recent', code: SortingType.RecentlyAdded },
   ];
   isLoading = true;

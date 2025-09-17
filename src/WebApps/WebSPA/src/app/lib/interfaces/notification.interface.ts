@@ -6,7 +6,6 @@ export interface NotificationResponse {
   }
 
 export interface NotificationPayload {
-  userId: string; // e.g., user ID or name
   pageNumber: number;
   pageSize: number;
 }

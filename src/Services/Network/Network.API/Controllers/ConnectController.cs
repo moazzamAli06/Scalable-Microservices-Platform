@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Mvc;
 using Network.Application.Common.Contracts;
 using Network.Application.Common.Dtos;
 using System;
+using System.Security.Claims;
 using System.Threading.Tasks;
 using Microsoft.Extensions.Logging;
 
@@ -22,20 +23,35 @@ namespace Network.API.Controllers
             _logger = logger;
         }
 
-        [HttpGet("{userId:guid}")]
-        public async Task<IActionResult> GetAllConnectionsByUserId(Guid userId)
+        [HttpGet("connections")]
+        public async Task<IActionResult> GetAllConnectionsByUserId()
         {
-            _logger.LogInformation("API call: GetAllConnectionsByUserId with userId: {UserId}", userId);
-
-            var result = await _connectService.GetAllConnectionsByUserIdAsync(userId);
-
-            if (!result.Success)
+            try
             {
-                _logger.LogWarning("GetAllConnectionsByUserId failed for userId: {UserId}, Reason: {Reason}", userId, result.Message);
-                return NotFound(result.Message);
-            }
+                var userIdClaim = User.Claims.FirstOrDefault(x => x.Type == ClaimTypes.NameIdentifier);
+                if (userIdClaim == null || !Guid.TryParse(userIdClaim.Value, out var userId))
+                {
+                    _logger.LogWarning("API call: GetAllConnectionsByUserId failed - User ID not found in claims");
+                    return Unauthorized("User ID not found");
+                }
 
-            return Ok(result);
+                _logger.LogInformation("API call: GetAllConnectionsByUserId with userId: {UserId}", userId);
+
+                var result = await _connectService.GetAllConnectionsByUserIdAsync(userId);
+
+                if (!result.Success)
+                {
+                    _logger.LogWarning("GetAllConnectionsByUserId failed for userId: {UserId}, Reason: {Reason}", userId, result.Message);
+                    return NotFound(result.Message);
+                }
+
+                return Ok(result);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError("API call: GetAllConnectionsByUserId failed, Error: {Error}", ex.Message);
+                return StatusCode(500, "An error occurred while retrieving connections");
+            }
         }
 
         [HttpGet("{id:guid}")]

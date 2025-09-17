@@ -1,5 +1,6 @@
 ﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using System.Security.Claims;
 using UserManagement.Application.Common.Contracts;
 using UserManagement.Application.Common.Models.Company;
 using UserManagement.Application.Common.Models.User;
@@ -78,11 +79,27 @@ namespace UserManagement.API.Controllers
             return Ok(response);
         }
 
-        [HttpDelete("{userId}/{IndustryId}")]
-        public async Task<IActionResult> DeleteCompanyIndustriesAsync(Guid userId, Guid IndustryId)
+        [HttpDelete("{IndustryId}")]
+        public async Task<IActionResult> DeleteCompanyIndustriesAsync(Guid IndustryId)
         {
-            var response = await _CompanyIndustryService.DeleteCompanyIndustriesAsync(userId, IndustryId);
-            return Ok(response);
+            try
+            {
+                var userIdClaim = User.Claims.FirstOrDefault(x => x.Type == ClaimTypes.NameIdentifier);
+                if (userIdClaim == null || !Guid.TryParse(userIdClaim.Value, out var userId))
+                {
+                    _logger.LogWarning("API call: DeleteCompanyIndustriesAsync failed - User ID not found in claims");
+                    return Unauthorized("User ID not found");
+                }
+
+                _logger.LogInformation($"API call: DeleteCompanyIndustriesAsync with userID {userId} and IndustryId {IndustryId}");
+                var response = await _CompanyIndustryService.DeleteCompanyIndustriesAsync(userId, IndustryId);
+                return Ok(response);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError("API call: DeleteCompanyIndustriesAsync failed, Error: {Error}", ex.Message);
+                return StatusCode(500, "An error occurred while deleting company industry");
+            }
         }
     }
 }

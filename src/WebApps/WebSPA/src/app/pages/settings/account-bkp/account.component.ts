@@ -80,8 +80,8 @@ export class AccountComponent implements OnInit, OnDestroy {
         next: response => {
           if (response.success) {
             this.userProfileData = response.data;
-            if (response.data?.businessCompany)
-              this.editBusinessProfileUrl = '/settings/edit-business/'.concat(response.data?.businessCompany?.id);
+            // if (response.data?.businessCompanies?.data?.length > 0)
+            //   this.editBusinessProfileUrl = '/settings/edit-business/'.concat(response.data?.businessCompanies?.data[0]?.id);
             if (response.data?.holdingCompany)
               this.editHoldingProfileUrl = '/settings/edit-holding/'.concat(response.data?.holdingCompany?.id);
             this.getSelectedInterests();
@@ -102,7 +102,7 @@ export class AccountComponent implements OnInit, OnDestroy {
 
   onSelectedInterests(interestsIds: string[]): void {
     this._userService
-      .saveUserInterests(storage.getUserId(), interestsIds)
+      .saveUserInterests(interestsIds)
       .pipe(takeUntil(this.destroy$))
       .subscribe(response => {
         if (response.success) {

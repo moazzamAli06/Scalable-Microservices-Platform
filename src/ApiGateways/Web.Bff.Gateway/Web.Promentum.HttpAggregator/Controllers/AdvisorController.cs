@@ -4,6 +4,7 @@ using Promentum.Shared.utility;
 using System.Net;
 using Web.Promentum.HttpAggregator.Models;
 using Web.Promentum.HttpAggregator.Services;
+using System.Security.Claims;
 
 namespace Web.Promentum.HttpAggregator.Controllers
 {
@@ -19,17 +20,18 @@ namespace Web.Promentum.HttpAggregator.Controllers
             this._networkApiClient = networkApiClient;
         }
 
-        [HttpGet("{userId}/entrepreneurs")]
+        [HttpGet("entrepreneurs")]
         [ProducesResponseType((int)HttpStatusCode.BadRequest)]
         [ProducesResponseType(typeof(ApiResponse<NetworkPagedResponse<ConnectedUser>>), (int)HttpStatusCode.OK)]
-        public async Task<IActionResult> GetAllAssignedUsersAsync(Guid userId, string? query, int? pageNumber = 1, int? pageSize = 10)
+        public async Task<IActionResult> GetAllAssignedUsersAsync(string? query, int? pageNumber = 1, int? pageSize = 10)
         {
-            if (string.IsNullOrWhiteSpace(userId.ToString()))
+            var userId = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+            if (string.IsNullOrWhiteSpace(userId))
             {
-                return BadRequest("Need a valid userId");
+                return BadRequest("User not authenticated");
             }
             // Get the basket data and build a order draft based on it
-            var networkCollection = await _networkApiClient.GetAllAssignedUsersAsync(userId.ToString(), query, pageNumber, pageSize);
+            var networkCollection = await _networkApiClient.GetAllAssignedUsersAsync(userId, query, pageNumber, pageSize);
 
             if (networkCollection == null)
             {
@@ -39,17 +41,18 @@ namespace Web.Promentum.HttpAggregator.Controllers
             return Ok(networkCollection);
         }
 
-        [HttpGet("{userId}/uncontacted-entrepreneurs")]
+        [HttpGet("uncontacted-entrepreneurs")]
         [ProducesResponseType((int)HttpStatusCode.BadRequest)]
         [ProducesResponseType(typeof(ApiResponse<IEnumerable<ConnectedUser>>), (int)HttpStatusCode.OK)]
-        public async Task<IActionResult> GetUncontactedAdvisorUsersAsync(Guid userId)
+        public async Task<IActionResult> GetUncontactedAdvisorUsersAsync()
         {
-            if (string.IsNullOrWhiteSpace(userId.ToString()))
+            var userId = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+            if (string.IsNullOrWhiteSpace(userId))
             {
-                return BadRequest("Need a valid userId");
+                return BadRequest("User not authenticated");
             }
             // Get the basket data and build a order draft based on it
-            var networkCollection = await _networkApiClient.GetUncontactedAdvisorUsersAsync(userId.ToString());
+            var networkCollection = await _networkApiClient.GetUncontactedAdvisorUsersAsync(userId);
 
             if (networkCollection == null)
             {
@@ -59,17 +62,18 @@ namespace Web.Promentum.HttpAggregator.Controllers
             return Ok(networkCollection);
         }
 
-        [HttpGet("{userId}/assigned-users")]
+        [HttpGet("assigned-users")]
         [ProducesResponseType((int)HttpStatusCode.BadRequest)]
         [ProducesResponseType(typeof(ApiResponse<PagedResponse<ConnectedUser>>), (int)HttpStatusCode.OK)]
-        public async Task<IActionResult> GetAssignedUsersBySubscriptionAsync(Guid userId, string? query, SubscriptionType subscriptionType = SubscriptionType.Premium, int pageNumber = 1, int pageSize = 10)
+        public async Task<IActionResult> GetAssignedUsersBySubscriptionAsync(string? query, SubscriptionType subscriptionType = SubscriptionType.Premium, int pageNumber = 1, int pageSize = 10)
         {
-            if (string.IsNullOrWhiteSpace(userId.ToString()))
+            var userId = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+            if (string.IsNullOrWhiteSpace(userId))
             {
-                return BadRequest("Need a valid userId");
+                return BadRequest("User not authenticated");
             }
             // Get the basket data and build a order draft based on it
-            var networkCollection = await _networkApiClient.GetAssignedUsersBasedOnSubscriptionAsync(userId,query,subscriptionType,pageNumber,pageSize);
+            var networkCollection = await _networkApiClient.GetAssignedUsersBasedOnSubscriptionAsync(Guid.Parse(userId), query, subscriptionType, pageNumber, pageSize);
 
             if (networkCollection == null)
             {

@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Mvc;
 using Web.Promentum.HttpAggregator.Models;
 using Web.Promentum.HttpAggregator.Models.Enum;
 using Web.Promentum.HttpAggregator.Services;
+using System.Security.Claims;
 
 namespace Web.Promentum.HttpAggregator.Controllers
 {
@@ -18,10 +19,15 @@ namespace Web.Promentum.HttpAggregator.Controllers
             this._userManagementApiClient = userManagementApiClient;
         }
         [HttpGet("{companyId}")]
-        public async Task<IActionResult> GetCompanyUsers(string? searchQuery, string currentUserId, string companyId, int pageNumber = 1, int pageSize = 20, AssociatedUserType userType = AssociatedUserType.All, SortbyOrder sortBy = SortbyOrder.AlphabeticAsc)
+        public async Task<IActionResult> GetCompanyUsers(string companyId, string? searchQuery, int pageNumber = 1, int pageSize = 20, AssociatedUserType userType = AssociatedUserType.All, SortbyOrder sortBy = SortbyOrder.AlphabeticAsc)
         {
+            var currentUserId = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+            if (string.IsNullOrWhiteSpace(currentUserId))
+            {
+                return BadRequest("User not authenticated");
+            }
             
-            var result = await _userManagementApiClient.GetCompanyAssociatedUsersAsync(searchQuery, currentUserId , companyId, pageNumber, pageSize, userType, sortBy);
+            var result = await _userManagementApiClient.GetCompanyAssociatedUsersAsync(searchQuery, currentUserId, companyId, pageNumber, pageSize, userType, sortBy);
             return Ok(result);
         }
     }

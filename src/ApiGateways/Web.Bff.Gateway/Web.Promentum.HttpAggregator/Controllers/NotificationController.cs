@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Mvc;
 using System.Net;
 using Web.Promentum.HttpAggregator.Models;
 using Web.Promentum.HttpAggregator.Services;
+using System.Security.Claims;
 
 namespace Web.Promentum.HttpAggregator.Controllers
 {
@@ -17,18 +18,18 @@ namespace Web.Promentum.HttpAggregator.Controllers
         {
             this._notificaitonApiClient = notificationApiClient;
         }
-        [Route("{userId:guid}")]
         [HttpGet]
         [ProducesResponseType((int)HttpStatusCode.BadRequest)]
         [ProducesResponseType(typeof(ApiResponse<PagedResponse<NotificationData>>), (int)HttpStatusCode.OK)]
-        public async Task<IActionResult> GetUserNotificationAsync(Guid userId, int? pageNumber = 1, int? pageSize = 10)
+        public async Task<IActionResult> GetUserNotificationAsync(int? pageNumber = 1, int? pageSize = 10)
         {
-            if (string.IsNullOrWhiteSpace(userId.ToString()))
+            var userId = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+            if (string.IsNullOrWhiteSpace(userId))
             {
-                return BadRequest("Need a valid userId");
+                return BadRequest("User not authenticated");
             }
             // Get the basket data and build a order draft based on it
-            var notificationCollection = await _notificaitonApiClient.GetNotificationAsync(userId.ToString(), pageNumber, pageSize);
+            var notificationCollection = await _notificaitonApiClient.GetNotificationAsync(userId, pageNumber, pageSize);
 
             if (notificationCollection == null)
             {

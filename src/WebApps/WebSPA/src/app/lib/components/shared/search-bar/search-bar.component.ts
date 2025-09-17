@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, Input, Output, EventEmitter } from '@angular/core';
+import { Component, EventEmitter, Input, Output } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 
 @Component({
@@ -16,6 +16,7 @@ export class SearchBarComponent {
   @Input() classes?: string = 'bg-grayLight';
   @Input() disabled: boolean = false;
   @Input() placeholder?: string = 'Search';
+  @Input() maxlength: number | null = null;// maxlength input
   @Output() searchInput = new EventEmitter<string>();
 
   // Fires when input is typed

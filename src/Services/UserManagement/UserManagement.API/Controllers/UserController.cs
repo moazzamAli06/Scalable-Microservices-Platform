@@ -1,5 +1,6 @@
 ﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using System.Security.Claims;
 using Promentum.Shared.Common.Constant;
 using Promentum.Shared.Common.Contract;
 using UserManagement.Application.Common.Contracts;
@@ -107,28 +108,50 @@ namespace UserManagement.API.Controllers
         //    return result.Success ? Ok(result) : NotFound(result.Message);
         //}
 
-        [HttpPost("updateProfileImage/{userId}")]
-        public async Task<IActionResult> UpdateProfileImage(Guid userId, IFormFile? image)
+        [HttpPost("updateProfileImage")]
+        public async Task<IActionResult> UpdateProfileImage(IFormFile? image)
         {
-            if (image == null || image.Length == 0)
-            {
-                return BadRequest("No image uploaded");
-            }
-
-            _logger.LogInformation($"Going to upload image for userId = {userId}");
-
-            var result = await _userService.UpdateProfileImage(userId, image);
-
-            return result.Success ? Ok(result) : NotFound(result.Message);
-        }
-
-        [HttpDelete("removeImage/{userId}")]
-        public async Task<IActionResult> RemoveImage(Guid userId)
-        {
-            _logger.LogInformation($"Going to delete image for userId = {userId}");
-
             try
             {
+                var userIdClaim = User.Claims.FirstOrDefault(x => x.Type == ClaimTypes.NameIdentifier);
+                if (userIdClaim == null || !Guid.TryParse(userIdClaim.Value, out var userId))
+                {
+                    _logger.LogWarning("API call: UpdateProfileImage failed - User ID not found in claims");
+                    return Unauthorized("User ID not found");
+                }
+
+                if (image == null || image.Length == 0)
+                {
+                    return BadRequest("No image uploaded");
+                }
+
+                _logger.LogInformation($"Going to upload image for userId = {userId}");
+
+                var result = await _userService.UpdateProfileImage(userId, image);
+
+                return result.Success ? Ok(result) : NotFound(result.Message);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError("API call: UpdateProfileImage failed, Error: {Error}", ex.Message);
+                return StatusCode(500, "An error occurred while updating profile image");
+            }
+        }
+
+        [HttpDelete("removeImage")]
+        public async Task<IActionResult> RemoveImage()
+        {
+            try
+            {
+                var userIdClaim = User.Claims.FirstOrDefault(x => x.Type == ClaimTypes.NameIdentifier);
+                if (userIdClaim == null || !Guid.TryParse(userIdClaim.Value, out var userId))
+                {
+                    _logger.LogWarning("API call: RemoveImage failed - User ID not found in claims");
+                    return Unauthorized("User ID not found");
+                }
+
+                _logger.LogInformation($"Going to delete image for userId = {userId}");
+
                 var result = await _userService.RemoveImage(userId);
                 return result.Success ? Ok(result) : NotFound(result.Message);
             }
