@@ -21,50 +21,50 @@ using System.Threading.Tasks;
 
 namespace Identity.Infrastructure.Services
 {
-	public class JwtHandlerService:IJwtHandlerService
-	{
-		private readonly JwtSettings _jwtSettings;
-		private readonly UserManager<ApplicationUser> _userManager;
+    public class JwtHandlerService : IJwtHandlerService
+    {
+        private readonly JwtSettings _jwtSettings;
+        private readonly UserManager<ApplicationUser> _userManager;
 
-		public JwtHandlerService(
-			IOptions<JwtSettings> jwtSettings,
-			UserManager<ApplicationUser> userManager)
-		{
-			_jwtSettings = jwtSettings.Value;
-			_userManager = userManager;
-		}
+        public JwtHandlerService(
+            IOptions<JwtSettings> jwtSettings,
+            UserManager<ApplicationUser> userManager)
+        {
+            _jwtSettings = jwtSettings.Value;
+            _userManager = userManager;
+        }
 
-		public async Task<JwtAuthResult> GetTokenAsync(ApplicationUser user, string sessionId)
-		{
-			var claims = await GetClaimsAsync(user, sessionId);
-			var jwt = new JwtSecurityToken(
-			issuer: _jwtSettings.Issuer,
-				//audience: _jwtSettings.Audience.ToImmutableArray(),
-				expires: DateTime.UtcNow.AddMinutes(_jwtSettings.AccessTokenExpiryMinutes),
-				claims: claims,
-				signingCredentials: GetSigningCredentials());
+        public async Task<JwtAuthResult> GetTokenAsync(ApplicationUser user, string sessionId)
+        {
+            var claims = await GetClaimsAsync(user, sessionId);
+            var jwt = new JwtSecurityToken(
+                issuer: _jwtSettings.Issuer,
+                //audience: string.Join(",", _jwtSettings.Audience), // Single string with comma-separated values
+                expires: DateTime.UtcNow.AddMinutes(_jwtSettings.AccessTokenExpiryMinutes),
+                claims: claims,
+                signingCredentials: GetSigningCredentials());
 
-			var accessToken = new JwtSecurityTokenHandler().WriteToken(jwt);
+            var accessToken = new JwtSecurityTokenHandler().WriteToken(jwt);
 
-			var refreshToken = new RefreshToken
-			{
-				UserName = user.UserName,
-				TokenString = GenerateRefreshTokenString(),
-				CreatedAt = DateTime.UtcNow,
-				ExpireAt = DateTime.UtcNow.AddDays(_jwtSettings.RefreshTokenExpiryDays)
-			};
+            var refreshToken = new RefreshToken
+            {
+                UserName = user.UserName,
+                TokenString = GenerateRefreshTokenString(),
+                CreatedAt = DateTime.UtcNow,
+                ExpireAt = DateTime.UtcNow.AddDays(_jwtSettings.RefreshTokenExpiryDays)
+            };
 
-			return new JwtAuthResult
-			{
-				AccessToken = accessToken,
-				RefreshToken = refreshToken
-			};
-		}
+            return new JwtAuthResult
+            {
+                AccessToken = accessToken,
+                RefreshToken = refreshToken
+            };
+        }
 
-		private async Task<List<Claim>> GetClaimsAsync(ApplicationUser user, string sessionId)
-		{
-			var claims = new List<Claim>
-			{
+        private async Task<List<Claim>> GetClaimsAsync(ApplicationUser user, string sessionId)
+        {
+            var claims = new List<Claim>
+            {
 				//new Claim(JwtRegisteredClaimNames.Jti, Guid.NewGuid().ToString()),
 				
 				//new Claim(JwtRegisteredClaimNames.Iss, GetConfigurationValue("JwtSettings:Issuer")),
@@ -73,42 +73,46 @@ namespace Identity.Infrastructure.Services
                 new Claim(ClaimTypes.Email, user.Email),
                 new Claim(ClaimTypes.Sid, sessionId),
 
-			};
+            };
 
-			var roles = await _userManager.GetRolesAsync(user);
-			foreach (var role in roles)
-			{
-				claims.Add(new Claim(ClaimTypes.Role, role));
-				var permissions = GetPermissionsForRole(role);
-				foreach (var permission in permissions)
-				{
-					claims.Add(new Claim("permission", permission));
-				}
-			}
+            foreach(var jwtAudience in _jwtSettings.Audience)
+            {
+                claims.Add(new Claim(JwtRegisteredClaimNames.Aud, jwtAudience));
+            }
+            var roles = await _userManager.GetRolesAsync(user);
+            foreach (var role in roles)
+            {
+                claims.Add(new Claim(ClaimTypes.Role, role));
+                var permissions = GetPermissionsForRole(role);
+                foreach (var permission in permissions)
+                {
+                    claims.Add(new Claim("permission", permission));
+                }
+            }
 
-			return claims;
-		}
+            return claims;
+        }
 
-		public async Task<JwtAuthResult> Refresh(string userId, string accessToken, string sessionId)
-		{
-			var (principal, jwtToken) = DecodeJwtToken(accessToken);
-			if (jwtToken == null || !jwtToken.Header.Alg.Equals(SecurityAlgorithms.HmacSha256Signature, StringComparison.OrdinalIgnoreCase))
-			{
-				throw new SecurityTokenException("Invalid token");
-			}
+        public async Task<JwtAuthResult> Refresh(string userId, string accessToken, string sessionId)
+        {
+            var (principal, jwtToken) = DecodeJwtToken(accessToken);
+            if (jwtToken == null || !jwtToken.Header.Alg.Equals(SecurityAlgorithms.HmacSha256Signature, StringComparison.OrdinalIgnoreCase))
+            {
+                throw new SecurityTokenException("Invalid token");
+            }
 
-			//var tokenExp = DateTimeOffset.FromUnixTimeSeconds(
-			//	Convert.ToInt64(principal.Claims.Single(x => x.Type == JwtRegisteredClaimNames.Exp).Value))
-			//	.UtcDateTime;
-			var user = await _userManager.FindByIdAsync(userId);
-			//var userName = principal.Identity?.Name;
-			if (principal.Claims.Single(x => x.Type == ClaimTypes.Email).Value != user.Email)
-			{
-				throw new SecurityTokenException("Invalid token");
-			}
+            //var tokenExp = DateTimeOffset.FromUnixTimeSeconds(
+            //	Convert.ToInt64(principal.Claims.Single(x => x.Type == JwtRegisteredClaimNames.Exp).Value))
+            //	.UtcDateTime;
+            var user = await _userManager.FindByIdAsync(userId);
+            //var userName = principal.Identity?.Name;
+            if (principal.Claims.Single(x => x.Type == ClaimTypes.Email).Value != user.Email)
+            {
+                throw new SecurityTokenException("Invalid token");
+            }
 
-			return await GetTokenAsync(user, sessionId);
-		}
+            return await GetTokenAsync(user, sessionId);
+        }
 
         private (ClaimsPrincipal, JwtSecurityToken?) DecodeJwtToken(string token, bool allowExpired = false)
         {
@@ -149,41 +153,41 @@ namespace Identity.Infrastructure.Services
         }
 
         public IEnumerable<string> GetPermissionsForRole(string role)
-		{
-			//var rolesPolicies = RolesPolicies.GetRoles();
-			List<string> roles = new List<string>();
-			var rolesPolicies = Permission.GetRoles().Where(x => x.Key == role).Select(x=>x.Value);
+        {
+            //var rolesPolicies = RolesPolicies.GetRoles();
+            List<string> roles = new List<string>();
+            var rolesPolicies = Permission.GetRoles().Where(x => x.Key == role).Select(x => x.Value);
 
-			foreach(var item in rolesPolicies)
-			{
-				foreach(var innerItem in item)
-				{
-					foreach(var action in innerItem.Value)
-					{
+            foreach (var item in rolesPolicies)
+            {
+                foreach (var innerItem in item)
+                {
+                    foreach (var action in innerItem.Value)
+                    {
                         roles.Add($"{innerItem.Key}.{action}");
                     }
                 }
-			}
-			//return rolesPolicies?.ContainsKey(role) == true
-			//	? rolesPolicies[role].Permissions
-			//	: Enumerable.Empty<string>();
+            }
+            //return rolesPolicies?.ContainsKey(role) == true
+            //	? rolesPolicies[role].Permissions
+            //	: Enumerable.Empty<string>();
 
-			return roles;
-		}
+            return roles;
+        }
 
-		private SigningCredentials GetSigningCredentials()
-		{
-			var key = Encoding.UTF8.GetBytes(_jwtSettings.SecurityKey);
-			var secret = new SymmetricSecurityKey(key);
-			return new SigningCredentials(secret, SecurityAlgorithms.HmacSha256Signature);
-		}
+        private SigningCredentials GetSigningCredentials()
+        {
+            var key = Encoding.UTF8.GetBytes(_jwtSettings.SecurityKey);
+            var secret = new SymmetricSecurityKey(key);
+            return new SigningCredentials(secret, SecurityAlgorithms.HmacSha256Signature);
+        }
 
-		private static string GenerateRefreshTokenString()
-		{
-			var randomNumber = new byte[32];
-			using var randomNumberGenerator = RandomNumberGenerator.Create();
-			randomNumberGenerator.GetBytes(randomNumber);
-			return Convert.ToBase64String(randomNumber);
-		}
-	}
+        private static string GenerateRefreshTokenString()
+        {
+            var randomNumber = new byte[32];
+            using var randomNumberGenerator = RandomNumberGenerator.Create();
+            randomNumberGenerator.GetBytes(randomNumber);
+            return Convert.ToBase64String(randomNumber);
+        }
+    }
 }

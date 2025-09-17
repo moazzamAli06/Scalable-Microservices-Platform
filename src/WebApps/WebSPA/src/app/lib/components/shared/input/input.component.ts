@@ -37,7 +37,7 @@ export class InputComponent implements ControlValueAccessor, OnInit {
       this.class = this.readOnly ? ' bg-black/5 cursor-not-allowed ' : ' bg-white ';
     }
     this.disabled = this.controlDir.control?.disabled || false;
-    console.log(`InputComponent: ngOnInit for name=${this.name}, disabled=${this.disabled}`); // Debug log
+    //console.log(`InputComponent: ngOnInit for name=${this.name}, disabled=${this.disabled}`); // Debug log
   }
 
   writeValue(value: string): void {
@@ -54,12 +54,12 @@ export class InputComponent implements ControlValueAccessor, OnInit {
 
   setDisabledState(isDisabled: boolean): void {
     this.disabled = isDisabled;
-    console.log(`InputComponent: setDisabledState called, disabled=${this.disabled} for name=${this.name}`); // Debug log
+    //console.log(`InputComponent: setDisabledState called, disabled=${this.disabled} for name=${this.name}`); // Debug log
   }
 
   handleInputChange(event: Event): void {
     if (this.disabled) {
-      console.log(`InputComponent: Input change ignored due to disabled state for name=${this.name}`); // Debug log
+      //console.log(`InputComponent: Input change ignored due to disabled state for name=${this.name}`); // Debug log
       return;
     }
     const inputValue = (event.target as HTMLInputElement | HTMLTextAreaElement).value;

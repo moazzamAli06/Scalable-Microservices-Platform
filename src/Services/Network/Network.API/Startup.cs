@@ -43,6 +43,7 @@ namespace Network.API
                     SignalRChannelPrefix = "SignalR",
                     ConfigureAuthentication = true,
                     ConfigureAuthorization = true,
+                    ConfigureRedisCache = true,
                     IncludeJwtSettings = true
                 });
 

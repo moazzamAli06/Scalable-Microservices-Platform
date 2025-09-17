@@ -39,7 +39,10 @@ namespace Identity.API
                     SwaggerTitle = "Promentum - Auth HTTP API",
                     SwaggerDescription = "The centralized Microservice HTTP API. This is a Data-Driven/CRUD microservice",
                     AutoMapperAssemblies = new[] { typeof(AutoMapperProfile).Assembly },
-                    IncludeJwtSettings = true
+                    IncludeJwtSettings = true,
+                    ConfigureAuthentication = true,
+                    ConfigureRedisCache = true,
+                    ConfigureAuthorization = true,
                 });
 
             // Identity-specific configurations

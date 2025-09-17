@@ -27,6 +27,7 @@ namespace Promentum.Shared.Extensions
         /// <returns>The service collection for chaining</returns>
         public static IServiceCollection ConfigureAuthentication(this IServiceCollection services, IConfiguration configuration)
         {
+            var list = configuration.GetSection("JwtSettings:Audience").Get<string[]>();
             services.AddAuthentication(options =>
             {
                 options.DefaultAuthenticateScheme = JwtBearerDefaults.AuthenticationScheme;
@@ -40,7 +41,8 @@ namespace Promentum.Shared.Extensions
                     ValidIssuer = configuration["JwtSettings:Issuer"],
                     ValidateIssuerSigningKey = true,
                     IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(configuration["JwtSettings:SecurityKey"]!)),
-                    ValidateAudience = false,
+                    ValidAudiences = configuration.GetSection("JwtSettings:Audience").Get<string[]>(),
+                    ValidateAudience = true,
                     ClockSkew = TimeSpan.FromMinutes(1)
                 };
                 options.Events = new JwtBearerEvents

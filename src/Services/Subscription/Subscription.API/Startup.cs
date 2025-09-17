@@ -42,6 +42,7 @@ namespace Subscription.API
 					AutoMapperAssemblies = new[] { typeof(AutoMapperProfile).Assembly },
                     ConfigureAuthentication = true,
                     ConfigureAuthorization = true,
+                    ConfigureRedisCache = true,
                     IncludeJwtSettings = true
                 });
 

@@ -44,6 +44,7 @@ namespace Notification.API
                     ConfigureSignalR = true,
                     ConfigureAuthentication = true,
                     ConfigureAuthorization = true,
+                    ConfigureRedisCache = true,
                     SignalRChannelPrefix = "SignalR",
                     IncludeJwtSettings = true
                 });
