@@ -2,7 +2,6 @@ using AutoMapper;
 using Identity.Application.Common.Contracts;
 using Identity.Application.Common.Models;
 using Identity.Domain.Entities;
-using Identity.Domain.Settings;
 using Identity.Infrastructure.IntegrationEvents;
 using Identity.Infrastructure.Services;
 using Identity.Persistence;

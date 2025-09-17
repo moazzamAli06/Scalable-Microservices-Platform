@@ -119,8 +119,8 @@ public static class ServiceCollectionExtensions
                 ValidIssuer = configuration["JwtSettings:Issuer"],
                 ValidateIssuerSigningKey = true,
                 IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(configuration["JwtSettings:SecurityKey"]!)),
-                //ValidAudiences = configuration.GetSection("JwtSettings:Audience").Get<string[]>(),
-                ValidateAudience = false,
+                ValidAudiences = configuration.GetSection("JwtSettings:Audience").Get<string[]>(),
+                ValidateAudience = true,
                 ClockSkew = TimeSpan.FromMinutes(1)
             };
             options.Events = new JwtBearerEvents

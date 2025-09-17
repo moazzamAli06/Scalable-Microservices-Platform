@@ -30,64 +30,39 @@ namespace Subscription.API
 		{
 			// Register MVC services
 			services.AddControllers();
-			// Configuring and registering appSettings.json
-			services.RegisterAppSettings(Configuration);
-			// Configuring database
-			services.ConfigureDatabase(Configuration);
 
-			// Configuring Authentication
-			services.ConfigureAuthentication(Configuration);
+			// Configure standard microservice settings using shared configuration
+			services.AddStandardMicroserviceConfiguration<Subscription.Persistence.SubscriptionDbContext>(
+				Configuration,
+				Environment,
+				new MicroserviceConfigurationOptions
+				{
+					SwaggerTitle = "Subscription Backend API",
+					SwaggerDescription = "The Subscription Microservice HTTP API. This is a Data-Driven/CRUD microservice",
+					AutoMapperAssemblies = new[] { typeof(AutoMapperProfile).Assembly },
+                    ConfigureAuthentication = true,
+                    ConfigureAuthorization = true,
+                    ConfigureRedisCache = true,
+                    IncludeJwtSettings = true
+                });
 
-			// Configuring Authorization
-			services.ConfigureAuthorization(Configuration);
-
-            // Configuring Redis Server
-            services.ConfigureRedisCache(Environment, Configuration);
-
-            // Configuring CORS policies
-            services.ConfigureCorsPolicy(Environment, "AllowSpecificOrigins");
-
-            services.AddEventBus(Configuration);
-
+			// Service-specific configurations
 			services.AddIntegrationServices(Configuration);
+			
 			// Seeding data
 			services.CheckAndSeedData(Program.IsStartedWithMain);
 
-			// Configuring API version
-			services.ConfigureVersion(ApiVersion.Default, true);
-
-            // Configuring Auto mapper
-            services.ConfigureAutoMapper(typeof(AutoMapperProfile));
-
-            // Configuring MediatR
-            //services.AddAndConfigureMediatR();
-
-            // Configuring Health check
-            services.ConfigureHealthCheckService(Configuration);
-
-            // Configuring services
-            services.ConfigureService();
-
-			// Configuring Services
-			//services.ConfigureGrpc(Configuration);
+			// Configuring services
+			services.ConfigureService();
 
 			// Configuring HTTP context
 			services.AddHttpContextAccessor();
 
-            //services.AddGrpc();
-            // Configuring Cache
-            //services.ConfigureCacheLayer(Environment, Configuration);
+			services.AddHostedService<CacheSubscriptionData>();
 
-            services.AddHostedService<CacheSubscriptionData>();
-
-            services.AddSwaggerGen(c =>
-			{
-				c.SwaggerDoc("v1", new OpenApiInfo { Title = "Subscription Backend.API", Version = "v1" });
-			});
-
-			//// Adding Exception filter
+			// Adding Exception filter using shared base class
 			services.AddControllersWithViews(options =>
-				options.Filters.Add<ApiExceptionFilterAttribute>());
+				options.Filters.Add<SubscriptionApiExceptionFilterAttribute>());
 		}
 
 		public void Configure(IApplicationBuilder app)
