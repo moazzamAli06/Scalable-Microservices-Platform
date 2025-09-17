@@ -43,39 +43,11 @@
   >
     <div class="notification-tab">
       <div class="relative mx-4 pb-5">
-        <div class="relative flex justify-between border-b border-borderGray border-opacity-50 pb-1 pt-4">
+        <div class="relative flex justify-center border-b border-borderGray border-opacity-50 pb-1 pt-4">
           <!-- Notification Tab -->
-          <button
-            (click)="setTab('notification')"
-            [class.active-tab]="activeTab === 'notification'"
-            class="w-1/2 text-md font-medium transition-all duration-300"
-            [ngClass]="activeTab === 'notification' ? 'text-dark' : 'text-borderGray'"
-          >
+          <div class="w-full text-md font-semibold text-dark">
             {{ 'auth.notification.notification' | translate }}
-          </button>
-          <!-- Broadcast Tab -->
-          <button
-            (click)="setTab('broadcast')"
-            [class.active-tab]="activeTab === 'broadcast'"
-            class="w-1/2 text-md font-medium transition-all duration-300 flex justify-center"
-            [ngClass]="activeTab === 'broadcast' ? 'text-dark' : 'text-borderGray'"
-          >
-            {{ 'auth.navbar.broadcast' | translate }} &nbsp;  
-            <span
-              class="flex h-4 w-4 items-center justify-center rounded-full bg-redbg text-xs text-white"
-              *ngIf="unreadCount$ | async as unreadCount"
-            >
-              <span *ngIf="unreadCount > 0">
-                {{ unreadCount }}
-              </span>
-            </span>
-          </button>
-
-          <!-- Active Tab Indicator -->
-          <div
-            class="absolute -bottom-[2px] h-1 rounded-full bg-primary transition-all duration-300"
-            [ngStyle]="{ left: activeTab === 'notification' ? '0' : '50%', width: '50%' }"
-          ></div>
+          </div>
         </div>
       </div>
 
@@ -84,28 +56,10 @@
         <div
           *ngFor="let notification of filteredNotifications"
           class="notification-item cursor-pointer px-3 py-2"
-          [class]="!notification.isRead ? 'bg-blue-50' : 'bg-white'"
+          [class]="!notification.isRead ? 'bg-lightBlue' : 'bg-white'"
           (click)="markAsRead(notification)"
         >
           <div class="notification-content">
-            @if(activeTab === 'broadcast') {
-            <!-- Broadcast Notification Layout -->
-            <div class="flex items-start gap-3">
-              <img
-                [src]="notification.senderProfileImageUrl || commonUtils.getAvatarUrl(notification.senderName)"
-                alt="Profile"
-                class="h-12 w-12 rounded-full object-cover"
-              />
-              <div class="flex-1">
-                <span class="text-sm font-bold capitalize">{{ notification.title }}</span>
-                <span class="text-gray-500 mt-1 block text-sm">{{ notification.details }}</span>
-                <div class="time-stamp text-gray-500 mt-2 flex justify-between text-sm">
-                  <span *ngIf="notification.senderName"> {{ 'common.by' | translate }}: {{ notification.senderName }}</span>
-                  {{ getFormattedTime(notification.createdOn) }}
-                </div>
-              </div>
-            </div>
-            } @else {
             <!-- Regular Notification Layout -->
             <div class="flex items-center gap-3">
               <img
@@ -125,7 +79,6 @@
             <div class="time-stamp text-gray-500 mt-1 text-right text-sm">
               {{ getFormattedTime(notification.createdOn) }}
             </div>
-            }
           </div>
         </div>
         }@else if(!isLoading && filteredNotifications.length === 0){
@@ -141,7 +94,7 @@
       </div>
 
       <div
-        *ngIf="filteredNotifications.length > 0 && activeTab === 'notification'"
+        *ngIf="filteredNotifications.length > 0"
         class="load-more text-blue-500 cursor-pointer rounded-b-lg py-2 text-center"
         (click)="loadMore()"
       >

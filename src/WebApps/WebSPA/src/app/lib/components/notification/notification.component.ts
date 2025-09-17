@@ -27,7 +27,6 @@ export class NotificationComponent implements OnInit {
 
   commonUtils = common;
   isNotificationTabOpen: boolean = false;
-  activeTab: 'notification' | 'broadcast' = 'notification';
   isLoading = true;
   currentPage = 1;
   itemsPerPage = 12;
@@ -38,49 +37,8 @@ export class NotificationComponent implements OnInit {
   notifications: Notification[] = [];
   notifications$ = new BehaviorSubject<Notification[]>([]);
 
-  // Dummy broadcast data
-  broadcastNotifications: Notification[] = [
-    {
-      id: 'broadcast-1',
-      senderId: 'promentum',
-      receiverId: 'all',
-      title: 'Big investment, big opportunities',
-      details: 'A cash bank deposit is the simplest, most easily understandable investment asset...',
-      createdOn: new Date(Date.now() - 12 * 60 * 1000), // 12 minutes ago
-      isRead: false,
-      senderName: 'Promentum',
-      senderProfileImageUrl: '',
-      type: 3,
-      createdBy: 'system',
-      modifiedBy: '',
-      modifiedOn: new Date(0) ,
-      isDeleted: false,
-    },
-    {
-      id: 'broadcast-2',
-      senderId: 'dinero',
-      receiverId: 'all',
-      title: 'Dinero affolder et webinar',
-      details: 'Er du klar til at tage kontrol over din ekonomiske fremtid? Deltag i et indsigtsfulat webinar...',
-      createdOn: new Date(Date.now() - 2 * 24 * 60 * 60 * 1000), // 2 days ago
-      isRead: false,
-      senderName: 'Dinero',
-      senderProfileImageUrl: '',
-      type: 3,
-      createdBy: 'system',
-      modifiedBy: '',
-      modifiedOn: new Date(0) ,
-      isDeleted: false,
-    },
-  ];
-
-  // Combined unread count for both notifications and broadcasts
   unreadCount$ = this.notifications$.pipe(
-    map(notifications => {
-      const regularUnread = (notifications || []).filter(n => !n.isRead).length;
-      const broadcastUnread = this.broadcastNotifications.filter(n => !n.isRead).length;
-      return regularUnread + broadcastUnread;
-    }),
+    map(notifications => (notifications || []).filter(n => !n.isRead).length),
   );
 
   ngOnInit(): void {
@@ -138,10 +96,7 @@ export class NotificationComponent implements OnInit {
   }
 
   get filteredNotifications() {
-    if (this.activeTab === 'notification') {
-      return this.notifications$.getValue();
-    }
-    return this.broadcastNotifications; // Return broadcast data when tab is active
+    return this.notifications$.getValue();
   }
 
   toggleNotificationTab(): void {
@@ -160,17 +115,9 @@ export class NotificationComponent implements OnInit {
     this.isNotificationTabOpen = false;
   }
 
-  setTab(tab: 'notification' | 'broadcast'): void {
-    this.activeTab = tab;
-  }
-
   markAsRead(notification: Notification): void {
     notification.isRead = true;
-    if (this.activeTab === 'notification') {
-      this.notifications$.next([...this.notifications$.getValue()]);
-    } else {
-      this.broadcastNotifications = [...this.broadcastNotifications];
-    }
+    this.notifications$.next([...this.notifications$.getValue()]);
   }
 
   accept(notification: Notification): void {
