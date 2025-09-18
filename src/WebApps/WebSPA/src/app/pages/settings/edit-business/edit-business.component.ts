@@ -93,11 +93,11 @@ export class EditBusinessComponent implements OnInit, OnDestroy {
     private translate: TranslateService
   ) {
     this.businessForm = this._fb.group({
-      name: ['', [Validators.maxLength(200)]],
+      name: ['', [Validators.required, Validators.maxLength(200)]],
       email: ['', [formValidations.strictEmailValidator]],
       phoneNumber: ['', [Validators.maxLength(13)]],
       cvrNumber: ['', [Validators.required, Validators.maxLength(8), Validators.minLength(8)]],
-      address: [''],
+      address: ['', [Validators.maxLength(200)]],
       zipcode: ['', [Validators.maxLength(10)]],
       city: ['', [Validators.maxLength(20)]],
       country: ['', Validators.required],
@@ -150,20 +150,27 @@ export class EditBusinessComponent implements OnInit, OnDestroy {
         })
       )
       .subscribe(response => {
-        if (response) {
-          this.businessForm.patchValue(
-            {
-              ...response.data,
-              cvrNumber: response.data.cvrNumber || this.businessForm.get('cvrNumber')?.value,
-              country: countries.find(x => x.code === response.data.country) ?? null,
-              investmentStage: response.data.investmentStage || '',
-              investmentSize: response.data.investmentSize || '',
-              investmentPreference: response.data.investmentPreference || '',
-            },
-            { emitEvent: false }
-          );
-          if (response?.data?.companyIndustries) this.setSelectedCompanyIndustries(response?.data?.companyIndustries);
-          if (response?.data?.companyCategories) this.setSelectedCompanyCategories(response?.data?.companyCategories);
+        if (response && response.data) {
+          const patchData: any = {
+            name: response.data.name && response.data.name.trim() ? response.data.name : this.businessForm.get('name')?.value,
+            email: response.data.email || '',
+            phoneNumber: response.data.phoneNumber || '',
+            cvrNumber: response.data.cvrNumber || this.businessForm.get('cvrNumber')?.value,
+            address: response.data.address || '',
+            zipcode: response.data.zipcode || '',
+            city: response.data.city || '',
+            country: countries.find(x => x.code === response.data.country) ?? null,
+            websiteUrl: response.data.websiteUrl || '',
+            description: response.data.description || '',
+            investmentStage: response.data.investmentStage || '',
+            investmentSize: response.data.investmentSize || '',
+            investmentPreference: response.data.investmentPreference || '',
+            industry: response.data.companyIndustries ? response.data.companyIndustries.map((ci: CompanyIndustry) => this.industries.find(i => i.id === ci.industryId)) : [],
+            category: response.data.companyCategories ? response.data.companyCategories.map((cc: CompanyCategory) => this.categories.find(c => c.id === cc.categoryId)) : [],
+          };
+          this.businessForm.patchValue(patchData, { emitEvent: false });
+          if (response.data.companyIndustries) this.setSelectedCompanyIndustries(response.data.companyIndustries);
+          if (response.data.companyCategories) this.setSelectedCompanyCategories(response.data.companyCategories);
           this.companyProfileImage = response.data.imageUrl;
           this.cvr = response.data.cvrNumber || this.cvr;
           this.updateSubmitButtonText(response.data);
@@ -174,24 +181,24 @@ export class EditBusinessComponent implements OnInit, OnDestroy {
   onSubmit(): void {
     if (this.businessForm.invalid) {
       this.businessForm.markAllAsTouched();
-      console.log('EditBusinessComponent: Form Errors:', this.businessForm.errors, 'CVR Value:', this.businessForm.get('cvrNumber')?.value, 'Name Disabled:', this.businessForm.get('name')?.disabled);
+      console.log('EditBusinessComponent: Form Errors:', this.businessForm.errors, 'Form Values:', this.businessForm.getRawValue());
       return;
     }
     const formData = {
-      ...this.businessForm.value,
+      ...this.businessForm.getRawValue(),
       id: this.companyId,
-      name: this.businessForm.value.name ? this.businessForm.value.name.trim() : '',
-      address: this.businessForm.value.address ? this.businessForm.value.address.trim() : '',
-      city: this.businessForm.value.city ? this.businessForm.value.city.trim() : '',
+      name: this.businessForm.getRawValue().name ? this.businessForm.getRawValue().name.trim() : '',
+      address: this.businessForm.getRawValue().address ? this.businessForm.getRawValue().address.trim() : '',
+      city: this.businessForm.getRawValue().city ? this.businessForm.getRawValue().city.trim() : '',
       companyType: 1,
-      country: this.businessForm.value.country.code,
+      country: this.businessForm.getRawValue().country?.code || '',
       imageUrl: this.companyProfileImage,
       userId: storage.getUserId(),
       companyIndustries: this.getSelectedCompanyIndustries(),
       companyCategories: this.getSelectedCompanyCategories(),
-      investmentStage: this.businessForm.value.investmentStage ? this.businessForm.value.investmentStage : null,
-      investmentSize: this.businessForm.value.investmentSize ? this.businessForm.value.investmentSize : null,
-      investmentPreference: this.businessForm.value.investmentPreference ? this.businessForm.value.investmentPreference : null,
+      investmentStage: this.businessForm.getRawValue().investmentStage ? this.businessForm.getRawValue().investmentStage : null,
+      investmentSize: this.businessForm.getRawValue().investmentSize ? this.businessForm.getRawValue().investmentSize : null,
+      investmentPreference: this.businessForm.getRawValue().investmentPreference ? this.businessForm.getRawValue().investmentPreference : null,
     };
     if (this.companyId) {
       this._companyService
@@ -274,7 +281,7 @@ export class EditBusinessComponent implements OnInit, OnDestroy {
     }
     const selectedCategories = companyCategories.map(
       (category: any) => this.categories.find((x: Category) => x.id === category.categoryId),
-    );
+    ).filter((category: any) => category); // Filter out undefined categories
     this.selectedCategories = selectedCategories.map((x: any) => x.id);
     this.businessForm.patchValue({
       category: selectedCategories,
@@ -288,22 +295,16 @@ export class EditBusinessComponent implements OnInit, OnDestroy {
     let selectedServices: any[] = [];
     const selectedIndustries = companyIndustries.map(
       (industry: any) => this.industries.find((x: Industry) => x.id === industry.industryId),
-    );
+    ).filter((industry: any) => industry); // Filter out undefined industries
     this.services = selectedIndustries.map((x: any) => ({ items: x.services, label: x.title })).flat();
     this.selectedIndustries = selectedIndustries.map((x: any) => x.id);
     const selectedServicesId = companyIndustries.flatMap((industry: any) =>
-      industry.companyServices.map((service: any) => service.serviceId),
+      industry.companyServices ? industry.companyServices.map((service: any) => service.serviceId) : [],
     );
     selectedServices = selectedServicesId.map((serviceId: any) =>
-      selectedIndustries.find((x: any) => x.id === serviceId),
-    );
-    selectedServices = selectedIndustries
-      .map((x: any) => x.services.map((y: any) => selectedServicesId.find(id => y.id === id)))
-      .flat()
-      .filter(serv => serv);
-    this.selectedServices = selectedIndustries
-      .flatMap(industry => industry?.services)
-      .filter(service => selectedServices.includes(service?.id));
+      selectedIndustries.flatMap((x: any) => x.services).find((s: any) => s.id === serviceId),
+    ).filter((service: any) => service); // Filter out undefined services
+    this.selectedServices = selectedServices;
     if (selectedIndustries.length > 0) {
       this.showServices = true;
     }
@@ -335,7 +336,7 @@ export class EditBusinessComponent implements OnInit, OnDestroy {
     if (e.value.length) {
       const industries = this.selectedIndustries.map((industryId: any) =>
         this.industries.find((x: any) => x.id === industryId),
-      );
+      ).filter((industry: any) => industry);
       this.selectedServices = this.selectedServices.filter(service =>
         industries.some(industry => industry?.id === service.industryId),
       );
@@ -421,6 +422,7 @@ export class EditBusinessComponent implements OnInit, OnDestroy {
     console.log('EditBusinessComponent: Company ID:', this.companyId, 'Name Disabled:', this.businessForm.get('name')?.disabled);
     if (this.companyId) {
       this.businessForm.get('name')?.disable({ emitEvent: false });
+      this.businessForm.get('cvrNumber')?.disable({ emitEvent: false });
     }
     this.getUser();
     this.getIndustriesCategoriesAndCompany();
@@ -455,21 +457,58 @@ export class EditBusinessComponent implements OnInit, OnDestroy {
 
   private handleSearchResponse(response: ApiResponse<Company> | null): void {
     this.isLoading = false;
+    const cvrValue = this.businessForm.get('cvrNumber')?.value;
     if (!response?.data) {
-      const cvrValue = this.businessForm.get('cvrNumber')?.value;
-      this.businessForm.reset({ cvrNumber: cvrValue }, { emitEvent: false });
+      // Clear form and related state when no data is returned (e.g., invalid or erased CVR)
+      this.businessForm.reset({
+        name: '',
+        email: '',
+        phoneNumber: '',
+        cvrNumber: cvrValue,
+        address: '',
+        zipcode: '',
+        city: '',
+        country: '',
+        websiteUrl: '',
+        description: '',
+        investmentStage: '',
+        investmentSize: '',
+        investmentPreference: '',
+        industry: [],
+        category: [],
+        isCompanyAlreadyExist: false,
+      });
+      this.selectedIndustries = [];
+      this.selectedCategories = [];
+      this.selectedServices = [];
+      this.services = [];
+      this.showServices = false;
+      this.companyProfileImage = null;
+      this.base64Image = null;
+      this.submitBtnTxt = this.translate.instant('Save');
+      this.isCvrTxtDisable = false;
       return;
     }
     const { data } = response;
-    this.businessForm.patchValue(
-      {
-        ...data,
-        cvrNumber: data.cvrNumber || this.businessForm.get('cvrNumber')?.value,
-        country: countries.find(x => x.code === data.country) ?? null,
-      },
-      { emitEvent: false }
-    );
-    if(data?.id) this.companyId = data?.id;
+    const patchData: any = {
+      name: data.name && data.name.trim() ? data.name : this.businessForm.get('name')?.value,
+      email: data.email || '',
+      phoneNumber: data.phoneNumber || '',
+      cvrNumber: data.cvrNumber || cvrValue,
+      address: data.address || '',
+      zipcode: data.zipcode || '',
+      city: data.city || '',
+      country: countries.find(x => x.code === data.country) ?? null,
+      websiteUrl: data.websiteUrl || '',
+      description: data.description || '',
+      investmentStage: data.investmentStage || '',
+      investmentSize: data.investmentSize || '',
+      investmentPreference: data.investmentPreference || '',
+      industry: data.companyIndustries ? data.companyIndustries.map((ci: CompanyIndustry) => this.industries.find(i => i.id === ci.industryId)) : [],
+      category: data.companyCategories ? data.companyCategories.map((cc: CompanyCategory) => this.categories.find(c => c.id === cc.categoryId)) : [],
+    };
+      this.businessForm.patchValue(patchData, { emitEvent: false });
+    if (data?.id) this.companyId = data?.id;
     if (data?.companyIndustries) this.setSelectedCompanyIndustries(data?.companyIndustries);
     if (data?.companyCategories) this.setSelectedCompanyCategories(data?.companyCategories);
     this.companyProfileImage = data.imageUrl ?? '';
@@ -484,6 +523,7 @@ export class EditBusinessComponent implements OnInit, OnDestroy {
     ) {
       this.submitBtnTxt = this.translate.instant('Save');
       this.isCvrTxtDisable = true;
+      this.businessForm.get('cvrNumber')?.disable({ emitEvent: false });
     } else if (!company.isCompanyAlreadyClaimedByUser && company.isCompanyAlreadyExist && company.ownerId !== null) {
       this.submitBtnTxt = this.translate.instant('Join');
       this.businessForm.disable();

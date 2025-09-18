@@ -1,9 +1,8 @@
-<div class="container mx-auto px-4">
-  <!-- Cards Section -->
+<!-- Cards Section -->
   @if(userProfileData && isProfileLoaded){
   <div class="mb-6 grid grid-cols-12 gap-4 md:grid-cols-4">
     <!-- Card 1: Personal Info -->
-    <div class="h-400 col-span-12 max-h-[615px] md:col-span-1">
+    <div class="h-400 col-span-12 max-h-[615px] md:col-span-1 sticky top-20">
       <app-card [title]="'Personal info'"
         [class]="'h-full flex flex-col text-sm rounded-lg bg-white max-h-full overflow-y-auto '">
         <div class="flex-grow rounded-b-lg bg-white">
@@ -335,7 +334,7 @@
                       </div>
                     </div>
                     @if(company.description) {
-                    <div class="flex flex-wrap justify-between">
+                    <div class="flex justify-between gap-3">
                       <span class="font-semibold">{{ 'setting.account.description' | translate }}:</span>
                       <p class="w-3/4">{{ company.description }}</p>
                     </div>
@@ -500,4 +499,3 @@
   } @else {
   <app-skeleton-loader type="account"></app-skeleton-loader>
   }
-</div>
