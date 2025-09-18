@@ -200,7 +200,7 @@ export class EditBusinessComponent implements OnInit, OnDestroy {
       investmentSize: this.businessForm.getRawValue().investmentSize ? this.businessForm.getRawValue().investmentSize : null,
       investmentPreference: this.businessForm.getRawValue().investmentPreference ? this.businessForm.getRawValue().investmentPreference : null,
     };
-    if (this.companyId) {
+    if (this.companyId && this.companyId != "00000000-0000-0000-0000-000000000000") {
       this._companyService
         .updateCompany(formData)
         .pipe(takeUntil(this.destroy$))
