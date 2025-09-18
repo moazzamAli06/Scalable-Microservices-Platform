@@ -1,501 +1,660 @@
 <!-- Cards Section -->
-  @if(userProfileData && isProfileLoaded){
-  <div class="mb-6 grid grid-cols-12 gap-4 md:grid-cols-4">
-    <!-- Card 1: Personal Info -->
-    <div class="h-400 col-span-12 max-h-[615px] md:col-span-1 sticky top-20">
-      <app-card [title]="'Personal info'"
-        [class]="'h-full flex flex-col text-sm rounded-lg bg-white max-h-full overflow-y-auto '">
-        <div class="flex-grow rounded-b-lg bg-white">
-          <a *ngIf="!isPublicProfile" class="float-right mb-2 text-sm text-primary hover:underline"
-            [routerLink]="'/settings/edit-profile'">
-            {{ 'setting.account.edit' | translate }}
-          </a>
-          <div class="relative mx-auto max-w-32">
-            <img [src]="
-                userProfileData.userInfo.imageUrl &&
-                commonUtils.shouldShowImage(userProfileData.userInfo, isPublicProfile)
-                  ? userProfileData.userInfo.imageUrl
-                  : commonUtils.getAvatarUrl(userProfileData.userInfo.name || userProfileData.userInfo.email)
-              " [alt]="userProfileData.userInfo.name"
-              class="mb-5 h-32 w-full rounded-full border-2 border-black/30 object-cover" />
-            @if(!isPublicProfile){
-            <div
-              class="absolute inset-0 flex h-32 content-end items-end justify-center rounded-full bg-gradient-to-t  to-50% p-4" [ngClass]="
-                userProfileData.userInfo.profileImageVisibility != 2 ? 'from-black' : ''">
-              @switch (userProfileData.userInfo.profileImageVisibility) { @case (0) {
-              <span class="icon-[mdi--lock-outline] size-6 text-white"></span>
-              } @case (1) {
-              <span class="icon-[mingcute--group-3-line] size-8 text-white"></span>
-              } @case(2) {
-              <!-- <span class="icon-[bi--globe-americas] size-6 text-white"></span> -->
-              } @default {
-              <span class="icon-[mdi--eye-outline] size-6 text-white"></span>
-              } }
-            </div>
-            }
-          </div>
-          <div class="mx-auto">
-            <h4 class="mt-2 text-center text-base font-bold capitalize"
-              [ngClass]="userProfileData.userInfo.businessCompanyPosition ? 'mb-0' : 'mb-2'">
-              {{ userProfileData.userInfo.name }}
-            </h4>
-            <small *ngIf="userProfileData.userInfo.businessCompanyPosition"
-              class="text-gray-400 mb-3 block text-center text-sm font-normal">{{
-              userProfileData.userInfo.businessCompanyPosition }}</small>
-          </div>
-          <div class="mb-2 flex flex-wrap items-start justify-center gap-2">
-            @if(userProfileData.userInfo.facebookUrl){
-            <a [href]="userProfileData.userInfo.facebookUrl" target="_blank">
-              <span class="w-8">
-                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16">
-                  <path id="square-facebook"
-                    d="M14.286,32H1.714A1.714,1.714,0,0,0,0,33.714V46.286A1.714,1.714,0,0,0,1.714,48h4.9V42.56H4.366V40h2.25V38.049A3.125,3.125,0,0,1,9.961,34.6a13.631,13.631,0,0,1,1.983.173v2.179H10.827a1.28,1.28,0,0,0-1.444,1.383V40H11.84l-.393,2.56H9.384V48h4.9A1.714,1.714,0,0,0,16,46.286V33.714A1.714,1.714,0,0,0,14.286,32Z"
-                    transform="translate(0 -32)" fill="#204c93" />
-                </svg>
-              </span>
-            </a>
-            } @if(userProfileData.userInfo.linkedInUrl){
-            <a [href]="userProfileData.userInfo.linkedInUrl" target="_blank">
-              <span class="w-8">
-                <svg class="text-primary" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16">
-                  <path id="linkedin"
-                    d="M13.929,32H1.068A1.076,1.076,0,0,0,0,33.081V45.919A1.076,1.076,0,0,0,1.068,47h12.86A1.079,1.079,0,0,0,15,45.919V33.081A1.079,1.079,0,0,0,13.929,32Zm-9.4,12.857H2.31V37.7H4.537v7.158ZM3.422,36.721a1.289,1.289,0,1,1,1.289-1.289A1.29,1.29,0,0,1,3.422,36.721Zm9.445,8.136H10.644V41.375c0-.83-.017-1.9-1.155-1.9-1.158,0-1.336.9-1.336,1.838v3.542H5.93V37.7H8.063v.978h.03A2.342,2.342,0,0,1,10.2,37.521c2.25,0,2.669,1.483,2.669,3.412Z"
-                    transform="translate(0 -32)" fill="#204c93" />
-                </svg>
-              </span>
-            </a>
-            } @if(userProfileData.userInfo.twitterUrl){
-            <a [href]="userProfileData.userInfo.twitterUrl" target="_blank">
-              <span class="w-8">
-                <svg class="text-primary" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16">
-                  <path id="Subtraction_1" data-name="Subtraction 1"
-                    d="M13.5,15H1.5A1.5,1.5,0,0,1,0,13.5V1.5A1.5,1.5,0,0,1,1.5,0h12A1.5,1.5,0,0,1,15,1.5v12A1.5,1.5,0,0,1,13.5,15ZM6.95,9.034h0l2.637,3.57h3.368l-4.3-5.888L12.31,2.39H10.636L7.879,5.655,5.495,2.39H2.041L6.168,7.978,2.257,12.605H3.931l3.018-3.57Zm4.027,2.533h-.927L4,3.373H4.99l5.985,8.193Z"
-                    transform="translate(0.003 0.002)" fill="#204c93" />
-                </svg>
-              </span>
-            </a>
-            } @if(userProfileData.userInfo.instaUrl){
-            <a [href]="userProfileData.userInfo.instaUrl" target="_blank">
-              <span class="w-8">
-                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16">
-                  <path id="instagram-square"
-                    d="M8,38.1A1.9,1.9,0,1,0,9.906,40,1.9,1.9,0,0,0,8,38.1Zm4.454-1.464a1.929,1.929,0,0,0-1.086-1.086A12.675,12.675,0,0,0,8,35.315a12.58,12.58,0,0,0-3.368.23,1.929,1.929,0,0,0-1.086,1.086A12.7,12.7,0,0,0,3.316,40a12.65,12.65,0,0,0,.231,3.369,1.929,1.929,0,0,0,1.086,1.086A12.676,12.676,0,0,0,8,44.685a12.576,12.576,0,0,0,3.368-.23,1.929,1.929,0,0,0,1.086-1.086A12.6,12.6,0,0,0,12.685,40a12.6,12.6,0,0,0-.23-3.369ZM8,42.929a2.925,2.925,0,1,1,2.072-.857A2.929,2.929,0,0,1,8,42.929Zm3.049-5.3a.68.68,0,1,1,.485-.2.684.684,0,0,1-.485.2ZM14.286,32H1.714A1.714,1.714,0,0,0,0,33.714V46.286A1.714,1.714,0,0,0,1.714,48H14.286A1.714,1.714,0,0,0,16,46.286V33.714A1.714,1.714,0,0,0,14.286,32Zm-.611,10.357a3.4,3.4,0,0,1-.923,2.393,3.4,3.4,0,0,1-2.393.923c-.943.053-3.771.053-4.714,0a3.4,3.4,0,0,1-2.393-.923,3.388,3.388,0,0,1-.923-2.393c-.053-.944-.053-3.772,0-4.714a3.387,3.387,0,0,1,.923-2.393,3.406,3.406,0,0,1,2.393-.921c.943-.053,3.771-.053,4.714,0a3.4,3.4,0,0,1,2.393.923,3.4,3.4,0,0,1,.923,2.395C13.727,38.587,13.727,41.413,13.674,42.357Z"
-                    transform="translate(0 -32)" fill="#204c93" />
-                </svg>
-              </span>
-            </a>
-            }
-          </div>
-          <div class="flex flex-col gap-2">
-            @if(commonUtils.shouldShowEmail(userProfileData.userInfo, isPublicProfile)){
-            <div class="flex flex-wrap content-center items-center justify-start justify-items-center gap-4">
-              <svg id="email" class="text-primary" xmlns="http://www.w3.org/2000/svg" width="15.213" height="10.459"
-                viewBox="0 0 15.213 10.459">
-                <g id="Group_4320" data-name="Group 4320" transform="translate(0 0)">
-                  <g id="Group_4319" data-name="Group 4319">
-                    <path id="Path_6668" data-name="Path 6668"
-                      d="M14.262,80H.951A.951.951,0,0,0,0,80.951v.541l7.607,3.221,7.607-3.222v-.54A.951.951,0,0,0,14.262,80Z"
-                      transform="translate(0 -80)" fill="#204c93" />
-                  </g>
-                </g>
-                <g id="Group_4322" data-name="Group 4322" transform="translate(0 2.524)">
-                  <g id="Group_4321" data-name="Group 4321" transform="translate(0 0)">
-                    <path id="Path_6669" data-name="Path 6669"
-                      d="M7.792,168.1a.471.471,0,0,1-.371,0L0,164.96v6.984a.951.951,0,0,0,.951.951H14.262a.951.951,0,0,0,.951-.951V164.96Z"
-                      transform="translate(0 -164.96)" fill="#204c93" />
-                  </g>
-                </g>
-              </svg>
-              <span>{{ userProfileData.userInfo.email }}</span>
-              @if(!isPublicProfile){ @switch (userProfileData.userInfo.emailVisibility) { @case (0) {
-              <span class="icon-[mdi--lock-outline]"></span>
-              } @case (1) {
-              <span class="icon-[mingcute--group-3-line] size-4"></span>
-              } @case(2) {
-              <span class="icon-[bi--globe-americas]"></span>
-              } @default {
-              <span class="icon-[mdi--eye-outline]"></span>
-              } } }
-            </div>
-            } @if(userProfileData.userInfo.phoneNumber){ @if(commonUtils.shouldShowPhoneNumber(userProfileData.userInfo,
-            isPublicProfile)){
-            <div class="flex flex-wrap content-center items-center justify-start justify-items-center gap-4">
-              <svg id="call" class="text-primary" xmlns="http://www.w3.org/2000/svg" width="12.234" height="12.234"
-                viewBox="0 0 12.234 12.234">
-                <g id="Group_4318" data-name="Group 4318">
-                  <path id="Path_6667" data-name="Path 6667"
-                    d="M11.253,8.03a6.946,6.946,0,0,1-2.181-.347,1,1,0,0,0-.97.2L6.726,8.926A7.6,7.6,0,0,1,3.308,5.509l1.008-1.34a.989.989,0,0,0,.243-1A6.957,6.957,0,0,1,4.21.982.983.983,0,0,0,3.229,0H.982A.983.983,0,0,0,0,.982,11.265,11.265,0,0,0,11.253,12.234a.983.983,0,0,0,.982-.982V9.012A.983.983,0,0,0,11.253,8.03Z"
-                    fill="#204c93" />
-                </g>
-              </svg>
-              <span>{{ userProfileData.userInfo.phoneNumber }}</span>
-              @if(!isPublicProfile){ @switch (userProfileData.userInfo.phoneNumberVisibility) { @case (0) {
-              <span class="icon-[mdi--lock-outline]"></span>
-              } @case (1) {
-              <span class="icon-[mingcute--group-3-line] size-4"></span>
-              } @case(2) {
-              <span class="icon-[bi--globe-americas]"></span>
-              } @default {
-              <span class="icon-[mdi--eye-outline]"></span>
-              } } }
-            </div>
+@if(userProfileData && isProfileLoaded){
+<div class="mb-6 grid grid-cols-12 gap-4 md:grid-cols-4">
+  <!-- Card 1: Personal Info -->
+  <div class="h-400 sticky top-20 col-span-12 max-h-[615px] md:col-span-1">
+    <app-card
+      [title]="'Personal info'"
+      [class]="'h-full flex flex-col text-sm rounded-lg bg-white max-h-full overflow-y-auto '"
+    >
+      <div class="flex-grow rounded-b-lg bg-white">
+        <a
+          *ngIf="!isPublicProfile"
+          class="float-right mb-2 text-sm text-primary hover:underline"
+          [routerLink]="'/settings/edit-profile'"
+        >
+          {{ 'setting.account.edit' | translate }}
+        </a>
+        <div class="relative mx-auto max-w-32">
+          <img
+            [src]="
+              userProfileData.userInfo.imageUrl &&
+              commonUtils.shouldShowImage(userProfileData.userInfo, isPublicProfile)
+                ? userProfileData.userInfo.imageUrl
+                : commonUtils.getAvatarUrl(userProfileData.userInfo.name || userProfileData.userInfo.email)
+            "
+            [alt]="userProfileData.userInfo.name"
+            class="mb-5 h-32 w-full rounded-full border-2 border-black/30 object-cover"
+          />
+          @if(!isPublicProfile){
+          <div
+            class="absolute inset-0 flex h-32 content-end items-end justify-center rounded-full bg-gradient-to-t to-50% p-4"
+            [ngClass]="userProfileData.userInfo.profileImageVisibility != 2 ? 'from-black' : ''"
+          >
+            @switch (userProfileData.userInfo.profileImageVisibility) { @case (0) {
+            <span class="icon-[mdi--lock-outline] size-6 text-white"></span>
+            } @case (1) {
+            <span class="icon-[mingcute--group-3-line] size-8 text-white"></span>
+            } @case(2) {
+            <!-- <span class="icon-[bi--globe-americas] size-6 text-white"></span> -->
+            } @default {
+            <span class="icon-[mdi--eye-outline] size-6 text-white"></span>
             } }
-            @if(userProfileData.userInfo.bio) {
-            <div class="mt-2 flex flex-wrap gap-1">
-              <span class="font-semibold">{{ 'profile.form.about' | translate }}:</span>
-              <p>{{ userProfileData.userInfo.bio }}</p>
-            </div>
-            }
           </div>
+          }
         </div>
-      </app-card>
-      @if (isPublicProfile) { @if(userProfileData.userInfo.status === 3) {
-      <app-button [text]="'common.accept' | translate" (click)="accept(userProfileData.userInfo.id)" [type]="'button'"
-        [dataCy]="'accept-button'"
-        [class]="'py-3 mt-3 font-semibold w-full rounded-lg text-sm text-white btn-primary'" />
-      <app-button [text]="'common.reject' | translate" (click)="reject(userProfileData.userInfo.id)" [type]="'button'"
-        [dataCy]="'chat-button'" [class]="
-          'py-3 mt-3 font-semibold w-full rounded-lg text-sm text-red-600 border-1 border border-red-600 btn-primary bg-white/0'
-        " />
-      }@else if(userProfileData.userInfo.status === 2){
-      <app-button [text]="'profile.network.invited' | translate" [type]="'button'" [disabled]="true"
-        [isLoading]="btnLoadingState" [dataCy]="'signup-button'" [class]="
-          'py-3 mt-3 font-semibold w-full rounded-lg text-sm text-gray border-1 border border-gray btn-primary bg-white/0'
-        " />
-      }@else if(userProfileData.userInfo.status === 1){
-      <app-button [text]="'common.message' | translate" (click)="openChat(userProfileData.userInfo)" [type]="'button'"
-        [dataCy]="'chat-button'" [class]="
-          'py-3 mt-3 font-semibold w-full rounded-lg text-sm text-primary border-1 border border-primary btn-primary bg-white/0'
-        " />
-      }@else {
-      <app-button [text]="'common.connect' | translate" (click)="sendInvite(userProfileData.userInfo.id)"
-        [isLoading]="btnLoadingState" [type]="'button'" [dataCy]="'connect-button'"
-        [class]="'py-3 mt-3 font-semibold w-full text-sm rounded-lg text-white btn-primary'" />
-      } }
-    </div>
-
-    <!-- Card 2: Business Companies -->
-    @if(userProfileData && userProfileData.businessCompanies && userProfileData.businessCompanies.data && userProfileData.businessCompanies.data.length > 0) {
-    <div class="col-span-12 md:col-span-3">
-      <div class="grid grid-cols-12 gap-4">
-        <div class="col-span-12 md:col-span-8">
-          <div class="mb-3 flex flex-grow items-center justify-between">
-            <h5 class="mb-0 text-lg font-semibold text-primary">{{ 'setting.account.companyInfo' | translate }}</h5>
-            @if(!isPublicProfile){
-            <a [routerLink]="'/settings/add-business/'"
-              class="btn-primary rounded-md px-4 py-[7px] text-sm font-semibold text-white"><span class="mr-1 size-4">
-                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
-                  <path fill="#fff"
-                    d="M480 480V128a32 32 0 0 1 64 0v352h352a32 32 0 1 1 0 64H544v352a32 32 0 1 1-64 0V544H128a32 32 0 0 1 0-64z"
-                    stroke="#fff" />
-                </svg>
-              </span>
-              <span>{{ 'setting.account.addCompany' | translate }}</span></a>
-            }
+        <div class="mx-auto">
+          <h4
+            class="mt-2 text-center text-base font-bold capitalize"
+            [ngClass]="userProfileData.userInfo.businessCompanyPosition ? 'mb-0' : 'mb-2'"
+          >
+            {{ userProfileData.userInfo.name }}
+          </h4>
+          <small
+            *ngIf="userProfileData.userInfo.businessCompanyPosition"
+            class="text-gray-400 mb-3 block text-center text-sm font-normal"
+            >{{ userProfileData.userInfo.businessCompanyPosition }}</small
+          >
+        </div>
+        <div class="mb-2 flex flex-wrap items-start justify-center gap-2">
+          @if(userProfileData.userInfo.facebookUrl){
+          <a [href]="userProfileData.userInfo.facebookUrl" target="_blank">
+            <span class="w-8">
+              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16">
+                <path
+                  id="square-facebook"
+                  d="M14.286,32H1.714A1.714,1.714,0,0,0,0,33.714V46.286A1.714,1.714,0,0,0,1.714,48h4.9V42.56H4.366V40h2.25V38.049A3.125,3.125,0,0,1,9.961,34.6a13.631,13.631,0,0,1,1.983.173v2.179H10.827a1.28,1.28,0,0,0-1.444,1.383V40H11.84l-.393,2.56H9.384V48h4.9A1.714,1.714,0,0,0,16,46.286V33.714A1.714,1.714,0,0,0,14.286,32Z"
+                  transform="translate(0 -32)"
+                  fill="#204c93"
+                />
+              </svg>
+            </span>
+          </a>
+          } @if(userProfileData.userInfo.linkedInUrl){
+          <a [href]="userProfileData.userInfo.linkedInUrl" target="_blank">
+            <span class="w-8">
+              <svg class="text-primary" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16">
+                <path
+                  id="linkedin"
+                  d="M13.929,32H1.068A1.076,1.076,0,0,0,0,33.081V45.919A1.076,1.076,0,0,0,1.068,47h12.86A1.079,1.079,0,0,0,15,45.919V33.081A1.079,1.079,0,0,0,13.929,32Zm-9.4,12.857H2.31V37.7H4.537v7.158ZM3.422,36.721a1.289,1.289,0,1,1,1.289-1.289A1.29,1.29,0,0,1,3.422,36.721Zm9.445,8.136H10.644V41.375c0-.83-.017-1.9-1.155-1.9-1.158,0-1.336.9-1.336,1.838v3.542H5.93V37.7H8.063v.978h.03A2.342,2.342,0,0,1,10.2,37.521c2.25,0,2.669,1.483,2.669,3.412Z"
+                  transform="translate(0 -32)"
+                  fill="#204c93"
+                />
+              </svg>
+            </span>
+          </a>
+          } @if(userProfileData.userInfo.twitterUrl){
+          <a [href]="userProfileData.userInfo.twitterUrl" target="_blank">
+            <span class="w-8">
+              <svg class="text-primary" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16">
+                <path
+                  id="Subtraction_1"
+                  data-name="Subtraction 1"
+                  d="M13.5,15H1.5A1.5,1.5,0,0,1,0,13.5V1.5A1.5,1.5,0,0,1,1.5,0h12A1.5,1.5,0,0,1,15,1.5v12A1.5,1.5,0,0,1,13.5,15ZM6.95,9.034h0l2.637,3.57h3.368l-4.3-5.888L12.31,2.39H10.636L7.879,5.655,5.495,2.39H2.041L6.168,7.978,2.257,12.605H3.931l3.018-3.57Zm4.027,2.533h-.927L4,3.373H4.99l5.985,8.193Z"
+                  transform="translate(0.003 0.002)"
+                  fill="#204c93"
+                />
+              </svg>
+            </span>
+          </a>
+          } @if(userProfileData.userInfo.instaUrl){
+          <a [href]="userProfileData.userInfo.instaUrl" target="_blank">
+            <span class="w-8">
+              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16">
+                <path
+                  id="instagram-square"
+                  d="M8,38.1A1.9,1.9,0,1,0,9.906,40,1.9,1.9,0,0,0,8,38.1Zm4.454-1.464a1.929,1.929,0,0,0-1.086-1.086A12.675,12.675,0,0,0,8,35.315a12.58,12.58,0,0,0-3.368.23,1.929,1.929,0,0,0-1.086,1.086A12.7,12.7,0,0,0,3.316,40a12.65,12.65,0,0,0,.231,3.369,1.929,1.929,0,0,0,1.086,1.086A12.676,12.676,0,0,0,8,44.685a12.576,12.576,0,0,0,3.368-.23,1.929,1.929,0,0,0,1.086-1.086A12.6,12.6,0,0,0,12.685,40a12.6,12.6,0,0,0-.23-3.369ZM8,42.929a2.925,2.925,0,1,1,2.072-.857A2.929,2.929,0,0,1,8,42.929Zm3.049-5.3a.68.68,0,1,1,.485-.2.684.684,0,0,1-.485.2ZM14.286,32H1.714A1.714,1.714,0,0,0,0,33.714V46.286A1.714,1.714,0,0,0,1.714,48H14.286A1.714,1.714,0,0,0,16,46.286V33.714A1.714,1.714,0,0,0,14.286,32Zm-.611,10.357a3.4,3.4,0,0,1-.923,2.393,3.4,3.4,0,0,1-2.393.923c-.943.053-3.771.053-4.714,0a3.4,3.4,0,0,1-2.393-.923,3.388,3.388,0,0,1-.923-2.393c-.053-.944-.053-3.772,0-4.714a3.387,3.387,0,0,1,.923-2.393,3.406,3.406,0,0,1,2.393-.921c.943-.053,3.771-.053,4.714,0a3.4,3.4,0,0,1,2.393.923,3.4,3.4,0,0,1,.923,2.395C13.727,38.587,13.727,41.413,13.674,42.357Z"
+                  transform="translate(0 -32)"
+                  fill="#204c93"
+                />
+              </svg>
+            </span>
+          </a>
+          }
+        </div>
+        <div class="flex flex-col gap-2">
+          @if(commonUtils.shouldShowEmail(userProfileData.userInfo, isPublicProfile)){
+          <div class="flex flex-wrap content-center items-center justify-start justify-items-center gap-4">
+            <svg
+              id="email"
+              class="text-primary"
+              xmlns="http://www.w3.org/2000/svg"
+              width="15.213"
+              height="10.459"
+              viewBox="0 0 15.213 10.459"
+            >
+              <g id="Group_4320" data-name="Group 4320" transform="translate(0 0)">
+                <g id="Group_4319" data-name="Group 4319">
+                  <path
+                    id="Path_6668"
+                    data-name="Path 6668"
+                    d="M14.262,80H.951A.951.951,0,0,0,0,80.951v.541l7.607,3.221,7.607-3.222v-.54A.951.951,0,0,0,14.262,80Z"
+                    transform="translate(0 -80)"
+                    fill="#204c93"
+                  />
+                </g>
+              </g>
+              <g id="Group_4322" data-name="Group 4322" transform="translate(0 2.524)">
+                <g id="Group_4321" data-name="Group 4321" transform="translate(0 0)">
+                  <path
+                    id="Path_6669"
+                    data-name="Path 6669"
+                    d="M7.792,168.1a.471.471,0,0,1-.371,0L0,164.96v6.984a.951.951,0,0,0,.951.951H14.262a.951.951,0,0,0,.951-.951V164.96Z"
+                    transform="translate(0 -164.96)"
+                    fill="#204c93"
+                  />
+                </g>
+              </g>
+            </svg>
+            <span>{{ userProfileData.userInfo.email }}</span>
+            @if(!isPublicProfile){ @switch (userProfileData.userInfo.emailVisibility) { @case (0) {
+            <span class="icon-[mdi--lock-outline]"></span>
+            } @case (1) {
+            <span class="icon-[mingcute--group-3-line] size-4"></span>
+            } @case(2) {
+            <span class="icon-[bi--globe-americas]"></span>
+            } @default {
+            <span class="icon-[mdi--eye-outline]"></span>
+            } } }
           </div>
-        </div>
-        <div class="col-span-12 hidden md:col-span-4 md:block">
-          <h5 class="mb-0 text-lg font-semibold text-primary">{{ 'setting.account.memberInfo' | translate }}</h5>
+          } @if(userProfileData.userInfo.phoneNumber){ @if(commonUtils.shouldShowPhoneNumber(userProfileData.userInfo,
+          isPublicProfile)){
+          <div class="flex flex-wrap content-center items-center justify-start justify-items-center gap-4">
+            <svg
+              id="call"
+              class="text-primary"
+              xmlns="http://www.w3.org/2000/svg"
+              width="12.234"
+              height="12.234"
+              viewBox="0 0 12.234 12.234"
+            >
+              <g id="Group_4318" data-name="Group 4318">
+                <path
+                  id="Path_6667"
+                  data-name="Path 6667"
+                  d="M11.253,8.03a6.946,6.946,0,0,1-2.181-.347,1,1,0,0,0-.97.2L6.726,8.926A7.6,7.6,0,0,1,3.308,5.509l1.008-1.34a.989.989,0,0,0,.243-1A6.957,6.957,0,0,1,4.21.982.983.983,0,0,0,3.229,0H.982A.983.983,0,0,0,0,.982,11.265,11.265,0,0,0,11.253,12.234a.983.983,0,0,0,.982-.982V9.012A.983.983,0,0,0,11.253,8.03Z"
+                  fill="#204c93"
+                />
+              </g>
+            </svg>
+            <span>{{ userProfileData.userInfo.phoneNumber }}</span>
+            @if(!isPublicProfile){ @switch (userProfileData.userInfo.phoneNumberVisibility) { @case (0) {
+            <span class="icon-[mdi--lock-outline]"></span>
+            } @case (1) {
+            <span class="icon-[mingcute--group-3-line] size-4"></span>
+            } @case(2) {
+            <span class="icon-[bi--globe-americas]"></span>
+            } @default {
+            <span class="icon-[mdi--eye-outline]"></span>
+            } } }
+          </div>
+          } } @if(userProfileData.userInfo.bio) {
+          <div class="mt-2 flex flex-wrap gap-1">
+            <span class="font-semibold">{{ 'profile.form.about' | translate }}:</span>
+            <p>{{ userProfileData.userInfo.bio }}</p>
+          </div>
+          }
         </div>
       </div>
-      <div class="grid grid-cols-12 gap-4">
-        @if(!isLoading){
-        @for (company of userProfileData.businessCompanies?.data; track $index) {
-        <div class="col-span-12 md:col-span-8">
-          <app-card [class]="'flex flex-col text-sm flex-grow-0 rounded-lg bg-white h-full overflow-y-auto'">
-            <div class="rounded-b-lg bg-white">
-              @if(isCurrentUserCompanyOwner(company.id)){
-              <a
-                *ngIf="!isPublicProfile"
-                class="float-right mb-2 text-sm text-primary hover:underline"
-                [routerLink]="'/settings/edit-business/' + company.id"
-              >
-                {{ 'setting.account.edit' | translate }}
-              </a>
-              }@else{
-              <a href="#" class="float-right mb-2 text-sm text-red" (click)="openLeaveConfirmation($event, company.id)">
-                {{ 'setting.account.leaveCompany' | translate }}
-              </a>
+    </app-card>
+    @if (isPublicProfile) { @if(userProfileData.userInfo.status === 3) {
+    <app-button
+      [text]="'common.accept' | translate"
+      (click)="accept(userProfileData.userInfo.id)"
+      [type]="'button'"
+      [dataCy]="'accept-button'"
+      [class]="'py-3 mt-3 font-semibold w-full rounded-lg text-sm text-white btn-primary'"
+    />
+    <app-button
+      [text]="'common.reject' | translate"
+      (click)="reject(userProfileData.userInfo.id)"
+      [type]="'button'"
+      [dataCy]="'chat-button'"
+      [class]="
+        'py-3 mt-3 font-semibold w-full rounded-lg text-sm text-red-600 border-1 border border-red-600 btn-primary bg-white/0'
+      "
+    />
+    }@else if(userProfileData.userInfo.status === 2){
+    <app-button
+      [text]="'profile.network.invited' | translate"
+      [type]="'button'"
+      [disabled]="true"
+      [isLoading]="btnLoadingState"
+      [dataCy]="'signup-button'"
+      [class]="
+        'py-3 mt-3 font-semibold w-full rounded-lg text-sm text-gray border-1 border border-gray btn-primary bg-white/0'
+      "
+    />
+    }@else if(userProfileData.userInfo.status === 1){
+    <app-button
+      [text]="'common.message' | translate"
+      (click)="openChat(userProfileData.userInfo)"
+      [type]="'button'"
+      [dataCy]="'chat-button'"
+      [class]="
+        'py-3 mt-3 font-semibold w-full rounded-lg text-sm text-primary border-1 border border-primary btn-primary bg-white/0'
+      "
+    />
+    }@else {
+    <app-button
+      [text]="'common.connect' | translate"
+      (click)="sendInvite(userProfileData.userInfo.id)"
+      [isLoading]="btnLoadingState"
+      [type]="'button'"
+      [dataCy]="'connect-button'"
+      [class]="'py-3 mt-3 font-semibold w-full text-sm rounded-lg text-white btn-primary'"
+    />
+    } }
+  </div>
 
-              <!-- Confirm Dialog -->
-              <app-confirm-dialog *ngIf="showConfirmDialog"
-                [title]="'setting.account.leaveCompanyConfirmTitle' | translate"
-                [message]="'setting.account.leaveCompanyConfirm' | translate" [isVisible]="showConfirmDialog"
-                (onConfirm)="handleLeaveConfirm()" (onCancel)="handleDialogCancel()"></app-confirm-dialog>
-              }
-              <div class="relative flex gap-4">
-                <div class="flex flex-col items-center">
-                  <span class="mb-3 h-20 w-20">
-                    <img [src]="company.imageUrl ? company.imageUrl : 'assets/images/company-placeholder.svg'"
-                      alt="Business Company Profile"
-                      class="h-full w-full rounded-full border-2 border-black/30 object-contain" />
+  <!-- Card 2: Business Companies -->
+  @if(userProfileData && userProfileData.businessCompanies && userProfileData.businessCompanies.data &&
+  userProfileData.businessCompanies.data.length > 0) {
+  <div class="col-span-12 md:col-span-3">
+    <div class="grid grid-cols-12 gap-4">
+      <div class="col-span-12 md:col-span-8">
+        <div class="mb-3 flex flex-grow items-center justify-between">
+          <h5 class="mb-0 text-lg font-semibold text-primary">{{ 'setting.account.companyInfo' | translate }}</h5>
+          @if(!isPublicProfile){
+          <a
+            [routerLink]="'/settings/add-business/'"
+            class="btn-primary rounded-md px-4 py-[7px] text-sm font-semibold text-white"
+            ><span class="mr-1 size-4">
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+                <path
+                  fill="#fff"
+                  d="M480 480V128a32 32 0 0 1 64 0v352h352a32 32 0 1 1 0 64H544v352a32 32 0 1 1-64 0V544H128a32 32 0 0 1 0-64z"
+                  stroke="#fff"
+                />
+              </svg>
+            </span>
+            <span>{{ 'setting.account.addCompany' | translate }}</span></a
+          >
+          }
+        </div>
+      </div>
+      <div class="col-span-12 hidden md:col-span-4 md:block">
+        <h5 class="mb-0 text-lg font-semibold text-primary">{{ 'setting.account.memberInfo' | translate }}</h5>
+      </div>
+    </div>
+    <div class="grid grid-cols-12 gap-4">
+      @if(!isLoading){ @for (company of userProfileData.businessCompanies?.data; track $index) {
+      <div class="col-span-12 md:col-span-8">
+        <app-card [class]="'flex flex-col text-sm flex-grow-0 rounded-lg bg-white h-full overflow-y-auto'">
+          <div class="rounded-b-lg bg-white">
+            @if(isCurrentUserCompanyOwner(company.id)){
+            <a
+              *ngIf="!isPublicProfile"
+              class="float-right mb-2 text-sm text-primary hover:underline"
+              [routerLink]="'/settings/edit-business/' + company.id"
+            >
+              {{ 'setting.account.edit' | translate }}
+            </a>
+            }@else{
+            <a href="#" class="float-right mb-2 text-sm text-red" (click)="openLeaveConfirmation($event, company.id)">
+              {{ 'setting.account.leaveCompany' | translate }}
+            </a>
+
+            <!-- Confirm Dialog -->
+            <app-confirm-dialog
+              *ngIf="showConfirmDialog"
+              [title]="'setting.account.leaveCompanyConfirmTitle' | translate"
+              [message]="'setting.account.leaveCompanyConfirm' | translate"
+              [isVisible]="showConfirmDialog"
+              (onConfirm)="handleLeaveConfirm()"
+              (onCancel)="handleDialogCancel()"
+            ></app-confirm-dialog>
+            }
+            <div class="relative flex gap-4">
+              <div class="flex flex-col items-center">
+                <span class="mb-3 h-20 w-20">
+                  <img
+                    [src]="company.imageUrl ? company.imageUrl : 'assets/images/company-placeholder.svg'"
+                    alt="Business Company Profile"
+                    class="h-full w-full rounded-full border-2 border-black/30 object-contain"
+                  />
+                </span>
+
+                @if(company.websiteUrl){
+                <a [href]="company.websiteUrl" target="_blank">
+                  <span class="w-8">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="15.999" viewBox="0 0 16 15.999">
+                      <path
+                        id="Subtraction_2"
+                        data-name="Subtraction 2"
+                        d="M14.5,16H1.5A1.5,1.5,0,0,1,0,14.5V1.5A1.5,1.5,0,0,1,1.5,0h13A1.5,1.5,0,0,1,16,1.5v13A1.5,1.5,0,0,1,14.5,16ZM5.917,10.264h0a9.4,9.4,0,0,0,.637,2.231,3.856,3.856,0,0,0,.79,1.217A.991.991,0,0,0,8,14.037a.991.991,0,0,0,.656-.328,3.88,3.88,0,0,0,.789-1.215,9.482,9.482,0,0,0,.637-2.231H5.917Zm4.932,0a8.337,8.337,0,0,1-1.3,3.576A6.071,6.071,0,0,0,13.6,10.264Zm-8.448,0h0a6.071,6.071,0,0,0,4.056,3.576,8.307,8.307,0,0,1-1.3-3.576H2.4Zm8.542-3.773A14.928,14.928,0,0,1,11.018,8a14.955,14.955,0,0,1-.076,1.509h2.9a6.065,6.065,0,0,0,0-3.019h-2.9Zm-5.129,0A14.792,14.792,0,0,0,5.735,8a14.077,14.077,0,0,0,.078,1.509h4.372A14.828,14.828,0,0,0,10.264,8a14.052,14.052,0,0,0-.078-1.509H5.813Zm-3.66,0h0a6.065,6.065,0,0,0,0,3.019h2.9a15.1,15.1,0,0,1,0-3.019h-2.9ZM9.542,2.16a8.316,8.316,0,0,1,1.3,3.576H13.6A6.062,6.062,0,0,0,9.542,2.16ZM8,1.962a.991.991,0,0,0-.655.326A3.869,3.869,0,0,0,6.554,3.5a9.55,9.55,0,0,0-.637,2.234h4.165A9.421,9.421,0,0,0,9.445,3.5a3.884,3.884,0,0,0-.789-1.214A1,1,0,0,0,8,1.962Zm-1.543.2h0A6.071,6.071,0,0,0,2.4,5.736H5.152a8.318,8.318,0,0,1,1.3-3.576Z"
+                        transform="translate(0.001)"
+                        fill="#204c93"
+                      />
+                    </svg>
                   </span>
-
-                  @if(company.websiteUrl){
-                  <a [href]="company.websiteUrl" target="_blank">
-                    <span class="w-8">
-                      <svg xmlns="http://www.w3.org/2000/svg" width="16" height="15.999" viewBox="0 0 16 15.999">
-                        <path id="Subtraction_2" data-name="Subtraction 2"
-                          d="M14.5,16H1.5A1.5,1.5,0,0,1,0,14.5V1.5A1.5,1.5,0,0,1,1.5,0h13A1.5,1.5,0,0,1,16,1.5v13A1.5,1.5,0,0,1,14.5,16ZM5.917,10.264h0a9.4,9.4,0,0,0,.637,2.231,3.856,3.856,0,0,0,.79,1.217A.991.991,0,0,0,8,14.037a.991.991,0,0,0,.656-.328,3.88,3.88,0,0,0,.789-1.215,9.482,9.482,0,0,0,.637-2.231H5.917Zm4.932,0a8.337,8.337,0,0,1-1.3,3.576A6.071,6.071,0,0,0,13.6,10.264Zm-8.448,0h0a6.071,6.071,0,0,0,4.056,3.576,8.307,8.307,0,0,1-1.3-3.576H2.4Zm8.542-3.773A14.928,14.928,0,0,1,11.018,8a14.955,14.955,0,0,1-.076,1.509h2.9a6.065,6.065,0,0,0,0-3.019h-2.9Zm-5.129,0A14.792,14.792,0,0,0,5.735,8a14.077,14.077,0,0,0,.078,1.509h4.372A14.828,14.828,0,0,0,10.264,8a14.052,14.052,0,0,0-.078-1.509H5.813Zm-3.66,0h0a6.065,6.065,0,0,0,0,3.019h2.9a15.1,15.1,0,0,1,0-3.019h-2.9ZM9.542,2.16a8.316,8.316,0,0,1,1.3,3.576H13.6A6.062,6.062,0,0,0,9.542,2.16ZM8,1.962a.991.991,0,0,0-.655.326A3.869,3.869,0,0,0,6.554,3.5a9.55,9.55,0,0,0-.637,2.234h4.165A9.421,9.421,0,0,0,9.445,3.5a3.884,3.884,0,0,0-.789-1.214A1,1,0,0,0,8,1.962Zm-1.543.2h0A6.071,6.071,0,0,0,2.4,5.736H5.152a8.318,8.318,0,0,1,1.3-3.576Z"
-                          transform="translate(0.001)" fill="#204c93" />
-                      </svg>
-                    </span>
-                  </a>
-                  }
-                  <div class="mt-5 flex flex-col items-center">
-                    <div class="whitespace-nowrap text-xs font-semibold text-borderGray">{{'setting.account.stage' |
-                      translate }}:</div>
-                    <div class="text-xs">{{ company.investmentStage | investmentStage }}</div>
+                </a>
+                }
+                <div class="mt-5 flex flex-col items-center">
+                  <div class="whitespace-nowrap text-xs font-semibold text-borderGray">
+                    {{ 'setting.account.stage' | translate }}:
                   </div>
-
-                  <div class="mt-2 flex flex-col items-center">
-                    <div class="whitespace-nowrap text-xs font-semibold text-borderGray">
-                      {{'setting.account.preferredCases' | translate }}:</div>
-                    <div class="text-xs">{{ company.investmentPreference | investmentPreference }}</div>
-                  </div>
-
-                  <div class="my-2 flex flex-col items-center">
-                    <div class="whitespace-nowrap text-xs font-semibold text-borderGray">
-                      {{'setting.account.investmentSize' | translate }}:</div>
-                    <div class="text-xs">{{ company.investmentSize | investmentSize }}</div>
-                  </div>
+                  <div class="text-xs">{{ company.investmentStage | investmentStage }}</div>
                 </div>
-                <div class="border-l border-black/30 py-16"></div>
-                <div class="flex flex-col gap-2">
-                  <div class="mb-0 mt-2 text-lg font-bold capitalize text-primary"
-                    [ngClass]="company.position ? 'mb-0' : 'mb-2'">
-                    <div>
-                      {{ company.name }}
-                    </div>
-                    <div class="text-xs font-medium text-dark">{{company.cvrNumber}}</div>
+
+                <div class="mt-2 flex flex-col items-center">
+                  <div class="whitespace-nowrap text-xs font-semibold text-borderGray">
+                    {{ 'setting.account.preferredCases' | translate }}:
                   </div>
-                  <div class="flex flex-col items-start justify-between gap-3 lg:flex-row">
-                    <div class="flex flex-col flex-wrap gap-2">
-                      @if(company.email){
-                      <div class="flex content-center items-center justify-start justify-items-center gap-2">
-                        <svg id="email" class="text-primary" xmlns="http://www.w3.org/2000/svg" width="15.213"
-                          height="10.459" viewBox="0 0 15.213 10.459">
-                          <g id="Group_4320" data-name="Group 4320" transform="translate(0 0)">
-                            <g id="Group_4319" data-name="Group 4319">
-                              <path id="Path_6668" data-name="Path 6668"
-                                d="M14.262,80H.951A.951.951,0,0,0,0,80.951v.541l7.607,3.221,7.607-3.222v-.54A.951.951,0,0,0,14.262,80Z"
-                                transform="translate(0 -80)" fill="#204c93" />
-                            </g>
-                          </g>
-                          <g id="Group_4322" data-name="Group 4322" transform="translate(0 2.524)">
-                            <g id="Group_4321" data-name="Group 4321" transform="translate(0 0)">
-                              <path id="Path_6669" data-name="Path 6669"
-                                d="M7.792,168.1a.471.471,0,0,1-.371,0L0,164.96v6.984a.951.951,0,0,0,.951.951H14.262a.951.951,0,0,0,.951-.951V164.96Z"
-                                transform="translate(0 -164.96)" fill="#204c93" />
-                            </g>
-                          </g>
-                        </svg>
-                        <span>{{ company.email }}</span>
-                      </div>
-                      } @if(company.phoneNumber){
-                      <div class="flex content-center items-center justify-start justify-items-center gap-2">
-                        <svg id="call" class="text-primary" xmlns="http://www.w3.org/2000/svg" width="12.234"
-                          height="12.234" viewBox="0 0 12.234 12.234">
-                          <g id="Group_4318" data-name="Group 4318">
-                            <path id="Path_6667" data-name="Path 6667"
-                              d="M11.253,8.03a6.946,6.946,0,0,1-2.181-.347,1,1,0,0,0-.97.2L6.726,8.926A7.6,7.6,0,0,1,3.308,5.509l1.008-1.34a.989.989,0,0,0,.243-1A6.957,6.957,0,0,1,4.21.982.983.983,0,0,0,3.229,0H.982A.983.983,0,0,0,0,.982,11.265,11.265,0,0,0,11.253,12.234a.983.983,0,0,0,.982-.982V9.012A.983.983,0,0,0,11.253,8.03Z"
-                              fill="#204c93" />
-                          </g>
-                        </svg>
-                        <span>{{ company.phoneNumber }}</span>
-                      </div>
-                      }
-                      <div class="flex content-center items-start justify-start justify-items-center gap-2"
-                        *ngIf="company.address">
-                        <span class="text-primary">
-                          <svg id="placeholder-pin-svgrepo-com" xmlns="http://www.w3.org/2000/svg" width="12.243"
-                            height="18.52" viewBox="0 0 12.243 18.52">
-                            <g id="Group_8562" data-name="Group 8562">
-                              <path id="Path_8768" data-name="Path 8768"
-                                d="M89.415,0a6.122,6.122,0,0,0-6.122,6.122c0,3.381,6.122,12.4,6.122,12.4s6.122-9.017,6.122-12.4A6.122,6.122,0,0,0,89.415,0Zm0,9.967A3.845,3.845,0,1,1,93.26,6.122,3.845,3.845,0,0,1,89.415,9.967Z"
-                                transform="translate(-83.293 0)" fill="#204c93" />
-                            </g>
-                          </svg>
-                        </span>
-                        <span class="max-w-80 leading-tight">{{ company.address + ',' }}
-                          {{ company.city && company.city + ',' }}
-                          {{ company.country && getCountryName(company.country) }}</span>
-                      </div>
-                    </div>
+                  <div class="text-xs">{{ company.investmentPreference | investmentPreference }}</div>
+                </div>
+
+                <div class="my-2 flex flex-col items-center">
+                  <div class="whitespace-nowrap text-xs font-semibold text-borderGray">
+                    {{ 'setting.account.investmentSize' | translate }}:
                   </div>
-                  <div class="mt-3 flex flex-col flex-wrap gap-3">
-                    <div class="flex flex-wrap justify-between" *ngIf="company.companyIndustries.length">
-                      <strong class="font-bold leading-tight">{{ 'setting.account.industry' | translate }}: </strong>
-                      <div class="w-3/4">
-                        @for (industry of company.companyIndustries; track $index) {
-                        <span class="max-w-80 leading-tight">{{ industry.title }}
-                          @if($index < company.companyIndustries.length - 1){,} </span>
-                            }
-                      </div>
-                    </div>
-                    @if(company.description) {
-                    <div class="flex justify-between gap-3">
-                      <span class="font-semibold">{{ 'setting.account.description' | translate }}:</span>
-                      <p class="w-3/4">{{ company.description }}</p>
-                    </div>
-                    }
-                  </div>
+                  <div class="text-xs">{{ company.investmentSize | investmentSize }}</div>
                 </div>
               </div>
-            </div>
-          </app-card>
-        </div>
-
-        <div class="col-span-12 md:col-span-4">
-          <app-card [title]="''" [class]="'px-4 pb-0 flex-grow-0 flex flex-col text-sm rounded-lg bg-white'">
-            <div class="flex flex-col gap-2">
-              @if(isCurrentUserCompanyOwner(company.id) && company.associatedUsers.length > 0) {
-              <span>
-                <a class="float-right text-right text-sm text-primary"
-                  [routerLink]="'/settings/account/manage/' + company.id">{{ 'setting.account.manage.manage' | translate
-                  }}</a>
-              </span>
-              }
-              <div class="flex items-center justify-between border-b border-[#8A8E95] border-opacity-50 pb-3">
-                <div class="flex items-center gap-2">
-                  <img class="h-9 w-9 rounded-full object-cover" [src]="
-                      userProfileData.userInfo.imageUrl
-                        ? userProfileData.userInfo.imageUrl
-                        : commonUtils.getAvatarUrl(userProfileData.userInfo.name || userProfileData.userInfo.email)
-                    " [alt]="userProfileData.userInfo.name" />
-                  <div class="flex flex-col items-start">
-                    <h5 class="mb-0 text-xs font-semibold capitalize">{{ company.owner?.name }}</h5>
-                    <!-- @if (!editPositionState) {
-                    <p class="flex items-center text-xs text-borderGray">
-                      CEO
-                      <span class="ml-3 cursor-pointer hover:underline" (click)="editPosition()">
-                        <svg
-                          xmlns="http://www.w3.org/2000/svg"
-                          width="10.649"
-                          height="10.597"
-                          viewBox="0 0 10.649 10.597"
-                        >
-                          <g id="pencil-edit-button" transform="translate(-0.001 -1.289)">
+              <div class="border-l border-black/30 py-16"></div>
+              <div class="flex flex-col gap-2">
+                <div
+                  class="mb-0 mt-2 text-lg font-bold capitalize text-primary"
+                  [ngClass]="company.position ? 'mb-0' : 'mb-2'"
+                >
+                  <div>
+                    {{ company.name }}
+                  </div>
+                  <div class="text-xs font-medium text-dark">{{ company.cvrNumber }}</div>
+                </div>
+                <div class="flex flex-col items-start justify-between gap-3 lg:flex-row">
+                  <div class="flex flex-col flex-wrap gap-2">
+                    @if(company.email){
+                    <div class="flex content-center items-center justify-start justify-items-center gap-2">
+                      <svg
+                        id="email"
+                        class="text-primary"
+                        xmlns="http://www.w3.org/2000/svg"
+                        width="15.213"
+                        height="10.459"
+                        viewBox="0 0 15.213 10.459"
+                      >
+                        <g id="Group_4320" data-name="Group 4320" transform="translate(0 0)">
+                          <g id="Group_4319" data-name="Group 4319">
                             <path
-                              id="Path_9297"
-                              data-name="Path 9297"
-                              d="M6.623,3.057,8.789,5.224,3.305,10.707,1.14,8.541Zm3.81-.522-.966-.966a.959.959,0,0,0-1.354,0l-.925.925L9.353,4.66l1.079-1.079A.739.739,0,0,0,10.433,2.535ZM.007,11.586a.247.247,0,0,0,.3.293l2.414-.585L.554,9.127Z"
-                              transform="translate(0)"
+                              id="Path_6668"
+                              data-name="Path 6668"
+                              d="M14.262,80H.951A.951.951,0,0,0,0,80.951v.541l7.607,3.221,7.607-3.222v-.54A.951.951,0,0,0,14.262,80Z"
+                              transform="translate(0 -80)"
+                              fill="#204c93"
+                            />
+                          </g>
+                        </g>
+                        <g id="Group_4322" data-name="Group 4322" transform="translate(0 2.524)">
+                          <g id="Group_4321" data-name="Group 4321" transform="translate(0 0)">
+                            <path
+                              id="Path_6669"
+                              data-name="Path 6669"
+                              d="M7.792,168.1a.471.471,0,0,1-.371,0L0,164.96v6.984a.951.951,0,0,0,.951.951H14.262a.951.951,0,0,0,.951-.951V164.96Z"
+                              transform="translate(0 -164.96)"
+                              fill="#204c93"
+                            />
+                          </g>
+                        </g>
+                      </svg>
+                      <span>{{ company.email }}</span>
+                    </div>
+                    } @if(company.phoneNumber){
+                    <div class="flex content-center items-center justify-start justify-items-center gap-2">
+                      <svg
+                        id="call"
+                        class="text-primary"
+                        xmlns="http://www.w3.org/2000/svg"
+                        width="12.234"
+                        height="12.234"
+                        viewBox="0 0 12.234 12.234"
+                      >
+                        <g id="Group_4318" data-name="Group 4318">
+                          <path
+                            id="Path_6667"
+                            data-name="Path 6667"
+                            d="M11.253,8.03a6.946,6.946,0,0,1-2.181-.347,1,1,0,0,0-.97.2L6.726,8.926A7.6,7.6,0,0,1,3.308,5.509l1.008-1.34a.989.989,0,0,0,.243-1A6.957,6.957,0,0,1,4.21.982.983.983,0,0,0,3.229,0H.982A.983.983,0,0,0,0,.982,11.265,11.265,0,0,0,11.253,12.234a.983.983,0,0,0,.982-.982V9.012A.983.983,0,0,0,11.253,8.03Z"
+                            fill="#204c93"
+                          />
+                        </g>
+                      </svg>
+                      <span>{{ company.phoneNumber }}</span>
+                    </div>
+                    }
+                    <div
+                      class="flex content-center items-start justify-start justify-items-center gap-2"
+                      *ngIf="company.address"
+                    >
+                      <span class="text-primary">
+                        <svg
+                          id="placeholder-pin-svgrepo-com"
+                          xmlns="http://www.w3.org/2000/svg"
+                          width="12.243"
+                          height="18.52"
+                          viewBox="0 0 12.243 18.52"
+                        >
+                          <g id="Group_8562" data-name="Group 8562">
+                            <path
+                              id="Path_8768"
+                              data-name="Path 8768"
+                              d="M89.415,0a6.122,6.122,0,0,0-6.122,6.122c0,3.381,6.122,12.4,6.122,12.4s6.122-9.017,6.122-12.4A6.122,6.122,0,0,0,89.415,0Zm0,9.967A3.845,3.845,0,1,1,93.26,6.122,3.845,3.845,0,0,1,89.415,9.967Z"
+                              transform="translate(-83.293 0)"
+                              fill="#204c93"
                             />
                           </g>
                         </svg>
                       </span>
-                    </p>
-                    } @else {
-                    <div class="relative h-6 w-full">
-                      <input
-                        type="text"
-                        name="position"
-                        [(ngModel)]="positionInputValue"
-                        class="h-6 w-full rounded-md border border-borderGray pr-8 text-xs hover:border-borderGray focus:border-borderGray focus:outline-none focus:ring-0 active:border-borderGray active:outline-none active:ring-0"
-                      />
-                      <a
-                        class="absolute inset-y-0 right-0 flex items-center justify-center overflow-hidden rounded-r-md cursor-pointer"
+                      <span class="max-w-80 leading-tight"
+                        >{{ company.address + ',' }}
+                        {{ company.city && company.city + ',' }}
+                        {{ company.country && getCountryName(company.country) }}</span
                       >
-                        <svg
-                          xmlns="http://www.w3.org/2000/svg"
-                          width="13.096"
-                          height="11.459"
-                          viewBox="0 0 13.096 11.459"
-                          class="h-6 w-6 bg-primary overflow-hidden"
-                        >
-                          <path
-                            id="tick-svgrepo-com_1_"
-                            data-name="tick-svgrepo-com (1)"
-                            d="M11.185,30l-6,7.911L1.637,34.366,0,36l5.456,5.456,7.64-9.822Z"
-                            transform="translate(0 -30)"
-                            fill="#fff"
-                          />
-                        </svg>
-                      </a>
                     </div>
-                    } -->
                   </div>
                 </div>
-                @if(isCurrentUserCompanyOwner(company.id)){
-                <a href="#" class="broadcast-btn">
-                  <svg xmlns="http://www.w3.org/2000/svg" width="36" height="36" viewBox="0 0 36 36">
-                    <g id="Group_8979" data-name="Group 8979" transform="translate(0.125 0.125)">
-                      <circle id="Ellipse_423" data-name="Ellipse 423" cx="18" cy="18" r="18"
-                        transform="translate(-0.125 -0.125)" fill="#204c93" opacity="0" />
-                      <path id="broadcast-svgrepo-com_1_" data-name="broadcast-svgrepo-com (1)"
-                        d="M16.013,17.781a.68.68,0,0,1-.481-1.161,7.609,7.609,0,1,0-10.753,0,.68.68,0,0,1-.962.962,8.97,8.97,0,1,1,12.677,0,.675.675,0,0,1-.481.2Zm-2.65-2.649a.68.68,0,0,1-.481-1.161,3.855,3.855,0,1,0-5.453,0,.68.68,0,0,1-.961.962,5.215,5.215,0,1,1,7.376,0,.679.679,0,0,1-.48.2Zm-1.371,4.074H10.835V12.971a1.854,1.854,0,1,0-1.36,0v6.235H8.32a.68.68,0,1,0,0,1.361h3.673a.68.68,0,0,0,0-1.361Z"
-                        transform="translate(7.763 6.503)" fill="#204c93" />
-                    </g>
-                  </svg>
-                </a>
-                }
-              </div>
-
-              <div class="flex h-[180px] flex-col gap-3 overflow-y-auto py-2">
-                @for (user of company.associatedUsers; track $index) {
-                <div class="flex items-center gap-2">
-                  <img class="h-9 w-9 rounded-full object-cover" [src]="
-                      user.imageUrl && commonUtils.shouldShowImage(user, true)
-                        ? user.imageUrl
-                        : commonUtils.getAvatarUrl(user.name || user.email)
-                    " [alt]="user.name" />
-                  <div class="flex flex-col items-start">
-                    <h5 class="mb-0 text-xs font-semibold capitalize">{{ user.name }}</h5>
-                    <p class="text-[10px] italic">{{ user.associatedUserType | associatedUserType }}</p>
+                <div class="mt-3 flex flex-col flex-wrap gap-3">
+                  <div class="flex flex-wrap justify-between" *ngIf="company.companyIndustries.length">
+                    <strong class="font-bold leading-tight">{{ 'setting.account.industry' | translate }}: </strong>
+                    <div class="w-3/4">
+                      @for (industry of company.companyIndustries; track $index) {
+                      <span class="max-w-80 leading-tight"
+                        >{{ industry.title }} @if($index < company.companyIndustries.length - 1){,}
+                      </span>
+                      }
+                    </div>
                   </div>
+                  @if(company.description) {
+                  <div class="flex justify-between gap-3">
+                    <span class="font-semibold">{{ 'setting.account.description' | translate }}:</span>
+                    <p class="w-3/4">{{ company.description }}</p>
+                  </div>
+                  }
                 </div>
-                }
               </div>
             </div>
-          </app-card>
-        </div>
-        }
-        <div class="col-span-12 mb-0 mt-14 flex w-full justify-center lg:mb-4" *ngIf="hasMore">
-            <app-button
-              [text]="'Load more'"
-              (click)="loadMore()"
-              [type]="'button'"
-              [class]="'py-2 px-5 font-semibold rounded-md text-sm text-white btn-primary'"
-            />
           </div>
-      }
+        </app-card>
       </div>
-    </div>
-    } @else {
-    <div class="h-400 col-span-12 max-h-[615px] md:col-span-2">
-      <app-card [class]="'h-full flex flex-col justify-center items-center text-sm rounded-lg bg-white'"
-        [title]="'Business company'" [url]="isPublicProfile ? editBusinessProfileUrl : ''">
-        <div class="flex flex-grow flex-col items-center justify-center rounded-b-lg bg-white">
-          <div class="flex flex-col items-center text-center text-base text-primary">
-            @if(isPublicProfile){
-            <img [src]="'assets/images/company-placeholder.svg'" alt="Business Company Profile"
-              class="mb-5 h-40 w-40 rounded-full border-2 border-black/30 object-contain" />
-            }@else {
-            <a [routerLink]="editBusinessProfileUrl">
-              <strong
-                class="mx-auto mb-3 flex h-40 w-40 content-center items-center justify-center rounded-full border-4 border-primary">
-                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5"
-                  stroke="currentColor" class="size-12">
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
-                </svg>
-              </strong>
-            </a>
-            }
-            <span class="block text-base font-semibold text-black">
-              {{
-              isPublicProfile
-              ? ('setting.account.noBussinessCompany' | translate)
-              : ('setting.account.addBussinessCompany' | translate)
-              }}
-            </span>
-          </div>
-        </div>
-      </app-card>
-    </div>
-    }
 
+      <div class="col-span-12 md:col-span-4">
+        <app-card [title]="''" [class]="'px-4 pb-0 flex-grow-0 flex flex-col text-sm rounded-lg bg-white'">
+          <div class="flex flex-col gap-2">
+            @if(isCurrentUserCompanyOwner(company.id) && company.associatedUsers.length > 0) {
+            <span>
+              <a
+                class="float-right text-right text-sm text-primary"
+                [routerLink]="'/settings/account/manage/' + company.id"
+                >{{ 'setting.account.manage.manage' | translate }}</a
+              >
+            </span>
+            }
+            <div class="flex items-center justify-between border-b border-[#8A8E95] border-opacity-50 pb-3">
+              <div class="flex items-center gap-2">
+                <img
+                  class="h-9 w-9 rounded-full object-cover"
+                  [src]="
+                    userProfileData.userInfo.imageUrl
+                      ? userProfileData.userInfo.imageUrl
+                      : commonUtils.getAvatarUrl(userProfileData.userInfo.name || userProfileData.userInfo.email)
+                  "
+                  [alt]="userProfileData.userInfo.name"
+                />
+                <div class="flex flex-col items-start">
+                  <h5 class="mb-0 text-xs font-semibold capitalize">{{ company.owner?.name }}</h5>
+                  <!-- Commented-out position editing code remains unchanged -->
+                  <!-- @if (!editPositionState) {
+            <p class="flex items-center text-xs text-borderGray">
+              CEO
+              <span class="ml-3 cursor-pointer hover:underline" (click)="editPosition()">
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  width="10.649"
+                  height="10.597"
+                  viewBox="0 0 10.649 10.597"
+                >
+                  <g id="pencil-edit-button" transform="translate(-0.001 -1.289)">
+                    <path
+                      id="Path_9297"
+                      data-name="Path 9297"
+                      d="M6.623,3.057,8.789,5.224,3.305,10.707,1.14,8.541Zm3.81-.522-.966-.966a.959.959,0,0,0-1.354,0l-.925.925L9.353,4.66l1.079-1.079A.739.739,0,0,0,10.433,2.535ZM.007,11.586a.247.247,0,0,0,.3.293l2.414-.585L.554,9.127Z"
+                      transform="translate(0)"
+                    />
+                  </g>
+                </svg>
+              </span>
+            </p>
+            } @else {
+            <div class="relative h-6 w-full">
+              <input
+                type="text"
+                name="position"
+                [(ngModel)]="positionInputValue"
+                class="h-6 w-full rounded-md border border-borderGray pr-8 text-xs hover:border-borderGray focus:border-borderGray focus:outline-none focus:ring-0 active:border-borderGray active:outline-none active:ring-0"
+              />
+              <a
+                class="absolute inset-y-0 right-0 flex items-center justify-center overflow-hidden rounded-r-md cursor-pointer"
+              >
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  width="13.096"
+                  height="11.459"
+                  viewBox="0 0 13.096 11.459"
+                  class="h-6 w-6 bg-primary overflow-hidden"
+                >
+                  <path
+                    id="tick-svgrepo-com_1_"
+                    data-name="tick-svgrepo-com (1)"
+                    d="M11.185,30l-6,7.911L1.637,34.366,0,36l5.456,5.456,7.64-9.822Z"
+                    transform="translate(0 -30)"
+                    fill="#fff"
+                  />
+                </svg>
+              </a>
+            </div>
+            } -->
+                </div>
+              </div>
+              <!-- @if(isCurrentUserCompanyOwner(company.id)){
+        <a href="#" class="broadcast-btn">
+          <svg xmlns="http://www.w3.org/2000/svg" width="36" height="36" viewBox="0 0 36 36">
+            <g id="Group_8979" data-name="Group 8979" transform="translate(0.125 0.125)">
+              <circle id="Ellipse_423" data-name="Ellipse 423" cx="18" cy="18" r="18"
+                transform="translate(-0.125 -0.125)" fill="#204c93" opacity="0" />
+              <path id="broadcast-svgrepo-com_1_" data-name="broadcast-svgrepo-com (1)"
+                d="M16.013,17.781a.68.68,0,0,1-.481-1.161,7.609,7.609,0,1,0-10.753,0,.68.68,0,0,1-.962.962,8.97,8.97,0,1,1,12.677,0,.675.675,0,0,1-.481.2Zm-2.65-2.649a.68.68,0,0,1-.481-1.161,3.855,3.855,0,1,0-5.453,0,.68.68,0,0,1-.961.962,5.215,5.215,0,1,1,7.376,0,.679.679,0,0,1-.48.2Zm-1.371,4.074H10.835V12.971a1.854,1.854,0,1,0-1.36,0v6.235H8.32a.68.68,0,1,0,0,1.361h3.673a.68.68,0,0,0,0-1.361Z"
+                transform="translate(7.763 6.503)" fill="#204c93" />
+            </g>
+          </svg>
+        </a>
+        } -->
+            </div>
+
+            <div class="flex h-[180px] flex-col gap-3 overflow-y-auto py-2">
+              @if (company.associatedUsers.length > 0) { @for (user of company.associatedUsers; track $index) {
+              <div class="flex items-center gap-2">
+                <img
+                  class="h-9 w-9 rounded-full object-cover"
+                  [src]="
+                    user.imageUrl && commonUtils.shouldShowImage(user, true)
+                      ? user.imageUrl
+                      : commonUtils.getAvatarUrl(user.name || user.email)
+                  "
+                  [alt]="user.name"
+                />
+                <div class="flex flex-col items-start">
+                  <h5 class="mb-0 text-xs font-semibold capitalize">{{ user.name }}</h5>
+                  <p class="text-[10px] italic">{{ user.associatedUserType | associatedUserType }}</p>
+                </div>
+              </div>
+              } } @else {
+              <div class="flex h-full items-center justify-center px-8">
+                <p class="text-gray-500 text-xs">
+                  {{ 'There is currently no user account associated with your company.' | translate }}
+                </p>
+              </div>
+              }
+            </div>
+          </div>
+        </app-card>
+      </div>
+      }
+      <div class="col-span-12 mb-0 mt-14 flex w-full justify-center lg:mb-4" *ngIf="hasMore">
+        <app-button
+          [text]="'Load more'"
+          (click)="loadMore()"
+          [type]="'button'"
+          [class]="'py-2 px-5 font-semibold rounded-md text-sm text-white btn-primary'"
+        />
+      </div>
+      }
+    </div>
   </div>
   } @else {
-  <app-skeleton-loader type="account"></app-skeleton-loader>
+  <div class="h-400 col-span-12 max-h-[615px] md:col-span-2">
+    <app-card
+      [class]="'h-full flex flex-col justify-center items-center text-sm rounded-lg bg-white'"
+      [title]="'Business company'"
+      [url]="isPublicProfile ? editBusinessProfileUrl : ''"
+    >
+      <div class="flex flex-grow flex-col items-center justify-center rounded-b-lg bg-white">
+        <div class="flex flex-col items-center text-center text-base text-primary">
+          @if(isPublicProfile){
+          <img
+            [src]="'assets/images/company-placeholder.svg'"
+            alt="Business Company Profile"
+            class="mb-5 h-40 w-40 rounded-full border-2 border-black/30 object-contain"
+          />
+          }@else {
+          <a [routerLink]="editBusinessProfileUrl">
+            <strong
+              class="mx-auto mb-3 flex h-40 w-40 content-center items-center justify-center rounded-full border-4 border-primary"
+            >
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                fill="none"
+                viewBox="0 0 24 24"
+                stroke-width="1.5"
+                stroke="currentColor"
+                class="size-12"
+              >
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
+              </svg>
+            </strong>
+          </a>
+          }
+          <span class="block text-base font-semibold text-black">
+            {{
+              isPublicProfile
+                ? ('setting.account.noBussinessCompany' | translate)
+                : ('setting.account.addBussinessCompany' | translate)
+            }}
+          </span>
+        </div>
+      </div>
+    </app-card>
+  </div>
   }
+</div>
+} @else {
+<app-skeleton-loader type="account"></app-skeleton-loader>
+}
