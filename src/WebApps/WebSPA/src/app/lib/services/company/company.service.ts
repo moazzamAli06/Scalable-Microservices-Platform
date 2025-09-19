@@ -103,7 +103,7 @@ export class CompanyService {
     return this.http.post<void>(`${environment.API_BASE_URL}/us/company/favourite`, { companyId, userId, isFavourite });
   }
   JoinCompany(companyId: string, userId: string): Observable<void> {
-    const associatedUserType = 1;
+    const associatedUserType = 2; // Member
     return this.http.post<void>(`${environment.API_BASE_URL}/us/associatedUser`, { companyId, userId, associatedUserType });
   }
   RemoveCompany(companyId: string): Observable<ApiResponse<boolean>> {

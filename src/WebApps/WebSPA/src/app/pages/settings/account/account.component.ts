@@ -8,7 +8,7 @@ import { ConfirmDialogComponent } from '@lib/components/shared/confirm-dialog/co
 import { SkeletonLoaderComponent } from '@lib/components/shared/skeleton-loader/skeleton-loader.component';
 import { countries } from '@lib/constants';
 import { SensitiveProfileFields } from '@lib/enums/fields-visibility.enum';
-import { AssociatedUser, CompanyResponse, Interest, InvitePayload, UserProfile, UserProfileData } from '@lib/interfaces';
+import { AssociatedUser, Company, CompanyResponse, Interest, InvitePayload, UserProfile, UserProfileData } from '@lib/interfaces';
 import { ApiResponse } from '@lib/interfaces/apiResponse';
 import {
   AssociatedUserTypePipe, InvestmentPreferencePipe,
@@ -263,20 +263,28 @@ export class AccountComponent implements OnInit, OnDestroy {
       });
   }
 
-  isCurrentUserCompanyOwner(companyId: string): boolean {
-    const currentUserId = storage.getUserId();
-    if (!this.userProfileData) {
-      return false;
-    }
-
-    const businessCompany = (this.userProfileData.businessCompanies?.data || []).find(
-      company => company.id === companyId
-    );
-    if (businessCompany) {
-      return businessCompany.ownerId === currentUserId;
-    }
+  isCurrentUserCompanyOwnerOrAdmin(companyId: string): boolean {
+  const currentUserId = storage.getUserId();
+  if (!this.userProfileData) {
     return false;
   }
+
+  const businessCompany = (this.userProfileData.businessCompanies?.data || []).find(
+    company => company.id === companyId
+  );
+  if (businessCompany) {
+    if (businessCompany.ownerId === currentUserId) {
+      return true;
+    }
+    const associatedUser = businessCompany.associatedUsers?.find(
+      user => user.userId === currentUserId
+    );
+    if (associatedUser?.associatedUserType === 1) { // 1 represents Admin
+      return true;
+    }
+  }
+  return false;
+}
 
   openChat(user: any): void {
     this._messagingService.setActiveUser(user);
@@ -338,18 +346,16 @@ export class AccountComponent implements OnInit, OnDestroy {
 
   private processCompanies(businessCompanies: CompanyResponse | undefined, userId: string): void {
     if (businessCompanies?.data) {
-      businessCompanies.data.forEach((company: any) => {
-        company.owner = company.associatedUsers?.find(
-          (user: AssociatedUser) => user.userId === company.ownerId
+      businessCompanies.data.forEach((company: Company) => {
+        company.canEdit = company.associatedUsers?.some(
+          (user: AssociatedUser) => (user.userId === company.ownerId && user.userId == userId) || (user.userId === userId && user.associatedUserType === 1)
         );
+        // company.associatedUsers = company.associatedUsers?.filter(
+        //   (user: AssociatedUser) => user.userId !== userId
+        // );
         company.associatedUsers = company.associatedUsers?.filter(
-          (user: AssociatedUser) => user.userId !== userId
-        );
-        if (company.owner) {
-          company.associatedUsers = company.associatedUsers?.filter(
-            (user: AssociatedUser) => user.userId !== company.ownerId
+            (user: AssociatedUser) => user.userId !== company.ownerId && user.userId !== userId
           );
-        }
       });
       this.userProfileData!.businessCompanies!.data.push(...businessCompanies.data);
       this.pageNumber = businessCompanies.pageNumber;
