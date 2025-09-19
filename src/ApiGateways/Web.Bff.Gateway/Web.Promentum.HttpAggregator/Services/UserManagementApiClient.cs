@@ -85,6 +85,7 @@ namespace Web.Promentum.HttpAggregator.Services
                                        (user.ProfileImageVisibility == Visibility.OnlyConnects))
                                        ? user.ImageUrl : null);
                         item.Position = item.Position;
+                        item.IsCompanyOwner = businessCompany.OwnerId == new Guid(userId);
                     }
                 }
 
