@@ -2,7 +2,7 @@
 @if(userProfileData && isProfileLoaded){
 <div class="mb-6 grid grid-cols-12 gap-4 md:grid-cols-4">
   <!-- Card 1: Personal Info -->
-  <div class="h-400 sticky top-20 col-span-12 max-h-[615px] md:col-span-1">
+  <div class="h-400 col-span-12 max-h-[615px] md:sticky md:top-20 md:col-span-1">
     <app-card
       [title]="'Personal info'"
       [class]="'h-full flex flex-col text-sm rounded-lg bg-white max-h-full overflow-y-auto '"
@@ -587,9 +587,9 @@
                 </div>
               </div>
               } } @else {
-              <div class="flex h-full items-center justify-center px-8">
-                <p class="text-gray-500 text-xs">
-                  {{ 'There is currently no user account associated with your company.' | translate }}
+              <div class="flex h-screen items-center justify-center px-4">
+                <p class="text-gray-500 text-center text-xs">
+                  {{ 'setting.account.NoMemberInCompany' | translate }}
                 </p>
               </div>
               }
@@ -598,14 +598,7 @@
         </app-card>
       </div>
       }
-      <div class="col-span-12 mb-0 mt-14 flex w-full justify-center lg:mb-4" *ngIf="hasMore">
-        <app-button
-          [text]="'Load more'"
-          (click)="loadMore()"
-          [type]="'button'"
-          [class]="'py-2 px-5 font-semibold rounded-md text-sm text-white btn-primary'"
-        />
-      </div>
+    
       }
     </div>
   </div>
@@ -655,6 +648,14 @@
   </div>
   }
 </div>
+  <div class="col-span-12 mb-0 mt-14 flex w-full justify-center lg:mb-4" *ngIf="hasMore">
+        <app-button
+          [text]="'auth.notification.loadMore' | translate"
+          (click)="loadMore()"
+          [type]="'button'"
+          [class]="'py-2 px-5 font-semibold rounded-md text-sm text-white btn-primary'"
+        />
+      </div>
 } @else {
 <app-skeleton-loader type="account"></app-skeleton-loader>
 }

@@ -2,13 +2,13 @@
 <div class="container">
   <div class="ecosystem relative mb-5 flex items-center justify-center text-center text-white">
     <div class="max-w-3xl px-6">
-      <div class="mb-3 text-4xl font-bold">Step in. Stand out. Power the entrepreneurial ecosystem with your presence.</div>
+      <div class="mb-3 text-4xl font-bold">{{ 'eco.welcomeMessage' | translate }}</div>
       <p class="mb-6 text-lg font-medium">
-        Don’t see your company in the ecosystem? 
+        {{ 'eco.joinMessage' | translate }}
       </p>
       <a class="rounded-md bg-white px-6 py-2 text-md font-semibold text-primary" [routerLink]="['/auth/signup']"
         [queryParams]="{ plan: 'entrepreneur-free' }">
-        Join now
+        {{ 'eco.joinNow' | translate }}
       </a>
     </div>
   </div>
@@ -143,10 +143,10 @@
               <h3 class="text-gray-800 custom-lg-size my-1 text-md font-semibold">
                 {{ 'ecosystem.noRecord' | translate }}
               </h3>
-              <p class="text-gray-600 mb-4 text-sm">Sign up to create your company profile</p>
+              <p class="text-gray-600 mb-4 text-sm">{{ 'eco.noRecordDescription' | translate }}</p>
               <a [class]="'py-2 px-4 font-semibold text-sm rounded-lg btn-primary'"
                 [routerLink]="['/auth/signup']" [queryParams]="{ plan: 'entrepreneur-free' }" >
-              Sign up
+                {{ 'auth.signup.title' | translate }}
               </a>
             </div>
           </div>
