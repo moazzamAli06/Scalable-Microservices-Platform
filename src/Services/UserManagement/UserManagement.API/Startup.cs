@@ -43,10 +43,16 @@ namespace UserManagement.API
                     SwaggerTitle = "UserManagement Backend API",
                     SwaggerDescription = "The UserManagement Microservice HTTP API. This is a Data-Driven/CRUD microservice",
                     AutoMapperAssemblies = new[] { typeof(AutoMapperProfile).Assembly },
+                    ConfigureDatabase = true,
                     ConfigureAuthentication = true,
                     ConfigureAuthorization = true,
                     ConfigureRedisCache = true,
-                    IncludeJwtSettings = true
+                    IncludeJwtSettings = true,
+                    ConfigureEventBus = true,
+                    ConfigureCors = true,
+                    ConfigureHealthChecks = true,
+                    ConfigureAutoMapper = true,
+                    ConfigureSwagger = true,
                 });
 
             // Service-specific configurations
