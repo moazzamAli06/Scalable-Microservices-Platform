@@ -6,7 +6,7 @@ export const environment = {
   production: false,
   // API_BASE_URL: 'https://stage-pe.quantumcph.com:500',
   //API_BASE_URL: 'https://dev-pe.quantumcph.com:5001',
-  API_BASE_URL: 'https://app.promentum.com:5001',
+  API_BASE_URL: 'http://localhost:5101',
   ALLOW_WEB: true,
 };
 

@@ -17,11 +17,11 @@ namespace Promentum.Shared.Settings
         }
 
         // Paths for company profile images
-        public static string GetCompanyProfileImagePath(string userId, string companyId, string imageName)
+        public static string GetCompanyProfileImagePath(string companyId, string imageName)
         {
             // Generate a unique file name
             string uniqueFileName = Guid.NewGuid().ToString() + Path.GetExtension(imageName);
-            return $"{userId}/company-profile-images/{companyId}/{uniqueFileName}";
+            return $"company-profile-images/{companyId}/{uniqueFileName}";
         }
 
         // Paths for interest images
