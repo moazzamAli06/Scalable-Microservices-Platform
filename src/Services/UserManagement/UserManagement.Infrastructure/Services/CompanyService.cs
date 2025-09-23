@@ -551,7 +551,7 @@ namespace UserManagement.Infrastructure.Services
                 if (image == null)
                     return new ApiResponse<string>(false, "Image file not provided", null);
 
-                string fullPath = FilePathSettings.GetCompanyProfileImagePath(entity.OwnerId.ToString(), companyId.ToString(), image.FileName);
+                string fullPath = FilePathSettings.GetCompanyProfileImagePath(companyId.ToString(), image.FileName);
 
                 // Upload image and get URL
                 string url = string.IsNullOrEmpty(entity.ImageUrl) ? await _storageManagerService.UploadImageAndGetUrl(image, fullPath) : await _storageManagerService.UpdateImageAndGetUrl(entity.ImageUrl, image, fullPath);
