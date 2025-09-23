@@ -200,7 +200,7 @@ export class EditBusinessComponent implements OnInit, OnDestroy {
       investmentSize: this.businessForm.getRawValue().investmentSize ? this.businessForm.getRawValue().investmentSize : null,
       investmentPreference: this.businessForm.getRawValue().investmentPreference ? this.businessForm.getRawValue().investmentPreference : null,
     };
-    if (this.companyId) {
+    if (this.companyId && this.companyId != "00000000-0000-0000-0000-000000000000") {
       this._companyService
         .updateCompany(formData)
         .pipe(takeUntil(this.destroy$))
@@ -507,7 +507,8 @@ export class EditBusinessComponent implements OnInit, OnDestroy {
       industry: data.companyIndustries ? data.companyIndustries.map((ci: CompanyIndustry) => this.industries.find(i => i.id === ci.industryId)) : [],
       category: data.companyCategories ? data.companyCategories.map((cc: CompanyCategory) => this.categories.find(c => c.id === cc.categoryId)) : [],
     };
-    this.businessForm.patchValue(patchData, { emitEvent: false });
+      this.businessForm.patchValue(patchData, { emitEvent: false });
+    if (data?.id) this.companyId = data?.id;
     if (data?.companyIndustries) this.setSelectedCompanyIndustries(data?.companyIndustries);
     if (data?.companyCategories) this.setSelectedCompanyCategories(data?.companyCategories);
     this.companyProfileImage = data.imageUrl ?? '';
