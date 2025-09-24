@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, OnDestroy, OnInit } from '@angular/core';
+import { Component, OnDestroy, inject, OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, RouterModule } from '@angular/router';
 import { ButtonComponent } from '@lib/components/shared/button/button.component';
@@ -41,6 +41,8 @@ import { Observable, Subject, takeUntil } from 'rxjs';
   templateUrl: './account.component.html',
 })
 export class AccountComponent implements OnInit, OnDestroy {
+  userService = inject(UserService);
+  _currentUserProfile: UserProfile | null = null;
   isProfileLoaded = false;
   sensitiveProfileFields = SensitiveProfileFields;
   editBusinessProfileUrl = '/settings/add-business/';
@@ -59,7 +61,7 @@ export class AccountComponent implements OnInit, OnDestroy {
   pageNumber: number = 1;
   pageSize: number = 10;
   totalRecords: number = 0;
-  hasMore: boolean = true;
+  hasMore: boolean = false;
   paginatedCompanies: any[] = [];
   companyIdToLeave: string | null = null;
 
@@ -70,11 +72,19 @@ export class AccountComponent implements OnInit, OnDestroy {
     private route: ActivatedRoute,
     private _networkService: NetworkService,
     private _messagingService: MessagingService,
-  ) {}
+  ) { }
 
   ngOnInit(): void {
+    this._currentUserProfile = storage.getUserInfo();
     this.route.paramMap.subscribe(params => {
       const userId = params.get('id');
+      this.userService.user$.subscribe(user => {
+        this._currentUserProfile = user;
+      });
+
+      if (!this._currentUserProfile) {
+        this.userService.getUserProfileInfo(storage.getUserId()).subscribe();
+      }
       if (userId) {
         this.isPublicProfile = true;
         this.isProfileLoaded = false;
@@ -112,7 +122,14 @@ export class AccountComponent implements OnInit, OnDestroy {
       .subscribe({
         next: response => {
           if (response.success) {
-            this.userProfileData = response.data;
+            this.userProfileData = {
+              ...this.userProfileData,
+              interests: response.data.interests as Interest[],
+              userInterests: response.data.userInterests,
+              userInfo: response.data.userInfo,
+              businessCompanies: { data: [], totalRecords: 0, pageSize: this.pageSize, pageNumber: 0 },
+              holdingCompany: response.data.holdingCompany,
+            }
             this.processCompanies(response.data.businessCompanies, userId);
             if (response.data?.businessCompanies)
               if (response.data?.holdingCompany)
@@ -264,27 +281,27 @@ export class AccountComponent implements OnInit, OnDestroy {
   }
 
   isCurrentUserCompanyOwnerOrAdmin(companyId: string): boolean {
-  const currentUserId = storage.getUserId();
-  if (!this.userProfileData) {
+    const currentUserId = storage.getUserId();
+    if (!this.userProfileData) {
+      return false;
+    }
+
+    const businessCompany = (this.userProfileData.businessCompanies?.data || []).find(
+      company => company.id === companyId
+    );
+    if (businessCompany) {
+      if (businessCompany.ownerId === currentUserId) {
+        return true;
+      }
+      const associatedUser = businessCompany.associatedUsers?.find(
+        user => user.userId === currentUserId
+      );
+      if (associatedUser?.associatedUserType === 1) { // 1 represents Admin
+        return true;
+      }
+    }
     return false;
   }
-
-  const businessCompany = (this.userProfileData.businessCompanies?.data || []).find(
-    company => company.id === companyId
-  );
-  if (businessCompany) {
-    if (businessCompany.ownerId === currentUserId) {
-      return true;
-    }
-    const associatedUser = businessCompany.associatedUsers?.find(
-      user => user.userId === currentUserId
-    );
-    if (associatedUser?.associatedUserType === 1) { // 1 represents Admin
-      return true;
-    }
-  }
-  return false;
-}
 
   openChat(user: any): void {
     this._messagingService.setActiveUser(user);
@@ -354,8 +371,8 @@ export class AccountComponent implements OnInit, OnDestroy {
         //   (user: AssociatedUser) => user.userId !== userId
         // );
         company.associatedUsers = company.associatedUsers?.filter(
-            (user: AssociatedUser) => user.userId !== company.ownerId && user.userId !== userId
-          );
+          (user: AssociatedUser) => user.userId !== company.ownerId && user.userId !== userId
+        );
       });
       this.userProfileData!.businessCompanies!.data.push(...businessCompanies.data);
       this.pageNumber = businessCompanies.pageNumber;

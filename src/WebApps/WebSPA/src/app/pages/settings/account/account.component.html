@@ -282,7 +282,7 @@
       <div class="col-span-12 md:col-span-8">
         <app-card [class]="'flex flex-col text-sm flex-grow-0 rounded-lg bg-white h-full overflow-y-auto'">
           <div class="rounded-b-lg bg-white">
-            @if(company.canEdit){
+            @if(company.canEdit && !isPublicProfile){
             <a
               *ngIf="!isPublicProfile"
               class="float-right mb-2 text-sm text-primary hover:underline"
@@ -290,7 +290,7 @@
             >
               {{ 'setting.account.edit' | translate }}
             </a>
-            }@else{
+            }@else if(!isPublicProfile){
             <a href="#" class="float-right mb-2 text-sm text-red" (click)="openLeaveConfirmation($event, company.id)">
               {{ 'setting.account.leaveCompany' | translate }}
             </a>
@@ -493,14 +493,16 @@
                 <img
                   class="h-9 w-9 rounded-full object-cover"
                   [src]="
-                    userProfileData.userInfo.imageUrl
-                      ? userProfileData.userInfo.imageUrl
-                      : commonUtils.getAvatarUrl(userProfileData.userInfo.name || userProfileData.userInfo.email)
+                    (userService.user$ | async)?.imageUrl
+                ? (userService.user$ | async)?.imageUrl
+                : _currentUserProfile?.imageUrl
+                ? _currentUserProfile?.imageUrl
+                : commonUtils.getAvatarUrl(_currentUserProfile?.name || _currentUserProfile?.email)
                   "
                   [alt]="userProfileData.userInfo.name"
                 />
                 <div class="flex flex-col items-start">
-                  <h5 class="mb-0 text-xs font-semibold capitalize">{{ userProfileData.userInfo.name }}</h5>
+                  <h5 class="mb-0 text-xs font-semibold capitalize">{{ _currentUserProfile?.name }}</h5>
                   <!-- Commented-out position editing code remains unchanged -->
                   <!-- @if (!editPositionState) {
             <p class="flex items-center text-xs text-borderGray">
