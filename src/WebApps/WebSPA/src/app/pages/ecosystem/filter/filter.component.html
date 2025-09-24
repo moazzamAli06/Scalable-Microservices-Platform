@@ -5,9 +5,9 @@
 
   <!-- Category Filter -->
   <div class="p-3">
-    <button (click)="toggleAccordion('category')" class="flex w-full items-center justify-between">
+    <!-- <button (click)="toggleAccordion('category')" class="flex w-full items-center justify-between"> -->
       <div class="text-sm font-semibold text-primary">{{ 'filter.category' | translate }}</div>
-      <svg
+      <!-- <svg
         class="h-3 w-3 text-primary transition-transform"
         [class.rotate-180]="!isAccordionOpen('category')"
         fill="none"
@@ -16,7 +16,7 @@
       >
         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
       </svg>
-    </button>
+    </button> -->
     <div [class.hidden]="!isAccordionOpen('category')" class="mt-2">
       <p-floatLabel class="filters-multiselect">
         <p-multiSelect
@@ -34,9 +34,9 @@
 
   <!-- Industry Filter -->
   <div class="p-3">
-    <button (click)="toggleAccordion('industry')" class="flex w-full items-center justify-between">
+    <!-- <button (click)="toggleAccordion('industry')" class="flex w-full items-center justify-between"> -->
       <div class="text-sm font-semibold text-primary">{{ 'filter.industry' | translate }}</div>
-      <svg
+      <!-- <svg
         class="h-3 w-3 text-primary transition-transform"
         [class.rotate-180]="!isAccordionOpen('industry')"
         fill="none"
@@ -45,7 +45,7 @@
       >
         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
       </svg>
-    </button>
+    </button> -->
     <div [class.hidden]="!isAccordionOpen('industry')" class="mt-2">
       <p-floatLabel class="filters-multiselect">
         <p-multiSelect
@@ -63,9 +63,9 @@
 
   <!-- Investment Preference -->
 <div class="p-3">
-  <button (click)="toggleAccordion('preference')" class="flex w-full items-center justify-between">
+  <!-- <button (click)="toggleAccordion('preference')" class="flex w-full items-center justify-between"> -->
     <div class="text-sm font-semibold text-primary">{{ 'filter.investmentPreference' | translate }}</div>
-    <svg
+    <!-- <svg
       class="h-3 w-3 text-primary transition-transform"
       [class.rotate-180]="!isAccordionOpen('preference')"
       fill="none"
@@ -74,7 +74,7 @@
     >
       <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
     </svg>
-  </button>
+  </button> -->
   <div [class.hidden]="!isAccordionOpen('preference')" class="mt-2 flex gap-2">
     <label class="relative">
       <input
@@ -115,9 +115,9 @@
 
 <!-- Investment Size -->
 <div class="p-3">
-  <button (click)="toggleAccordion('size')" class="flex w-full items-center justify-between">
+  <!-- <button (click)="toggleAccordion('size')" class="flex w-full items-center justify-between"> -->
     <div class="text-sm font-semibold text-primary">{{ 'filter.investmentSize' | translate }}</div>
-    <svg
+    <!-- <svg
       class="h-3 w-3 text-primary transition-transform"
       [class.rotate-180]="!isAccordionOpen('size')"
       fill="none"
@@ -126,7 +126,7 @@
     >
       <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
     </svg>
-  </button>
+  </button> -->
   <div [class.hidden]="!isAccordionOpen('size')" class="mt-2 flex flex-wrap gap-2">
     <label class="relative">
       <input
@@ -184,9 +184,9 @@
 
 <!-- Investment Stage -->
 <div class="p-3">
-  <button (click)="toggleAccordion('stage')" class="flex w-full items-center justify-between">
+  <!-- <button (click)="toggleAccordion('stage')" class="flex w-full items-center justify-between"> -->
     <div class="text-sm font-semibold text-primary">{{ 'filter.investmentStage' | translate }}</div>
-    <svg
+    <!-- <svg
       class="h-3 w-3 text-primary transition-transform"
       [class.rotate-180]="!isAccordionOpen('stage')"
       fill="none"
@@ -195,7 +195,7 @@
     >
       <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
     </svg>
-  </button>
+  </button> -->
   <div [class.hidden]="!isAccordionOpen('stage')" class="mt-2 flex gap-2">
     <label class="relative">
       <input
