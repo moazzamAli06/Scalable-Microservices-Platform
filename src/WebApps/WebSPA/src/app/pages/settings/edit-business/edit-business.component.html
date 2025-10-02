@@ -194,6 +194,18 @@
               [rows]="8"
             />
             @if(companyId){
+               <p-floatLabel>
+              <p-multiSelect
+                [options]="industries"
+                formControlName="industry"
+                [maxSelectedLabels]="1000"
+                [filter]="true"
+                optionLabel="title"
+                (onChange)="onChangeIndustries($event)"
+                display="chip"
+              />
+              <label for="float-label">{{ 'profile.businessForm.industory' | translate }}</label>
+            </p-floatLabel>
             <p-floatLabel>
               <p-multiSelect
                 [options]="categories"
@@ -247,18 +259,6 @@
               <label for="float-label">{{ 'profile.businessForm.investmentPreference' | translate }}</label>
             </p-floatLabel>
             }
-            <p-floatLabel>
-              <p-multiSelect
-                [options]="industries"
-                formControlName="industry"
-                [maxSelectedLabels]="1000"
-                [filter]="true"
-                optionLabel="title"
-                (onChange)="onChangeIndustries($event)"
-                display="chip"
-              />
-              <label for="float-label">{{ 'profile.businessForm.industory' | translate }}</label>
-            </p-floatLabel>
             <!-- @if(showServices){
             <p-floatLabel>
               <p-multiSelect
