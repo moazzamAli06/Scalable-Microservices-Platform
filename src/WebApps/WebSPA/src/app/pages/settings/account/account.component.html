@@ -146,12 +146,20 @@
                 </g>
               </g>
             </svg>
-            <span>{{ userProfileData.userInfo.email }}</span>
-            @if(!isPublicProfile){ @switch (userProfileData.userInfo.emailVisibility) { @case (0) {
+            <span *ngIf="userProfileData && userProfileData.userInfo && userProfileData.userInfo.email">
+              <span *ngIf="userProfileData.userInfo.email.length <= 30; else truncatedEmail">
+                {{ userProfileData.userInfo.email }}
+              </span>
+              <ng-template #truncatedEmail>
+                <span title="{{ userProfileData.userInfo.email }}">{{ userProfileData.userInfo.email | slice : 0 : 25 }}...</span>
+              </ng-template>
+            </span>
+            <span *ngIf="!userProfileData || !userProfileData.userInfo || !userProfileData.userInfo.email"></span>
+            @if (!isPublicProfile) { @switch (userProfileData.userInfo.emailVisibility) { @case (0) {
             <span class="icon-[mdi--lock-outline]"></span>
             } @case (1) {
             <span class="icon-[mingcute--group-3-line] size-4"></span>
-            } @case(2) {
+            } @case (2) {
             <span class="icon-[bi--globe-americas]"></span>
             } @default {
             <span class="icon-[mdi--eye-outline]"></span>
@@ -494,10 +502,10 @@
                   class="h-9 w-9 rounded-full object-cover"
                   [src]="
                     (userService.user$ | async)?.imageUrl
-                ? (userService.user$ | async)?.imageUrl
-                : _currentUserProfile?.imageUrl
-                ? _currentUserProfile?.imageUrl
-                : commonUtils.getAvatarUrl(_currentUserProfile?.name || _currentUserProfile?.email)
+                      ? (userService.user$ | async)?.imageUrl
+                      : _currentUserProfile?.imageUrl
+                      ? _currentUserProfile?.imageUrl
+                      : commonUtils.getAvatarUrl(_currentUserProfile?.name || _currentUserProfile?.email)
                   "
                   [alt]="userProfileData.userInfo.name"
                 />
@@ -599,9 +607,7 @@
           </div>
         </app-card>
       </div>
-      }
-    
-      }
+      } }
     </div>
   </div>
   } @else {
@@ -650,14 +656,14 @@
   </div>
   }
 </div>
-  <div class="col-span-12 mb-0 mt-14 flex w-full justify-center lg:mb-4" *ngIf="hasMore">
-        <app-button
-          [text]="'auth.notification.loadMore' | translate"
-          (click)="loadMore()"
-          [type]="'button'"
-          [class]="'py-2 px-5 font-semibold rounded-md text-sm text-white btn-primary'"
-        />
-      </div>
+<div class="col-span-12 mb-0 mt-14 flex w-full justify-center lg:mb-4" *ngIf="hasMore">
+  <app-button
+    [text]="'auth.notification.loadMore' | translate"
+    (click)="loadMore()"
+    [type]="'button'"
+    [class]="'py-2 px-5 font-semibold rounded-md text-sm text-white btn-primary'"
+  />
+</div>
 } @else {
 <app-skeleton-loader type="account"></app-skeleton-loader>
 }
