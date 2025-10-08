@@ -398,3 +398,4 @@ src/Web Apps/WebSPA/Certificate/key.pem
 /src/Services/Resource/Resource.API/.vscode
 *.config
 /src/Services/Resource/Resource.API/package-lock.json
+/.env

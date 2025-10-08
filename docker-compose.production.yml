@@ -67,7 +67,7 @@ services:
   #     - "5001:5001"
   #     #- "80:80"
 
-  webapiagggw:
+  webapiagggw-service:
       ports:
         - "5102:80"  # Map HTTP port
         - "5002:443"  # Map HTTPS port
