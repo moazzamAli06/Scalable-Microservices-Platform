@@ -6,6 +6,7 @@
     "ng": "ng",
     "dev": "ng serve --hmr",
     "start:dev": "cross-env ng serve --configuration=development",
+    "start:prod": "cross-env ng serve --configuration=production",
     "start:staging": "cross-env ng serve --configuration=staging",
     "start:localhost": "ng serve --configuration=localhost",
     "start": "cross-env ENVIRONMENT=localhost ng serve",

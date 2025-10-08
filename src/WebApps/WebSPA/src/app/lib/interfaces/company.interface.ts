@@ -58,7 +58,7 @@ export interface Company {
   isCompanyAlreadyExist: boolean;
   isCompanyAlreadyClaimedByUser: boolean;
   associatedUsers: AssociatedUser[];
-  owner?: UserProfile | null; // Assuming UserProfile is defined elsewhere
+  canEdit: boolean; // Assuming UserProfile is defined elsewhere
 }
 
 export interface AssociatedUser {

@@ -291,7 +291,7 @@ namespace UserManagement.API.Controllers
                     return BadRequest("OwnerId is required for non-super admin users");
                 }
 
-                model.OwnerId = isSuperAdmin ? null : model.UserId;
+                
 
                 // 3. Validate CVR number
                 var cvrCompany = await _cvrService.GetCompanyByCvrAsync(model.CvrNumber);
@@ -308,6 +308,7 @@ namespace UserManagement.API.Controllers
                     return await HandleExistingCompanyAsync(model, existingCompany.Data);
                 }
 
+                model.OwnerId = isSuperAdmin ? null : model.UserId;
                 // 5. Create new company
                 var createResult = await _companyService.CreateCompanyAsync(model);
                 if (!createResult.Success)

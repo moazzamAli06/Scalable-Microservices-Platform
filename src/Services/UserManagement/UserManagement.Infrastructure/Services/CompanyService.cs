@@ -187,7 +187,11 @@ namespace UserManagement.Infrastructure.Services
             try
             {
                 _logger.LogInformation($"Getting company with ID {id}");
-                var company = await _context.Companies.Include(x => x.CompanyIndustries).ThenInclude(x => x.CompanyServices).Include(x => x.AssociatedUsers).Include(x => x.CompanyCategories).Include(x => x.ClaimRequests).FirstOrDefaultAsync(x => x.Id == id && x.AssociatedUsers.Any(x => x.IsDeleted == false));
+                var company = await _context.Companies.Include(x => x.CompanyIndustries).ThenInclude(x => x.CompanyServices)
+                    .Include(x => x.AssociatedUsers)
+                    .Include(x => x.CompanyCategories)
+                    .Include(x => x.ClaimRequests)
+                    .FirstOrDefaultAsync(x => x.Id == id && x.AssociatedUsers.Any(x => x.IsDeleted == false));
                 if (company == null)
                 {
                     _logger.LogWarning($"Company with ID {id} not found");
@@ -254,7 +258,7 @@ namespace UserManagement.Infrastructure.Services
                     .Include(x => x.CompanyIndustries)
                     .ThenInclude(x => x.CompanyServices)
                     .Include(x => x.AssociatedUsers)
-                    .Where(x => x.OwnerId == userId || x.AssociatedUsers.Any(u => u.UserId == userId && !u.IsDeleted)).OrderBy(x => x.Name);
+                    .Where(x => x.OwnerId == userId || x.AssociatedUsers.Any(u => u.UserId == userId && !u.IsDeleted)).OrderBy(x => x.CreatedOn);
 
                 // Execute queries sequentially
                 var totalRecordsCount = await query.CountAsync();
@@ -551,7 +555,7 @@ namespace UserManagement.Infrastructure.Services
                 if (image == null)
                     return new ApiResponse<string>(false, "Image file not provided", null);
 
-                string fullPath = FilePathSettings.GetCompanyProfileImagePath(entity.OwnerId.ToString(), companyId.ToString(), image.FileName);
+                string fullPath = FilePathSettings.GetCompanyProfileImagePath(companyId.ToString(), image.FileName);
 
                 // Upload image and get URL
                 string url = string.IsNullOrEmpty(entity.ImageUrl) ? await _storageManagerService.UploadImageAndGetUrl(image, fullPath) : await _storageManagerService.UpdateImageAndGetUrl(entity.ImageUrl, image, fullPath);

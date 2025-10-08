@@ -6,7 +6,7 @@
         type="search"
         name="search"
         id="search"
-        placeholder="Search"
+        placeholder="Search with name or CVR"
         [value]="search"
         (input)="onSearchInput($event)"
         class="peer block flex-1 appearance-none border-0 p-0 text-dark placeholder:text-gray focus:border-transparent focus:outline-none focus:ring-0 sm:text-sm sm:leading-6 md:text-sm"
@@ -82,7 +82,7 @@
         <div class="w-full">
           <div class="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-2">
             @for (item of companies; track $index) {
-<div class="rounded-md bg-lightBlueCardEcosystem p-3 flex flex-col h-full">
+            <div class="flex h-full flex-col rounded-md bg-lightBlueCardEcosystem p-3">
               <div class="flex flex-row items-center justify-between gap-2">
                 <div class="flex flex-row items-center gap-2">
                   @if(item.ownerId === currentUserId){
@@ -91,7 +91,7 @@
                       <img
                         [src]="item.imageUrl ? item.imageUrl : commonUtils.getAvatarUrl(item.name || item.email)"
                         [alt]="item.name"
-                        class="h-9 w-9 rounded-full"
+                        class="w-9 rounded-full"
                       />
                     </a>
                   </span>
@@ -99,11 +99,11 @@
                     <h6 class="m-0 text-sm font-semibold">
                       <a [routerLink]="['/settings/edit-business', item?.id]">
                         <div class="flex flex-col capitalize">
-                    <h6 class="m-0 text-sm font-semibold">
-                      {{ item.name }}
-                    </h6>
-                    <div class="text-xs font-medium">{{item.cvrNumber}}</div>
-                  </div>
+                          <h6 class="m-0 text-sm font-semibold">
+                            {{ item.name }}
+                          </h6>
+                          <div class="text-xs font-medium">{{ item.cvrNumber }}</div>
+                        </div>
                       </a>
                     </h6>
                   </div>
@@ -112,14 +112,14 @@
                     <img
                       [src]="item.imageUrl ? item.imageUrl : commonUtils.getAvatarUrl(item.name || item.email)"
                       [alt]="item.name"
-                      class="h-9 w-9 rounded-full"
+                      class="w-9 rounded-full"
                     />
                   </span>
                   <div class="flex flex-col capitalize">
                     <h6 class="m-0 text-sm font-semibold">
                       {{ item.name }}
                     </h6>
-                    <div class="text-xs font-medium">{{item.cvrNumber}}</div>
+                    <div class="text-xs font-medium">{{ item.cvrNumber }}</div>
                   </div>
                   }
                 </div>
@@ -194,11 +194,20 @@
                   </button>
                 </div>
               </div>
-  <div class="py-3 text-sm flex-1">
+              <div class="flex-1 py-3 text-justify text-sm">
                 {{ item.description }}
               </div>
               <!-- Details grid -->
-  <div class="grid grid-cols-12 gap-1 mb-3">
+              <div class="mb-3 grid grid-cols-12 gap-1">
+                 <!-- category -->
+                @if(item.companyCategories.length > 0){
+                <div class="col-span-4">
+                  <p class="text-xs font-semibold">{{ 'filter.category' | translate }}:</p>
+                </div>
+                <div class="col-span-8">
+                  <p class="text-sm">{{ item.companyCategories.join(', ') }}</p>
+                </div>
+                }
                 <!-- Industry -->
                 @if(item.companyIndustries.length > 0){
                 <div class="col-span-4">
@@ -267,12 +276,13 @@
                 </app-button>
                 @if (showDeleteAlert) {
                 <app-confirm-dialog
-                  [title]="'Do you wish to delete?'"
-                  [message]="'If you continue, the resource would be deleted permanently!'"
+                  [title]="'ecosystem.deleteConfirmation' | translate"
+                  [message]="'ecosystem.deleteWarning' | translate"
                   [isVisible]="showDeleteAlert"
                   (onConfirm)="confirmDelete()"
                   (onCancel)="cancelDelete()"
                 ></app-confirm-dialog>
+
                 } }
               </div>
             </div>

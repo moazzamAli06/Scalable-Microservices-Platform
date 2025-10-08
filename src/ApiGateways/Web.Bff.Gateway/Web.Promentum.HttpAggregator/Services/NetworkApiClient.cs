@@ -220,7 +220,30 @@ namespace Web.Promentum.HttpAggregator.Services
                     return item;
                 });
 
+               
                 var updatedProfiles = await Task.WhenAll(userProfileTasks).ConfigureAwait(false);
+
+                // Get subscription plans once
+                var subscriptionPlans = await _subscriptionPlanCacheService.GetAllSubscriptionPlansAsync();
+                var promentumPlanId = subscriptionPlans.FirstOrDefault(x => x.Name == "Promentum")?.Id;
+
+                if (promentumPlanId != null)
+                {
+                    var filteredProfiles = new List<UserProfileData>();
+
+                    foreach (var profile in updatedProfiles)
+                    {
+                        var user = await _userCache.GetUserAsync(profile.Id);
+                        var subscription = await _subscriptionPlanCacheService.GetUserSubscriptionAsync(user.Id);
+
+                        if (subscription.PlanId != promentumPlanId)
+                        {
+                            filteredProfiles.Add(profile);
+                        }
+                    }
+
+                    updatedProfiles = filteredProfiles.ToArray();
+                }
 
                 Log.Information("User query results retrieved successfully for User ID: {userId}", userId);
                 return new ApiResponse<PagedResponse<UserProfileData>>(true, "User profile retrieved successfully",
