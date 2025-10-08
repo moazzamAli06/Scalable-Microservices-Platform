@@ -2,7 +2,7 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { CommonModule } from '@angular/common';
 import { Component, OnDestroy, OnInit } from '@angular/core';
-import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
+import { AbstractControl, FormBuilder, FormGroup, ReactiveFormsModule, ValidatorFn, Validators } from '@angular/forms';
 import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import { ButtonComponent } from '@lib/components/shared/button/button.component';
 import { CardComponent } from '@lib/components/shared/card/card.component';
@@ -13,12 +13,42 @@ import { countries } from '@lib/constants';
 import { Category, Company, CompanyCategory, CompanyIndustry, Industry, Service } from '@lib/interfaces';
 import { ApiResponse } from '@lib/interfaces/apiResponse';
 import { CategoryService, CompanyService, ErrorHandlerService, UserService } from '@lib/services';
-import { formValidations, storage } from '@lib/utils';
+import { storage } from '@lib/utils';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { DropdownModule } from 'primeng/dropdown';
 import { FloatLabelModule } from 'primeng/floatlabel';
 import { MultiSelectModule } from 'primeng/multiselect';
 import { debounceTime, distinctUntilChanged, forkJoin, of, Subject, switchMap, takeUntil } from 'rxjs';
+
+// URL Validator without modifying input field
+export const formValidations = {
+  strictEmailValidator: Validators.email, // Assuming this is defined elsewhere
+  urlValidator(): ValidatorFn {
+    return (control: AbstractControl): { [key: string]: any } | null => {
+      const value = control.value;
+
+      // Allow empty URLs (optional field)
+      if (!value) {
+        return null;
+      }
+
+      // Trim the input
+      const inputValue = value.trim();
+
+      // Regular expression to validate URLs (with or without protocol, supports complex paths)
+      const urlPattern = /^((https?:\/\/)?(www\.)?[\da-z.-]+\.[a-z]{2,6}(\/[\w\d\-._~:/?#[\]@!$&'()*+,;=]*)?)$/i;
+
+      // Check if the input or normalized URL is valid
+      const normalizedUrl = inputValue.match(/^https?:\/\//i) ? inputValue : `https://${inputValue}`;
+      if (!urlPattern.test(inputValue) && !urlPattern.test(normalizedUrl)) {
+        return { invalidUrl: { value: control.value } };
+      }
+
+      // Do not update the form control's value (keep user's input as-is)
+      return null;
+    };
+  },
+};
 
 // Enum values as objects for display
 const INVESTMENT_STAGES = [
@@ -184,6 +214,8 @@ export class EditBusinessComponent implements OnInit, OnDestroy {
       console.log('EditBusinessComponent: Form Errors:', this.businessForm.errors, 'Form Values:', this.businessForm.getRawValue());
       return;
     }
+
+    // Normalize websiteUrl before submission
     const formData = {
       ...this.businessForm.getRawValue(),
       id: this.companyId,
@@ -199,37 +231,39 @@ export class EditBusinessComponent implements OnInit, OnDestroy {
       investmentStage: this.businessForm.getRawValue().investmentStage ? this.businessForm.getRawValue().investmentStage : null,
       investmentSize: this.businessForm.getRawValue().investmentSize ? this.businessForm.getRawValue().investmentSize : null,
       investmentPreference: this.businessForm.getRawValue().investmentPreference ? this.businessForm.getRawValue().investmentPreference : null,
+      websiteUrl: this.businessForm.getRawValue().websiteUrl && !this.businessForm.getRawValue().websiteUrl.match(/^https?:\/\//i)
+        ? `https://${this.businessForm.getRawValue().websiteUrl}`
+        : this.businessForm.getRawValue().websiteUrl,
     };
-    if (this.companyId && this.companyId != "00000000-0000-0000-0000-000000000000") {
+
+    const successHandler = (response: any) => {
+      if (response.success) {
+        if (response?.data?.companyIndustries) this.setSelectedCompanyIndustries(response?.data?.companyIndustries);
+        if (response?.data?.companyCategories) this.setSelectedCompanyCategories(response?.data?.companyCategories);
+        this._errorHandler.showMessage({ severity: 'success', summary: '', detail: response.message });
+        if (this.tempCompanyImage) {
+          this.uploadImage(this.tempCompanyImage);
+        } else {
+          this.router.navigate(['/settings/account']);
+        }
+      } else {
+        this._errorHandler.showMessage({ severity: 'error', summary: '', detail: response.message });
+      }
+    };
+
+    if (this.companyId && this.companyId !== "00000000-0000-0000-0000-000000000000") {
       this._companyService
         .updateCompany(formData)
         .pipe(takeUntil(this.destroy$))
-        .subscribe(response => {
-          if (response.success) {
-            if (response?.data?.companyIndustries) this.setSelectedCompanyIndustries(response?.data?.companyIndustries);
-            if (response?.data?.companyCategories) this.setSelectedCompanyCategories(response?.data?.companyCategories);
-            this._errorHandler.showMessage({ severity: 'success', summary: '', detail: response.message });
-          } else {
-            this._errorHandler.showMessage({ severity: 'error', summary: '', detail: response.message });
-          }
-        });
+        .subscribe(successHandler);
     } else {
       this._companyService
         .createCompany(formData)
         .pipe(takeUntil(this.destroy$))
         .subscribe(response => {
           if (response.success) {
-            if (response?.data?.companyIndustries) this.setSelectedCompanyIndustries(response?.data?.companyIndustries);
-            if (response?.data?.companyCategories) this.setSelectedCompanyCategories(response?.data?.companyCategories);
             this.companyId = response.data.id;
-            this._errorHandler.showMessage({ severity: 'success', summary: '', detail: response.message });
-            if (this.tempCompanyImage) {
-              this.uploadImage(this.tempCompanyImage);
-            } else {
-              setTimeout(() => {
-                this.router.navigate([`/settings/edit-business/${this.companyId}`]);
-              }, 500);
-            }
+            successHandler(response);
           } else {
             this._errorHandler.showMessage({ severity: 'error', summary: '', detail: response.message });
           }
@@ -281,7 +315,7 @@ export class EditBusinessComponent implements OnInit, OnDestroy {
     }
     const selectedCategories = companyCategories.map(
       (category: any) => this.categories.find((x: Category) => x.id === category.categoryId),
-    ).filter((category: any) => category); // Filter out undefined categories
+    ).filter((category: any) => category);
     this.selectedCategories = selectedCategories.map((x: any) => x.id);
     this.businessForm.patchValue({
       category: selectedCategories,
@@ -295,7 +329,7 @@ export class EditBusinessComponent implements OnInit, OnDestroy {
     let selectedServices: any[] = [];
     const selectedIndustries = companyIndustries.map(
       (industry: any) => this.industries.find((x: Industry) => x.id === industry.industryId),
-    ).filter((industry: any) => industry); // Filter out undefined industries
+    ).filter((industry: any) => industry);
     this.services = selectedIndustries.map((x: any) => ({ items: x.services, label: x.title })).flat();
     this.selectedIndustries = selectedIndustries.map((x: any) => x.id);
     const selectedServicesId = companyIndustries.flatMap((industry: any) =>
@@ -303,7 +337,7 @@ export class EditBusinessComponent implements OnInit, OnDestroy {
     );
     selectedServices = selectedServicesId.map((serviceId: any) =>
       selectedIndustries.flatMap((x: any) => x.services).find((s: any) => s.id === serviceId),
-    ).filter((service: any) => service); // Filter out undefined services
+    ).filter((service: any) => service);
     this.selectedServices = selectedServices;
     if (selectedIndustries.length > 0) {
       this.showServices = true;
@@ -373,15 +407,9 @@ export class EditBusinessComponent implements OnInit, OnDestroy {
       .subscribe(response => {
         if (response.success) {
           this.companyProfileImage = response.data;
-          if (!this.tempCompanyImage) {
-            this._errorHandler.showMessage({ severity: 'success', summary: '', detail: response.message });
-          }
-          if (this.tempCompanyImage) {
-            this.tempCompanyImage = null;
-            setTimeout(() => {
-              this.router.navigate([`/settings/edit-business/${this.companyId}`]);
-            }, 500);
-          }
+          this._errorHandler.showMessage({ severity: 'success', summary: '', detail: response.message });
+          this.tempCompanyImage = null;
+          this.router.navigate(['/settings/account']);
         } else {
           this._errorHandler.showMessage({ severity: 'error', summary: '', detail: response.message });
         }
@@ -459,7 +487,6 @@ export class EditBusinessComponent implements OnInit, OnDestroy {
     this.isLoading = false;
     const cvrValue = this.businessForm.get('cvrNumber')?.value;
     if (!response?.data) {
-      // Clear form and related state when no data is returned (e.g., invalid or erased CVR)
       this.businessForm.reset({
         name: '',
         email: '',
@@ -507,7 +534,7 @@ export class EditBusinessComponent implements OnInit, OnDestroy {
       industry: data.companyIndustries ? data.companyIndustries.map((ci: CompanyIndustry) => this.industries.find(i => i.id === ci.industryId)) : [],
       category: data.companyCategories ? data.companyCategories.map((cc: CompanyCategory) => this.categories.find(c => c.id === cc.categoryId)) : [],
     };
-      this.businessForm.patchValue(patchData, { emitEvent: false });
+    this.businessForm.patchValue(patchData, { emitEvent: false });
     if (data?.id) this.companyId = data?.id;
     if (data?.companyIndustries) this.setSelectedCompanyIndustries(data?.companyIndustries);
     if (data?.companyCategories) this.setSelectedCompanyCategories(data?.companyCategories);

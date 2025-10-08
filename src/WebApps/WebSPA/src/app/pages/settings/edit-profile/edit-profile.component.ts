@@ -1,18 +1,47 @@
 import { CommonModule } from '@angular/common';
-import { Component, Input, OnInit, OnDestroy } from '@angular/core';
+import { Component, Input, OnDestroy, OnInit } from '@angular/core';
+import { AbstractControl, FormBuilder, FormGroup, ReactiveFormsModule, ValidatorFn, Validators } from '@angular/forms';
 import { RouterModule } from '@angular/router';
-import { CardComponent } from '@lib/components/shared/card/card.component';
-import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
-import { ErrorHandlerService, UserService } from '@lib/services';
-import { ViewToggleComponent } from '@lib/components/shared/view-toggle/view-toggle.component';
-import { InputComponent } from '@lib/components/shared/input/input.component';
-import { TranslateModule } from '@ngx-translate/core';
 import { ButtonComponent } from '@lib/components/shared/button/button.component';
-import { formValidations, storage, common } from '@lib/utils';
+import { CardComponent } from '@lib/components/shared/card/card.component';
 import { ImgCropperComponent } from '@lib/components/shared/image-cropper/image-cropper.component';
-import { distinctUntilChanged, Subject, takeUntil } from 'rxjs';
-import { UserProfile } from '@lib/interfaces';
+import { InputComponent } from '@lib/components/shared/input/input.component';
+import { ViewToggleComponent } from '@lib/components/shared/view-toggle/view-toggle.component';
 import { SensitiveProfileFields } from '@lib/enums/fields-visibility.enum';
+import { UserProfile } from '@lib/interfaces';
+import { ErrorHandlerService, UserService } from '@lib/services';
+import { common, storage } from '@lib/utils';
+import { TranslateModule } from '@ngx-translate/core';
+import { Subject, takeUntil } from 'rxjs';
+
+// URL Validator without modifying input field
+export const formValidations = {
+  urlValidator(): ValidatorFn {
+    return (control: AbstractControl): { [key: string]: any } | null => {
+      const value = control.value;
+
+      // Allow empty URLs (optional fields)
+      if (!value) {
+        return null;
+      }
+
+      // Trim the input
+      const inputValue = value.trim();
+
+      // Regular expression to validate URLs (with or without protocol, supports complex paths)
+      const urlPattern = /^((https?:\/\/)?(www\.)?[\da-z.-]+\.[a-z]{2,6}(\/[\w\d\-._~:/?#[\]@!$&'()*+,;=]*)?)$/i;
+
+      // Check if the input or normalized URL is valid
+      const normalizedUrl = inputValue.match(/^https?:\/\//i) ? inputValue : `https://${inputValue}`;
+      if (!urlPattern.test(inputValue) && !urlPattern.test(normalizedUrl)) {
+        return { invalidUrl: { value: control.value } };
+      }
+
+      // Do not update the form control's value (keep user's input as-is)
+      return null;
+    };
+  },
+};
 
 @Component({
   standalone: true,
@@ -49,10 +78,8 @@ export class EditProfileComponent implements OnInit, OnDestroy {
   ) {
     this.profileForm = this._fb.group({
       name: ['', [Validators.required, Validators.maxLength(50)]],
-      // headline: ['', [Validators.maxLength(50)]],
       email: ['', [Validators.required, Validators.email]],
       phoneNumber: ['', [Validators.required, Validators.maxLength(13)]],
-      // countryCode: ['+45'],
       linkedInUrl: ['', formValidations.urlValidator()],
       facebookUrl: ['', formValidations.urlValidator()],
       instaUrl: ['', formValidations.urlValidator()],
@@ -74,10 +101,6 @@ export class EditProfileComponent implements OnInit, OnDestroy {
           this.profileForm.patchValue(
             {
               ...user.data,
-              // phoneNumber: user.data.phoneNumber ? user.data.phoneNumber.replace('undefined ', '').split(' ')[1] : null,
-              /* countryCode: user.data.phoneNumber
-                ? user.data.phoneNumber.replace('undefined ', '').split(' ')[0]
-                : '+45', */
             },
             { emitEvent: false },
           ); // Prevent form control events
@@ -95,17 +118,22 @@ export class EditProfileComponent implements OnInit, OnDestroy {
       return;
     }
 
-    // const countryCode = this.profileForm.get('countryCode')?.value;
-    const phone = this.profileForm.get('phoneNumber')?.value;
+    // Normalize URLs before submission
+    const formValue = { ...this.profileForm.value };
+    const urlFields = ['linkedInUrl', 'facebookUrl', 'instaUrl', 'twitterUrl'];
 
-    // Update the phone value in the form
-    this.profileForm = this._fb.group({
-      ...this.profileForm.controls,
-      phoneNumber: `${phone}`,
+    urlFields.forEach(field => {
+      if (formValue[field] && !formValue[field].match(/^https?:\/\//i)) {
+        formValue[field] = `https://${formValue[field]}`;
+      }
     });
-    // this.profileForm.removeControl('countryCode');
+
+    // Update phone number as per existing logic
+    const phone = formValue.phoneNumber;
+    formValue.phoneNumber = `${phone}`; // Adjust based on phone number requirements
+
     this._userService
-      .updateProfile(storage.getUserId(), this.profileForm.value)
+      .updateProfile(storage.getUserId(), formValue)
       .pipe(takeUntil(this.destroy$))
       .subscribe(response => {
         if (response.success) {
@@ -152,7 +180,6 @@ export class EditProfileComponent implements OnInit, OnDestroy {
           }
         });
     }
-    // Handle the cropped file (e.g., upload or display it)
     this.isCropperVisible = false; // Close the cropper after handling the file
   }
 
