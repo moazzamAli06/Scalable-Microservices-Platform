@@ -10,7 +10,6 @@ namespace UserManagement.Application.Common.Models.Request.CompanyClaimRequest
     public class CreateClaimRequestDto
     {
         public Guid CompanyId { get; set; }
-        public Guid RequestUserId { get; set; }
     }
     public class UpdateClaimStatusDto
     {

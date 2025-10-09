@@ -161,7 +161,6 @@ export class UserService {
     status: number,
   ): Observable<ApiResponse<UserProfileResponse>> {
     const _data = {
-      userId: userId,
       sensitiveProfileFields: field,
       status: status,
     };

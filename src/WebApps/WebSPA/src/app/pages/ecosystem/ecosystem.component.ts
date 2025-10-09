@@ -228,11 +228,10 @@ export class EcosystemComponent implements OnDestroy, OnInit {
   }
 
   favourite(companyId: string): void {
-    const userId = storage.getUserId();
     const company = this.companies.find(item => item.id === companyId);
     if (company) {
       const newFavoriteStatus = !company.isFavourite;
-      this._companyService.favouriteCompany(companyId, userId, newFavoriteStatus).subscribe({
+      this._companyService.favouriteCompany(companyId, newFavoriteStatus).subscribe({
         next: () => {
           this.companies = this.companies.map((item: Company) => {
             if (item.id === companyId) {

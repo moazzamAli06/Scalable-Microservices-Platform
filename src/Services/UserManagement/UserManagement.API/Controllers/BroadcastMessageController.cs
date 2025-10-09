@@ -1,4 +1,6 @@
 ﻿using Microsoft.AspNetCore.Mvc;
+using Org.BouncyCastle.Asn1.Ocsp;
+using System.Security.Claims;
 using UserManagement.Application.Common.Contracts;
 using UserManagement.Application.Common.Models.BroadcastMessage;
 
@@ -40,7 +42,8 @@ namespace UserManagement.API.Controllers
                 return BadRequest(ModelState);
 
             _logger.LogInformation("Creating broadcast message for CompanyId: {CompanyId}", dto.CompanyId);
-
+            var userIdClaim = User.Claims.FirstOrDefault(x => x.Type == ClaimTypes.NameIdentifier);
+            dto.CreatedBy = userIdClaim != null && Guid.TryParse(userIdClaim.Value, out var userId) ? userId : Guid.Empty;
             var result = await _broadcastService.CreateAsync(dto);
 
             return result.Success

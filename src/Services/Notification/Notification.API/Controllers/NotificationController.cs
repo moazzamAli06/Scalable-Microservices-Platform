@@ -45,12 +45,22 @@ namespace Notification.API.Controllers
         [HttpPost]
         public async Task<IActionResult> CreateNotification([FromBody] NotificationDto notificationDto)
         {
+            var userIdClaim = User.Claims.FirstOrDefault(x => x.Type == ClaimTypes.NameIdentifier);
+            if (userIdClaim == null || !Guid.TryParse(userIdClaim.Value, out var userId))
+            {
+                _logger.LogWarning("API call: GetAllConnectionsByUserId failed - User ID not found in claims");
+                return Unauthorized("User ID not found");
+            }
+
             if (!ModelState.IsValid)
             {
                 return BadRequest(ModelState);
             }
 
             _logger.LogInformation("Creating new notification");
+            
+            notificationDto.SenderId = userId;
+
             var response = await _notificationService.CreateNotificationAsync(notificationDto);
             return response.Success ? CreatedAtAction(nameof(GetNotificationById), new { id = response.Data.Id }, response) : StatusCode(500, response);
         }
@@ -58,6 +68,12 @@ namespace Notification.API.Controllers
         [HttpPut("{id:guid}")]
         public async Task<IActionResult> UpdateNotification(Guid id, [FromBody] NotificationDto notificationDto)
         {
+            var userIdClaim = User.Claims.FirstOrDefault(x => x.Type == ClaimTypes.NameIdentifier);
+            if (userIdClaim == null || !Guid.TryParse(userIdClaim.Value, out var userId))
+            {
+                _logger.LogWarning("API call: GetAllConnectionsByUserId failed - User ID not found in claims");
+                return Unauthorized("User ID not found");
+            }
             if (id != notificationDto.Id)
             {
                 return BadRequest("Notification ID mismatch");
@@ -69,6 +85,9 @@ namespace Notification.API.Controllers
             }
 
             _logger.LogInformation($"Updating notification with ID {id}");
+            
+            notificationDto.SenderId = userId;
+
             var response = await _notificationService.UpdateNotificationAsync(notificationDto);
             return response.Success ? Ok(response) : NotFound(response);
         }

@@ -188,15 +188,15 @@ namespace UserManagement.Infrastructure.Services
             }
         }
 
-        public async Task<ApiResponse<UserReponse>> UpdateUserAsync(UserRequest model)
+        public async Task<ApiResponse<UserReponse>> UpdateUserAsync(Guid userId, UserRequest model)
         {
             try
             {
-                _logger.LogInformation($"Updating user with ID {model.Id}");
-                var user = await _context.Users.FindAsync(model.Id);
+                _logger.LogInformation($"Updating user with ID {userId}");
+                var user = await _context.Users.FindAsync(userId);
                 if (user == null)
                 {
-                    _logger.LogWarning($"User with ID {model.Id} not found");
+                    _logger.LogWarning($"User with ID {userId} not found");
                     throw new ApiException(ResponseMessages.UserNotFound, 404);
                 }
 
@@ -221,7 +221,7 @@ namespace UserManagement.Infrastructure.Services
                 user.FacebookUrl = model.FacebookUrl;
                 user.Headline = model.Headline;
                 user.ModifiedOn = DateTime.UtcNow;
-                user.ModifiedBy = model.Id;
+                user.ModifiedBy = userId;
 
                 await _context.SaveChangesAsync();
 
@@ -260,7 +260,7 @@ namespace UserManagement.Infrastructure.Services
             }
             catch (Exception ex)
             {
-                _logger.LogError($"Error occurred while updating user with ID {model.Id}: {ex.Message}");
+                _logger.LogError($"Error occurred while updating user with ID {userId}: {ex.Message}");
                 throw new ApiException(ResponseMessages.ErrorUpdatingUser, 500);
             }
         }

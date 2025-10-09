@@ -10,7 +10,6 @@ namespace UserManagement.Application.Common.Models.Request.User
 {
     public class UserRequest
     {
-        public Guid Id { get; set; }
         public string Email { get; set; }
         public string Name { get; set; }
         public string? Headline { get; set; }

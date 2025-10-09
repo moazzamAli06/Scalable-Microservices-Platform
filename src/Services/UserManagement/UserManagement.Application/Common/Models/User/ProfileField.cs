@@ -8,7 +8,6 @@ namespace UserManagement.Application.Common.Models.User
 {
     public class ProfileField
     {
-        public Guid UserId { get; set; }
         public SensitiveProfileFields SensitiveProfileFields { get; set; }
         public Visibility Status { get; set; }
     }

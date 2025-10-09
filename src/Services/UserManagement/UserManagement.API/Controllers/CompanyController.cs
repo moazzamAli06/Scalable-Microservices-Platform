@@ -49,7 +49,6 @@ namespace UserManagement.API.Controllers
         [ProducesResponseType(StatusCodes.Status400BadRequest)]
         public async Task<IActionResult> GetCompanies(
             [FromQuery] List<Guid>? categoryIds = null,
-            [FromQuery] Guid? userId = null,
             [FromQuery] List<Guid>? industryIds = null,
             [FromQuery] int? investmentStage = null,
             [FromQuery] int? investmentSize = null,
@@ -66,9 +65,12 @@ namespace UserManagement.API.Controllers
             if (pageSize < 1 || pageSize > 100)
                 return BadRequest("Page size must be between 1 and 100");
 
+            var userIdClaim = User.Claims.FirstOrDefault(x => x.Type == ClaimTypes.NameIdentifier);
+            var currentUserId = userIdClaim != null && Guid.TryParse(userIdClaim.Value, out var userId) ? userId : Guid.Empty;
+
             var request = new CompanyFilterRequest
             {
-                UserId = userId,
+                UserId = currentUserId,
                 CategoryIds = categoryIds ?? new List<Guid>(),
                 IndustryIds = industryIds ?? new List<Guid>(),
                 InvestmentStage = investmentStage.HasValue
@@ -281,6 +283,9 @@ namespace UserManagement.API.Controllers
 
             try
             {
+                var userIdClaim = User.Claims.FirstOrDefault(x => x.Type == ClaimTypes.NameIdentifier);
+                model.UserId = userIdClaim != null && Guid.TryParse(userIdClaim.Value, out var userId) ? userId : Guid.Empty;
+
                 // 2. Check user role and set OwnerId
                 var userRole = User.Claims.FirstOrDefault(x => x.Type == ClaimTypes.Role)?.Value;
                 bool isSuperAdmin = userRole == UserRoles.SuperAdmin;
@@ -354,9 +359,11 @@ namespace UserManagement.API.Controllers
                     _logger.LogWarning("Company with ID {CompanyId} not found", id);
                     return NotFound("Company not found");
                 }
-
+                var userIdClaim = User.Claims.FirstOrDefault(x => x.Type == ClaimTypes.NameIdentifier);
+                var currentUserId = userIdClaim != null && Guid.TryParse(userIdClaim.Value, out var userId) ? userId : Guid.Empty;
+                model.UserId = currentUserId;
                 // Handle based on company status
-                var IsCompanyAlreadyClaimedByUser = company.Data.ClaimRequests.Any(x => x.RequestUserId == model.UserId);
+                var IsCompanyAlreadyClaimedByUser = company.Data.ClaimRequests.Any(x => x.RequestUserId == currentUserId);
 
                 if (IsCompanyAlreadyClaimedByUser)
                 {
@@ -370,7 +377,7 @@ namespace UserManagement.API.Controllers
                             Success = true
                         });
                 }
-                if (!IsCompanyAlreadyClaimedByUser && company.Data.IsCompanyAlreadyExist && company.Data.OwnerId == model.UserId)
+                if (!IsCompanyAlreadyClaimedByUser && company.Data.IsCompanyAlreadyExist && company.Data.OwnerId == currentUserId)
                 {
                     // Save scenario: Update company directly
                     var updateResult = await _companyService.UpdateCompanyAsync(model);
@@ -389,12 +396,12 @@ namespace UserManagement.API.Controllers
                             Success = true
                         });
                 }
-                else if (!IsCompanyAlreadyClaimedByUser && company.Data.IsCompanyAlreadyExist && (company.Data.OwnerId != null && company.Data.OwnerId != model.UserId))
+                else if (!IsCompanyAlreadyClaimedByUser && company.Data.IsCompanyAlreadyExist && (company.Data.OwnerId != null && company.Data.OwnerId != currentUserId))
                 {
                     // Join scenario: Create company association
                     var associationResult = await _companyService.CreateCompanyAssociation(
                         id,
-                        model.UserId.Value, // Assuming UserId is part of UpdateCompanyRequest
+                        currentUserId, // Assuming UserId is part of UpdateCompanyRequest
                         Domain.Entities.AssociatedUserType.Member // Adjust type as needed
                     );
                     if (!associationResult.Success)
@@ -415,7 +422,7 @@ namespace UserManagement.API.Controllers
                 else if (!IsCompanyAlreadyClaimedByUser && company.Data.IsCompanyAlreadyExist && company.Data.OwnerId == null)
                 {
                     // Claim scenario: Create company claim request
-                    var claimResult = await _companyService.CreateCompanyClaim(id, model.UserId.Value);
+                    var claimResult = await _companyService.CreateCompanyClaim(id, currentUserId);
                     if (!claimResult.Success)
                     {
                         _logger.LogWarning("CreateCompanyClaim failed for ID: {CompanyId}, Reason: {Reason}", id, claimResult.Message);
@@ -491,20 +498,24 @@ namespace UserManagement.API.Controllers
                 _logger.LogWarning("CreateCompanyFavourite failed due to invalid model state");
                 return BadRequest(ModelState);
             }
-            _logger.LogInformation($"Going to create favourite for companyId = {request.CompanyId} and userId = {request.UserId}");
+            var userIdClaim = User.Claims.FirstOrDefault(x => x.Type == ClaimTypes.NameIdentifier);
+            var currentUserId = userIdClaim != null && Guid.TryParse(userIdClaim.Value, out var userId) ? userId : Guid.Empty;
+
+            _logger.LogInformation($"Going to create favourite for companyId = {request.CompanyId} and userId = {currentUserId}");
             if (request.IsFavourite)
             {
-                var existingFavourite = await _companyFavouriteService.GetByCompanyIdAndUserIdAsync(request.CompanyId, request.UserId);
+                
+                var existingFavourite = await _companyFavouriteService.GetByCompanyIdAndUserIdAsync(request.CompanyId, currentUserId);
                 if (existingFavourite.Success)
                 {
-                    _logger.LogWarning("Company favourite already exists for companyId: {CompanyId} and userId: {UserId}", request.CompanyId, request.UserId);
+                    _logger.LogWarning("Company favourite already exists for companyId: {CompanyId} and userId: {UserId}", request.CompanyId, currentUserId);
                     return BadRequest("Company favourite already exists");
                 }
-                _logger.LogInformation("Creating new company favourite for companyId: {CompanyId} and userId: {UserId}", request.CompanyId, request.UserId);
-                await _companyFavouriteService.CreateCompanyFavouriteAsync(new Application.Common.Models.CompanyFavourite.CompanyFavouriteDto { CompanyId = request.CompanyId, UserId = request.UserId});
+                _logger.LogInformation("Creating new company favourite for companyId: {CompanyId} and userId: {UserId}", request.CompanyId, currentUserId);
+                await _companyFavouriteService.CreateCompanyFavouriteAsync(new Application.Common.Models.CompanyFavourite.CompanyFavouriteDto { CompanyId = request.CompanyId, UserId = currentUserId });
                 return Ok(new ApiResponse<bool>(true,"Company marked as favourite.",true));
             }
-                var result = await _companyFavouriteService.DeleteCompanyFavouriteAsync(request.CompanyId, request.UserId);
+                var result = await _companyFavouriteService.DeleteCompanyFavouriteAsync(request.CompanyId, currentUserId);
             return Ok(new ApiResponse<bool>(true, "Company unmarked as favourite.", true));
         }
         [HttpDelete("removeProfileImage/{id}")]

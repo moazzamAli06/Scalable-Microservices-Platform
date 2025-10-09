@@ -4,6 +4,7 @@ using Microsoft.Extensions.Logging;
 using Network.Application.Common.Contracts;
 using Network.Application.Common.Dtos;
 using System;
+using System.Security.Claims;
 using System.Threading.Tasks;
 
 namespace Network.API.Controllers
@@ -51,6 +52,13 @@ namespace Network.API.Controllers
         [HttpPost]
         public async Task<IActionResult> SendMessage([FromBody] MessageDto messageDto)
         {
+            var userIdClaim = User.Claims.FirstOrDefault(x => x.Type == ClaimTypes.NameIdentifier);
+            if (userIdClaim == null || !Guid.TryParse(userIdClaim.Value, out var userId))
+            {
+                _logger.LogWarning("API call: GetAllConnectionsByUserId failed - User ID not found in claims");
+                return Unauthorized("User ID not found");
+            }
+
             if (!ModelState.IsValid)
             {
                 _logger.LogWarning("API call: SendMessage failed due to invalid model state");
@@ -59,6 +67,7 @@ namespace Network.API.Controllers
 
             _logger.LogInformation("API call: SendMessage");
 
+            messageDto.SenderId = userId;
             var result = await _messageService.SendMessageAsync(messageDto);
 
             if (!result.Success)
@@ -73,6 +82,13 @@ namespace Network.API.Controllers
         [HttpPut("{id:guid}")]
         public async Task<IActionResult> UpdateMessage(Guid id, [FromBody] MessageDto messageDto)
         {
+            var userIdClaim = User.Claims.FirstOrDefault(x => x.Type == ClaimTypes.NameIdentifier);
+            if (userIdClaim == null || !Guid.TryParse(userIdClaim.Value, out var userId))
+            {
+                _logger.LogWarning("API call: GetAllConnectionsByUserId failed - User ID not found in claims");
+                return Unauthorized("User ID not found");
+            }
+
             if (id != messageDto.Id)
             {
                 _logger.LogWarning("API call: UpdateMessage failed due to ID mismatch. Route ID: {RouteId}, DTO ID: {DtoId}", id, messageDto.Id);
@@ -87,6 +103,7 @@ namespace Network.API.Controllers
 
             _logger.LogInformation("API call: UpdateMessage with ID: {MessageId}", id);
 
+            messageDto.SenderId = userId;
             var result = await _messageService.UpdateMessageAsync(messageDto);
 
             if (!result.Success)

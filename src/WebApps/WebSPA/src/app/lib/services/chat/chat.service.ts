@@ -183,7 +183,7 @@ export class ChatService {
       receiverId: connectedUserId,
       messageText: messageText.trim(),
       createdAt: new Date(),
-      isRead: false,
+      isRead: true,
     };
 
     isSending.next(true);

@@ -1,5 +1,6 @@
 ﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Org.BouncyCastle.Asn1.Ocsp;
 using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
 using UserManagement.Application.Common.Contracts;
@@ -46,6 +47,9 @@ namespace UserManagement.API.Controllers
 
             _logger.LogInformation("API call: AddAssociatedUser for UserId: {UserId}, CompanyId: {CompanyId}", dto.UserId, dto.CompanyId);
 
+            var userIdClaim = User.Claims.FirstOrDefault(x => x.Type == ClaimTypes.NameIdentifier);
+            dto.UserId = userIdClaim != null && Guid.TryParse(userIdClaim.Value, out var userId) ? userId : Guid.Empty;
+
             var result = await _associatedUserService.AddAssociatedUserAsync(dto);
             return result.Success ? Ok(result) : BadRequest(result);
         }
@@ -63,6 +67,9 @@ namespace UserManagement.API.Controllers
 
             _logger.LogInformation("API call: UpdateAssociatedUser for UserId: {UserId}, CompanyId: {CompanyId}", dto.UserId, dto.CompanyId);
 
+            var userIdClaim = User.Claims.FirstOrDefault(x => x.Type == ClaimTypes.NameIdentifier);
+            dto.UserId = userIdClaim != null && Guid.TryParse(userIdClaim.Value, out var userId) ? userId : Guid.Empty;
+            
             var result = await _associatedUserService.UpdateAssociatedUserAsync(dto);
             return result.Success ? Ok(result) : BadRequest(result);
         }

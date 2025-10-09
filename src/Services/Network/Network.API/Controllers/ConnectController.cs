@@ -81,6 +81,11 @@ namespace Network.API.Controllers
 
             _logger.LogInformation("API call: CreateConnection");
 
+            var userIdClaim = User.Claims.FirstOrDefault(x => x.Type == ClaimTypes.NameIdentifier);
+            var currentUserId = userIdClaim != null && Guid.TryParse(userIdClaim.Value, out var userId) ? userId : Guid.Empty;
+            
+            connectDto.UserId = currentUserId;
+
             var result = await _connectService.CreateConnectionAsync(connectDto);
 
             if (!result.Success)
@@ -108,6 +113,11 @@ namespace Network.API.Controllers
             }
 
             _logger.LogInformation("API call: UpdateConnection with ID: {UserId}", UserId);
+
+            var userIdClaim = User.Claims.FirstOrDefault(x => x.Type == ClaimTypes.NameIdentifier);
+            var currentUserId = userIdClaim != null && Guid.TryParse(userIdClaim.Value, out var userId) ? userId : Guid.Empty;
+
+            connectDto.UserId = currentUserId;
 
             var result = await _connectService.UpdateConnectionAsync(connectDto);
 

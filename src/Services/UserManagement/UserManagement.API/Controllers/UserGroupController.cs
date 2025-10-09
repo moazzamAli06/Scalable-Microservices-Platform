@@ -62,6 +62,9 @@ namespace UserManagement.API.Controllers
         [HttpPost]
         public async Task<IActionResult> CreateUserGroup([FromBody] UserGroupDto userGroupDto)
         {
+            var userIdClaim = User.Claims.FirstOrDefault(x => x.Type == ClaimTypes.NameIdentifier);
+            var currentUserId = userIdClaim != null && Guid.TryParse(userIdClaim.Value, out var userId) ? userId : Guid.Empty;
+            userGroupDto = currentUserId != Guid.Empty ? userGroupDto with { UserId = currentUserId } : userGroupDto;
             _logger.LogInformation("API call: CreateUserGroup");
             var result = await _userGroupService.CreateUserGroupAsync(userGroupDto);
             return CreatedAtAction(nameof(userGroupDto), result);
@@ -73,19 +76,10 @@ namespace UserManagement.API.Controllers
             try
             {
                 var userIdClaim = User.Claims.FirstOrDefault(x => x.Type == ClaimTypes.NameIdentifier);
-                if (userIdClaim == null || !Guid.TryParse(userIdClaim.Value, out var userId))
-                {
-                    _logger.LogWarning("API call: UpdateUserGroup failed - User ID not found in claims");
-                    return Unauthorized("User ID not found");
-                }
+                var currentUserId = userIdClaim != null && Guid.TryParse(userIdClaim.Value, out var userId) ? userId : Guid.Empty;
 
-                if (userId != userGroupDto.UserId)
-                {
-                    _logger.LogWarning("API call: UpdateUserGroup failed - UserID mismatch. Token userId: {TokenUserId}, Request userId: {RequestUserId}", userId, userGroupDto.UserId);
-                    return BadRequest("UserID mismatch");
-                }
-
-                _logger.LogInformation($"API call: UpdateUserGroup with userID {userId}");
+                _logger.LogInformation($"API call: UpdateUserGroup with userID {currentUserId}");
+                userGroupDto = currentUserId != Guid.Empty ? userGroupDto with { UserId = currentUserId } : userGroupDto;
                 var result = await _userGroupService.UpdateUserGroupAsync(userGroupDto);
                 return result.Success ? Ok(result) : NotFound(result.Message);
             }
@@ -102,20 +96,10 @@ namespace UserManagement.API.Controllers
             try
             {
                 var userIdClaim = User.Claims.FirstOrDefault(x => x.Type == ClaimTypes.NameIdentifier);
-                if (userIdClaim == null || !Guid.TryParse(userIdClaim.Value, out var userId))
-                {
-                    _logger.LogWarning("API call: DeleteUserGroup failed - User ID not found in claims");
-                    return Unauthorized("User ID not found");
-                }
+                var currentUserId = userIdClaim != null && Guid.TryParse(userIdClaim.Value, out var userId) ? userId : Guid.Empty;
 
-                if (userId != userGroupDto.UserId)
-                {
-                    _logger.LogWarning("API call: DeleteUserGroup failed - UserID mismatch. Token userId: {TokenUserId}, Request userId: {RequestUserId}", userId, userGroupDto.UserId);
-                    return BadRequest("UserID mismatch");
-                }
-
-                _logger.LogInformation($"API call: DeleteUserGroup with userID {userId}");
-                var result = await _userGroupService.DeleteUserGroupAsync(userId, userGroupDto.GroupId);
+                _logger.LogInformation($"API call: DeleteUserGroup with userID {currentUserId}");
+                var result = await _userGroupService.DeleteUserGroupAsync(currentUserId, userGroupDto.GroupId);
                 return result.Success ? Ok(result) : NotFound(result.Message);
             }
             catch (Exception ex)

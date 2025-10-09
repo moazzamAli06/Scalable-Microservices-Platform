@@ -64,7 +64,10 @@ namespace UserManagement.API.Controllers
         [HttpPut("{id}")]
         public async Task<IActionResult> UpdateUser(Guid id, [FromBody] UserRequest model)
         {
-            if (id != model.Id)
+            var userIdClaim = User.Claims.FirstOrDefault(x => x.Type == ClaimTypes.NameIdentifier);
+            var currentUserId = userIdClaim != null && Guid.TryParse(userIdClaim.Value, out var userId) ? userId : Guid.Empty;
+
+            if (id != currentUserId)
             {
                 _logger.LogWarning("API call: UpdateUser with mismatched ID");
                 return BadRequest(ResponseMessages.ErrorUserIdMissmatch);
@@ -77,14 +80,17 @@ namespace UserManagement.API.Controllers
             }
 
             _logger.LogInformation($"API call: UpdateUser with ID {id}");
-            var result = await _userService.UpdateUserAsync(model);
+            var result = await _userService.UpdateUserAsync(currentUserId, model);
             return result.Success ? Ok(result) : NotFound(result.Message);
         }
 
         [HttpPut("profileFieldVisibility/{id}")]
         public async Task<IActionResult> UpdateUserProfile(Guid id, [FromBody] ProfileField model)
         {
-            if (id != model.UserId)
+            var userIdClaim = User.Claims.FirstOrDefault(x => x.Type == ClaimTypes.NameIdentifier);
+            var currentUserId = userIdClaim != null && Guid.TryParse(userIdClaim.Value, out var userId) ? userId : Guid.Empty;
+
+            if (id != currentUserId)
             {
                 _logger.LogWarning("API call: UpdateUserProfile with mismatched userID");
                 return BadRequest(ResponseMessages.ErrorUserIdMissmatch);
@@ -97,7 +103,7 @@ namespace UserManagement.API.Controllers
             }
 
             _logger.LogInformation($"API call: UpdateUserProfile with ID {id}");
-            var result = await _userService.UpdateSensitiveProfileFieldVisbility(model.UserId, model.SensitiveProfileFields, model.Status);
+            var result = await _userService.UpdateSensitiveProfileFieldVisbility(currentUserId, model.SensitiveProfileFields, model.Status);
             return result.Success ? Ok(result) : NotFound(result.Message);
         }
         //[HttpDelete("{id}")]

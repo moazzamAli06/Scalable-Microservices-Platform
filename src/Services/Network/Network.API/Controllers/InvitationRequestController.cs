@@ -81,6 +81,11 @@ namespace Network.API.Controllers
 
             _logger.LogInformation("API call: CreateInvitationRequest");
 
+            var userIdClaim = User.Claims.FirstOrDefault(x => x.Type == ClaimTypes.NameIdentifier);
+            var currentUserId = userIdClaim != null && Guid.TryParse(userIdClaim.Value, out var userId) ? userId : Guid.Empty;
+
+            invitationRequestDto.SenderId = currentUserId;
+
             var result = await _invitationRequestService.CreateInvitationRequestAsync(invitationRequestDto);
 
             if (!result.Success)
@@ -117,6 +122,8 @@ namespace Network.API.Controllers
                 }
 
                 _logger.LogInformation("API call: UpdateInvitationRequest with ID: {userId}", userId);
+
+                invitationRequestDto.SenderId = userId;
 
                 var result = await _invitationRequestService.UpdateInvitationRequestAsync(userId, invitationRequestDto);
 

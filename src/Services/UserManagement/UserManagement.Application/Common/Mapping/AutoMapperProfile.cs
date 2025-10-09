@@ -103,8 +103,7 @@ namespace UserManagement.Application.Common.Mapping
                 .ReverseMap();
 
             CreateMap<UserManagement.Domain.Entities.User, UserRequest>()
-               .ForMember(des => des.Id, opt => opt.MapFrom(src => src.Id))
-               .ForMember(des => des.Email, opt => opt.MapFrom(src => src.Email))
+                .ForMember(des => des.Email, opt => opt.MapFrom(src => src.Email))
                .ForMember(des => des.Name, opt => opt.MapFrom(src => src.Name))
                .ForMember(des => des.Headline, opt => opt.MapFrom(src => src.Headline))
                .ForMember(des => des.PhoneNumber, opt => opt.MapFrom(src => src.PhoneNumber))
