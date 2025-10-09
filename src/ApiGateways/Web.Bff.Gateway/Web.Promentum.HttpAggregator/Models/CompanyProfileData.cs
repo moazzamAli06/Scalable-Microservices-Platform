@@ -17,7 +17,8 @@
         public string? Country { get; set; }
         public string? WebsiteUrl { get; set; }
         public bool IsActive { get; set; }
-		public InvestmentStage? InvestmentStage { get; set; }
+        public DateTimeOffset? CreatedOn { get; set; }
+        public InvestmentStage? InvestmentStage { get; set; }
 		public InvestmentSize? InvestmentSize { get; set; }
 		public InvestmentPreference? InvestmentPreference { get; set; }
 		public CompanyType? CompanyType { get; set; }
