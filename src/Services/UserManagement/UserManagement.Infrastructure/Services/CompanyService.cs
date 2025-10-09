@@ -187,7 +187,11 @@ namespace UserManagement.Infrastructure.Services
             try
             {
                 _logger.LogInformation($"Getting company with ID {id}");
-                var company = await _context.Companies.Include(x => x.CompanyIndustries).ThenInclude(x => x.CompanyServices).Include(x => x.AssociatedUsers).Include(x => x.CompanyCategories).Include(x => x.ClaimRequests).FirstOrDefaultAsync(x => x.Id == id && x.AssociatedUsers.Any(x => x.IsDeleted == false));
+                var company = await _context.Companies.Include(x => x.CompanyIndustries).ThenInclude(x => x.CompanyServices)
+                    .Include(x => x.AssociatedUsers)
+                    .Include(x => x.CompanyCategories)
+                    .Include(x => x.ClaimRequests)
+                    .FirstOrDefaultAsync(x => x.Id == id && x.AssociatedUsers.Any(x => x.IsDeleted == false));
                 if (company == null)
                 {
                     _logger.LogWarning($"Company with ID {id} not found");
@@ -254,7 +258,7 @@ namespace UserManagement.Infrastructure.Services
                     .Include(x => x.CompanyIndustries)
                     .ThenInclude(x => x.CompanyServices)
                     .Include(x => x.AssociatedUsers)
-                    .Where(x => x.OwnerId == userId || x.AssociatedUsers.Any(u => u.UserId == userId && !u.IsDeleted)).OrderBy(x => x.Name);
+                    .Where(x => x.OwnerId == userId || x.AssociatedUsers.Any(u => u.UserId == userId && !u.IsDeleted)).OrderBy(x => x.CreatedOn);
 
                 // Execute queries sequentially
                 var totalRecordsCount = await query.CountAsync();

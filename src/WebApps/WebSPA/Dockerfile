@@ -58,7 +58,9 @@ COPY ["src/WebApps/WebSPA", "./"]
 
 # Use the ENVIRONMENT argument to build differently for each environment
 ARG ENVIRONMENT
-RUN if [ "$ENVIRONMENT" = "development" ]; then \
+RUN if [ "$ENVIRONMENT" = "localhost" ]; then \
+      npm run build:localhost; \
+    elif [ "$ENVIRONMENT" = "development" ]; then \
       npm run build:dev; \
     elif [ "$ENVIRONMENT" = "staging" ]; then \
       npm run build:staging; \
