@@ -191,8 +191,8 @@ namespace UserManagement.Infrastructure.Services
                     .Include(x => x.AssociatedUsers)
                     .Include(x => x.CompanyCategories)
                     .Include(x => x.ClaimRequests)
-                    .FirstOrDefaultAsync(x => x.Id == id && x.AssociatedUsers.Any(x => x.IsDeleted == false));
-                if (company == null)
+				.FirstOrDefaultAsync(x => x.Id == id && x.AssociatedUsers.Any(x => x.IsDeleted == false));
+				if (company == null)
                 {
                     _logger.LogWarning($"Company with ID {id} not found");
                     throw new ApiException(ResponseMessages.ErrorCompanyNotFound, 404);

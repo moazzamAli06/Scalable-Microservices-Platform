@@ -18,6 +18,7 @@ namespace Web.Promentum.HttpAggregator.Services
             AssociatedUserType userType,
             SortbyOrder sortBy);
 
-        Task<PagedResponse<CompanyProfileData>> GetUserCompaniesAsync(string userId, int pageNumber, int pageSize);
+        Task<ApiResponse<CompanyProfile>> GetCompanyAsync(string companyId, string userId);
+		Task<PagedResponse<CompanyProfileData>> GetUserCompaniesAsync(string userId, int pageNumber, int pageSize);
     }
 }
