@@ -266,7 +266,8 @@
                 >
                   {{ 'ecosystem.pendingApproval' | translate }}
                 </app-button>
-                } } @if (item.ownerId === currentUserId) {
+                } }
+                <!-- @if (item.ownerId === currentUserId) {
                 <app-button
                   [class]="'py-1.5 px-4 font-semibold text-sm rounded-md text-redButton border border-redButton'"
                   [text]="'Delete'"
@@ -283,7 +284,7 @@
                   (onCancel)="cancelDelete()"
                 ></app-confirm-dialog>
 
-                } }
+                } } -->
               </div>
             </div>
             }
