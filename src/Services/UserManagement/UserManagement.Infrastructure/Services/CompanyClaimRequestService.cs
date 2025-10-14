@@ -59,7 +59,7 @@ namespace UserManagement.Infrastructure.Services
 			{
 				// Check if company is already claimed (approved)
 				bool alreadyClaimed = await _context.CompanyClaimRequests
-					.AnyAsync(c => c.CompanyId == companyId && c.Status == ClaimRequestStatus.Approved);
+					.AnyAsync(c => c.CompanyId == companyId && c.Status == ClaimRequestStatus.Accepted);
 
 				if (alreadyClaimed)
 				{
@@ -115,7 +115,7 @@ namespace UserManagement.Infrastructure.Services
 				.ToListAsync();
 		}
 
-		public async Task<(bool Success, string Message)> UpdateClaimStatusByAdminAsync(Guid companyId, Guid requestUserId, ClaimRequestStatus status)
+		public async Task<(bool Success, string Message)> UpdateClaimStatusAsync(Guid companyId, Guid requestUserId, ClaimRequestStatus status)
 		{
 			_logger.LogInformation("Admin updating claim status for CompanyId: {CompanyId}, UserId: {UserId} to {Status}", companyId, requestUserId, status);
 			try
@@ -126,13 +126,24 @@ namespace UserManagement.Infrastructure.Services
 				if (targetRequest == null)
 					return (false, "Claim request not found.");
 
-				if (status == ClaimRequestStatus.Approved)
+				if (status == ClaimRequestStatus.Accepted)
 				{
 					// Approve the selected request
-					targetRequest.Status = ClaimRequestStatus.Approved;
+					targetRequest.Status = ClaimRequestStatus.Accepted;
 
-					// Reject all other pending claims for same company
-					var otherPending = await _context.CompanyClaimRequests
+                    // Create associated user record
+					var associatedUser = new AssociatedUser
+					{
+						UserId = requestUserId,
+						CompanyId = companyId,
+						AssociatedUserType = AssociatedUserType.Admin,
+						CreatedBy = requestUserId,
+						CreatedOn = DateTimeOffset.UtcNow
+					};
+					_context.AssociatedUsers.Add(associatedUser);
+
+                    // Reject all other pending claims for same company
+                    var otherPending = await _context.CompanyClaimRequests
 						.Where(c => c.CompanyId == companyId && c.RequestUserId != requestUserId && c.Status == ClaimRequestStatus.Pending)
 						.ToListAsync();
 
