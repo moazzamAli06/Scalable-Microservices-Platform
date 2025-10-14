@@ -13,9 +13,10 @@ namespace UserManagement.Application.Common.Contracts
     {
         Task<CompanyClaimRequest> CreateClaimRequestAsync(Guid companyId, Guid requestUserId);
         Task<CompanyClaimRequest> GetClaimRequestAsync(Guid companyId, Guid requestUserId);
+        Task<IEnumerable<CompanyClaimRequest>> GetClaimRequestsAsync(int pageNumber, int pageSize);
         Task<IEnumerable<CompanyClaimRequest>> GetPendingClaimRequestsAsync();
         Task<IEnumerable<CompanyClaimRequest>> GetPendingClaimRequestsAgainstCompanyIdAsync(Guid companyId);
-        Task<bool> UpdateClaimStatusAsync(Guid companyId, Guid requestUserId, ClaimRequestStatus status);
+        Task<(bool Success, string Message)> UpdateClaimStatusAsync(Guid companyId, Guid requestUserId, ClaimRequestStatus status);
         Task<bool> DeleteClaimRequestAsync(Guid companyId, Guid requestUserId);
     }
 }

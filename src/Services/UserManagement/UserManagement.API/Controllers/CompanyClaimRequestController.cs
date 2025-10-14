@@ -96,7 +96,7 @@ namespace UserManagement.API.Controllers
             try
             {
                 var updated = await _claimRequestService.UpdateClaimStatusAsync(companyId, requestUserId, status.Status);
-                if (!updated)
+                if (!updated.Success)
                 {
                     _logger.LogWarning("Claim request not found for CompanyId: {CompanyId}, UserId: {RequestUserId}", companyId, requestUserId);
                     return NotFound();

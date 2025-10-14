@@ -137,7 +137,7 @@ export class CompanyService {
     if (filter.sortBy) {
       params = params.set('sortBy', filter.sortBy);
     }
-    return this.http.get<ApiResponse<AssociatedUserResponse>>(`${environment.API_BASE_URL}/agg/company/${filter.companyId}`,{params});
+    return this.http.get<ApiResponse<AssociatedUserResponse>>(`${environment.API_BASE_URL}/agg/company/${filter.companyId}/manageUsers`,{params});
   }
   updateUserAssociationInCompany(associtedUser: AssociatedUser): Observable<ApiResponse<AssociatedUser>> {
     let params = new HttpParams();
