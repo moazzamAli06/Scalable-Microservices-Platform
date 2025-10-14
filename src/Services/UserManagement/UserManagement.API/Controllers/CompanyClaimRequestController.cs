@@ -27,7 +27,7 @@ namespace UserManagement.API.Controllers
             try
             {
                 var claimRequest = await _claimRequestService.CreateClaimRequestAsync(request.CompanyId, request.RequestUserId);
-                return CreatedAtAction(nameof(GetClaimRequestAsync), new { companyId = claimRequest.CompanyId, requestUserId = claimRequest.RequestUserId }, claimRequest);
+                return CreatedAtAction(nameof(GetClaimRequestAsync), new { companyId = claimRequest.Request.CompanyId, requestUserId = claimRequest.Request.RequestUserId }, claimRequest);
             }
             catch (Exception ex)
             {
