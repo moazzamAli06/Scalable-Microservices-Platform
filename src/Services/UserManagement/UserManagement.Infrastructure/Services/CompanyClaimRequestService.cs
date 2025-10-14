@@ -179,7 +179,12 @@ namespace UserManagement.Infrastructure.Services
 			await _context.SaveChangesAsync();
 			return true;
 		}
-	}
+
+        public Task<CompanyClaimRequest> GetClaimRequestAsync(Guid companyId, Guid requestUserId)
+        {
+            throw new NotImplementedException();
+        }
+    }
 
 
 }

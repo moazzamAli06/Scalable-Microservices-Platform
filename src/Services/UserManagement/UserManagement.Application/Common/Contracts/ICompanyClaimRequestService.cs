@@ -11,7 +11,7 @@ namespace UserManagement.Application.Common.Contracts
 {
     public interface ICompanyClaimRequestService
     {
-        Task<CompanyClaimRequest> CreateClaimRequestAsync(Guid companyId, Guid requestUserId);
+        Task<(bool Success, string Message, CompanyClaimRequest? Request)> CreateClaimRequestAsync(Guid companyId, Guid requestUserId);
         Task<CompanyClaimRequest> GetClaimRequestAsync(Guid companyId, Guid requestUserId);
         Task<IEnumerable<CompanyClaimRequest>> GetClaimRequestsAsync(int pageNumber, int pageSize);
         Task<IEnumerable<CompanyClaimRequest>> GetPendingClaimRequestsAsync();
