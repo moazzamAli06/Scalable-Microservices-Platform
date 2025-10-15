@@ -2,7 +2,7 @@
 @if(userProfileData && isProfileLoaded){
 <div class="mb-6 grid grid-cols-12 gap-4 md:grid-cols-4">
   <!-- Card 1: Personal Info -->
-  <div class="h-400 col-span-12 max-h-[615px] md:sticky md:top-20 md:col-span-1">
+  <div class="col-span-12 max-h-[430px] md:sticky md:top-20 md:col-span-1">
     <app-card
       [title]="'Personal info'"
       [class]="'h-full flex flex-col text-sm rounded-lg bg-white max-h-full overflow-y-auto '"
@@ -147,12 +147,9 @@
               </g>
             </svg>
             <span *ngIf="userProfileData && userProfileData.userInfo && userProfileData.userInfo.email">
-              <span *ngIf="userProfileData.userInfo.email.length <= 30; else truncatedEmail">
+              <a [href]="'mailto:' + userProfileData.userInfo.email" class="cursor-pointer">
                 {{ userProfileData.userInfo.email }}
-              </span>
-              <ng-template #truncatedEmail>
-                <span title="{{ userProfileData.userInfo.email }}">{{ userProfileData.userInfo.email | slice : 0 : 25 }}...</span>
-              </ng-template>
+              </a>
             </span>
             <span *ngIf="!userProfileData || !userProfileData.userInfo || !userProfileData.userInfo.email"></span>
             @if (!isPublicProfile) { @switch (userProfileData.userInfo.emailVisibility) { @case (0) {
@@ -592,8 +589,10 @@
                   [alt]="user.name"
                 />
                 <div class="flex flex-col items-start">
-                  <h5 class="mb-0 text-xs font-semibold capitalize">{{ user.name }}</h5>
-                  <p class="text-[10px] italic">{{ user.associatedUserType | associatedUserType }}</p>
+                  <a [routerLink]="['/settings/user', user?.userId]">
+                    <h5 class="mb-0 text-xs font-semibold capitalize">{{ user.name }}</h5>
+                    <p class="text-[10px] italic">{{ user.associatedUserType | associatedUserType }}</p>
+                  </a>
                 </div>
               </div>
               } } @else {

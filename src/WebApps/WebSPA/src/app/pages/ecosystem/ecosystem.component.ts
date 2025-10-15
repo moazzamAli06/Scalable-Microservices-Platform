@@ -253,64 +253,69 @@ export class EcosystemComponent implements OnDestroy, OnInit {
   }
 
   JoinCompany(companyId: string): void {
-    const userId = storage.getUserId();
-    const company = this.companies.find(item => item.id === companyId);
-    if (company) {
-      this._companyService.JoinCompany(companyId, userId).subscribe({
-        next: () => {
+  const userId = storage.getUserId();
+  const company = this.companies.find(item => item.id === companyId);
+  if (company) {
+    this._companyService.JoinCompany(companyId, userId).subscribe({
+      next: () => {
+        this.companies = this.companies.map((item: Company) => {
+          if (item.id === companyId) {
+            return { ...item, isUserAssociated: true };
+          }
+          return item;
+        });
+        this._errorHandler.showMessage({
+          severity: 'success',
+          summary: 'Success',
+          detail: 'Successfully joined the company',
+        });
+      },
+      error: err => {
+        this._errorHandler.showMessage({
+          severity: 'error',
+          summary: 'Error',
+          detail: 'Failed to join company',
+        });
+      },
+    });
+  }
+}
+
+ claimCompany(companyId: string): void {
+  const company = this.companies.find(item => item.id === companyId);
+  if (company) {
+    this._companyService.claimCompany(companyId).subscribe({
+      next: (response) => {
+        if (response.success) {
           this.companies = this.companies.map((item: Company) => {
             if (item.id === companyId) {
-              return { ...item, isUserAssociated: true };
+              return { ...item, isCompanyAlreadyClaimedByUser: true };
             }
             return item;
           });
-        },
-        error: err => {
+          this._errorHandler.showMessage({
+            severity: 'success',
+            summary: 'Success',
+            detail: response.message || 'Company claim request submitted successfully',
+          });
+        } else {
           this._errorHandler.showMessage({
             severity: 'error',
             summary: 'Error',
-            detail: 'Failed to join company',
+            detail: response.message || 'Failed to submit claim request',
           });
-        },
-      });
-    }
+        }
+      },
+      error: err => {
+        this._errorHandler.showMessage({
+          severity: 'error',
+          summary: 'Error',
+          detail: 'Failed to submit company claim request',
+        });
+      },
+    });
   }
-
-  claimCompany(companyId: string): void {
-    const company = this.companies.find(item => item.id === companyId);
-    if (company) {
-      this._companyService.claimCompany(companyId).subscribe({
-        next: (response) => {
-          if (response.success) {
-            this.companies = this.companies.map((item: Company) => {
-              if (item.id === companyId) {
-                return { ...item, isCompanyAlreadyClaimedByUser: true };
-              }
-              return item;
-            });
-            this._errorHandler.showMessage({
-              severity: 'success',
-              summary: 'Success',
-              detail: response.message || 'Company claim request submitted successfully',
-            });
-          } else {
-            this._errorHandler.showMessage({
-              severity: 'error',
-              summary: 'Error',
-              detail: response.message || 'Failed to submit claim request',
-            });
-          }
-        },
-        error: err => {
-          this._errorHandler.showMessage({
-            severity: 'error',
-            summary: 'Error',
-            detail: 'Failed to submit company claim request',
-          });
-        },
-      });
-    }
-  }
+}
 
   openDeleteConfirmation(companyId: string): void {
     this.companyIdToDelete = companyId;
@@ -330,25 +335,30 @@ export class EcosystemComponent implements OnDestroy, OnInit {
     this.companyIdToDelete = null;
   }
 
-  RemoveCompany(companyId: string): void {
-    const company = this.companies.find(item => item.id === companyId);
-    if (company) {
-      this._companyService.RemoveCompany(companyId).subscribe({
-        next: () => {
-          this.companies = this.companies.filter((item: Company) => item.id !== companyId);
-          this.totalItems -= 1;
-          this.totalPages = Math.ceil(this.totalItems / this.itemsPerPage);
-        },
-        error: err => {
-          this._errorHandler.showMessage({
-            severity: 'error',
-            summary: 'Error',
-            detail: 'Failed to delete company', // Updated error message
-          });
-        },
-      });
-    }
+ RemoveCompany(companyId: string): void {
+  const company = this.companies.find(item => item.id === companyId);
+  if (company) {
+    this._companyService.RemoveCompany(companyId).subscribe({
+      next: () => {
+        this.companies = this.companies.filter((item: Company) => item.id !== companyId);
+        this.totalItems -= 1;
+        this.totalPages = Math.ceil(this.totalItems / this.itemsPerPage);
+        this._errorHandler.showMessage({
+          severity: 'success',
+          summary: 'Success',
+          detail: 'Successfully deleted the company',
+        });
+      },
+      error: err => {
+        this._errorHandler.showMessage({
+          severity: 'error',
+          summary: 'Error',
+          detail: 'Failed to delete company',
+        });
+      },
+    });
   }
+}
 
   ngOnDestroy(): void {
     this.destroy$.next();
