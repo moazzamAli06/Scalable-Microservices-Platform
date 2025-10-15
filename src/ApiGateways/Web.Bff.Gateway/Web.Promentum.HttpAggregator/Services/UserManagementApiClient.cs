@@ -85,7 +85,6 @@ namespace Web.Promentum.HttpAggregator.Services
                                        (user.ProfileImageVisibility == Visibility.OnlyConnects))
                                        ? user.ImageUrl : null);
                         item.Position = item.Position;
-                        item.IsCompanyOwner = businessCompany.OwnerId == new Guid(userId);
                     }
                 }
 
@@ -220,7 +219,7 @@ namespace Web.Promentum.HttpAggregator.Services
 
                 foreach (var businessCompany in userProfileCollection.BusinessCompanies.Data)
                 {
-                    businessCompany.AssociatedUsers = businessCompany.AssociatedUsers.Where(x => !x.IsDeleted && x.UserId != businessCompany.OwnerId).ToList();
+                    businessCompany.AssociatedUsers = businessCompany.AssociatedUsers.Where(x => !x.IsDeleted && x.UserId != new Guid(currentUserId)).ToList();
                     foreach (var item in businessCompany.AssociatedUsers)
                     {
                         var user = await _userCache.GetUserAsync(item.UserId);
@@ -478,7 +477,6 @@ namespace Web.Promentum.HttpAggregator.Services
                     .Select(async item =>
                     {
                         var user = await _userCache.GetUserAsync(item.UserId).ConfigureAwait(false);
-                        item.IsCompanyOwner = company?.Data.OwnerId == item.UserId;
                         item.Name = user?.Name ?? string.Empty;
                         item.Email = user?.Email ?? string.Empty;
                         item.ImageUrl = item.UserId.ToString() == currentUserId ? user.ImageUrl : ((user.ProfileImageVisibility == Visibility.Anyone ||
@@ -584,7 +582,6 @@ namespace Web.Promentum.HttpAggregator.Services
 								   (user.ProfileImageVisibility == Visibility.OnlyConnects))
 								   ? user.ImageUrl : null);
 					item.Position = item.Position;
-					item.IsCompanyOwner = company.Data.OwnerId == new Guid(userId);
 				}
 				// Log successful retrieval
 				Log.Information("Company profile retrieved successfully for Company ID: {CompanyId}", companyId);

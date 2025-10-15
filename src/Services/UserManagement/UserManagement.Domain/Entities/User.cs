@@ -28,7 +28,6 @@ namespace UserManagement.Domain.Entities
         public virtual User Advisor { get; set; }
         public virtual ICollection<User> Advisees { get; set; } = new List<User>();
         public virtual ICollection<UserGroup> UserGroups { get; set; }
-        public virtual ICollection<Company> Companies { get; set; }
         public virtual ICollection<UserInterest> UserInterests { get; set; }
         public virtual ICollection<BusinessPartnerRequest> BusinessPartnerRequests { get; set; }
         public virtual ICollection<CompanyClaimRequest> ClaimRequests { get; set; }

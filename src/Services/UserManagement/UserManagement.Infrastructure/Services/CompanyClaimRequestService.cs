@@ -180,9 +180,20 @@ namespace UserManagement.Infrastructure.Services
 			return true;
 		}
 
-        public Task<CompanyClaimRequest> GetClaimRequestAsync(Guid companyId, Guid requestUserId)
+        public async Task<CompanyClaimRequest> GetClaimRequestAsync(Guid companyId, Guid requestUserId)
         {
-            throw new NotImplementedException();
+            _logger.LogInformation("Retrieving claim requests");
+            try
+            {
+                var claimRequest = await _context.CompanyClaimRequests.FirstOrDefaultAsync(x => x.RequestUserId == requestUserId && x.CompanyId == companyId);
+
+                return claimRequest;
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Failed to retrieve claim requests");
+                throw;
+            }
         }
     }
 
