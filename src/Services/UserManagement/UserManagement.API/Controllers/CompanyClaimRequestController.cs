@@ -58,12 +58,12 @@ namespace UserManagement.API.Controllers
         }
 
         [HttpGet("pending")]
-        public async Task<IActionResult> GetPendingClaimRequestsAsync()
+        public async Task<IActionResult> GetPendingClaimRequestsAsync(int pageNumber = 1, int pageSize = 10)
         {
             _logger.LogInformation("Retrieving all pending claim requests");
             try
             {
-                var pendingRequests = await _claimRequestService.GetPendingClaimRequestsAsync();
+                var pendingRequests = await _claimRequestService.GetClaimRequestsAsync(pageNumber, pageSize);
                 return Ok(pendingRequests);
             }
             catch (Exception ex)

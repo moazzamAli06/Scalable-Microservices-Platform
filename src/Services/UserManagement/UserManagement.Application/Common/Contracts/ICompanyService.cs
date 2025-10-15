@@ -12,15 +12,16 @@ namespace UserManagement.Application.Common.Contracts
 {
     public interface ICompanyService
     {
+
         Task<PagedResponse<CompanyFilterResponse>> GetFilteredCompaniesAsync(CompanyFilterRequest request);
         Task<PagedResponse<CompanyResponse>> GetCompaniesAsync(int pageNumber, int pageSize);
         Task<ApiResponse<CompanyResponse>> GetCompanyByIdAsync(Guid id);
-        Task<ApiResponse<CompanyResponse>> GetCompanyByCvrNumberAsync(string cvrNumber);
+        Task<ApiResponse<CompanyResponse>> GetCompanyByCvrNumberAsync(string cvrNumber, Guid userId);
         Task<ApiResponse<CompanyResponse>> GetCompanyByNameAsync(string companyName);
         Task<PagedResponse<CompanyResponse>> GetUserCompaniesAsync(Guid userId, int pageNumber, int pageSize);
         Task<bool> IsCompanyExist(string companyName);
-        Task<ApiResponse<bool>> CreateCompanyClaim(Guid companyId, Guid userId);
-        Task<ApiResponse<bool>> CreateCompanyAssociation(Guid companyId, Guid userId, AssociatedUserType type);
+        Task<ApiResponse<Guid>> CreateCompanyClaim(Guid companyId, Guid userId);
+        Task<ApiResponse<Guid>> CreateCompanyAssociation(Guid companyId, Guid userId, AssociatedUserType type);
         Task<ApiResponse<CompanyResponse>> CreateCompanyAsync(CreateCompanyRequest model);
         Task<ApiResponse<CompanyResponse>> UpdateCompanyAsync(UpdateCompanyRequest model);
         Task<ApiResponse<bool>> DeleteCompanyAsync(Guid id);

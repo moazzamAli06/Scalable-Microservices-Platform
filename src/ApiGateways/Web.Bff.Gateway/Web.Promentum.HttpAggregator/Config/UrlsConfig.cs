@@ -40,6 +40,11 @@ namespace Web.Promentum.HttpAggregator.Config
             public static string GetNotification(string userId, int? pageNumber, int? pageSize) => $"/api/notification?userId={userId}&pageNumber={pageNumber}&pageSize={pageSize}";
         }
 
+        public class ClaimOperations
+        {
+            public static string GetPendingCompanyClaimsAsync(int? pageNumber, int? pageSize) => $"/api/CompanyClaimRequest/pending?pageNumber={pageNumber}&pageSize={pageSize}";
+        }
+
         public string IdentityApi { get; set; }
 
         public string UserManagementApi { get; set; }

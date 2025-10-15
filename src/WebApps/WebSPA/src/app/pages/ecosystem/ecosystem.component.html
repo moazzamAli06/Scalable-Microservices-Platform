@@ -85,7 +85,7 @@
             <div class="flex h-full flex-col rounded-md bg-lightBlueCardEcosystem p-3">
               <div class="flex flex-row items-center justify-between gap-2">
                 <div class="flex flex-row items-center gap-2">
-                  @if(item.ownerId === currentUserId){
+                  @if(item.isAdmin){
                   <span class="">
                     <a [routerLink]="['/settings/edit-business', item?.id]">
                       <img
@@ -242,7 +242,7 @@
                 </div>
               </div>
               <div class="mt-auto flex justify-end gap-2">
-                @if(item.ownerId !== currentUserId){                 @if(!item.isCompanyAlreadyClaimedByUser && !item.ownerId){
+                @if(!item.isAdmin){                 @if(!item.isCompanyAlreadyClaimedByUser && !item.isAdmin){
                 <app-button
                   [class]="'py-2 px-4 font-semibold text-sm rounded-md text-white bg-primary'"
                   [text]="'Claim'"
@@ -250,7 +250,7 @@
                 >
                   {{ 'ecosystem.claim' | translate }}
                 </app-button>
-                } @if(item.ownerId && item.ownerId !== currentUserId && !item.isUserAssociated){
+                } @if(!item.isAdmin && !item.isUserAssociated){
                 <app-button
                   [class]="'py-1.5 px-4 font-semibold text-sm rounded-md text-primary border border-primary'"
                   [text]="'Join'"
@@ -266,7 +266,8 @@
                 >
                   {{ 'ecosystem.pendingApproval' | translate }}
                 </app-button>
-                } } @if (item.ownerId === currentUserId) {
+                } }
+                <!-- @if (item.ownerId === currentUserId) {
                 <app-button
                   [class]="'py-1.5 px-4 font-semibold text-sm rounded-md text-redButton border border-redButton'"
                   [text]="'Delete'"
@@ -283,7 +284,7 @@
                   (onCancel)="cancelDelete()"
                 ></app-confirm-dialog>
 
-                } }
+                } } -->
               </div>
             </div>
             }
