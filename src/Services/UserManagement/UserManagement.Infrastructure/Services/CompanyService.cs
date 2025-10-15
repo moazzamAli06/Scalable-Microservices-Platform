@@ -50,8 +50,9 @@ namespace UserManagement.Infrastructure.Services
             try
             {
                 _logger.LogInformation("Getting companies from database");
-                var companies = await _context.Companies.Include(x => x.CompanyIndustries).Include(x => x.CompanyCategories).Skip((pageNumber - 1) * pageSize).Take(pageSize).ToListAsync();
-                var totalRecords = await _context.Companies.CountAsync();
+                var companies = await _context.Companies.Include(x => x.CompanyIndustries).Include(x => x.CompanyCategories)
+                                    .Where(x => x.IsActive && !x.IsDeleted).Skip((pageNumber - 1) * pageSize).Take(pageSize).ToListAsync();
+                var totalRecords = await _context.Companies.Where(x => x.IsActive && !x.IsDeleted).CountAsync();
                 var companyDtos = _mapper.Map<IEnumerable<CompanyResponse>>(companies);
                 return new PagedResponse<CompanyResponse>(companyDtos, pageNumber, pageSize, totalRecords);
             }

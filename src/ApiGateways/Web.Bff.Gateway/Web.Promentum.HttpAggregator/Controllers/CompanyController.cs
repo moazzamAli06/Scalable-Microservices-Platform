@@ -13,10 +13,12 @@ namespace Web.Promentum.HttpAggregator.Controllers
     public class CompanyController : ControllerBase
     {
         private readonly IUserManagementApiClient _userManagementApiClient;
+        private readonly IClaimApiClient _claimApiClient;
 
-        public CompanyController(IUserManagementApiClient userManagementApiClient)
+        public CompanyController(IUserManagementApiClient userManagementApiClient, IClaimApiClient claimApiClient)
         {
             this._userManagementApiClient = userManagementApiClient;
+            _claimApiClient = claimApiClient;
         }
         [HttpGet("{companyId}/manageUsers")]
         public async Task<IActionResult> GetCompanyUsers(string? searchQuery, string currentUserId, string companyId, int pageNumber = 1, int pageSize = 20, AssociatedUserType userType = AssociatedUserType.All, SortbyOrder sortBy = SortbyOrder.AlphabeticAsc)
@@ -36,5 +38,12 @@ namespace Web.Promentum.HttpAggregator.Controllers
 			var result = await _userManagementApiClient.GetCompanyAsync(companyId, userId.ToString());
 			return Ok(result);
 		}
-	}
+        [HttpGet("claims")]
+        public async Task<IActionResult> GetCompanyClaims(int pageNumber = 1, int pageSize = 20)
+        {
+
+            var result = await _claimApiClient.GetPendingCompanyClaimsAsync(pageNumber, pageSize);
+            return Ok(result);
+        }
+    }
 }

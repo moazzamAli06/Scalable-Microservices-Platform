@@ -29,21 +29,22 @@ namespace UserManagement.Infrastructure.Services
 			_logger = logger;
 		}
 
-		public async Task<IEnumerable<CompanyClaimRequest>> GetClaimRequestsAsync(int pageNumber, int pageSize)
+		public async Task<PagedResponse<CompanyClaimRequest>> GetClaimRequestsAsync(int pageNumber, int pageSize)
 		{
 			_logger.LogInformation("Retrieving claim requests");
 			try
 			{
-				var claimRequests = await _context.CompanyClaimRequests
-					.Include(c => c.Company)
-					.Include(c => c.User)
-					.OrderByDescending(c => c.CreatedOn)
+				var claimRequests = await _context.CompanyClaimRequests.Where(x => x.Status == ClaimRequestStatus.Pending)
+                    //.Include(c => c.Company)
+                    //.Include(c => c.User)
+                    .OrderByDescending(c => c.CreatedOn)
 					.Skip((pageNumber - 1) * pageSize)
 					.Take(pageSize)
 					.ToListAsync();
 
-				_logger.LogInformation("Retrieved {Count} claim requests", claimRequests.Count);
-				return claimRequests;
+				var count = await _context.CompanyClaimRequests.Where(x => x.Status == ClaimRequestStatus.Pending).CountAsync();
+                _logger.LogInformation("Retrieved {Count} claim requests", claimRequests.Count);
+				return new PagedResponse<CompanyClaimRequest>(claimRequests, pageNumber, pageSize, count);
 			}
 			catch (Exception ex)
 			{
