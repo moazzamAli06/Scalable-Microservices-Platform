@@ -32,7 +32,6 @@ export interface CompanyResponse {
 
 export interface Company {
   id: string;
-  ownerId: string;
   name: string;
   email: string;
   imageUrl: string | null;
@@ -55,6 +54,9 @@ export interface Company {
   investmentSize: number;   // Enum as string
   investmentPreference: number; // Enum as string
   description: string;
+  isAdmin: boolean;
+  isCompanyOpenToClaim: boolean;
+  isAssociated: boolean;
   isCompanyAlreadyExist: boolean;
   isCompanyAlreadyClaimedByUser: boolean;
   associatedUsers: AssociatedUser[];

@@ -311,7 +311,6 @@ namespace UserManagement.Application.Common.Mapping
 
             CreateMap<UserManagement.Domain.Entities.Company, CompanyDto>()
                 .ForMember(des => des.Id, opt => opt.MapFrom(src => src.Id))
-                .ForMember(des => des.OwnerId, opt => opt.MapFrom(src => src.OwnerId))
                 .ForMember(des => des.Name, opt => opt.MapFrom(src => src.Name))
                 .ForMember(des => des.Email, opt => opt.MapFrom(src => src.Email))
                 .ForMember(des => des.CvrNumber, opt => opt.MapFrom(src => src.CvrNumber))
@@ -338,7 +337,6 @@ namespace UserManagement.Application.Common.Mapping
                 .ReverseMap();
 
             CreateMap<CreateCompanyRequest, UserManagement.Domain.Entities.Company>()
-                .ForMember(des => des.OwnerId, opt => opt.MapFrom(src => src.OwnerId))
                 .ForMember(des => des.Name, opt => opt.MapFrom(src => src.Name))
                 .ForMember(des => des.Email, opt => opt.MapFrom(src => src.Email))
                 .ForMember(des => des.CvrNumber, opt => opt.MapFrom(src => src.CvrNumber))
@@ -358,7 +356,6 @@ namespace UserManagement.Application.Common.Mapping
                 .ReverseMap();
 
             CreateMap<UpdateCompanyRequest, UserManagement.Domain.Entities.Company>()
-                .ForMember(des => des.OwnerId, opt => opt.MapFrom(src => src.OwnerId))
                 .ForMember(des => des.Name, opt => opt.MapFrom(src => src.Name))
                 .ForMember(des => des.Email, opt => opt.MapFrom(src => src.Email))
                 .ForMember(des => des.CvrNumber, opt => opt.MapFrom(src => src.CvrNumber))
@@ -379,7 +376,6 @@ namespace UserManagement.Application.Common.Mapping
 
             CreateMap<UserManagement.Domain.Entities.Company, CompanyResponse>()
                 .ForMember(des => des.Id, opt => opt.MapFrom(src => src.Id))
-                .ForMember(des => des.OwnerId, opt => opt.MapFrom(src => src.OwnerId))
                 .ForMember(des => des.Name, opt => opt.MapFrom(src => src.Name))
                 .ForMember(des => des.CvrNumber, opt => opt.MapFrom(src => src.CvrNumber))
                 .ForMember(des => des.Email, opt => opt.MapFrom(src => src.Email))

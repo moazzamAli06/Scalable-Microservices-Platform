@@ -223,9 +223,6 @@ namespace UserManagement.Persistence.Data.Migrations.Application
                     b.Property<string>("Name")
                         .HasColumnType("text");
 
-                    b.Property<Guid?>("OwnerId")
-                        .HasColumnType("uuid");
-
                     b.Property<string>("PhoneNumber")
                         .HasColumnType("text");
 
@@ -239,8 +236,6 @@ namespace UserManagement.Persistence.Data.Migrations.Application
                         .HasColumnType("text");
 
                     b.HasKey("Id");
-
-                    b.HasIndex("OwnerId");
 
                     b.ToTable("Companies");
                 });
@@ -575,15 +570,6 @@ namespace UserManagement.Persistence.Data.Migrations.Application
                     b.Navigation("User");
                 });
 
-            modelBuilder.Entity("UserManagement.Domain.Entities.Company", b =>
-                {
-                    b.HasOne("UserManagement.Domain.Entities.User", "User")
-                        .WithMany("Companies")
-                        .HasForeignKey("OwnerId");
-
-                    b.Navigation("User");
-                });
-
             modelBuilder.Entity("UserManagement.Domain.Entities.CompanyCategory", b =>
                 {
                     b.HasOne("UserManagement.Domain.Entities.Category", "Category")
@@ -805,8 +791,6 @@ namespace UserManagement.Persistence.Data.Migrations.Application
                     b.Navigation("BusinessPartnerRequests");
 
                     b.Navigation("ClaimRequests");
-
-                    b.Navigation("Companies");
 
                     b.Navigation("CompanyFavourites");
 

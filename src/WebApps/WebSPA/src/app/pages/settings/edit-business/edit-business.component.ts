@@ -94,6 +94,7 @@ export class EditBusinessComponent implements OnInit, OnDestroy {
   private destroy$ = new Subject<void>();
   private searchSubject = new Subject<string>();
   search = '';
+  isSubmitBtnVisible = true;
   isLoading = false;
   showServices = false;
   isCropperVisible = false;
@@ -543,26 +544,73 @@ export class EditBusinessComponent implements OnInit, OnDestroy {
     this.updateSubmitButtonText(data);
   }
 
+  // private updateSubmitButtonText(company: Company): void {
+  //   if (
+  //     (!company.isCompanyAlreadyExist && !company.isCompanyAlreadyClaimedByUser) ||
+  //     (company.isCompanyAlreadyExist && company.isAdmin)
+  //   ) {
+  //     this.submitBtnTxt = this.translate.instant('Save');
+  //     this.isCvrTxtDisable = true;
+  //     this.businessForm.get('cvrNumber')?.disable({ emitEvent: false });
+  //   } else if (company.isCompanyAlreadyExist && !company.isCompanyAlreadyClaimedByUser &&  !company.isAssociated && !company.isAdmin) {
+  //     this.submitBtnTxt = this.translate.instant('Join');
+  //     this.businessForm.disable();
+  //   } else if (
+  //     (company.isCompanyAlreadyExist && !company.isCompanyAlreadyClaimedByUser && company.isCompanyOpenToClaim)
+  //   ) {
+  //     this.submitBtnTxt = this.translate.instant('Claim');
+  //     this.businessForm.disable();
+  //   }
+  // }
   private updateSubmitButtonText(company: Company): void {
-    if (
-      (!company.isCompanyAlreadyClaimedByUser && !company.isCompanyAlreadyExist && company.ownerId === null) ||
-      (company.isCompanyAlreadyExist && company.ownerId === storage.getUserId())
-    ) {
-      this.submitBtnTxt = this.translate.instant('Save');
-      this.isCvrTxtDisable = true;
-      this.businessForm.get('cvrNumber')?.disable({ emitEvent: false });
-    } else if (!company.isCompanyAlreadyClaimedByUser && company.isCompanyAlreadyExist && company.ownerId !== null) {
-      this.submitBtnTxt = this.translate.instant('Join');
-      this.businessForm.disable();
-    } else if (
-      (!company.isCompanyAlreadyClaimedByUser && company.isCompanyAlreadyExist && company.ownerId === null) ||
-      (company.isCompanyAlreadyClaimedByUser && company.isCompanyAlreadyExist && company.ownerId === null)
-    ) {
-      this.submitBtnTxt = this.translate.instant('Claim');
-      this.businessForm.disable();
-    }
+  const {
+    isCompanyAlreadyExist,
+    isCompanyAlreadyClaimedByUser,
+    isCompanyOpenToClaim,
+    isAdmin,
+    isAssociated
+  } = company;
+
+  // --- SAVE ---
+  if (
+    (!isCompanyAlreadyExist && !isCompanyAlreadyClaimedByUser) ||
+    (isCompanyAlreadyExist && isAdmin)
+  ) {
+    this.submitBtnTxt = this.translate.instant('Save');
+    this.isCvrTxtDisable = true;
+    this.businessForm.get('cvrNumber')?.disable({ emitEvent: false });
+    return;
+  }
+   // --- CLAIM ---
+  if (
+    isCompanyAlreadyExist && 
+    !isCompanyAlreadyClaimedByUser && 
+    isCompanyOpenToClaim
+  ) {
+    this.submitBtnTxt = this.translate.instant('Claim');
+    this.businessForm.disable();
+    return;
   }
 
+  // --- JOIN ---
+  if (
+    isCompanyAlreadyExist &&
+    !isCompanyAlreadyClaimedByUser &&
+    !isAssociated &&
+    !isAdmin &&
+    !isCompanyOpenToClaim
+  ) {
+    this.submitBtnTxt = this.translate.instant('Join');
+    this.businessForm.disable();
+    return;
+  }
+
+ 
+
+  // --- DEFAULT (fallback) ---
+  this.isSubmitBtnVisible = false;
+  this.businessForm.disable();
+}
   private handleSearchError(err: any): void {
     this.isLoading = false;
     const errorMessage = err?.message || 'An error occurred while fetching company data';

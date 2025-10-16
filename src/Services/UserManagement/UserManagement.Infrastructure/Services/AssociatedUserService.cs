@@ -134,12 +134,12 @@ namespace UserManagement.Infrastructure.Services
             try
             {
                 // Step 1: Validate if the current user is a company admin
-                var isAdmin = await this.IsCompanyAdminAsync(companyId, currentUserId).ConfigureAwait(false);
-                if (!isAdmin)
-                {
-                    _logger.LogWarning("Unauthorized removal attempt by user {UserId} for company {CompanyId}", currentUserId, companyId);
-                    return new ApiResponse<bool>(false, "You are not authorized to remove this association.", false);
-                }
+                //var isAdmin = await this.IsCompanyAdminAsync(companyId, currentUserId).ConfigureAwait(false);
+                //if (!isAdmin)
+                //{
+                //    _logger.LogWarning("Unauthorized removal attempt by user {UserId} for company {CompanyId}", currentUserId, companyId);
+                //    return new ApiResponse<bool>(false, "You are not authorized to remove this association.", false);
+                //}
 
                 // Step 2: Fetch the association from the database (or other store)
                 var association = await _context.AssociatedUsers.FirstOrDefaultAsync(x => x.UserId == userId && x.CompanyId == companyId).ConfigureAwait(false);
