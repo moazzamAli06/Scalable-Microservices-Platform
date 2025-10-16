@@ -35,10 +35,10 @@ namespace UserManagement.Infrastructure.Services
         public async Task<PagedResponse<AssociatedUserDto>> GetCompanyUsersAsync(Guid companyId, int pageNumber, int pageSize)
         {
             var users = await _context.AssociatedUsers
-                .Where(x => x.CompanyId == companyId && !x.IsDeleted)
+                .Where(x => x.CompanyId == companyId && !x.IsDeleted && x.AssociatedUserType != AssociatedUserType.SuperAdmin)
                 .Skip((pageNumber - 1) * pageSize).Take(pageSize).ToListAsync();
 
-            var totalRecords = await _context.AssociatedUsers.Where(x => x.CompanyId == companyId && !x.IsDeleted).CountAsync();
+            var totalRecords = await _context.AssociatedUsers.Where(x => x.CompanyId == companyId && !x.IsDeleted && x.AssociatedUserType != AssociatedUserType.SuperAdmin).CountAsync();
 
             return new PagedResponse<AssociatedUserDto>(_mapper.Map<IEnumerable<AssociatedUserDto>>(users), pageNumber, pageSize, totalRecords);
         }
