@@ -161,6 +161,8 @@ namespace UserManagement.Infrastructure.Services
                     InvestmentPreference = c.InvestmentPreference != null ? (UserManagement.Application.Common.Models.Company.InvestmentPreference)c.InvestmentPreference : null,
                     CompanyCategories = c.CompanyCategories.Select(cc => cc.Category.Name).ToList(),
                     CompanyIndustries = c.CompanyIndustries.Select(ci => ci.Industry.Title).ToList(),
+                    IsCompanyOpenToClaim = !c.AssociatedUsers.Any(x => x.CompanyId == c.Id && x.AssociatedUserType == AssociatedUserType.Admin)
+                     && !(c.AssociatedUsers.Count(x => x.CompanyId == c.Id && x.AssociatedUserType != AssociatedUserType.SuperAdmin) > 0),
                     CompanyFavourites = c.CompanyFavourites.Count() > 0 ? c.CompanyFavourites.Select(cf => new CompanyFavouriteDto
                     {
                         UserId = cf.UserId,

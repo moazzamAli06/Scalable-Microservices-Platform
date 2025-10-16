@@ -27,6 +27,7 @@ namespace UserManagement.Application.Common.Models.Response.Company
         public string? Country { get; set; }
         public string? WebsiteUrl { get; set; }
         public bool IsActive { get; set; }
+        public bool IsCompanyOpenToClaim { get; set; }
         public bool IsPublished { get; set; }
         public bool IsUserAssociated { get; set; }
         public bool IsFavourite { get; set; }
