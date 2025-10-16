@@ -290,7 +290,7 @@ export class AccountComponent implements OnInit, OnDestroy {
       company => company.id === companyId
     );
     if (businessCompany) {
-      if (businessCompany.ownerId === currentUserId) {
+      if (businessCompany.isAdmin) {
         return true;
       }
       const associatedUser = businessCompany.associatedUsers?.find(
@@ -365,13 +365,13 @@ export class AccountComponent implements OnInit, OnDestroy {
     if (businessCompanies?.data) {
       businessCompanies.data.forEach((company: Company) => {
         company.canEdit = company.associatedUsers?.some(
-          (user: AssociatedUser) => (user.userId === company.ownerId && user.userId == userId) || (user.userId === userId && user.associatedUserType === 1)
+          (user: AssociatedUser) => (user.userId === userId && user.associatedUserType === 1) // Admin
         );
         // company.associatedUsers = company.associatedUsers?.filter(
         //   (user: AssociatedUser) => user.userId !== userId
         // );
         company.associatedUsers = company.associatedUsers?.filter(
-          (user: AssociatedUser) => user.userId !== company.ownerId && user.userId !== userId
+          (user: AssociatedUser) => user.userId !== userId
         );
       });
       this.userProfileData!.businessCompanies!.data.push(...businessCompanies.data);

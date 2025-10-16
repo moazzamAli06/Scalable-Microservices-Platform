@@ -1,28 +1,30 @@
 ﻿using AutoMapper;
+using Microsoft.AspNetCore.Http;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
+using Promentum.Shared.Common.Constant;
+using Promentum.Shared.Common.Contract;
 using Promentum.Shared.Common.Exceptions;
+using Promentum.Shared.Settings;
+using SendGrid;
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Runtime.CompilerServices;
 using System.Text;
 using System.Threading.Tasks;
+using UserManagement.Application.Common;
 using UserManagement.Application.Common.Contracts;
+using UserManagement.Application.Common.Models.AssociatedUser;
+using UserManagement.Application.Common.Models.Claim;
+using UserManagement.Application.Common.Models.Company;
+using UserManagement.Application.Common.Models.CompanyCategory;
+using UserManagement.Application.Common.Models.CompanyFavourite;
+using UserManagement.Application.Common.Models.Request.Company;
+using UserManagement.Application.Common.Models.Response.Company;
 using UserManagement.Domain.Entities;
 using UserManagement.Persistence;
-using Microsoft.EntityFrameworkCore;
-using Microsoft.AspNetCore.Http;
-using Promentum.Shared.Common.Contract;
-using Promentum.Shared.Settings;
-using Promentum.Shared.Common.Constant;
-using UserManagement.Application.Common.Models.Request.Company;
-using UserManagement.Application.Common;
-using UserManagement.Application.Common.Models.Response.Company;
-using System.Runtime.CompilerServices;
-using UserManagement.Application.Common.Models.CompanyCategory;
-using UserManagement.Application.Common.Models.Company;
-using UserManagement.Application.Common.Models.CompanyFavourite;
-using UserManagement.Application.Common.Models.Claim;
-using UserManagement.Application.Common.Models.AssociatedUser;
+using static Microsoft.EntityFrameworkCore.DbLoggerCategory.Database;
 
 namespace UserManagement.Infrastructure.Services
 {
@@ -48,8 +50,9 @@ namespace UserManagement.Infrastructure.Services
             try
             {
                 _logger.LogInformation("Getting companies from database");
-                var companies = await _context.Companies.Include(x => x.CompanyIndustries).Include(x => x.CompanyCategories).Skip((pageNumber - 1) * pageSize).Take(pageSize).ToListAsync();
-                var totalRecords = await _context.Companies.CountAsync();
+                var companies = await _context.Companies.Include(x => x.CompanyIndustries).Include(x => x.CompanyCategories)
+                                    .Where(x => x.IsActive && !x.IsDeleted).Skip((pageNumber - 1) * pageSize).Take(pageSize).ToListAsync();
+                var totalRecords = await _context.Companies.Where(x => x.IsActive && !x.IsDeleted).CountAsync();
                 var companyDtos = _mapper.Map<IEnumerable<CompanyResponse>>(companies);
                 return new PagedResponse<CompanyResponse>(companyDtos, pageNumber, pageSize, totalRecords);
             }
@@ -137,7 +140,6 @@ namespace UserManagement.Infrastructure.Services
                 {
                     Id = c.Id,
                     Name = c.Name,
-                    OwnerId = c.OwnerId,
                     CvrNumber = c.CvrNumber,
                     Email = c.Email,
                     ImageUrl = c.ImageUrl,
@@ -159,6 +161,8 @@ namespace UserManagement.Infrastructure.Services
                     InvestmentPreference = c.InvestmentPreference != null ? (UserManagement.Application.Common.Models.Company.InvestmentPreference)c.InvestmentPreference : null,
                     CompanyCategories = c.CompanyCategories.Select(cc => cc.Category.Name).ToList(),
                     CompanyIndustries = c.CompanyIndustries.Select(ci => ci.Industry.Title).ToList(),
+                    IsCompanyOpenToClaim = !c.AssociatedUsers.Any(x => x.CompanyId == c.Id && x.AssociatedUserType == AssociatedUserType.Admin)
+                     && !(c.AssociatedUsers.Count(x => x.CompanyId == c.Id && x.AssociatedUserType != AssociatedUserType.SuperAdmin) > 0),
                     CompanyFavourites = c.CompanyFavourites.Count() > 0 ? c.CompanyFavourites.Select(cf => new CompanyFavouriteDto
                     {
                         UserId = cf.UserId,
@@ -187,8 +191,12 @@ namespace UserManagement.Infrastructure.Services
             try
             {
                 _logger.LogInformation($"Getting company with ID {id}");
-                var company = await _context.Companies.Include(x => x.CompanyIndustries).ThenInclude(x => x.CompanyServices).Include(x => x.AssociatedUsers).Include(x => x.CompanyCategories).Include(x => x.ClaimRequests).FirstOrDefaultAsync(x => x.Id == id && x.AssociatedUsers.Any(x => x.IsDeleted == false));
-                if (company == null)
+                var company = await _context.Companies.Include(x => x.CompanyIndustries).ThenInclude(x => x.CompanyServices)
+                    .Include(x => x.AssociatedUsers)
+                    .Include(x => x.CompanyCategories)
+                    .Include(x => x.ClaimRequests)
+				.FirstOrDefaultAsync(x => x.Id == id && x.AssociatedUsers.Any(x => x.IsDeleted == false));
+				if (company == null)
                 {
                     _logger.LogWarning($"Company with ID {id} not found");
                     throw new ApiException(ResponseMessages.ErrorCompanyNotFound, 404);
@@ -208,30 +216,57 @@ namespace UserManagement.Infrastructure.Services
                 throw new ApiException(ResponseMessages.ErrorGetCompany, 500);
             }
         }
-        public async Task<ApiResponse<CompanyResponse>> GetCompanyByCvrNumberAsync(string cvrNumber)
+        public async Task<ApiResponse<CompanyResponse>> GetCompanyByCvrNumberAsync(string cvrNumber, Guid userId)
         {
             try
             {
-                _logger.LogInformation($"Getting company using cvr number {cvrNumber}");
-                var company = await _context.Companies.Include(x => x.CompanyIndustries).ThenInclude(x => x.CompanyServices).Include(x => x.AssociatedUsers).Include(x => x.CompanyCategories).FirstOrDefaultAsync(x => x.CvrNumber == cvrNumber);
+                _logger.LogInformation("Fetching company by CVR number: {CvrNumber}", cvrNumber);
+
+                var company = await _context.Companies
+                    .Include(c => c.CompanyIndustries)
+                        .ThenInclude(i => i.CompanyServices)
+                    .Include(c => c.AssociatedUsers)
+                    .Include(c => c.CompanyCategories)
+                    .Include(c => c.ClaimRequests) // Include claim requests to avoid extra queries
+                    .FirstOrDefaultAsync(c => c.CvrNumber == cvrNumber);
+
                 if (company == null)
                 {
-                    _logger.LogWarning($"Company with cvr_number {cvrNumber} not found");
-                    return null;
+                    _logger.LogWarning("Company not found with CVR number: {CvrNumber}", cvrNumber);
+                    return new ApiResponse<CompanyResponse>(false, ResponseMessages.ErrorCompanyNotFound, null);
                 }
 
                 var response = _mapper.Map<CompanyResponse>(company);
-                if (response is not null)
-                    response.IsCompanyAlreadyExist = true;
+                if (response == null)
+                {
+                    _logger.LogWarning("Mapping failed for company ID: {CompanyId}", company.Id);
+                    return new ApiResponse<CompanyResponse>(false, ResponseMessages.ErrorGetCompany, null);
+                }
+
+                // In-memory evaluation to reduce database hits
+                var isAnyAdminExit = 
+
+                response.IsCompanyAlreadyExist = true;
+                response.IsCompanyOpenToClaim = !company.AssociatedUsers.Any(x => x.CompanyId == company.Id && x.AssociatedUserType == AssociatedUserType.Admin)
+                     && !(company.AssociatedUsers.Count(x =>x.CompanyId == company.Id && x.AssociatedUserType != AssociatedUserType.SuperAdmin) > 0);
+                response.IsCompanyAlreadyClaimedByUser = company.ClaimRequests.Any(x => x.RequestUserId == userId && x.Status == ClaimRequestStatus.Pending);
+                response.IsAssociated = company.AssociatedUsers.Any(x => x.UserId == userId && !x.IsDeleted);
+                response.IsAdmin = company.AssociatedUsers.Any(x =>
+                    x.UserId == userId &&
+                    x.AssociatedUserType == AssociatedUserType.Admin &&
+                    !x.IsDeleted
+                );
+
+                _logger.LogInformation("Company fetched successfully by CVR number: {CvrNumber}", cvrNumber);
                 return new ApiResponse<CompanyResponse>(true, ResponseMessages.CompanyGetSuccessfully, response);
             }
-            catch (ApiException ex)
+            catch (ApiException)
             {
-                throw ex; // Already handled
+                throw; // Preserve stack trace for handled ApiExceptions
             }
             catch (Exception ex)
             {
-                _logger.LogError($"Error occurred while getting company with cvr_number {cvrNumber}: {ex.Message}");
+                _logger.LogError(ex, "Error occurred while fetching company by CVR number: {CvrNumber}", cvrNumber);
                 throw new ApiException(ResponseMessages.ErrorGetCompany, 500);
             }
         }
@@ -254,7 +289,7 @@ namespace UserManagement.Infrastructure.Services
                     .Include(x => x.CompanyIndustries)
                     .ThenInclude(x => x.CompanyServices)
                     .Include(x => x.AssociatedUsers)
-                    .Where(x => x.OwnerId == userId || x.AssociatedUsers.Any(u => u.UserId == userId && !u.IsDeleted)).OrderBy(x => x.Name);
+                    .Where(x =>  x.AssociatedUsers.Any(u => u.UserId == userId && !u.IsDeleted)).OrderBy(x => x.CreatedOn);
 
                 // Execute queries sequentially
                 var totalRecordsCount = await query.CountAsync();
@@ -267,6 +302,18 @@ namespace UserManagement.Infrastructure.Services
                 }
 
                 var companyResponses = _mapper.Map<List<CompanyResponse>>(companiesList);
+                foreach (var company in companyResponses)
+                {
+                    company.IsCompanyAlreadyExist = true;
+                    company.IsCompanyOpenToClaim = !company.AssociatedUsers.Any(x => x.CompanyId == company.Id && x.AssociatedUserType == AssociatedUserType.Admin);
+                    company.IsCompanyAlreadyClaimedByUser = company.ClaimRequests.Any(x => x.RequestUserId == userId && x.Status == ClaimRequestStatus.Pending);
+                    company.IsAssociated = company.AssociatedUsers.Any(x => x.UserId == userId && !x.IsDeleted);
+                    company.IsAdmin = company.AssociatedUsers.Any(x =>
+                        x.UserId == userId &&
+                        x.AssociatedUserType == AssociatedUserType.Admin &&
+                        !x.IsDeleted
+                    );
+                }
                 return new PagedResponse<CompanyResponse>(companyResponses, pageNumber, pageSize, totalRecordsCount);
             }
             catch (ApiException)
@@ -334,7 +381,6 @@ namespace UserManagement.Infrastructure.Services
                 // Create company
                 var company = new Company
                 {
-                    OwnerId = model.OwnerId,
                     CvrNumber = model.CvrNumber,
                     Name = model.Name,
                     Email = model.Email,
@@ -588,7 +634,7 @@ namespace UserManagement.Infrastructure.Services
             }
             return new ApiResponse<bool>(false, "Failed to delete image", false);
         }
-        public async Task<ApiResponse<bool>> CreateCompanyAssociation(Guid companyId, Guid userId, AssociatedUserType type)
+        public async Task<ApiResponse<Guid>> CreateCompanyAssociation(Guid companyId, Guid userId, AssociatedUserType type)
         {
 
             _logger.LogInformation($"Going to associate with company {companyId}");
@@ -611,7 +657,7 @@ namespace UserManagement.Infrastructure.Services
 
                 await _context.SaveChangesAsync();
 
-                return new ApiResponse<bool>(true, "user associated with company as member.", true);
+                return new ApiResponse<Guid>(true, "user associated with company as member.", companyId);
             }
             catch (ApiException ex)
             {
@@ -623,7 +669,7 @@ namespace UserManagement.Infrastructure.Services
                 throw new ApiException("Error user association with company", 500);
             }
         }
-        public async Task<ApiResponse<bool>> CreateCompanyClaim(Guid companyId, Guid userId)
+        public async Task<ApiResponse<Guid>> CreateCompanyClaim(Guid companyId, Guid userId)
         {
 
             _logger.LogInformation($"Going to claim company with companyId {companyId}");
@@ -647,7 +693,7 @@ namespace UserManagement.Infrastructure.Services
 
                 await _context.SaveChangesAsync();
 
-                return new ApiResponse<bool>(true, "company claim requested.", true);
+                return new ApiResponse<Guid>(true, "company claim requested.", companyId);
             }
             catch (ApiException ex)
             {
@@ -670,7 +716,6 @@ namespace UserManagement.Infrastructure.Services
                     _logger.LogWarning($"Company with ID {companyId} not found");
                     throw new ApiException("Company not found", 404);
                 }
-                company.OwnerId = userId;
 
                 await _context.SaveChangesAsync();
 
@@ -782,7 +827,7 @@ namespace UserManagement.Infrastructure.Services
             company.CompanyType = model.CompanyType == Application.Common.Models.Company.CompanyType.Business
                 ? Domain.Entities.CompanyType.Business
                 : Domain.Entities.CompanyType.Holding;
-            company.ModifiedBy = model.OwnerId;
+            company.ModifiedBy = model.UserId;
             company.ModifiedOn = DateTime.UtcNow;
             company.IsPublished = model.IsPublished;
             company.IsActive = model.IsActive;

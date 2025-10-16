@@ -1,3 +1,5 @@
+docker compose -f docker-compose.yml -f docker-compose.production.yml up
+
 dotnet user-secrets -p  "D:\Promentum-ServicesAndWebApps\src\Services\Identity\Identity.API\Identity.API.csproj" set "Kestrel:Certificates:Development:Password" "P@ssw0rd"
 
 

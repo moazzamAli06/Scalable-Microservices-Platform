@@ -27,7 +27,7 @@ namespace UserManagement.API.Controllers
             try
             {
                 var claimRequest = await _claimRequestService.CreateClaimRequestAsync(request.CompanyId, request.RequestUserId);
-                return CreatedAtAction(nameof(GetClaimRequestAsync), new { companyId = claimRequest.CompanyId, requestUserId = claimRequest.RequestUserId }, claimRequest);
+                return CreatedAtAction(nameof(GetClaimRequestAsync), new { companyId = claimRequest.Request.CompanyId, requestUserId = claimRequest.Request.RequestUserId }, claimRequest);
             }
             catch (Exception ex)
             {
@@ -58,12 +58,12 @@ namespace UserManagement.API.Controllers
         }
 
         [HttpGet("pending")]
-        public async Task<IActionResult> GetPendingClaimRequestsAsync()
+        public async Task<IActionResult> GetPendingClaimRequestsAsync(int pageNumber = 1, int pageSize = 10)
         {
             _logger.LogInformation("Retrieving all pending claim requests");
             try
             {
-                var pendingRequests = await _claimRequestService.GetPendingClaimRequestsAsync();
+                var pendingRequests = await _claimRequestService.GetClaimRequestsAsync(pageNumber, pageSize);
                 return Ok(pendingRequests);
             }
             catch (Exception ex)
@@ -96,7 +96,7 @@ namespace UserManagement.API.Controllers
             try
             {
                 var updated = await _claimRequestService.UpdateClaimStatusAsync(companyId, requestUserId, status.Status);
-                if (!updated)
+                if (!updated.Success)
                 {
                     _logger.LogWarning("Claim request not found for CompanyId: {CompanyId}, UserId: {RequestUserId}", companyId, requestUserId);
                     return NotFound();
