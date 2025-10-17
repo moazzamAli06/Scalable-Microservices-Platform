@@ -20,7 +20,7 @@ export class CompanyService {
   }
 
   getCompany(companyId: string, userId: string): Observable<ApiResponse<Company>> {
-    return this.http.get<ApiResponse<Company>>(`${environment.API_BASE_URL}/us/company/${companyId}/userId/${userId}`);
+    return this.http.get<ApiResponse<Company>>(`${environment.API_BASE_URL}/us/company/${companyId}`);
   }
 
   createCompany(company: Company): Observable<ApiResponse<Company>> {

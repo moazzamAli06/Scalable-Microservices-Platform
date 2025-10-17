@@ -15,7 +15,7 @@ namespace UserManagement.Application.Common.Contracts
 
         Task<PagedResponse<CompanyFilterResponse>> GetFilteredCompaniesAsync(CompanyFilterRequest request);
         Task<PagedResponse<CompanyResponse>> GetCompaniesAsync(int pageNumber, int pageSize);
-        Task<ApiResponse<CompanyResponse>> GetCompanyByIdAsync(Guid id);
+        Task<ApiResponse<CompanyResponse>> GetCompanyByIdAsync(Guid id, Guid userId);
         Task<ApiResponse<CompanyResponse>> GetCompanyByCvrNumberAsync(string cvrNumber, Guid userId);
         Task<ApiResponse<CompanyResponse>> GetCompanyByNameAsync(string companyName);
         Task<PagedResponse<CompanyResponse>> GetUserCompaniesAsync(Guid userId, int pageNumber, int pageSize);
