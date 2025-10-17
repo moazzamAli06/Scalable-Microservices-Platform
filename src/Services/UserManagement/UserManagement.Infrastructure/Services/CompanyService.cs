@@ -161,8 +161,6 @@ namespace UserManagement.Infrastructure.Services
                     InvestmentPreference = c.InvestmentPreference != null ? (UserManagement.Application.Common.Models.Company.InvestmentPreference)c.InvestmentPreference : null,
                     CompanyCategories = c.CompanyCategories.Select(cc => cc.Category.Name).ToList(),
                     CompanyIndustries = c.CompanyIndustries.Select(ci => ci.Industry.Title).ToList(),
-                    IsCompanyOpenToClaim = !c.AssociatedUsers.Any(x => x.CompanyId == c.Id && x.AssociatedUserType == AssociatedUserType.Admin)
-                     && !(c.AssociatedUsers.Count(x => x.CompanyId == c.Id && x.AssociatedUserType != AssociatedUserType.SuperAdmin) > 0),
                     CompanyFavourites = c.CompanyFavourites.Count() > 0 ? c.CompanyFavourites.Select(cf => new CompanyFavouriteDto
                     {
                         UserId = cf.UserId,
@@ -179,6 +177,11 @@ namespace UserManagement.Infrastructure.Services
                 })
                 .ToListAsync();
 
+            foreach (var company in companies)
+            {
+                SetCompanyFilterStatusProperties(company, request.UserId ?? Guid.Empty, company.ClaimRequests, company.CompanyFavourites);
+            }
+
             return new PagedResponse<CompanyFilterResponse>(
                 companies,
                 request.PageNumber,
@@ -186,7 +189,7 @@ namespace UserManagement.Infrastructure.Services
                 totalRecords
             );
         }
-        public async Task<ApiResponse<CompanyResponse>> GetCompanyByIdAsync(Guid id)
+        public async Task<ApiResponse<CompanyResponse>> GetCompanyByIdAsync(Guid id, Guid userId)
         {
             try
             {
@@ -203,7 +206,7 @@ namespace UserManagement.Infrastructure.Services
                 }
 
                 var response = _mapper.Map<CompanyResponse>(company);
-                response.IsCompanyAlreadyExist = true;
+                SetCompanyStatusProperties(response, company, userId);
                 return new ApiResponse<CompanyResponse>(true, ResponseMessages.CompanyGetSuccessfully, response);
             }
             catch (ApiException ex)
@@ -244,18 +247,7 @@ namespace UserManagement.Infrastructure.Services
                 }
 
                 // In-memory evaluation to reduce database hits
-                var isAnyAdminExit = 
-
-                response.IsCompanyAlreadyExist = true;
-                response.IsCompanyOpenToClaim = !company.AssociatedUsers.Any(x => x.CompanyId == company.Id && x.AssociatedUserType == AssociatedUserType.Admin)
-                     && !(company.AssociatedUsers.Count(x =>x.CompanyId == company.Id && x.AssociatedUserType != AssociatedUserType.SuperAdmin) > 0);
-                response.IsCompanyAlreadyClaimedByUser = company.ClaimRequests.Any(x => x.RequestUserId == userId && x.Status == ClaimRequestStatus.Pending);
-                response.IsAssociated = company.AssociatedUsers.Any(x => x.UserId == userId && !x.IsDeleted);
-                response.IsAdmin = company.AssociatedUsers.Any(x =>
-                    x.UserId == userId &&
-                    x.AssociatedUserType == AssociatedUserType.Admin &&
-                    !x.IsDeleted
-                );
+                SetCompanyStatusProperties(response, company, userId);
 
                 _logger.LogInformation("Company fetched successfully by CVR number: {CvrNumber}", cvrNumber);
                 return new ApiResponse<CompanyResponse>(true, ResponseMessages.CompanyGetSuccessfully, response);
@@ -879,7 +871,25 @@ namespace UserManagement.Infrastructure.Services
 
             return (industries, services);
         }
-
+        private void SetCompanyStatusProperties(CompanyResponse response, Company company, Guid userId)
+        {
+            response.IsCompanyAlreadyExist = true;
+            response.IsCompanyOpenToClaim = !company.AssociatedUsers.Any(x => x.CompanyId == company.Id && x.AssociatedUserType == AssociatedUserType.Admin)
+                && !(company.AssociatedUsers.Count(x => x.CompanyId == company.Id && x.AssociatedUserType != AssociatedUserType.SuperAdmin) > 0);
+            response.IsCompanyAlreadyClaimedByUser = company.ClaimRequests.Any(x => x.RequestUserId == userId && x.Status == ClaimRequestStatus.Pending);
+            response.IsAssociated = company.AssociatedUsers.Any(x => x.UserId == userId && !x.IsDeleted);
+            response.IsAdmin = company.AssociatedUsers.Any(x =>
+                x.UserId == userId &&
+                x.AssociatedUserType == AssociatedUserType.Admin &&
+                !x.IsDeleted);
+        }
+        private void SetCompanyFilterStatusProperties(CompanyFilterResponse response, Guid userId, IEnumerable<CompanyClaimRequestDto> claimRequests, IEnumerable<CompanyFavouriteDto> favourites)
+        {
+            response.IsCompanyAlreadyClaimedByUser = claimRequests.Any(x => x.RequestUserId == userId && x.Status == ClaimRequestStatus.Pending);
+            response.IsFavourite = favourites.Any(cr => cr.UserId == userId);
+            response.IsUserAssociated = response.IsUserAssociated; // Already set in query
+            response.IsCompanyOpenToClaim = response.IsCompanyOpenToClaim; // Already set in query
+        }
         #endregion
     }
 }
