@@ -1,7 +1,7 @@
-import { HttpClient ,HttpParams } from '@angular/common/http';
+import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { environment } from '@env/environment';
-import { Company, Industry, Category, CompanyFilter, CompanyResponse, ManageCompanyAssociatedUserFilter, AssociatedUserResponse, AssociatedUser } from '@lib/interfaces';
+import { AssociatedUser, AssociatedUserResponse, Company, CompanyFilter, CompanyResponse, Industry, ManageCompanyAssociatedUserFilter } from '@lib/interfaces';
 import { ApiResponse } from '@lib/interfaces/apiResponse';
 import { Observable } from 'rxjs';
 
@@ -154,5 +154,8 @@ export class CompanyService {
   }
   RemoveUserAssociationInCompany(userId: string, companyId: string): Observable<ApiResponse<boolean>> {
     return this.http.delete<ApiResponse<boolean>>(`${environment.API_BASE_URL}/us/associatedUser/remove?userId=${userId}&companyId=${companyId}`);
+  }
+  getCompanyDetails(companyId: string): Observable<ApiResponse<Company>> {
+    return this.http.get<ApiResponse<Company>>(`${environment.API_BASE_URL}/agg/company/${companyId}`);
   }
 }

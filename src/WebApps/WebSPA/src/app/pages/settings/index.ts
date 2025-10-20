@@ -45,10 +45,5 @@ export const routes: Routes = [
     path: 'network',
     title: 'Network',
     loadComponent: async () => (await import('./network/network.component')).NetworkComponent,
-  },
-  {
-    path: 'company-detail',
-    title: 'Company Detail',
-    loadComponent: async () => (await import('./company-detail/company-detail.component')).CompanyDetailComponent,
   }
 ];
