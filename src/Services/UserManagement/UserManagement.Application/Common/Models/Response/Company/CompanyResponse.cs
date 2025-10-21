@@ -14,7 +14,6 @@ namespace UserManagement.Application.Common.Models.Response.Company
     public class CompanyResponse
     {
         public Guid Id { get; set; }
-        public Guid? OwnerId { get; set; }
         public string Name { get; set; }
         public string CvrNumber { get; set; }
         public string? Email { get; set; }
@@ -33,7 +32,10 @@ namespace UserManagement.Application.Common.Models.Response.Company
         public InvestmentStage? InvestmentStage { get; set; }
         public InvestmentSize? InvestmentSize { get; set; }
         public InvestmentPreference? InvestmentPreference { get; set; }
+        public bool IsAssociated { get; set; }
+        public bool IsAdmin { get; set; }
         public bool IsCompanyAlreadyExist { get; set; }
+        public bool IsCompanyOpenToClaim { get; set; }
         public bool IsCompanyAlreadyClaimedByUser { get; set; }
         public CompanyType? CompanyType { get; set; }
         //public ICollection<CompanyServiceDto> CompanySerivces { get; set; }

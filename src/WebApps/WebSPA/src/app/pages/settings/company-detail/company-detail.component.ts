@@ -98,13 +98,11 @@ export class CompanyDetailComponent implements OnInit, OnDestroy {
   private processCompany(company: Company): Company {
     const currentUserId = storage.getUserId();
     company.canEdit = company.associatedUsers?.some(
-      (user: AssociatedUser) =>
-        (user.userId === company.ownerId && user.userId === currentUserId) ||
-        (user.userId === currentUserId && user.associatedUserType === 1)
+      (user: AssociatedUser) => (user.userId === currentUserId) || 
+                               (user.userId === currentUserId && user.associatedUserType === 1)
     );
     company.associatedUsers = company.associatedUsers?.filter(
-      (user: AssociatedUser) =>
-        user.userId !== company.ownerId && user.userId !== currentUserId
+      (user: AssociatedUser) => user.userId !== currentUserId
     );
     return company;
   }

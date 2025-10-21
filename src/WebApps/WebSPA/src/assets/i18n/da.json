@@ -150,7 +150,9 @@
     "preference": "Preference",
     "sort": "Sort",
     "stage": "Stage",
-    "title": "Eco system"
+    "title": "Eco system",
+    "deleteConfirmation": "Are you sure you want to delete company?",
+    "deleteWarning": "Company will be deleted permanently and all references will be removed."
   },
   "entrepreneur": {
     "currentlyThereAreNo": "Currently there are no",
@@ -297,7 +299,10 @@
       "noBussinessCompany": "No business company yet",
       "noHoldingCompany": "No holding company yet",
       "preferredCases": "Investment preference",
-      "stage": "Investment stage"
+      "stage": "Investment stage",
+      "leaveCompanyConfirmTitle": "Are you sure you want to leave company?",
+      "leaveCompanyConfirm": "Leaving company will remove company information from your profile.",
+      "NoMemberInCompany": "Currently, no one has joined your company."
     },
     "network": {
       "startBuildingNetwork": "Start building your network",
@@ -457,5 +462,14 @@
   "emailSentTitle": "Email sent successfully!",
   "emailSentDescription": "Please click on the link sent at your email! /n Haven’t received the email?",
   "sentYouAMessage": "sent you a message.",
-  "noNotificationsFound": "No notifications found!"
+  "noNotificationsFound": "No notifications found!",
+  "chatbox": {
+    "placeholder": "Type your message here…"
+  },
+  "eco": {
+    "welcomeMessage": "Step in. Stand out. Power the entrepreneurial ecosystem with your presence.",
+    "joinMessage": "Don’t see your company in the ecosystem?",
+    "joinNow": "Join now",
+    "noRecordDescription": "Sign up to create your company profile"
+  }
 }

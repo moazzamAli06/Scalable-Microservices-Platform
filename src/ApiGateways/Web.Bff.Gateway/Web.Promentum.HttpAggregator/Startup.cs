@@ -253,6 +253,11 @@ public static class ServiceCollectionExtensions
             .AddPolicyHandler(PolicyHelper.GetCircuitBreakerPolicy())
             .AddHttpMessageHandler<HttpClientAuthorizationDelegatingHandler>();
 
+        services.AddHttpClient<IClaimApiClient, ClaimApiClient>()
+           .AddPolicyHandler(PolicyHelper.GetRetryPolicy())
+           .AddPolicyHandler(PolicyHelper.GetCircuitBreakerPolicy())
+           .AddHttpMessageHandler<HttpClientAuthorizationDelegatingHandler>();
+
         services.AddHttpClient<IAppDataService, AppDataService>()
             .AddPolicyHandler(PolicyHelper.GetRetryPolicy())
             .AddPolicyHandler(PolicyHelper.GetCircuitBreakerPolicy());

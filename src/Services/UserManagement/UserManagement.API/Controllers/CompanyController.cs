@@ -15,6 +15,7 @@ using UserManagement.Application.Common.Models.Request.Company;
 using UserManagement.Application.Common.Models.Request.CompanyFavourite;
 using UserManagement.Application.Common.Models.Response.Company;
 using UserManagement.Infrastructure.Services;
+using static System.Runtime.InteropServices.JavaScript.JSType;
 
 namespace UserManagement.API.Controllers
 {
@@ -95,16 +96,28 @@ namespace UserManagement.API.Controllers
         [HttpGet("verify-cvr/{cvrNumber}")]
         public async Task<IActionResult> VerifyCvrNumber(string cvrNumber)
         {
+            if (string.IsNullOrWhiteSpace(cvrNumber))
+            {
+                return BadRequest("CVR number is required");
+            }
+
             _logger.LogInformation("API call: VerifyCvrNumber with CVR: {CvrNumber}", cvrNumber);
 
+            var userIdClaim = User.Claims.FirstOrDefault(x => x.Type == ClaimTypes.NameIdentifier);
+            if (userIdClaim == null || !Guid.TryParse(userIdClaim.Value, out var userId))
+            {
+                _logger.LogWarning("API call: ClaimCompany failed - User ID not found in claims");
+                return Unauthorized("User ID not found");
+            }
+            
             var cvrCompany = await _cvrService.GetCompanyByCvrAsync(cvrNumber);
             if (cvrCompany == null)
             {
                 return BadRequest("Invalid or unreachable CVR number");
             }
 
-            var existingCompany = await _companyService.GetCompanyByCvrNumberAsync(cvrNumber);
-            if (existingCompany != null)
+            var existingCompany = await _companyService.GetCompanyByCvrNumberAsync(cvrNumber, userId);
+            if (existingCompany.Data != null)
             {
                 return Ok(new ApiResponse<CompanyResponse>(true, "CVR verified. Company already exists.", existingCompany.Data));
             }
@@ -124,36 +137,51 @@ namespace UserManagement.API.Controllers
         [HttpGet("{id:guid}")]
         public async Task<IActionResult> GetCompany(Guid id)
         {
-            _logger.LogInformation("API call: GetCompany with ID: {CompanyId}", id);
-
-            var result = await _companyService.GetCompanyByIdAsync(id);
-
-            if (!result.Success)
+            try
             {
-                _logger.LogWarning("GetCompany failed for ID: {CompanyId}, Reason: {Reason}", id, result.Message);
-                return NotFound(result.Message);
-            }
+                var userIdClaim = User.Claims.FirstOrDefault(x => x.Type == ClaimTypes.NameIdentifier);
+                if (userIdClaim == null || !Guid.TryParse(userIdClaim.Value, out var userId))
+                {
+                    _logger.LogWarning("API call: GetCompany failed - User ID not found in claims");
+                    return Unauthorized("User ID not found");
+                }
 
-            return Ok(result);
+                _logger.LogInformation("API call: GetCompany with ID: {CompanyId}, UserId: {UserId}", id, userId);
+
+                var result = await _companyService.GetCompanyByIdAsync(id, userId);
+
+                if (!result.Success)
+                {
+                    _logger.LogWarning("GetCompany failed for ID: {CompanyId}, Reason: {Reason}", id, result.Message);
+                    return NotFound(result.Message);
+                }
+
+                return Ok(result);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError("API call: GetCompany failed for ID: {CompanyId}, Error: {Error}", id, ex.Message);
+                return StatusCode(500, "An error occurred while retrieving the company");
+            }
         }
 
-        [HttpGet("{id:guid}/userId/{userId:guid}")]
-        public async Task<IActionResult> GetCompany(Guid id, Guid userId)
-        {
-            _logger.LogInformation("API call: GetCompany with ID: {CompanyId}", id);
+        //[HttpGet("{id:guid}/userId/{userId:guid}")]
+        //public async Task<IActionResult> GetCompany(Guid id, Guid userId)
+        //{
+        //    _logger.LogInformation("API call: GetCompany with ID: {CompanyId}", id);
 
-            var result = await _companyService.GetCompanyByIdAsync(id);
-            var claim = await _companyClaimRequestService.GetClaimRequestAsync(id, userId);
+        //    var result = await _companyService.GetCompanyByIdAsync(id);
+        //    var claim = await _companyClaimRequestService.GetClaimRequestAsync(id, userId);
 
-            result.Data.IsCompanyAlreadyClaimedByUser = claim != null ? true : false;
-            if (!result.Success)
-            {
-                _logger.LogWarning("GetCompany failed for ID: {CompanyId}, Reason: {Reason}", id, result.Message);
-                return NotFound(result.Message);
-            }
+        //    result.Data.IsCompanyAlreadyClaimedByUser = claim != null ? true : false;
+        //    if (!result.Success)
+        //    {
+        //        _logger.LogWarning("GetCompany failed for ID: {CompanyId}, Reason: {Reason}", id, result.Message);
+        //        return NotFound(result.Message);
+        //    }
 
-            return Ok(result);
-        }
+        //    return Ok(result);
+        //}
 
         [HttpGet("/api/user/{userId:guid}/company")]
         public async Task<IActionResult> GetUserCompanies(Guid userId, int pageNumber = 1, int pageSize = 20)
@@ -248,13 +276,12 @@ namespace UserManagement.API.Controllers
                 }
 
                 // 4. Check if company already exists
-                var existingCompany = await _companyService.GetCompanyByCvrNumberAsync(model.CvrNumber);
+                var existingCompany = await _companyService.GetCompanyByCvrNumberAsync(model.CvrNumber, model.UserId);
                 if (existingCompany?.Success == true)
                 {
                     return await HandleExistingCompanyAsync(model, existingCompany.Data);
                 }
 
-                model.OwnerId = isSuperAdmin ? null : model.UserId;
                 // 5. Create new company
                 var createResult = await _companyService.CreateCompanyAsync(model);
                 if (!createResult.Success)
@@ -265,7 +292,7 @@ namespace UserManagement.API.Controllers
                 }
 
                 // 6. Associate user as admin
-                return await AssociateUserAndReturnResponseAsync(model, createResult.Data);
+                return await AssociateUserAndReturnResponseAsync(model, createResult.Data, isSuperAdmin);
             }
             catch (Exception ex)
             {
@@ -277,123 +304,72 @@ namespace UserManagement.API.Controllers
         [HttpPut("{id:guid}")]
         public async Task<IActionResult> UpdateCompany(Guid id, [FromBody] UpdateCompanyRequest model)
         {
+            var userIdClaim = User.Claims.FirstOrDefault(x => x.Type == ClaimTypes.NameIdentifier);
+            if (userIdClaim == null || !Guid.TryParse(userIdClaim.Value, out var userId))
+            {
+                _logger.LogWarning("API call: ClaimCompany failed - User ID not found in claims");
+                return Unauthorized("User ID not found");
+            }
             if (id != model.Id)
             {
-                _logger.LogWarning("API call: UpdateCompany failed due to ID mismatch. Route ID: {RouteId}, DTO ID: {DtoId}", id, model.Id);
+                _logger.LogWarning("UpdateCompany failed: ID mismatch. Route ID: {RouteId}, DTO ID: {DtoId}", id, model.Id);
                 return BadRequest("Company ID mismatch");
             }
 
             if (!ModelState.IsValid)
             {
-                _logger.LogWarning("API call: UpdateCompany failed due to invalid model state");
+                _logger.LogWarning("UpdateCompany failed: Invalid model state.");
                 return BadRequest(ModelState);
             }
 
-            _logger.LogInformation("API call: UpdateCompany with ID: {CompanyId}", id);
+            _logger.LogInformation("UpdateCompany called for ID: {CompanyId}", id);
 
             try
             {
-                // Fetch company to check status
-                var company = await _companyService.GetCompanyByIdAsync(id);
-                if (company == null)
+                var companyResponse = await _companyService.GetCompanyByIdAsync(id, userId);
+                if (companyResponse?.Data is not { } company)
                 {
-                    _logger.LogWarning("Company with ID {CompanyId} not found", id);
+                    _logger.LogWarning("Company not found. ID: {CompanyId}", id);
                     return NotFound("Company not found");
                 }
+                var claimRequests = company.ClaimRequests;
+                var associatedUsers = company.AssociatedUsers;
 
-                // Handle based on company status
-                var IsCompanyAlreadyClaimedByUser = company.Data.ClaimRequests.Any(x => x.RequestUserId == model.UserId);
+                bool hasPendingClaim = claimRequests.Any(x => x.RequestUserId == userId && x.Status == Domain.Entities.ClaimRequestStatus.Pending);
+                bool isAssociated = associatedUsers.Any(x => x.UserId == userId);
+                bool hasAdmin = associatedUsers.Any(x => x.AssociatedUserType == Domain.Entities.AssociatedUserType.Admin);
+                bool isAdmin = associatedUsers.Any(x => x.UserId == userId && x.AssociatedUserType == Domain.Entities.AssociatedUserType.Admin);
 
-                if (IsCompanyAlreadyClaimedByUser)
-                {
-                    return CreatedAtAction(
-                        nameof(GetCompany),
-                        new { id = id },
-                        new
-                        {
-                            Message = "you already claimed.",
-                            Data = company,
-                            Success = true
-                        });
-                }
-                if (!IsCompanyAlreadyClaimedByUser && company.Data.IsCompanyAlreadyExist && company.Data.OwnerId == model.UserId)
-                {
-                    // Save scenario: Update company directly
-                    var updateResult = await _companyService.UpdateCompanyAsync(model);
-                    if (!updateResult.Success)
-                    {
-                        _logger.LogWarning("UpdateCompany failed for ID: {CompanyId}, Reason: {Reason}", id, updateResult.Message);
-                        return NotFound(updateResult.Message);
-                    }
-                    return CreatedAtAction(
-                        nameof(GetCompany),
-                        new { id = id },
-                        new
-                        {
-                            Message = updateResult.Message,
-                            Data = company,
-                            Success = true
-                        });
-                }
-                else if (!IsCompanyAlreadyClaimedByUser && company.Data.IsCompanyAlreadyExist && (company.Data.OwnerId != null && company.Data.OwnerId != model.UserId))
-                {
-                    // Join scenario: Create company association
-                    var associationResult = await _companyService.CreateCompanyAssociation(
-                        id,
-                        model.UserId.Value, // Assuming UserId is part of UpdateCompanyRequest
-                        Domain.Entities.AssociatedUserType.Member // Adjust type as needed
-                    );
-                    if (!associationResult.Success)
-                    {
-                        _logger.LogWarning("CreateCompanyAssociation failed for ID: {CompanyId}, Reason: {Reason}", id, associationResult.Message);
-                        return BadRequest(associationResult.Message);
-                    }
-                    return CreatedAtAction(
-                        nameof(GetCompany),
-                        new { id = id },
-                        new
-                        {
-                            Message = associationResult.Message,
-                            Data = company,
-                            Success = true
-                        });
-                }
-                else if (!IsCompanyAlreadyClaimedByUser && company.Data.IsCompanyAlreadyExist && company.Data.OwnerId == null)
-                {
-                    // Claim scenario: Create company claim request
-                    var claimResult = await _companyService.CreateCompanyClaim(id, model.UserId.Value);
-                    if (!claimResult.Success)
-                    {
-                        _logger.LogWarning("CreateCompanyClaim failed for ID: {CompanyId}, Reason: {Reason}", id, claimResult.Message);
-                        return BadRequest(claimResult.Message);
-                    }
-                    return CreatedAtAction(
-                        nameof(GetCompany),
-                        new { id = id },
-                        new
-                        {
-                            Message = claimResult.Message,
-                            Data = company,
-                            Success = true
-                        });
-                }
-                else
-                {
-                    _logger.LogWarning("Invalid company status for update. ID: {CompanyId}", id);
-                    return BadRequest("Invalid company status");
-                }
+                // --- Handle Business Scenarios ---
+                if (hasPendingClaim)
+                    return SuccessResponse("You have already claimed this company.", company);
+
+                if (company.IsCompanyAlreadyExist && isAdmin)
+                    return await HandleCompanyUpdateAsync(id, model);
+
+                if (company.IsCompanyAlreadyExist && !isAssociated && hasAdmin)
+                    return await HandleCompanyAssociationAsync(id, userId);
+
+                if (company.IsCompanyAlreadyExist && !isAssociated && !hasPendingClaim)
+                    return await HandleCompanyClaimAsync(id, userId);
+
+                _logger.LogWarning("Invalid company state for update. ID: {CompanyId}", id);
+                return BadRequest("Invalid company status");
             }
             catch (ApiException ex)
             {
-                _logger.LogError("API call: UpdateCompany failed for ID: {CompanyId}, Error: {Error}", id, ex.Message);
+                _logger.LogError(ex, "UpdateCompany failed for ID: {CompanyId}", id);
                 return StatusCode(500, ex.Message);
             }
             catch (Exception ex)
             {
-                _logger.LogError("Unexpected error in UpdateCompany for ID: {CompanyId}, Error: {Error}", id, ex.Message);
+                _logger.LogError(ex, "Unexpected error in UpdateCompany for ID: {CompanyId}", id);
                 return StatusCode(500, "An unexpected error occurred");
             }
         }
+
+        
+
 
         [HttpDelete("{id:guid}")]
         public async Task<IActionResult> DeleteCompany(Guid id)
@@ -470,7 +446,8 @@ namespace UserManagement.API.Controllers
             }
         }
 
-        #region
+        #region Private Helpers
+
         private async Task<IActionResult> HandleExistingCompanyAsync(CreateCompanyRequest model, CompanyResponse company)
         {
             var associationResult = await _associatedUserService.AddAssociatedUserAsync(new AssociatedUserDto
@@ -479,7 +456,7 @@ namespace UserManagement.API.Controllers
                 CompanyId = company.Id,
                 AssociatedUserType = Domain.Entities.AssociatedUserType.Member,
                 CreatedOn = DateTimeOffset.UtcNow,
-                CreatedBy = model.OwnerId
+                CreatedBy = model.UserId
             });
 
             if (!associationResult.Success)
@@ -497,15 +474,15 @@ namespace UserManagement.API.Controllers
             });
         }
 
-        private async Task<IActionResult> AssociateUserAndReturnResponseAsync(CreateCompanyRequest model, CompanyResponse company)
+        private async Task<IActionResult> AssociateUserAndReturnResponseAsync(CreateCompanyRequest model, CompanyResponse company, bool isSuperAdmin)
         {
             var ownerAssociation = await _associatedUserService.AddAssociatedUserAsync(new AssociatedUserDto
             {
                 UserId = model.UserId,
                 CompanyId = company.Id,
-                AssociatedUserType =  Domain.Entities.AssociatedUserType.Admin,
+                AssociatedUserType = isSuperAdmin ? Domain.Entities.AssociatedUserType.SuperAdmin : Domain.Entities.AssociatedUserType.Admin,
                 CreatedOn = DateTimeOffset.UtcNow,
-                CreatedBy = model.OwnerId
+                CreatedBy = model.UserId
             });
 
             if (!ownerAssociation.Success)
@@ -530,6 +507,62 @@ namespace UserManagement.API.Controllers
                     Success = true
                 });
         }
+        private IActionResult SuccessResponse(string message, object data) =>
+            CreatedAtAction(nameof(GetCompany), new { id = ((dynamic)data).Id }, new
+            {
+                Message = message,
+                Data = data,
+                Success = true
+            });
+
+        private async Task<IActionResult> HandleCompanyUpdateAsync(Guid id, UpdateCompanyRequest model)
+        {
+            var result = await _companyService.UpdateCompanyAsync(model);
+            if (!result.Success)
+            {
+                _logger.LogWarning("Company update failed. ID: {CompanyId}, Reason: {Reason}", id, result.Message);
+                return NotFound(result.Message);
+            }
+
+            return SuccessResponse(result.Message, result.Data);
+        }
+
+        private async Task<IActionResult> HandleCompanyAssociationAsync(Guid companyId, Guid userId)
+        {
+            var result = await _companyService.CreateCompanyAssociation(
+                companyId, userId, Domain.Entities.AssociatedUserType.Member);
+
+            if (!result.Success)
+            {
+                _logger.LogWarning("CreateCompanyAssociation failed. ID: {CompanyId}, Reason: {Reason}", companyId, result.Message);
+                return BadRequest(result.Message);
+            }
+
+            return CreatedAtAction(nameof(GetCompany), new { id = result }, new
+            {
+                Message = result.Message,
+                Data = result,
+                Success = true
+            });
+        }
+
+        private async Task<IActionResult> HandleCompanyClaimAsync(Guid companyId, Guid userId)
+        {
+            var result = await _companyService.CreateCompanyClaim(companyId, userId);
+            if (!result.Success)
+            {
+                _logger.LogWarning("CreateCompanyClaim failed. ID: {CompanyId}, Reason: {Reason}", companyId, result.Message);
+                return BadRequest(result.Message);
+            }
+
+            return CreatedAtAction(nameof(GetCompany), new { id = result }, new
+            {
+                Message = result.Message,
+                Data = result,
+                Success = true
+            });
+        }
+
         #endregion
     }
 }

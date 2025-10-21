@@ -233,10 +233,12 @@ namespace Web.Promentum.HttpAggregator.Services
 
                     foreach (var profile in updatedProfiles)
                     {
-                        var user = await _userCache.GetUserAsync(profile.Id);
-                        var subscription = await _subscriptionPlanCacheService.GetUserSubscriptionAsync(user.Id);
+                        //var user = await _userCache.GetUserAsync(profile.Id);
 
-                        if (subscription.PlanId != promentumPlanId)
+                        Log.Information("Going to get user subscription userId:{profile.Id}", profile.Id);
+                        var subscription = await _subscriptionPlanCacheService.GetUserSubscriptionAsync(profile.Id);
+
+                        if (subscription?.PlanId != promentumPlanId)
                         {
                             filteredProfiles.Add(profile);
                         }

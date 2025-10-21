@@ -248,6 +248,9 @@ jobs:
             doctl apps update ${{ secrets.DO_DEV_CLIENTAPP_ID }} --spec - <<EOF
           name: "promentum-${{env.K8_ENV}}-webapp"
           region: fra1  # e.g., nyc, ams, sfo2
+          domains:
+            - domain: devapp.promentum.com  # e.g., dev.example.com
+              type: PRIMARY
           services:
             - name: web
               image:
@@ -263,6 +266,9 @@ jobs:
             doctl apps update ${{ secrets.DO_STAGING_CLIENTAPP_ID }} --spec - <<EOF
           name: "promentum-${{env.K8_ENV}}-webapp"
           region: fra1  # e.g., nyc, ams, sfo2
+          domains:
+            - domain: stageapp.promentum.com  # e.g., dev.example.com
+              type: PRIMARY
           services:
             - name: web
               image:
