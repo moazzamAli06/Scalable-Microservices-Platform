@@ -306,6 +306,27 @@ namespace UserManagement.Persistence.Data.Migrations.Application
                     b.ToTable("CompanyIndustries");
                 });
 
+            modelBuilder.Entity("UserManagement.Domain.Entities.CompanyJoinRequest", b =>
+                {
+                    b.Property<Guid>("CompanyId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("RequestUserId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTimeOffset?>("CreatedOn")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("integer");
+
+                    b.HasKey("CompanyId", "RequestUserId");
+
+                    b.HasIndex("RequestUserId");
+
+                    b.ToTable("CompanyJoinRequests");
+                });
+
             modelBuilder.Entity("UserManagement.Domain.Entities.CompanyService", b =>
                 {
                     b.Property<Guid>("CompanyId")
@@ -646,6 +667,25 @@ namespace UserManagement.Persistence.Data.Migrations.Application
                     b.Navigation("Industry");
                 });
 
+            modelBuilder.Entity("UserManagement.Domain.Entities.CompanyJoinRequest", b =>
+                {
+                    b.HasOne("UserManagement.Domain.Entities.Company", "Company")
+                        .WithMany("JoinRequests")
+                        .HasForeignKey("CompanyId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("UserManagement.Domain.Entities.User", "User")
+                        .WithMany("JoinRequests")
+                        .HasForeignKey("RequestUserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Company");
+
+                    b.Navigation("User");
+                });
+
             modelBuilder.Entity("UserManagement.Domain.Entities.CompanyService", b =>
                 {
                     b.HasOne("UserManagement.Domain.Entities.Company", "Company")
@@ -755,6 +795,8 @@ namespace UserManagement.Persistence.Data.Migrations.Application
                     b.Navigation("CompanyFavourites");
 
                     b.Navigation("CompanyIndustries");
+
+                    b.Navigation("JoinRequests");
                 });
 
             modelBuilder.Entity("UserManagement.Domain.Entities.CompanyIndustry", b =>
@@ -793,6 +835,8 @@ namespace UserManagement.Persistence.Data.Migrations.Application
                     b.Navigation("ClaimRequests");
 
                     b.Navigation("CompanyFavourites");
+
+                    b.Navigation("JoinRequests");
 
                     b.Navigation("UserGroups");
 

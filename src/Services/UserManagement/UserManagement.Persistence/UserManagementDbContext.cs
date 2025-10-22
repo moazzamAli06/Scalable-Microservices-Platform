@@ -119,6 +119,20 @@ namespace UserManagement.Persistence
                 .HasForeignKey(us => us.CompanyId);
 
 
+            modelBuilder.Entity<CompanyJoinRequest>()
+               .HasKey(us => new { us.CompanyId, us.RequestUserId });
+
+            modelBuilder.Entity<CompanyJoinRequest>()
+                .HasOne(us => us.User)
+                .WithMany(u => u.JoinRequests)
+                .HasForeignKey(us => us.RequestUserId);
+
+            modelBuilder.Entity<CompanyJoinRequest>()
+                .HasOne(us => us.Company)
+                .WithMany(p => p.JoinRequests)
+                .HasForeignKey(us => us.CompanyId);
+
+
             modelBuilder.Entity<CompanyFavourite>()
                .HasKey(us => new { us.CompanyId, us.UserId });
 
