@@ -96,7 +96,7 @@ export const HttpInterceptorService: HttpInterceptorFn = (
             );
           }
         }
-      } else if (error.status >= 400 && error.status !== 401) {
+      } else if (error.status > 400 && error.status !== 401) {
         message = 'You are not authorized to access this resource.';
       }
 

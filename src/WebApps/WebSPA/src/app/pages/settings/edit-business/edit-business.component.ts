@@ -1,15 +1,17 @@
 /* eslint-disable indent */
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { CommonModule } from '@angular/common';
-import { Component, OnDestroy, OnInit } from '@angular/core';
+import { Component, HostListener, OnDestroy, OnInit } from '@angular/core';
 import { AbstractControl, FormBuilder, FormGroup, ReactiveFormsModule, ValidatorFn, Validators } from '@angular/forms';
 import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import { ButtonComponent } from '@lib/components/shared/button/button.component';
 import { CardComponent } from '@lib/components/shared/card/card.component';
+import { ConfirmDialogComponent } from '@lib/components/shared/confirm-dialog/confirm-dialog.component';
 import { ImgCropperComponent } from '@lib/components/shared/image-cropper/image-cropper.component';
 import { InputComponent } from '@lib/components/shared/input/input.component';
 import { SearchBarComponent } from '@lib/components/shared/search-bar/search-bar.component';
 import { countries } from '@lib/constants';
+import { CanDeactivateGuard } from '@lib/guards';
 import { Category, Company, CompanyCategory, CompanyIndustry, Industry, Service } from '@lib/interfaces';
 import { ApiResponse } from '@lib/interfaces/apiResponse';
 import { CategoryService, CompanyService, ErrorHandlerService, UserService } from '@lib/services';
@@ -18,7 +20,7 @@ import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { DropdownModule } from 'primeng/dropdown';
 import { FloatLabelModule } from 'primeng/floatlabel';
 import { MultiSelectModule } from 'primeng/multiselect';
-import { debounceTime, distinctUntilChanged, forkJoin, of, Subject, switchMap, takeUntil } from 'rxjs';
+import { catchError, debounceTime, distinctUntilChanged, forkJoin, of, Subject, switchMap, takeUntil } from 'rxjs';
 
 // URL Validator without modifying input field
 export const formValidations = {
@@ -80,11 +82,12 @@ const INVESTMENT_PREFERENCES = [
     DropdownModule,
     ImgCropperComponent,
     FloatLabelModule,
+    ConfirmDialogComponent,
     SearchBarComponent,
   ],
   templateUrl: './edit-business.component.html',
 })
-export class EditBusinessComponent implements OnInit, OnDestroy {
+export class EditBusinessComponent implements OnInit, OnDestroy, CanDeactivateGuard {
   businessForm: FormGroup;
   companyId!: string;
   holdingCompanyId!: string;
@@ -97,6 +100,7 @@ export class EditBusinessComponent implements OnInit, OnDestroy {
   search = '';
   isSubmitBtnVisible = true;
   isLoading = false;
+  file: File | null = null;
   showServices = false;
   isCropperVisible = false;
   imageChangedEvent: any = null;
@@ -113,6 +117,11 @@ export class EditBusinessComponent implements OnInit, OnDestroy {
   investmentStages = INVESTMENT_STAGES;
   investmentSizes = INVESTMENT_SIZES;
   investmentPreferences = INVESTMENT_PREFERENCES;
+
+  // Unsaved changes tracking
+  isFormDirty = false;
+  showUnsavedChangesDialog = false;
+  pendingNavigation: any = null;
 
   constructor(
     private route: ActivatedRoute,
@@ -147,6 +156,7 @@ export class EditBusinessComponent implements OnInit, OnDestroy {
   ngOnInit(): void {
     this.initializeComponent();
     this.setupSearchPipeline();
+    this.setupFormChangeTracking();
   }
 
   getUser(): void {
@@ -237,12 +247,15 @@ export class EditBusinessComponent implements OnInit, OnDestroy {
         ? `https://${this.businessForm.getRawValue().websiteUrl}`
         : this.businessForm.getRawValue().websiteUrl,
     };
-
+    if(this.companyId && this.companyId !== "00000000-0000-0000-0000-000000000000") {
+      formData.append('image', this.file, this.file?.name);
+    }
     const successHandler = (response: any) => {
       if (response.success) {
         if (response?.data?.companyIndustries) this.setSelectedCompanyIndustries(response?.data?.companyIndustries);
         if (response?.data?.companyCategories) this.setSelectedCompanyCategories(response?.data?.companyCategories);
         this._errorHandler.showMessage({ severity: 'success', summary: '', detail: response.message });
+        this.isFormDirty = false; // Reset form dirty state after successful save
         if (this.tempCompanyImage) {
           this.uploadImage(this.tempCompanyImage);
         } else {
@@ -393,7 +406,8 @@ export class EditBusinessComponent implements OnInit, OnDestroy {
       this.base64Image = base64Image;
     }
     if (file) {
-      if (this.companyId) {
+      this.file = file;
+      if (this.companyId && this.companyId !== "00000000-0000-0000-0000-000000000000") {
         this.uploadImage(file);
       } else {
         this.tempCompanyImage = file;
@@ -403,19 +417,22 @@ export class EditBusinessComponent implements OnInit, OnDestroy {
   }
 
   uploadImage(file: File): void {
-    this._companyService
-      .updateProfileWithImage(this.companyId, file)
-      .pipe(takeUntil(this.destroy$))
-      .subscribe(response => {
-        if (response.success) {
-          this.companyProfileImage = response.data;
-          this._errorHandler.showMessage({ severity: 'success', summary: '', detail: response.message });
-          this.tempCompanyImage = null;
-          this.router.navigate(['/settings/account']);
-        } else {
-          this._errorHandler.showMessage({ severity: 'error', summary: '', detail: response.message });
-        }
-      });
+    if (this.companyId && this.companyId !== "00000000-0000-0000-0000-000000000000") {
+      this._companyService
+        .updateProfileWithImage(this.companyId, file)
+        .pipe(takeUntil(this.destroy$))
+        .subscribe(response => {
+          if (response.success) {
+            this.companyProfileImage = response.data;
+            this._errorHandler.showMessage({ severity: 'success', summary: '', detail: response.message });
+            this.tempCompanyImage = null;
+            this.isFormDirty = false; // Reset form dirty state after successful image upload
+            this.router.navigate(['/settings/account']);
+          } else {
+            this._errorHandler.showMessage({ severity: 'error', summary: '', detail: response.message });
+          }
+        });
+    }
   }
 
   removeProfileImage(): void {
@@ -447,6 +464,15 @@ export class EditBusinessComponent implements OnInit, OnDestroy {
     this.destroy$.complete();
   }
 
+  @HostListener('window:beforeunload', ['$event'])
+  beforeUnloadHandler(event: BeforeUnloadEvent): void {
+    if (this.isFormDirty) {
+      //this.showUnsavedChangesDialog = true;
+      event.preventDefault();
+      //event.returnValue = '';
+    }
+  }
+
   private initializeComponent(): void {
     this.companyId = this.route.snapshot.paramMap.get('id') ?? '';
     if (this.companyId) {
@@ -465,7 +491,12 @@ export class EditBusinessComponent implements OnInit, OnDestroy {
         switchMap((input: string) => {
           this.search = input ?? '';
           if (this.search && this.search.length === 8 && /^\d{8}$/.test(this.search)) {
-            return this._companyService.getCompanyByCvrNumber(this.search);
+            return this._companyService.getCompanyByCvrNumber(this.search).pipe(
+              catchError((err: any) => {
+                this.handleSearchError(err);
+                return of(null); // Return null to continue the stream
+              })
+            );
           }
           return of(null);
         }),
@@ -474,9 +505,6 @@ export class EditBusinessComponent implements OnInit, OnDestroy {
       .subscribe({
         next: (response: ApiResponse<Company> | null) => {
           this.handleSearchResponse(response);
-        },
-        error: (err: any) => {
-          this.handleSearchError(err);
         },
         complete: () => {
           this.isLoading = false;
@@ -563,35 +591,35 @@ export class EditBusinessComponent implements OnInit, OnDestroy {
   //   }
   // }
   private updateSubmitButtonText(company: Company): void {
-  const {
-    isCompanyAlreadyExist,
-    isCompanyAlreadyClaimedByUser,
-    isCompanyOpenToClaim,
-    isAdmin,
-    isAssociated
-  } = company;
+    const {
+      isCompanyAlreadyExist,
+      isCompanyAlreadyClaimedByUser,
+      isCompanyOpenToClaim,
+      isAdmin,
+      isAssociated
+    } = company;
 
-  // --- SAVE ---
-  if (
-    (!isCompanyAlreadyExist && !isCompanyAlreadyClaimedByUser) ||
-    (isCompanyAlreadyExist && isAdmin)
-  ) {
-    this.submitBtnTxt = this.translate.instant('Save');
-    this.isCvrTxtDisable = true;
-    this.businessForm.get('cvrNumber')?.disable({ emitEvent: false });
-    return;
-  }
-   // --- CLAIM ---
-  if (
-    isCompanyAlreadyExist && 
-    !isCompanyAlreadyClaimedByUser && 
-    isCompanyOpenToClaim
-  ) {
-    this.submitBtnTxt = this.translate.instant('Claim');
-    this.businessForm.disable();
+    // --- SAVE ---
+    if (
+      (!isCompanyAlreadyExist && !isCompanyAlreadyClaimedByUser) ||
+      (isCompanyAlreadyExist && isAdmin)
+    ) {
+      this.submitBtnTxt = this.translate.instant('Save');
+      this.isCvrTxtDisable = true;
+      this.businessForm.get('cvrNumber')?.disable({ emitEvent: false });
+      return;
+    }
+    // --- CLAIM ---
+    if (
+      isCompanyAlreadyExist &&
+      !isCompanyAlreadyClaimedByUser &&
+      isCompanyOpenToClaim
+    ) {
+      this.submitBtnTxt = this.translate.instant('Claim');
+      this.businessForm.disable();
     this.disabled = true;
-    return;
-  }
+      return;
+    }
 
   // --- JOIN ---
   if (
@@ -603,23 +631,65 @@ export class EditBusinessComponent implements OnInit, OnDestroy {
   ) {
     this.submitBtnTxt = this.translate.instant('Join');
     this.businessForm.disable();
-    this.disabled = true;
     return;
   }
 
- 
 
-  // --- DEFAULT (fallback) ---
-  this.isSubmitBtnVisible = false;
-  this.businessForm.disable();
-}
+
+    // --- DEFAULT (fallback) ---
+    this.isSubmitBtnVisible = false;
+    this.businessForm.disable();
+  }
   private handleSearchError(err: any): void {
     this.isLoading = false;
     const errorMessage = err?.message || 'An error occurred while fetching company data';
     this._errorHandler.showMessage({
       severity: 'error',
       summary: 'Error',
-      detail: errorMessage,
+      detail: err.error,
     });
+  }
+
+  private setupFormChangeTracking(): void {
+    this.businessForm.valueChanges
+      .pipe(takeUntil(this.destroy$))
+      .subscribe(() => {
+        this.isFormDirty = this.businessForm.dirty;
+      });
+  }
+
+  canDeactivate(): boolean {
+    if (this.isFormDirty) {
+      this.showUnsavedChangesDialog = true;
+      return false;
+    }
+    return true;
+  }
+
+  onUnsavedChangesConfirm(): void {
+    //this.showUnsavedChangesDialog = false;
+    //this.onSubmit();
+    this.showUnsavedChangesDialog = false;
+    this.isFormDirty = false;
+    this.router.navigate(['/settings/account']);
+    //this.businessForm.reset();
+    // Allow navigation to proceed
+    //window.history.back();
+  }
+
+  onUnsavedChangesDiscard(): void {
+    this.showUnsavedChangesDialog = false;
+    //this.isFormDirty = false;
+    //this.businessForm.reset();
+    // Allow navigation to proceed
+    //window.history.back();
+  }
+
+  onBackClick(): void {
+    if (this.isFormDirty) {
+      this.showUnsavedChangesDialog = true;
+    } else {
+      this.router.navigate(['/settings/account']);
+    }
   }
 }
