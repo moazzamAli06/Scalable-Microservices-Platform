@@ -1,4 +1,5 @@
 import { Routes } from '@angular/router';
+import { CanDeactivateGuard } from '@lib/guards/can-deactivate.guard';
 
 export const routes: Routes = [
   {
@@ -25,11 +26,13 @@ export const routes: Routes = [
     path: 'edit-business/:id',
     title: 'Edit Business',
     loadComponent: async () => (await import('./edit-business/edit-business.component')).EditBusinessComponent,
+    canDeactivate: [CanDeactivateGuard],
   },
   {
     path: 'add-business',
     title: 'Add Business',
     loadComponent: async () => (await import('./edit-business/edit-business.component')).EditBusinessComponent,
+    canDeactivate: [CanDeactivateGuard],
   },
   {
     path: 'edit-holding/:id',
