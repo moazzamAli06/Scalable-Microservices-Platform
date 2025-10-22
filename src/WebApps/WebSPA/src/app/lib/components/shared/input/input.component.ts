@@ -34,7 +34,7 @@ export class InputComponent implements ControlValueAccessor, OnInit {
 
   ngOnInit(): void {
     if (!this.class) {
-      this.class = this.readOnly ? ' bg-black/5 cursor-not-allowed ' : ' bg-white ';
+      this.class = this.readOnly ? ' bg-disabledBackground cursor-not-allowed ' : ' bg-white ';
     }
     this.disabled = this.controlDir.control?.disabled || false;
     console.log(`InputComponent: ngOnInit for name=${this.name}, disabled=${this.disabled}`); // Debug log

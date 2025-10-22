@@ -65,7 +65,7 @@
             <app-search-bar
               [search]="cvr"
               [parentClass]="'company-form'"
-              [classes]="companyId ? 'bg-white cursor-not-allowed text-lightestGray' : 'bg-white text-lightest'"
+              [classes]="companyId ? 'bg-disabledBackground cursor-not-allowed text-dark' : 'bg-white text-lightest'"
               [disabled]="!!companyId"
               [placeholder]="'CVR'"
               [maxlength]="8"
@@ -96,7 +96,7 @@
               [name]="'name'"
               formControlName="name"
               [disabled]="!!companyId"
-              [class]="companyId ? 'bg-white cursor-not-allowed text-lightestGray' : 'bg-white text-lightest'"
+              [class]="companyId ? 'bg-disabledBackground cursor-not-allowed text-dark' : 'bg-white text-lightest'"
               [label]="'profile.businessForm.companyName' | translate"
               [type]="'text'"
             ></app-input>
@@ -109,6 +109,7 @@
             <app-input
               [name]="'address'"
               formControlName="address"
+              [class]="disabled ? 'bg-disabledBackground cursor-not-allowed text-dark' : ''"
               [label]="'profile.businessForm.address' | translate"
               [type]="'text'"
             >
@@ -117,12 +118,14 @@
               <app-input
                 class="flex-1"
                 [name]="'zipcode'"
+                [class]="disabled ? 'bg-disabledBackground cursor-not-allowed text-dark' : ''"
                 formControlName="zipcode"
                 [label]="'profile.businessForm.zip' | translate"
                 [type]="'text'"
               ></app-input>
               <app-input
                 class="flex-1"
+                [class]="disabled ? 'bg-disabledBackground cursor-not-allowed text-dark' : ''"
                 [name]="'city'"
                 formControlName="city"
                 [label]="'profile.businessForm.city' | translate"
@@ -133,13 +136,16 @@
               <p-dropdown
                 [options]="countries"
                 formControlName="country"
+                [class]="disabled ? 'bg-disabledBackground cursor-not-allowed text-dark' : ''"
                 scrollHeight="250px"
                 [filter]="true"
                 [showClear]="false"
                 [placeholder]="'profile.businessForm.country' | translate"
                 optionLabel="name"
               />
-              <label for="float-label">{{ 'profile.businessForm.country' | translate }}</label>
+              <label for="float-label"
+              [class]="disabled ? 'bg-disabledBackground cursor-not-allowed text-dark' : ''"
+              >{{ 'profile.businessForm.country' | translate }}</label>
             </p-floatLabel>
             <!-- Error message for validation -->
             <div
@@ -153,6 +159,7 @@
             </div>
             <app-input
               [name]="'phoneNumber'"
+              [class]="disabled ? 'bg-disabledBackground cursor-not-allowed text-dark' : ''"
               formControlName="phoneNumber"
               [label]="'profile.form.phone' | translate"
               [type]="'number'"
@@ -176,12 +183,14 @@
             <app-input
               [name]="'email'"
               formControlName="email"
+              [class]="disabled ? 'bg-disabledBackground cursor-not-allowed text-dark' : ''"
               [label]="'auth.signup.form.email' | translate"
               [type]="'text'"
             />
             <app-input
               [name]="'websiteUrl'"
               formControlName="websiteUrl"
+              [class]="disabled ? 'bg-disabledBackground cursor-not-allowed text-dark' : ''"
               [label]="'profile.businessForm.website' | translate"
               [type]="'text'"
             ></app-input>
@@ -203,6 +212,7 @@
                 optionLabel="title"
                 (onChange)="onChangeIndustries($event)"
                 display="chip"
+                [class]="disabled ? 'bg-disabledBackground cursor-not-allowed text-dark' : ''"
               />
               <label for="float-label">{{ 'profile.businessForm.industory' | translate }}</label>
             </p-floatLabel>

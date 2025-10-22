@@ -91,6 +91,7 @@ export class EditBusinessComponent implements OnInit, OnDestroy {
   submitBtnTxt: string = this.translate.instant('Save');
   cvr: string = '';
   isCvrTxtDisable: boolean = false;
+  disabled: boolean = false;
   private destroy$ = new Subject<void>();
   private searchSubject = new Subject<string>();
   search = '';
@@ -448,7 +449,6 @@ export class EditBusinessComponent implements OnInit, OnDestroy {
 
   private initializeComponent(): void {
     this.companyId = this.route.snapshot.paramMap.get('id') ?? '';
-    console.log('EditBusinessComponent: Company ID:', this.companyId, 'Name Disabled:', this.businessForm.get('name')?.disabled);
     if (this.companyId) {
       this.businessForm.get('name')?.disable({ emitEvent: false });
       this.businessForm.get('cvrNumber')?.disable({ emitEvent: false });
@@ -589,6 +589,7 @@ export class EditBusinessComponent implements OnInit, OnDestroy {
   ) {
     this.submitBtnTxt = this.translate.instant('Claim');
     this.businessForm.disable();
+    this.disabled = true;
     return;
   }
 
@@ -602,6 +603,7 @@ export class EditBusinessComponent implements OnInit, OnDestroy {
   ) {
     this.submitBtnTxt = this.translate.instant('Join');
     this.businessForm.disable();
+    this.disabled = true;
     return;
   }
 
