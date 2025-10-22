@@ -24,6 +24,7 @@ namespace UserManagement.Persistence
         public DbSet<UserGroup> UserGroups { get; set; }
         public DbSet<UserInterest> UserInterests { get; set; }
         public DbSet<CompanyClaimRequest> CompanyClaimRequests { get; set; }
+        public DbSet<CompanyJoinRequest> CompanyJoinRequests { get; set; }
         public DbSet<Interest> Interests { get; set; }
         public DbSet<Industry> Industry { get; set; }
         public DbSet<Service> Services { get; set; }

@@ -281,7 +281,8 @@
       <div class="mt-4 flex flex-row items-center justify-end gap-2 text-right align-middle">
         <app-button
           [text]="'common.back' | translate"
-          [url]="'/settings/account'"
+       
+          (click)="onBackClick()"
           [dataCy]="'canel-button'"
           [class]="'font-semibold text-primary btn-primary bg-white/0'"
         />
@@ -304,3 +305,15 @@
   (croppedFile)="handleCroppedFile($event.file, $event.base64Image)"
   (closeModal)="isCropperVisible = false"
 ></app-image-cropper>
+
+<!-- Unsaved changes confirmation dialog -->
+
+
+<app-confirm-dialog
+              *ngIf="showUnsavedChangesDialog"
+              [title]="'unsavedChanges.title' | translate"
+              [message]="'unsavedChanges.message' | translate"
+              [isVisible]="showUnsavedChangesDialog"
+              (onConfirm)="onUnsavedChangesConfirm()"
+              (onCancel)="onUnsavedChangesDiscard()"
+            ></app-confirm-dialog>
