@@ -41,9 +41,15 @@
         <div class="grid grid-cols-1 sm:gap-6 lg:grid-cols-2">
           <div class="flex w-full flex-col text-left lg:w-4/5">
             <h6 class="mb-2 text-md font-semibold text-primary">{{ 'profile.businessForm.enterCVR' | translate }}</h6>
-            <app-search-bar [search]="cvr" [parentClass]="'company-form'"
-              [classes]="companyId ? 'bg-white cursor-not-allowed text-lightestGray' : 'bg-white text-lightest'"
-              [disabled]="!!companyId" [placeholder]="'CVR'" [maxlength]="8" (searchInput)="onSearchInput($event)" />
+            <app-search-bar
+              [search]="cvr"
+              [parentClass]="'company-form'"
+              [classes]="companyId ? 'bg-disabledBackground cursor-not-allowed text-dark' : 'bg-white text-lightest'"
+              [disabled]="!!companyId"
+              [placeholder]="'CVR'"
+              [maxlength]="8"
+              (searchInput)="onSearchInput($event)"
+            />
             <!-- Error message for CVR validation -->
             <div *ngIf="
                 businessForm.get('cvr')?.hasError('pattern') &&
@@ -59,27 +65,58 @@
             </div>
           </div>
           <div class="flex w-full flex-col gap-4 text-left">
-            <app-input [name]="'name'" formControlName="name" [disabled]="!!companyId"
-              [class]="companyId ? 'bg-white cursor-not-allowed text-lightestGray' : 'bg-white text-lightest'"
-              [label]="'profile.businessForm.companyName' | translate" [type]="'text'"></app-input>
+            <app-input
+              [name]="'name'"
+              formControlName="name"
+              [disabled]="!!companyId"
+              [class]="companyId ? 'bg-disabledBackground cursor-not-allowed text-dark' : 'bg-white text-lightest'"
+              [label]="'profile.businessForm.companyName' | translate"
+              [type]="'text'"
+            ></app-input>
             <!-- <app-input
               [name]="'position'"
               formControlName="position"
               [label]="'profile.businessForm.position' | translate"
               [type]="'text'"
             /> -->
-            <app-input [name]="'address'" formControlName="address" [label]="'profile.businessForm.address' | translate"
-              [type]="'text'">
+            <app-input
+              [name]="'address'"
+              formControlName="address"
+              [class]="disabled ? 'bg-disabledBackground cursor-not-allowed text-dark' : ''"
+              [label]="'profile.businessForm.address' | translate"
+              [type]="'text'"
+            >
             </app-input>
             <div class="flex flex-row gap-4">
-              <app-input class="flex-1" [name]="'zipcode'" formControlName="zipcode"
-                [label]="'profile.businessForm.zip' | translate" [type]="'text'"></app-input>
-              <app-input class="flex-1" [name]="'city'" formControlName="city"
-                [label]="'profile.businessForm.city' | translate" [type]="'text'"></app-input>
+              <app-input
+                class="flex-1"
+                [name]="'zipcode'"
+                [class]="disabled ? 'bg-disabledBackground cursor-not-allowed text-dark' : ''"
+                formControlName="zipcode"
+                [label]="'profile.businessForm.zip' | translate"
+                [type]="'text'"
+              ></app-input>
+              <app-input
+                class="flex-1"
+                [class]="disabled ? 'bg-disabledBackground cursor-not-allowed text-dark' : ''"
+                [name]="'city'"
+                formControlName="city"
+                [label]="'profile.businessForm.city' | translate"
+                [type]="'text'"
+              ></app-input>
             </div>
             <p-floatLabel>
-              <p-dropdown [options]="countries" formControlName="country" scrollHeight="250px" [filter]="true"
-                [showClear]="false" [placeholder]="'profile.businessForm.country' | translate" optionLabel="name" />
+              <p-dropdown
+                [options]="countries"
+                formControlName="country"
+                [disabled]="disabled"
+                [ngClass]="{ 'custom-disabled-dropdown': disabled, 'p-disabled': disabled }"
+                scrollHeight="250px"
+                [filter]="true"
+                [showClear]="false"
+                [placeholder]="'profile.businessForm.country' | translate"
+                optionLabel="name"
+              />
               <label for="float-label">{{ 'profile.businessForm.country' | translate }}</label>
             </p-floatLabel>
             <!-- Error message for validation -->
@@ -89,8 +126,13 @@
               " class="error-message">
               {{ 'formErrors.required' | translate }}
             </div>
-            <app-input [name]="'phoneNumber'" formControlName="phoneNumber" [label]="'profile.form.phone' | translate"
-              [type]="'number'">
+            <app-input
+              [name]="'phoneNumber'"
+              [class]="disabled ? 'bg-disabledBackground cursor-not-allowed text-dark' : ''"
+              formControlName="phoneNumber"
+              [label]="'profile.form.phone' | translate"
+              [type]="'number'"
+            >
               <!-- <div class="absolute inset-y-0 flex items-center">
                 <select
                   formControlName="countryCode"
@@ -107,21 +149,55 @@
                 </select>
               </div> -->
             </app-input>
-            <app-input [name]="'email'" formControlName="email" [label]="'auth.signup.form.email' | translate"
-              [type]="'text'" />
-            <app-input [name]="'websiteUrl'" formControlName="websiteUrl"
-              [label]="'profile.businessForm.website' | translate" [type]="'text'"></app-input>
-            <app-input class="w-full" [name]="'description'" formControlName="description"
-              [label]="'setting.account.companyDescription' | translate" [type]="'textarea'" [rows]="8" />
+            <app-input
+              [name]="'email'"
+              formControlName="email"
+              [class]="disabled ? 'bg-disabledBackground cursor-not-allowed text-dark' : ''"
+              [label]="'auth.signup.form.email' | translate"
+              [type]="'text'"
+            />
+            <app-input
+              [name]="'websiteUrl'"
+              formControlName="websiteUrl"
+              [class]="disabled ? 'bg-disabledBackground cursor-not-allowed text-dark' : ''"
+              [label]="'profile.businessForm.website' | translate"
+              [type]="'text'"
+            ></app-input>
+            <app-input
+              class="w-full"
+              [name]="'description'"
+              formControlName="description"
+              [label]="'setting.account.companyDescription' | translate"
+              [type]="'textarea'"
+              [rows]="8"
+            />
             @if(companyId){
             <p-floatLabel>
-              <p-multiSelect [options]="industries" formControlName="industry" [maxSelectedLabels]="1000"
-                [filter]="true" optionLabel="title" (onChange)="onChangeIndustries($event)" display="chip" />
+              <p-multiSelect
+                [options]="industries"
+                formControlName="industry"
+                [maxSelectedLabels]="1000"
+                [filter]="true"
+                optionLabel="title"
+                (onChange)="onChangeIndustries($event)"
+                display="chip"
+                [disabled]="disabled"
+                [ngClass]="{ 'custom-disabled-dropdown': disabled, 'p-disabled': disabled }"
+              />
               <label for="float-label">{{ 'profile.businessForm.industory' | translate }}</label>
             </p-floatLabel>
             <p-floatLabel>
-              <p-multiSelect [options]="categories" formControlName="category" [maxSelectedLabels]="1000"
-                [filter]="true" optionLabel="name" (onChange)="onChangeCategories($event)" display="chip" />
+              <p-multiSelect
+                [options]="categories"
+                formControlName="category"
+                [maxSelectedLabels]="1000"
+                [filter]="true"
+                optionLabel="name"
+                (onChange)="onChangeCategories($event)"
+                display="chip"
+                [disabled]="disabled"
+                [ngClass]="{ 'custom-disabled-dropdown': disabled, 'p-disabled': disabled }"
+              />
               <label for="float-label">{{ 'profile.businessForm.category' | translate }}</label>
             </p-floatLabel>
             <p-floatLabel>
@@ -166,11 +242,19 @@
         </div>
       </app-card>
       <div class="mt-4 flex flex-row items-center justify-end gap-2 text-right align-middle">
-        <app-button [text]="'common.back' | translate" (click)="onBackClick()" [dataCy]="'canel-button'"
-          [class]="'font-semibold text-primary btn-primary bg-white/0'" />
+        <app-button
+          [text]="'common.back' | translate"
+          (click)="onBackClick()"
+          [dataCy]="'canel-button'"
+          [class]="'font-semibold text-primary btn-primary bg-white/0'"
+        />
         @if(isSubmitBtnVisible){
-        <app-button [text]="submitBtnTxt" [type]="'submit'" [dataCy]="'signup-button'"
-          [class]="'px-5 py-2 font-semibold btn-primary'" />
+        <app-button
+          [text]="submitBtnTxt"
+          [type]="'submit'"
+          [dataCy]="'signup-button'"
+          [class]="'px-5 py-2 font-semibold btn-primary'"
+        />
         }
       </div>
     </form>
@@ -182,6 +266,12 @@
   (closeModal)="isCropperVisible = false"></app-image-cropper>
 
 <!-- Unsaved changes confirmation dialog -->
-<app-confirm-dialog *ngIf="showUnsavedChangesDialog" [title]="'unsavedChanges.title' | translate"
-  [message]="'unsavedChanges.message' | translate" [isVisible]="showUnsavedChangesDialog"
-  (onConfirm)="onUnsavedChangesConfirm()" (onCancel)="onUnsavedChangesDiscard()"></app-confirm-dialog>
+
+<app-confirm-dialog
+  *ngIf="showUnsavedChangesDialog"
+  [title]="'unsavedChanges.title' | translate"
+  [message]="'unsavedChanges.message' | translate"
+  [isVisible]="showUnsavedChangesDialog"
+  (onConfirm)="onUnsavedChangesConfirm()"
+  (onCancel)="onUnsavedChangesDiscard()"
+></app-confirm-dialog>

@@ -142,7 +142,7 @@ export class CommunityComponent implements OnInit, OnDestroy {
       .subscribe({
         next: response => {
           if (response.success) {
-            this._errorHandler.showMessage({ severity: 'success', summary: '', detail: response.message });
+            this._errorHandler.showMessage({ severity: 'success', summary: '', detail: response.message || '' });
             this.resetData();
             this.loadMoreData();
             this.btnLoadingState[userId] = false;
@@ -168,7 +168,7 @@ export class CommunityComponent implements OnInit, OnDestroy {
       .subscribe({
         next: response => {
           if (response.success) {
-            this._errorHandler.showMessage({ severity: 'success', summary: '', detail: response.message });
+            this._errorHandler.showMessage({ severity: 'success', summary: '', detail: response.message || '' });
             this.users.map(u => {
               if (userId === u.id) {
                 u.status = 0;
@@ -197,7 +197,7 @@ export class CommunityComponent implements OnInit, OnDestroy {
       .subscribe({
         next: response => {
           if (response) {
-            this._errorHandler.showMessage({ severity: 'success', summary: '', detail: response.message });
+            this._errorHandler.showMessage({ severity: 'success', summary: '', detail: response.message || '' });
             this.users.map(u => {
               if (userId === u.id) {
                 u.status = 2;
