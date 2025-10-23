@@ -12,44 +12,23 @@
 <div class="grid grid-cols-12 gap-3 md:grid-cols-12 lg:grid-cols-12">
   <div class="col-span-12 w-auto py-4 md:col-span-4 md:w-72 lg:col-span-3">
     <div class="relative bg-slate-100 py-6">
-      <img
-        [src]="companyProfileImage || base64Image || 'assets/images/company-placeholder.svg'"
-        alt="company Profile"
-        class="mx-auto mb-5 h-40 w-40 rounded-full border-2 border-black/30 object-contain"
-      />
+      <img [src]="companyProfileImage || base64Image || 'assets/images/company-placeholder.svg'" alt="company Profile"
+        class="mx-auto mb-5 h-40 w-40 rounded-full border-2 border-black/30 object-contain" />
       <div class="mt-2 text-center text-base">
         <!-- @if(companyId){ -->
         <button (click)="openImageCropper()" class="me-2 items-center space-x-2 rounded-lg bg-white p-2 shadow-sm">
-          <svg
-            xmlns="http://www.w3.org/2000/svg"
-            fill="none"
-            viewBox="0 0 24 24"
-            stroke-width="1.5"
-            stroke="currentColor"
-            class="size-4 stroke-black"
-          >
-            <path
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              d="M3 16.5v2.25A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75V16.5m-13.5-9L12 3m0 0 4.5 4.5M12 3v13.5"
-            />
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5"
+            stroke="currentColor" class="size-4 stroke-black">
+            <path stroke-linecap="round" stroke-linejoin="round"
+              d="M3 16.5v2.25A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75V16.5m-13.5-9L12 3m0 0 4.5 4.5M12 3v13.5" />
           </svg>
         </button>
         @if(companyProfileImage || base64Image){
         <button (click)="removeProfileImage()" class="me-2 items-center space-x-2 rounded-lg bg-white p-2 shadow-sm">
-          <svg
-            xmlns="http://www.w3.org/2000/svg"
-            fill="none"
-            viewBox="0 0 24 24"
-            stroke-width="1.5"
-            stroke="currentColor"
-            class="size-4 stroke-[#ed4a4a]"
-          >
-            <path
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              d="m14.74 9-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 0 1-2.244 2.077H8.084a2.25 2.25 0 0 1-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 0 0-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 0 1 3.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 0 0-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 0 0-7.5 0"
-            />
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5"
+            stroke="currentColor" class="size-4 stroke-[#ed4a4a]">
+            <path stroke-linecap="round" stroke-linejoin="round"
+              d="m14.74 9-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 0 1-2.244 2.077H8.084a2.25 2.25 0 0 1-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 0 0-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 0 1 3.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 0 0-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 0 0-7.5 0" />
           </svg>
         </button>
         }
@@ -62,101 +41,128 @@
         <div class="grid grid-cols-1 sm:gap-6 lg:grid-cols-2">
           <div class="flex w-full flex-col text-left lg:w-4/5">
             <h6 class="mb-2 text-md font-semibold text-primary">{{ 'profile.businessForm.enterCVR' | translate }}</h6>
-            <app-search-bar
-              [search]="cvr"
-              [parentClass]="'company-form'"
-              [classes]="companyId ? 'bg-white cursor-not-allowed text-lightestGray' : 'bg-white text-lightest'"
-              [disabled]="!!companyId"
-              [placeholder]="'CVR'"
-              [maxlength]="8"
-              (searchInput)="onSearchInput($event)"
-            />
+            <app-search-bar [search]="cvr" [parentClass]="'company-form'"
+              [classes]="companyId ? 'bg-disabledBackground cursor-not-allowed text-dark' : 'bg-white text-lightest'"
+              [disabled]="!!companyId" [placeholder]="'CVR'" [maxlength]="8" (searchInput)="onSearchInput($event)" />
             <!-- Error message for CVR validation -->
-            <div
-              *ngIf="
-                businessForm.get('cvr')?.hasError('pattern') &&
-                (businessForm.get('cvr')?.touched || businessForm.get('cvr')?.dirty)
-              "
-              class="error-message"
-            >
+            <div *ngIf="isCvrInvalid" class="error-message">
+              <!-- {{ 'formErrors.cvrMaxLength' | translate }} -->
+              <span class="flex items-center gap-2">
+                <svg xmlns="http://www.w3.org/2000/svg" width="20.759" height="20.759" viewBox="0 0 20.759 20.759">
+                  <g id="check" transform="translate(0 0.154)">
+                    <path id="info-circle-svgrepo-com"
+                      d="M22.759,12.38A10.38,10.38,0,1,1,12.38,2,10.38,10.38,0,0,1,22.759,12.38ZM12.38,18.348a.778.778,0,0,0,.778-.778V11.342a.778.778,0,1,0-1.557,0v6.228A.778.778,0,0,0,12.38,18.348Zm0-11.158a1.038,1.038,0,1,1-1.038,1.038A1.038,1.038,0,0,1,12.38,7.19Z"
+                      transform="translate(-2 -2.154)" fill="#e63946" fill-rule="evenodd" />
+                  </g>
+                </svg>
+                <span class="text-redButton">Invalid CVR.</span>
+              </span>
+            </div>
+            <div *ngIf="isCompanyAlreadyExist &&
+                        !isCompanyAlreadyClaimedByUser &&
+                        !isAssociated &&
+                        !isAdmin &&
+                        !isCompanyOpenToClaim" class="error-message">
+              <!-- {{ 'formErrors.cvrMaxLength' | translate }} -->
+              <span class="flex items-center gap-2">
+                <svg xmlns="http://www.w3.org/2000/svg" width="42.759" height="20.759" viewBox="0 0 20.759 20.759">
+                  <g id="check" transform="translate(0 0.154)">
+                    <path id="info-circle-svgrepo-com"
+                      d="M22.759,12.38A10.38,10.38,0,1,1,12.38,2,10.38,10.38,0,0,1,22.759,12.38ZM12.38,18.348a.778.778,0,0,0,.778-.778V11.342a.778.778,0,1,0-1.557,0v6.228A.778.778,0,0,0,12.38,18.348Zm0-11.158a1.038,1.038,0,1,1-1.038,1.038A1.038,1.038,0,0,1,12.38,7.19Z"
+                      transform="translate(-2 -2.154)" fill="#28a745" fill-rule="evenodd" />
+                  </g>
+                </svg>
+                <span class="text-greenButton">This company is already registered on Promentum. Please contact support
+                  to claim the company account.</span>
+              </span>
+            </div>
+            <div *ngIf="isCompanyAlreadyExist &&
+                        !isCompanyAlreadyClaimedByUser &&
+                        isCompanyOpenToClaim" class="error-message">
+              <!-- {{ 'formErrors.cvrMaxLength' | translate }} -->
+              <span class="flex items-center gap-2">
+                <svg xmlns="http://www.w3.org/2000/svg" width="20.759" height="20.759" viewBox="0 0 20.759 20.759">
+                  <g id="check" transform="translate(0 0)">
+                    <g id="Group_8980" data-name="Group 8980">
+                      <path id="Path_9255" data-name="Path 9255"
+                        d="M17.719,3.04A10.38,10.38,0,0,0,3.04,17.719,10.38,10.38,0,0,0,17.719,3.04ZM15.7,7.651,9.379,13.968a.608.608,0,0,1-.86,0L5.064,10.513a.608.608,0,1,1,.86-.86l3.025,3.025,5.887-5.887a.608.608,0,1,1,.86.86Z"
+                        fill="#28a745" />
+                    </g>
+                  </g>
+                </svg>
+                <span class="text-greenButton">This company is available for claim.
+                </span>
+              </span>
+            </div>
+            <div *ngIf="businessForm.get('name')?.value && !isCompanyAlreadyExist &&
+                        !isCompanyAlreadyClaimedByUser &&
+                        !isAssociated &&
+                        !isAdmin &&
+                        !isCompanyOpenToClaim" class="error-message">
+              <!-- {{ 'formErrors.cvrMaxLength' | translate }} -->
+              <span class="flex items-center gap-2">
+                <svg xmlns="http://www.w3.org/2000/svg" width="28.759" height="28.759" viewBox="0 0 20.759 20.759">
+                  <g id="check" transform="translate(0 0.154)">
+                    <path id="info-circle-svgrepo-com"
+                      d="M22.759,12.38A10.38,10.38,0,1,1,12.38,2,10.38,10.38,0,0,1,22.759,12.38ZM12.38,18.348a.778.778,0,0,0,.778-.778V11.342a.778.778,0,1,0-1.557,0v6.228A.778.778,0,0,0,12.38,18.348Zm0-11.158a1.038,1.038,0,1,1-1.038,1.038A1.038,1.038,0,0,1,12.38,7.19Z"
+                      transform="translate(-2 -2.154)" fill="#202020" fill-rule="evenodd" />
+                  </g>
+                </svg>
+                <span class="text-blackButton">This company is not registered here. Verify information and save to continue.</span>
+              </span>
+            </div>
+            <div *ngIf="
+                businessForm.get('cvrNumber')?.hasError('pattern') &&
+                (businessForm.get('cvrNumber')?.touched || businessForm.get('cvrNumber')?.dirty)
+              " class="error-message">
               {{ 'formErrors.cvrMaxLength' | translate }}
             </div>
-            <div
-              *ngIf="
-                businessForm.get('cvr')?.hasError('required') &&
-                (businessForm.get('cvr')?.touched || businessForm.get('cvr')?.dirty)
-              "
-              class="error-message"
-            >
+            <div *ngIf="
+                businessForm.get('cvrNumber')?.hasError('required') &&
+                (businessForm.get('cvrNumber')?.touched || businessForm.get('cvrNumber')?.dirty)
+              " class="error-message">
               {{ 'formErrors.required' | translate }}
             </div>
           </div>
           <div class="flex w-full flex-col gap-4 text-left">
-            <app-input
-              [name]="'name'"
-              formControlName="name"
-              [disabled]="!!companyId"
-              [class]="companyId ? 'bg-white cursor-not-allowed text-lightestGray' : 'bg-white text-lightest'"
-              [label]="'profile.businessForm.companyName' | translate"
-              [type]="'text'"
-            ></app-input>
+            <app-input [name]="'name'" formControlName="name" [disabled]="!!companyId"
+              [class]="companyId ? 'bg-disabledBackground cursor-not-allowed text-dark' : 'bg-white text-lightest'"
+              [label]="'profile.businessForm.companyName' | translate" [type]="'text'"></app-input>
             <!-- <app-input
               [name]="'position'"
               formControlName="position"
               [label]="'profile.businessForm.position' | translate"
               [type]="'text'"
             /> -->
-            <app-input
-              [name]="'address'"
-              formControlName="address"
-              [label]="'profile.businessForm.address' | translate"
-              [type]="'text'"
-            >
+            <app-input [name]="'address'" formControlName="address"
+              [class]="disabled ? 'bg-disabledBackground cursor-not-allowed text-dark' : ''"
+              [label]="'profile.businessForm.address' | translate" [type]="'text'">
             </app-input>
             <div class="flex flex-row gap-4">
-              <app-input
-                class="flex-1"
-                [name]="'zipcode'"
-                formControlName="zipcode"
-                [label]="'profile.businessForm.zip' | translate"
-                [type]="'text'"
-              ></app-input>
-              <app-input
-                class="flex-1"
-                [name]="'city'"
-                formControlName="city"
-                [label]="'profile.businessForm.city' | translate"
-                [type]="'text'"
-              ></app-input>
+              <app-input class="flex-1" [name]="'zipcode'"
+                [class]="disabled ? 'bg-disabledBackground cursor-not-allowed text-dark' : ''" formControlName="zipcode"
+                [label]="'profile.businessForm.zip' | translate" [type]="'text'"></app-input>
+              <app-input class="flex-1" [class]="disabled ? 'bg-disabledBackground cursor-not-allowed text-dark' : ''"
+                [name]="'city'" formControlName="city" [label]="'profile.businessForm.city' | translate"
+                [type]="'text'"></app-input>
             </div>
             <p-floatLabel>
-              <p-dropdown
-                [options]="countries"
-                formControlName="country"
-                scrollHeight="250px"
-                [filter]="true"
-                [showClear]="false"
-                [placeholder]="'profile.businessForm.country' | translate"
-                optionLabel="name"
-              />
+              <p-dropdown [options]="countries" formControlName="country" [disabled]="disabled"
+                [ngClass]="{ 'custom-disabled-dropdown': disabled, 'p-disabled': disabled }" scrollHeight="250px"
+                [filter]="true" [showClear]="false" [placeholder]="'profile.businessForm.country' | translate"
+                optionLabel="name" />
               <label for="float-label">{{ 'profile.businessForm.country' | translate }}</label>
             </p-floatLabel>
             <!-- Error message for validation -->
-            <div
-              *ngIf="
+            <div *ngIf="
                 businessForm.get('country')?.invalid &&
                 (businessForm.get('country')?.touched || businessForm.get('country')?.dirty)
-              "
-              class="error-message"
-            >
+              " class="error-message">
               {{ 'formErrors.required' | translate }}
             </div>
-            <app-input
-              [name]="'phoneNumber'"
-              formControlName="phoneNumber"
-              [label]="'profile.form.phone' | translate"
-              [type]="'number'"
-            >
+            <app-input [name]="'phoneNumber'"
+              [class]="disabled ? 'bg-disabledBackground cursor-not-allowed text-dark' : ''"
+              formControlName="phoneNumber" [label]="'profile.form.phone' | translate" [type]="'number'">
               <!-- <div class="absolute inset-y-0 flex items-center">
                 <select
                   formControlName="countryCode"
@@ -173,89 +179,46 @@
                 </select>
               </div> -->
             </app-input>
-            <app-input
-              [name]="'email'"
-              formControlName="email"
-              [label]="'auth.signup.form.email' | translate"
-              [type]="'text'"
-            />
-            <app-input
-              [name]="'websiteUrl'"
-              formControlName="websiteUrl"
-              [label]="'profile.businessForm.website' | translate"
-              [type]="'text'"
-            ></app-input>
-            <app-input
-              class="w-full"
-              [name]="'description'"
-              formControlName="description"
-              [label]="'setting.account.companyDescription' | translate"
-              [type]="'textarea'"
-              [rows]="8"
-            />
+            <app-input [name]="'email'" formControlName="email"
+              [class]="disabled ? 'bg-disabledBackground cursor-not-allowed text-dark' : ''"
+              [label]="'auth.signup.form.email' | translate" [type]="'text'" />
+            <app-input [name]="'websiteUrl'" formControlName="websiteUrl"
+              [class]="disabled ? 'bg-disabledBackground cursor-not-allowed text-dark' : ''"
+              [label]="'profile.businessForm.website' | translate" [type]="'text'"></app-input>
+            <app-input class="w-full" [name]="'description'" formControlName="description"
+              [label]="'setting.account.companyDescription' | translate" [type]="'textarea'" [rows]="8" />
             @if(companyId){
-               <p-floatLabel>
-              <p-multiSelect
-                [options]="industries"
-                formControlName="industry"
-                [maxSelectedLabels]="1000"
-                [filter]="true"
-                optionLabel="title"
-                (onChange)="onChangeIndustries($event)"
-                display="chip"
-              />
+            <p-floatLabel>
+              <p-multiSelect [options]="industries" formControlName="industry" [maxSelectedLabels]="1000"
+                [filter]="true" optionLabel="title" (onChange)="onChangeIndustries($event)" display="chip"
+                [disabled]="disabled" [ngClass]="{ 'custom-disabled-dropdown': disabled, 'p-disabled': disabled }" />
               <label for="float-label">{{ 'profile.businessForm.industory' | translate }}</label>
             </p-floatLabel>
             <p-floatLabel>
-              <p-multiSelect
-                [options]="categories"
-                formControlName="category"
-                [maxSelectedLabels]="1000"
-                [filter]="true"
-                optionLabel="name"
-                (onChange)="onChangeCategories($event)"
-                display="chip"
-              />
+              <p-multiSelect [options]="categories" formControlName="category" [maxSelectedLabels]="1000"
+                [filter]="true" optionLabel="name" (onChange)="onChangeCategories($event)" display="chip"
+                [disabled]="disabled" [ngClass]="{ 'custom-disabled-dropdown': disabled, 'p-disabled': disabled }" />
               <label for="float-label">{{ 'profile.businessForm.category' | translate }}</label>
             </p-floatLabel>
             <p-floatLabel>
-              <p-dropdown
-                [options]="investmentStages"
-                formControlName="investmentStage"
-                scrollHeight="250px"
-                [filter]="true"
-                [showClear]="false"
-                placeholder="{{ 'profile.businessForm.investmentStage' | translate }}"
-                optionLabel="label"
-                optionValue="value"
-              />
+              <p-dropdown [options]="investmentStages" formControlName="investmentStage" scrollHeight="250px"
+                [filter]="true" [showClear]="false"
+                placeholder="{{ 'profile.businessForm.investmentStage' | translate }}" optionLabel="label"
+                optionValue="value" />
               <label>{{ 'profile.businessForm.investmentStage' | translate }}</label>
             </p-floatLabel>
             <p-floatLabel>
-              <p-dropdown
-                [options]="investmentSizes"
-                formControlName="investmentSize"
-                scrollHeight="250px"
-                [filter]="true"
-                [showClear]="false"
-                [placeholder]="'profile.businessForm.investmentSize' | translate"
-                optionLabel="label"
-                optionValue="value"
-              />
+              <p-dropdown [options]="investmentSizes" formControlName="investmentSize" scrollHeight="250px"
+                [filter]="true" [showClear]="false" [placeholder]="'profile.businessForm.investmentSize' | translate"
+                optionLabel="label" optionValue="value" />
 
               <label for="float-label">{{ 'profile.businessForm.investmentSize' | translate }}</label>
             </p-floatLabel>
             <p-floatLabel>
-              <p-dropdown
-                [options]="investmentPreferences"
-                formControlName="investmentPreference"
-                scrollHeight="250px"
-                [filter]="true"
-                [showClear]="false"
-                [placeholder]="'profile.businessForm.investmentPreference' | translate"
-                optionLabel="label"
-                optionValue="value"
-              />
+              <p-dropdown [options]="investmentPreferences" formControlName="investmentPreference" scrollHeight="250px"
+                [filter]="true" [showClear]="false"
+                [placeholder]="'profile.businessForm.investmentPreference' | translate" optionLabel="label"
+                optionValue="value" />
               <label for="float-label">{{ 'profile.businessForm.investmentPreference' | translate }}</label>
             </p-floatLabel>
             }
@@ -279,28 +242,23 @@
         </div>
       </app-card>
       <div class="mt-4 flex flex-row items-center justify-end gap-2 text-right align-middle">
-        <app-button
-          [text]="'common.back' | translate"
-          [url]="'/settings/account'"
-          [dataCy]="'canel-button'"
-          [class]="'font-semibold text-primary btn-primary bg-white/0'"
-        />
+        <app-button [text]="'common.back' | translate" (click)="onBackClick()" [dataCy]="'canel-button'"
+          [class]="'font-semibold text-primary btn-primary bg-white/0'" />
         @if(isSubmitBtnVisible){
-          <app-button
-          [text]="submitBtnTxt"
-          [type]="'submit'"
-          [dataCy]="'signup-button'"
-          [class]="'px-5 py-2 font-semibold btn-primary'"
-        />
+        <app-button [text]="submitBtnTxt" [type]="'submit'" [dataCy]="'signup-button'"
+          [class]="'px-5 py-2 font-semibold btn-primary'" />
         }
       </div>
     </form>
   </div>
 </div>
 <!-- Image cropper dialog component -->
-<app-image-cropper
-  [visible]="isCropperVisible"
-  [imageChangedEvent]="imageChangedEvent"
+<app-image-cropper [visible]="isCropperVisible" [imageChangedEvent]="imageChangedEvent"
   (croppedFile)="handleCroppedFile($event.file, $event.base64Image)"
-  (closeModal)="isCropperVisible = false"
-></app-image-cropper>
+  (closeModal)="isCropperVisible = false"></app-image-cropper>
+
+<!-- Unsaved changes confirmation dialog -->
+
+<app-confirm-dialog *ngIf="showUnsavedChangesDialog" [title]="'unsavedChanges.title' | translate"
+  [message]="'unsavedChanges.message' | translate" [isVisible]="showUnsavedChangesDialog"
+  (onConfirm)="onUnsavedChangesConfirm()" (onCancel)="onUnsavedChangesDiscard()"></app-confirm-dialog>

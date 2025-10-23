@@ -215,6 +215,21 @@ namespace UserManagement.Application.Common.Mapping
                 .ForMember(des => des.Status, opt => opt.MapFrom(src => src.Status))
                 .ReverseMap();
 
+
+            CreateMap<Models.Join.CompanyJoinRequestDto, UserManagement.Domain.Entities.CompanyJoinRequest>()
+                .ForMember(des => des.CompanyId, opt => opt.MapFrom(src => src.CompanyId))
+                .ForMember(des => des.RequestUserId, opt => opt.MapFrom(src => src.RequestUserId))
+                .ForMember(des => des.CreatedOn, opt => opt.MapFrom(src => src.CreatedOn))
+                .ForMember(des => des.Status, opt => opt.MapFrom(src => src.Status))
+                .ReverseMap();
+
+            CreateMap<UserManagement.Domain.Entities.CompanyJoinRequest, Models.Join.CompanyJoinRequestDto>()
+                .ForMember(des => des.CompanyId, opt => opt.MapFrom(src => src.CompanyId))
+                .ForMember(des => des.RequestUserId, opt => opt.MapFrom(src => src.RequestUserId))
+                .ForMember(des => des.CreatedOn, opt => opt.MapFrom(src => src.CreatedOn))
+                .ForMember(des => des.Status, opt => opt.MapFrom(src => src.Status))
+                .ReverseMap();
+
             CreateMap<AssociatedUserDto, UserManagement.Domain.Entities.AssociatedUser>()
                 .ForMember(des => des.CompanyId, opt => opt.MapFrom(src => src.CompanyId))
                 .ForMember(des => des.CreatedBy, opt => opt.MapFrom(src => src.CreatedBy))

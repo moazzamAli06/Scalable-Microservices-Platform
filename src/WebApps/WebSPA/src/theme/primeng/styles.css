@@ -44,6 +44,25 @@
 .p-dropdown-filter {
   @apply rounded-xl;
 }
+/* Target the entire dropdown root when disabled */
+.p-disabled.p-dropdown,
+.custom-disabled-dropdown.p-dropdown {
+  @apply bg-disabledBackground text-dark cursor-not-allowed;
+  pointer-events: none; /* Ensures no interaction */
+}
+
+/* Ensure label inside float-label also inherits text color */
+.p-disabled.p-dropdown ~ label,
+.custom-disabled-dropdown.p-dropdown ~ label {
+  @apply text-dark opacity-70;
+}
+
+/* Optional: Ensure placeholder and input text are styled */
+.p-disabled .p-dropdown-label,
+.p-disabled .p-inputtext,
+.custom-disabled-dropdown .p-inputtext {
+  @apply text-dark;
+}
 
 .p-checkbox .p-checkbox-box.p-highlight {
   @apply bg-primary;

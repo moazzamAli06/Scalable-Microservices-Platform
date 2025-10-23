@@ -198,8 +198,8 @@ namespace UserManagement.Infrastructure.Services
                     .Include(x => x.AssociatedUsers)
                     .Include(x => x.CompanyCategories)
                     .Include(x => x.ClaimRequests)
-				.FirstOrDefaultAsync(x => x.Id == id && x.AssociatedUsers.Any(x => x.IsDeleted == false));
-				if (company == null)
+                .FirstOrDefaultAsync(x => x.Id == id && x.AssociatedUsers.Any(x => x.IsDeleted == false));
+                if (company == null)
                 {
                     _logger.LogWarning($"Company with ID {id} not found");
                     throw new ApiException(ResponseMessages.ErrorCompanyNotFound, 404);
@@ -281,7 +281,7 @@ namespace UserManagement.Infrastructure.Services
                     .Include(x => x.CompanyIndustries)
                     .ThenInclude(x => x.CompanyServices)
                     .Include(x => x.AssociatedUsers)
-                    .Where(x =>  x.AssociatedUsers.Any(u => u.UserId == userId && !u.IsDeleted)).OrderBy(x => x.CreatedOn);
+                    .Where(x => x.AssociatedUsers.Any(u => u.UserId == userId && !u.IsDeleted)).OrderBy(x => x.CreatedOn);
 
                 // Execute queries sequentially
                 var totalRecordsCount = await query.CountAsync();
@@ -523,6 +523,7 @@ namespace UserManagement.Infrastructure.Services
                 await transaction.CommitAsync();
 
                 var result = _mapper.Map<CompanyResponse>(company);
+
                 return new ApiResponse<CompanyResponse>(true, ResponseMessages.CompanyUpdatedSuccessfully, result);
             }
             catch (ApiException)
