@@ -33,6 +33,7 @@ namespace UserManagement.Domain.Entities
         public virtual ICollection<CompanyCategory> CompanyCategories { get; set; }
         public virtual ICollection<CompanyClaimRequest> ClaimRequests { get; set; }
         public virtual ICollection<CompanyFavourite> CompanyFavourites { get; set; }
+        public virtual ICollection<CompanyJoinRequest> JoinRequests { get; set; }
     }
 
     public enum CompanyType
