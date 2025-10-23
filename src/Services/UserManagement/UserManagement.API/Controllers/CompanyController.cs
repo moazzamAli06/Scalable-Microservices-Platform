@@ -122,7 +122,7 @@ namespace UserManagement.API.Controllers
                 return Ok(new ApiResponse<CompanyResponse>(true, "CVR verified. Company already exists.", existingCompany.Data));
             }
 
-            return Ok(new ApiResponse<CompanyResponse>(true, "CVR verified. Company does not exist and can be created.", cvrCompany));
+            return Ok(new ApiResponse<CompanyResponse>(true, "Company does not exist and can be created.", cvrCompany));
         }
 
         [HttpGet]
