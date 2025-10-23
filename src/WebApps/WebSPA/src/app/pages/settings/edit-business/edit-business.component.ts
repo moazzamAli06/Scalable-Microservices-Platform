@@ -629,8 +629,8 @@ export class EditBusinessComponent implements OnInit, OnDestroy, CanDeactivateGu
     !isCompanyOpenToClaim
   ) {
     this.submitBtnTxt = this.translate.instant('Join');
-    this.businessForm.disable();
     this.disabled = true;
+    this.businessForm.disable();
     return;
   }
 

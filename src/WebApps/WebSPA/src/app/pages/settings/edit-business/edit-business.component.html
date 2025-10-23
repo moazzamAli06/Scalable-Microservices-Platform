@@ -1,14 +1,3 @@
-<!-- <div class="mt-5 flex items-center gap-10 text-lg">
-  <a class="text-black/50" [routerLink]="'/settings/edit-profile'">Personal information</a>
-  <span class="active">Business company</span>
-  @if(holdingCompanyId){
-  <a
-    class="text-black/50"
-    [routerLink]="holdingCompanyId ? ['/settings/edit-holding', holdingCompanyId] : ['/settings/add-holding']"
-    >Holding company</a
-  >
-  }
-</div> -->
 <div class="grid grid-cols-12 gap-3 md:grid-cols-12 lg:grid-cols-12">
   <div class="col-span-12 w-auto py-4 md:col-span-4 md:w-72 lg:col-span-3">
     <div class="relative bg-slate-100 py-6">
@@ -18,7 +7,6 @@
         class="mx-auto mb-5 h-40 w-40 rounded-full border-2 border-black/30 object-contain"
       />
       <div class="mt-2 text-center text-base">
-        <!-- @if(companyId){ -->
         <button (click)="openImageCropper()" class="me-2 items-center space-x-2 rounded-lg bg-white p-2 shadow-sm">
           <svg
             xmlns="http://www.w3.org/2000/svg"
@@ -35,6 +23,7 @@
             />
           </svg>
         </button>
+
         @if(companyProfileImage || base64Image){
         <button (click)="removeProfileImage()" class="me-2 items-center space-x-2 rounded-lg bg-white p-2 shadow-sm">
           <svg
@@ -56,10 +45,12 @@
       </div>
     </div>
   </div>
+
   <div class="col-span-12 p-4 md:col-span-8 lg:col-span-9">
     <form [formGroup]="businessForm" (ngSubmit)="onSubmit()">
       <app-card [class]="'h-full text-sm bg-slate-100'">
         <div class="grid grid-cols-1 sm:gap-6 lg:grid-cols-2">
+          <!-- CVR -->
           <div class="flex w-full flex-col text-left lg:w-4/5">
             <h6 class="mb-2 text-md font-semibold text-primary">{{ 'profile.businessForm.enterCVR' | translate }}</h6>
             <app-search-bar
@@ -71,13 +62,12 @@
               [maxlength]="8"
               (searchInput)="onSearchInput($event)"
             />
-            <!-- Error message for CVR validation -->
             <div
               *ngIf="
                 businessForm.get('cvr')?.hasError('pattern') &&
                 (businessForm.get('cvr')?.touched || businessForm.get('cvr')?.dirty)
               "
-              class="error-message"
+              class="error -message"
             >
               {{ 'formErrors.cvrMaxLength' | translate }}
             </div>
@@ -91,62 +81,66 @@
               {{ 'formErrors.required' | translate }}
             </div>
           </div>
+
+          <!-- FORM FIELDS -->
           <div class="flex w-full flex-col gap-4 text-left">
+            <!-- Company Name -->
             <app-input
               [name]="'name'"
               formControlName="name"
+              [ngClass]="{ 'custom-disabled-input': !!companyId }"
               [disabled]="!!companyId"
-              [class]="companyId ? 'bg-disabledBackground cursor-not-allowed text-dark' : 'bg-white text-lightest'"
               [label]="'profile.businessForm.companyName' | translate"
               [type]="'text'"
             ></app-input>
-            <!-- <app-input
-              [name]="'position'"
-              formControlName="position"
-              [label]="'profile.businessForm.position' | translate"
-              [type]="'text'"
-            /> -->
+
+            <!-- Address -->
             <app-input
               [name]="'address'"
               formControlName="address"
-              [class]="disabled ? 'bg-disabledBackground cursor-not-allowed text-dark' : ''"
+              [ngClass]="{ 'custom-disabled-input': disabled }"
+              [disabled]="disabled"
               [label]="'profile.businessForm.address' | translate"
               [type]="'text'"
-            >
-            </app-input>
+            ></app-input>
+
+            <!-- Zip & City -->
             <div class="flex flex-row gap-4">
               <app-input
                 class="flex-1"
                 [name]="'zipcode'"
-                [class]="disabled ? 'bg-disabledBackground cursor-not-allowed text-dark' : ''"
                 formControlName="zipcode"
+                [ngClass]="{ 'custom-disabled-input': disabled }"
+                [disabled]="disabled"
                 [label]="'profile.businessForm.zip' | translate"
                 [type]="'text'"
               ></app-input>
               <app-input
                 class="flex-1"
-                [class]="disabled ? 'bg-disabledBackground cursor-not-allowed text-dark' : ''"
                 [name]="'city'"
                 formControlName="city"
+                [ngClass]="{ 'custom-disabled-input': disabled }"
+                [disabled]="disabled"
                 [label]="'profile.businessForm.city' | translate"
                 [type]="'text'"
               ></app-input>
             </div>
+
+            <!-- Country -->
             <p-floatLabel>
               <p-dropdown
                 [options]="countries"
                 formControlName="country"
                 [disabled]="disabled"
-                [ngClass]="{ 'custom-disabled-dropdown': disabled, 'p-disabled': disabled }"
+                [ngClass]="{ 'custom-disabled-dropdown': disabled }"
                 scrollHeight="250px"
                 [filter]="true"
                 [showClear]="false"
                 [placeholder]="'profile.businessForm.country' | translate"
                 optionLabel="name"
               />
-              <label for="float-label">{{ 'profile.businessForm.country' | translate }}</label>
+              <label>{{ 'profile.businessForm.country' | translate }}</label>
             </p-floatLabel>
-            <!-- Error message for validation -->
             <div
               *ngIf="
                 businessForm.get('country')?.invalid &&
@@ -156,52 +150,52 @@
             >
               {{ 'formErrors.required' | translate }}
             </div>
+
+            <!-- Phone -->
             <app-input
               [name]="'phoneNumber'"
-              [class]="disabled ? 'bg-disabledBackground cursor-not-allowed text-dark' : ''"
               formControlName="phoneNumber"
+              [ngClass]="{ 'custom-disabled-input': disabled }"
+              [disabled]="disabled"
               [label]="'profile.form.phone' | translate"
               [type]="'number'"
-            >
-              <!-- <div class="absolute inset-y-0 flex items-center">
-                <select
-                  formControlName="countryCode"
-                  class="light h-full rounded-lg rounded-r-none border-0 bg-primary text-light outline-none focus:border-none focus:outline-none focus:ring-0 active:border-none active:outline-none active:ring-0"
-                >
-                  <option value="+45">+45</option>
-                  <option value="+92">+92</option>
-                  <option value="+46">+46</option>
-                  <option value="+47">+47</option>
-                  <option value="+358">+358</option>
-                  <option value="+354">+354</option>
-                  <option value="+298">+298</option>
-                  <option value="+299">+299</option>
-                </select>
-              </div> -->
-            </app-input>
+            ></app-input>
+
+            <!-- Email -->
             <app-input
               [name]="'email'"
               formControlName="email"
-              [class]="disabled ? 'bg-disabledBackground cursor-not-allowed text-dark' : ''"
+              [ngClass]="{ 'custom-disabled-input': disabled }"
+              [disabled]="disabled"
               [label]="'auth.signup.form.email' | translate"
               [type]="'text'"
-            />
+            ></app-input>
+
+            <!-- Website -->
             <app-input
               [name]="'websiteUrl'"
               formControlName="websiteUrl"
-              [class]="disabled ? 'bg-disabledBackground cursor-not-allowed text-dark' : ''"
+              [ngClass]="{ 'custom-disabled-input': disabled }"
+              [disabled]="disabled"
               [label]="'profile.businessForm.website' | translate"
               [type]="'text'"
             ></app-input>
+
+            <!-- Description -->
             <app-input
               class="w-full"
               [name]="'description'"
               formControlName="description"
+              [ngClass]="{ 'custom-disabled-input': disabled }"
+              [disabled]="disabled"
               [label]="'setting.account.companyDescription' | translate"
               [type]="'textarea'"
               [rows]="8"
-            />
+            ></app-input>
+
+            <!-- CONDITIONAL FIELDS -->
             @if(companyId){
+            <!-- Industry -->
             <p-floatLabel>
               <p-multiSelect
                 [options]="industries"
@@ -211,11 +205,13 @@
                 optionLabel="title"
                 (onChange)="onChangeIndustries($event)"
                 display="chip"
-                [disabled]="disabled"
-                [ngClass]="{ 'custom-disabled-dropdown': disabled, 'p-disabled': disabled }"
+                 [disabled]="disabled"
+                [ngClass]="{ 'custom-disabled-dropdown': disabled }"
               />
               <label for="float-label">{{ 'profile.businessForm.industory' | translate }}</label>
             </p-floatLabel>
+
+            <!-- Category -->
             <p-floatLabel>
               <p-multiSelect
                 [options]="categories"
@@ -225,11 +221,13 @@
                 optionLabel="name"
                 (onChange)="onChangeCategories($event)"
                 display="chip"
-                [disabled]="disabled"
-                [ngClass]="{ 'custom-disabled-dropdown': disabled, 'p-disabled': disabled }"
+                 [disabled]="disabled"
+                [ngClass]="{ 'custom-disabled-dropdown': disabled }"
               />
               <label for="float-label">{{ 'profile.businessForm.category' | translate }}</label>
             </p-floatLabel>
+
+            <!-- Investment Stage -->
             <p-floatLabel>
               <p-dropdown
                 [options]="investmentStages"
@@ -240,9 +238,13 @@
                 placeholder="{{ 'profile.businessForm.investmentStage' | translate }}"
                 optionLabel="label"
                 optionValue="value"
+                 [disabled]="disabled"
+                [ngClass]="{ 'custom-disabled-dropdown': disabled }"
               />
               <label>{{ 'profile.businessForm.investmentStage' | translate }}</label>
             </p-floatLabel>
+
+            <!-- Investment Size -->
             <p-floatLabel>
               <p-dropdown
                 [options]="investmentSizes"
@@ -253,10 +255,13 @@
                 [placeholder]="'profile.businessForm.investmentSize' | translate"
                 optionLabel="label"
                 optionValue="value"
+                 [disabled]="disabled"
+                [ngClass]="{ 'custom-disabled-dropdown': disabled }"
               />
-
               <label for="float-label">{{ 'profile.businessForm.investmentSize' | translate }}</label>
             </p-floatLabel>
+
+            <!-- Investment Preference -->
             <p-floatLabel>
               <p-dropdown
                 [options]="investmentPreferences"
@@ -267,29 +272,17 @@
                 [placeholder]="'profile.businessForm.investmentPreference' | translate"
                 optionLabel="label"
                 optionValue="value"
+                 [disabled]="disabled"
+                [ngClass]="{ 'custom-disabled-dropdown': disabled }"
               />
               <label for="float-label">{{ 'profile.businessForm.investmentPreference' | translate }}</label>
             </p-floatLabel>
             }
-            <!-- @if(showServices){
-            <p-floatLabel>
-              <p-multiSelect
-                [options]="services"
-                formControlName="services"
-                [(ngModel)]="selectedServices"
-                scrollHeight="250px"
-                [group]="true"
-                [maxSelectedLabels]="1000"
-                display="chip"
-                [filter]="true"
-                optionLabel="title"
-              />
-              <label for="float-label">{{ 'profile.businessForm.services' | translate }}</label>
-            </p-floatLabel>
-            } -->
           </div>
         </div>
       </app-card>
+
+      <!-- Buttons -->
       <div class="mt-4 flex flex-row items-center justify-end gap-2 text-right align-middle">
         <app-button
           [text]="'common.back' | translate"
@@ -309,7 +302,8 @@
     </form>
   </div>
 </div>
-<!-- Image cropper dialog component -->
+
+<!-- Image Cropper -->
 <app-image-cropper
   [visible]="isCropperVisible"
   [imageChangedEvent]="imageChangedEvent"
@@ -317,8 +311,7 @@
   (closeModal)="isCropperVisible = false"
 ></app-image-cropper>
 
-<!-- Unsaved changes confirmation dialog -->
-
+<!-- Unsaved Changes Dialog -->
 <app-confirm-dialog
   *ngIf="showUnsavedChangesDialog"
   [title]="'unsavedChanges.title' | translate"
