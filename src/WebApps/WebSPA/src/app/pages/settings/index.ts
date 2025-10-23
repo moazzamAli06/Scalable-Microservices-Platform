@@ -21,6 +21,7 @@ export const routes: Routes = [
     path: 'edit-profile',
     title: 'Edit Profile',
     loadComponent: async () => (await import('./edit-profile/edit-profile.component')).EditProfileComponent,
+    canDeactivate: [CanDeactivateGuard],
   },
   {
     path: 'edit-business/:id',
@@ -48,10 +49,5 @@ export const routes: Routes = [
     path: 'network',
     title: 'Network',
     loadComponent: async () => (await import('./network/network.component')).NetworkComponent,
-  },
-  {
-    path: 'company-detail',
-    title: 'Company Detail',
-    loadComponent: async () => (await import('./company-detail/company-detail.component')).CompanyDetailComponent,
   }
 ];

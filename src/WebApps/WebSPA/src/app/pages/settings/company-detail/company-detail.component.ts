@@ -1,12 +1,23 @@
 import { CommonModule } from '@angular/common';
+import { HttpErrorResponse } from '@angular/common/http';
 import { Component, OnDestroy, OnInit, inject } from '@angular/core';
 import { ActivatedRoute, RouterModule } from '@angular/router';
 import { CardComponent } from '@lib/components/shared/card/card.component';
 import { ConfirmDialogComponent } from '@lib/components/shared/confirm-dialog/confirm-dialog.component';
 import { countries } from '@lib/constants';
 import { AssociatedUser, Company, UserProfile } from '@lib/interfaces';
-import { AssociatedUserTypePipe, InvestmentPreferencePipe, InvestmentSizePipe, InvestmentStagePipe } from '@lib/pipes/associated-user-type.pipe';
-import { CompanyService, ErrorHandlerService, UserService } from '@lib/services';
+import { ApiResponse } from '@lib/interfaces/apiResponse';
+import {
+  AssociatedUserTypePipe,
+  InvestmentPreferencePipe,
+  InvestmentSizePipe,
+  InvestmentStagePipe,
+} from '@lib/pipes/associated-user-type.pipe';
+import {
+  CompanyService,
+  ErrorHandlerService,
+  UserService,
+} from '@lib/services';
 import { common, storage } from '@lib/utils';
 import { TranslateModule } from '@ngx-translate/core';
 import { Subject, takeUntil } from 'rxjs';
@@ -41,37 +52,44 @@ export class CompanyDetailComponent implements OnInit, OnDestroy {
     private _userService: UserService,
     private _companyService: CompanyService,
     private _notificationService: ErrorHandlerService,
-    private route: ActivatedRoute,
+    private route: ActivatedRoute
   ) {}
 
   ngOnInit(): void {
     this._currentUserProfile = storage.getUserInfo();
-    this.route.paramMap.subscribe(params => {
+    this.route.paramMap.subscribe((params) => {
       const companyId = params.get('id');
       if (companyId) {
         this.loadCompanyDetails(companyId, storage.getUserId());
       }
-      this._userService.user$.subscribe(user => {
+      this._userService.user$.subscribe((user) => {
         this._currentUserProfile = user;
       });
     });
   }
 
   loadCompanyDetails(companyId: string, userId: string): void {
-    this._companyService.getCompany(companyId, userId)
+    this._companyService
+      .getCompanyDetails(companyId)
       .pipe(takeUntil(this.destroy$))
       .subscribe({
-        next: response => {
+        next: (response: ApiResponse<Company>) => {
           if (response.success) {
             this.company = this.processCompany(response.data);
           }
         },
-        error: err => {
+        error: (err: HttpErrorResponse) => {
           console.error('Error fetching company details:', err);
+          let errorMessage = 'Failed to load company details';
+          if (err.status === 404) {
+            errorMessage = 'Company not found';
+          } else if (err.status === 500) {
+            errorMessage = 'Server error, please try again later';
+          }
           this._notificationService.showMessage({
             severity: 'error',
             summary: 'Error',
-            detail: 'Failed to load company details',
+            detail: errorMessage,
           });
         },
       });
@@ -90,7 +108,7 @@ export class CompanyDetailComponent implements OnInit, OnDestroy {
   }
 
   getCountryName(countryCode: string): string {
-    const country = countries.find(c => c.code === countryCode);
+    const country = countries.find((c) => c.code === countryCode);
     return country ? country.name : '';
   }
 
@@ -114,27 +132,38 @@ export class CompanyDetailComponent implements OnInit, OnDestroy {
   }
 
   leaveCompany(companyId: string): void {
-    this._companyService.RemoveUserAssociationInCompany(storage.getUserId(), companyId)
+    this._companyService
+      .RemoveUserAssociationInCompany(storage.getUserId(), companyId)
       .pipe(takeUntil(this.destroy$))
       .subscribe({
-        next: response => {
-          if (response.data) {
+        next: (response: ApiResponse<boolean>) => {
+          if (response.success) {
             this._notificationService.showMessage({
               severity: 'success',
               summary: 'Success',
-              detail: 'Successfully left the company',
+              detail:
+                response.message || 'Successfully left the company',
             });
-            this.company = null; // Clear company data or redirect as needed
+            this.company = null;
           }
         },
-        error: err => {
+        error: (err: HttpErrorResponse) => {
           this._notificationService.showMessage({
             severity: 'error',
             summary: 'Error',
-            detail: 'Failed to leave company',
+            detail: err.error?.message || 'Failed to leave company',
           });
         },
       });
+  }
+
+  /** ✅ Fixed helper method — avoids JIT binding error **/
+  getCurrentUserType(): number | null {
+    if (!this.company || !this._currentUserProfile) return null;
+    const user = this.company.associatedUsers?.find(
+      (u) => u.userId === this._currentUserProfile?.id
+    );
+    return user ? user.associatedUserType : null;
   }
 
   ngOnDestroy(): void {

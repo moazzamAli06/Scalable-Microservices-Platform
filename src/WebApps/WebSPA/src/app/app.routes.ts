@@ -30,6 +30,11 @@ export const routes: Routes = [
     canMatch: [authGuard()],
   },
   {
+    path: 'ecosystem/company-detail/:id',
+    title: 'Company Detail',
+    loadComponent: async () => (await import('@pages/settings/company-detail/company-detail.component')).CompanyDetailComponent,
+  },
+  {
     path: 'welcome',
     title: 'Welcome',
     loadComponent: async () => (await import('@pages/welcome/welcome.component')).WelcomeComponent,
@@ -43,7 +48,7 @@ export const routes: Routes = [
   },
   {
     path: 'super-admin/broadcast',
-    title: 'Super Admin Broadcast',
+    title: 'Broadcast',
     loadComponent: async () => (await import('@pages/super-admin/broadcast/broadcast.component')).BroadcastComponent,
     canMatch: [authGuard()],
   },
@@ -51,6 +56,12 @@ export const routes: Routes = [
     path: 'super-admin/user',
     title: 'Super Admin User',
     loadComponent: async () => (await import('@pages/super-admin/user/user.component')).UserComponent,
+    canMatch: [authGuard()],
+  },
+  {
+    path: 'super-admin/requests',
+    title: 'Requests',
+    loadComponent: async () => (await import('@pages/super-admin/requests/requests.component')).RequestsComponent,
     canMatch: [authGuard()],
   },
   {

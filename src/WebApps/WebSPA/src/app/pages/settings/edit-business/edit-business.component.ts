@@ -1,26 +1,26 @@
 /* eslint-disable indent */
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { CommonModule } from '@angular/common';
-import { Component, OnDestroy, OnInit, HostListener } from '@angular/core';
+import { Component, HostListener, OnDestroy, OnInit } from '@angular/core';
 import { AbstractControl, FormBuilder, FormGroup, ReactiveFormsModule, ValidatorFn, Validators } from '@angular/forms';
 import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import { ButtonComponent } from '@lib/components/shared/button/button.component';
 import { CardComponent } from '@lib/components/shared/card/card.component';
+import { ConfirmDialogComponent } from '@lib/components/shared/confirm-dialog/confirm-dialog.component';
 import { ImgCropperComponent } from '@lib/components/shared/image-cropper/image-cropper.component';
 import { InputComponent } from '@lib/components/shared/input/input.component';
 import { SearchBarComponent } from '@lib/components/shared/search-bar/search-bar.component';
-import { ConfirmDialogComponent } from '@lib/components/shared/confirm-dialog/confirm-dialog.component';
 import { countries } from '@lib/constants';
+import { CanDeactivateGuard } from '@lib/guards';
 import { Category, Company, CompanyCategory, CompanyIndustry, Industry, Service } from '@lib/interfaces';
 import { ApiResponse } from '@lib/interfaces/apiResponse';
-import { CanDeactivateGuard } from '@lib/guards';
 import { CategoryService, CompanyService, ErrorHandlerService, UserService } from '@lib/services';
 import { storage } from '@lib/utils';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { DropdownModule } from 'primeng/dropdown';
 import { FloatLabelModule } from 'primeng/floatlabel';
 import { MultiSelectModule } from 'primeng/multiselect';
-import { debounceTime, distinctUntilChanged, forkJoin, of, Subject, switchMap, takeUntil, catchError } from 'rxjs';
+import { catchError, debounceTime, distinctUntilChanged, forkJoin, of, Subject, switchMap, takeUntil } from 'rxjs';
 
 // URL Validator without modifying input field
 export const formValidations = {
@@ -94,6 +94,7 @@ export class EditBusinessComponent implements OnInit, OnDestroy, CanDeactivateGu
   submitBtnTxt: string = this.translate.instant('Save');
   cvr: string = '';
   isCvrTxtDisable: boolean = false;
+  disabled: boolean = false;
   private destroy$ = new Subject<void>();
   private searchSubject = new Subject<string>();
   search = '';
@@ -222,7 +223,6 @@ export class EditBusinessComponent implements OnInit, OnDestroy, CanDeactivateGu
   onSubmit(): void {
     if (this.businessForm.invalid) {
       this.businessForm.markAllAsTouched();
-      console.log('EditBusinessComponent: Form Errors:', this.businessForm.errors, 'Form Values:', this.businessForm.getRawValue());
       return;
     }
 
@@ -474,7 +474,6 @@ export class EditBusinessComponent implements OnInit, OnDestroy, CanDeactivateGu
 
   private initializeComponent(): void {
     this.companyId = this.route.snapshot.paramMap.get('id') ?? '';
-    console.log('EditBusinessComponent: Company ID:', this.companyId, 'Name Disabled:', this.businessForm.get('name')?.disabled);
     if (this.companyId) {
       this.businessForm.get('name')?.disable({ emitEvent: false });
       this.businessForm.get('cvrNumber')?.disable({ emitEvent: false });
@@ -617,21 +616,23 @@ export class EditBusinessComponent implements OnInit, OnDestroy, CanDeactivateGu
     ) {
       this.submitBtnTxt = this.translate.instant('Claim');
       this.businessForm.disable();
+      this.disabled = true;
       return;
     }
 
-    // --- JOIN ---
-    if (
-      isCompanyAlreadyExist &&
-      !isCompanyAlreadyClaimedByUser &&
-      !isAssociated &&
-      !isAdmin &&
-      !isCompanyOpenToClaim
-    ) {
-      this.submitBtnTxt = this.translate.instant('Join');
-      this.businessForm.disable();
-      return;
-    }
+  // --- JOIN ---
+  if (
+    isCompanyAlreadyExist &&
+    !isCompanyAlreadyClaimedByUser &&
+    !isAssociated &&
+    !isAdmin &&
+    !isCompanyOpenToClaim
+  ) {
+    this.submitBtnTxt = this.translate.instant('Join');
+    this.businessForm.disable();
+    this.disabled = true;
+    return;
+  }
 
 
 
