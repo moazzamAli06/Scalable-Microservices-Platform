@@ -12,7 +12,7 @@
 </div>
 }@else { @if(userProfiles.length > 0){
   <div class="font-semibold text-primary col-span-12 text-lg mb-4">
-    Our recommendations
+    {{ 'dashboard.communicationCenter.ourRecommendation' | translate }}
   </div>
 <div class="user-profile-section mb-5 grid grid-cols-12 gap-4 md:grid-cols-2">
   @for (user of userProfiles; track $index) {
