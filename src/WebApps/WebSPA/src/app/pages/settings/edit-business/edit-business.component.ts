@@ -223,7 +223,6 @@ export class EditBusinessComponent implements OnInit, OnDestroy, CanDeactivateGu
   onSubmit(): void {
     if (this.businessForm.invalid) {
       this.businessForm.markAllAsTouched();
-      console.log('EditBusinessComponent: Form Errors:', this.businessForm.errors, 'Form Values:', this.businessForm.getRawValue());
       return;
     }
 
@@ -617,7 +616,7 @@ export class EditBusinessComponent implements OnInit, OnDestroy, CanDeactivateGu
     ) {
       this.submitBtnTxt = this.translate.instant('Claim');
       this.businessForm.disable();
-    this.disabled = true;
+      this.disabled = true;
       return;
     }
 
@@ -631,6 +630,7 @@ export class EditBusinessComponent implements OnInit, OnDestroy, CanDeactivateGu
   ) {
     this.submitBtnTxt = this.translate.instant('Join');
     this.businessForm.disable();
+    this.disabled = true;
     return;
   }
 

@@ -136,16 +136,15 @@
               <p-dropdown
                 [options]="countries"
                 formControlName="country"
-                [class]="disabled ? 'bg-disabledBackground cursor-not-allowed text-dark' : ''"
+                [disabled]="disabled"
+                [ngClass]="{ 'custom-disabled-dropdown': disabled, 'p-disabled': disabled }"
                 scrollHeight="250px"
                 [filter]="true"
                 [showClear]="false"
                 [placeholder]="'profile.businessForm.country' | translate"
                 optionLabel="name"
               />
-              <label for="float-label"
-              [class]="disabled ? 'bg-disabledBackground cursor-not-allowed text-dark' : ''"
-              >{{ 'profile.businessForm.country' | translate }}</label>
+              <label for="float-label">{{ 'profile.businessForm.country' | translate }}</label>
             </p-floatLabel>
             <!-- Error message for validation -->
             <div
@@ -203,7 +202,7 @@
               [rows]="8"
             />
             @if(companyId){
-               <p-floatLabel>
+            <p-floatLabel>
               <p-multiSelect
                 [options]="industries"
                 formControlName="industry"
@@ -212,7 +211,8 @@
                 optionLabel="title"
                 (onChange)="onChangeIndustries($event)"
                 display="chip"
-                [class]="disabled ? 'bg-disabledBackground cursor-not-allowed text-dark' : ''"
+                [disabled]="disabled"
+                [ngClass]="{ 'custom-disabled-dropdown': disabled, 'p-disabled': disabled }"
               />
               <label for="float-label">{{ 'profile.businessForm.industory' | translate }}</label>
             </p-floatLabel>
@@ -225,6 +225,8 @@
                 optionLabel="name"
                 (onChange)="onChangeCategories($event)"
                 display="chip"
+                [disabled]="disabled"
+                [ngClass]="{ 'custom-disabled-dropdown': disabled, 'p-disabled': disabled }"
               />
               <label for="float-label">{{ 'profile.businessForm.category' | translate }}</label>
             </p-floatLabel>
@@ -291,13 +293,12 @@
       <div class="mt-4 flex flex-row items-center justify-end gap-2 text-right align-middle">
         <app-button
           [text]="'common.back' | translate"
-       
           (click)="onBackClick()"
           [dataCy]="'canel-button'"
           [class]="'font-semibold text-primary btn-primary bg-white/0'"
         />
         @if(isSubmitBtnVisible){
-          <app-button
+        <app-button
           [text]="submitBtnTxt"
           [type]="'submit'"
           [dataCy]="'signup-button'"
@@ -318,12 +319,11 @@
 
 <!-- Unsaved changes confirmation dialog -->
 
-
 <app-confirm-dialog
-              *ngIf="showUnsavedChangesDialog"
-              [title]="'unsavedChanges.title' | translate"
-              [message]="'unsavedChanges.message' | translate"
-              [isVisible]="showUnsavedChangesDialog"
-              (onConfirm)="onUnsavedChangesConfirm()"
-              (onCancel)="onUnsavedChangesDiscard()"
-            ></app-confirm-dialog>
+  *ngIf="showUnsavedChangesDialog"
+  [title]="'unsavedChanges.title' | translate"
+  [message]="'unsavedChanges.message' | translate"
+  [isVisible]="showUnsavedChangesDialog"
+  (onConfirm)="onUnsavedChangesConfirm()"
+  (onCancel)="onUnsavedChangesDiscard()"
+></app-confirm-dialog>
