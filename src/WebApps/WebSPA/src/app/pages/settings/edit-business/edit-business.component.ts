@@ -101,6 +101,7 @@ export class EditBusinessComponent implements OnInit, OnDestroy, CanDeactivateGu
   isSubmitBtnVisible = true;
   isLoading = false;
   file: File | null = null;
+  isCvrInvalid = false;
   showServices = false;
   isCropperVisible = false;
   imageChangedEvent: any = null;
@@ -122,6 +123,13 @@ export class EditBusinessComponent implements OnInit, OnDestroy, CanDeactivateGu
   isFormDirty = false;
   showUnsavedChangesDialog = false;
   pendingNavigation: any = null;
+
+  // Company status properties for template binding
+  isCompanyAlreadyExist = false;
+  isCompanyAlreadyClaimedByUser = false;
+  isAssociated = false;
+  isAdmin = false;
+  isCompanyOpenToClaim = false;
 
   constructor(
     private route: ActivatedRoute,
@@ -246,7 +254,7 @@ export class EditBusinessComponent implements OnInit, OnDestroy, CanDeactivateGu
         ? `https://${this.businessForm.getRawValue().websiteUrl}`
         : this.businessForm.getRawValue().websiteUrl,
     };
-    if(this.companyId && this.companyId !== "00000000-0000-0000-0000-000000000000") {
+    if (this.companyId && this.companyId !== "00000000-0000-0000-0000-000000000000") {
       formData.append('image', this.file, this.file?.name);
     }
     const successHandler = (response: any) => {
@@ -492,6 +500,9 @@ export class EditBusinessComponent implements OnInit, OnDestroy, CanDeactivateGu
           if (this.search && this.search.length === 8 && /^\d{8}$/.test(this.search)) {
             return this._companyService.getCompanyByCvrNumber(this.search).pipe(
               catchError((err: any) => {
+                if (err.status === 400) {
+                  this.isCvrInvalid = true;
+                }
                 this.handleSearchError(err);
                 return of(null); // Return null to continue the stream
               })
@@ -545,6 +556,20 @@ export class EditBusinessComponent implements OnInit, OnDestroy, CanDeactivateGu
       return;
     }
     const { data } = response;
+    // Update company status properties for template binding
+    this.isCompanyAlreadyExist = data.isCompanyAlreadyExist || false;
+    this.isCompanyAlreadyClaimedByUser = data.isCompanyAlreadyClaimedByUser || false;
+    this.isAssociated = data.isAssociated || false;
+    this.isAdmin = data.isAdmin || false;
+    this.isCompanyOpenToClaim = data.isCompanyOpenToClaim || false;
+
+    if(data.cvrNumber === "0"){
+      this.isCvrInvalid = true;
+      return;
+    }else{
+      this.isCvrInvalid = false;
+    }
+    
     const patchData: any = {
       name: data.name && data.name.trim() ? data.name : this.businessForm.get('name')?.value,
       email: data.email || '',
@@ -620,19 +645,19 @@ export class EditBusinessComponent implements OnInit, OnDestroy, CanDeactivateGu
       return;
     }
 
-  // --- JOIN ---
-  if (
-    isCompanyAlreadyExist &&
-    !isCompanyAlreadyClaimedByUser &&
-    !isAssociated &&
-    !isAdmin &&
-    !isCompanyOpenToClaim
-  ) {
-    this.submitBtnTxt = this.translate.instant('Join');
-    this.disabled = true;
-    this.businessForm.disable();
-    return;
-  }
+    // --- JOIN ---
+    if (
+      isCompanyAlreadyExist &&
+      !isCompanyAlreadyClaimedByUser &&
+      !isAssociated &&
+      !isAdmin &&
+      !isCompanyOpenToClaim
+    ) {
+      this.submitBtnTxt = this.translate.instant('Join');
+      this.businessForm.disable();
+      this.disabled = true;
+      return;
+    }
 
 
 

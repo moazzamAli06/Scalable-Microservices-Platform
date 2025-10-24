@@ -21,6 +21,7 @@ export const routes: Routes = [
     path: 'edit-profile',
     title: 'Edit Profile',
     loadComponent: async () => (await import('./edit-profile/edit-profile.component')).EditProfileComponent,
+    canDeactivate: [CanDeactivateGuard],
   },
   {
     path: 'edit-business/:id',
