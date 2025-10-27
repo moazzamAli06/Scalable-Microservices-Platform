@@ -1,7 +1,6 @@
 <h5 class="dull-bg font-semibold text-primary">{{ 'dashboard.user.community.community' | translate }}</h5>
 <div class="community-container p-3">
   <!-- Community Header -->
-
   <div class="community-header mb-2 flex flex-row-reverse text-primary">
     <a [routerLink]="'/settings/network'" class="flex items-center">
       <div class="mr-2 text-sm font-semibold">{{ 'dashboard.user.community.exploreAll' | translate }}</div>
@@ -40,7 +39,6 @@
   <!-- All and Unread Buttons with Gray Line -->
   <div class="relative pb-6">
     <div class="relative flex justify-between border-b border-[#8A8E95] border-opacity-50 py-2">
-      <!-- Premium Tab -->
       <button
         (click)="setTab(1)"
         [class.active-tab]="searchType === 1"
@@ -50,7 +48,6 @@
         {{ 'dashboard.user.community.myNetwork' | translate }}
       </button>
 
-      <!-- Freemium Tab -->
       <button
         (click)="setTab(0)"
         [class.active-tab]="searchType === 0"
@@ -70,36 +67,51 @@
 
   <div>
     @if(isLoading){
-    <p class="flex items-center justify-center text-center">
-      <span
-        class="spinner-border h-5 w-5 animate-spin rounded-full border-2 border-dashed border-[#204c93] border-t-transparent"
-      ></span>
-    </p>
-    } @if(users.length > 0) {
-    <cdk-virtual-scroll-viewport itemSize="85" class="viewport h-96" (scrolledIndexChange)="onScroll()">
-      <app-user-card
-        *cdkVirtualFor="let user of users"
-        [user]="user"
-        [searchType]="searchType"
-        (onAccept)="accept($event)"
-        (onReject)="reject($event)"
-        [isLoading]="btnLoadingState[user.id]"
-        (onConnect)="sendInvite($event)"
-      ></app-user-card>
-    </cdk-virtual-scroll-viewport>
-    } @if(users.length === 0 && !isLoading) {
-    <div class="flex h-96 flex-col items-center justify-center">
-      <p class="mb-2 flex items-center justify-center text-center text-sm">
-        {{ 'dashboard.user.community.thereIsNoOneInYour' | translate }} <br />
-        {{ 'dashboard.user.community.networkRightNow' | translate }}
+      <p class="flex items-center justify-center text-center">
+        <span
+          class="spinner-border h-5 w-5 animate-spin rounded-full border-2 border-dashed border-[#204c93] border-t-transparent"
+        ></span>
       </p>
-      <app-button
-        [class]="'py-2 px-4 font-semibold text-sm rounded-lg btn-primary'"
-        [url]="'/settings/network'"
-        [text]="'Find people'"
-        [dataCy]="'find-people-button'"
-      />
-    </div>
+    }
+
+    @if(users.length > 0) {
+      <cdk-virtual-scroll-viewport itemSize="85" class="viewport h-96" (scrolledIndexChange)="onScroll()">
+        <app-user-card
+          *cdkVirtualFor="let user of users"
+          [user]="user"
+          [searchType]="searchType"
+          (onAccept)="accept($event)"
+          (onReject)="reject($event)"
+          [isLoading]="btnLoadingState[user.id]"
+          (onConnect)="sendInvite($event)"
+        ></app-user-card>
+      </cdk-virtual-scroll-viewport>
+    }
+
+    @if(users.length === 0 && !isLoading) {
+      <!-- ==== CONDITIONAL EMPTY STATE ==== -->
+      @if (searchType === 1) {
+        <!-- My Network Tab: Full Message + Button to Switch to Other Tab -->
+        <div class="flex h-96 flex-col items-center justify-center">
+          <p class="mb-2 flex items-center justify-center text-center text-sm">
+            {{ 'dashboard.user.community.thereIsNoOneInYour' | translate }} <br />
+            {{ 'dashboard.user.community.networkRightNow' | translate }}
+          </p>
+          <app-button
+            [class]="'py-2 px-4 font-semibold text-sm rounded-lg btn-primary'"
+            (click)="goToOtherTab()"
+            [text]="'Find people'"
+            [dataCy]="'find-people-button'"
+          />
+        </div>
+      }
+      @else {
+        <div class="flex h-96 flex-col items-center justify-center">
+          <p class="mb-2 flex items-center justify-center text-center text-sm">
+            {{ 'dashboard.user.community.thereAreNoOneInCommunity' | translate }}
+          </p>
+        </div>
+      }
     }
   </div>
 </div>
