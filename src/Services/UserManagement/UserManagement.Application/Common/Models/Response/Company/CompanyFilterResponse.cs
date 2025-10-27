@@ -30,7 +30,9 @@ namespace UserManagement.Application.Common.Models.Response.Company
         public bool IsCompanyOpenToClaim { get; set; }
         public bool IsPublished { get; set; }
         public bool IsUserAssociated { get; set; }
+        public bool IsCompanyAlreadyExist { get; set; }
         public bool IsFavourite { get; set; }
+        public bool IsAdmin { get; set; }
         public DateTimeOffset? CreatedOn { get; set; }
         public UserManagement.Application.Common.Models.Company.InvestmentStage? InvestmentStage { get; set; }
         public UserManagement.Application.Common.Models.Company.InvestmentSize? InvestmentSize { get; set; }
