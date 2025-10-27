@@ -27,6 +27,7 @@
       </svg>
     </div>
   </div>
+
   <div class="flex flex-col">
     <!-- <div class="w-full lg:w-1/4">
       <app-filters
@@ -35,6 +36,7 @@
         (filterChange)="onFilterChange($event)"
       ></app-filters>
     </div> -->
+
     <div class="w-ful flex flex-col gap-5">
       <app-card class="rounded-lg bg-white sm:shadow-none">
         <div class="flex flex-row justify-between">
@@ -72,14 +74,15 @@
           </div>
         </div>
       </app-card>
+
       <app-card class="flex flex-wrap rounded-xl bg-white sm:shadow-none">
         @if(isLoading){
         <app-skeleton-loader type="card" for="network" class="w-full" [count]="itemsPerPage"></app-skeleton-loader>
-        }@else{ @if(totalItems > 0){
+        } @else { @if(totalItems > 0){
         <div class="w-full">
           <div class="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
             @for (item of networkRecords; track $index) {
-            <!-- Single Community -->
+            <!-- Single Community / Network Item -->
             <div class="rounded-lg bg-lightAccent p-3">
               <div class="flex flex-row items-center justify-between gap-2">
                 <div class="flex flex-row items-center gap-2">
@@ -99,13 +102,15 @@
                       </a>
                     </h6>
                     <p class="text-sm italic">
-                      {{ item.businessCompanyPosition }} @if(item.businessCompanyName){
+                      {{ item.businessCompanyPosition }}
+                      @if(item.businessCompanyName){
                       <span class="lowercase">at </span>
-                      <span>{{ item.businessCompanyName }}</span
-                      >}
+                      <span>{{ item.businessCompanyName }}</span>
+                      }
                     </p>
                   </div>
                 </div>
+
                 <div>
                   @if(networkType === searchType.Community){ @switch (item.status) { @case (0) {
                   <app-button
@@ -123,9 +128,7 @@
                       />
                     </svg>
                   </app-button>
-
                   } @case (1) {
-                  <!-- [text]="'profile.network.chatBtn' | translate" -->
                   <app-button
                     [type]="'button'"
                     (click)="openChat(item)"
@@ -141,21 +144,18 @@
                       />
                     </svg>
                   </app-button>
-
                   } @case(2) {
                   <app-button [type]="'button'" [disabled]="true" [dataCy]="'signup-button'">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="25" height="25" viewBox="0 0 21.458 17.166">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="18.79" height="18.79" viewBox="0 0 18.79 18.79">
                       <path
-                        id="user-clock"
-                        d="M7.51,0A4.292,4.292,0,1,1,3.219,4.292,4.292,4.292,0,0,1,7.51,0ZM5.978,10.192H9.042a5.992,5.992,0,0,1,1.971.332,5.9,5.9,0,0,0,2.223,6.642H1a1,1,0,0,1-1-1A5.977,5.977,0,0,1,5.978,10.192ZM11.8,12.338a4.828,4.828,0,1,1,4.828,4.828A4.828,4.828,0,0,1,11.8,12.338ZM16.63,9.656a.538.538,0,0,0-.536.536v2.146a.538.538,0,0,0,.536.536h1.609a.536.536,0,1,0,0-1.073H17.166V10.192A.538.538,0,0,0,16.63,9.656Z"
+                        id="clock"
+                        d="M9.4,0A9.4,9.4,0,1,1,0,9.4,9.4,9.4,0,0,1,9.4,0ZM8.514,4.4V9.4a.885.885,0,0,0,.393.734l3.523,2.349a.881.881,0,0,0,.976-1.468l-3.13-2.085V4.4a.881.881,0,1,0-1.762,0Z"
                         fill="#8a8e95"
-                        opacity="0.5"
                       />
                     </svg>
                   </app-button>
                   } @case(3) {
                   <div class="mt-2 flex items-center gap-2">
-                    <!-- Accept Button with SVG -->
                     <app-button
                       [type]="'button'"
                       [isLoading]="btnLoadingState[item.id]"
@@ -185,7 +185,6 @@
                       </svg>
                     </app-button>
 
-                    <!-- Reject Button with SVG -->
                     <button class="cursor-pointer pr-[0.563rem]" (click)="reject(item.id)">
                       <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 11.378 11.378">
                         <g transform="translate(-4.707 -4.707)">
@@ -209,8 +208,7 @@
                       </svg>
                     </button>
                   </div>
-                  } } }@else {
-                  <!-- [text]="'profile.network.chatBtn' | translate" -->
+                  } } } @else {
                   <app-button
                     [type]="'button'"
                     [dataCy]="'signup-button'"
@@ -230,27 +228,44 @@
                 </div>
               </div>
             </div>
-
             }
           </div>
         </div>
         } @else {
+        <!-- empty state in community -->
+        @if (networkType === searchType.Community) {
         <div class="flex h-[500px] w-full flex-col items-center justify-center rounded-lg bg-white p-4 text-center">
           <div>
             <h3 class="text-gray-800 custom-lg-size my-1 text-md font-semibold">
-              {{'profile.network.thereAreNoOne' | translate}}.
+              {{ 'profile.network.thereAreNoOneInCommunity' | translate }}.
             </h3>
-            <p class="text-gray-600 mb-4 text-sm">{{'profile.network.startBuildingNetwork' | translate}}.</p>
+          </div>
+        </div>
+        } @else if (networkType === searchType.Connections) {
+        <div class="flex h-[500px] w-full flex-col items-center justify-center rounded-lg bg-white p-4 text-center">
+          <div>
+            <h3 class="text-gray-800 custom-lg-size my-1 text-md font-semibold">
+              {{ 'profile.network.thereAreNoOne' | translate }}.
+            </h3>
+            <p class="text-gray-600 mb-4 text-sm">{{ 'profile.network.startBuildingNetwork' | translate }}.</p>
             <app-button
               [class]="'py-2 px-4 font-semibold text-sm rounded-lg btn-primary'"
-              [url]="'/settings/network'"
+              (click)="goToCommunityTab()"
               [text]="'common.findPeople' | translate"
               [dataCy]="'find-people-button'"
             />
           </div>
         </div>
-
-        } @if (totalItems > 1 && totalPages > 1){
+        } @else {
+        <!-- Fallback for Entrepreneur (Advisor) tab – same as Community -->
+        <div class="flex h-[500px] w-full flex-col items-center justify-center rounded-lg bg-white p-4 text-center">
+          <div>
+            <h3 class="text-gray-800 custom-lg-size my-1 text-md font-semibold">
+              {{ 'profile.network.thereAreNoOneInCommunity' | translate }}.
+            </h3>
+          </div>
+        </div>
+        } } @if (totalItems > 1 && totalPages > 1){
         <div class="mb-0 mt-14 flex w-full justify-center lg:mb-4">
           <app-pagination
             [currentPage]="currentPage"
