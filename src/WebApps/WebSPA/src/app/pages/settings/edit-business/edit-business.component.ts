@@ -223,6 +223,13 @@ export class EditBusinessComponent implements OnInit, OnDestroy, CanDeactivateGu
           if (response.data.companyCategories) this.setSelectedCompanyCategories(response.data.companyCategories);
           this.companyProfileImage = response.data.imageUrl;
           this.cvr = response.data.cvrNumber || this.cvr;
+
+          // Update company status properties for template binding
+          this.isCompanyAlreadyExist = response.data.isCompanyAlreadyExist || false;
+          this.isCompanyAlreadyClaimedByUser = response.data.isCompanyAlreadyClaimedByUser || false;
+          this.isAssociated = response.data.isAssociated || false;
+          this.isAdmin = response.data.isAdmin || false;
+          this.isCompanyOpenToClaim = response.data.isCompanyOpenToClaim || false;
           this.updateSubmitButtonText(response.data);
         }
       });
@@ -254,7 +261,7 @@ export class EditBusinessComponent implements OnInit, OnDestroy, CanDeactivateGu
         ? `https://${this.businessForm.getRawValue().websiteUrl}`
         : this.businessForm.getRawValue().websiteUrl,
     };
-    if (this.companyId && this.companyId !== "00000000-0000-0000-0000-000000000000") {
+    if (this.file && this.companyId && this.companyId !== "00000000-0000-0000-0000-000000000000") {
       formData.append('image', this.file, this.file?.name);
     }
     const successHandler = (response: any) => {
@@ -563,13 +570,13 @@ export class EditBusinessComponent implements OnInit, OnDestroy, CanDeactivateGu
     this.isAdmin = data.isAdmin || false;
     this.isCompanyOpenToClaim = data.isCompanyOpenToClaim || false;
 
-    if(data.cvrNumber === "0"){
+    if (data.cvrNumber === "0") {
       this.isCvrInvalid = true;
       return;
-    }else{
+    } else {
       this.isCvrInvalid = false;
     }
-    
+
     const patchData: any = {
       name: data.name && data.name.trim() ? data.name : this.businessForm.get('name')?.value,
       email: data.email || '',
