@@ -69,10 +69,12 @@
               />
               <div class="flex-1">
                 <p class="text-sm">
-                  <span class="font-bold capitalize" *ngIf="notification.senderName">{{
-                    notification.senderName
-                  }}</span>
-                  <span class="block">{{ notification.title }}</span>
+                  <a [routerLink]="['/settings/user', notification.senderId]">
+                    <span class="font-bold capitalize" *ngIf="notification.senderName">{{
+                      notification.senderName
+                    }}</span>
+                    <span class="block">{{ notification.title }}</span>
+                  </a>
                 </p>
               </div>
             </div>
@@ -92,13 +94,12 @@
           ></span>
         </div>
       </div>
-
-      <div
-        *ngIf="filteredNotifications.length > 0"
-        class="load-more text-blue-500 cursor-pointer rounded-b-lg py-2 text-center"
-        (click)="loadMore()"
-      >
-        {{ 'auth.notification.loadMore' | translate }}
+      <div class="rounded-b-lg py-2 text-center">
+        @if(!isLoading && filteredNotifications.length > 5){
+        <div class="load-more text-blue-500 cursor-pointer" (click)="loadMore()">
+          {{ 'auth.notification.loadMore' | translate }}
+        </div>
+        }
       </div>
     </div>
   </div>
