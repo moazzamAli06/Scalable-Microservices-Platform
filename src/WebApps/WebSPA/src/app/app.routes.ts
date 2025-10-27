@@ -71,6 +71,12 @@ export const routes: Routes = [
     canMatch: [authGuard()],
   },
   {
+    path: 'company-card-template',
+    title: 'Company Card Template',
+    loadComponent: async () => (await import('@pages/company-card-template/company-card-template.component')).CompanyCardTemplateComponent,
+    canMatch: [authGuard()],
+  },
+  {
     path: 'eco',
     title: 'Ecosystem',
     loadComponent: async () => (await import('@pages/eco/eco.component')).EcoComponent
