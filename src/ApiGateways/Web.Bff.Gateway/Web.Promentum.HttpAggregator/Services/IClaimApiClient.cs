@@ -4,6 +4,6 @@ namespace Web.Promentum.HttpAggregator.Services
 {
     public interface IClaimApiClient
     {
-        Task<ApiResponse<PagedResponse<ClaimData>>> GetPendingCompanyClaimsAsync(int? pageNumber, int? pageSize);
+        Task<ApiResponse<PagedResponse<ClaimRequestResponse>>> GetPendingCompanyClaimsAsync(int? pageNumber, int? pageSize);
     }
 }

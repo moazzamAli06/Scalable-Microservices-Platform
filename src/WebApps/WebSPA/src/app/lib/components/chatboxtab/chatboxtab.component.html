@@ -2,8 +2,8 @@
   class="fixed bottom-0 z-50 hidden w-80 rounded-t-xl bg-white shadow-lg transition-all duration-300 lg:block"
   *ngIf="activeUser"
   [ngClass]="{
-    'right-24': userRole === userRoles.Advisor,
-    'right-[27rem]': userRole !== userRoles.Advisor,
+    'right-2': userRole === userRoles.Advisor,
+    'right-[22rem]': userRole !== userRoles.Advisor,
     'w-[500px]': !isCollapsed
   }"
 >

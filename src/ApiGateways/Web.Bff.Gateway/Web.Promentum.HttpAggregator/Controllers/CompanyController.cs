@@ -1,5 +1,6 @@
 ﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Promentum.Shared.Common.Constant;
 using System.Security.Claims;
 using Web.Promentum.HttpAggregator.Models;
 using Web.Promentum.HttpAggregator.Models.Enum;
@@ -41,6 +42,15 @@ namespace Web.Promentum.HttpAggregator.Controllers
         [HttpGet("claims")]
         public async Task<IActionResult> GetCompanyClaims(int pageNumber = 1, int pageSize = 20)
         {
+            // 2. Check user role and set OwnerId
+            var userRole = User.Claims.FirstOrDefault(x => x.Type == ClaimTypes.Role)?.Value;
+            bool isSuperAdmin = userRole == UserRoles.SuperAdmin;
+
+            if (!isSuperAdmin)
+            {
+                //_logger.LogWarning("Non-super admin attempted to create company without OwnerId");
+                return BadRequest("unauthorized");
+            }
 
             var result = await _claimApiClient.GetPendingCompanyClaimsAsync(pageNumber, pageSize);
             return Ok(result);
