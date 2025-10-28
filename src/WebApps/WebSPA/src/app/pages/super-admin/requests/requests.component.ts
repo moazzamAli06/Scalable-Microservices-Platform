@@ -1,14 +1,13 @@
 import { CommonModule } from '@angular/common';
 import { Component, ViewChild, ElementRef, OnInit, AfterViewInit } from '@angular/core';
 import { ClaimRequestDialogComponent } from '@lib/components/shared/claim-request-dialog/claim-request-dialog.component';
-import { ClaimService } from '@lib/services';
+import { ClaimService, ErrorHandlerService } from '@lib/services';
 import { common } from '@lib/utils';
 import { Observable } from 'rxjs';
 import moment from 'moment';
 import { ClaimRequestResponse, claimStatus, ClaimData, UserProfile, Company } from '@lib/interfaces';
 
 interface Notification {
-  id?: string; // Added optional id for unique identification
   userInfo: UserProfile;
   companyInfo: Company;
   createdOn: string;
@@ -37,7 +36,7 @@ export class RequestsComponent implements OnInit, AfterViewInit {
   advisorNotifications: Notification[] = [];
   ecosystemNotifications: Notification[] = [];
 
-  constructor(private _claimService: ClaimService) {}
+  constructor(private _claimService: ClaimService,private _errorHandler: ErrorHandlerService) {}
 
   ngOnInit() {
     this.getPendingClaims(); // Fetch claims on initialization
@@ -180,27 +179,40 @@ export class RequestsComponent implements OnInit, AfterViewInit {
               // Remove from relevant lists based on notification type
               if (this.selectedNotification?.type === 'ecosystem') {
                 this.ecosystemNotifications = this.ecosystemNotifications.filter(
-                  (n) => n.id !== this.selectedNotification!.id
-                );
+                (n) =>
+                  !(
+                    n.userInfo.id === this.selectedNotification!.userInfo.id &&
+                    n.companyInfo.id === this.selectedNotification!.companyInfo.id
+                  )
+              );
               } else if (this.selectedNotification?.type === 'advisor') {
                 this.advisorNotifications = this.advisorNotifications.filter(
-                  (n) => n.id !== this.selectedNotification!.id
-                );
+                (n) =>
+                  !(
+                    n.userInfo.id === this.selectedNotification!.userInfo.id &&
+                    n.companyInfo.id === this.selectedNotification!.companyInfo.id
+                  )
+              );
               }
               // Update allNotifications
               this.allNotifications = this.allNotifications.filter(
-                (n) => n.id !== this.selectedNotification!.id
-              );
+              (n) =>
+                !(
+                  n.userInfo.id === this.selectedNotification!.userInfo.id &&
+                  n.companyInfo.id === this.selectedNotification!.companyInfo.id
+                )
+            );
+            this._errorHandler.showMessage({ severity: 'success', summary: '', detail: response.message });
             } else {
-              console.error('Failed to approve claim:', response.message);
+              this._errorHandler.showMessage({ severity: 'Failed to approve claim:', summary: '', detail: response.message });
             }
           },
           error: (error) => {
-            console.error('Error approving claim:', error);
+            this._errorHandler.showMessage({ severity: 'Error approving claim:', summary: '', detail: error.message });
           },
         });
     } else {
-      console.error('Missing companyId, userId, or notification');
+       this._errorHandler.showMessage({ severity: 'Missing companyId, userId, or notification', summary: '', detail: '' });
     }
   }
 
@@ -222,17 +234,30 @@ export class RequestsComponent implements OnInit, AfterViewInit {
               // Remove from relevant lists based on notification type
               if (this.selectedNotification?.type === 'ecosystem') {
                 this.ecosystemNotifications = this.ecosystemNotifications.filter(
-                  (n) => n.id !== this.selectedNotification!.id
-                );
+                (n) =>
+                  !(
+                    n.userInfo.id === this.selectedNotification!.userInfo.id &&
+                    n.companyInfo.id === this.selectedNotification!.companyInfo.id
+                  )
+              );
               } else if (this.selectedNotification?.type === 'advisor') {
                 this.advisorNotifications = this.advisorNotifications.filter(
-                  (n) => n.id !== this.selectedNotification!.id
-                );
+                (n) =>
+                  !(
+                    n.userInfo.id === this.selectedNotification!.userInfo.id &&
+                    n.companyInfo.id === this.selectedNotification!.companyInfo.id
+                  )
+              );
               }
               // Update allNotifications
               this.allNotifications = this.allNotifications.filter(
-                (n) => n.id !== this.selectedNotification!.id
-              );
+              (n) =>
+                !(
+                  n.userInfo.id === this.selectedNotification!.userInfo.id &&
+                  n.companyInfo.id === this.selectedNotification!.companyInfo.id
+                )
+            );
+            this._errorHandler.showMessage({ severity: 'success', summary: '', detail: response.message });
             } else {
               console.error('Failed to reject claim:', response.message);
             }
