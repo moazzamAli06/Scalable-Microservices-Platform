@@ -101,7 +101,7 @@ namespace UserManagement.API.Controllers
                     _logger.LogWarning("Claim request not found for CompanyId: {CompanyId}, UserId: {RequestUserId}", companyId, requestUserId);
                     return NotFound();
                 }
-                return NoContent();
+                return Ok(updated);
             }
             catch (Exception ex)
             {
