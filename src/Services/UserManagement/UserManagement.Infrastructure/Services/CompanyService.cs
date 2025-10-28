@@ -670,11 +670,20 @@ namespace UserManagement.Infrastructure.Services
 
             try
             {
-                var company = await _context.Companies.FindAsync(companyId);
+                var company = await _context.Companies.FirstOrDefaultAsync(x => x.Id == companyId && !x.IsDeleted);
                 if (company == null)
                 {
                     _logger.LogWarning($"Company with ID {companyId} not found");
-                    throw new ApiException("Company not found", 404);
+                    return new ApiResponse<Guid>(false, "Company not found", Guid.Empty);
+                }
+
+                var existingClaim = await _context.CompanyClaimRequests
+                    .FirstOrDefaultAsync(c => c.CompanyId == companyId && c.RequestUserId == userId);
+
+                if(existingClaim != null)
+                {
+                    _logger.LogWarning($"User {userId} has already requested to claim company {companyId}");
+                    return new ApiResponse<Guid>(false, "You have already requested to claim this company.", Guid.Empty);
                 }
 
                 await _context.CompanyClaimRequests.AddAsync(new Domain.Entities.CompanyClaimRequest
