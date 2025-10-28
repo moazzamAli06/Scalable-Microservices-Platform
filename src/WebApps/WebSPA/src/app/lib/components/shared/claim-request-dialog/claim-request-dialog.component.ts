@@ -1,7 +1,8 @@
 import { CommonModule } from '@angular/common';
 import { Component, EventEmitter, Input, Output } from '@angular/core';
 import { CardComponent } from '../card/card.component';
-
+import { common } from '@lib/utils';
+import { UserProfile, Company } from '@lib/interfaces';
 @Component({
   selector: 'app-claim-request-dialog',
   standalone: true,
@@ -9,10 +10,10 @@ import { CardComponent } from '../card/card.component';
   templateUrl: './claim-request-dialog.component.html',
 })
 export class ClaimRequestDialogComponent {
+  commonUtils = common;
   @Input() isVisible: boolean = false;
-  @Input() claimerName?: string;
-  @Input() claimerEmail?: string;
-  @Input() companyName?: string;
+  @Input() userInfo?: UserProfile;
+  @Input() companyInfo?: Company;
   @Input() requestDate?: string;
   @Output() onApprove = new EventEmitter<void>();
   @Output() onReject = new EventEmitter<void>();

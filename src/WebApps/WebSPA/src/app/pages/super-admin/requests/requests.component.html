@@ -1,17 +1,16 @@
-<div class="col-span-12 pb-3 text-2xl font-semibold text-primary">Requests</div>
-
 <!-- Grid with 2 equal-height cards -->
 <div class="col-span-12 grid grid-cols-1">
   <div class="flex h-full flex-col rounded-lg bg-white p-5">
     <!-- All, Advisor, and Ecosystem Tabs with Gray Line -->
     <div class="relative pb-6">
-      <div class="relative border-b border-borderGray border-opacity-50 py-2">
+      <div class="col-span-6 relative border-b border-borderGray border-opacity-50 py-2 flex justify-between">
         <!-- All Tab -->
         <button
           (click)="setTab(0)"
           [class.active-tab]="searchType === 0"
           class="flex-1 px-16 py-1 text-center text-md font-medium transition-all duration-300"
           [ngClass]="searchType === 0 ? 'text-primary font-semibold' : 'text-borderGray'"
+          #tabAll
         >
           All
         </button>
@@ -22,6 +21,7 @@
           [class.active-tab]="searchType === 1"
           class="flex-1 px-12 py-1 text-center text-md font-medium transition-all duration-300"
           [ngClass]="searchType === 1 ? 'text-primary font-semibold' : 'text-borderGray'"
+          #tabAdvisor
         >
           Advisor
         </button>
@@ -32,6 +32,7 @@
           [class.active-tab]="searchType === 2"
           class="flex-1 px-10 py-1 text-center text-md font-medium transition-all duration-300"
           [ngClass]="searchType === 2 ? 'text-primary font-semibold' : 'text-borderGray'"
+          #tabEcosystem
         >
           Ecosystem
         </button>
@@ -39,7 +40,7 @@
         <!-- Active Tab Indicator -->
         <div
           class="absolute -bottom-[2px] h-1 rounded-full bg-[#204c93] transition-all duration-300"
-          [ngStyle]="{ left: searchType === 0 ? '0' : searchType === 1 ? '11%' : '22%', width: '140px' }"
+          [ngStyle]="getIndicatorStyle()"
         ></div>
       </div>
 
@@ -48,20 +49,22 @@
         <div *ngFor="let notification of getNotifications()">
           <div class="flex items-center justify-between border-b border-borderGray border-opacity-50 pb-3 pt-5">
             <div class="flex items-center">
-              <img [src]="notification.image" alt="User" class="mr-3 h-9 w-9 rounded-full" />
+              <img
+                [src]="notification.userInfo.imageUrl || commonUtils.getAvatarUrl(notification.userInfo.name)"
+                alt="Profile"
+                class="mr-3 h-9 w-9 rounded-full"
+              />
               <div class="text-dark">
                 <p class="text-md leading-snug">
-                  <span class="font-semibold">{{ notification.name }}</span>
-                  <span *ngIf="!notification.email"> {{ notification.request }}</span>
-                  <ng-container *ngIf="notification.email">
+                  <span class="font-semibold">{{ notification.userInfo.name }}</span>
+                  <ng-container>
                     with email address
-                    <span class="font-semibold">{{ notification.email }}</span>
+                    <span class="font-semibold">{{ notification.userInfo.email }}</span>
                     wants to claim the company
-                    <span class="font-semibold">{{ notification.company }}</span
-                    >.
+                    <span class="font-semibold">{{ notification.companyInfo?.name }}</span>.
                   </ng-container>
                 </p>
-                <p class="mt-1 text-sm text-borderGray">{{ notification.date }}</p>
+                <p class="mt-1 text-sm text-borderGray">{{getFormattedTime(notification.createdOn)}}</p>
               </div>
             </div>
             <div class="flex items-center">
@@ -69,9 +72,9 @@
                 class="mr-5 rounded-md border border-primary bg-white px-2.5 py-1 text-sm font-semibold text-primary"
                 (click)="openClaimDialog(notification)"
               >
-                {{ notification.actionText }}
+                View Details
               </button>
-              <button class="mr-5">
+              <button class="mr-5" (click)="rejectClaim(notification)">
                 <svg xmlns="http://www.w3.org/2000/svg" width="27" height="27" viewBox="0 0 27 27">
                   <g id="Group_8927" data-name="Group 8927" transform="translate(-1294 -664)">
                     <g
@@ -108,7 +111,7 @@
                   </g>
                 </svg>
               </button>
-              <button class="mr-5">
+              <button class="mr-5" (click)="approveClaim(notification)">
                 <svg xmlns="http://www.w3.org/2000/svg" width="27" height="27" viewBox="0 0 27 27">
                   <g id="Group_8926" data-name="Group 8926" transform="translate(-1294 -664)">
                     <g
@@ -145,10 +148,9 @@
   <app-claim-request-dialog
     *ngIf="isDialogVisible"
     [isVisible]="isDialogVisible"
-    [claimerName]="selectedNotification?.name"
-    [claimerEmail]="selectedNotification?.email"
-    [companyName]="selectedNotification?.company"
-    [requestDate]="selectedNotification?.date"
+    [userInfo]="selectedNotification?.userInfo"
+    [companyInfo]="selectedNotification?.companyInfo"
+    [requestDate]="selectedNotification?.createdOn"
     (onApprove)="approveClaim()"
     (onReject)="rejectClaim()"
     (onClose)="closeDialog()"
