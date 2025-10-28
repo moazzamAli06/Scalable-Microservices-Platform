@@ -8,11 +8,13 @@ import moment from 'moment';
 import { ClaimRequestResponse, claimStatus, ClaimData, UserProfile, Company } from '@lib/interfaces';
 
 interface Notification {
+  id?: string; // Added optional id for unique identification
   userInfo: UserProfile;
   companyInfo: Company;
   createdOn: string;
   status?: claimStatus;
   actionText: string | 'wants to claim the company';
+  type?: 'advisor' | 'ecosystem'; // Added to distinguish notification types
 }
 
 @Component({
@@ -31,51 +33,80 @@ export class RequestsComponent implements OnInit, AfterViewInit {
   isDialogVisible = false;
   selectedNotification?: Notification;
 
-  // Dummy data for notifications
-  allNotifications: Notification[] = [
-  ];
+  allNotifications: Notification[] = [];
+  advisorNotifications: Notification[] = [];
+  ecosystemNotifications: Notification[] = [];
 
-  advisorNotifications: Notification[] = [
-  ];
+  constructor(private _claimService: ClaimService) {}
 
-  ecosystemNotifications: Notification[] = [
-  ];
-
-  constructor(private _claimService: ClaimService) { }
-
-  ngOnInit() { }
-
-  ngAfterViewInit() {
-    // Ensure the indicator is positioned correctly on initial load
-    this.updateIndicator();
-    //this.getpendingClaims();
+  ngOnInit() {
+    this.getPendingClaims(); // Fetch claims on initialization
   }
 
-  getpendingClaims(): void {
+  ngAfterViewInit() {
+    this.updateIndicator();
+  }
+
+  getPendingClaims(): void {
     this._claimService.getClaimRequests().subscribe({
-      next: response => {
-        if (response.success) {
-          if (response.data) {
-            this.ecosystemNotifications = response.data.data.map((claim: ClaimData) => ({
-              userInfo: claim.userInfo,
-              companyInfo: claim.companyInfo,
-              status: claim.status,
-              createdOn: claim.createdOn,
-              actionText: 'wants to claim the company'
-            }));
-          }
+      next: (response) => {
+        if (response.success && response.data) {
+          this.ecosystemNotifications = response.data.data.map((claim: ClaimData) => ({
+            userInfo: claim.userInfo,
+            companyInfo: claim.companyInfo,
+            status: claim.status,
+            createdOn: claim.createdOn,
+            actionText: 'wants to claim the company',
+            type: 'ecosystem', // Mark as ecosystem notification
+          }));
+          // Update allNotifications to merge advisor and ecosystem notifications
+          this.updateAllNotifications();
         }
       },
-      error: err => {
-        console.error('Error fetching user profile:', err);
+      error: (err) => {
+        console.error('Error fetching claim requests:', err);
       },
     });
+
+    // TODO: Fetch advisor notifications if they come from a different API
+    // Example:
+    // this._claimService.getAdvisorClaims().subscribe({
+    //   next: (response) => {
+    //     if (response.success && response.data) {
+    //       this.advisorNotifications = response.data.data.map((claim: ClaimData) => ({
+    //         id: claim.id,
+    //         userInfo: claim.userInfo,
+    //         companyInfo: claim.companyInfo,
+    //         status: claim.status,
+    //         createdOn: claim.createdOn,
+    //         actionText: 'wants to claim advisor role',
+    //         type: 'advisor',
+    //       }));
+    //       this.updateAllNotifications();
+    //     }
+    //   },
+    //   error: (err) => {
+    //     console.error('Error fetching advisor claims:', err);
+    //   },
+    // });
+  }
+
+  // Helper method to merge advisor and ecosystem notifications
+  private updateAllNotifications(): void {
+    this.allNotifications = [
+      ...this.advisorNotifications,
+      ...this.ecosystemNotifications,
+    ].sort((a, b) => moment(b.createdOn).diff(moment(a.createdOn))); // Sort by date, newest first
   }
 
   setTab(index: number) {
     this.searchType = index;
-    this.getpendingClaims();
     this.updateIndicator();
+    // Optionally refresh data based on tab
+    if (index === 2 || index === 0) {
+      this.getPendingClaims(); // Refresh ecosystem claims
+    }
+    // TODO: Refresh advisor claims if needed for index === 1 or 0
   }
 
   getIndicatorStyle() {
@@ -84,10 +115,10 @@ export class RequestsComponent implements OnInit, AfterViewInit {
       const { offsetLeft, offsetWidth } = tabElement.nativeElement;
       return {
         left: `${offsetLeft}px`,
-        width: `${offsetWidth}px`
+        width: `${offsetWidth}px`,
       };
     }
-    return { left: '0px', width: '0px' }; // Fallback
+    return { left: '0px', width: '0px' };
   }
 
   private getActiveTabElement(): ElementRef | null {
@@ -104,7 +135,6 @@ export class RequestsComponent implements OnInit, AfterViewInit {
   }
 
   private updateIndicator() {
-    // Force Angular to update the view
     setTimeout(() => {
       this.getIndicatorStyle();
     }, 0);
@@ -117,11 +147,11 @@ export class RequestsComponent implements OnInit, AfterViewInit {
       case 2:
         return this.ecosystemNotifications;
       default:
-        return this.allNotifications;
+        return this.allNotifications; // Return merged notifications for "All" tab
     }
   }
+
   openClaimDialog(notification: Notification) {
-    // ✅ Only open dialog if this is a claim request
     if (notification) {
       this.selectedNotification = notification;
       this.isDialogVisible = true;
@@ -136,18 +166,31 @@ export class RequestsComponent implements OnInit, AfterViewInit {
     if (notification) {
       this.selectedNotification = notification;
     }
-    if (this.selectedNotification) {
+    if (this.selectedNotification && this.selectedNotification.companyInfo?.id && this.selectedNotification.userInfo?.id) {
       this._claimService
-        .updateClaimStatus(this.selectedNotification.companyInfo?.id, this.selectedNotification.userInfo?.id, claimStatus.ACCEPTED)
+        .updateClaimStatus(
+          this.selectedNotification.companyInfo.id,
+          this.selectedNotification.userInfo.id,
+          claimStatus.ACCEPTED
+        )
         .subscribe({
           next: (response) => {
             if (response.success) {
-              // Assuming ApiResponse has a success property
               this.isDialogVisible = false;
-              this.ecosystemNotifications = this.ecosystemNotifications.filter(
-              (n) => n !== this.selectedNotification
-            );
-
+              // Remove from relevant lists based on notification type
+              if (this.selectedNotification?.type === 'ecosystem') {
+                this.ecosystemNotifications = this.ecosystemNotifications.filter(
+                  (n) => n.id !== this.selectedNotification!.id
+                );
+              } else if (this.selectedNotification?.type === 'advisor') {
+                this.advisorNotifications = this.advisorNotifications.filter(
+                  (n) => n.id !== this.selectedNotification!.id
+                );
+              }
+              // Update allNotifications
+              this.allNotifications = this.allNotifications.filter(
+                (n) => n.id !== this.selectedNotification!.id
+              );
             } else {
               console.error('Failed to approve claim:', response.message);
             }
@@ -157,7 +200,7 @@ export class RequestsComponent implements OnInit, AfterViewInit {
           },
         });
     } else {
-      console.error('Missing companyId or userId');
+      console.error('Missing companyId, userId, or notification');
     }
   }
 
@@ -165,27 +208,41 @@ export class RequestsComponent implements OnInit, AfterViewInit {
     if (notification) {
       this.selectedNotification = notification;
     }
-    if (this.selectedNotification) {
+    if (this.selectedNotification && this.selectedNotification.companyInfo?.id && this.selectedNotification.userInfo?.id) {
       this._claimService
-        .updateClaimStatus(this.selectedNotification.companyInfo?.id, this.selectedNotification.userInfo?.id, claimStatus.REJECTED)
+        .updateClaimStatus(
+          this.selectedNotification.companyInfo.id,
+          this.selectedNotification.userInfo.id,
+          claimStatus.REJECTED
+        )
         .subscribe({
           next: (response) => {
             if (response.success) {
-              // Assuming ApiResponse has a success property
               this.isDialogVisible = false;
-              this.ecosystemNotifications = this.ecosystemNotifications.filter(
-              (n) => n !== this.selectedNotification
-            );
+              // Remove from relevant lists based on notification type
+              if (this.selectedNotification?.type === 'ecosystem') {
+                this.ecosystemNotifications = this.ecosystemNotifications.filter(
+                  (n) => n.id !== this.selectedNotification!.id
+                );
+              } else if (this.selectedNotification?.type === 'advisor') {
+                this.advisorNotifications = this.advisorNotifications.filter(
+                  (n) => n.id !== this.selectedNotification!.id
+                );
+              }
+              // Update allNotifications
+              this.allNotifications = this.allNotifications.filter(
+                (n) => n.id !== this.selectedNotification!.id
+              );
             } else {
-              console.error('Failed to approve claim:', response.message);
+              console.error('Failed to reject claim:', response.message);
             }
           },
           error: (error) => {
-            console.error('Error approving claim:', error);
+            console.error('Error rejecting claim:', error);
           },
         });
     } else {
-      console.error('Missing companyId or userId');
+      console.error('Missing companyId, userId, or notification');
     }
   }
 
