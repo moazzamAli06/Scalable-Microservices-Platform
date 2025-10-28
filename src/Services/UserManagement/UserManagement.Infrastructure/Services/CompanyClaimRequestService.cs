@@ -151,13 +151,13 @@ namespace UserManagement.Infrastructure.Services
 
 					foreach (var other in otherPending)
 					{
-						other.Status = ClaimRequestStatus.Rejected;
-					}
+						_context.CompanyClaimRequests.Remove(other);
+                    }
 				}
 				else
 				{
-					targetRequest.Status = status;
-				}
+                    _context.CompanyClaimRequests.Remove(targetRequest);
+                }
 
 				await _context.SaveChangesAsync();
 				return new ApiResponse<bool>(true, $"Claim status updated to {status}.", true);
