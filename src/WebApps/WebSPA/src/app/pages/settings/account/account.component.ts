@@ -408,7 +408,7 @@ export class AccountComponent implements OnInit, OnDestroy {
       this.activeDropdown = null;
     }
   }
-
+  
   ngOnDestroy(): void {
     this.destroy$.next();
     this.destroy$.complete();
