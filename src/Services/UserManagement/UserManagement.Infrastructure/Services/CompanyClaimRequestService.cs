@@ -1,4 +1,5 @@
-﻿using AutoMapper;
+﻿using Amazon.Runtime.Internal.Util;
+using AutoMapper;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using Polly.Caching;
@@ -113,10 +114,11 @@ namespace UserManagement.Infrastructure.Services
 				.Include(c => c.Company)
 				.Include(c => c.User)
 				.Where(c => c.CompanyId == companyId && c.Status == ClaimRequestStatus.Pending)
-				.ToListAsync();
+				.OrderByDescending(c => c.CreatedOn)
+                .ToListAsync();
 		}
 
-		public async Task<(bool Success, string Message)> UpdateClaimStatusAsync(Guid companyId, Guid requestUserId, ClaimRequestStatus status)
+		public async Task<ApiResponse<bool>> UpdateClaimStatusAsync(Guid companyId, Guid requestUserId, ClaimRequestStatus status)
 		{
 			_logger.LogInformation("Admin updating claim status for CompanyId: {CompanyId}, UserId: {UserId} to {Status}", companyId, requestUserId, status);
 			try
@@ -125,7 +127,7 @@ namespace UserManagement.Infrastructure.Services
 					.FirstOrDefaultAsync(c => c.CompanyId == companyId && c.RequestUserId == requestUserId);
 
 				if (targetRequest == null)
-					return (false, "Claim request not found.");
+					return new ApiResponse<bool>(false, "Claim request not found.", false);
 
 				if (status == ClaimRequestStatus.Accepted)
 				{
@@ -150,16 +152,16 @@ namespace UserManagement.Infrastructure.Services
 
 					foreach (var other in otherPending)
 					{
-						other.Status = ClaimRequestStatus.Rejected;
-					}
+						_context.CompanyClaimRequests.Remove(other);
+                    }
 				}
 				else
 				{
-					targetRequest.Status = status;
-				}
+                    _context.CompanyClaimRequests.Remove(targetRequest);
+                }
 
 				await _context.SaveChangesAsync();
-				return (true, $"Claim status updated to {status}.");
+				return new ApiResponse<bool>(true, $"Claim status updated to {status}.", true);
 			}
 			catch (Exception ex)
 			{

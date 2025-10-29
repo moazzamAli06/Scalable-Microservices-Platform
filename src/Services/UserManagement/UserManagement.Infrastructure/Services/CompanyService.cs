@@ -155,6 +155,7 @@ namespace UserManagement.Infrastructure.Services
                     WebsiteUrl = c.WebsiteUrl,
                     IsActive = c.IsActive,
                     IsPublished = c.IsPublished,
+                    AssociatedUsers = c.AssociatedUsers.Select(u => new AssociatedUserDto { Id = u.Id, UserId = u.UserId, CompanyId = u.CompanyId, AssociatedUserType = u.AssociatedUserType, CreatedBy = u.CreatedBy, CreatedOn = u.CreatedOn, ModifiedBy = u.ModifiedBy, IsDeleted = u.IsDeleted, ModifiedOn = u.ModifiedOn }).ToList(),
                     IsUserAssociated = c.AssociatedUsers.Any(cr => cr.UserId == request.UserId),
                     InvestmentStage = c.InvestmentStage != null ? (UserManagement.Application.Common.Models.Company.InvestmentStage)c.InvestmentStage : null,
                     InvestmentSize = c.InvestmentSize != null ? (UserManagement.Application.Common.Models.Company.InvestmentSize)c.InvestmentSize : null,
@@ -280,8 +281,9 @@ namespace UserManagement.Infrastructure.Services
                     .AsNoTracking() // Improve performance by disabling change tracking
                     .Include(x => x.CompanyIndustries)
                     .ThenInclude(x => x.CompanyServices)
+                    .Include(x => x.ClaimRequests)
                     .Include(x => x.AssociatedUsers)
-                    .Where(x => x.AssociatedUsers.Any(u => u.UserId == userId && !u.IsDeleted)).OrderBy(x => x.CreatedOn);
+                    .Where(x => x.AssociatedUsers.Any(u => u.UserId == userId && !u.IsDeleted) || x.ClaimRequests.Any(cl => cl.RequestUserId == userId && cl.Status == ClaimRequestStatus.Pending)).OrderBy(x => x.CreatedOn);
 
                 // Execute queries sequentially
                 var totalRecordsCount = await query.CountAsync();
@@ -669,11 +671,20 @@ namespace UserManagement.Infrastructure.Services
 
             try
             {
-                var company = await _context.Companies.FindAsync(companyId);
+                var company = await _context.Companies.FirstOrDefaultAsync(x => x.Id == companyId && !x.IsDeleted);
                 if (company == null)
                 {
                     _logger.LogWarning($"Company with ID {companyId} not found");
-                    throw new ApiException("Company not found", 404);
+                    return new ApiResponse<Guid>(false, "Company not found", Guid.Empty);
+                }
+
+                var existingClaim = await _context.CompanyClaimRequests
+                    .FirstOrDefaultAsync(c => c.CompanyId == companyId && c.RequestUserId == userId);
+
+                if(existingClaim != null)
+                {
+                    _logger.LogWarning($"User {userId} has already requested to claim company {companyId}");
+                    return new ApiResponse<Guid>(false, "You have already requested to claim this company.", Guid.Empty);
                 }
 
                 await _context.CompanyClaimRequests.AddAsync(new Domain.Entities.CompanyClaimRequest
@@ -886,10 +897,17 @@ namespace UserManagement.Infrastructure.Services
         }
         private void SetCompanyFilterStatusProperties(CompanyFilterResponse response, Guid userId, IEnumerable<CompanyClaimRequestDto> claimRequests, IEnumerable<CompanyFavouriteDto> favourites)
         {
+            response.IsCompanyAlreadyExist = true;
+            response.IsCompanyOpenToClaim = !response.AssociatedUsers.Any(x => x.CompanyId == response.Id && x.AssociatedUserType == AssociatedUserType.Admin)
+                && !(response.AssociatedUsers.Count(x => x.CompanyId == response.Id && x.AssociatedUserType != AssociatedUserType.SuperAdmin) > 0);
+            response.IsCompanyAlreadyClaimedByUser = response.ClaimRequests.Any(x => x.RequestUserId == userId && x.Status == ClaimRequestStatus.Pending);
+            response.IsUserAssociated = response.AssociatedUsers.Any(x => x.UserId == userId && !x.IsDeleted);
+            response.IsAdmin = response.AssociatedUsers.Any(x =>
+                x.UserId == userId &&
+                x.AssociatedUserType == AssociatedUserType.Admin &&
+                !x.IsDeleted);
             response.IsCompanyAlreadyClaimedByUser = claimRequests.Any(x => x.RequestUserId == userId && x.Status == ClaimRequestStatus.Pending);
             response.IsFavourite = favourites.Any(cr => cr.UserId == userId);
-            response.IsUserAssociated = response.IsUserAssociated; // Already set in query
-            response.IsCompanyOpenToClaim = response.IsCompanyOpenToClaim; // Already set in query
         }
         #endregion
     }

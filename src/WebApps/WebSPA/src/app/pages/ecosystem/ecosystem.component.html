@@ -186,7 +186,7 @@
                   [text]="'Claim'" (click)="claimCompany(item.id)">
                   {{ 'ecosystem.claim' | translate }}
                 </app-button>
-                } @if(!item.isUserAssociated && !item.isCompanyOpenToClaim){
+                } @if(!item.isUserAssociated && !item.isCompanyOpenToClaim && !item.isCompanyAlreadyClaimedByUser){
                 <app-button [class]="'py-1.5 px-4 font-semibold text-sm rounded-md text-primary border border-primary'"
                   [text]="'Join'" (click)="JoinCompany(item.id)">
                   {{ 'ecosystem.join' | translate }}

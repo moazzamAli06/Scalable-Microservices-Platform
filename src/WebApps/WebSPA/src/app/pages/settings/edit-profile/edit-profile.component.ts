@@ -1,13 +1,13 @@
 import { CommonModule } from '@angular/common';
-import { Component, Input, OnDestroy, OnInit, HostListener } from '@angular/core';
+import { Component, HostListener, Input, OnDestroy, OnInit } from '@angular/core';
 import { AbstractControl, FormBuilder, FormGroup, ReactiveFormsModule, ValidatorFn, Validators } from '@angular/forms';
-import { RouterModule, Router } from '@angular/router';
+import { Router, RouterModule } from '@angular/router';
 import { ButtonComponent } from '@lib/components/shared/button/button.component';
 import { CardComponent } from '@lib/components/shared/card/card.component';
+import { ConfirmDialogComponent } from '@lib/components/shared/confirm-dialog/confirm-dialog.component';
 import { ImgCropperComponent } from '@lib/components/shared/image-cropper/image-cropper.component';
 import { InputComponent } from '@lib/components/shared/input/input.component';
 import { ViewToggleComponent } from '@lib/components/shared/view-toggle/view-toggle.component';
-import { ConfirmDialogComponent } from '@lib/components/shared/confirm-dialog/confirm-dialog.component';
 import { SensitiveProfileFields } from '@lib/enums/fields-visibility.enum';
 import { CanDeactivateGuard } from '@lib/guards';
 import { UserProfile } from '@lib/interfaces';
@@ -145,6 +145,9 @@ export class EditProfileComponent implements OnInit, OnDestroy, CanDeactivateGua
       .subscribe(response => {
         if (response.success) {
           this._notificationService.showMessage({ severity: 'success', summary: '', detail: response.message });
+          this.isFormDirty = false;
+          this.profileForm.markAsPristine();
+          this.router.navigate(['/settings/account']);
         } else {
           this._notificationService.showMessage({ severity: 'error', summary: '', detail: response.message });
         }
