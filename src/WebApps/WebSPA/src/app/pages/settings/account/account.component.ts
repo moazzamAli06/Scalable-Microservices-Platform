@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, inject, OnDestroy, OnInit } from '@angular/core';
+import { Component, inject, OnDestroy, OnInit, HostListener } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, RouterModule } from '@angular/router';
 import { ButtonComponent } from '@lib/components/shared/button/button.component';
@@ -44,6 +44,7 @@ export class AccountComponent implements OnInit, OnDestroy {
   userService = inject(UserService);
   _currentUserProfile: UserProfile | null = null;
   isProfileLoaded = false;
+  isDropdownOpen: boolean = false;
   sensitiveProfileFields = SensitiveProfileFields;
   editBusinessProfileUrl = '/settings/add-business/';
   editHoldingProfileUrl = '/settings/add-holding/';
@@ -64,6 +65,9 @@ export class AccountComponent implements OnInit, OnDestroy {
   hasMore: boolean = false;
   paginatedCompanies: any[] = [];
   companyIdToLeave: string | null = null;
+  activeDropdown: string | null = null;
+  // Dropdown state management
+  private closeMenuTimeout: any;
 
   constructor(
     private _userService: UserService,
@@ -244,6 +248,7 @@ export class AccountComponent implements OnInit, OnDestroy {
           if (response.success) {
             this._notificationService.showMessage({ severity: 'success', summary: '', detail: response.message });
             this.btnLoadingState = false;
+            this.userPublicProfile(userId);
           }
         },
         error: err => {
@@ -269,6 +274,7 @@ export class AccountComponent implements OnInit, OnDestroy {
             this._notificationService.showMessage({ severity: 'success', summary: '', detail: response.message });
             if (this.userProfileData) {
               this.userProfileData.userInfo.status = 0;
+              this.userPublicProfile(userId);
             }
             this.btnLoadingState = false;
           }
@@ -378,6 +384,28 @@ export class AccountComponent implements OnInit, OnDestroy {
       this.pageNumber = businessCompanies.pageNumber;
       this.totalRecords = businessCompanies.totalRecords;
       this.hasMore = this.pageNumber < Math.ceil(this.totalRecords / this.pageSize);
+    }
+  }
+
+  // Dropdown management methods
+  toggleDropdown(id: string, event?: Event): void {
+    if (event) {
+      event.stopPropagation();
+    }
+    this.activeDropdown = this.activeDropdown === id ? null : id;
+    clearTimeout(this.closeMenuTimeout);
+  }
+  closeDropdown(): void {
+    this.isDropdownOpen = false;
+  }
+  @HostListener('document:click', ['$event'])
+  clickOutside(event: Event): void {
+    const target = event.target as HTMLElement;
+    const dropdownContainer = target.closest('.dropdown-container');
+    const roleChangeMenu = target.closest('.role-change-menu');
+
+    if (!dropdownContainer && !roleChangeMenu && this.activeDropdown) {
+      this.activeDropdown = null;
     }
   }
 
