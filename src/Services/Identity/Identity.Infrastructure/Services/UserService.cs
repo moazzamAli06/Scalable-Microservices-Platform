@@ -323,7 +323,7 @@ namespace Identity.Infrastructure.Services
                 if (user == null)
                 {
                     // Don't reveal that the user does not exist or is not confirmed  
-                    throw new ApiException("Invalid request! user not found.");
+                    return new GenericResponse<string>(userEmail) { StatusCode = StatusCodes.Status200OK, Succeeded = true, Message = "Invalid request! user not found." };
                 }
 
                 // For more information on how to enable account confirmation and password reset please  

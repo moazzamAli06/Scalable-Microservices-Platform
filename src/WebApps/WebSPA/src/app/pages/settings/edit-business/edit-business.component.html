@@ -143,7 +143,7 @@
             <!-- Country -->
             <p-floatLabel>
               <p-dropdown [options]="countries" formControlName="country" [disabled]="disabled"
-                [ngClass]="{ 'custom-disabled-dropdown': disabled, 'p-disabled': disabled }" scrollHeight="250px"
+                [ngClass]="{'custom-disabled-dropdown': disabled}" scrollHeight="250px"
                 [filter]="true" [showClear]="false" [placeholder]="'profile.businessForm.country' | translate"
                 optionLabel="name" />
               <label for="float-label">{{ 'profile.businessForm.country' | translate }}</label>
@@ -187,7 +187,7 @@
             <p-floatLabel>
               <p-multiSelect [options]="industries" formControlName="industry" [maxSelectedLabels]="1000"
                 [filter]="true" optionLabel="title" (onChange)="onChangeIndustries($event)" display="chip"
-                [disabled]="disabled" [ngClass]="{ 'custom-disabled-dropdown': disabled, 'p-disabled': disabled }" />
+                [disabled]="disabled" [ngClass]="{'custom-disabled-dropdown': disabled}" />
               <label for="float-label">{{ 'profile.businessForm.industory' | translate }}</label>
             </p-floatLabel>
 
@@ -195,13 +195,14 @@
             <p-floatLabel>
               <p-multiSelect [options]="categories" formControlName="category" [maxSelectedLabels]="1000"
                 [filter]="true" optionLabel="name" (onChange)="onChangeCategories($event)" display="chip"
-                [disabled]="disabled" [ngClass]="{ 'custom-disabled-dropdown': disabled, 'p-disabled': disabled }" />
+                [disabled]="disabled" [ngClass]="{'custom-disabled-dropdown': disabled}" />
               <label for="float-label">{{ 'profile.businessForm.category' | translate }}</label>
             </p-floatLabel>
 
             <!-- Investment Stage -->
             <p-floatLabel>
               <p-dropdown [options]="investmentStages" formControlName="investmentStage" scrollHeight="250px"
+              [ngClass]="{'custom-disabled-dropdown': disabled}"
                 [filter]="true" [showClear]="false"
                 placeholder="{{ 'profile.businessForm.investmentStage' | translate }}" optionLabel="label"
                 optionValue="value" />
@@ -211,6 +212,7 @@
             <!-- Investment Size -->
             <p-floatLabel>
               <p-dropdown [options]="investmentSizes" formControlName="investmentSize" scrollHeight="250px"
+              [ngClass]="{'custom-disabled-dropdown': disabled}"
                 [filter]="true" [showClear]="false" [placeholder]="'profile.businessForm.investmentSize' | translate"
                 optionLabel="label" optionValue="value" />
 
@@ -220,6 +222,7 @@
             <!-- Investment Preference -->
             <p-floatLabel>
               <p-dropdown [options]="investmentPreferences" formControlName="investmentPreference" scrollHeight="250px"
+              [ngClass]="{'custom-disabled-dropdown': disabled}"
                 [filter]="true" [showClear]="false"
                 [placeholder]="'profile.businessForm.investmentPreference' | translate" optionLabel="label"
                 optionValue="value" />
@@ -250,5 +253,7 @@
 <!-- Unsaved changes confirmation dialog -->
 
 <app-confirm-dialog *ngIf="showUnsavedChangesDialog" [title]="'unsavedChanges.title' | translate"
+  [confirmButtonText]="'unsavedChanges.discard' | translate"
+  [cancelButtonText]="'unsavedChanges.cancel' | translate"
   [message]="'unsavedChanges.message' | translate" [isVisible]="showUnsavedChangesDialog"
   (onConfirm)="onUnsavedChangesConfirm()" (onCancel)="onUnsavedChangesDiscard()"></app-confirm-dialog>

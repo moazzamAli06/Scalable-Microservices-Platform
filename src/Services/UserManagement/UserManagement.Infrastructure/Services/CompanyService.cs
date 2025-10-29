@@ -281,8 +281,9 @@ namespace UserManagement.Infrastructure.Services
                     .AsNoTracking() // Improve performance by disabling change tracking
                     .Include(x => x.CompanyIndustries)
                     .ThenInclude(x => x.CompanyServices)
+                    .Include(x => x.ClaimRequests)
                     .Include(x => x.AssociatedUsers)
-                    .Where(x => x.AssociatedUsers.Any(u => u.UserId == userId && !u.IsDeleted)).OrderBy(x => x.CreatedOn);
+                    .Where(x => x.AssociatedUsers.Any(u => u.UserId == userId && !u.IsDeleted) || x.ClaimRequests.Any(cl => cl.RequestUserId == userId && cl.Status == ClaimRequestStatus.Pending)).OrderBy(x => x.CreatedOn);
 
                 // Execute queries sequentially
                 var totalRecordsCount = await query.CountAsync();

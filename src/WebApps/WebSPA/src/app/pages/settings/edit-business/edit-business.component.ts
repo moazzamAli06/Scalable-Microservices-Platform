@@ -670,6 +670,7 @@ export class EditBusinessComponent implements OnInit, OnDestroy, CanDeactivateGu
 
     // --- DEFAULT (fallback) ---
     this.isSubmitBtnVisible = false;
+    this.disabled = true;
     this.businessForm.disable();
   }
   private handleSearchError(err: any): void {
