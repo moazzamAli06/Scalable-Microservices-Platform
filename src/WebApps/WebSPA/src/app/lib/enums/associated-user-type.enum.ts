@@ -1,4 +1,5 @@
 export enum AssociatedUserType {
+  SuperAdmin = 0,
   Admin = 1,
   Member = 2,
   Contributor = 3,
