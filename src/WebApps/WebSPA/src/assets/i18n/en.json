@@ -472,5 +472,9 @@
     "joinMessage": "Don’t see your company in the ecosystem?",
     "joinNow": "Join now",
     "noRecordDescription": "Sign up to create your company profile"
+  },
+  "unsavedChanges": {
+    "title": "Do you wish to cancel?",
+    "message": "If you continue, all unsaved information will be lost."
   }
 }

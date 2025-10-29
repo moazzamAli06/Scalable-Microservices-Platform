@@ -74,7 +74,7 @@
         "password": "Password",
         "passwordHelp": "Should be at least 8 characters long containing at least 1 capital, 1 number and 1 special character !@#$%%",
         "submit": "Sign up",
-        "terms": "I accept the <a href=\"https://www.essential.com/terms\" class=\"underline text-primary font-bold\" target=\"_blank\">terms and conditions</a>"
+        "terms": "I accept the <a href=\"https://promentum.com/#privacy-policy\" class=\"underline text-primary font-bold\" target=\"_blank\">terms and conditions</a>"
       },
       "planError": "Plan is not valid",
       "signin": "Sign in",
@@ -471,5 +471,9 @@
     "joinMessage": "Don’t see your company in the ecosystem?",
     "joinNow": "Join now",
     "noRecordDescription": "Sign up to create your company profile"
+  },
+  "unsavedChanges": {
+    "title": "Do you wish to cancel?",
+    "message": "If you continue, all unsaved information will be lost."
   }
 }
