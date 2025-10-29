@@ -8,14 +8,14 @@ import { ConfirmDialogComponent } from '@lib/components/shared/confirm-dialog/co
 import { SkeletonLoaderComponent } from '@lib/components/shared/skeleton-loader/skeleton-loader.component';
 import { countries } from '@lib/constants';
 import { SensitiveProfileFields } from '@lib/enums/fields-visibility.enum';
-import { AssociatedUser, Company, CompanyResponse, Interest, InvitePayload, UserProfile, UserProfileData } from '@lib/interfaces';
+import { AssociatedUser, Company, CompanyResponse, Interest, InvitePayload, UserProfile, UserProfileData, claimStatus } from '@lib/interfaces';
 import { ApiResponse } from '@lib/interfaces/apiResponse';
 import {
   AssociatedUserTypePipe, InvestmentPreferencePipe,
   InvestmentSizePipe,
   InvestmentStagePipe
 } from '@lib/pipes/associated-user-type.pipe';
-import { CompanyService, ErrorHandlerService, MessagingService, NetworkService, UserService } from '@lib/services';
+import { CompanyService, ClaimService, ErrorHandlerService, MessagingService, NetworkService, UserService } from '@lib/services';
 import { common, storage } from '@lib/utils';
 import { TranslateModule } from '@ngx-translate/core';
 import { UserCardComponent } from '@pages/dashboard/user/community/user-card/user-card.component';
@@ -56,6 +56,7 @@ export class AccountComponent implements OnInit, OnDestroy {
   btnLoadingState = false;
   commonUtils = common;
   showConfirmDialog = false;
+  showDeclineClaimConfirmDialog = false;
   editPositionState = false;
   positionInputValue: string = '';
   isLoading = false;
@@ -72,6 +73,7 @@ export class AccountComponent implements OnInit, OnDestroy {
   constructor(
     private _userService: UserService,
     private _companyService: CompanyService,
+    private _claimService: ClaimService,
     private _notificationService: ErrorHandlerService,
     private route: ActivatedRoute,
     private _networkService: NetworkService,
@@ -318,6 +320,11 @@ export class AccountComponent implements OnInit, OnDestroy {
     this.companyIdToLeave = companyId;
     this.showConfirmDialog = true;
   }
+  cancelClaimRequestConfirmation(event: Event, companyId: string): void {
+    event.preventDefault();
+    this.companyIdToLeave = companyId;
+    this.showDeclineClaimConfirmDialog = true;
+  }
 
   handleLeaveConfirm(): void {
     if (this.companyIdToLeave) {
@@ -327,8 +334,17 @@ export class AccountComponent implements OnInit, OnDestroy {
     this.companyIdToLeave = null;
   }
 
+  handleDeclineClaimConfirm(): void {
+    if (this.companyIdToLeave) {
+      this.declineCompanyClaim(this.companyIdToLeave);
+    }
+    this.showConfirmDialog = false;
+    this.companyIdToLeave = null;
+  }
+
   handleDialogCancel(): void {
     this.showConfirmDialog = false;
+    this.showDeclineClaimConfirmDialog = false;
     this.companyIdToLeave = null;
   }
 
@@ -348,6 +364,38 @@ export class AccountComponent implements OnInit, OnDestroy {
                 severity: 'success',
                 summary: 'Success',
                 detail: 'Successfully left the company',
+              });
+            }
+          }
+        },
+        error: err => {
+          this._notificationService.showMessage({
+            severity: 'error',
+            summary: 'Error',
+            detail: 'Failed to leave company',
+          });
+        },
+      });
+    }
+  }
+
+  declineCompanyClaim(companyId: string): void {
+    const company = this.userProfileData?.businessCompanies?.data.find(item => item.id === companyId);
+    if (company) {
+      this._claimService.updateClaimStatus(companyId, storage.getUserId(), claimStatus.REJECTED).subscribe({
+        next: (response: ApiResponse<boolean>) => {
+          if (response.data) {
+            if (this.userProfileData && this.userProfileData.businessCompanies) {
+              this.userProfileData.businessCompanies.data = this.userProfileData.businessCompanies.data.filter(
+                (item: any) => item.id !== companyId
+              );
+              this.totalRecords -= 1;
+              this.hasMore = this.pageNumber < Math.ceil(this.totalRecords / this.pageSize);
+              this.showDeclineClaimConfirmDialog = false;
+              this._notificationService.showMessage({
+                severity: 'success',
+                summary: 'Success',
+                detail: 'Claim successfully declined.',
               });
             }
           }
