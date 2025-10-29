@@ -114,7 +114,8 @@ namespace UserManagement.Infrastructure.Services
 				.Include(c => c.Company)
 				.Include(c => c.User)
 				.Where(c => c.CompanyId == companyId && c.Status == ClaimRequestStatus.Pending)
-				.ToListAsync();
+				.OrderByDescending(c => c.CreatedOn)
+                .ToListAsync();
 		}
 
 		public async Task<ApiResponse<bool>> UpdateClaimStatusAsync(Guid companyId, Guid requestUserId, ClaimRequestStatus status)
