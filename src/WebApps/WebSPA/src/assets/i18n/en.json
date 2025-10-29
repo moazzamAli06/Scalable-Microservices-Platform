@@ -475,6 +475,8 @@
   },
   "unsavedChanges": {
     "title": "Do you wish to cancel?",
-    "message": "If you continue, all unsaved information will be lost."
+    "message": "If you continue, all unsaved information will be lost.",
+    "cancel": "cancel",
+    "discard": "discard"
   }
 }

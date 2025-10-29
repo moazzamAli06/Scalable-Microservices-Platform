@@ -253,5 +253,7 @@
 <!-- Unsaved changes confirmation dialog -->
 
 <app-confirm-dialog *ngIf="showUnsavedChangesDialog" [title]="'unsavedChanges.title' | translate"
+  [confirmButtonText]="'unsavedChanges.discard' | translate"
+  [cancelButtonText]="'unsavedChanges.cancel' | translate"
   [message]="'unsavedChanges.message' | translate" [isVisible]="showUnsavedChangesDialog"
   (onConfirm)="onUnsavedChangesConfirm()" (onCancel)="onUnsavedChangesDiscard()"></app-confirm-dialog>
