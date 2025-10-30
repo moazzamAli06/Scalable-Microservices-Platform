@@ -419,13 +419,13 @@ export class AccountComponent implements OnInit, OnDestroy {
     if (businessCompanies?.data) {
       businessCompanies.data.forEach((company: Company) => {
         company.canEdit = company.associatedUsers?.some(
-          (user: AssociatedUser) => (user.userId === userId && user.associatedUserType === 1) // Admin
+          (user: AssociatedUser) => (user.userId === userId && (user.associatedUserType === 1 || user.associatedUserType === 0)) // Admin or Super Admin
         );
         // company.associatedUsers = company.associatedUsers?.filter(
         //   (user: AssociatedUser) => user.userId !== userId
         // );
         company.associatedUsers = company.associatedUsers?.filter(
-          (user: AssociatedUser) => user.userId !== userId
+          (user: AssociatedUser) => user.userId !== userId && user.associatedUserType !== 0 // Exclude Super Admins
         );
       });
       this.userProfileData!.businessCompanies!.data.push(...businessCompanies.data);
