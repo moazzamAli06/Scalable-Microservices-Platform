@@ -9,7 +9,7 @@
       [alt]="user.name"
     />
   </a>
-  <div class="user-info">
+  <div class="user-info flex">
     <a [routerLink]="['/settings/user', user.id]">
       <h6 class="capitalize">{{ user.name }}</h6></a
     >
@@ -27,6 +27,7 @@
       (click)="openChat(user, true)"
       [type]="'button'"
       [dataCy]="'chat-button'"
+      [loaderClass]="'border-primary'"
       [class]="'py-1 text-xs underline text-left bg-transparent rounded-lg text-primary'"
     />
     }
@@ -37,6 +38,7 @@
     (click)="openChat(user)"
     [type]="'button'"
     [dataCy]="'chat-button'"
+    [loaderClass]="'border-primary'"
     [class]="'py-2 font-semibold text-sm bg-transparent rounded-lg text-primary btn-primary'"
   >
     <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 28 28">
@@ -55,7 +57,8 @@
       [isLoading]="isLoading"
       [dataCy]="'signup-button'"
       (click)="accept(user.id)"
-      [class]="'flex items-center justify-center'"
+      [class]="'flex items-center justify-center py-2'"
+      [loaderClass]="'border-primary'"
     >
       <svg xmlns="http://www.w3.org/2000/svg" width="21" height="21" viewBox="0 0 21 21">
         <g id="Group_8949" data-name="Group 8949" transform="translate(0.195 0.105)">
@@ -97,7 +100,14 @@
     </button>
   </div>
   }@else if(user.status === 2){
-  <app-button [type]="'button'" [disabled]="true" [isLoading]="isLoading" [dataCy]="'signup-button'">
+  <app-button
+    [type]="'button'"
+    [disabled]="true"
+    [isLoading]="isLoading"
+    [dataCy]="'signup-button'"
+    [loaderClass]="'border-primary'"
+    class="py-2"
+  >
     <svg xmlns="http://www.w3.org/2000/svg" width="21.45" height="18.16" viewBox="0 0 18.79 18.79">
       <path
         id="clock"
@@ -107,7 +117,13 @@
     </svg>
   </app-button>
   }@else {
-  <app-button (click)="connect(user.id)" [isLoading]="isLoading" [type]="'button'" [dataCy]="'connect-button'">
+  <app-button
+    (click)="connect(user.id)"
+    [isLoading]="isLoading"
+    [type]="'button'"
+    [loaderClass]="'border-primary'"
+    [dataCy]="'connect-button'"
+  >
     <svg xmlns="http://www.w3.org/2000/svg" width="21.458" height="17.166" viewBox="0 0 21.458 17.166">
       <path
         id="user-plus"
