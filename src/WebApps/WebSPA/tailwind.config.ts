@@ -25,7 +25,7 @@ export default {
     extend: {
       colors: {
         transparent: 'transparent',
-        primary: '#204c93',
+        primary: '#014f98',
         accent: '#193C74',
         lightAccent: '#F2F4F9',
         secondary: '#AD9F7E',

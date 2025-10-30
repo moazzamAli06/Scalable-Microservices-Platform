@@ -26,7 +26,7 @@
 
         <!-- Active Tab Indicator -->
         <div
-          class="absolute -bottom-[2px] h-1 rounded-full bg-[#204c93] transition-all duration-300"
+          class="absolute -bottom-[2px] h-1 rounded-full bg-primary transition-all duration-300"
           [ngStyle]="{ left: searchType === 1 ? '0' : '50%', width: '50%' }"
         ></div>
       </div>
@@ -41,7 +41,7 @@
       @if(isLoading){
       <p class="flex items-center justify-center text-center">
         <span
-          class="spinner-border h-5 w-5 animate-spin rounded-full border-2 border-dashed border-[#204c93] border-t-transparent"
+          class="spinner-border h-5 w-5 animate-spin rounded-full border-2 border-dashed border-primary border-t-transparent"
         ></span>
       </p>
       } @if(activeTabState.users.length > 0) {
