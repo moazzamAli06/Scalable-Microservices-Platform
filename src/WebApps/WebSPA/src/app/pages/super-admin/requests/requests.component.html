@@ -1,0 +1,167 @@
+<!-- Grid with 2 equal-height cards -->
+<div class="col-span-12 grid grid-cols-1">
+  <div class="flex h-full flex-col rounded-lg bg-white p-5">
+    <!-- All, Advisor, and Ecosystem Tabs with Gray Line -->
+    <div class="relative pb-6">
+      <div class="col-span-6 relative border-b border-borderGray border-opacity-50 py-2 flex justify-between">
+        <!-- All Tab -->
+        <button
+          (click)="setTab(0)"
+          [class.active-tab]="searchType === 0"
+          class="flex-1 px-16 py-1 text-center text-md font-medium transition-all duration-300"
+          [ngClass]="searchType === 0 ? 'text-primary font-semibold' : 'text-borderGray'"
+          #tabAll
+        >
+          All
+        </button>
+
+        <!-- Advisor Tab -->
+        <button
+          (click)="setTab(1)"
+          [class.active-tab]="searchType === 1"
+          class="flex-1 px-12 py-1 text-center text-md font-medium transition-all duration-300"
+          [ngClass]="searchType === 1 ? 'text-primary font-semibold' : 'text-borderGray'"
+          #tabAdvisor
+        >
+          Advisor
+        </button>
+
+        <!-- Ecosystem Tab -->
+        <button
+          (click)="setTab(2)"
+          [class.active-tab]="searchType === 2"
+          class="flex-1 px-10 py-1 text-center text-md font-medium transition-all duration-300"
+          [ngClass]="searchType === 2 ? 'text-primary font-semibold' : 'text-borderGray'"
+          #tabEcosystem
+        >
+          Ecosystem
+        </button>
+
+        <!-- Active Tab Indicator -->
+        <div
+          class="absolute -bottom-[2px] h-1 rounded-full bg-primary transition-all duration-300"
+          [ngStyle]="getIndicatorStyle()"
+        ></div>
+      </div>
+
+      <!-- Notification List -->
+      <div>
+        <div *ngFor="let notification of getNotifications()">
+          <div class="flex items-center justify-between border-b border-borderGray border-opacity-50 pb-3 pt-5">
+            <div class="flex items-center">
+              <img
+                [src]="notification.userInfo.imageUrl || commonUtils.getAvatarUrl(notification.userInfo.name)"
+                alt="Profile"
+                class="mr-3 h-9 w-9 rounded-full"
+              />
+              <div class="text-dark">
+                <p class="text-md leading-snug">
+                  <span class="font-semibold">{{ notification.userInfo.name }}</span>
+                  <ng-container>
+                    with email address
+                    <span class="font-semibold">{{ notification.userInfo.email }}</span>
+                    wants to claim the company
+                    <span class="font-semibold">{{ notification.companyInfo?.name }}</span>.
+                  </ng-container>
+                </p>
+                <p class="mt-1 text-sm text-borderGray">{{getFormattedTime(notification.createdOn)}}</p>
+              </div>
+            </div>
+            <div class="flex items-center">
+              <button
+                class="mr-5 rounded-md border border-primary bg-white px-2.5 py-1 text-sm font-semibold text-primary"
+                (click)="openClaimDialog(notification)"
+              >
+                View Details
+              </button>
+              <button class="mr-5" (click)="rejectClaim(notification)">
+                <svg xmlns="http://www.w3.org/2000/svg" width="27" height="27" viewBox="0 0 27 27">
+                  <g id="Group_8927" data-name="Group 8927" transform="translate(-1294 -664)">
+                    <g
+                      id="Ellipse_341"
+                      data-name="Ellipse 341"
+                      transform="translate(1294 664)"
+                      fill="#fff"
+                      stroke="#e63946"
+                      stroke-width="1.5"
+                    >
+                      <circle cx="13.5" cy="13.5" r="13.5" stroke="none" />
+                      <circle cx="13.5" cy="13.5" r="12.75" fill="none" />
+                    </g>
+                    <line
+                      id="Line_212"
+                      data-name="Line 212"
+                      x1="17"
+                      transform="translate(1301.49 671.49) rotate(45)"
+                      fill="none"
+                      stroke="#e63946"
+                      stroke-linecap="round"
+                      stroke-width="1.5"
+                    />
+                    <line
+                      id="Line_213"
+                      data-name="Line 213"
+                      x1="17"
+                      transform="translate(1313.51 671.49) rotate(135)"
+                      fill="none"
+                      stroke="#e63946"
+                      stroke-linecap="round"
+                      stroke-width="1.5"
+                    />
+                  </g>
+                </svg>
+              </button>
+              <button class="mr-5" (click)="approveClaim(notification)">
+                <svg xmlns="http://www.w3.org/2000/svg" width="27" height="27" viewBox="0 0 27 27">
+                  <g id="Group_8926" data-name="Group 8926" transform="translate(-1294 -664)">
+                    <g
+                      id="Ellipse_341"
+                      data-name="Ellipse 341"
+                      transform="translate(1294 664)"
+                      fill="#fff"
+                      stroke="#28a745"
+                      stroke-width="1.5"
+                    >
+                      <circle cx="13.5" cy="13.5" r="13.5" stroke="none" />
+                      <circle cx="13.5" cy="13.5" r="12.75" fill="none" />
+                    </g>
+                    <g id="tick" transform="translate(1299.349 671.809)">
+                      <g id="Group_8718" data-name="Group 8718" transform="translate(0 0)">
+                        <path
+                          id="Path_9224"
+                          data-name="Path 9224"
+                          d="M15.272,68.224a.775.775,0,0,0-1.1,0L4.891,77.509,1.322,73.94a.775.775,0,1,0-1.1,1.1l4.117,4.117a.775.775,0,0,0,1.1,0l9.833-9.833A.775.775,0,0,0,15.272,68.224Z"
+                          transform="translate(0 -67.997)"
+                          fill="#28a745"
+                        />
+                      </g>
+                    </g>
+                  </g>
+                </svg>
+              </button>
+            </div>
+          </div>
+        </div>
+        @if(getNotifications().length === 0 || getNotifications() === null){
+          <div class="flex h-[500px] w-full flex-col items-center justify-center rounded-lg bg-white p-4 text-center">
+            <div>
+              <h3 class="text-gray-800 custom-lg-size my-1 text-md font-semibold">
+                {{ 'ecosystem.noRecord' | translate }}
+              </h3>
+            </div>
+          </div>
+        }
+      </div>
+    </div>
+  </div>
+  <app-claim-request-dialog
+    *ngIf="isDialogVisible"
+    [isVisible]="isDialogVisible"
+    [userInfo]="selectedNotification?.userInfo"
+    [companyInfo]="selectedNotification?.companyInfo"
+    [requestDate]="selectedNotification?.createdOn"
+    (onApprove)="approveClaim()"
+    (onReject)="rejectClaim()"
+    (onClose)="closeDialog()"
+  ></app-claim-request-dialog>
+</div>

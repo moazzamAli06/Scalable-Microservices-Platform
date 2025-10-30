@@ -15,7 +15,15 @@ import { UserCardComponent } from './user-card/user-card.component';
 @Component({
   selector: 'app-community',
   standalone: true,
-  imports: [CommonModule, UserCardComponent, RouterModule, ScrollingModule, ButtonComponent, SearchBarComponent, TranslateModule],
+  imports: [
+    CommonModule,
+    UserCardComponent,
+    RouterModule,
+    ScrollingModule,
+    ButtonComponent,
+    SearchBarComponent,
+    TranslateModule,
+  ],
   templateUrl: './community.component.html',
   styleUrls: ['./community.component.css'],
 })
@@ -127,7 +135,7 @@ export class CommunityComponent implements OnInit, OnDestroy {
   onSearchInput(input: string): void {
     this.search = input.trim();
     this.searchSubject.next(`${this.searchType}-${this.search}`);
-  }  
+  }
 
   accept(userId: string): void {
     this.btnLoadingState[userId] = true;
@@ -142,7 +150,7 @@ export class CommunityComponent implements OnInit, OnDestroy {
       .subscribe({
         next: response => {
           if (response.success) {
-            this._errorHandler.showMessage({ severity: 'success', summary: '', detail: response.message });
+            this._errorHandler.showMessage({ severity: 'success', summary: '', detail: response.message || '' });
             this.resetData();
             this.loadMoreData();
             this.btnLoadingState[userId] = false;
@@ -168,7 +176,7 @@ export class CommunityComponent implements OnInit, OnDestroy {
       .subscribe({
         next: response => {
           if (response.success) {
-            this._errorHandler.showMessage({ severity: 'success', summary: '', detail: response.message });
+            this._errorHandler.showMessage({ severity: 'success', summary: '', detail: response.message || '' });
             this.users.map(u => {
               if (userId === u.id) {
                 u.status = 0;
@@ -197,7 +205,7 @@ export class CommunityComponent implements OnInit, OnDestroy {
       .subscribe({
         next: response => {
           if (response) {
-            this._errorHandler.showMessage({ severity: 'success', summary: '', detail: response.message });
+            this._errorHandler.showMessage({ severity: 'success', summary: '', detail: response.message || '' });
             this.users.map(u => {
               if (userId === u.id) {
                 u.status = 2;
@@ -226,7 +234,9 @@ export class CommunityComponent implements OnInit, OnDestroy {
       this.loadMoreData();
     }
   }
-
+  goToOtherTab(): void {
+    this.setTab(SearchType.Community); // 0 = Other (Community)
+  }
   ngOnDestroy(): void {
     this.destroy$.next();
     this.destroy$.complete();

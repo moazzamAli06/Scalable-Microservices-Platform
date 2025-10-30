@@ -122,7 +122,7 @@ namespace UserManagement.API.Controllers
                 return Ok(new ApiResponse<CompanyResponse>(true, "CVR verified. Company already exists.", existingCompany.Data));
             }
 
-            return Ok(new ApiResponse<CompanyResponse>(true, "CVR verified. Company does not exist and can be created.", cvrCompany));
+            return Ok(new ApiResponse<CompanyResponse>(true, "Company does not exist and can be created.", cvrCompany));
         }
 
         [HttpGet]
@@ -336,7 +336,7 @@ namespace UserManagement.API.Controllers
                 var associatedUsers = company.AssociatedUsers;
 
                 bool hasPendingClaim = claimRequests.Any(x => x.RequestUserId == userId && x.Status == Domain.Entities.ClaimRequestStatus.Pending);
-                bool isAssociated = associatedUsers.Any(x => x.UserId == userId);
+                bool isAssociated = associatedUsers.Any(x => x.UserId == userId && !x.IsDeleted);
                 bool hasAdmin = associatedUsers.Any(x => x.AssociatedUserType == Domain.Entities.AssociatedUserType.Admin);
                 bool isAdmin = associatedUsers.Any(x => x.UserId == userId && x.AssociatedUserType == Domain.Entities.AssociatedUserType.Admin);
 

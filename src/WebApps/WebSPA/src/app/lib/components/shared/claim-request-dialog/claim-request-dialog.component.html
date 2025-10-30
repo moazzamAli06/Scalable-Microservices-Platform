@@ -1,0 +1,206 @@
+<div class="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-40" [class.hidden]="!isVisible">
+  <div class="w-full max-w-4xl rounded-lg bg-lightAccent p-6">
+    <!-- Close button -->
+    <div class="mb-3 flex justify-end">
+      <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 22 22"
+        class="cursor-pointer hover:opacity-80" (click)="close()">
+        <path d="M11 0A11 11 0 1 0 22 11 11 11 0 0 0 11 0Zm0 20A9 9 0 1 1 20 11 9 9 0 0 1 11 20Z" fill="#014f98" />
+        <path d="M13 4 9.5 7.5 6 4 4 6 7.5 9.5 4 13l2 2 3.5-3.5L13 15l2-2-3.5-3.5L15 6Z" transform="translate(1 1)"
+          fill="#014f98" />
+      </svg>
+    </div>
+
+    <div class="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-40" [class.hidden]="!isVisible">
+      <div class="w-full max-w-4xl rounded-lg bg-lightAccent p-4">
+        <!-- Close button -->
+        <div class="mb-3 flex justify-end">
+          <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 22 22"
+            class="cursor-pointer hover:opacity-80" (click)="close()">
+            <path d="M11 0A11 11 0 1 0 22 11 11 11 0 0 0 11 0Zm0 20A9 9 0 1 1 20 11 9 9 0 0 1 11 20Z" fill="#014f98" />
+            <path d="M13 4 9.5 7.5 6 4 4 6 7.5 9.5 4 13l2 2 3.5-3.5L13 15l2-2-3.5-3.5L15 6Z" transform="translate(1 1)"
+              fill="#014f98" />
+          </svg>
+        </div>
+
+        <!-- Dialog content -->
+        <div class="px-5">
+          <div class="mb-6 grid grid-cols-12 gap-4">
+            <!-- Claimant details -->
+            <app-card class="col-span-4" [title]="'Claimant details'" [class]="'rounded-lg bg-white'">
+              <div class="flex-grow rounded-b-lg bg-white">
+                <div class="relative mx-auto max-w-32">
+                  <img [src]="userInfo?.imageUrl || commonUtils.getAvatarUrl(userInfo?.name)" [alt]="'User Avatar'"
+                    class="mb-5 h-32 w-full rounded-full border-2 border-black/30 object-cover" />
+                </div>
+
+                <div class="mx-auto">
+                  <h4 class="mt-2 text-center text-base font-bold capitalize">
+                    {{ userInfo?.name }}
+                  </h4>
+                </div>
+                <div class="flex flex-col gap-2">
+                  @if(userInfo?.email){
+                  <div class="flex flex-wrap content-center items-center justify-start justify-items-center gap-4">
+                    <svg id="email" class="text-primary" xmlns="http://www.w3.org/2000/svg" width="15.213"
+                      height="10.459" viewBox="0 0 15.213 10.459">
+                      <g id="Group_4320" data-name="Group 4320" transform="translate(0 0)">
+                        <g id="Group_4319" data-name="Group 4319">
+                          <path id="Path_6668" data-name="Path 6668"
+                            d="M14.262,80H.951A.951.951,0,0,0,0,80.951v.541l7.607,3.221,7.607-3.222v-.54A.951.951,0,0,0,14.262,80Z"
+                            transform="translate(0 -80)" fill="#014f98" />
+                        </g>
+                      </g>
+                      <g id="Group_4322" data-name="Group 4322" transform="translate(0 2.524)">
+                        <g id="Group_4321" data-name="Group 4321" transform="translate(0 0)">
+                          <path id="Path_6669" data-name="Path 6669"
+                            d="M7.792,168.1a.471.471,0,0,1-.371,0L0,164.96v6.984a.951.951,0,0,0,.951.951H14.262a.951.951,0,0,0,.951-.951V164.96Z"
+                            transform="translate(0 -164.96)" fill="#014f98" />
+                        </g>
+                      </g>
+                    </svg>
+                    <span class="text-sm">
+                      <a [href]="" class="cursor-pointer">
+                        {{ userInfo?.email }}
+                      </a>
+                    </span>
+                  </div>
+                  }
+                  @if(userInfo?.phoneNumber){
+                  <div class="flex flex-wrap content-center items-center justify-start justify-items-center gap-4">
+                    <svg id="call" class="text-primary" xmlns="http://www.w3.org/2000/svg" width="12.234"
+                      height="12.234" viewBox="0 0 12.234 12.234">
+                      <g id="Group_4318" data-name="Group 4318">
+                        <path id="Path_6667" data-name="Path 6667"
+                          d="M11.253,8.03a6.946,6.946,0,0,1-2.181-.347,1,1,0,0,0-.97.2L6.726,8.926A7.6,7.6,0,0,1,3.308,5.509l1.008-1.34a.989.989,0,0,0,.243-1A6.957,6.957,0,0,1,4.21.982.983.983,0,0,0,3.229,0H.982A.983.983,0,0,0,0,.982,11.265,11.265,0,0,0,11.253,12.234a.983.983,0,0,0,.982-.982V9.012A.983.983,0,0,0,11.253,8.03Z"
+                          fill="#014f98" />
+                      </g>
+                    </svg>
+                    <span class="text-sm">{{ userInfo?.phoneNumber }}</span>
+                  </div>
+                  }
+                  @if(userInfo?.bio) {
+                  <div class="mt-2 flex flex-wrap gap-1 text-sm">
+                    <span class="font-semibold ">Short bio:</span>
+                    <p>
+                      {{ userInfo?.bio }}
+                    </p>
+                  </div>
+                  }
+                </div>
+              </div>
+              <!-- <div class="mb-4 flex items-center">
+                <img
+                  src="assets/images/default-avatar.jpg"
+                  alt="Claimant"
+                  class="border-gray-300 mr-4 h-16 w-16 rounded-full border-2"
+                />
+                <div>
+                  <h4 class="text-md font-semibold">{{ claimerName }}</h4>
+                  <p class="text-blue-600 text-sm">
+                    <a href="mailto:{{ claimerEmail }}">{{ claimerEmail }}</a>
+                  </p>
+                  <p class="text-sm">+45 12 34 56 78</p>
+                </div>
+              </div>
+              <p class="text-gray-600 text-sm">
+                Short bio:<br />Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor
+                incididunt ut labore. Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod.
+              </p> -->
+            </app-card>
+
+            <!-- Company details -->
+            <app-card class="col-span-8" [title]="'Company details'" [class]="'rounded-lg bg-white'">
+              <div class="flex flex-col gap-2">
+                <div class="mb-0 mt-2 text-lg font-bold capitalize text-primary">
+                  <div>
+                    {{ companyInfo?.name }}
+                  </div>
+                  <div class="text-xs font-medium text-dark">{{companyInfo?.cvrNumber}}</div>
+                </div>
+                <div class="flex flex-col items-start justify-between gap-3 lg:flex-row">
+                  <div class="flex flex-col flex-wrap gap-2">
+                    @if(companyInfo?.email){
+                    <div class="flex content-center items-center justify-start justify-items-center gap-2">
+                      <svg id="email" class="text-primary" xmlns="http://www.w3.org/2000/svg" width="15.213"
+                        height="10.459" viewBox="0 0 15.213 10.459">
+                        <g id="Group_4320" data-name="Group 4320" transform="translate(0 0)">
+                          <g id="Group_4319" data-name="Group 4319">
+                            <path id="Path_6668" data-name="Path 6668"
+                              d="M14.262,80H.951A.951.951,0,0,0,0,80.951v.541l7.607,3.221,7.607-3.222v-.54A.951.951,0,0,0,14.262,80Z"
+                              transform="translate(0 -80)" fill="#014f98" />
+                          </g>
+                        </g>
+                        <g id="Group_4322" data-name="Group 4322" transform="translate(0 2.524)">
+                          <g id="Group_4321" data-name="Group 4321" transform="translate(0 0)">
+                            <path id="Path_6669" data-name="Path 6669"
+                              d="M7.792,168.1a.471.471,0,0,1-.371,0L0,164.96v6.984a.951.951,0,0,0,.951.951H14.262a.951.951,0,0,0,.951-.951V164.96Z"
+                              transform="translate(0 -164.96)" fill="#014f98" />
+                          </g>
+                        </g>
+                      </svg>
+                      <span>{{ companyInfo?.email }}</span>
+                    </div>
+                    } @if(companyInfo?.phoneNumber){
+                    <div class="flex content-center items-center justify-start justify-items-center gap-2">
+                      <svg id="call" class="text-primary" xmlns="http://www.w3.org/2000/svg" width="12.234"
+                        height="12.234" viewBox="0 0 12.234 12.234">
+                        <g id="Group_4318" data-name="Group 4318">
+                          <path id="Path_6667" data-name="Path 6667"
+                            d="M11.253,8.03a6.946,6.946,0,0,1-2.181-.347,1,1,0,0,0-.97.2L6.726,8.926A7.6,7.6,0,0,1,3.308,5.509l1.008-1.34a.989.989,0,0,0,.243-1A6.957,6.957,0,0,1,4.21.982.983.983,0,0,0,3.229,0H.982A.983.983,0,0,0,0,.982,11.265,11.265,0,0,0,11.253,12.234a.983.983,0,0,0,.982-.982V9.012A.983.983,0,0,0,11.253,8.03Z"
+                            fill="#014f98" />
+                        </g>
+                      </svg>
+                      <span>{{ companyInfo?.phoneNumber }}</span>
+                    </div>
+                    }
+                    @if(companyInfo?.address) {
+                    <div class="flex content-center items-start justify-start justify-items-center gap-2">
+                      <span class="text-primary">
+                        <svg id="placeholder-pin-svgrepo-com" xmlns="http://www.w3.org/2000/svg" width="12.243"
+                          height="18.52" viewBox="0 0 12.243 18.52">
+                          <g id="Group_8562" data-name="Group 8562">
+                            <path id="Path_8768" data-name="Path 8768"
+                              d="M89.415,0a6.122,6.122,0,0,0-6.122,6.122c0,3.381,6.122,12.4,6.122,12.4s6.122-9.017,6.122-12.4A6.122,6.122,0,0,0,89.415,0Zm0,9.967A3.845,3.845,0,1,1,93.26,6.122,3.845,3.845,0,0,1,89.415,9.967Z"
+                              transform="translate(-83.293 0)" fill="#014f98" />
+                          </g>
+                        </svg>
+                      </span>
+                      <span>{{ companyInfo?.address }}</span>
+                      <!-- <span class="max-w-80 leading-tight"
+                        >{{ company.address + ',' }}
+                        {{ company.city && company.city + ',' }}
+                        {{ company.country && getCountryName(company.country) }}</span> -->
+                    </div>
+                  }
+                  </div>
+                </div>
+                <div class="mt-3 flex flex-col flex-wrap gap-3">
+                  <!-- <div class="flex flex-wrap justify-between" *ngIf="company.companyIndustries.length"> -->
+                  <!-- <strong class="font-bold leading-tight">{{ 'setting.account.industry' | translate }}: </strong> -->
+                  <!-- <div class="w-3/4">
+                      @for (industry of company.companyIndustries; track $index) {
+                      <span class="max-w-80 leading-tight"
+                        >{{ industry.title }} @if($index < company.companyIndustries.length - 1){,}
+                      </span>
+                      }
+                    </div> -->
+                </div>
+                @if(companyInfo?.description) {
+                <div class="flex justify-between gap-3">
+                  <span class="font-semibold">Description:</span>
+                  <p class="w-3/4">{{companyInfo?.description}}</p>
+                </div>
+                }
+              </div>
+            </app-card>
+          </div>
+
+          <!-- Action buttons -->
+          <div class="flex justify-end gap-4 text-sm font-semibold">
+            <button class="rounded border border-red px-3 py-1 text-red" (click)="reject()">Reject</button>
+            <button class="rounded border border-green px-3 py-1 text-green" (click)="approve()">Approve</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>

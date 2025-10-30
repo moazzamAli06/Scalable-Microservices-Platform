@@ -6,8 +6,8 @@
   <!-- Category Filter -->
   <div class="p-3">
     <!-- <button (click)="toggleAccordion('category')" class="flex w-full items-center justify-between"> -->
-      <div class="text-sm font-semibold text-primary">{{ 'filter.category' | translate }}</div>
-      <!-- <svg
+    <div class="text-sm font-semibold text-primary">{{ 'filter.category' | translate }}</div>
+    <!-- <svg
         class="h-3 w-3 text-primary transition-transform"
         [class.rotate-180]="!isAccordionOpen('category')"
         fill="none"
@@ -27,7 +27,7 @@
           (onChange)="onCategoryChange($event)"
           display="chip"
         />
-        <!-- <label for="float-label">Select category</label> -->
+        <label for="float-label">{{ 'common.select' | translate }}</label>
       </p-floatLabel>
     </div>
   </div>
@@ -35,8 +35,8 @@
   <!-- Industry Filter -->
   <div class="p-3">
     <!-- <button (click)="toggleAccordion('industry')" class="flex w-full items-center justify-between"> -->
-      <div class="text-sm font-semibold text-primary">{{ 'filter.industry' | translate }}</div>
-      <!-- <svg
+    <div class="text-sm font-semibold text-primary">{{ 'filter.industry' | translate }}</div>
+    <!-- <svg
         class="h-3 w-3 text-primary transition-transform"
         [class.rotate-180]="!isAccordionOpen('industry')"
         fill="none"
@@ -56,135 +56,13 @@
           (onChange)="onIndustryChange($event)"
           display="chip"
         />
-        <!-- <label for="float-label">Select industry</label> -->
+        <label for="float-label">{{ 'common.select' | translate }}</label>
       </p-floatLabel>
     </div>
   </div>
-
-  <!-- Investment Preference -->
-<div class="p-3">
-  <!-- <button (click)="toggleAccordion('preference')" class="flex w-full items-center justify-between"> -->
-    <div class="text-sm font-semibold text-primary">{{ 'filter.investmentPreference' | translate }}</div>
-    <!-- <svg
-      class="h-3 w-3 text-primary transition-transform"
-      [class.rotate-180]="!isAccordionOpen('preference')"
-      fill="none"
-      viewBox="0 0 24 24"
-      stroke="currentColor"
-    >
-      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
-    </svg>
-  </button> -->
-  <div [class.hidden]="!isAccordionOpen('preference')" class="mt-2 flex gap-2">
-    <label class="relative">
-      <input
-        type="radio"
-        name="preference"
-        value="1"
-        [checked]="isSelected('preference', 1)"
-        (click)="toggleOption('preference', 1, $event)"
-        class="absolute h-0 w-0 opacity-0"
-      />
-      <div
-        [class.bg-selectedBlue]="isSelected('preference', 1)"
-        [class.text-white]="isSelected('preference', 1)"
-        class="cursor-pointer rounded-md border border-gray px-2 py-1 text-sm text-grayDark transition-colors"
-      >
-        {{ 'filter.ventureCapital' | translate }}
-      </div>
-    </label>
-    <label class="relative">
-      <input
-        type="radio"
-        name="preference"
-        value="2"
-        [checked]="isSelected('preference', 2)"
-        (click)="toggleOption('preference', 2, $event)"
-        class="absolute h-0 w-0 opacity-0"
-      />
-      <div
-        [class.bg-selectedBlue]="isSelected('preference', 2)"
-        [class.text-white]="isSelected('preference', 2)"
-        class="cursor-pointer rounded-md border border-gray px-2 py-1 text-sm text-grayDark transition-colors"
-      >
-        {{ 'filter.traditional' | translate }}
-      </div>
-    </label>
-  </div>
-</div>
-
-<!-- Investment Size -->
-<div class="p-3">
-  <!-- <button (click)="toggleAccordion('size')" class="flex w-full items-center justify-between"> -->
-    <div class="text-sm font-semibold text-primary">{{ 'filter.investmentSize' | translate }}</div>
-    <!-- <svg
-      class="h-3 w-3 text-primary transition-transform"
-      [class.rotate-180]="!isAccordionOpen('size')"
-      fill="none"
-      viewBox="0 0 24 24"
-      stroke="currentColor"
-    >
-      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
-    </svg>
-  </button> -->
-  <div [class.hidden]="!isAccordionOpen('size')" class="mt-2 flex flex-wrap gap-2">
-    <label class="relative">
-      <input
-        type="radio"
-        name="size"
-        value="1"
-        [checked]="isSelected('size', 1)"
-        (click)="toggleOption('size', 1, $event)"
-        class="absolute h-0 w-0 opacity-0"
-      />
-      <div
-        [class.bg-selectedBlue]="isSelected('size', 1)"
-        [class.text-white]="isSelected('size', 1)"
-        class="cursor-pointer rounded-md border border-gray px-2 py-1 text-sm text-grayDark transition-colors"
-      >
-        {{ 'filter.upTo250k' | translate }}
-      </div>
-    </label>
-    <label class="relative">
-      <input
-        type="radio"
-        name="size"
-        value="2"
-        [checked]="isSelected('size', 2)"
-        (click)="toggleOption('size', 2, $event)"
-        class="absolute h-0 w-0 opacity-0"
-      />
-      <div
-        [class.bg-selectedBlue]="isSelected('size', 2)"
-        [class.text-white]="isSelected('size', 2)"
-        class="cursor-pointer rounded-md border border-gray px-2 py-1 text-sm text-grayDark transition-colors"
-      >
-        {{ 'filter.above1M' | translate }}
-      </div>
-    </label>
-    <label class="relative">
-      <input
-        type="radio"
-        name="size"
-        value="3"
-        [checked]="isSelected('size', 3)"
-        (click)="toggleOption('size', 3, $event)"
-        class="absolute h-0 w-0 opacity-0"
-      />
-      <div
-        [class.bg-selectedBlue]="isSelected('size', 3)"
-        [class.text-white]="isSelected('size', 3)"
-        class="cursor-pointer rounded-md border border-gray px-2 py-1 text-sm text-grayDark transition-colors"
-      >
-        {{ 'filter.below1M' | translate }}
-      </div>
-    </label>
-  </div>
-</div>
-
-<!-- Investment Stage -->
-<div class="p-3">
-  <!-- <button (click)="toggleAccordion('stage')" class="flex w-full items-center justify-between"> -->
+  <!-- Investment Stage -->
+  <div class="p-3">
+    <!-- <button (click)="toggleAccordion('stage')" class="flex w-full items-center justify-between"> -->
     <div class="text-sm font-semibold text-primary">{{ 'filter.investmentStage' | translate }}</div>
     <!-- <svg
       class="h-3 w-3 text-primary transition-transform"
@@ -196,58 +74,178 @@
       <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
     </svg>
   </button> -->
-  <div [class.hidden]="!isAccordionOpen('stage')" class="mt-2 flex gap-2">
-    <label class="relative">
-      <input
-        type="radio"
-        name="stage"
-        value="1"
-        [checked]="isSelected('stage', 1)"
-        (click)="toggleOption('stage', 1, $event)"
-        class="absolute h-0 w-0 opacity-0"
-      />
-      <div
-        [class.bg-selectedBlue]="isSelected('stage', 1)"
-        [class.text-white]="isSelected('stage', 1)"
-        class="cursor-pointer rounded-md border border-gray px-2 py-1 text-sm text-grayDark transition-colors"
-      >
-        {{ 'filter.early' | translate }}
-      </div>
-    </label>
-    <label class="relative">
-      <input
-        type="radio"
-        name="stage"
-        value="2"
-        [checked]="isSelected('stage', 2)"
-        (click)="toggleOption('stage', 2, $event)"
-        class="absolute h-0 w-0 opacity-0"
-      />
-      <div
-        [class.bg-selectedBlue]="isSelected('stage', 2)"
-        [class.text-white]="isSelected('stage', 2)"
-        class="cursor-pointer rounded-md border border-gray px-2 py-1 text-sm text-grayDark transition-colors"
-      >
-        {{ 'filter.late' | translate }}
-      </div>
-    </label>
-    <label class="relative">
-      <input
-        type="radio"
-        name="stage"
-        value="3"
-        [checked]="isSelected('stage', 3  )"
-        (click)="toggleOption('stage', 3, $event)"
-        class="absolute h-0 w-0 opacity-0"
-      />
-      <div
-        [class.bg-selectedBlue]="isSelected('stage', 3)"
-        [class.text-white]="isSelected('stage', 3)"
-        class="cursor-pointer rounded-md border border-gray px-2 py-1 text-sm text-grayDark transition-colors"
-      >
-        {{ 'filter.turnaround' | translate }}
-      </div>
-    </label>
+    <div [class.hidden]="!isAccordionOpen('stage')" class="mt-2 flex gap-2">
+      <label class="relative">
+        <input
+          type="radio"
+          name="stage"
+          value="1"
+          [checked]="isSelected('stage', 1)"
+          (click)="toggleOption('stage', 1, $event)"
+          class="absolute h-0 w-0 opacity-0"
+        />
+        <div
+          [class.bg-selectedBlue]="isSelected('stage', 1)"
+          [class.text-white]="isSelected('stage', 1)"
+          class="cursor-pointer rounded-md border border-gray px-2 py-1 text-sm text-grayDark transition-colors"
+        >
+          {{ 'filter.early' | translate }}
+        </div>
+      </label>
+      <label class="relative">
+        <input
+          type="radio"
+          name="stage"
+          value="2"
+          [checked]="isSelected('stage', 2)"
+          (click)="toggleOption('stage', 2, $event)"
+          class="absolute h-0 w-0 opacity-0"
+        />
+        <div
+          [class.bg-selectedBlue]="isSelected('stage', 2)"
+          [class.text-white]="isSelected('stage', 2)"
+          class="cursor-pointer rounded-md border border-gray px-2 py-1 text-sm text-grayDark transition-colors"
+        >
+          {{ 'filter.late' | translate }}
+        </div>
+      </label>
+      <label class="relative">
+        <input
+          type="radio"
+          name="stage"
+          value="3"
+          [checked]="isSelected('stage', 3)"
+          (click)="toggleOption('stage', 3, $event)"
+          class="absolute h-0 w-0 opacity-0"
+        />
+        <div
+          [class.bg-selectedBlue]="isSelected('stage', 3)"
+          [class.text-white]="isSelected('stage', 3)"
+          class="cursor-pointer rounded-md border border-gray px-2 py-1 text-sm text-grayDark transition-colors"
+        >
+          {{ 'filter.turnaround' | translate }}
+        </div>
+      </label>
+    </div>
   </div>
-</div>
+  <!-- Investment Preference -->
+  <div class="p-3">
+    <!-- <button (click)="toggleAccordion('preference')" class="flex w-full items-center justify-between"> -->
+    <div class="text-sm font-semibold text-primary">{{ 'filter.investmentPreference' | translate }}</div>
+    <!-- <svg
+      class="h-3 w-3 text-primary transition-transform"
+      [class.rotate-180]="!isAccordionOpen('preference')"
+      fill="none"
+      viewBox="0 0 24 24"
+      stroke="currentColor"
+    >
+      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+    </svg>
+  </button> -->
+    <div [class.hidden]="!isAccordionOpen('preference')" class="mt-2 flex gap-2">
+      <label class="relative">
+        <input
+          type="radio"
+          name="preference"
+          value="1"
+          [checked]="isSelected('preference', 1)"
+          (click)="toggleOption('preference', 1, $event)"
+          class="absolute h-0 w-0 opacity-0"
+        />
+        <div
+          [class.bg-selectedBlue]="isSelected('preference', 1)"
+          [class.text-white]="isSelected('preference', 1)"
+          class="cursor-pointer rounded-md border border-gray px-2 py-1 text-sm text-grayDark transition-colors"
+        >
+          {{ 'filter.ventureCapital' | translate }}
+        </div>
+      </label>
+      <label class="relative">
+        <input
+          type="radio"
+          name="preference"
+          value="2"
+          [checked]="isSelected('preference', 2)"
+          (click)="toggleOption('preference', 2, $event)"
+          class="absolute h-0 w-0 opacity-0"
+        />
+        <div
+          [class.bg-selectedBlue]="isSelected('preference', 2)"
+          [class.text-white]="isSelected('preference', 2)"
+          class="cursor-pointer rounded-md border border-gray px-2 py-1 text-sm text-grayDark transition-colors"
+        >
+          {{ 'filter.traditional' | translate }}
+        </div>
+      </label>
+    </div>
+  </div>
+
+  <!-- Investment Size -->
+  <div class="p-3">
+    <!-- <button (click)="toggleAccordion('size')" class="flex w-full items-center justify-between"> -->
+    <div class="text-sm font-semibold text-primary">{{ 'filter.investmentSize' | translate }}</div>
+    <!-- <svg
+      class="h-3 w-3 text-primary transition-transform"
+      [class.rotate-180]="!isAccordionOpen('size')"
+      fill="none"
+      viewBox="0 0 24 24"
+      stroke="currentColor"
+    >
+      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+    </svg>
+  </button> -->
+    <div [class.hidden]="!isAccordionOpen('size')" class="mt-2 flex flex-wrap gap-2">
+      <label class="relative">
+        <input
+          type="radio"
+          name="size"
+          value="1"
+          [checked]="isSelected('size', 1)"
+          (click)="toggleOption('size', 1, $event)"
+          class="absolute h-0 w-0 opacity-0"
+        />
+        <div
+          [class.bg-selectedBlue]="isSelected('size', 1)"
+          [class.text-white]="isSelected('size', 1)"
+          class="cursor-pointer rounded-md border border-gray px-2 py-1 text-sm text-grayDark transition-colors"
+        >
+          {{ 'filter.upTo250k' | translate }}
+        </div>
+      </label>
+      <label class="relative">
+        <input
+          type="radio"
+          name="size"
+          value="2"
+          [checked]="isSelected('size', 2)"
+          (click)="toggleOption('size', 2, $event)"
+          class="absolute h-0 w-0 opacity-0"
+        />
+        <div
+          [class.bg-selectedBlue]="isSelected('size', 2)"
+          [class.text-white]="isSelected('size', 2)"
+          class="cursor-pointer rounded-md border border-gray px-2 py-1 text-sm text-grayDark transition-colors"
+        >
+          {{ 'filter.above1M' | translate }}
+        </div>
+      </label>
+      <label class="relative">
+        <input
+          type="radio"
+          name="size"
+          value="3"
+          [checked]="isSelected('size', 3)"
+          (click)="toggleOption('size', 3, $event)"
+          class="absolute h-0 w-0 opacity-0"
+        />
+        <div
+          [class.bg-selectedBlue]="isSelected('size', 3)"
+          [class.text-white]="isSelected('size', 3)"
+          class="cursor-pointer rounded-md border border-gray px-2 py-1 text-sm text-grayDark transition-colors"
+        >
+          {{ 'filter.below1M' | translate }}
+        </div>
+      </label>
+    </div>
+  </div>
 </div>

@@ -171,6 +171,15 @@ namespace Web.Promentum.HttpAggregator.Services
             {
                 var networkResponse = await _apiClient.GetAsync(networkUrl).ConfigureAwait(false);
 
+                if (networkResponse.StatusCode == System.Net.HttpStatusCode.NoContent)
+                {
+                    Log.Warning("Received null response from endpoint for query: {query}", query);
+                    return new ApiResponse<PagedResponse<UserProfileData>>(
+                        false,
+                        "No response received from the server",
+                        new PagedResponse<UserProfileData> (new List<UserProfileData>(), 1, 10 , 0 ));
+                }
+
                 if (!networkResponse.IsSuccessStatusCode)
                 {
                     var responseContent = await networkResponse.Content.ReadAsStringAsync();
@@ -233,10 +242,12 @@ namespace Web.Promentum.HttpAggregator.Services
 
                     foreach (var profile in updatedProfiles)
                     {
-                        var user = await _userCache.GetUserAsync(profile.Id);
-                        var subscription = await _subscriptionPlanCacheService.GetUserSubscriptionAsync(user.Id);
+                        //var user = await _userCache.GetUserAsync(profile.Id);
 
-                        if (subscription.PlanId != promentumPlanId)
+                        Log.Information("Going to get user subscription userId:{profile.Id}", profile.Id);
+                        var subscription = await _subscriptionPlanCacheService.GetUserSubscriptionAsync(profile.Id);
+
+                        if (subscription?.PlanId != promentumPlanId)
                         {
                             filteredProfiles.Add(profile);
                         }

@@ -1,4 +1,5 @@
 import { Routes } from '@angular/router';
+import { CanDeactivateGuard } from '@lib/guards/can-deactivate.guard';
 
 export const routes: Routes = [
   {
@@ -20,16 +21,19 @@ export const routes: Routes = [
     path: 'edit-profile',
     title: 'Edit Profile',
     loadComponent: async () => (await import('./edit-profile/edit-profile.component')).EditProfileComponent,
+    canDeactivate: [CanDeactivateGuard],
   },
   {
     path: 'edit-business/:id',
     title: 'Edit Business',
     loadComponent: async () => (await import('./edit-business/edit-business.component')).EditBusinessComponent,
+    canDeactivate: [CanDeactivateGuard],
   },
   {
     path: 'add-business',
     title: 'Add Business',
     loadComponent: async () => (await import('./edit-business/edit-business.component')).EditBusinessComponent,
+    canDeactivate: [CanDeactivateGuard],
   },
   {
     path: 'edit-holding/:id',
@@ -45,10 +49,5 @@ export const routes: Routes = [
     path: 'network',
     title: 'Network',
     loadComponent: async () => (await import('./network/network.component')).NetworkComponent,
-  },
-  {
-    path: 'company-detail',
-    title: 'Company Detail',
-    loadComponent: async () => (await import('./company-detail/company-detail.component')).CompanyDetailComponent,
   }
 ];

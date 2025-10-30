@@ -142,18 +142,21 @@ namespace UserManagement.Infrastructure.Services
                 //}
 
                 // Step 2: Fetch the association from the database (or other store)
-                var association = await _context.AssociatedUsers.FirstOrDefaultAsync(x => x.UserId == userId && x.CompanyId == companyId).ConfigureAwait(false);
-                if (association == null)
+                var associations = await _context.AssociatedUsers.Where(x => x.UserId == userId && x.CompanyId == companyId && !x.IsDeleted).ToListAsync();
+                if (associations == null)
                 {
                     return new ApiResponse<bool>(false, "Association not found.", false);
                 }
 
                 // Step 3: Mark as deleted (soft delete) and update metadata
-                association.IsDeleted = true;
-                association.ModifiedBy = currentUserId;
-                association.ModifiedOn = DateTimeOffset.UtcNow;
-
-                _context.AssociatedUsers.Update(association);
+                foreach (var association in associations)
+                {
+                    association.IsDeleted = true;
+                    association.ModifiedBy = currentUserId;
+                    association.ModifiedOn = DateTimeOffset.UtcNow;
+                    _context.AssociatedUsers.Update(association);
+                }
+               
                 await _context.SaveChangesAsync();
                 _logger.LogInformation("User {UserId} removed associated userId {AssociationId} from company {CompanyId}", currentUserId, userId, companyId);
                 return new ApiResponse<bool>(true, "Association removed successfully.", true);
