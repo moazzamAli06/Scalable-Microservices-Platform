@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, inject, OnDestroy, OnInit, HostListener } from '@angular/core';
+import { Component, HostListener, inject, OnDestroy, OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, RouterModule } from '@angular/router';
 import { ButtonComponent } from '@lib/components/shared/button/button.component';
@@ -8,14 +8,15 @@ import { ConfirmDialogComponent } from '@lib/components/shared/confirm-dialog/co
 import { SkeletonLoaderComponent } from '@lib/components/shared/skeleton-loader/skeleton-loader.component';
 import { countries } from '@lib/constants';
 import { SensitiveProfileFields } from '@lib/enums/fields-visibility.enum';
-import { AssociatedUser, Company, CompanyResponse, Interest, InvitePayload, UserProfile, UserProfileData } from '@lib/interfaces';
+import { AssociatedUser, claimStatus, Company, CompanyResponse, Interest, InvitePayload, UserProfile, UserProfileData } from '@lib/interfaces';
 import { ApiResponse } from '@lib/interfaces/apiResponse';
 import {
-  AssociatedUserTypePipe, InvestmentPreferencePipe,
+  AssociatedUserTypePipe,
+  InvestmentPreferencePipe,
   InvestmentSizePipe,
-  InvestmentStagePipe
+  InvestmentStagePipe,
 } from '@lib/pipes/associated-user-type.pipe';
-import { CompanyService, ErrorHandlerService, MessagingService, NetworkService, UserService } from '@lib/services';
+import { ClaimService, CompanyService, ErrorHandlerService, MessagingService, NetworkService, UserService } from '@lib/services';
 import { common, storage } from '@lib/utils';
 import { TranslateModule } from '@ngx-translate/core';
 import { UserCardComponent } from '@pages/dashboard/user/community/user-card/user-card.component';
@@ -46,6 +47,7 @@ export class AccountComponent implements OnInit, OnDestroy {
   isProfileLoaded = false;
   isDropdownOpen: boolean = false;
   sensitiveProfileFields = SensitiveProfileFields;
+  currentProfileUrl = '/settings/account/';
   editBusinessProfileUrl = '/settings/add-business/';
   editHoldingProfileUrl = '/settings/add-holding/';
   data$!: Observable<UserProfile & { userInterests: string[]; availableInterests: Interest[] }>;
@@ -56,6 +58,7 @@ export class AccountComponent implements OnInit, OnDestroy {
   btnLoadingState = false;
   commonUtils = common;
   showConfirmDialog = false;
+  showDeclineClaimConfirmDialog = false;
   editPositionState = false;
   positionInputValue: string = '';
   isLoading = false;
@@ -72,11 +75,12 @@ export class AccountComponent implements OnInit, OnDestroy {
   constructor(
     private _userService: UserService,
     private _companyService: CompanyService,
+    private _claimService: ClaimService,
     private _notificationService: ErrorHandlerService,
     private route: ActivatedRoute,
     private _networkService: NetworkService,
     private _messagingService: MessagingService,
-  ) { }
+  ) {}
 
   ngOnInit(): void {
     this._currentUserProfile = storage.getUserInfo();
@@ -133,7 +137,7 @@ export class AccountComponent implements OnInit, OnDestroy {
               userInfo: response.data.userInfo,
               businessCompanies: { data: [], totalRecords: 0, pageSize: this.pageSize, pageNumber: 0 },
               holdingCompany: response.data.holdingCompany,
-            }
+            };
             this.processCompanies(response.data.businessCompanies, userId);
             if (response.data?.businessCompanies)
               if (response.data?.holdingCompany)
@@ -161,7 +165,7 @@ export class AccountComponent implements OnInit, OnDestroy {
             this.processCompanies(response, storage.getUserId());
             this.isLoading = false;
           },
-          error: (error) => {
+          error: error => {
             console.error('Error loading more companies:', error);
             this.isLoading = false;
           },
@@ -293,16 +297,15 @@ export class AccountComponent implements OnInit, OnDestroy {
     }
 
     const businessCompany = (this.userProfileData.businessCompanies?.data || []).find(
-      company => company.id === companyId
+      company => company.id === companyId,
     );
     if (businessCompany) {
       if (businessCompany.isAdmin) {
         return true;
       }
-      const associatedUser = businessCompany.associatedUsers?.find(
-        user => user.userId === currentUserId
-      );
-      if (associatedUser?.associatedUserType === 1) { // 1 represents Admin
+      const associatedUser = businessCompany.associatedUsers?.find(user => user.userId === currentUserId);
+      if (associatedUser?.associatedUserType === 1) {
+        // 1 represents Admin
         return true;
       }
     }
@@ -318,6 +321,11 @@ export class AccountComponent implements OnInit, OnDestroy {
     this.companyIdToLeave = companyId;
     this.showConfirmDialog = true;
   }
+  cancelClaimRequestConfirmation(event: Event, companyId: string): void {
+    event.preventDefault();
+    this.companyIdToLeave = companyId;
+    this.showDeclineClaimConfirmDialog = true;
+  }
 
   handleLeaveConfirm(): void {
     if (this.companyIdToLeave) {
@@ -327,8 +335,17 @@ export class AccountComponent implements OnInit, OnDestroy {
     this.companyIdToLeave = null;
   }
 
+  handleDeclineClaimConfirm(): void {
+    if (this.companyIdToLeave) {
+      this.declineCompanyClaim(this.companyIdToLeave);
+    }
+    this.showConfirmDialog = false;
+    this.companyIdToLeave = null;
+  }
+
   handleDialogCancel(): void {
     this.showConfirmDialog = false;
+    this.showDeclineClaimConfirmDialog = false;
     this.companyIdToLeave = null;
   }
 
@@ -340,7 +357,7 @@ export class AccountComponent implements OnInit, OnDestroy {
           if (response.data) {
             if (this.userProfileData && this.userProfileData.businessCompanies) {
               this.userProfileData.businessCompanies.data = this.userProfileData.businessCompanies.data.filter(
-                (item: any) => item.id !== companyId
+                (item: any) => item.id !== companyId,
               );
               this.totalRecords -= 1;
               this.hasMore = this.pageNumber < Math.ceil(this.totalRecords / this.pageSize);
@@ -348,6 +365,38 @@ export class AccountComponent implements OnInit, OnDestroy {
                 severity: 'success',
                 summary: 'Success',
                 detail: 'Successfully left the company',
+              });
+            }
+          }
+        },
+        error: err => {
+          this._notificationService.showMessage({
+            severity: 'error',
+            summary: 'Error',
+            detail: 'Failed to leave company',
+          });
+        },
+      });
+    }
+  }
+
+  declineCompanyClaim(companyId: string): void {
+    const company = this.userProfileData?.businessCompanies?.data.find(item => item.id === companyId);
+    if (company) {
+      this._claimService.updateClaimStatus(companyId, storage.getUserId(), claimStatus.REJECTED).subscribe({
+        next: (response: ApiResponse<boolean>) => {
+          if (response.data) {
+            if (this.userProfileData && this.userProfileData.businessCompanies) {
+              this.userProfileData.businessCompanies.data = this.userProfileData.businessCompanies.data.filter(
+                (item: any) => item.id !== companyId
+              );
+              this.totalRecords -= 1;
+              this.hasMore = this.pageNumber < Math.ceil(this.totalRecords / this.pageSize);
+              this.showDeclineClaimConfirmDialog = false;
+              this._notificationService.showMessage({
+                severity: 'success',
+                summary: 'Success',
+                detail: 'Claim successfully declined.',
               });
             }
           }
@@ -371,13 +420,13 @@ export class AccountComponent implements OnInit, OnDestroy {
     if (businessCompanies?.data) {
       businessCompanies.data.forEach((company: Company) => {
         company.canEdit = company.associatedUsers?.some(
-          (user: AssociatedUser) => (user.userId === userId && user.associatedUserType === 1) // Admin
+          (user: AssociatedUser) => (user.userId === userId && (user.associatedUserType === 1 || user.associatedUserType === 0)) // Admin or Super Admin
         );
         // company.associatedUsers = company.associatedUsers?.filter(
         //   (user: AssociatedUser) => user.userId !== userId
         // );
         company.associatedUsers = company.associatedUsers?.filter(
-          (user: AssociatedUser) => user.userId !== userId
+          (user: AssociatedUser) => user.userId !== userId && user.associatedUserType !== 0 // Exclude Super Admins
         );
       });
       this.userProfileData!.businessCompanies!.data.push(...businessCompanies.data);
@@ -406,6 +455,13 @@ export class AccountComponent implements OnInit, OnDestroy {
 
     if (!dropdownContainer && !roleChangeMenu && this.activeDropdown) {
       this.activeDropdown = null;
+    }
+  }
+
+  navigateToProfile(event: Event): void {
+    if (this.currentProfileUrl === '/settings/account') {
+    event.preventDefault(); // Prevent default router navigation
+    window.location.reload(); // Trigger full page refresh after navigation
     }
   }
 

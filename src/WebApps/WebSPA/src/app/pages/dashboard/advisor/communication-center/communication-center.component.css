@@ -117,7 +117,7 @@
 /* Blue Active Tab Indicator */
 .active-tab-indicator {
   position: absolute;
-  background: #204c93;
+  background: #014f98;
   height: 3px;
   border-radius: 1.5px;
   transition: left 0.3s ease, width 0.3s ease;
@@ -134,7 +134,7 @@
 .action-button {
   margin: 0 36px;
   padding: 8px 20px;
-  background-color: #204c93;
+  background-color: #014f98;
   color: #fff;
   border: none;
   border-radius: 8px;
