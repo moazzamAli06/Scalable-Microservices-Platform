@@ -3,6 +3,7 @@ import { Component, ViewChild, ElementRef, OnInit, AfterViewInit } from '@angula
 import { ClaimRequestDialogComponent } from '@lib/components/shared/claim-request-dialog/claim-request-dialog.component';
 import { ClaimService, ErrorHandlerService } from '@lib/services';
 import { common } from '@lib/utils';
+import { TranslateModule } from '@ngx-translate/core';
 import { Observable } from 'rxjs';
 import moment from 'moment';
 import { ClaimRequestResponse, claimStatus, ClaimData, UserProfile, Company } from '@lib/interfaces';
@@ -19,7 +20,7 @@ interface Notification {
 @Component({
   selector: 'app-requests',
   standalone: true,
-  imports: [CommonModule, ClaimRequestDialogComponent],
+  imports: [CommonModule, TranslateModule, ClaimRequestDialogComponent],
   templateUrl: './requests.component.html',
   styleUrl: './requests.component.css',
 })
