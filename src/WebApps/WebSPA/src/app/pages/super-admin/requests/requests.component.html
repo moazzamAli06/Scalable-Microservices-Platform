@@ -142,6 +142,15 @@
             </div>
           </div>
         </div>
+        @if(getNotifications().length === 0 || getNotifications() === null){
+          <div class="flex h-[500px] w-full flex-col items-center justify-center rounded-lg bg-white p-4 text-center">
+            <div>
+              <h3 class="text-gray-800 custom-lg-size my-1 text-md font-semibold">
+                {{ 'ecosystem.noRecord' | translate }}
+              </h3>
+            </div>
+          </div>
+        }
       </div>
     </div>
   </div>

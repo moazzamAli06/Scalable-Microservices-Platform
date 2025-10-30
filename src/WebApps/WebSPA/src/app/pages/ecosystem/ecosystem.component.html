@@ -183,12 +183,12 @@
                 {
                 @if(!item.isCompanyAlreadyClaimedByUser && item.isCompanyOpenToClaim){
                 <app-button [class]="'py-2 px-4 font-semibold text-sm rounded-md text-white bg-primary'"
-                  [text]="'Claim'" (click)="claimCompany(item.id)">
+                  [text]="'ecosystem.claim' | translate" (click)="claimCompany(item.id)">
                   {{ 'ecosystem.claim' | translate }}
                 </app-button>
                 } @if(!item.isUserAssociated && !item.isCompanyOpenToClaim && !item.isCompanyAlreadyClaimedByUser){
                 <app-button [class]="'py-1.5 px-4 font-semibold text-sm rounded-md text-primary border border-primary'"
-                  [text]="'Join'" (click)="JoinCompany(item.id)">
+                  [text]="'ecosystem.join' | translate" (click)="JoinCompany(item.id)">
                   {{ 'ecosystem.join' | translate }}
                 </app-button>
                 } @if(item.isCompanyAlreadyClaimedByUser){
