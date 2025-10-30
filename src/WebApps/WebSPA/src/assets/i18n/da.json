@@ -305,7 +305,10 @@
       "NoMemberInCompany": "Currently, no one has joined your company.",
       "cancelClaimRequest": "Cancel claim request",
       "cancelClaimConfirmTitle": "Are you sure to decline company claim?",
-      "cancelClaimConfirm": "Decline claim request will remove company information from your profile."
+      "cancelClaimConfirm": "Decline claim request will remove company information from your profile.",
+      "transferAdminshipTitle": "Transfer adminship before leaving",
+      "transferAdminshipConfirm": "As an admin, you must assign company ownership to another member before you can leave.",
+      "transferAdminshipConfirmBtn": "Assign ownership"
     },
     "network": {
       "startBuildingNetwork": "Start building your network",
