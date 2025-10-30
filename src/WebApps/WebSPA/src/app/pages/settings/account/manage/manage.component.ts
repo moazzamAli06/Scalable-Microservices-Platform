@@ -229,12 +229,12 @@ export class ManageComponent implements OnDestroy, OnInit {
     this.searchSubject.next(this.getPayload());
   }
 
-  remove(userId: string): void {
-    console.log('Removing user:', userId);
-    this.associatedUsers = this.associatedUsers.filter(item => item.userId !== userId);
-    this.totalItems--;
-    this.totalPages = Math.ceil(this.totalItems / this.itemsPerPage);
-  }
+  // remove(userId: string): void {
+  //   console.log('Removing user:', userId);
+  //   this.associatedUsers = this.associatedUsers.filter(item => item.userId !== userId);
+  //   this.totalItems--;
+  //   this.totalPages = Math.ceil(this.totalItems / this.itemsPerPage);
+  // }
 
   viewProfile(userId: string): void {
     console.log('Viewing profile for user:', userId);

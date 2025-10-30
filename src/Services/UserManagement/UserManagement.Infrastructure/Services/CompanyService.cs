@@ -66,6 +66,7 @@ namespace UserManagement.Infrastructure.Services
         public async Task<PagedResponse<CompanyFilterResponse>> GetFilteredCompaniesAsync(CompanyFilterRequest request)
         {
             IQueryable<Company> query = _context.Companies
+                .AsNoTracking() // Improve performance by disabling change tracking
                 .Include(c => c.CompanyCategories).ThenInclude(cc => cc.Category)
                 .Include(c => c.CompanyIndustries).ThenInclude(ci => ci.Industry)
                 .Include(c => c.CompanyFavourites).ThenInclude(cf => cf.Company)
@@ -156,7 +157,7 @@ namespace UserManagement.Infrastructure.Services
                     IsActive = c.IsActive,
                     IsPublished = c.IsPublished,
                     AssociatedUsers = c.AssociatedUsers.Select(u => new AssociatedUserDto { Id = u.Id, UserId = u.UserId, CompanyId = u.CompanyId, AssociatedUserType = u.AssociatedUserType, CreatedBy = u.CreatedBy, CreatedOn = u.CreatedOn, ModifiedBy = u.ModifiedBy, IsDeleted = u.IsDeleted, ModifiedOn = u.ModifiedOn }).ToList(),
-                    IsUserAssociated = c.AssociatedUsers.Any(cr => cr.UserId == request.UserId),
+                    IsUserAssociated = c.AssociatedUsers.Any(cr => cr.UserId == request.UserId && !cr.IsDeleted),
                     InvestmentStage = c.InvestmentStage != null ? (UserManagement.Application.Common.Models.Company.InvestmentStage)c.InvestmentStage : null,
                     InvestmentSize = c.InvestmentSize != null ? (UserManagement.Application.Common.Models.Company.InvestmentSize)c.InvestmentSize : null,
                     InvestmentPreference = c.InvestmentPreference != null ? (UserManagement.Application.Common.Models.Company.InvestmentPreference)c.InvestmentPreference : null,
@@ -196,6 +197,7 @@ namespace UserManagement.Infrastructure.Services
             {
                 _logger.LogInformation($"Getting company with ID {id}");
                 var company = await _context.Companies.Include(x => x.CompanyIndustries).ThenInclude(x => x.CompanyServices)
+                    .AsNoTracking() // Improve performance by disabling change tracking
                     .Include(x => x.AssociatedUsers)
                     .Include(x => x.CompanyCategories)
                     .Include(x => x.ClaimRequests)
@@ -227,6 +229,7 @@ namespace UserManagement.Infrastructure.Services
                 _logger.LogInformation("Fetching company by CVR number: {CvrNumber}", cvrNumber);
 
                 var company = await _context.Companies
+                    .AsNoTracking() // Improve performance by disabling change tracking
                     .Include(c => c.CompanyIndustries)
                         .ThenInclude(i => i.CompanyServices)
                     .Include(c => c.AssociatedUsers)
@@ -283,7 +286,7 @@ namespace UserManagement.Infrastructure.Services
                     .ThenInclude(x => x.CompanyServices)
                     .Include(x => x.ClaimRequests)
                     .Include(x => x.AssociatedUsers)
-                    .Where(x => x.AssociatedUsers.Any(u => u.UserId == userId && !u.IsDeleted) || x.ClaimRequests.Any(cl => cl.RequestUserId == userId && cl.Status == ClaimRequestStatus.Pending)).OrderBy(x => x.CreatedOn);
+                    .Where(x => x.AssociatedUsers.Any(u => u.UserId == userId && !u.IsDeleted) || x.ClaimRequests.Any(cl => cl.RequestUserId == userId && cl.Status == ClaimRequestStatus.Pending)).OrderByDescending(x => x.CreatedOn);
 
                 // Execute queries sequentially
                 var totalRecordsCount = await query.CountAsync();
@@ -298,15 +301,7 @@ namespace UserManagement.Infrastructure.Services
                 var companyResponses = _mapper.Map<List<CompanyResponse>>(companiesList);
                 foreach (var company in companyResponses)
                 {
-                    company.IsCompanyAlreadyExist = true;
-                    company.IsCompanyOpenToClaim = !company.AssociatedUsers.Any(x => x.CompanyId == company.Id && x.AssociatedUserType == AssociatedUserType.Admin);
-                    company.IsCompanyAlreadyClaimedByUser = company.ClaimRequests.Any(x => x.RequestUserId == userId && x.Status == ClaimRequestStatus.Pending);
-                    company.IsAssociated = company.AssociatedUsers.Any(x => x.UserId == userId && !x.IsDeleted);
-                    company.IsAdmin = company.AssociatedUsers.Any(x =>
-                        x.UserId == userId &&
-                        x.AssociatedUserType == AssociatedUserType.Admin &&
-                        !x.IsDeleted
-                    );
+                    SetCompanyStatusProperties(company, companiesList.First(c => c.Id == company.Id), userId);
                 }
                 return new PagedResponse<CompanyResponse>(companyResponses, pageNumber, pageSize, totalRecordsCount);
             }
@@ -683,17 +678,26 @@ namespace UserManagement.Infrastructure.Services
 
                 if(existingClaim != null)
                 {
-                    _logger.LogWarning($"User {userId} has already requested to claim company {companyId}");
-                    return new ApiResponse<Guid>(false, "You have already requested to claim this company.", Guid.Empty);
+                    if(existingClaim.Status == ClaimRequestStatus.Accepted)
+                    {
+                        existingClaim.Status = ClaimRequestStatus.Pending;
+                    }
+                    else
+                    {
+                        _logger.LogWarning($"User {userId} has already requested to claim company {companyId}");
+                        return new ApiResponse<Guid>(false, "You have already requested to claim this company.", Guid.Empty);
+                    }
                 }
-
-                await _context.CompanyClaimRequests.AddAsync(new Domain.Entities.CompanyClaimRequest
+                else
                 {
-                    CompanyId = companyId,
-                    RequestUserId = userId,
-                    Status = ClaimRequestStatus.Pending,
-                    CreatedOn = DateTime.UtcNow
-                });
+                    await _context.CompanyClaimRequests.AddAsync(new Domain.Entities.CompanyClaimRequest
+                    {
+                        CompanyId = companyId,
+                        RequestUserId = userId,
+                        Status = ClaimRequestStatus.Pending,
+                        CreatedOn = DateTime.UtcNow
+                    });
+                }
 
                 await _context.SaveChangesAsync();
 
@@ -886,25 +890,25 @@ namespace UserManagement.Infrastructure.Services
         private void SetCompanyStatusProperties(CompanyResponse response, Company company, Guid userId)
         {
             response.IsCompanyAlreadyExist = true;
-            response.IsCompanyOpenToClaim = !company.AssociatedUsers.Any(x => x.CompanyId == company.Id && x.AssociatedUserType == AssociatedUserType.Admin)
-                && !(company.AssociatedUsers.Count(x => x.CompanyId == company.Id && x.AssociatedUserType != AssociatedUserType.SuperAdmin) > 0);
+            response.IsCompanyOpenToClaim = !company.AssociatedUsers.Any(x => x.CompanyId == company.Id && x.AssociatedUserType == AssociatedUserType.Admin && !x.IsDeleted)
+                && !(company.AssociatedUsers.Count(x => x.CompanyId == company.Id && x.AssociatedUserType != AssociatedUserType.SuperAdmin && !x.IsDeleted) > 0);
             response.IsCompanyAlreadyClaimedByUser = company.ClaimRequests.Any(x => x.RequestUserId == userId && x.Status == ClaimRequestStatus.Pending);
             response.IsAssociated = company.AssociatedUsers.Any(x => x.UserId == userId && !x.IsDeleted);
             response.IsAdmin = company.AssociatedUsers.Any(x =>
                 x.UserId == userId &&
-                x.AssociatedUserType == AssociatedUserType.Admin &&
+                (x.AssociatedUserType == AssociatedUserType.SuperAdmin || x.AssociatedUserType == AssociatedUserType.Admin) &&
                 !x.IsDeleted);
         }
         private void SetCompanyFilterStatusProperties(CompanyFilterResponse response, Guid userId, IEnumerable<CompanyClaimRequestDto> claimRequests, IEnumerable<CompanyFavouriteDto> favourites)
         {
             response.IsCompanyAlreadyExist = true;
-            response.IsCompanyOpenToClaim = !response.AssociatedUsers.Any(x => x.CompanyId == response.Id && x.AssociatedUserType == AssociatedUserType.Admin)
-                && !(response.AssociatedUsers.Count(x => x.CompanyId == response.Id && x.AssociatedUserType != AssociatedUserType.SuperAdmin) > 0);
+            response.IsCompanyOpenToClaim = !response.AssociatedUsers.Any(x => x.CompanyId == response.Id && x.AssociatedUserType == AssociatedUserType.Admin && !x.IsDeleted)
+                && !(response.AssociatedUsers.Count(x => x.CompanyId == response.Id && x.AssociatedUserType != AssociatedUserType.SuperAdmin && !x.IsDeleted) > 0);
             response.IsCompanyAlreadyClaimedByUser = response.ClaimRequests.Any(x => x.RequestUserId == userId && x.Status == ClaimRequestStatus.Pending);
             response.IsUserAssociated = response.AssociatedUsers.Any(x => x.UserId == userId && !x.IsDeleted);
             response.IsAdmin = response.AssociatedUsers.Any(x =>
                 x.UserId == userId &&
-                x.AssociatedUserType == AssociatedUserType.Admin &&
+                (x.AssociatedUserType == AssociatedUserType.SuperAdmin || x.AssociatedUserType == AssociatedUserType.Admin) &&
                 !x.IsDeleted);
             response.IsCompanyAlreadyClaimedByUser = claimRequests.Any(x => x.RequestUserId == userId && x.Status == ClaimRequestStatus.Pending);
             response.IsFavourite = favourites.Any(cr => cr.UserId == userId);
