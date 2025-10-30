@@ -302,7 +302,10 @@
       "stage": "Investment stage",
       "leaveCompanyConfirmTitle": "Are you sure you want to leave company?",
       "leaveCompanyConfirm": "Leaving company will remove company information from your profile.",
-      "NoMemberInCompany": "Currently, no one has joined your company."
+      "NoMemberInCompany": "Currently, no one has joined your company.",
+      "cancelClaimRequest": "Cancel claim request",
+      "cancelClaimConfirmTitle": "Are you sure to decline company claim?",
+      "cancelClaimConfirm": "Decline claim request will remove company information from your profile."
     },
     "network": {
       "startBuildingNetwork": "Start building your network",

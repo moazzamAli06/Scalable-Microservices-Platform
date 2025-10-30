@@ -364,7 +364,14 @@
               {{ 'setting.account.cancelClaimRequest' | translate }}
             </a>
             }
-            <!-- Confirm Dialog -->
+             <!-- Confirm Transfer Ownership Dialog -->
+            <app-confirm-dialog *ngIf="showTransferAdminshipConfirmDialog"
+              [title]="'setting.account.transferAdminshipTitle' | translate"
+              [message]="'setting.account.transferAdminshipConfirm' | translate" 
+              [confirmButtonText]="'setting.account.transferAdminshipConfirmBtn' | translate"
+              [isVisible]="showTransferAdminshipConfirmDialog"
+              (onConfirm)="handleTransferAdminshipConfirm()" (onCancel)="handleDialogCancel()"></app-confirm-dialog>
+            <!-- Confirm Decline Claim Dialog -->
             <app-confirm-dialog *ngIf="showDeclineClaimConfirmDialog"
               [title]="'setting.account.cancelClaimConfirmTitle' | translate"
               [message]="'setting.account.cancelClaimConfirm' | translate" [isVisible]="showDeclineClaimConfirmDialog"
