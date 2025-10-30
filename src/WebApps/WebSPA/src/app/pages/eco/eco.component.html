@@ -66,10 +66,10 @@
                         [alt]="item.name" class="w-9 rounded-full" />
                     </span>
                     <div class="flex flex-col capitalize">
-                     <h6 class="m-0 text-sm font-semibold">
-                      {{ item.name }}
-                    </h6>
-                    <div class="text-xs font-medium">{{item.cvrNumber}}</div>
+                      <h6 class="m-0 text-sm font-semibold">
+                        {{ item.name }}
+                      </h6>
+                      <div class="text-xs font-medium">{{item.cvrNumber}}</div>
                     </div>
                   </div>
                   <div class="dropdown- relative flex">
@@ -95,15 +95,15 @@
                 </div>
                 <!-- Details grid -->
                 <div class="mb-3 grid grid-cols-12 gap-1">
-                    <!-- category -->
-                @if(item.companyCategories.length > 0){
-                <div class="col-span-4">
-                  <p class="text-xs font-semibold">{{ 'filter.category' | translate }}:</p>
-                </div>
-                <div class="col-span-8">
-                  <p class="text-sm">{{ item.companyCategories.join(', ') }}</p>
-                </div>
-                }
+                  <!-- category -->
+                  @if(item.companyCategories.length > 0){
+                  <div class="col-span-4">
+                    <p class="text-xs font-semibold">{{ 'filter.category' | translate }}:</p>
+                  </div>
+                  <div class="col-span-8">
+                    <p class="text-sm">{{ item.companyCategories.join(', ') }}</p>
+                  </div>
+                  }
                   <!-- Industry -->
                   <div class="col-span-4">
                     <p class="text-xs font-semibold">{{ 'ecosystem.industry' | translate }}:</p>
@@ -138,9 +138,17 @@
                 </div>
                 <div class="mt-auto flex justify-end gap-2">
                   <a [class]="'py-1.5 px-4 font-semibold text-sm rounded-md text-primary border border-primary'"
-                     [routerLink]="['/auth/signup']" [queryParams]="{ plan: 'entrepreneur-free' }">
+                    [routerLink]="['/auth/signup']" [queryParams]="{ plan: 'entrepreneur-free' }">
                     {{ 'ecosystem.join' | translate }}
                   </a>
+
+                  @if(item.isCompanyOpenToClaim){
+
+                  <a [class]="'py-2 px-4 font-semibold text-sm rounded-md text-white bg-primary'"
+                    [routerLink]="['/auth/signup']" [queryParams]="{ plan: 'entrepreneur-free' }">
+                    {{ 'ecosystem.claim' | translate }}
+                  </a>
+                  }
                 </div>
               </div>
               }
@@ -153,8 +161,8 @@
                 {{ 'ecosystem.noRecord' | translate }}
               </h3>
               <p class="text-gray-600 mb-4 text-sm">{{ 'eco.noRecordDescription' | translate }}</p>
-              <a [class]="'py-2 px-4 font-semibold text-sm rounded-lg btn-primary'"
-                [routerLink]="['/auth/signup']" [queryParams]="{ plan: 'entrepreneur-free' }" >
+              <a [class]="'py-2 px-4 font-semibold text-sm rounded-lg btn-primary'" [routerLink]="['/auth/signup']"
+                [queryParams]="{ plan: 'entrepreneur-free' }">
                 {{ 'auth.signup.title' | translate }}
               </a>
             </div>
