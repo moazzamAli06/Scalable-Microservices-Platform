@@ -38,6 +38,7 @@ namespace UserManagement.Infrastructure.Services
 				var claimRequests = await _context.CompanyClaimRequests.Where(x => x.Status == ClaimRequestStatus.Pending)
                     //.Include(c => c.Company)
                     //.Include(c => c.User)
+					.AsNoTracking()
                     .OrderByDescending(c => c.CreatedOn)
 					.Skip((pageNumber - 1) * pageSize)
 					.Take(pageSize)
@@ -102,7 +103,8 @@ namespace UserManagement.Infrastructure.Services
 		{
 			_logger.LogInformation("Retrieving all pending claim requests");
 			return await _context.CompanyClaimRequests
-				.Include(c => c.Company)
+				.AsNoTracking()
+                .Include(c => c.Company)
 				.Include(c => c.User)
 				.Where(c => c.Status == ClaimRequestStatus.Pending)
 				.ToListAsync();
@@ -110,7 +112,7 @@ namespace UserManagement.Infrastructure.Services
 
 		public async Task<IEnumerable<CompanyClaimRequest>> GetPendingClaimRequestsAgainstCompanyIdAsync(Guid companyId)
 		{
-			return await _context.CompanyClaimRequests
+			return await _context.CompanyClaimRequests.AsNoTracking()
 				.Include(c => c.Company)
 				.Include(c => c.User)
 				.Where(c => c.CompanyId == companyId && c.Status == ClaimRequestStatus.Pending)

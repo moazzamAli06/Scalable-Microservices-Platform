@@ -4,6 +4,8 @@ import { ClaimRequestDialogComponent } from '@lib/components/shared/claim-reques
 import { ClaimService, ErrorHandlerService } from '@lib/services';
 import { common } from '@lib/utils';
 import { TranslateModule } from '@ngx-translate/core';
+import { ButtonComponent } from '@lib/components/shared/button/button.component';
+import { SkeletonLoaderComponent } from '@lib/components/shared/skeleton-loader/skeleton-loader.component';
 import { Observable } from 'rxjs';
 import moment from 'moment';
 import { ClaimRequestResponse, claimStatus, ClaimData, UserProfile, Company } from '@lib/interfaces';
@@ -14,13 +16,13 @@ interface Notification {
   createdOn: string;
   status?: claimStatus;
   actionText: string | 'wants to claim the company';
-  type?: 'advisor' | 'ecosystem'; // Added to distinguish notification types
+  type?:string | 'advisor' | 'ecosystem'; // Added to distinguish notification types
 }
 
 @Component({
   selector: 'app-requests',
   standalone: true,
-  imports: [CommonModule, TranslateModule, ClaimRequestDialogComponent],
+  imports: [CommonModule, TranslateModule, ClaimRequestDialogComponent, ButtonComponent, SkeletonLoaderComponent],
   templateUrl: './requests.component.html',
   styleUrl: './requests.component.css',
 })
@@ -31,6 +33,11 @@ export class RequestsComponent implements OnInit, AfterViewInit {
   @ViewChild('tabAdvisor') tabAdvisor!: ElementRef;
   @ViewChild('tabEcosystem') tabEcosystem!: ElementRef;
   isDialogVisible = false;
+  isLoading = false;
+  pageNumber: number = 1;
+  pageSize: number = 10;
+  totalRecords: number = 0;
+  hasMore: boolean = false;
   selectedNotification?: Notification;
 
   allNotifications: Notification[] = [];
@@ -48,10 +55,10 @@ export class RequestsComponent implements OnInit, AfterViewInit {
   }
 
   getPendingClaims(): void {
-    this._claimService.getClaimRequests().subscribe({
+    this._claimService.getClaimRequests(this.pageNumber, this.pageSize).subscribe({
       next: (response) => {
         if (response.success && response.data) {
-          this.ecosystemNotifications = response.data.data.map((claim: ClaimData) => ({
+          let notifications = response.data.data.map((claim: ClaimData) => ({
             userInfo: claim.userInfo,
             companyInfo: claim.companyInfo,
             status: claim.status,
@@ -59,38 +66,29 @@ export class RequestsComponent implements OnInit, AfterViewInit {
             actionText: 'wants to claim the company',
             type: 'ecosystem', // Mark as ecosystem notification
           }));
+          this.ecosystemNotifications.push(...notifications);
+          this.pageNumber = response.data.pageNumber;
+          this.pageSize = response.data.pageSize;
+          this.totalRecords = response.data.totalRecords;
+          this.hasMore = this.pageNumber < Math.ceil(this.totalRecords / this.pageSize);
           // Update allNotifications to merge advisor and ecosystem notifications
           this.updateAllNotifications();
+          this.isLoading = false; // Reset loading state after fetching
         }
       },
       error: (err) => {
         console.error('Error fetching claim requests:', err);
       },
     });
-
-    // TODO: Fetch advisor notifications if they come from a different API
-    // Example:
-    // this._claimService.getAdvisorClaims().subscribe({
-    //   next: (response) => {
-    //     if (response.success && response.data) {
-    //       this.advisorNotifications = response.data.data.map((claim: ClaimData) => ({
-    //         id: claim.id,
-    //         userInfo: claim.userInfo,
-    //         companyInfo: claim.companyInfo,
-    //         status: claim.status,
-    //         createdOn: claim.createdOn,
-    //         actionText: 'wants to claim advisor role',
-    //         type: 'advisor',
-    //       }));
-    //       this.updateAllNotifications();
-    //     }
-    //   },
-    //   error: (err) => {
-    //     console.error('Error fetching advisor claims:', err);
-    //   },
-    // });
   }
 
+  loadMore(): void {
+      if (this.hasMore && !this.isLoading) {
+        this.pageNumber++;
+        this.isLoading = true;
+        this.getPendingClaims();
+      }
+    }
   // Helper method to merge advisor and ecosystem notifications
   private updateAllNotifications(): void {
     this.allNotifications = [
@@ -102,6 +100,12 @@ export class RequestsComponent implements OnInit, AfterViewInit {
   setTab(index: number) {
     this.searchType = index;
     this.updateIndicator();
+    this.ecosystemNotifications =  [];
+    this.allNotifications =  [];
+    this.advisorNotifications = [];
+    this.pageNumber = 1;
+    this.hasMore = false;
+    this.isLoading = true;
     // Optionally refresh data based on tab
     if (index === 2 || index === 0) {
       this.getPendingClaims(); // Refresh ecosystem claims

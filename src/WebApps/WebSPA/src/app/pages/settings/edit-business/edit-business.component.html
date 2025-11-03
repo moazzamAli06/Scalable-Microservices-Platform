@@ -46,7 +46,7 @@
                       transform="translate(-2 -2.154)" fill="#e63946" fill-rule="evenodd" />
                   </g>
                 </svg>
-                <span class="text-redButton">Invalid CVR.</span>
+                <span class="text-redButton">{{ 'profile.businessForm.cvrStatus.invalid' | translate }}</span>
               </span>
             </div>
             <div *ngIf="isCompanyAlreadyExist &&
@@ -63,8 +63,7 @@
                       transform="translate(-2 -2.154)" fill="#28a745" fill-rule="evenodd" />
                   </g>
                 </svg>
-                <span class="text-greenButton">This company is already registered on Promentum. Please contact support
-                  to claim the company account.</span>
+                <span class="text-greenButton">{{ 'profile.businessForm.cvrStatus.openToJoin' | translate }}</span>
               </span>
             </div>
             <div *ngIf="isCompanyAlreadyExist &&
@@ -81,7 +80,7 @@
                     </g>
                   </g>
                 </svg>
-                <span class="text-greenButton">This company is available for claim.
+                <span class="text-greenButton">{{ 'profile.businessForm.cvrStatus.openToClaim' | translate }}
                 </span>
               </span>
             </div>
@@ -99,7 +98,27 @@
                       transform="translate(-2 -2.154)" fill="#202020" fill-rule="evenodd" />
                   </g>
                 </svg>
-                <span class="text-blackButton">This company is not registered here. Verify information and save to continue.</span>
+                <span class="text-blackButton">{{ 'profile.businessForm.cvrStatus.notAvailbleOnThisPlatform' | translate }}</span>
+              </span>
+            </div>
+            <div *ngIf="isCompanyAlreadyExist &&
+                        !isCompanyAlreadyClaimedByUser &&
+                        isAssociated &&
+                        !isAdmin &&
+                        !isCompanyOpenToClaim" class="error-message">
+              <!-- {{ 'formErrors.cvrMaxLength' | translate }} -->
+              <span class="flex items-center gap-2">
+                <svg xmlns="http://www.w3.org/2000/svg" width="20.759" height="20.759" viewBox="0 0 20.759 20.759">
+                  <g id="check" transform="translate(0 0)">
+                    <g id="Group_8980" data-name="Group 8980">
+                      <path id="Path_9255" data-name="Path 9255"
+                        d="M17.719,3.04A10.38,10.38,0,0,0,3.04,17.719,10.38,10.38,0,0,0,17.719,3.04ZM15.7,7.651,9.379,13.968a.608.608,0,0,1-.86,0L5.064,10.513a.608.608,0,1,1,.86-.86l3.025,3.025,5.887-5.887a.608.608,0,1,1,.86.86Z"
+                        fill="#28a745" />
+                    </g>
+                  </g>
+                </svg>
+                <span class="text-greenButton">{{ 'profile.businessForm.cvrStatus.alreadyJoined' | translate }}
+                </span>
               </span>
             </div>
             <div *ngIf="
@@ -238,8 +257,12 @@
         <app-button [text]="'common.back' | translate" (click)="onBackClick()" [dataCy]="'canel-button'"
           [class]="'font-semibold text-primary btn-primary bg-white/0'" />
         @if(isSubmitBtnVisible){
-        <app-button [text]="submitBtnTxt" [type]="'submit'" [dataCy]="'signup-button'"
-          [class]="'px-5 py-2 font-semibold btn-primary'" />
+        <app-button 
+        [text]="submitBtnTxt" 
+        [isLoading]="isLoading"
+        [type]="'submit'" 
+        [dataCy]="'signup-button'"
+        [class]="'px-5 py-2 font-semibold btn-primary'" />
         }
       </div>
     </form>
