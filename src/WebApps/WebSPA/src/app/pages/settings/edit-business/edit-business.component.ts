@@ -240,7 +240,7 @@ export class EditBusinessComponent implements OnInit, OnDestroy, CanDeactivateGu
       this.businessForm.markAllAsTouched();
       return;
     }
-
+    this.isLoading = true;
     // Normalize websiteUrl before submission
     const formData = {
       ...this.businessForm.getRawValue(),
@@ -275,7 +275,9 @@ export class EditBusinessComponent implements OnInit, OnDestroy, CanDeactivateGu
         } else {
           this.router.navigate(['/settings/account']);
         }
+        this.isLoading = false;
       } else {
+        this.isLoading = false;
         this._errorHandler.showMessage({ severity: 'error', summary: '', detail: response.message });
       }
     };
@@ -294,6 +296,7 @@ export class EditBusinessComponent implements OnInit, OnDestroy, CanDeactivateGu
             this.companyId = response.data.id;
             successHandler(response);
           } else {
+            this.isLoading = false;
             this._errorHandler.showMessage({ severity: 'error', summary: '', detail: response.message });
           }
         });
