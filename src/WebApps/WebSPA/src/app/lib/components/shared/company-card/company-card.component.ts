@@ -2,6 +2,7 @@ import { CommonModule } from '@angular/common';
 import { Component, HostListener } from '@angular/core';
 import { TranslateModule } from '@ngx-translate/core';
 import { CardComponent } from '../card/card.component';
+import { ConfirmDialogComponent } from '../confirm-dialog/confirm-dialog.component';
 
 interface CompanyProfile {
   imageUrl?: string;
@@ -19,6 +20,8 @@ interface CompanyProfile {
   companyIndustries?: Array<{ title: string }>;
   companyCategories?: Array<{ title: string }>;
   description?: string;
+  id?: string;           // ← Added
+  canEdit?: boolean;     // ← Added
 }
 
 interface CompanyWrapper {
@@ -28,12 +31,12 @@ interface CompanyWrapper {
 @Component({
   selector: 'app-company-card',
   standalone: true,
-  imports: [TranslateModule, CardComponent, CommonModule],
+  imports: [TranslateModule, CardComponent, CommonModule, ConfirmDialogComponent],
   templateUrl: './company-card.component.html',
   styleUrl: './company-card.component.css',
 })
 export class CompanyCardComponent {
-  /** Dummy data */
+  /** Dummy data – replace with API */
   company: CompanyWrapper = {
     companyProfileData: {
       imageUrl: 'https://picsum.photos/seed/company1/200/200',
@@ -53,33 +56,32 @@ export class CompanyCardComponent {
         { title: 'SaaS' },
         { title: 'AI & Machine Learning' },
         { title: 'HealthTech' },
-        { title: 'EdTech & eLearning' },
-        { title: 'FinTech & Blockchain' },
-        { title: 'SaaS' },
-        { title: 'AI & Machine Learning' },
-        { title: 'HealthTech' },
-        { title: 'EdTech & eLearning' },
+        { title: 'EdTech' },
       ],
       companyCategories: [
         { title: 'Seed & Venture' },
-        { title: 'Seed & Venture' },
-        { title: 'Corporate' },
-        { title: 'Corporate' },
         { title: 'Corporate' },
         { title: 'AI & Machine Learning' },
-        { title: 'AI & Machine Learning' },
-        { title: 'AI & Machine Learning' },
+        { title: 'HealthTech' },
+        { title: 'EdTech' },
       ],
-       description:
-         'Nordic Innovate is a Copenhagen-based fintech startup that leverages AI to streamline cross-border payments for SMEs. Founded in 2022, we are currently raising a €3 M seed round. Our platform reduces transaction costs by up to 70% and supports 50+ currencies with real-time compliance checks. Backed by top Nordic VCs.lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.',
+      description:
+        'Nordic Innovate is a Copenhagen-based fintech startup that leverages AI to streamline cross-border payments for SMEs. Founded in 2022, we are currently raising a €3 M seed round. Our platform reduces transaction costs by up to 70% and supports 50+ currencies with real-time compliance checks. Backed by top Nordic VCs.',
+      id: 'company-123',      // ← Added
+      canEdit: true,          // ← Added
     },
   };
 
-  // Expansion states
+  // === Expansion States ===
   isCategoriesExpanded = false;
   isIndustriesExpanded = false;
   isDescriptionExpanded = false;
   private isMouseInside = false;
+
+  // === Dropdown & Dialog ===
+  activeDropdown: string | null = null;
+  showConfirmDialog = false;
+  selectedCompanyId: string | null = null;
 
   // === CATEGORIES ===
   get categories() {
@@ -128,11 +130,51 @@ export class CompanyCardComponent {
   get hasDescription() {
     return this.description.trim().length > 0;
   }
-  get shouldTruncateDescription() {
-    return this.hasDescription && !this.isDescriptionExpanded;
+  get isLongDescription() {
+    return this.description.length > 100;
+  }
+  get shouldShowReadMore() {
+    return this.hasDescription && this.isLongDescription && !this.isDescriptionExpanded;
+  }
+  get displayedDescription() {
+    if (!this.hasDescription) return '';
+    if (!this.isLongDescription || this.isDescriptionExpanded) return this.description;
+    return this.description.substring(0, 150) + '...';
   }
   expandDescription() {
     this.isDescriptionExpanded = true;
+  }
+
+  // === DROPDOWN & DIALOG ===
+  toggleDropdown(event: Event) {
+    event.stopPropagation();
+    const id = this.company.companyProfileData.id!;
+    this.activeDropdown = this.activeDropdown === id ? null : id;
+  }
+
+  openLeaveConfirmation(event: Event) {
+    event.preventDefault();
+    this.selectedCompanyId = this.company.companyProfileData.id!;
+    this.showConfirmDialog = true;
+    this.activeDropdown = null;
+  }
+
+  handleLeaveConfirm() {
+    console.log('Leave confirmed for company:', this.selectedCompanyId);
+    // TODO: Call API to leave company
+    this.showConfirmDialog = false;
+    this.selectedCompanyId = null;
+  }
+
+  handleDialogCancel() {
+    this.showConfirmDialog = false;
+    this.selectedCompanyId = null;
+  }
+
+  // Close dropdown on outside click
+  @HostListener('document:click')
+  onDocumentClick() {
+    this.activeDropdown = null;
   }
 
   // === MOUSE LEAVE: Collapse all ===
@@ -153,6 +195,7 @@ export class CompanyCardComponent {
     }, 150);
   }
 
+  // === COUNTRY NAME ===
   getCountryName(isoCode: string): string {
     const map: Record<string, string> = {
       DK: 'Denmark',
