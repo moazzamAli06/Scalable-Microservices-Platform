@@ -256,7 +256,7 @@ export class EcosystemComponent implements OnDestroy, OnInit {
   const userId = storage.getUserId();
   const company = this.companies.find(item => item.id === companyId);
   if (company) {
-    this._companyService.JoinCompany(companyId, userId).subscribe({
+    this._companyService.joinRequestCompany(companyId, userId).subscribe({
       next: () => {
         this.companies = this.companies.map((item: Company) => {
           if (item.id === companyId) {

@@ -1,4 +1,5 @@
-﻿using AutoMapper;
+﻿using Amazon.Runtime.Internal.Util;
+using AutoMapper;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using Polly.Caching;
@@ -53,42 +54,41 @@ namespace UserManagement.Infrastructure.Services
 			}
 		}
 
-		public async Task<(bool Success, string Message, CompanyJoinRequest? Request)> CreateJoinRequestAsync(Guid companyId, Guid requestUserId)
+		public async Task<ApiResponse<bool>> CreateJoinRequestAsync(Guid companyId, Guid requestUserId)
 		{
 			_logger.LogInformation("Creating Join request for CompanyId: {CompanyId}, UserId: {RequestUserId}", companyId, requestUserId);
 			try
 			{
 				// Check if company is already Joined (approved)
-				bool alreadyJoined = await _context.CompanyJoinRequests
-					.AnyAsync(c => c.CompanyId == companyId && c.Status == JoinRequestStatus.Accepted);
+				var joinRequest = await _context.CompanyJoinRequests
+					.FirstOrDefaultAsync(c => c.CompanyId == companyId && c.RequestUserId == requestUserId);
 
-				if (alreadyJoined)
-				{
-					return (false, "Company is already Joined by another user.", null);
-				}
-
-				// Check if a pending Join already exists
-				bool pendingExists = await _context.CompanyJoinRequests
-					.AnyAsync(c => c.CompanyId == companyId && c.Status == JoinRequestStatus.Pending);
-
-				if (pendingExists)
-				{
-					return (false, "A Join request is already pending for this company.", null);
-				}
-
-				var JoinRequest = new CompanyJoinRequest
-				{
-					CompanyId = companyId,
-					RequestUserId = requestUserId,
-					Status = JoinRequestStatus.Pending,
-					CreatedOn = DateTimeOffset.UtcNow
-				};
-
-				_context.CompanyJoinRequests.Add(JoinRequest);
-				await _context.SaveChangesAsync();
+                if (joinRequest != null)
+                {
+                    if (joinRequest.Status == JoinRequestStatus.Accepted)
+                    {
+                        joinRequest.Status = JoinRequestStatus.Pending;
+                    }
+                    else
+                    {
+                        _logger.LogWarning($"User {requestUserId} has already requested to claim company {companyId}");
+                        return new ApiResponse<bool>(false, "A Join request is already pending for this company.", false);
+                    }
+                }
+                else
+                {
+                    await _context.CompanyJoinRequests.AddAsync(new Domain.Entities.CompanyJoinRequest
+                    {
+                        CompanyId = companyId,
+                        RequestUserId = requestUserId,
+                        Status = JoinRequestStatus.Pending,
+                        CreatedOn = DateTime.UtcNow
+                    });
+                }
+                await _context.SaveChangesAsync();
 
 				_logger.LogInformation("Successfully created Join request for CompanyId: {CompanyId}, UserId: {RequestUserId}", companyId, requestUserId);
-				return (true, "Join request created successfully.", JoinRequest);
+				return new ApiResponse<bool>(true, "Join request created successfully.", true);
 			}
 			catch (Exception ex)
 			{
@@ -116,7 +116,7 @@ namespace UserManagement.Infrastructure.Services
 				.ToListAsync();
 		}
 
-		public async Task<(bool Success, string Message)> UpdateJoinStatusAsync(Guid companyId, Guid requestUserId, JoinRequestStatus status)
+		public async Task<ApiResponse<bool>> UpdateJoinStatusAsync(Guid companyId, Guid requestUserId, JoinRequestStatus status)
 		{
 			_logger.LogInformation("Admin updating Join status for CompanyId: {CompanyId}, UserId: {UserId} to {Status}", companyId, requestUserId, status);
 			try
@@ -125,7 +125,7 @@ namespace UserManagement.Infrastructure.Services
 					.FirstOrDefaultAsync(c => c.CompanyId == companyId && c.RequestUserId == requestUserId);
 
 				if (targetRequest == null)
-					return (false, "Join request not found.");
+					return new ApiResponse<bool>(false, "Join request not found.",false);
 
 				if (status == JoinRequestStatus.Accepted)
 				{
@@ -137,7 +137,7 @@ namespace UserManagement.Infrastructure.Services
 					{
 						UserId = requestUserId,
 						CompanyId = companyId,
-						AssociatedUserType = AssociatedUserType.Admin,
+						AssociatedUserType = AssociatedUserType.Member,
 						CreatedBy = requestUserId,
 						CreatedOn = DateTimeOffset.UtcNow
 					};
@@ -151,7 +151,7 @@ namespace UserManagement.Infrastructure.Services
                 }
 
 				await _context.SaveChangesAsync();
-				return (true, $"Join status updated to {status}.");
+				return new ApiResponse<bool>(true, $"Join status updated to {status}.",true);
 			}
 			catch (Exception ex)
 			{
