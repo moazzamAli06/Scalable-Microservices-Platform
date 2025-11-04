@@ -11,12 +11,12 @@ namespace UserManagement.Application.Common.Contracts
 {
     public interface ICompanyJoinRequestService
     {
-        Task<(bool Success, string Message, CompanyJoinRequest? Request)> CreateJoinRequestAsync(Guid companyId, Guid requestUserId);
+        Task<ApiResponse<bool>> CreateJoinRequestAsync(Guid companyId, Guid requestUserId);
         Task<CompanyJoinRequest> GetJoinRequestAsync(Guid companyId, Guid requestUserId);
         Task<PagedResponse<CompanyJoinRequest>> GetJoinRequestsAsync(int pageNumber, int pageSize);
         Task<IEnumerable<CompanyJoinRequest>> GetPendingJoinRequestsAsync();
         Task<IEnumerable<CompanyJoinRequest>> GetPendingJoinRequestsAgainstCompanyIdAsync(Guid companyId);
-        Task<(bool Success, string Message)> UpdateJoinStatusAsync(Guid companyId, Guid requestUserId, JoinRequestStatus status);
+        Task<ApiResponse<bool>> UpdateJoinStatusAsync(Guid companyId, Guid requestUserId, JoinRequestStatus status);
         Task<bool> DeleteJoinRequestAsync(Guid companyId, Guid requestUserId);
     }
 }

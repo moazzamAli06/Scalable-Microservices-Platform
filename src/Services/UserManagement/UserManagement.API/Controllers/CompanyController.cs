@@ -27,6 +27,7 @@ namespace UserManagement.API.Controllers
         private readonly ICompanyService _companyService;
         private readonly IAssociatedUserService _associatedUserService;
         private readonly ICompanyClaimRequestService _companyClaimRequestService;
+        private readonly ICompanyJoinRequestService _companyJoinRequestService;
         private readonly ICompanyFavouriteService _companyFavouriteService;
         private readonly ILogger<CompanyController> _logger;
         private readonly ICvrService _cvrService;
@@ -34,11 +35,13 @@ namespace UserManagement.API.Controllers
             IAssociatedUserService associatedUserService,
             ICompanyClaimRequestService companyClaimRequestService,
             ICompanyFavouriteService companyFavouriteService,
+            ICompanyJoinRequestService companyJoinRequestService,
             ILogger<CompanyController> logger, ICvrService cvrService)
         {
             _companyService = companyService;
             _logger = logger;
             _cvrService = cvrService;
+            _companyJoinRequestService = companyJoinRequestService;
             _companyFavouriteService = companyFavouriteService;
             _companyClaimRequestService = companyClaimRequestService;
             _associatedUserService = associatedUserService;
@@ -193,47 +196,6 @@ namespace UserManagement.API.Controllers
             return Ok(result);
         }
 
-        [HttpPost("{companyId}/claim")]
-        [SwaggerOperation(Summary = "Claim a company", Description = "Creates a claim request for a company")]
-        [ProducesResponseType(typeof(ApiResponse<bool>), StatusCodes.Status200OK)]
-        [ProducesResponseType(StatusCodes.Status400BadRequest)]
-        [ProducesResponseType(StatusCodes.Status404NotFound)]
-        public async Task<IActionResult> ClaimCompany(Guid companyId)
-        {
-            try
-            {
-                var userIdClaim = User.Claims.FirstOrDefault(x => x.Type == ClaimTypes.NameIdentifier);
-                if (userIdClaim == null || !Guid.TryParse(userIdClaim.Value, out var userId))
-                {
-                    _logger.LogWarning("API call: ClaimCompany failed - User ID not found in claims");
-                    return Unauthorized("User ID not found");
-                }
-
-                _logger.LogInformation("API call: ClaimCompany started for CompanyId: {CompanyId}, UserId: {UserId}", companyId, userId);
-
-                var result = await _companyService.CreateCompanyClaim(companyId, userId);
-                
-                if (!result.Success)
-                {
-                    _logger.LogWarning("API call: ClaimCompany failed for CompanyId: {CompanyId}, Reason: {Reason}", companyId, result.Message);
-                    return BadRequest(result.Message);
-                }
-
-                _logger.LogInformation("API call: ClaimCompany successful for CompanyId: {CompanyId}, UserId: {UserId}", companyId, userId);
-                return Ok(result);
-            }
-            catch (ApiException ex)
-            {
-                _logger.LogError("API call: ClaimCompany failed for CompanyId: {CompanyId}, Error: {Error}", companyId, ex.Message);
-                return BadRequest(ex.Message);
-            }
-            catch (Exception ex)
-            {
-                _logger.LogError("API call: ClaimCompany failed for CompanyId: {CompanyId}, Error: {Error}", companyId, ex.Message);
-                return StatusCode(500, "An error occurred while processing the claim request");
-            }
-        }
-
         [HttpPost]
         public async Task<IActionResult> CreateCompany([FromBody] CreateCompanyRequest model)
         {
@@ -348,7 +310,7 @@ namespace UserManagement.API.Controllers
                     return await HandleCompanyUpdateAsync(id, model);
 
                 if (company.IsCompanyAlreadyExist && !isAssociated && hasAdmin)
-                    return await HandleCompanyAssociationAsync(id, userId);
+                    return await HandleCreateCompanyJoinAsync(id, userId);
 
                 if (company.IsCompanyAlreadyExist && !isAssociated && !hasPendingClaim)
                     return await HandleCompanyClaimAsync(id, userId);
@@ -527,14 +489,14 @@ namespace UserManagement.API.Controllers
             return SuccessResponse(result.Message, result.Data);
         }
 
-        private async Task<IActionResult> HandleCompanyAssociationAsync(Guid companyId, Guid userId)
+        private async Task<IActionResult> HandleCreateCompanyJoinAsync(Guid companyId, Guid userId)
         {
-            var result = await _companyService.CreateCompanyAssociation(
-                companyId, userId, Domain.Entities.AssociatedUserType.Member);
+            var result = await _companyJoinRequestService.CreateJoinRequestAsync(
+                companyId, userId);
 
             if (!result.Success)
             {
-                _logger.LogWarning("CreateCompanyAssociation failed. ID: {CompanyId}, Reason: {Reason}", companyId, result.Message);
+                _logger.LogWarning("CreateCompanyJoinRequest failed. ID: {CompanyId}, Reason: {Reason}", companyId, result.Message);
                 return BadRequest(result.Message);
             }
 
@@ -548,7 +510,7 @@ namespace UserManagement.API.Controllers
 
         private async Task<IActionResult> HandleCompanyClaimAsync(Guid companyId, Guid userId)
         {
-            var result = await _companyService.CreateCompanyClaim(companyId, userId);
+            var result = await _companyClaimRequestService.CreateClaimRequestAsync(companyId, userId);
             if (!result.Success)
             {
                 _logger.LogWarning("CreateCompanyClaim failed. ID: {CompanyId}, Reason: {Reason}", companyId, result.Message);

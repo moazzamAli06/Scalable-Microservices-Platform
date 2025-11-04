@@ -69,28 +69,36 @@ namespace UserManagement.Infrastructure.Services
 					return (false, "Company is already claimed by another user.", null);
 				}
 
-				// Check if a pending claim already exists
-				bool pendingExists = await _context.CompanyClaimRequests
-					.AnyAsync(c => c.CompanyId == companyId && c.Status == ClaimRequestStatus.Pending);
+                // Check if a pending claim already exists
+                var existingClaim = await _context.CompanyClaimRequests
+                    .FirstOrDefaultAsync(c => c.CompanyId == companyId && c.RequestUserId == requestUserId);
 
-				if (pendingExists)
-				{
-					return (false, "A claim request is already pending for this company.", null);
-				}
-
-				var claimRequest = new CompanyClaimRequest
-				{
-					CompanyId = companyId,
-					RequestUserId = requestUserId,
-					Status = ClaimRequestStatus.Pending,
-					CreatedOn = DateTimeOffset.UtcNow
-				};
-
-				_context.CompanyClaimRequests.Add(claimRequest);
+                if (existingClaim != null)
+                {
+                    if (existingClaim.Status == ClaimRequestStatus.Accepted)
+                    {
+                        existingClaim.Status = ClaimRequestStatus.Pending;
+                    }
+                    else
+                    {
+                        _logger.LogWarning($"User {requestUserId} has already requested to claim company {companyId}");
+                        return (false, "A claim request is already pending for this company.", null);
+                    }
+                }
+                else
+                {
+                    await _context.CompanyClaimRequests.AddAsync(new Domain.Entities.CompanyClaimRequest
+                    {
+                        CompanyId = companyId,
+                        RequestUserId = requestUserId,
+                        Status = ClaimRequestStatus.Pending,
+                        CreatedOn = DateTime.UtcNow
+                    });
+                }
 				await _context.SaveChangesAsync();
 
 				_logger.LogInformation("Successfully created claim request for CompanyId: {CompanyId}, UserId: {RequestUserId}", companyId, requestUserId);
-				return (true, "Claim request created successfully.", claimRequest);
+				return (true, "Claim request created successfully.", existingClaim);
 			}
 			catch (Exception ex)
 			{
