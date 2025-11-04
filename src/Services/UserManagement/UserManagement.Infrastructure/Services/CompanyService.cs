@@ -666,6 +666,14 @@ namespace UserManagement.Infrastructure.Services
 
             try
             {
+                var alreadyClaimed = await _context.CompanyClaimRequests
+                    .AnyAsync(c => c.CompanyId == companyId && c.Status == ClaimRequestStatus.Accepted);
+                if (alreadyClaimed)
+                {
+                    _logger.LogWarning($"Company with ID {companyId} is already claimed by another user");
+                    return new ApiResponse<Guid>(false, "Company is already claimed by another user.", Guid.Empty);
+                }
+
                 var company = await _context.Companies.FirstOrDefaultAsync(x => x.Id == companyId && !x.IsDeleted);
                 if (company == null)
                 {
@@ -676,9 +684,9 @@ namespace UserManagement.Infrastructure.Services
                 var existingClaim = await _context.CompanyClaimRequests
                     .FirstOrDefaultAsync(c => c.CompanyId == companyId && c.RequestUserId == userId);
 
-                if(existingClaim != null)
+                if (existingClaim != null)
                 {
-                    if(existingClaim.Status == ClaimRequestStatus.Accepted)
+                    if (existingClaim.Status == ClaimRequestStatus.Accepted)
                     {
                         existingClaim.Status = ClaimRequestStatus.Pending;
                     }
