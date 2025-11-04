@@ -285,8 +285,12 @@ namespace UserManagement.Infrastructure.Services
                     .Include(x => x.CompanyIndustries)
                     .ThenInclude(x => x.CompanyServices)
                     .Include(x => x.ClaimRequests)
+                    .Include(x => x.JoinRequests)
                     .Include(x => x.AssociatedUsers)
-                    .Where(x => x.AssociatedUsers.Any(u => u.UserId == userId && !u.IsDeleted) || x.ClaimRequests.Any(cl => cl.RequestUserId == userId && cl.Status == ClaimRequestStatus.Pending)).OrderByDescending(x => x.CreatedOn);
+                    .Where(x => x.AssociatedUsers.Any(u => u.UserId == userId && !u.IsDeleted) 
+                    || x.ClaimRequests.Any(cl => cl.RequestUserId == userId && cl.Status == ClaimRequestStatus.Pending)
+                    || x.JoinRequests.Any(cl => cl.RequestUserId == userId && cl.Status == JoinRequestStatus.Pending))
+                    .OrderByDescending(x => x.CreatedOn);
 
                 // Execute queries sequentially
                 var totalRecordsCount = await query.CountAsync();
@@ -624,129 +628,7 @@ namespace UserManagement.Infrastructure.Services
             }
             return new ApiResponse<bool>(false, "Failed to delete image", false);
         }
-        public async Task<ApiResponse<Guid>> CreateCompanyAssociation(Guid companyId, Guid userId, AssociatedUserType type)
-        {
-
-            _logger.LogInformation($"Going to associate with company {companyId}");
-
-            try
-            {
-                var company = await _context.Companies.FindAsync(companyId);
-                if (company == null)
-                {
-                    _logger.LogWarning($"Company with ID {companyId} not found");
-                    throw new ApiException("Company not found", 404);
-                }
-                await _context.AssociatedUsers.AddAsync(new Domain.Entities.AssociatedUser
-                {
-                    CompanyId = companyId,
-                    UserId = userId,
-                    AssociatedUserType = type,
-                    CreatedOn = DateTime.UtcNow
-                });
-
-                await _context.SaveChangesAsync();
-
-                return new ApiResponse<Guid>(true, "user associated with company as member.", companyId);
-            }
-            catch (ApiException ex)
-            {
-                throw ex; // Already handled
-            }
-            catch (Exception ex)
-            {
-                _logger.LogError($"Error occurred while user association with company request with ID {companyId}: {ex.Message}");
-                throw new ApiException("Error user association with company", 500);
-            }
-        }
-        public async Task<ApiResponse<Guid>> CreateCompanyClaim(Guid companyId, Guid userId)
-        {
-
-            _logger.LogInformation($"Going to claim company with companyId {companyId}");
-
-            try
-            {
-                var alreadyClaimed = await _context.CompanyClaimRequests
-                    .AnyAsync(c => c.CompanyId == companyId && c.Status == ClaimRequestStatus.Accepted);
-                if (alreadyClaimed)
-                {
-                    _logger.LogWarning($"Company with ID {companyId} is already claimed by another user");
-                    return new ApiResponse<Guid>(false, "Company is already claimed by another user.", Guid.Empty);
-                }
-
-                var company = await _context.Companies.FirstOrDefaultAsync(x => x.Id == companyId && !x.IsDeleted);
-                if (company == null)
-                {
-                    _logger.LogWarning($"Company with ID {companyId} not found");
-                    return new ApiResponse<Guid>(false, "Company not found", Guid.Empty);
-                }
-
-                var existingClaim = await _context.CompanyClaimRequests
-                    .FirstOrDefaultAsync(c => c.CompanyId == companyId && c.RequestUserId == userId);
-
-                if (existingClaim != null)
-                {
-                    if (existingClaim.Status == ClaimRequestStatus.Accepted)
-                    {
-                        existingClaim.Status = ClaimRequestStatus.Pending;
-                    }
-                    else
-                    {
-                        _logger.LogWarning($"User {userId} has already requested to claim company {companyId}");
-                        return new ApiResponse<Guid>(false, "You have already requested to claim this company.", Guid.Empty);
-                    }
-                }
-                else
-                {
-                    await _context.CompanyClaimRequests.AddAsync(new Domain.Entities.CompanyClaimRequest
-                    {
-                        CompanyId = companyId,
-                        RequestUserId = userId,
-                        Status = ClaimRequestStatus.Pending,
-                        CreatedOn = DateTime.UtcNow
-                    });
-                }
-
-                await _context.SaveChangesAsync();
-
-                return new ApiResponse<Guid>(true, "company claim requested.", companyId);
-            }
-            catch (ApiException ex)
-            {
-                throw ex; // Already handled
-            }
-            catch (Exception ex)
-            {
-                _logger.LogError($"Error occurred while creating company request with ID {companyId}: {ex.Message}");
-                throw new ApiException("Error claiming company", 500);
-            }
-        }
-        public async Task<ApiResponse<bool>> UpdateCompanyOwner(Guid companyId, Guid userId)
-        {
-            _logger.LogInformation($"Going to update company owner {userId} with companyId {companyId}");
-            try
-            {
-                var company = await _context.Companies.FindAsync(companyId);
-                if (company == null)
-                {
-                    _logger.LogWarning($"Company with ID {companyId} not found");
-                    throw new ApiException("Company not found", 404);
-                }
-
-                await _context.SaveChangesAsync();
-
-                return new ApiResponse<bool>(true, "Company owner updated successfully", true);
-            }
-            catch (ApiException ex)
-            {
-                throw ex; // Already handled
-            }
-            catch (Exception ex)
-            {
-                _logger.LogError($"Error occurred while updating owner of company with ID {companyId}: {ex.Message}");
-                throw new ApiException("Error update owner of company", 500);
-            }
-        }
+        
         #region private
         private async Task<(List<CompanyIndustry> Industries, List<Domain.Entities.CompanyService> Services)>
             CreateCompanyIndustriesAndServicesAsync(Guid companyId, ICollection<Application.Common.Models.Company.CompanyIndustryRequest> industryRequests)
