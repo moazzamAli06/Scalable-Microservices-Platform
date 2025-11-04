@@ -111,7 +111,16 @@ export class CompanyService {
   }
 
   claimCompany(companyId: string): Observable<ApiResponse<boolean>> {
-    return this.http.post<ApiResponse<boolean>>(`${environment.API_BASE_URL}/us/company/${companyId}/claim`, {});
+    return this.http.post<ApiResponse<boolean>>(`${environment.API_BASE_URL}/us/companyClaimRequest/${companyId}/claim`, {});
+  }
+  joinRequestCompany(companyId: string, userId: string): Observable<ApiResponse<boolean>> {
+    return this.http.post<ApiResponse<boolean>>(`${environment.API_BASE_URL}/us/companyJoinRequest`, { companyId, RequestUserId: userId });
+  }
+  acceptJoinRequest(companyId: string, userId: string): Observable<ApiResponse<boolean>> {
+    return this.http.put<ApiResponse<boolean>>(`${environment.API_BASE_URL}/us/companyJoinRequest/${companyId}/${userId}/status`, { companyId, RequestUserId: userId, status: 1 });
+  }
+  rejectJoinRequest(companyId: string, userId: string): Observable<ApiResponse<boolean>> {
+    return this.http.put<ApiResponse<boolean>>(`${environment.API_BASE_URL}/us/companyJoinRequest/${companyId}/${userId}/status`, { status: 2 });
   }
   getCompanyAssociatedUsers(filter: ManageCompanyAssociatedUserFilter): Observable<ApiResponse<AssociatedUserResponse>> {
 

@@ -1,8 +1,13 @@
 ﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Promentum.Shared.Common.Exceptions;
+using Swashbuckle.AspNetCore.Annotations;
+using System.Security.Claims;
+using UserManagement.Application.Common;
 using UserManagement.Application.Common.Contracts;
 using UserManagement.Application.Common.Models.Request.CompanyClaimRequest;
 using UserManagement.Domain.Entities;
+using UserManagement.Infrastructure.Services;
 
 namespace UserManagement.API.Controllers
 {
@@ -19,7 +24,46 @@ namespace UserManagement.API.Controllers
             _claimRequestService = claimRequestService;
             _logger = logger;
         }
+        [HttpPost("{companyId}/claim")]
+        [SwaggerOperation(Summary = "Claim a company", Description = "Creates a claim request for a company")]
+        [ProducesResponseType(typeof(ApiResponse<bool>), StatusCodes.Status200OK)]
+        [ProducesResponseType(StatusCodes.Status400BadRequest)]
+        [ProducesResponseType(StatusCodes.Status404NotFound)]
+        public async Task<IActionResult> ClaimCompany(Guid companyId)
+        {
+            try
+            {
+                var userIdClaim = User.Claims.FirstOrDefault(x => x.Type == ClaimTypes.NameIdentifier);
+                if (userIdClaim == null || !Guid.TryParse(userIdClaim.Value, out var userId))
+                {
+                    _logger.LogWarning("API call: ClaimCompany failed - User ID not found in claims");
+                    return Unauthorized("User ID not found");
+                }
 
+                _logger.LogInformation("API call: ClaimCompany started for CompanyId: {CompanyId}, UserId: {UserId}", companyId, userId);
+
+                var result = await _claimRequestService.CreateClaimRequestAsync(companyId, userId);
+
+                if (!result.Success)
+                {
+                    _logger.LogWarning("API call: ClaimCompany failed for CompanyId: {CompanyId}, Reason: {Reason}", companyId, result.Message);
+                    return BadRequest(result.Message);
+                }
+
+                _logger.LogInformation("API call: ClaimCompany successful for CompanyId: {CompanyId}, UserId: {UserId}", companyId, userId);
+                return Ok(result);
+            }
+            catch (ApiException ex)
+            {
+                _logger.LogError("API call: ClaimCompany failed for CompanyId: {CompanyId}, Error: {Error}", companyId, ex.Message);
+                return BadRequest(ex.Message);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError("API call: ClaimCompany failed for CompanyId: {CompanyId}, Error: {Error}", companyId, ex.Message);
+                return StatusCode(500, "An error occurred while processing the claim request");
+            }
+        }
         [HttpPost]
         public async Task<IActionResult> CreateClaimRequestAsync([FromBody] CreateClaimRequestDto request)
         {
