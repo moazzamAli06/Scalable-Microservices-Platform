@@ -55,7 +55,7 @@ namespace UserManagement.Infrastructure.Services
 			}
 		}
 
-		public async Task<(bool Success, string Message, CompanyClaimRequest? Request)> CreateClaimRequestAsync(Guid companyId, Guid requestUserId)
+		public async Task<ApiResponse<bool>> CreateClaimRequestAsync(Guid companyId, Guid requestUserId)
 		{
 			_logger.LogInformation("Creating claim request for CompanyId: {CompanyId}, UserId: {RequestUserId}", companyId, requestUserId);
 			try
@@ -66,7 +66,7 @@ namespace UserManagement.Infrastructure.Services
 
 				if (alreadyClaimed)
 				{
-					return (false, "Company is already claimed by another user.", null);
+					return new ApiResponse<bool>(false, "Company is already claimed by another user.", false);
 				}
 
                 // Check if a pending claim already exists
@@ -82,7 +82,7 @@ namespace UserManagement.Infrastructure.Services
                     else
                     {
                         _logger.LogWarning($"User {requestUserId} has already requested to claim company {companyId}");
-                        return (false, "A claim request is already pending for this company.", null);
+                        return new ApiResponse<bool>(false, "A claim request is already pending for this company.", false);
                     }
                 }
                 else
@@ -98,7 +98,7 @@ namespace UserManagement.Infrastructure.Services
 				await _context.SaveChangesAsync();
 
 				_logger.LogInformation("Successfully created claim request for CompanyId: {CompanyId}, UserId: {RequestUserId}", companyId, requestUserId);
-				return (true, "Claim request created successfully.", existingClaim);
+				return new ApiResponse<bool>(true, "Claim request created successfully.", true);
 			}
 			catch (Exception ex)
 			{
