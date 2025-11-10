@@ -93,7 +93,8 @@
     "message": "Message",
     "reject": "Reject",
     "save": "Save",
-    "search": "Search"
+    "search": "Search",
+    "select": "Select"
   },
   "confirmDialog": {
     "cancel": "Cancel",
@@ -105,7 +106,8 @@
       "communicationCenter": "Communication center",
       "myEntrepreneur": "My entrepreneurs",
       "myNetwork": "My network",
-      "thereAreNoChatsInYour": "There are no chats in your"
+      "thereAreNoChatsInYour": "There are no chats in your",
+      "ourRecommendation": "Our recommendations"
     },
     "user": {
       "advisor": {
@@ -240,7 +242,14 @@
       "position": "Position",
       "services": "Select Services",
       "website": "Website",
-      "zip": "Zip"
+      "zip": "Zip",
+      "cvrStatus": {
+        "invalid": "Invalid CVR. Please try again",
+        "openToJoin": "This company is already claimed on Promentum. Join to connect with its network.",
+        "openToClaim": "This company is available for claim.",
+        "notAvailbleOnThisPlatform": "This company is not registered here. Verify information and save to continue.",
+        "alreadyJoined": "You have already joined this company."
+      }
     },
     "form": {
       "about": "Short Bio",
@@ -302,7 +311,13 @@
       "stage": "Investment stage",
       "leaveCompanyConfirmTitle": "Are you sure you want to leave company?",
       "leaveCompanyConfirm": "Leaving company will remove company information from your profile.",
-      "NoMemberInCompany": "Currently, no one has joined your company."
+      "NoMemberInCompany": "Currently, no one has joined your company.",
+      "cancelClaimRequest": "Cancel claim request",
+      "cancelClaimConfirmTitle": "Are you sure to decline company claim?",
+      "cancelClaimConfirm": "Decline claim request will remove company information from your profile.",
+      "transferAdminshipTitle": "Transfer adminship before leaving",
+      "transferAdminshipConfirm": "As an admin, you must assign company ownership to another member before you can leave.",
+      "transferAdminshipConfirmBtn": "Assign ownership"
     },
     "network": {
       "startBuildingNetwork": "Start building your network",

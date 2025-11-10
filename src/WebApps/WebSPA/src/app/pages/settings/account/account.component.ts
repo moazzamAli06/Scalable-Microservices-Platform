@@ -4,23 +4,18 @@ import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, RouterModule } from '@angular/router';
 import { ButtonComponent } from '@lib/components/shared/button/button.component';
 import { CardComponent } from '@lib/components/shared/card/card.component';
-import { ConfirmDialogComponent } from '@lib/components/shared/confirm-dialog/confirm-dialog.component';
+import { CompanyCardComponent } from '@lib/components/shared/company-card/company-card.component';
+import { MemberCardComponent } from '@lib/components/shared/member-card/member-card.component';
 import { SkeletonLoaderComponent } from '@lib/components/shared/skeleton-loader/skeleton-loader.component';
 import { countries } from '@lib/constants';
 import { SensitiveProfileFields } from '@lib/enums/fields-visibility.enum';
 import { AssociatedUser, claimStatus, Company, CompanyResponse, Interest, InvitePayload, UserProfile, UserProfileData } from '@lib/interfaces';
 import { ApiResponse } from '@lib/interfaces/apiResponse';
-import {
-  AssociatedUserTypePipe,
-  InvestmentPreferencePipe,
-  InvestmentSizePipe,
-  InvestmentStagePipe,
-} from '@lib/pipes/associated-user-type.pipe';
 import { ClaimService, CompanyService, ErrorHandlerService, MessagingService, NetworkService, UserService } from '@lib/services';
 import { common, storage } from '@lib/utils';
 import { TranslateModule } from '@ngx-translate/core';
-import { UserCardComponent } from '@pages/dashboard/user/community/user-card/user-card.component';
 import { Observable, Subject, takeUntil } from 'rxjs';
+
 
 @Component({
   standalone: true,
@@ -28,16 +23,12 @@ import { Observable, Subject, takeUntil } from 'rxjs';
     CommonModule,
     CardComponent,
     RouterModule,
-    UserCardComponent,
     SkeletonLoaderComponent,
     ButtonComponent,
     TranslateModule,
-    AssociatedUserTypePipe,
-    ConfirmDialogComponent,
-    InvestmentPreferencePipe,
-    InvestmentSizePipe,
-    InvestmentStagePipe,
     FormsModule,
+    CompanyCardComponent,
+    MemberCardComponent,
   ],
   templateUrl: './account.component.html',
 })
@@ -69,6 +60,9 @@ export class AccountComponent implements OnInit, OnDestroy {
   paginatedCompanies: any[] = [];
   companyIdToLeave: string | null = null;
   activeDropdown: string | null = null;
+currentUserId: string = storage.getUserId();
+currentUserProfileLink: string | null = '/settings/account';
+
   // Dropdown state management
   private closeMenuTimeout: any;
 
@@ -464,9 +458,19 @@ export class AccountComponent implements OnInit, OnDestroy {
     window.location.reload(); // Trigger full page refresh after navigation
     }
   }
+  openBroadcast(event: Event): void {
+  event.stopPropagation();
+  // TODO: implement broadcast modal / action
+  console.log('Broadcast clicked for company', this.companyIdToLeave);
+}
+getCurrentUserRole() {
+  console.log(this.userProfileData?.userInfo);
+  // return this.userProfileData?.userInfo?.isAdmin || false;
+}
 
   ngOnDestroy(): void {
     this.destroy$.next();
     this.destroy$.complete();
   }
+
 }

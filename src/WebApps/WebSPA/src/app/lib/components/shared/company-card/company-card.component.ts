@@ -1,91 +1,61 @@
 import { CommonModule } from '@angular/common';
-import { Component, HostListener } from '@angular/core';
+import { Component, EventEmitter, HostListener, Input, Output } from '@angular/core';
+import { Router, RouterModule } from '@angular/router';
+import { ButtonComponent } from '@lib/components/shared/button/button.component';
+import { Company } from '@lib/interfaces';
+import {
+  InvestmentPreferencePipe,
+  InvestmentSizePipe,
+  InvestmentStagePipe,
+} from '@lib/pipes/associated-user-type.pipe';
 import { TranslateModule } from '@ngx-translate/core';
 import { CardComponent } from '../card/card.component';
 import { ConfirmDialogComponent } from '../confirm-dialog/confirm-dialog.component';
 
-interface CompanyProfile {
-  imageUrl?: string;
-  name: string;
-  cvrNumber: string;
-  websiteUrl?: string;
-  email?: string;
-  phoneNumber?: string;
-  address?: string;
-  city?: string;
-  country?: string;
-  investmentStage: string;
-  investmentPreference: string;
-  investmentSize: string;
-  companyIndustries?: Array<{ title: string }>;
-  companyCategories?: Array<{ title: string }>;
-  description?: string;
-  id?: string;           // ← Added
-  canEdit?: boolean;     // ← Added
-}
-
-interface CompanyWrapper {
-  companyProfileData: CompanyProfile;
-}
-
 @Component({
   selector: 'app-company-card',
   standalone: true,
-  imports: [TranslateModule, CardComponent, CommonModule, ConfirmDialogComponent],
+  imports: [
+    CommonModule,
+    TranslateModule,
+    CardComponent,
+    ConfirmDialogComponent,
+    RouterModule,
+    InvestmentPreferencePipe,
+    InvestmentSizePipe,
+    InvestmentStagePipe,
+    ButtonComponent,
+  ],
   templateUrl: './company-card.component.html',
   styleUrl: './company-card.component.css',
 })
 export class CompanyCardComponent {
-  /** Dummy data – replace with API */
-  company: CompanyWrapper = {
-    companyProfileData: {
-      imageUrl: 'https://picsum.photos/seed/company1/200/200',
-      name: 'Nordic Innovate A/S',
-      cvrNumber: 'DK12345678',
-      websiteUrl: 'https://nordic-innovate.example.com',
-      email: 'contact@nordic-innovate.example.com',
-      phoneNumber: '+45 12 34 56 78',
-      address: 'Vesterbrogade 12',
-      city: 'Copenhagen',
-      country: 'DK',
-      investmentStage: 'SEED',
-      investmentPreference: 'EQUITY',
-      investmentSize: 'MEDIUM',
-      companyIndustries: [
-        { title: 'FinTech' },
-        { title: 'SaaS' },
-        { title: 'AI & Machine Learning' },
-        { title: 'HealthTech' },
-        { title: 'EdTech' },
-      ],
-      companyCategories: [
-        { title: 'Seed & Venture' },
-        { title: 'Corporate' },
-        { title: 'AI & Machine Learning' },
-        { title: 'HealthTech' },
-        { title: 'EdTech' },
-      ],
-      description:
-        'Nordic Innovate is a Copenhagen-based fintech startup that leverages AI to streamline cross-border payments for SMEs. Founded in 2022, we are currently raising a €3 M seed round. Our platform reduces transaction costs by up to 70% and supports 50+ currencies with real-time compliance checks. Backed by top Nordic VCs.',
-      id: 'company-123',      // ← Added
-      canEdit: true,          // ← Added
-    },
-  };
+  constructor(private router: Router) {} 
+  @Input({ required: true }) company!: Company;
+  @Input() isPublicProfile = false;
+  @Input() showJoinClaimButtons = true;
+  @Input() cardClass = '';
+  @Input() isEcosystem = false;
+  @Input() isEco = false;
 
-  // === Expansion States ===
+  @Output() onLeave = new EventEmitter<void>();
+  @Output() onCancelClaim = new EventEmitter<void>();
+  @Output() onClaim = new EventEmitter<Company>();
+  @Output() onJoin = new EventEmitter<Company>();
+  @Output() onView = new EventEmitter<Company>(); // NEW: for name click & View Members
+
+  activeDropdown: string | null = null;
+  showConfirmDialog = false;
+  showDeclineClaimConfirmDialog = false;
+
   isCategoriesExpanded = false;
   isIndustriesExpanded = false;
   isDescriptionExpanded = false;
   private isMouseInside = false;
 
-  // === Dropdown & Dialog ===
-  activeDropdown: string | null = null;
-  showConfirmDialog = false;
-  selectedCompanyId: string | null = null;
-
   // === CATEGORIES ===
   get categories() {
-    return this.company.companyProfileData.companyCategories ?? [];
+    return this.company?.companyCategories ?? [];
   }
   get hasCategories() {
     return this.categories.length > 0;
@@ -105,7 +75,7 @@ export class CompanyCardComponent {
 
   // === INDUSTRIES ===
   get industries() {
-    return this.company.companyProfileData.companyIndustries ?? [];
+    return this.company.companyIndustries ?? [];
   }
   get hasIndustries() {
     return this.industries.length > 0;
@@ -125,13 +95,13 @@ export class CompanyCardComponent {
 
   // === DESCRIPTION ===
   get description() {
-    return this.company.companyProfileData.description ?? '';
+    return this.company.description ?? '';
   }
   get hasDescription() {
     return this.description.trim().length > 0;
   }
   get isLongDescription() {
-    return this.description.length > 100;
+    return this.description.length > 200;
   }
   get shouldShowReadMore() {
     return this.hasDescription && this.isLongDescription && !this.isDescriptionExpanded;
@@ -139,45 +109,73 @@ export class CompanyCardComponent {
   get displayedDescription() {
     if (!this.hasDescription) return '';
     if (!this.isLongDescription || this.isDescriptionExpanded) return this.description;
-    return this.description.substring(0, 150) + '...';
+    return this.description.substring(0, 200) + '...';
   }
   expandDescription() {
     this.isDescriptionExpanded = true;
   }
 
-  // === DROPDOWN & DIALOG ===
+  // === ACTIONS ===
   toggleDropdown(event: Event) {
     event.stopPropagation();
-    const id = this.company.companyProfileData.id!;
-    this.activeDropdown = this.activeDropdown === id ? null : id;
+    this.activeDropdown = this.activeDropdown === this.company.id ? null : this.company.id;
   }
 
   openLeaveConfirmation(event: Event) {
     event.preventDefault();
-    this.selectedCompanyId = this.company.companyProfileData.id!;
     this.showConfirmDialog = true;
-    this.activeDropdown = null;
   }
 
+  openCancelClaimConfirmation(event: Event) {
+    event.preventDefault();
+    this.showDeclineClaimConfirmDialog = true;
+  }
+
+  onClaimCompany() {
+    this.onClaim.emit(this.company);
+  }
+
+  onJoinCompany() {
+    this.onJoin.emit(this.company);
+  }
+
+  onViewCompany() {
+    this.onView.emit(this.company);
+  }
+  navigateToCompanyDetail() {
+    this.router.navigate(['ecosystem/company-detail', this.company.id]);
+  }
+
+  // === DIALOG HANDLERS ===
   handleLeaveConfirm() {
-    console.log('Leave confirmed for company:', this.selectedCompanyId);
-    // TODO: Call API to leave company
-    this.showConfirmDialog = false;
-    this.selectedCompanyId = null;
+    this.onLeave.emit();
+    this.closeDialogs();
+  }
+
+  handleDeclineClaimConfirm() {
+    this.onCancelClaim.emit();
+    this.closeDialogs();
   }
 
   handleDialogCancel() {
-    this.showConfirmDialog = false;
-    this.selectedCompanyId = null;
+    this.closeDialogs();
   }
 
-  // Close dropdown on outside click
-  @HostListener('document:click')
-  onDocumentClick() {
+  private closeDialogs() {
+    this.showConfirmDialog = false;
+    this.showDeclineClaimConfirmDialog = false;
     this.activeDropdown = null;
   }
 
-  // === MOUSE LEAVE: Collapse all ===
+  protected getNextVisibleIndex<T extends { title?: string | null }>(arr: T[], currentIdx: number): number {
+    for (let i = currentIdx + 1; i < arr.length; i++) {
+      if (arr[i].title?.trim()) {
+        return i;
+      }
+    }
+    return arr.length;
+  }
+
   @HostListener('mouseenter')
   onMouseEnter() {
     this.isMouseInside = true;
@@ -191,21 +189,8 @@ export class CompanyCardComponent {
         this.isCategoriesExpanded = false;
         this.isIndustriesExpanded = false;
         this.isDescriptionExpanded = false;
+        this.activeDropdown = null;
       }
     }, 150);
-  }
-
-  // === COUNTRY NAME ===
-  getCountryName(isoCode: string): string {
-    const map: Record<string, string> = {
-      DK: 'Denmark',
-      SE: 'Sweden',
-      NO: 'Norway',
-      FI: 'Finland',
-      US: 'United States',
-      GB: 'United Kingdom',
-      DE: 'Germany',
-    };
-    return map[isoCode.toUpperCase()] ?? isoCode;
   }
 }
