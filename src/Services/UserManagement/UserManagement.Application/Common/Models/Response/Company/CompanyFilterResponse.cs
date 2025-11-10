@@ -5,6 +5,7 @@ using System.Text;
 using System.Threading.Tasks;
 using UserManagement.Application.Common.Models.AssociatedUser;
 using UserManagement.Application.Common.Models.Claim;
+using UserManagement.Application.Common.Models.Company;
 using UserManagement.Application.Common.Models.CompanyCategory;
 using UserManagement.Application.Common.Models.CompanyFavourite;
 
@@ -41,8 +42,8 @@ namespace UserManagement.Application.Common.Models.Response.Company
         public UserManagement.Application.Common.Models.Company.CompanyType? CompanyType { get; set; }
         //public ICollection<CompanyServiceDto> CompanySerivces { get; set; }
         public virtual ICollection<AssociatedUserDto> AssociatedUsers { get; set; }
-        public List<string> CompanyIndustries { get; set; }
-        public List<string> CompanyCategories { get; set; }
+        public ICollection<CompanyIndustryDto>? CompanyIndustries { get; set; }
+        public ICollection<CompanyCategoryDto>? CompanyCategories { get; set; }
         public virtual ICollection<CompanyClaimRequestDto>? ClaimRequests { get; set; }
         public virtual ICollection<CompanyFavouriteDto>? CompanyFavourites { get; set; }
     }

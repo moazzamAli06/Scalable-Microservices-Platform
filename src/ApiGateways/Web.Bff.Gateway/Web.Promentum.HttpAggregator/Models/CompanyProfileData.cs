@@ -28,6 +28,7 @@
 		public CompanyType? CompanyType { get; set; }
         public virtual ICollection<AssociatedUserDto> AssociatedUsers { get; set; }
         public ICollection<CompanyIndustryDto>? CompanyIndustries { get; set; }
+        public ICollection<CompanyCategoryDto>? CompanyCategories { get; set; }
     }
 	public enum InvestmentStage
 	{
@@ -52,7 +53,12 @@
         public string Title { get; set; }
         public Guid ServiceId { get; set; }
     }
-
+    public record CompanyCategoryDto
+    {
+        public Guid CompanyId { get; set; }
+        public Guid CategoryId { get; set; }
+        public string Title { get; set; }
+    }
     public record CompanyIndustryDto
     {
         public Guid CompanyId { get; set; }
