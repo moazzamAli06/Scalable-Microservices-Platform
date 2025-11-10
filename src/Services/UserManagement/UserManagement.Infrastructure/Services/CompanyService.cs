@@ -217,8 +217,15 @@ namespace UserManagement.Infrastructure.Services
                     _logger.LogWarning($"Company with ID {id} not found");
                     throw new ApiException(ResponseMessages.ErrorCompanyNotFound, 404);
                 }
+               
 
                 var response = _mapper.Map<CompanyResponse>(company);
+
+                foreach (var item in response.CompanyCategories)
+                {
+                    item.Title = _context.Categories.FirstOrDefault(c => c.Id == item.CategoryId).Name ?? string.Empty;
+                }
+
                 SetCompanyStatusProperties(response, company, userId);
                 return new ApiResponse<CompanyResponse>(true, ResponseMessages.CompanyGetSuccessfully, response);
             }
