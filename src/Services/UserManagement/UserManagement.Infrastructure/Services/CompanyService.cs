@@ -161,8 +161,18 @@ namespace UserManagement.Infrastructure.Services
                     InvestmentStage = c.InvestmentStage != null ? (UserManagement.Application.Common.Models.Company.InvestmentStage)c.InvestmentStage : null,
                     InvestmentSize = c.InvestmentSize != null ? (UserManagement.Application.Common.Models.Company.InvestmentSize)c.InvestmentSize : null,
                     InvestmentPreference = c.InvestmentPreference != null ? (UserManagement.Application.Common.Models.Company.InvestmentPreference)c.InvestmentPreference : null,
-                    CompanyCategories = c.CompanyCategories.Select(cc => cc.Category.Name).ToList(),
-                    CompanyIndustries = c.CompanyIndustries.Select(ci => ci.Industry.Title).ToList(),
+                    CompanyCategories = c.CompanyCategories.Select(cc => new CompanyCategoryDto
+                    {
+                        CompanyId = cc.CompanyId,
+                        CategoryId = cc.CategoryId,
+                        Title = cc.Category.Name
+                    }).ToList(),
+                    CompanyIndustries = c.CompanyIndustries.Select(ci => new CompanyIndustryDto
+                    {
+                        CompanyId = ci.CompanyId,
+                        IndustryId = ci.IndustryId,
+                        Title = ci.Industry.Title
+                    }).ToList(),
                     CompanyFavourites = c.CompanyFavourites.Count() > 0 ? c.CompanyFavourites.Select(cf => new CompanyFavouriteDto
                     {
                         UserId = cf.UserId,
@@ -301,12 +311,28 @@ namespace UserManagement.Infrastructure.Services
                     _logger.LogInformation("No companies found for user {UserId}", userId);
                     return new PagedResponse<CompanyResponse>([], pageNumber, pageSize, 0);
                 }
+                
 
                 var companyResponses = _mapper.Map<List<CompanyResponse>>(companiesList);
                 foreach (var company in companyResponses)
                 {
                     SetCompanyStatusProperties(company, companiesList.First(c => c.Id == company.Id), userId);
+
+                    company.CompanyCategories = company.CompanyCategories.Select(cc => new CompanyCategoryDto
+                    {
+                        CompanyId = cc.CompanyId,
+                        CategoryId = cc.CategoryId,
+                        Title = _context.Categories.FirstOrDefault(c => c.Id == cc.CategoryId).Name ?? string.Empty
+                    }).ToList();
+
+                    company.CompanyIndustries = company.CompanyIndustries.Select(ci => new CompanyIndustryDto
+                    {
+                        CompanyId = ci.CompanyId,
+                        IndustryId = ci.IndustryId,
+                        Title = _context.Industry.FirstOrDefault(i => i.Id == ci.IndustryId).Title ?? string.Empty
+                    }).ToList();
                 }
+
                 return new PagedResponse<CompanyResponse>(companyResponses, pageNumber, pageSize, totalRecordsCount);
             }
             catch (ApiException)
