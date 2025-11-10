@@ -297,6 +297,7 @@ namespace UserManagement.Infrastructure.Services
                     .Include(x => x.ClaimRequests)
                     .Include(x => x.JoinRequests)
                     .Include(x => x.AssociatedUsers)
+                    .Include(x => x.CompanyCategories)
                     .Where(x => x.AssociatedUsers.Any(u => u.UserId == userId && !u.IsDeleted) 
                     || x.ClaimRequests.Any(cl => cl.RequestUserId == userId && cl.Status == ClaimRequestStatus.Pending)
                     || x.JoinRequests.Any(cl => cl.RequestUserId == userId && cl.Status == JoinRequestStatus.Pending))
