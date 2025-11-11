@@ -1,29 +1,24 @@
 import { CommonModule } from '@angular/common';
 import { Component, OnDestroy, OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { RouterModule } from '@angular/router';
+import { Router, RouterModule } from '@angular/router';
 import { ButtonComponent } from '@lib/components/shared/button/button.component';
 import { CardComponent } from '@lib/components/shared/card/card.component';
-import { ConfirmDialogComponent } from '@lib/components/shared/confirm-dialog/confirm-dialog.component';
+import { CompanyCardComponent } from '@lib/components/shared/company-card/company-card.component';
 import { PaginationComponent } from '@lib/components/shared/pagination/pagination.component';
 import { SkeletonLoaderComponent } from '@lib/components/shared/skeleton-loader/skeleton-loader.component';
 import { EcoSearchType } from '@lib/enums/eco.enum';
 import { SortingType } from '@lib/enums/network.enum';
 import { Category, Company, CompanyFilter, Industry } from '@lib/interfaces';
-import {
-  InvestmentPreferencePipe,
-  InvestmentSizePipe,
-  InvestmentStagePipe,
-} from '@lib/pipes/associated-user-type.pipe';
 import { CategoryService, CompanyService, ErrorHandlerService } from '@lib/services';
 import { common, storage } from '@lib/utils';
 import { TranslateModule } from '@ngx-translate/core';
 import { DropdownModule } from 'primeng/dropdown';
-import { debounceTime, distinctUntilChanged, forkJoin, of, Subject, switchMap, takeUntil } from 'rxjs';
+import { debounceTime, distinctUntilChanged, forkJoin, Subject, switchMap, takeUntil } from 'rxjs';
 import { FilterComponent } from './filter/filter.component';
 
 @Component({
-  selector: 'app-user',
+  selector: 'app-ecosystem',
   standalone: true,
   imports: [
     CommonModule,
@@ -36,38 +31,49 @@ import { FilterComponent } from './filter/filter.component';
     DropdownModule,
     SkeletonLoaderComponent,
     FilterComponent,
-    InvestmentPreferencePipe,
-    InvestmentSizePipe,
-    InvestmentStagePipe,
-    ConfirmDialogComponent,
+    CompanyCardComponent,
+    
   ],
   templateUrl: './ecosystem.component.html',
   styleUrl: './ecosystem.component.css',
 })
-export class EcosystemComponent implements OnDestroy, OnInit {
+export class EcosystemComponent implements OnInit, OnDestroy {
+  /* ==============================================================
+   *  SELECT OPTIONS & ENUMS
+   * ============================================================== */
   sortingOptions = [
     { name: 'Ascending', code: SortingType.AlphabeticAsc },
     { name: 'Descending', code: SortingType.AlphabeticDesc },
     { name: 'Recent', code: SortingType.RecentlyAdded },
   ];
-  currentUserId: string;
+  selectedSort = this.sortingOptions[0];
+
+  searchType = EcoSearchType;
+  selectedSearchType = EcoSearchType.EcoSystem;
+
+  /* ==============================================================
+   *  STATE
+   * ============================================================== */
+  currentUserId: string = storage.getUserId();
   companies: Company[] = [];
   industries: Industry[] = [];
   categories: Category[] = [];
+
   isLoading = true;
-  selectedSort = this.sortingOptions[0];
-  searchType = EcoSearchType;
-  selectedSearchType = EcoSearchType.EcoSystem;
   search = '';
   currentPage = 1;
   itemsPerPage = 10;
   totalItems = 0;
-  totalPages = Math.ceil(this.totalItems / this.itemsPerPage);
-  userRole = storage.getUserRole();
-  commonUtils = common;
+  totalPages = 1;
+
   showDeleteAlert = false;
   companyIdToDelete: string | null = null;
 
+  commonUtils = common;
+
+  /* ==============================================================
+   *  FILTER OBJECT
+   * ============================================================== */
   filter: CompanyFilter = {
     categoryIds: [],
     userId: storage.getUserId() || '',
@@ -82,23 +88,41 @@ export class EcosystemComponent implements OnDestroy, OnInit {
     onlyFavourites: false,
   };
 
+  /* ==============================================================
+   *  RXJS
+   * ============================================================== */
   private destroy$ = new Subject<void>();
   private searchSubject = new Subject<CompanyFilter>();
 
   constructor(
+    private router: Router,
     private _companyService: CompanyService,
     private _categoryService: CategoryService,
     private _errorHandler: ErrorHandlerService,
-  ) {
-    this.currentUserId = storage.getUserId();
+  ) {}
+
+  /* ==============================================================
+   *  LIFECYCLE
+   * ============================================================== */
+  ngOnInit(): void {
+    this.setupSearchDebounce();
+    this.getIndustriesCategoriesAndCompanies();
   }
 
-  ngOnInit(): void {
+  ngOnDestroy(): void {
+    this.destroy$.next();
+    this.destroy$.complete();
+  }
+
+  /* ==============================================================
+   *  SEARCH DEBOUNCE
+   * ============================================================== */
+  private setupSearchDebounce(): void {
     this.searchSubject
       .pipe(
         debounceTime(300),
         distinctUntilChanged(),
-        switchMap(query => {
+        switchMap((query) => {
           this.isLoading = true;
           this.filter = { ...this.filter, ...query };
           return this._companyService.filterCompanies(this.filter);
@@ -106,29 +130,64 @@ export class EcosystemComponent implements OnDestroy, OnInit {
         takeUntil(this.destroy$),
       )
       .subscribe({
-        next: response => {
+        next: (response) => {
           if (response) {
             this.totalItems = response.totalRecords;
             this.currentPage = response.pageNumber;
             this.totalPages = Math.ceil(this.totalItems / this.itemsPerPage);
-            this.companies = response.data.map((item: Company) => ({
-              ...item,
-              // isFavorite: item.isFavorite ?? false,
-              // isPendingApproval: item.isPendingApproval ?? false
-            }));
+            this.companies = response.data;
           }
           this.isLoading = false;
         },
-        error: err => {
+        error: (err) => {
           this.isLoading = false;
           this.companies = [];
           this._errorHandler.showMessage({ severity: 'error', summary: 'Error', detail: err.message });
         },
       });
-
-    this.getIndustriesCategoriesAndCompanies();
   }
 
+  /* ==============================================================
+   *  DATA FETCHING
+   * ============================================================== */
+  private getIndustriesCategoriesAndCompanies(): void {
+    this.isLoading = true;
+    forkJoin({
+      industries: this._companyService.getIndustries(),
+      categories: this._categoryService.getCategories(),
+    })
+      .pipe(
+        takeUntil(this.destroy$),
+        switchMap(({ industries, categories }) => {
+          this.industries = industries.data.sort((a, b) => a.title.localeCompare(b.title));
+          this.categories = categories.data.sort((a, b) => a.name.localeCompare(b.name));
+          return this._companyService.filterCompanies(this.filter);
+        }),
+      )
+      .subscribe({
+        next: (response) => {
+          if (response) {
+            this.companies = response.data;
+            this.totalItems = response.totalRecords;
+            this.currentPage = response.pageNumber;
+            this.totalPages = Math.ceil(this.totalItems / this.itemsPerPage);
+          }
+          this.isLoading = false;
+        },
+        error: (err) => {
+          this.isLoading = false;
+          this._errorHandler.showMessage({ severity: 'error', summary: 'Error', detail: err.message });
+        },
+      });
+  }
+
+  private getCompanies(): void {
+    this.searchSubject.next(this.filter);
+  }
+
+  /* ==============================================================
+   *  FILTER / SORT / PAGINATION
+   * ============================================================== */
   onFilterChange(filter: CompanyFilter): void {
     this.filter = {
       ...this.filter,
@@ -144,47 +203,6 @@ export class EcosystemComponent implements OnDestroy, OnInit {
     this.getCompanies();
   }
 
-  getIndustriesCategoriesAndCompanies(): void {
-    this.isLoading = true;
-    forkJoin({
-      industries: this._companyService.getIndustries(),
-      categories: this._categoryService.getCategories(),
-    })
-      .pipe(
-        takeUntil(this.destroy$),
-        switchMap(({ industries, categories }) => {
-          this.industries = industries.data.sort((a, b) => a.title.localeCompare(b.title));
-          this.categories = categories.data.sort((a, b) => a.name.localeCompare(b.name));
-          return this.companies.length < 1
-            ? this._companyService.filterCompanies(this.filter)
-            : of({ data: this.companies, totalRecords: this.totalItems, pageNumber: this.currentPage });
-        }),
-      )
-      .subscribe({
-        next: response => {
-          if (response) {
-            this.companies = response.data.map((item: Company) => ({
-              ...item,
-              // isFavorite: item.isFavorite ?? false,
-              // isPendingApproval: item.isPendingApproval ?? false
-            }));
-            this.totalItems = response.totalRecords;
-            this.currentPage = response.pageNumber;
-            this.totalPages = Math.ceil(this.totalItems / this.itemsPerPage);
-          }
-          this.isLoading = false;
-        },
-        error: err => {
-          this.isLoading = false;
-          this._errorHandler.showMessage({ severity: 'error', summary: 'Error', detail: err.message });
-        },
-      });
-  }
-
-  getCompanies(): void {
-    this.searchSubject.next(this.filter);
-  }
-
   onPageChange(page: number): void {
     this.currentPage = page;
     this.filter.pageNumber = page;
@@ -193,6 +211,15 @@ export class EcosystemComponent implements OnDestroy, OnInit {
 
   onSearch(): void {
     this.filter.searchQuery = this.search;
+    this.currentPage = 1;
+    this.filter.pageNumber = 1;
+    this.getCompanies();
+  }
+
+  onSearchInput(event: Event): void {
+    const input = (event.target as HTMLInputElement).value.trim();
+    this.search = input;
+    this.filter.searchQuery = input;
     this.currentPage = 1;
     this.filter.pageNumber = 1;
     this.getCompanies();
@@ -218,81 +245,54 @@ export class EcosystemComponent implements OnDestroy, OnInit {
     this.getCompanies();
   }
 
-  onSearchInput(event: Event): void {
-    const input = (event.target as HTMLInputElement).value.trim();
-    this.search = input;
-    this.filter.searchQuery = input;
-    this.currentPage = 1;
-    this.filter.pageNumber = 1;
-    this.getCompanies();
-  }
-
+  /* ==============================================================
+   *  FAVORITE
+   * ============================================================== */
   favourite(companyId: string): void {
     const userId = storage.getUserId();
-    const company = this.companies.find(item => item.id === companyId);
-    if (company) {
-      const newFavoriteStatus = !company.isFavourite;
-      this._companyService.favouriteCompany(companyId, userId, newFavoriteStatus).subscribe({
-        next: () => {
-          this.companies = this.companies.map((item: Company) => {
-            if (item.id === companyId) {
-              return { ...item, isFavourite: newFavoriteStatus };
-            }
-            return item;
-          });
-        },
-        error: err => {
-          this._errorHandler.showMessage({
-            severity: 'error',
-            summary: 'Error',
-            detail: 'Failed to update favorite status',
-          });
-        },
-      });
-    }
-  }
+    const company = this.companies.find((c) => c.id === companyId);
+    if (!company) return;
 
-  JoinCompany(companyId: string): void {
-  const userId = storage.getUserId();
-  const company = this.companies.find(item => item.id === companyId);
-  if (company) {
-    this._companyService.joinRequestCompany(companyId, userId).subscribe({
+    const newStatus = !company.isFavourite;
+    this._companyService.favouriteCompany(companyId, userId, newStatus).subscribe({
       next: () => {
-        this.companies = this.companies.map((item: Company) => {
-          if (item.id === companyId) {
-            return { ...item, isUserAssociated: true };
-          }
-          return item;
-        });
-        this._errorHandler.showMessage({
-          severity: 'success',
-          summary: 'Success',
-          detail: 'Successfully joined the company',
-        });
+        this.companies = this.companies.map((c) =>
+          c.id === companyId ? { ...c, isFavourite: newStatus } : c,
+        );
       },
-      error: err => {
+      error: (err) => {
         this._errorHandler.showMessage({
           severity: 'error',
           summary: 'Error',
-          detail: 'Failed to join company',
+          detail: 'Failed to update favorite status',
         });
       },
     });
   }
-}
 
- claimCompany(companyId: string): void {
-  const company = this.companies.find(item => item.id === companyId);
-  if (company) {
+  navigateToCompanyDetails(companyId: string): void {
+    // Implement navigation as per your routing strategy
+    this.router.navigate([`/ecosystem/company/${companyId}`]);
+  }
+
+  /* ==============================================================
+   *  CLAIM / JOIN (called from CompanyCard)
+   * ============================================================== */
+  claimCompanyEvent(company: Company): void {
+    this.claimCompanyInternal(company.id);
+  }
+
+  joinCompanyEvent(company: Company): void {
+    this.joinCompany(company.id);
+  }
+
+  private claimCompanyInternal(companyId: string): void {
     this._companyService.claimCompany(companyId).subscribe({
       next: (response) => {
         if (response.success) {
-          this.companies = this.companies.map((item: Company) => {
-            if (item.id === companyId) {
-              return { ...item, isCompanyAlreadyClaimedByUser: true };
-            }
-            return item;
-          });
+          this.companies = this.companies.map((c) =>
+            c.id === companyId ? { ...c, isCompanyAlreadyClaimedByUser: true } : c,
+          );
           this._errorHandler.showMessage({
             severity: 'success',
             summary: 'Success',
@@ -306,7 +306,7 @@ export class EcosystemComponent implements OnDestroy, OnInit {
           });
         }
       },
-      error: err => {
+      error: () => {
         this._errorHandler.showMessage({
           severity: 'error',
           summary: 'Error',
@@ -315,8 +315,42 @@ export class EcosystemComponent implements OnDestroy, OnInit {
       },
     });
   }
-}
 
+  private joinCompany(companyId: string): void {
+    const userId = storage.getUserId();
+    this._companyService.JoinCompany(companyId, userId).subscribe({
+      next: () => {
+        this.companies = this.companies.map((c) =>
+          c.id === companyId ? { ...c, isUserAssociated: true } : c,
+        );
+        this._errorHandler.showMessage({
+          severity: 'success',
+          summary: 'Success',
+          detail: 'Successfully joined the company',
+        });
+      },
+      error: () => {
+        this._errorHandler.showMessage({
+          severity: 'error',
+          summary: 'Error',
+          detail: 'Failed to join company',
+        });
+      },
+    });
+  }
+
+  /* ==============================================================
+   *  ADD BUTTON (top-right in ecosystem)
+   * ============================================================== */
+  onAddCompany(): void {
+    // Implement navigation or modal as per your routing strategy
+    // Example: this.router.navigate(['/settings/add-business']);
+    console.log('Add company button clicked – implement navigation here');
+  }
+
+  /* ==============================================================
+   *  DELETE COMPANY (optional – keep if needed)
+   * ============================================================== */
   openDeleteConfirmation(companyId: string): void {
     this.companyIdToDelete = companyId;
     this.showDeleteAlert = true;
@@ -324,7 +358,7 @@ export class EcosystemComponent implements OnDestroy, OnInit {
 
   confirmDelete(): void {
     if (this.companyIdToDelete) {
-      this.RemoveCompany(this.companyIdToDelete);
+      this.removeCompany(this.companyIdToDelete);
       this.showDeleteAlert = false;
       this.companyIdToDelete = null;
     }
@@ -335,21 +369,19 @@ export class EcosystemComponent implements OnDestroy, OnInit {
     this.companyIdToDelete = null;
   }
 
- RemoveCompany(companyId: string): void {
-  const company = this.companies.find(item => item.id === companyId);
-  if (company) {
+  private removeCompany(companyId: string): void {
     this._companyService.RemoveCompany(companyId).subscribe({
       next: () => {
-        this.companies = this.companies.filter((item: Company) => item.id !== companyId);
+        this.companies = this.companies.filter((c) => c.id !== companyId);
         this.totalItems -= 1;
         this.totalPages = Math.ceil(this.totalItems / this.itemsPerPage);
         this._errorHandler.showMessage({
           severity: 'success',
           summary: 'Success',
-          detail: 'Successfully deleted the company',
+          detail: 'Company deleted successfully',
         });
       },
-      error: err => {
+      error: () => {
         this._errorHandler.showMessage({
           severity: 'error',
           summary: 'Error',
@@ -357,11 +389,5 @@ export class EcosystemComponent implements OnDestroy, OnInit {
         });
       },
     });
-  }
-}
-
-  ngOnDestroy(): void {
-    this.destroy$.next();
-    this.destroy$.complete();
   }
 }
