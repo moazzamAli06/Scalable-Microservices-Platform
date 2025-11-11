@@ -225,6 +225,10 @@ namespace UserManagement.Infrastructure.Services
                 {
                     item.Title = _context.Categories.FirstOrDefault(c => c.Id == item.CategoryId).Name ?? string.Empty;
                 }
+                foreach (var item in response.CompanyIndustries)
+                {
+                    item.Title = _context.Industry.FirstOrDefault(c => c.Id == item.IndustryId).Title ?? string.Empty;
+                }
 
                 SetCompanyStatusProperties(response, company, userId);
                 return new ApiResponse<CompanyResponse>(true, ResponseMessages.CompanyGetSuccessfully, response);
