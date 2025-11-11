@@ -38,12 +38,12 @@
 
   <!-- All and Unread Buttons with Gray Line -->
   <div class="relative pb-6">
-    <div class="relative flex justify-between border-b border-[#8A8E95] border-opacity-50 py-2">
+    <div class="relative flex justify-between border-b border-borderGray border-opacity-50 py-2">
       <button
         (click)="setTab(1)"
         [class.active-tab]="searchType === 1"
         class="w-1/2 text-sm font-medium transition-all duration-300"
-        [ngClass]="searchType === 1 ? 'text-dark' : 'text-[#8A8E95]'"
+        [ngClass]="searchType === 1 ? 'text-dark' : 'text-borderGray'"
       >
         {{ 'dashboard.user.community.myNetwork' | translate }}
       </button>
@@ -52,7 +52,7 @@
         (click)="setTab(0)"
         [class.active-tab]="searchType === 0"
         class="w-1/2 text-sm font-medium transition-all duration-300"
-        [ngClass]="searchType === 0 ? 'text-dark' : 'text-[#8A8E95]'"
+        [ngClass]="searchType === 0 ? 'text-dark' : 'text-borderGray'"
       >
         {{ 'dashboard.user.community.other' | translate }}
       </button>

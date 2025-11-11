@@ -107,20 +107,20 @@ namespace Web.Promentum.HttpAggregator.Services
                     }
                 }
 
-                foreach (var businessCompany in userProfileCollection.BusinessCompanies.Data)
-                {
-                    userProfileCollection.UserInfo.BusinessCompanyId = businessCompany.Id;
+                //foreach (var businessCompany in userProfileCollection.BusinessCompanies.Data)
+                //{
+                //    userProfileCollection.UserInfo.BusinessCompanyId = businessCompany.Id;
 
-                    foreach (var item in businessCompany.CompanyIndustries)
-                    {
-                        item.Title = industryList.Data.FirstOrDefault(x => x.Id == item.IndustryId).Title;
-                        foreach (var innerItem in item.CompanyServices)
-                        {
-                            innerItem.Title = serviceCollection.FirstOrDefault(x => x.Id == innerItem.ServiceId).Title;
-                        }
+                //    foreach (var item in businessCompany.CompanyIndustries)
+                //    {
+                //        item.Title = industryList.Data.FirstOrDefault(x => x.Id == item.IndustryId).Title;
+                //        foreach (var innerItem in item.CompanyServices)
+                //        {
+                //            innerItem.Title = serviceCollection.FirstOrDefault(x => x.Id == innerItem.ServiceId).Title;
+                //        }
 
-                    }
-                }
+                //    }
+                //}
 
                 if (userProfileCollection.HoldingCompany != null)
                 {
@@ -544,86 +544,86 @@ namespace Web.Promentum.HttpAggregator.Services
             }
         }
 
-		public async Task<ApiResponse<CompanyProfile>> GetCompanyAsync(string companyId, string userId)
-		{
-			// Initialize user profile collection for aggregated response
-			var companyProfile = new CompanyProfile();
-			var serviceCollection = new List<ServiceDto>();
-			// Log start of profile retrieval
-			Log.Information("Starting retrieval company for Company ID: {companyId}", companyId);
+		//public async Task<ApiResponse<CompanyProfile>> GetCompanyAsync(string companyId, string userId)
+		//{
+		//	// Initialize user profile collection for aggregated response
+		//	var companyProfile = new CompanyProfile();
+		//	var serviceCollection = new List<ServiceDto>();
+		//	// Log start of profile retrieval
+		//	Log.Information("Starting retrieval company for Company ID: {companyId}", companyId);
 
-			try
-			{
-				// Prepare all URLs
-				var companyUrl = $"{_urls.UserManagementApi}{UrlsConfig.UserManagementOperations.GetCompanyById(companyId)}";
-				var industriesUrl = $"{_urls.UserManagementApi}{UrlsConfig.UserManagementOperations.GetIndustries(1, 1000)}";
+		//	try
+		//	{
+		//		// Prepare all URLs
+		//		var companyUrl = $"{_urls.UserManagementApi}{UrlsConfig.UserManagementOperations.GetCompanyById(companyId)}";
+		//		var industriesUrl = $"{_urls.UserManagementApi}{UrlsConfig.UserManagementOperations.GetIndustries(1, 1000)}";
 
-				// Send all requests in parallel to optimize response time
-				var userCompanyTask = _apiClient.GetAsync(companyUrl);
-				var industryTask = _apiClient.GetAsync(industriesUrl);
+		//		// Send all requests in parallel to optimize response time
+		//		var userCompanyTask = _apiClient.GetAsync(companyUrl);
+		//		var industryTask = _apiClient.GetAsync(industriesUrl);
 
-				// Wait for all requests to complete
-				await Task.WhenAll(userCompanyTask, industryTask);
+		//		// Wait for all requests to complete
+		//		await Task.WhenAll(userCompanyTask, industryTask);
 
-				// Process responses for each task
-				var industryList = await DeserializeResponseAsync<PagedResponse<IndustryData>>(industryTask.Result);
+		//		// Process responses for each task
+		//		var industryList = await DeserializeResponseAsync<PagedResponse<IndustryData>>(industryTask.Result);
 
-				// Populate UserProfileCollection with the retrieved data
-				var company = await DeserializeResponseAsync<ApiResponse<CompanyProfileData>>(userCompanyTask.Result).ConfigureAwait(false);
+		//		// Populate UserProfileCollection with the retrieved data
+		//		var company = await DeserializeResponseAsync<ApiResponse<CompanyProfileData>>(userCompanyTask.Result).ConfigureAwait(false);
 
-				company.Data.AssociatedUsers = company.Data.AssociatedUsers.Where(x => !x.IsDeleted).ToList();
-				foreach (var item in company.Data.AssociatedUsers)
-				{
-					var user = await _userCache.GetUserAsync(item.UserId);
-					item.Name = user.Name;
-					item.Email = user.Email;
-					// Set ImageUrl only if profile visibility allows
-					item.ImageUrl = item.UserId.ToString() == userId ? user.ImageUrl : ((user.ProfileImageVisibility == Visibility.Anyone ||
-								   (user.ProfileImageVisibility == Visibility.OnlyConnects))
-								   ? user.ImageUrl : null);
-					item.Position = item.Position;
-				}
-				// Log successful retrieval
-				Log.Information("Company profile retrieved successfully for Company ID: {CompanyId}", companyId);
+		//		company.Data.AssociatedUsers = company.Data.AssociatedUsers.Where(x => !x.IsDeleted).ToList();
+		//		foreach (var item in company.Data.AssociatedUsers)
+		//		{
+		//			var user = await _userCache.GetUserAsync(item.UserId);
+		//			item.Name = user.Name;
+		//			item.Email = user.Email;
+		//			// Set ImageUrl only if profile visibility allows
+		//			item.ImageUrl = item.UserId.ToString() == userId ? user.ImageUrl : ((user.ProfileImageVisibility == Visibility.Anyone ||
+		//						   (user.ProfileImageVisibility == Visibility.OnlyConnects))
+		//						   ? user.ImageUrl : null);
+		//			item.Position = item.Position;
+		//		}
+		//		// Log successful retrieval
+		//		Log.Information("Company profile retrieved successfully for Company ID: {CompanyId}", companyId);
 
-				if (industryList != null)
-				{
-					foreach (var item in industryList.Data)
-					{
-						foreach (var innerItem in item.Services)
-						{
-							serviceCollection.Add(new ServiceDto
-							{
-								Id = innerItem.Id,
-								Title = innerItem.Title,
-								IndustryId = item.Id
-							});
-						}
-					}
-				}
+		//		if (industryList != null)
+		//		{
+		//			foreach (var item in industryList.Data)
+		//			{
+		//				foreach (var innerItem in item.Services)
+		//				{
+		//					serviceCollection.Add(new ServiceDto
+		//					{
+		//						Id = innerItem.Id,
+		//						Title = innerItem.Title,
+		//						IndustryId = item.Id
+		//					});
+		//				}
+		//			}
+		//		}
 
-				foreach (var item in company.Data.CompanyIndustries)
-				{
-					item.Title = industryList.Data.FirstOrDefault(x => x.Id == item.IndustryId).Title;
-					foreach (var innerItem in item.CompanyServices)
-					{
-						innerItem.Title = serviceCollection.FirstOrDefault(x => x.Id == innerItem.ServiceId).Title;
-					}
+		//		foreach (var item in company.Data.CompanyIndustries)
+		//		{
+		//			item.Title = industryList.Data.FirstOrDefault(x => x.Id == item.IndustryId).Title;
+		//			foreach (var innerItem in item.CompanyServices)
+		//			{
+		//				innerItem.Title = serviceCollection.FirstOrDefault(x => x.Id == innerItem.ServiceId).Title;
+		//			}
 
-				}
-                companyProfile.CompanyProfileData = company.Data;
-                companyProfile.Industries = industryList.Data.ToList();
+		//		}
+  //              companyProfile.CompanyProfileData = company.Data;
+  //              companyProfile.Industries = industryList.Data.ToList();
 
-				// Return the successful response
-				return new ApiResponse<CompanyProfile>(true, "Company profile retrieved successfully", companyProfile);
-			}
-			catch (Exception ex)
-			{
-				// Log the exception and return an error response
-				Log.Error(ex, "An error occurred while retrieving company profile for Company ID: {CompanyId}", companyId);
-				return new ApiResponse<CompanyProfile>(false, "An error occurred while retrieving the company profile", null);
-			}
-		}
+		//		// Return the successful response
+		//		return new ApiResponse<CompanyProfile>(true, "Company profile retrieved successfully", companyProfile);
+		//	}
+		//	catch (Exception ex)
+		//	{
+		//		// Log the exception and return an error response
+		//		Log.Error(ex, "An error occurred while retrieving company profile for Company ID: {CompanyId}", companyId);
+		//		return new ApiResponse<CompanyProfile>(false, "An error occurred while retrieving the company profile", null);
+		//	}
+		//}
 
 		// Helper method to deserialize HTTP response content
 		private async Task<T> DeserializeResponseAsync<T>(HttpResponseMessage response)
