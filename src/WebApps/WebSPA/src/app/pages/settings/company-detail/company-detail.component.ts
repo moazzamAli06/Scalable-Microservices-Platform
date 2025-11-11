@@ -58,7 +58,6 @@ export class CompanyDetailComponent implements OnInit, OnDestroy {
         next: (response: ApiResponse<Company>) => {
           if (response.success) {
             this.company = this.processCompany(response.data);
-            console.log('Loaded company details:', this.company);
           }
         },
         error: (err: HttpErrorResponse) => {
