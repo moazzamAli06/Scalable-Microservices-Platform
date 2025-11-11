@@ -12,9 +12,9 @@ export class ClaimService {
   constructor(private http: HttpClient) {}
 
     
-    getClaimRequests(): Observable<ApiResponse<ClaimRequestResponse>> {
+    getClaimRequests(pageNumber:number, pageSize: number): Observable<ApiResponse<ClaimRequestResponse>> {
       return this.http.get<ApiResponse<ClaimRequestResponse>>(
-        `${environment.API_BASE_URL}/agg/company/claims`
+        `${environment.API_BASE_URL}/agg/company/claims?pageNumber=${pageNumber}&pageSize=${pageSize}`
       );
     }
     updateClaimStatus(companyId: string, userId: string, status: claimStatus): Observable<ApiResponse<boolean>> {

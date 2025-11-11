@@ -19,6 +19,8 @@ export class AssociatedUserTypePipe implements PipeTransform {
         return 'Team Member';
       case AssociatedUserType.Contributor:
         return 'Contributor';
+      case AssociatedUserType.Pending:
+        return 'Pending Invitation';
       default:
         return 'undisclosed';
     }

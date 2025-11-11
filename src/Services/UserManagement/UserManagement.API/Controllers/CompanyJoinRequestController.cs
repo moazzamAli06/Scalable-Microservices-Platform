@@ -27,7 +27,7 @@ namespace UserManagement.API.Controllers
             try
             {
                 var JoinRequest = await _JoinRequestService.CreateJoinRequestAsync(request.CompanyId, request.RequestUserId);
-                return CreatedAtAction(nameof(GetJoinRequestAsync), new { companyId = JoinRequest.Request.CompanyId, requestUserId = JoinRequest.Request.RequestUserId }, JoinRequest);
+                return Ok(JoinRequest);
             }
             catch (Exception ex)
             {
@@ -101,7 +101,7 @@ namespace UserManagement.API.Controllers
                     _logger.LogWarning("Join request not found for CompanyId: {CompanyId}, UserId: {RequestUserId}", companyId, requestUserId);
                     return NotFound();
                 }
-                return NoContent();
+                return Ok(updated);
             }
             catch (Exception ex)
             {

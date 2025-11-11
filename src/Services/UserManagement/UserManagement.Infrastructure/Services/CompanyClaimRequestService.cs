@@ -38,6 +38,7 @@ namespace UserManagement.Infrastructure.Services
 				var claimRequests = await _context.CompanyClaimRequests.Where(x => x.Status == ClaimRequestStatus.Pending)
                     //.Include(c => c.Company)
                     //.Include(c => c.User)
+					.AsNoTracking()
                     .OrderByDescending(c => c.CreatedOn)
 					.Skip((pageNumber - 1) * pageSize)
 					.Take(pageSize)
@@ -54,7 +55,7 @@ namespace UserManagement.Infrastructure.Services
 			}
 		}
 
-		public async Task<(bool Success, string Message, CompanyClaimRequest? Request)> CreateClaimRequestAsync(Guid companyId, Guid requestUserId)
+		public async Task<ApiResponse<bool>> CreateClaimRequestAsync(Guid companyId, Guid requestUserId)
 		{
 			_logger.LogInformation("Creating claim request for CompanyId: {CompanyId}, UserId: {RequestUserId}", companyId, requestUserId);
 			try
@@ -65,31 +66,39 @@ namespace UserManagement.Infrastructure.Services
 
 				if (alreadyClaimed)
 				{
-					return (false, "Company is already claimed by another user.", null);
+					return new ApiResponse<bool>(false, "Company is already claimed by another user.", false);
 				}
 
-				// Check if a pending claim already exists
-				bool pendingExists = await _context.CompanyClaimRequests
-					.AnyAsync(c => c.CompanyId == companyId && c.Status == ClaimRequestStatus.Pending);
+                // Check if a pending claim already exists
+                var existingClaim = await _context.CompanyClaimRequests
+                    .FirstOrDefaultAsync(c => c.CompanyId == companyId && c.RequestUserId == requestUserId);
 
-				if (pendingExists)
-				{
-					return (false, "A claim request is already pending for this company.", null);
-				}
-
-				var claimRequest = new CompanyClaimRequest
-				{
-					CompanyId = companyId,
-					RequestUserId = requestUserId,
-					Status = ClaimRequestStatus.Pending,
-					CreatedOn = DateTimeOffset.UtcNow
-				};
-
-				_context.CompanyClaimRequests.Add(claimRequest);
+                if (existingClaim != null)
+                {
+                    if (existingClaim.Status == ClaimRequestStatus.Accepted)
+                    {
+                        existingClaim.Status = ClaimRequestStatus.Pending;
+                    }
+                    else
+                    {
+                        _logger.LogWarning($"User {requestUserId} has already requested to claim company {companyId}");
+                        return new ApiResponse<bool>(false, "A claim request is already pending for this company.", false);
+                    }
+                }
+                else
+                {
+                    await _context.CompanyClaimRequests.AddAsync(new Domain.Entities.CompanyClaimRequest
+                    {
+                        CompanyId = companyId,
+                        RequestUserId = requestUserId,
+                        Status = ClaimRequestStatus.Pending,
+                        CreatedOn = DateTime.UtcNow
+                    });
+                }
 				await _context.SaveChangesAsync();
 
 				_logger.LogInformation("Successfully created claim request for CompanyId: {CompanyId}, UserId: {RequestUserId}", companyId, requestUserId);
-				return (true, "Claim request created successfully.", claimRequest);
+				return new ApiResponse<bool>(true, "Claim request created successfully.", true);
 			}
 			catch (Exception ex)
 			{
@@ -102,7 +111,8 @@ namespace UserManagement.Infrastructure.Services
 		{
 			_logger.LogInformation("Retrieving all pending claim requests");
 			return await _context.CompanyClaimRequests
-				.Include(c => c.Company)
+				.AsNoTracking()
+                .Include(c => c.Company)
 				.Include(c => c.User)
 				.Where(c => c.Status == ClaimRequestStatus.Pending)
 				.ToListAsync();
@@ -110,7 +120,7 @@ namespace UserManagement.Infrastructure.Services
 
 		public async Task<IEnumerable<CompanyClaimRequest>> GetPendingClaimRequestsAgainstCompanyIdAsync(Guid companyId)
 		{
-			return await _context.CompanyClaimRequests
+			return await _context.CompanyClaimRequests.AsNoTracking()
 				.Include(c => c.Company)
 				.Include(c => c.User)
 				.Where(c => c.CompanyId == companyId && c.Status == ClaimRequestStatus.Pending)

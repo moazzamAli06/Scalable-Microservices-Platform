@@ -20,13 +20,10 @@ namespace UserManagement.Application.Common.Contracts
         Task<ApiResponse<CompanyResponse>> GetCompanyByNameAsync(string companyName);
         Task<PagedResponse<CompanyResponse>> GetUserCompaniesAsync(Guid userId, int pageNumber, int pageSize);
         Task<bool> IsCompanyExist(string companyName);
-        Task<ApiResponse<Guid>> CreateCompanyClaim(Guid companyId, Guid userId);
-        Task<ApiResponse<Guid>> CreateCompanyAssociation(Guid companyId, Guid userId, AssociatedUserType type);
         Task<ApiResponse<CompanyResponse>> CreateCompanyAsync(CreateCompanyRequest model);
         Task<ApiResponse<CompanyResponse>> UpdateCompanyAsync(UpdateCompanyRequest model);
         Task<ApiResponse<bool>> DeleteCompanyAsync(Guid id);
         Task<ApiResponse<string>> UpdateProfileImage(Guid userId, IFormFile? image);
-        Task<ApiResponse<bool>> UpdateCompanyOwner(Guid companyId, Guid userId);
         Task<ApiResponse<bool>> RemoveImage(Guid companayId);
     }
 }

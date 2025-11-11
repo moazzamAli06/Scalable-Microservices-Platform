@@ -1,7 +1,7 @@
 import { CommonModule } from '@angular/common';
 import { Component, HostListener, inject, OnDestroy, OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { ActivatedRoute, RouterModule } from '@angular/router';
+import { Router, ActivatedRoute, RouterModule } from '@angular/router';
 import { ButtonComponent } from '@lib/components/shared/button/button.component';
 import { CardComponent } from '@lib/components/shared/card/card.component';
 import { CompanyCardComponent } from '@lib/components/shared/company-card/company-card.component';
@@ -50,6 +50,7 @@ export class AccountComponent implements OnInit, OnDestroy {
   commonUtils = common;
   showConfirmDialog = false;
   showDeclineClaimConfirmDialog = false;
+  showTransferAdminshipConfirmDialog = false;
   editPositionState = false;
   positionInputValue: string = '';
   isLoading = false;
@@ -72,9 +73,10 @@ currentUserProfileLink: string | null = '/settings/account';
     private _claimService: ClaimService,
     private _notificationService: ErrorHandlerService,
     private route: ActivatedRoute,
+    private router: Router,
     private _networkService: NetworkService,
     private _messagingService: MessagingService,
-  ) {}
+  ) { }
 
   ngOnInit(): void {
     this._currentUserProfile = storage.getUserInfo();
@@ -312,6 +314,30 @@ currentUserProfileLink: string | null = '/settings/account';
 
   openLeaveConfirmation(event: Event, companyId: string): void {
     event.preventDefault();
+    const currentUserId = storage.getUserId();
+    const businessCompany = (this.userProfileData?.businessCompanies?.data || []).find(
+      company => company.id === companyId,
+    );
+
+    if (businessCompany && businessCompany.associatedUsers) {
+      // Count admins and check if current user is one
+      const admins = businessCompany.associatedUsers.filter(u => u.associatedUserType === 1);
+      const isCurrentUserAdmin = admins.some(u => u.userId === currentUserId);
+      // Count non-admins
+      const nonAdmins = businessCompany.associatedUsers.filter(u => u.associatedUserType !== 1);
+
+      if (
+        businessCompany.isAdmin &&                 // User is admin
+        admins.length === 0 &&                 // Only one admin in company
+        nonAdmins.length > 0                   // There are other members (non-admin)
+      ) {
+        this.companyIdToLeave = companyId;
+        this.showTransferAdminshipConfirmDialog = true;
+        return;
+      }
+    }
+
+    // Default behavior, just show leave confirmation
     this.companyIdToLeave = companyId;
     this.showConfirmDialog = true;
   }
@@ -336,10 +362,13 @@ currentUserProfileLink: string | null = '/settings/account';
     this.showConfirmDialog = false;
     this.companyIdToLeave = null;
   }
-
+  handleTransferAdminshipConfirm(): void {
+    this.router.navigate(['/settings/account/manage/'.concat(this.companyIdToLeave || '')]);
+  }
   handleDialogCancel(): void {
     this.showConfirmDialog = false;
     this.showDeclineClaimConfirmDialog = false;
+    this.showTransferAdminshipConfirmDialog = false;
     this.companyIdToLeave = null;
   }
 
@@ -454,8 +483,8 @@ currentUserProfileLink: string | null = '/settings/account';
 
   navigateToProfile(event: Event): void {
     if (this.currentProfileUrl === '/settings/account') {
-    event.preventDefault(); // Prevent default router navigation
-    window.location.reload(); // Trigger full page refresh after navigation
+      event.preventDefault(); // Prevent default router navigation
+      window.location.reload(); // Trigger full page refresh after navigation
     }
   }
   openBroadcast(event: Event): void {
