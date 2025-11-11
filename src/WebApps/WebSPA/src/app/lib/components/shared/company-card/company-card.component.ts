@@ -43,6 +43,7 @@ export class CompanyCardComponent {
   @Output() onClaim = new EventEmitter<Company>();
   @Output() onJoin = new EventEmitter<Company>();
   @Output() onView = new EventEmitter<Company>(); // NEW: for name click & View Members
+  @Output() onFavourite = new EventEmitter<string>(); // Emits company ID
 
   activeDropdown: string | null = null;
   showConfirmDialog = false;
@@ -145,6 +146,10 @@ export class CompanyCardComponent {
   navigateToCompanyDetail() {
     this.router.navigate(['ecosystem/company-detail', this.company.id]);
   }
+  onFavouriteClick(event: Event) {
+  event.stopPropagation();
+  this.onFavourite.emit(this.company.id);
+}
 
   // === DIALOG HANDLERS ===
   handleLeaveConfirm() {
