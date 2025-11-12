@@ -37,12 +37,13 @@ export class CompanyCardComponent {
   @Input() cardClass = '';
   @Input() isEcosystem = false;
   @Input() isEco = false;
+  @Input() hideAllActions = false;        
 
   @Output() onLeave = new EventEmitter<void>();
   @Output() onCancelClaim = new EventEmitter<void>();
   @Output() onClaim = new EventEmitter<Company>();
   @Output() onJoin = new EventEmitter<Company>();
-  @Output() onView = new EventEmitter<Company>(); // NEW: for name click & View Members
+  @Output() onView = new EventEmitter<Company>(); 
   @Output() onFavourite = new EventEmitter<string>(); // Emits company ID
 
   activeDropdown: string | null = null;

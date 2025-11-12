@@ -1,35 +1,43 @@
 <div class="grid grid-cols-12 gap-4">
-  <!-- LEFT: Company Info (Reusing app-company-card) -->
-  <div class="col-span-12 md:col-span-8">
+  <!-- LEFT: Company Info -->
+  <div class="col-span-12 md:col-span-8 flex flex-col">
     <h5 class="mb-3 text-lg font-semibold text-primary">
       {{ 'companyDetail.companyInfo' | translate }}
     </h5>
 
-    <app-company-card
-      *ngIf="company"
-      [company]="company"
-      [isEcosystem]="false"
-      [isEco]="false"
-      [showJoinClaimButtons]="false"
-      [cardClass]="'bg-white p-4 rounded-lg shadow-sm'"
-    ></app-company-card>
+    <!-- 1. Stretch to fill the row -->
+    <div class="flex-1">
+      <app-company-card
+        *ngIf="company"
+        [company]="company"
+        [isEcosystem]="false"
+        [isEco]="false"
+        [showJoinClaimButtons]="false"
+        [hideAllActions]="true"
+        [cardClass]="'bg-white p-4 rounded-lg shadow-sm flex flex-col h-full'"
+      ></app-company-card>
+    </div>
   </div>
 
-  <!-- RIGHT: Member Info (Reusing app-member-card) -->
-  <div class="col-span-12 md:col-span-4">
+  <!-- RIGHT: Member Info -->
+  <div class="col-span-12 md:col-span-4 flex flex-col">
     <h5 class="mb-3 text-lg font-semibold text-primary">
       {{ 'companyDetail.memberInfo' | translate }}
     </h5>
 
-    <app-member-card
-      *ngIf="company"
-      [companyId]="company.id"
-      [canEdit]="company.canEdit"
-      [associatedUsers]="company.associatedUsers"
-      [currentUserId]="_currentUserProfile?.id || ''"
-      [currentUserName]="_currentUserProfile?.name || ''"
-      [currentUserImageUrl]="_currentUserProfile?.imageUrl || ''"
-      [currentUserProfileLink]="null"
-    ></app-member-card>
+    <!-- 1. Stretch to fill the row -->
+    <div class="flex-1">
+      <app-member-card
+        *ngIf="company"
+        [companyId]="company.id"
+        [canEdit]="company.canEdit"
+        [associatedUsers]="company.associatedUsers"
+        [currentUserId]="_currentUserProfile?.id || ''"
+        [currentUserName]="_currentUserProfile?.name || ''"
+        [currentUserImageUrl]="_currentUserProfile?.imageUrl || ''"
+        [currentUserProfileLink]="null"
+        class="h-full flex flex-col bg-white p-4 rounded-lg shadow-sm"
+      ></app-member-card>
+    </div>
   </div>
 </div>
