@@ -13,6 +13,8 @@ namespace UserManagement.Application.Common.Models.AssociatedUser
         public Guid Id { get; set; }
         public Guid UserId { get; set; }
         public Guid CompanyId { get; set; }
+        public string Name { get; set; }
+        public string Email { get; set; }
         public Guid? CreatedBy { get; set; }
         public DateTimeOffset? CreatedOn { get; set; }
         public Guid? ModifiedBy { get; set; }
