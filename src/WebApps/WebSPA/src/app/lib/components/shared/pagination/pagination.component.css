@@ -30,3 +30,14 @@
     opacity: 0.4;
     cursor: not-allowed;
   }
+   :host ::ng-deep .ngx-pagination a {
+   background: none; 
+   padding: 0;
+  }
+  :host ::ng-deep .ngx-pagination .ng-star-inserted {
+    display: flex;
+    align-items: center;
+  }
+ :host ::ng-deep .ngx-pagination .pagination-previous.disabled:before {
+    margin-right: 1.25rem;
+ }
