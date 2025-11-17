@@ -75,7 +75,7 @@ namespace UserManagement.API.Controllers
                 var currentUserId = userIdClaim != null && Guid.TryParse(userIdClaim.Value, out var userId) ? userId : Guid.Empty;
 
                 var claimRequest = await _claimRequestService.CreateClaimRequestAsync(request.CompanyId, currentUserId);
-                return CreatedAtAction(nameof(GetClaimRequestAsync), new { companyId = claimRequest.CompanyId, requestUserId = claimRequest.RequestUserId }, claimRequest);
+                return CreatedAtAction(nameof(GetClaimRequestAsync), new { companyId = request.CompanyId, requestUserId = request.RequestUserId }, claimRequest);
             }
             catch (Exception ex)
             {
@@ -152,7 +152,7 @@ namespace UserManagement.API.Controllers
                 _logger.LogInformation("Updating claim status for CompanyId: {CompanyId}, UserId: {currentUserId} to {Status}", companyId, currentUserId, status.Status);
 
                 var updated = await _claimRequestService.UpdateClaimStatusAsync(companyId, currentUserId, status.Status);
-                if (!updated)
+                if (!updated.Success)
                 {
                     _logger.LogWarning("Claim request not found for CompanyId: {CompanyId}, UserId: {currentUserId}", companyId, currentUserId);
                     return NotFound();
