@@ -1,51 +1,20 @@
-<div class="flex items-center justify-center gap-3 mt-6">
-  <!-- Previous Button -->
-  <button
-    class="h-10 w-10 rounded-lg bg-lightAccent text-dark flex items-center justify-center disabled:cursor-not-allowed disabled:opacity-50 transition-all hover:bg-gray-300"
-    [disabled]="currentPage === 1"
-    (click)="onPageChanged(currentPage - 1)"
-    aria-label="Previous page"
-  >
-    <span class="text-2xl leading-none">&lt;</span>
-  </button>
+<div class="flex items-center justify-center gap-3 mt-6" *ngIf="totalItems > itemsPerPage">
+  <!-- Hidden list to allow ngx-pagination to calculate server-side pages -->
+  <ul class="hidden">
+    <li
+      *ngFor="let _ of dummy | paginate: { id: paginationId, itemsPerPage: itemsPerPage, currentPage: currentPage, totalItems: totalItems }"
+    ></li>
+  </ul>
 
-  <!-- Page Numbers -->
   <div class="flex gap-2">
-    <pagination-controls
-      [maxSize]="7"
-      [directionLinks]="false"
-      [autoHide]="false"
+    <pagination-controls 
+      [id]="paginationId"
       [responsive]="true"
-
-      (pageChange)="onPageChanged($event)"
-      class="flex gap-2 items-center"
+      [previousLabel]="'Previous'"
+      [nextLabel]="'Next'"
+      [(page)]="currentPage"
+      (pageChange)="onPageChange($event)"
     >
-      <ng-template pagination-template let-page>
-        <button
-          *ngFor="let p of page"
-          class="min-w-10 h-10 rounded-full text-sm font-medium transition-all duration-200 flex items-center justify-center"
-          [class.bg-primary]="currentPage === p"
-          [class.text-white]="currentPage === p"
-          [class.bg-lightAccent]="currentPage !== p && p !== '...'"
-          [class.text-dark]="currentPage !== p && p !== '...'"
-          [class.hover:bg-gray-300]="currentPage !== p && p !== '...'"
-          [class.cursor-default]="p === '...'"
-          [disabled]="p === '...'"
-          (click)="p !== '...' && onPageChanged(p)"
-        >
-          {{ p }}
-        </button>
-      </ng-template>
     </pagination-controls>
   </div>
-
-  <!-- Next Button -->
-  <button
-    class="h-10 w-10 rounded-lg bg-lightAccent text-primary flex items-center justify-center disabled:cursor-not-allowed disabled:opacity-50 transition-all hover:bg-gray-300"
-    [disabled]="currentPage * itemsPerPage >= totalItems || totalItems === 0"
-    (click)="onPageChanged(currentPage + 1)"
-    aria-label="Next page"
-  >
-    <span class="text-2xl leading-none">&gt;</span>
-  </button>
 </div>
