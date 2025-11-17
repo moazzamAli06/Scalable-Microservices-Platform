@@ -30,7 +30,7 @@
       <app-member-card
         *ngIf="company"
         [companyId]="company.id"
-        [canEdit]="company.canEdit"
+        [canEdit]="false"
         [associatedUsers]="company.associatedUsers"
         [currentUserId]="_currentUserProfile?.id || ''"
         [currentUserName]="_currentUserProfile?.name || ''"
