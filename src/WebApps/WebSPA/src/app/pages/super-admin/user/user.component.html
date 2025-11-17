@@ -182,11 +182,11 @@
         />
       </div>
     </div>
-    } @if (totalItems > 1 && totalPages > 1){
+    } @if (totalItems > itemsPerPage){
     <div class="mb-0 mt-14 flex w-full justify-center lg:mb-4">
       <app-pagination
+        [paginationId]="'super-admin-users'"
         [currentPage]="currentPage"
-        [totalPages]="totalPages"
         [itemsPerPage]="itemsPerPage"
         [totalItems]="totalItems"
         (pageChange)="onPageChange($event)"
