@@ -18,47 +18,48 @@
 
     <!-- === ADMIN SECTION (SuperAdmin + Admin) – Above the Line === -->
     @if (admins.length > 0) {
-      <div class="flex flex-col gap-3 pb-3 border-b border-[#8A8E95] border-opacity-50">
+      <div class="flex flex-col gap-3 pb-3 border-b border-[#252e3f] border-opacity-50">
         <!-- Header row: first admin (current user if admin) + optional broadcast button -->
-        @if (admins.length > 0) {
-          <div class="flex items-center justify-between">
-            <!-- First admin (current user when admin) -->
-            <div class="flex items-center gap-2">
-              <img
-                class="h-9 w-9 rounded-full object-cover"
-                [src]="getUserImage(admins[0])"
-                [alt]="admins[0].name"
-              />
-              <div class="flex flex-col items-start">
-                <a
-                  [routerLink]="getProfileLink(admins[0])"
-                  (click)="onProfileClick($event, admins[0])"
-                >
-                  <h5 class="mb-0 text-xs font-semibold capitalize">{{ admins[0].name }}</h5>
-                  @if (admins[0].position) {
-                    <p class="text-xs text-borderGray">{{ admins[0].position }}</p>
-                  }
-                  <p class="text-xs italic">
-                    {{ admins[0].associatedUserType | associatedUserType }}
-                  </p>
-                </a>
-              </div>
-            </div>
-
-            <!-- Broadcast button – visible only when canEdit -->
-            @if (canEdit) {
-              <a href="#" class="broadcast-btn" (click)="broadcastClick.emit($event)">
-                <svg xmlns="http://www.w3.org/2000/svg" width="36" height="36" viewBox="0 0 36 36">
-                  <g transform="translate(0.125 0.125)">
-                    <circle cx="18" cy="18" r="18" transform="translate(-0.125 -0.125)" fill="#014f98" opacity="0"/>
-                    <path d="M16.013,17.781a.68.68,0,0,1-.481-1.161,7.609,7.609,0,1,0-10.753,0,.68.68,0,0,1-.962.962,8.97,8.97,0,1,1,12.677,0,.675.675,0,0,1-.481.2Zm-2.65-2.649a.68.68,0,0,1-.481-1.161,3.855,3.855,0,1,0-5.453,0,.68.68,0,0,1-.961.962,5.215,5.215,0,1,1,7.376,0,.679.679,0,0,1-.48.2Zm-1.371,4.074H10.835V12.971a1.854,1.854,0,1,0-1.36,0v6.235H8.32a.68.68,0,1,0,0,1.361h3.673a.68.68,0,0,0,0-1.361Z"
-                          transform="translate(7.763 6.503)" fill="#014f98"/>
-                  </g>
-                </svg>
+        <div class="flex items-center justify-between">
+          <!-- First admin (current user when admin) -->
+          <div class="flex items-center gap-2">
+            <img
+              class="h-9 w-9 rounded-full object-cover"
+              [src]="getUserImage(admins[0])"
+              [alt]="admins[0].name"
+            />
+            <div class="flex flex-col items-start">
+              <a
+                [routerLink]="getProfileLink(admins[0])"
+                (click)="onProfileClick($event, admins[0])"
+              >
+                <h5 class="mb-0 text-xs font-semibold capitalize">{{ admins[0].name }}</h5>
+                <p class="text-xs text-borderGray">
+                  {{ admins[0].position ?? 'No position' }}
+                </p>
+                <p class="text-xs italic">
+                  {{ admins[0].associatedUserType | associatedUserType }}
+                </p>
               </a>
-            }
+            </div>
           </div>
-        }
+
+          <!-- Broadcast button – visible only when canEdit -->
+          <!-- @if (canEdit) {
+            <a href="#" class="broadcast-btn" (click)="broadcastClick.emit($event)">
+              <svg xmlns="http://www.w3.org/2000/svg" width="36" height="36" viewBox="0 0 36 36">
+                <g transform="translate(0.125 0.125)">
+                  <circle cx="18" cy="18" r="18" transform="translate(-0.125 -0.125)" fill="#014f98" opacity="0"/>
+                  <path
+                    d="M16.013,17.781a.68.68,0,0,1-.481-1.161,7.609,7.609,0,1,0-10.753,0,.68.68,0,0,1-.962.962,8.97,8.97,0,1,1,12.677,0,.675.675,0,0,1-.481.2Zm-2.65-2.649a.68.68,0,0,1-.481-1.161,3.855,3.855,0,1,0-5.453,0,.68.68,0,0,1-.961.962,5.215,5.215,0,1,1,7.376,0,.679.679,0,0,1-.48.2Zm-1.371,4.074H10.835V12.971a1.854,1.854,0,1,0-1.36,0v6.235H8.32a.68.68,0,1,0,0,1.361h3.673a.68.68,0,0,0,0-1.361Z"
+                    transform="translate(7.763 6.503)"
+                    fill="#014f98"
+                  />
+                </g>
+              </svg>
+            </a>
+          } -->
+        </div>
 
         <!-- Remaining admins (if any) -->
         @for (admin of admins; track admin.userId; let i = $index) {
@@ -75,11 +76,9 @@
                   (click)="onProfileClick($event, admin)"
                 >
                   <h5 class="mb-0 text-xs font-semibold capitalize">{{ admin.name }}</h5>
-                  @if (admin.position) {
-                    <p class="text-xs text-borderGray">{{ admin.position }}</p>
-                  }@else {
-                  <p class="text-xs text-borderGray -mt-0.5">No position</p>
-                }
+                  <p class="text-xs text-borderGray">
+                    {{ admin.position ?? 'No position' }}
+                  </p>
                   <p class="text-xs italic">
                     {{ admin.associatedUserType | associatedUserType }}
                   </p>
@@ -93,7 +92,7 @@
 
     <!-- === MEMBERS SECTION (Member + Contributor) – Below the Line === -->
     <div
-      class="flex flex-col gap-3 py-2"
+      class="flex flex-col gap-3 py-2 min-h-[100px]"
       [class.h-[180px]="members.length > 2"
       [class.max-h-[180px]="members.length > 2"
       [class.overflow-y-auto]="members.length > 2"
@@ -113,11 +112,9 @@
                 (click)="onProfileClick($event, member)"
               >
                 <h5 class="mb-0 text-xs font-semibold capitalize">{{ member.name }}</h5>
-                @if (member.position) {
-                  <p class="text-xs text-borderGray -mt-0.5">{{ member.position }}</p>
-                } @else {
-                  <p class="text-xs text-borderGray -mt-0.5">No position</p>
-                }
+                <p class="-mt-0.5 text-xs text-borderGray">
+                  {{ member.position ?? 'No position' }}
+                </p>
                 <p class="text-xs italic">
                   {{ member.associatedUserType | associatedUserType }}
                 </p>
@@ -126,9 +123,9 @@
           </div>
         }
       } @else {
-        <!-- Default text when no members -->
-        <div class="flex h-full items-center justify-center px-4">
-          <p class="text-dark text-center text-sm italic font-medium">
+        <!-- Centered "No other members" message -->
+        <div class="flex h-full min-h-[80px] items-center justify-center px-4">
+          <p class="text-center text-sm font-medium italic text-dark">
             No other members
           </p>
         </div>

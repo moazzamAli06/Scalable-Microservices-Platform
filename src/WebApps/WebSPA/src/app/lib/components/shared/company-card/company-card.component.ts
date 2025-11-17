@@ -30,19 +30,20 @@ import { ConfirmDialogComponent } from '../confirm-dialog/confirm-dialog.compone
   styleUrl: './company-card.component.css',
 })
 export class CompanyCardComponent {
-  constructor(private router: Router) {} 
+  constructor(private router: Router) {}
   @Input({ required: true }) company!: Company;
   @Input() isPublicProfile = false;
   @Input() showJoinClaimButtons = true;
   @Input() cardClass = '';
   @Input() isEcosystem = false;
   @Input() isEco = false;
+  @Input() hideAllActions = false;
 
-  @Output() onLeave = new EventEmitter<void>();
-  @Output() onCancelClaim = new EventEmitter<void>();
+  @Output() onLeave = new EventEmitter<string>();
+  @Output() onCancelClaim = new EventEmitter<string>();
   @Output() onClaim = new EventEmitter<Company>();
   @Output() onJoin = new EventEmitter<Company>();
-  @Output() onView = new EventEmitter<Company>(); // NEW: for name click & View Members
+  @Output() onView = new EventEmitter<Company>();
   @Output() onFavourite = new EventEmitter<string>(); // Emits company ID
 
   activeDropdown: string | null = null;
@@ -147,18 +148,18 @@ export class CompanyCardComponent {
     this.router.navigate(['ecosystem/company-detail', this.company.id]);
   }
   onFavouriteClick(event: Event) {
-  event.stopPropagation();
-  this.onFavourite.emit(this.company.id);
-}
+    event.stopPropagation();
+    this.onFavourite.emit(this.company.id);
+  }
 
   // === DIALOG HANDLERS ===
   handleLeaveConfirm() {
-    this.onLeave.emit();
+    this.onLeave.emit(this.company.id); // ← Emit ID
     this.closeDialogs();
   }
 
   handleDeclineClaimConfirm() {
-    this.onCancelClaim.emit();
+    this.onCancelClaim.emit(this.company.id); // ← Emit ID
     this.closeDialogs();
   }
 
