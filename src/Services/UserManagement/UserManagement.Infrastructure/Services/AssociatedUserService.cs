@@ -1,7 +1,9 @@
 ﻿using AutoMapper;
+using AutoMapper.Execution;
 using Microsoft.AspNetCore.Http;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
+using Microsoft.IdentityModel.Tokens;
 using Polly.Caching;
 using Promentum.Shared.Common.Exceptions;
 using System;
@@ -34,13 +36,44 @@ namespace UserManagement.Infrastructure.Services
 
         public async Task<PagedResponse<AssociatedUserDto>> GetCompanyUsersAsync(Guid companyId, int pageNumber, int pageSize)
         {
-            var users = await _context.AssociatedUsers
-                .Where(x => x.CompanyId == companyId && !x.IsDeleted)
-                .Skip((pageNumber - 1) * pageSize).Take(pageSize).ToListAsync();
+            var company = await _context.Companies.Include(x => x.AssociatedUsers).Include(x => x.JoinRequests).FirstOrDefaultAsync(x => x.Id == companyId && !x.IsDeleted && x.IsActive);
+            if (company == null)
+            {
+                return null;
+            }
+            IList<AssociatedUserDto> associatedUsers = company.AssociatedUsers
+                .Where(x => x.CompanyId == companyId && !x.IsDeleted && x.AssociatedUserType != AssociatedUserType.SuperAdmin)
+                .Select(x => new AssociatedUserDto
+                {
+                    Id = x.Id,
+                    UserId = x.UserId,
+                    CompanyId = x.CompanyId,
+                    AssociatedUserType = x.AssociatedUserType,
+                    CreatedBy = x.CreatedBy,
+                    CreatedOn = x.CreatedOn,
+                    IsDeleted = x.IsDeleted,
+                    ModifiedBy = x.ModifiedBy,
+                    ModifiedOn = x.ModifiedOn
+                }).ToList();
 
-            var totalRecords = await _context.AssociatedUsers.Where(x => x.CompanyId == companyId && !x.IsDeleted).CountAsync();
+            var requests = company.JoinRequests
+             .Where(x => x.Status == JoinRequestStatus.Pending)
+                .Select(x => new AssociatedUserDto
+                {
+                    UserId = x.RequestUserId,
+                    CompanyId = x.CompanyId,
+                    AssociatedUserType = AssociatedUserType.Pending,
+                    CreatedOn = x.CreatedOn
+                }).ToList();
 
-            return new PagedResponse<AssociatedUserDto>(_mapper.Map<IEnumerable<AssociatedUserDto>>(users), pageNumber, pageSize, totalRecords);
+            // Combine both lists
+            var combined = associatedUsers.Concat(requests)
+                .OrderBy(x => x.CreatedOn) // or by Status, Email, etc.
+                .ToList();
+
+            var totalRecords = combined.Count();
+
+            return new PagedResponse<AssociatedUserDto>(_mapper.Map<IEnumerable<AssociatedUserDto>>(combined), pageNumber, pageSize, totalRecords);
         }
         public async Task<ApiResponse<bool>> AddAssociatedUserAsync(AssociatedUserDto dto)
         {
@@ -134,26 +167,29 @@ namespace UserManagement.Infrastructure.Services
             try
             {
                 // Step 1: Validate if the current user is a company admin
-                var isAdmin = await this.IsCompanyAdminAsync(companyId, currentUserId).ConfigureAwait(false);
-                if (!isAdmin)
-                {
-                    _logger.LogWarning("Unauthorized removal attempt by user {UserId} for company {CompanyId}", currentUserId, companyId);
-                    return new ApiResponse<bool>(false, "You are not authorized to remove this association.", false);
-                }
+                //var isAdmin = await this.IsCompanyAdminAsync(companyId, currentUserId).ConfigureAwait(false);
+                //if (!isAdmin)
+                //{
+                //    _logger.LogWarning("Unauthorized removal attempt by user {UserId} for company {CompanyId}", currentUserId, companyId);
+                //    return new ApiResponse<bool>(false, "You are not authorized to remove this association.", false);
+                //}
 
                 // Step 2: Fetch the association from the database (or other store)
-                var association = await _context.AssociatedUsers.FirstOrDefaultAsync(x => x.UserId == userId && x.CompanyId == companyId).ConfigureAwait(false);
-                if (association == null)
+                var associations = await _context.AssociatedUsers.Where(x => x.UserId == userId && x.CompanyId == companyId && !x.IsDeleted).ToListAsync();
+                if (associations == null)
                 {
                     return new ApiResponse<bool>(false, "Association not found.", false);
                 }
 
                 // Step 3: Mark as deleted (soft delete) and update metadata
-                association.IsDeleted = true;
-                association.ModifiedBy = currentUserId;
-                association.ModifiedOn = DateTimeOffset.UtcNow;
+                foreach (var association in associations)
+                {
+                    association.IsDeleted = true;
+                    association.ModifiedBy = currentUserId;
+                    association.ModifiedOn = DateTimeOffset.UtcNow;
+                    _context.AssociatedUsers.Update(association);
+                }
 
-                _context.AssociatedUsers.Update(association);
                 await _context.SaveChangesAsync();
                 _logger.LogInformation("User {UserId} removed associated userId {AssociationId} from company {CompanyId}", currentUserId, userId, companyId);
                 return new ApiResponse<bool>(true, "Association removed successfully.", true);

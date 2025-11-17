@@ -74,7 +74,7 @@
         "password": "Password",
         "passwordHelp": "Should be at least 8 characters long containing at least 1 capital, 1 number and 1 special character !@#$%%",
         "submit": "Sign up",
-        "terms": "I accept the <a href=\"https://www.essential.com/terms\" class=\"underline text-primary font-bold\" target=\"_blank\">terms and conditions</a>"
+        "terms": "I accept the <a href=\"https://promentum.com/#privacy-policy\" class=\"underline text-primary font-bold\" target=\"_blank\">terms and conditions</a>"
       },
       "planError": "Plan is not valid",
       "signin": "Sign in",
@@ -93,7 +93,8 @@
     "message": "Message",
     "reject": "Reject",
     "save": "Save",
-    "search": "Search"
+    "search": "Search",
+    "select": "Select"
   },
   "confirmDialog": {
     "cancel": "Cancel",
@@ -105,7 +106,8 @@
       "communicationCenter": "Communication center",
       "myEntrepreneur": "My entrepreneurs",
       "myNetwork": "My network",
-      "thereAreNoChatsInYour": "There are no chats in your"
+      "thereAreNoChatsInYour": "There are no chats in your",
+      "ourRecommendation": "Our recommendations"
     },
     "user": {
       "advisor": {
@@ -150,7 +152,9 @@
     "preference": "Preference",
     "sort": "Sort",
     "stage": "Stage",
-    "title": "Eco system"
+    "title": "Eco system",
+    "deleteConfirmation": "Are you sure you want to delete company?",
+    "deleteWarning": "Company will be deleted permanently and all references will be removed."
   },
   "entrepreneur": {
     "currentlyThereAreNo": "Currently there are no",
@@ -238,7 +242,14 @@
       "position": "Position",
       "services": "Select Services",
       "website": "Website",
-      "zip": "Zip"
+      "zip": "Zip",
+      "cvrStatus": {
+        "invalid": "Invalid CVR. Please try again",
+        "openToJoin": "This company is already claimed on Promentum. Join to connect with its network.",
+        "openToClaim": "This company is available for claim.",
+        "notAvailbleOnThisPlatform": "This company is not registered here. Verify information and save to continue.",
+        "alreadyJoined": "You have already joined this company."
+      }
     },
     "form": {
       "about": "Short Bio",
@@ -297,7 +308,16 @@
       "noBussinessCompany": "No business company yet",
       "noHoldingCompany": "No holding company yet",
       "preferredCases": "Investment preference",
-      "stage": "Investment stage"
+      "stage": "Investment stage",
+      "leaveCompanyConfirmTitle": "Are you sure you want to leave company?",
+      "leaveCompanyConfirm": "Leaving company will remove company information from your profile.",
+      "NoMemberInCompany": "Currently, no one has joined your company.",
+      "cancelClaimRequest": "Cancel claim request",
+      "cancelClaimConfirmTitle": "Are you sure to decline company claim?",
+      "cancelClaimConfirm": "Decline claim request will remove company information from your profile.",
+      "transferAdminshipTitle": "Transfer adminship before leaving",
+      "transferAdminshipConfirm": "As an admin, you must assign company ownership to another member before you can leave.",
+      "transferAdminshipConfirmBtn": "Assign ownership"
     },
     "network": {
       "startBuildingNetwork": "Start building your network",
@@ -457,5 +477,20 @@
   "emailSentTitle": "Email sent successfully!",
   "emailSentDescription": "Please click on the link sent at your email! /n Haven’t received the email?",
   "sentYouAMessage": "sent you a message.",
-  "noNotificationsFound": "No notifications found!"
+  "noNotificationsFound": "No notifications found!",
+  "chatbox": {
+    "placeholder": "Type your message here…"
+  },
+  "eco": {
+    "welcomeMessage": "Step in. Stand out. Power the entrepreneurial ecosystem with your presence.",
+    "joinMessage": "Don’t see your company in the ecosystem?",
+    "joinNow": "Join now",
+    "noRecordDescription": "Sign up to create your company profile"
+  },
+  "unsavedChanges": {
+    "title": "Do you wish to cancel?",
+    "message": "If you continue, all unsaved information will be lost.",
+    "cancel": "cancel",
+    "discard": "discard"
+  }
 }

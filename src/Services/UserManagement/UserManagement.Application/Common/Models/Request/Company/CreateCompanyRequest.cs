@@ -13,7 +13,6 @@ namespace UserManagement.Application.Common.Models.Request.Company
     public class CreateCompanyRequest
     {
         public Guid UserId { get; set; }
-        public Guid? OwnerId { get; set; }
         public string Name { get; set; }
         public string CvrNumber { get; set; }
         public string? Email { get; set; }

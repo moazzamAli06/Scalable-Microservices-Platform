@@ -242,6 +242,9 @@ export class NetworkComponent implements OnDestroy, OnInit {
     this.search = input;
     this.searchSubject.next(this.getPayload());
   }
+  goToCommunityTab(): void {
+  this.toggleNetworkType(this.searchType.Community);
+}
 
   ngOnDestroy(): void {
     this.destroy$.next();

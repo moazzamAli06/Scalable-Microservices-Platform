@@ -11,7 +11,8 @@ namespace Web.Promentum.HttpAggregator.Config
 
             public static string GetUserCompanies(int pageNumber, int pageSize) => $"/api/user/companies?pageNumber={pageNumber}&pageSize={pageSize}";
             public static string GetCompanyById(string companyId) => $"/api/company/{companyId}";
-            public static string GetUsers(int pageNumber, int pageSize) => $"/api/user?pageNumber={pageNumber}&pageSize={pageSize}";
+			public static string GetCompanyById(string companyId, string userId) => $"/api/company/{companyId}/userId/{userId}";
+			public static string GetUsers(int pageNumber, int pageSize) => $"/api/user?pageNumber={pageNumber}&pageSize={pageSize}";
             
             public static string GetUsers(string query, int pageNumber, int pageSize) => $"/api/user?query={query}&pageNumber={pageNumber}&pageSize={pageSize}";
             public static string GetInterests(int pageNumber, int pageSize) => $"/api/interest?pageNumber={pageNumber}&pageSize={pageSize}";
@@ -37,6 +38,11 @@ namespace Web.Promentum.HttpAggregator.Config
         public class NotificationOperations
         {
             public static string GetNotification(int? pageNumber, int? pageSize) => $"/api/notification?pageNumber={pageNumber}&pageSize={pageSize}";
+        }
+
+        public class ClaimOperations
+        {
+            public static string GetPendingCompanyClaimsAsync(int? pageNumber, int? pageSize) => $"/api/CompanyClaimRequest/pending?pageNumber={pageNumber}&pageSize={pageSize}";
         }
 
         public string IdentityApi { get; set; }

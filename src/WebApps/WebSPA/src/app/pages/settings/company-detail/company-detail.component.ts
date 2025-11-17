@@ -1,0 +1,104 @@
+import { CommonModule } from '@angular/common';
+import { HttpErrorResponse } from '@angular/common/http';
+import { Component, OnDestroy, OnInit, inject } from '@angular/core';
+import { ActivatedRoute } from '@angular/router';
+import { CompanyCardComponent } from '@lib/components/shared/company-card/company-card.component';
+import { MemberCardComponent } from '@lib/components/shared/member-card/member-card.component';
+import { countries } from '@lib/constants';
+import { Company, UserProfile } from '@lib/interfaces';
+import { ApiResponse } from '@lib/interfaces/apiResponse';
+import { CompanyService, ErrorHandlerService, UserService } from '@lib/services';
+import { common, storage } from '@lib/utils';
+import { TranslateModule } from '@ngx-translate/core';
+import { Subject, takeUntil } from 'rxjs';
+
+@Component({
+  selector: 'app-company-detail',
+  standalone: true,
+  imports: [
+    CommonModule,
+    TranslateModule,
+    CompanyCardComponent,
+    MemberCardComponent,
+  ],
+  templateUrl: './company-detail.component.html',
+  styleUrl: './company-detail.component.css',
+})
+export class CompanyDetailComponent implements OnInit, OnDestroy {
+  private _userService = inject(UserService);
+  private _companyService = inject(CompanyService);
+  private _notificationService = inject(ErrorHandlerService);
+  private route = inject(ActivatedRoute);
+
+  _currentUserProfile: UserProfile | null = null;
+  company: Company | null = null;
+  commonUtils = common;
+  private destroy$ = new Subject<void>();
+
+  ngOnInit(): void {
+    this._currentUserProfile = storage.getUserInfo();
+
+    this.route.paramMap.subscribe((params) => {
+      const companyId = params.get('id');
+      if (companyId) {
+        this.loadCompanyDetails(companyId);
+      }
+    });
+
+    this._userService.user$.subscribe((user) => {
+      this._currentUserProfile = user;
+    });
+  }
+
+  private loadCompanyDetails(companyId: string): void {
+    this._companyService
+      .getCompanyDetails(companyId)
+      .pipe(takeUntil(this.destroy$))
+      .subscribe({
+        next: (response: ApiResponse<Company>) => {
+          if (response.success) {
+            this.company = this.processCompany(response.data);
+          }
+        },
+        error: (err: HttpErrorResponse) => {
+          const errorMessage =
+            err.status === 404
+              ? 'Company not found'
+              : err.status === 500
+              ? 'Server error'
+              : 'Failed to load company';
+          this._notificationService.showMessage({
+            severity: 'error',
+            summary: 'Error',
+            detail: errorMessage,
+          });
+        },
+      });
+  }
+
+  private processCompany(company: Company): Company {
+    const currentUserId = storage.getUserId();
+
+    // Set canEdit: user is SuperAdmin or Admin
+    company.canEdit = company.associatedUsers?.some(
+      (u) =>
+        u.userId === currentUserId &&
+        (u.associatedUserType === 1 || u.associatedUserType === 2) // SuperAdmin=1, Admin=2
+    ) ?? false;
+
+    // Remove current user from member list (member-card handles display)
+    company.associatedUsers = company.associatedUsers?.filter(
+      (u) => u.userId !== currentUserId
+    ) ?? [];
+    return company;
+  }
+
+  getCountryName(countryCode: string): string {
+    return countries.find((c) => c.code === countryCode)?.name ?? '';
+  }
+
+  ngOnDestroy(): void {
+    this.destroy$.next();
+    this.destroy$.complete();
+  }
+}

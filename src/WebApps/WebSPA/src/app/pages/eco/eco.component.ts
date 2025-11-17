@@ -1,9 +1,9 @@
 import { CommonModule } from '@angular/common';
 import { Component, OnDestroy, OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { ActivatedRoute, Router, RouterModule } from '@angular/router';
-import { ButtonComponent } from '@lib/components/shared/button/button.component';
+import { Router, RouterModule } from '@angular/router';
 import { CardComponent } from '@lib/components/shared/card/card.component';
+import { CompanyCardComponent } from '@lib/components/shared/company-card/company-card.component';
 import { PaginationComponent } from '@lib/components/shared/pagination/pagination.component';
 import { SkeletonLoaderComponent } from '@lib/components/shared/skeleton-loader/skeleton-loader.component';
 import { EcoSearchType } from '@lib/enums/indext';
@@ -24,7 +24,6 @@ import { debounceTime, distinctUntilChanged, forkJoin, of, Subject, switchMap, t
   selector: 'app-eco',
   standalone: true,
   imports: [
-    ButtonComponent,
     FilterComponent,
     HeaderComponent,
     TranslateModule,
@@ -37,12 +36,14 @@ import { debounceTime, distinctUntilChanged, forkJoin, of, Subject, switchMap, t
     InvestmentPreferencePipe,
     InvestmentSizePipe,
     InvestmentStagePipe,
-    RouterModule  
+    RouterModule,
+    CompanyCardComponent,
   ],
   templateUrl: './eco.component.html',
   styleUrl: './eco.component.css',
 })
-export class EcoComponent implements OnDestroy, OnInit {
+export class EcoComponent implements OnInit, OnDestroy {
+  // === SORTING OPTIONS ===
   sortingOptions = [
     { name: 'Ascending', code: SortingType.AlphabeticAsc },
     { name: 'Descending', code: SortingType.AlphabeticDesc },
@@ -52,18 +53,21 @@ export class EcoComponent implements OnDestroy, OnInit {
   selectedSort = this.sortingOptions[0];
   searchType = EcoSearchType;
   selectedSearchType = EcoSearchType.EcoSystem;
+
+  // === STATE ===
   isLoading = true;
   search = '';
   currentPage = 1;
   itemsPerPage = 10;
   totalItems = 0;
-  totalPages = Math.ceil(this.totalItems / this.itemsPerPage);
-  userRole = '';
+  totalPages = 1;
+
   companies: Company[] = [];
   industries: Industry[] = [];
   categories: Category[] = [];
   commonUtils = common;
 
+  // === FILTER OBJECT ===
   filter: CompanyFilter = {
     categoryIds: [],
     userId: '',
@@ -78,90 +82,112 @@ export class EcoComponent implements OnDestroy, OnInit {
     onlyFavourites: false,
   };
 
+  // === RXJS SUBJECTS ===
   private destroy$ = new Subject<void>();
   private searchSubject = new Subject<CompanyFilter>();
 
   constructor(
-        private _companyService: CompanyService,
-        private _categoryService: CategoryService,
-        private _errorHandler: ErrorHandlerService
+    private _companyService: CompanyService,
+    private _categoryService: CategoryService,
+    private _errorHandler: ErrorHandlerService,
+    private router: Router // Injected for navigation
   ) {}
 
   ngOnInit(): void {
-      this.searchSubject
-        .pipe(
-          debounceTime(300),
-          distinctUntilChanged(),
-          switchMap(query => {
-            this.isLoading = true;
-            this.filter = { ...this.filter, ...query };
-            return this._companyService.filterCompanies(this.filter);
-          }),
-          takeUntil(this.destroy$),
-        )
-        .subscribe({
-          next: response => {
-            if (response) {
-              this.totalItems = response.totalRecords;
-              this.currentPage = response.pageNumber;
-              this.totalPages = Math.ceil(this.totalItems / this.itemsPerPage);
-              this.companies = response.data.map((item: Company) => ({
-                ...item,
-                // isFavorite: item.isFavorite ?? false,
-                // isPendingApproval: item.isPendingApproval ?? false
-              }));
-              console.log('Filtered companies:', this.companies);
-            }
-            this.isLoading = false;
-          },
-          error: err => {
-            this.isLoading = false;
-            this.companies = [];
-            this._errorHandler.showMessage({ severity: 'error', summary: 'Error', detail: err.message });
-          },
-        });
-  
-      this.getIndustriesCategoriesAndCompanies();
-    }
+    this.setupSearchPipeline();
+    this.getIndustriesCategoriesAndCompanies();
+  }
 
+  // === SEARCH PIPELINE ===
+  private setupSearchPipeline(): void {
+    this.searchSubject
+      .pipe(
+        debounceTime(300),
+        distinctUntilChanged((prev, curr) =>
+          JSON.stringify(prev) === JSON.stringify(curr)
+        ),
+        switchMap((query) => {
+          this.isLoading = true;
+          this.filter = { ...this.filter, ...query };
+          return this._companyService.filterCompanies(this.filter);
+        }),
+        takeUntil(this.destroy$)
+      )
+      .subscribe({
+        next: (response) => {
+          if (response) {
+            this.totalItems = response.totalRecords;
+            this.currentPage = response.pageNumber;
+            this.totalPages = Math.ceil(this.totalItems / this.itemsPerPage);
+            this.companies = response.data.map((item: Company) => ({
+              ...item,
+            }));
+          }
+          this.isLoading = false;
+        },
+        error: (err) => {
+          this.isLoading = false;
+          this.companies = [];
+          this._errorHandler.showMessage({
+            severity: 'error',
+            summary: 'Error',
+            detail: err.message,
+          });
+        },
+      });
+  }
+
+  // === INITIAL DATA LOAD ===
   getIndustriesCategoriesAndCompanies(): void {
     this.isLoading = true;
+
     forkJoin({
       industries: this._companyService.getIndustries(),
       categories: this._categoryService.getCategories(),
     })
-    .pipe(
-      takeUntil(this.destroy$),
-      switchMap(({ industries, categories }) => {
-        this.industries = industries.data.sort((a, b) => a.title.localeCompare(b.title));
-        this.categories = categories.data.sort((a, b) => a.name.localeCompare(b.name));
-        return this.companies.length < 1
-        ? this._companyService.filterCompanies(this.filter)
-        : of({ data: this.companies, totalRecords: this.totalItems, pageNumber: this.currentPage });
-      }),
-    )
-    .subscribe({
-      next: response => {
-                          console.log('Filter response:', response);
-            if (response) {
-              this.companies = response.data.map((item: Company) => ({
-                ...item,
-                // isFavorite: item.isFavorite ?? false,
-                // isPendingApproval: item.isPendingApproval ?? false
-              }));
-              this.totalItems = response.totalRecords;
-              this.currentPage = response.pageNumber;
-              this.totalPages = Math.ceil(this.totalItems / this.itemsPerPage);
-            }
-            this.isLoading = false;
-          },
-          error: err => {
-            this.isLoading = false;
-            this._errorHandler.showMessage({ severity: 'error', summary: 'Error', detail: err.message });
-          },
-        });
-    }
+      .pipe(
+        takeUntil(this.destroy$),
+        switchMap(({ industries, categories }) => {
+          this.industries = industries.data.sort((a, b) =>
+            a.title.localeCompare(b.title)
+          );
+          this.categories = categories.data.sort((a, b) =>
+            a.name.localeCompare(b.name)
+          );
 
+          return this.companies.length < 1
+            ? this._companyService.filterCompanies(this.filter)
+            : of({
+                data: this.companies,
+                totalRecords: this.totalItems,
+                pageNumber: this.currentPage,
+              });
+        })
+      )
+      .subscribe({
+        next: (response) => {
+          if (response) {
+            this.companies = response.data.map((item: Company) => ({
+              ...item,
+            }));
+            this.totalItems = response.totalRecords;
+            this.currentPage = response.pageNumber;
+            this.totalPages = Math.ceil(this.totalItems / this.itemsPerPage);
+          }
+          this.isLoading = false;
+        },
+        error: (err) => {
+          this.isLoading = false;
+          this._errorHandler.showMessage({
+            severity: 'error',
+            summary: 'Error',
+            detail: err.message,
+          });
+        },
+      });
+  }
+
+  // === SEARCH HANDLERS ===
   onSearchInput(event: Event): void {
     const input = (event.target as HTMLInputElement).value.trim();
     this.search = input;
@@ -171,10 +197,6 @@ export class EcoComponent implements OnDestroy, OnInit {
     this.getCompanies();
   }
 
-  getCompanies(): void {
-    this.searchSubject.next(this.filter);
-  }
-
   onSearch(): void {
     this.filter.searchQuery = this.search;
     this.currentPage = 1;
@@ -182,6 +204,11 @@ export class EcoComponent implements OnDestroy, OnInit {
     this.getCompanies();
   }
 
+  private getCompanies(): void {
+    this.searchSubject.next(this.filter);
+  }
+
+  // === FILTER CHANGE ===
   onFilterChange(filter: CompanyFilter): void {
     this.filter = {
       ...this.filter,
@@ -197,6 +224,7 @@ export class EcoComponent implements OnDestroy, OnInit {
     this.getCompanies();
   }
 
+  // === SEARCH TYPE TOGGLE ===
   toggleSearchType(type: EcoSearchType): void {
     this.isLoading = true;
     this.currentPage = 1;
@@ -211,17 +239,39 @@ export class EcoComponent implements OnDestroy, OnInit {
     this.getCompanies();
   }
 
+  // === SORTING ===
   onSort(event: any): void {
     this.selectedSort = event.value;
     this.filter.sortBy = event.value.code;
     this.getCompanies();
   }
-   onPageChange(page: number): void {
+
+  // === PAGINATION ===
+  onPageChange(page: number): void {
     this.currentPage = page;
     this.filter.pageNumber = page;
     this.getCompanies();
   }
-   ngOnDestroy(): void {
+
+  // === COMPANY ACTION HANDLERS (Join, Claim, View, Name Click) ===
+  navigateToSignup(company: Company): void {
+    this.router.navigate(['/auth/signup'], {
+      queryParams: { plan: 'entrepreneur-free' },
+    });
+  }
+
+  claimCompanyEvent(company: Company): void {
+    console.log('Claim company event:', company);
+    this.navigateToSignup(company);
+  }
+
+  joinCompanyEvent(company: Company): void {
+    console.log('Join company event:', company);
+    this.navigateToSignup(company);
+  }
+
+  // === CLEANUP ===
+  ngOnDestroy(): void {
     this.destroy$.next();
     this.destroy$.complete();
   }

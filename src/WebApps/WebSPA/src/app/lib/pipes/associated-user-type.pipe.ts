@@ -11,12 +11,16 @@ import { InvestmentStage } from '@lib/enums/investment-stage.enum';
 export class AssociatedUserTypePipe implements PipeTransform {
   transform(value: AssociatedUserType): string {
     switch (value) {
+      case AssociatedUserType.SuperAdmin:
+        return 'Super Administrator';
       case AssociatedUserType.Admin:
         return 'Administrator';
       case AssociatedUserType.Member:
         return 'Team Member';
       case AssociatedUserType.Contributor:
         return 'Contributor';
+      case AssociatedUserType.Pending:
+        return 'Pending Invitation';
       default:
         return 'undisclosed';
     }

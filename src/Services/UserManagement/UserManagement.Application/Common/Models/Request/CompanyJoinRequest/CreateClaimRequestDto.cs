@@ -1,0 +1,19 @@
+﻿using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+using UserManagement.Domain.Entities;
+
+namespace UserManagement.Application.Common.Models.Request.CompanyJoinRequest
+{
+    public class CreateJoinRequestDto
+    {
+        public Guid CompanyId { get; set; }
+        public Guid RequestUserId { get; set; }
+    }
+    public class UpdateJoinStatusDto
+    {
+        public JoinRequestStatus Status { get; set; }
+    }
+}

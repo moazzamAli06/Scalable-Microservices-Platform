@@ -25,6 +25,7 @@ namespace UserManagement.Infrastructure.Extensions
             services.AddScoped<IAssociatedUserService, AssociatedUserService>();
             services.AddScoped<IBroadcastMessageService, BroadcastMessageService>();
             services.AddScoped<ICompanyClaimRequestService, CompanyClaimRequestService>();
+            services.AddScoped<ICompanyJoinRequestService, CompanyJoinRequestService>();
             services.AddScoped<IGroupService, GroupService>();
             services.AddScoped<ICategoryService, CategoryService>();
             services.AddScoped<ICompanyCategoryService, CompanyCategoryService>();

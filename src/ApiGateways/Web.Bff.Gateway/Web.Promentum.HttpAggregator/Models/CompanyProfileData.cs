@@ -3,7 +3,6 @@
     public class CompanyProfileData
     {
         public Guid Id { get; set; }
-        public Guid? OwnerId { get; set; }
         public string? Email { get; set; }
         public string Name { get; set; }
         public string? CvrNumber { get; set; }
@@ -17,6 +16,11 @@
         public string? Country { get; set; }
         public string? WebsiteUrl { get; set; }
         public bool IsActive { get; set; }
+        public bool IsAssociated { get; set; }
+        public bool IsAdmin { get; set; }
+        public bool IsCompanyAlreadyExist { get; set; }
+        public bool IsCompanyOpenToClaim { get; set; }
+        public bool IsCompanyAlreadyClaimedByUser { get; set; }
         public DateTimeOffset? CreatedOn { get; set; }
         public InvestmentStage? InvestmentStage { get; set; }
 		public InvestmentSize? InvestmentSize { get; set; }
@@ -24,6 +28,7 @@
 		public CompanyType? CompanyType { get; set; }
         public virtual ICollection<AssociatedUserDto> AssociatedUsers { get; set; }
         public ICollection<CompanyIndustryDto>? CompanyIndustries { get; set; }
+        public ICollection<CompanyCategoryDto>? CompanyCategories { get; set; }
     }
 	public enum InvestmentStage
 	{
@@ -48,7 +53,12 @@
         public string Title { get; set; }
         public Guid ServiceId { get; set; }
     }
-
+    public record CompanyCategoryDto
+    {
+        public Guid CompanyId { get; set; }
+        public Guid CategoryId { get; set; }
+        public string Title { get; set; }
+    }
     public record CompanyIndustryDto
     {
         public Guid CompanyId { get; set; }
@@ -70,7 +80,6 @@
         public Guid? ModifiedBy { get; set; }
         public DateTimeOffset? ModifiedOn { get; set; }
         public bool IsDeleted { get; set; } = false;
-        public bool IsCompanyOwner { get; set; } = false;
         public AssociatedUserType AssociatedUserType { get; set; }
     }
     public enum AssociatedUserType
@@ -78,6 +87,7 @@
         Admin = 1,
         Member = 2,
         Contributor = 3,
-        All = 4
+        All = 4,
+        Pending = 5
     }
 }

@@ -1,6 +1,7 @@
 * {
   @apply font-display;
 }
+
 .p-multiselect,
 .p-dropdown {
   @apply w-full;
@@ -22,6 +23,7 @@
 .sorting-dropdown .p-dropdown .p-dropdown-trigger {
   @apply font-semibold text-primary;
 }
+
 .sorting-dropdown .p-dropdown .p-dropdown-label {
   @apply p-0;
 }
@@ -45,6 +47,58 @@
   @apply rounded-xl;
 }
 
+/* Disabled state for dropdowns and multiselects – root container */
+.p-disabled.p-dropdown,
+.p-disabled.p-multiselect,
+.custom-disabled-dropdown.p-dropdown,
+.custom-disabled-dropdown.p-multiselect {
+  @apply bg-disabledBackground text-dark cursor-not-allowed;
+  pointer-events: none; /* Blocks interaction; remove if tooltips or focus are needed */
+}
+
+/* Explicitly force cursor on the clickable trigger (arrow) */
+.p-disabled .p-dropdown-trigger,
+.p-disabled .p-multiselect-trigger,
+.custom-disabled-dropdown .p-dropdown-trigger,
+.custom-disabled-dropdown .p-multiselect-trigger {
+  @apply cursor-not-allowed;
+}
+
+/* Ensure the entire disabled component respects the cursor */
+.p-disabled,
+.custom-disabled-dropdown {
+  @apply cursor-not-allowed;
+}
+
+/* Floating label text when disabled */
+.p-float-label .p-disabled ~ label,
+.p-float-label .custom-disabled-dropdown ~ label {
+  @apply text-dark cursor-not-allowed;
+}
+
+/* Inner text: placeholder, selected value, chips */
+.p-disabled .p-dropdown-label,
+.p-disabled .p-multiselect-label,
+.p-disabled .p-inputtext,
+.custom-disabled-dropdown .p-dropdown-label,
+.custom-disabled-dropdown .p-multiselect-label,
+.custom-disabled-dropdown .p-inputtext {
+  @apply text-dark;
+}
+
+:host(.custom-disabled-input) input,
+:host(.custom-disabled-input) textarea,
+:host(.custom-disabled-input) .p-inputtext,
+.custom-disabled-input input,
+.custom-disabled-input textarea,
+.custom-disabled-input .p-inputtext {
+  @apply bg-disabledBackground text-dark cursor-not-allowed;
+}
+
+p-floatlabel .p-disabled {
+  @apply cursor-not-allowed;
+}
+
 .p-checkbox .p-checkbox-box.p-highlight {
   @apply bg-primary;
 }
@@ -58,7 +112,7 @@
 }
 
 .p-accordion-header-link .p-accordion-toggle-icon {
-  @apply absolute -right-4  text-primary;
+  @apply absolute -right-4 text-primary;
 }
 
 .p-accordion-content {
@@ -84,6 +138,7 @@ p-messages.p-element {
 .p-toast {
   @apply w-80;
 }
+
 .p-toast-message {
   @apply bg-white px-4 py-3 text-md text-dark shadow-none backdrop-blur-0;
 }
@@ -138,6 +193,7 @@ p-messages.p-element {
   @apply pt-8;
   @apply pl-5;
 }
+
 .p-float-label input:focus ~ label,
 .p-float-label input.p-filled ~ label,
 .p-float-label textarea:focus ~ label,
@@ -160,15 +216,15 @@ p-messages.p-element {
   padding: 10px 0;
 }
 
-.filters-multiselect .p-multiselect-token,
-.filters-multiselect label,
-.filters-multiselect .p-multiselect-items .p-multiselect-item,
-.filters-multiselect .p-multiselect-filter {
+  .filters-multiselect .p-multiselect-token,
+  .filters-multiselect label,
+  .filters-multiselect .p-multiselect-items .p-multiselect-item,
+  .filters-multiselect .p-multiselect-filter {
   @apply text-sm;
 }
 
-.p-multiselect-panel .p-multiselect-items .p-multiselect-item{
-  @apply whitespace-normal
+.p-multiselect-panel .p-multiselect-items .p-multiselect-item {
+  @apply whitespace-normal;
 }
 
 .filters-multiselect .p-multiselect-filter {

@@ -5,6 +5,7 @@ using System.Text;
 using System.Threading.Tasks;
 using UserManagement.Application.Common.Models.AssociatedUser;
 using UserManagement.Application.Common.Models.Claim;
+using UserManagement.Application.Common.Models.Company;
 using UserManagement.Application.Common.Models.CompanyCategory;
 using UserManagement.Application.Common.Models.CompanyFavourite;
 
@@ -27,9 +28,12 @@ namespace UserManagement.Application.Common.Models.Response.Company
         public string? Country { get; set; }
         public string? WebsiteUrl { get; set; }
         public bool IsActive { get; set; }
+        public bool IsCompanyOpenToClaim { get; set; }
         public bool IsPublished { get; set; }
         public bool IsUserAssociated { get; set; }
+        public bool IsCompanyAlreadyExist { get; set; }
         public bool IsFavourite { get; set; }
+        public bool IsAdmin { get; set; }
         public DateTimeOffset? CreatedOn { get; set; }
         public UserManagement.Application.Common.Models.Company.InvestmentStage? InvestmentStage { get; set; }
         public UserManagement.Application.Common.Models.Company.InvestmentSize? InvestmentSize { get; set; }
@@ -38,8 +42,8 @@ namespace UserManagement.Application.Common.Models.Response.Company
         public UserManagement.Application.Common.Models.Company.CompanyType? CompanyType { get; set; }
         //public ICollection<CompanyServiceDto> CompanySerivces { get; set; }
         public virtual ICollection<AssociatedUserDto> AssociatedUsers { get; set; }
-        public List<string> CompanyIndustries { get; set; }
-        public List<string> CompanyCategories { get; set; }
+        public ICollection<CompanyIndustryDto>? CompanyIndustries { get; set; }
+        public ICollection<CompanyCategoryDto>? CompanyCategories { get; set; }
         public virtual ICollection<CompanyClaimRequestDto>? ClaimRequests { get; set; }
         public virtual ICollection<CompanyFavouriteDto>? CompanyFavourites { get; set; }
     }

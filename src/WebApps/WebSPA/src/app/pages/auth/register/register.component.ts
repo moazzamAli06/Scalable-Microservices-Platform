@@ -57,7 +57,7 @@ export class RegisterComponent implements OnDestroy {
     this.signupForm = this._fb.group(
       {
         name: ['', [Validators.required, Validators.maxLength(50)]],
-        email: ['', [Validators.required, formValidations.strictEmailValidator]],
+        email: ['', [Validators.required, formValidations.strictEmailValidator, Validators.maxLength(29)]],
         password: ['', [Validators.required, Validators.maxLength(20), formValidations.passwordValidator()]],
         confirmPassword: ['', Validators.required],
         terms: [false, Validators.requiredTrue],

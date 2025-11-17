@@ -1,7 +1,7 @@
-import { HttpClient ,HttpParams } from '@angular/common/http';
+import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { environment } from '@env/environment';
-import { Company, Industry, Category, CompanyFilter, CompanyResponse, ManageCompanyAssociatedUserFilter, AssociatedUserResponse, AssociatedUser } from '@lib/interfaces';
+import { AssociatedUser, AssociatedUserResponse, Company, CompanyFilter, CompanyResponse, Industry, ManageCompanyAssociatedUserFilter } from '@lib/interfaces';
 import { ApiResponse } from '@lib/interfaces/apiResponse';
 import { Observable } from 'rxjs';
 
@@ -111,7 +111,16 @@ export class CompanyService {
   }
 
   claimCompany(companyId: string): Observable<ApiResponse<boolean>> {
-    return this.http.post<ApiResponse<boolean>>(`${environment.API_BASE_URL}/us/company/${companyId}/claim`, {});
+    return this.http.post<ApiResponse<boolean>>(`${environment.API_BASE_URL}/us/companyClaimRequest/${companyId}/claim`, {});
+  }
+  joinRequestCompany(companyId: string, userId: string): Observable<ApiResponse<boolean>> {
+    return this.http.post<ApiResponse<boolean>>(`${environment.API_BASE_URL}/us/companyJoinRequest`, { companyId, RequestUserId: userId });
+  }
+  acceptJoinRequest(companyId: string, userId: string): Observable<ApiResponse<boolean>> {
+    return this.http.put<ApiResponse<boolean>>(`${environment.API_BASE_URL}/us/companyJoinRequest/${companyId}/${userId}/status`, { companyId, RequestUserId: userId, status: 1 });
+  }
+  rejectJoinRequest(companyId: string, userId: string): Observable<ApiResponse<boolean>> {
+    return this.http.put<ApiResponse<boolean>>(`${environment.API_BASE_URL}/us/companyJoinRequest/${companyId}/${userId}/status`, { status: 2 });
   }
   getCompanyAssociatedUsers(filter: ManageCompanyAssociatedUserFilter): Observable<ApiResponse<AssociatedUserResponse>> {
 
@@ -137,7 +146,7 @@ export class CompanyService {
     if (filter.sortBy) {
       params = params.set('sortBy', filter.sortBy);
     }
-    return this.http.get<ApiResponse<AssociatedUserResponse>>(`${environment.API_BASE_URL}/agg/company/${filter.companyId}`,{params});
+    return this.http.get<ApiResponse<AssociatedUserResponse>>(`${environment.API_BASE_URL}/agg/company/${filter.companyId}/manageUsers`,{params});
   }
   updateUserAssociationInCompany(associtedUser: AssociatedUser): Observable<ApiResponse<AssociatedUser>> {
     let params = new HttpParams();
@@ -154,5 +163,8 @@ export class CompanyService {
   }
   RemoveUserAssociationInCompany(userId: string, companyId: string): Observable<ApiResponse<boolean>> {
     return this.http.delete<ApiResponse<boolean>>(`${environment.API_BASE_URL}/us/associatedUser/remove?userId=${userId}&companyId=${companyId}`);
+  }
+  getCompanyDetails(companyId: string): Observable<ApiResponse<Company>> {
+    return this.http.get<ApiResponse<Company>>(`${environment.API_BASE_URL}/us/company/${companyId}`);
   }
 }

@@ -9,7 +9,6 @@ namespace UserManagement.Application.Common.Models.Company
     public record CompanyDto
     {
         public Guid Id { get; set; }
-        public Guid? OwnerId { get; set; }
         public string Name { get; set; }
         public string CvrNumber { get; set; }
         public string? Email { get; set; }
@@ -68,6 +67,7 @@ namespace UserManagement.Application.Common.Models.Company
     {
         public Guid CompanyId { get; set; }
         public Guid IndustryId { get; set; }
+        public string Title { get; set; }
         public ICollection<CompanyServiceDto>? CompanyServices { get; set; }
     }
     public record CompanyServiceDto

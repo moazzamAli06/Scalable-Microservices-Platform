@@ -87,19 +87,13 @@ namespace UserManagement.Infrastructure.Services
             {
                 var results = new List<UserReponse>();
                 _logger.LogInformation("Getting users from database");
-                var users = await _context.Users.Include(x => x.Companies).Skip((pageNumber - 1) * pageSize).Take(pageSize).ToListAsync();
+                var users = await _context.Users.Skip((pageNumber - 1) * pageSize).Take(pageSize).ToListAsync();
                 var totalRecords = await _context.Users.CountAsync();
                 //var result = _mapper.Map<IEnumerable<UserReponse>>(users);
 
                 foreach (var item in users)
                 {
                     var user = _mapper.Map<UserReponse>(item);
-                    
-                    if(item.Companies != null && item.Companies.Any(x => x.CompanyType == Domain.Entities.CompanyType.Business))
-                    {
-                        var businessCompany = item?.Companies.FirstOrDefault(x => x.CompanyType == Domain.Entities.CompanyType.Business);
-                    }
-
                     results.Add(user);
 
                 }
@@ -118,18 +112,12 @@ namespace UserManagement.Infrastructure.Services
             {
                 var results = new List<UserReponse>();
                 _logger.LogInformation("Getting users from database");
-                var users = await _context.Users.Include(x => x.Companies).ToListAsync();
+                var users = await _context.Users.ToListAsync();
                 //var result = _mapper.Map<IEnumerable<UserReponse>>(users);
 
                 foreach (var item in users)
                 {
                     var user = _mapper.Map<UserReponse>(item);
-
-                    if (item.Companies != null && item.Companies.Any(x => x.CompanyType == Domain.Entities.CompanyType.Business))
-                    {
-                        var businessCompany = item?.Companies.FirstOrDefault(x => x.CompanyType == Domain.Entities.CompanyType.Business);
-                    }
-
                     results.Add(user);
 
                 }
@@ -147,7 +135,7 @@ namespace UserManagement.Infrastructure.Services
             try
             {
                 _logger.LogInformation($"Getting user with ID {id}");
-                var user = await _context.Users.Include(x => x.Companies).FirstOrDefaultAsync(x => x.Id == id && x.IsActive);
+                var user = await _context.Users.FirstOrDefaultAsync(x => x.Id == id && x.IsActive);
                 if (user == null)
                 {
                     _logger.LogWarning($"User with ID {id} not found");

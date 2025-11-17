@@ -1,4 +1,5 @@
-﻿using AutoMapper;
+﻿using Amazon.Runtime.Internal.Util;
+using AutoMapper;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using Polly.Caching;
@@ -16,164 +17,198 @@ using UserManagement.Persistence;
 
 namespace UserManagement.Infrastructure.Services
 {
-    public class CompanyClaimRequestService : ICompanyClaimRequestService
-    {
-        private readonly UserManagementDbContext _context;
-        private readonly IMapper _mapper;
-        private readonly ILogger<CompanyClaimRequestService> _logger;
+	public class CompanyClaimRequestService : ICompanyClaimRequestService
+	{
+		private readonly UserManagementDbContext _context;
+		private readonly IMapper _mapper;
+		private readonly ILogger<CompanyClaimRequestService> _logger;
 
-        public CompanyClaimRequestService(UserManagementDbContext context, IMapper mapper, ILogger<CompanyClaimRequestService> logger)
-        {
-            _context = context;
-            _mapper = mapper;
-            _logger = logger;
-        }
+		public CompanyClaimRequestService(UserManagementDbContext context, IMapper mapper, ILogger<CompanyClaimRequestService> logger)
+		{
+			_context = context;
+			_mapper = mapper;
+			_logger = logger;
+		}
 
-        public async Task<CompanyClaimRequest> CreateClaimRequestAsync(Guid companyId, Guid requestUserId)
-        {
-            _logger.LogInformation("Creating claim request for CompanyId: {CompanyId}, UserId: {RequestUserId}", companyId, requestUserId);
-            try
-            {
-                var claimRequest = new CompanyClaimRequest
-                {
-                    CompanyId = companyId,
-                    RequestUserId = requestUserId,
-                    Status = ClaimRequestStatus.Pending,
-                    CreatedOn = DateTimeOffset.UtcNow
-                };
+		public async Task<PagedResponse<CompanyClaimRequest>> GetClaimRequestsAsync(int pageNumber, int pageSize)
+		{
+			_logger.LogInformation("Retrieving claim requests");
+			try
+			{
+				var claimRequests = await _context.CompanyClaimRequests.Where(x => x.Status == ClaimRequestStatus.Pending)
+                    //.Include(c => c.Company)
+                    //.Include(c => c.User)
+					.AsNoTracking()
+                    .OrderByDescending(c => c.CreatedOn)
+					.Skip((pageNumber - 1) * pageSize)
+					.Take(pageSize)
+					.ToListAsync();
 
-                _context.CompanyClaimRequests.Add(claimRequest);
-                await _context.SaveChangesAsync();
-                _logger.LogInformation("Successfully created claim request for CompanyId: {CompanyId}, UserId: {RequestUserId}", companyId, requestUserId);
-                return claimRequest;
-            }
-            catch (Exception ex)
-            {
-                _logger.LogError(ex, "Failed to create claim request for CompanyId: {CompanyId}, UserId: {RequestUserId}", companyId, requestUserId);
-                throw;
-            }
-        }
+				var count = await _context.CompanyClaimRequests.Where(x => x.Status == ClaimRequestStatus.Pending).CountAsync();
+                _logger.LogInformation("Retrieved {Count} claim requests", claimRequests.Count);
+				return new PagedResponse<CompanyClaimRequest>(claimRequests, pageNumber, pageSize, count);
+			}
+			catch (Exception ex)
+			{
+				_logger.LogError(ex, "Failed to retrieve claim requests");
+				throw;
+			}
+		}
 
-        public async Task<CompanyClaimRequest> GetClaimRequestAsync(Guid companyId, Guid requestUserId)
-        {
-            _logger.LogInformation("Retrieving claim request for CompanyId: {CompanyId}, UserId: {RequestUserId}", companyId, requestUserId);
-            try
-            {
-                var claimRequest = await _context.CompanyClaimRequests
-                    .Include(c => c.Company)
-                    .Include(c => c.User)
+		public async Task<ApiResponse<bool>> CreateClaimRequestAsync(Guid companyId, Guid requestUserId)
+		{
+			_logger.LogInformation("Creating claim request for CompanyId: {CompanyId}, UserId: {RequestUserId}", companyId, requestUserId);
+			try
+			{
+				// Check if company is already claimed (approved)
+				bool alreadyClaimed = await _context.CompanyClaimRequests
+					.AnyAsync(c => c.CompanyId == companyId && c.Status == ClaimRequestStatus.Accepted);
+
+				if (alreadyClaimed)
+				{
+					return new ApiResponse<bool>(false, "Company is already claimed by another user.", false);
+				}
+
+                // Check if a pending claim already exists
+                var existingClaim = await _context.CompanyClaimRequests
                     .FirstOrDefaultAsync(c => c.CompanyId == companyId && c.RequestUserId == requestUserId);
 
-                if (claimRequest == null)
+                if (existingClaim != null)
                 {
-                    _logger.LogWarning("Claim request not found for CompanyId: {CompanyId}, UserId: {RequestUserId}", companyId, requestUserId);
+                    if (existingClaim.Status == ClaimRequestStatus.Accepted)
+                    {
+                        existingClaim.Status = ClaimRequestStatus.Pending;
+                    }
+                    else
+                    {
+                        _logger.LogWarning($"User {requestUserId} has already requested to claim company {companyId}");
+                        return new ApiResponse<bool>(false, "A claim request is already pending for this company.", false);
+                    }
                 }
                 else
                 {
-                    _logger.LogInformation("Successfully retrieved claim request for CompanyId: {CompanyId}, UserId: {RequestUserId}", companyId, requestUserId);
+                    await _context.CompanyClaimRequests.AddAsync(new Domain.Entities.CompanyClaimRequest
+                    {
+                        CompanyId = companyId,
+                        RequestUserId = requestUserId,
+                        Status = ClaimRequestStatus.Pending,
+                        CreatedOn = DateTime.UtcNow
+                    });
                 }
+				await _context.SaveChangesAsync();
+
+				_logger.LogInformation("Successfully created claim request for CompanyId: {CompanyId}, UserId: {RequestUserId}", companyId, requestUserId);
+				return new ApiResponse<bool>(true, "Claim request created successfully.", true);
+			}
+			catch (Exception ex)
+			{
+				_logger.LogError(ex, "Failed to create claim request");
+				throw;
+			}
+		}
+
+		public async Task<IEnumerable<CompanyClaimRequest>> GetPendingClaimRequestsAsync()
+		{
+			_logger.LogInformation("Retrieving all pending claim requests");
+			return await _context.CompanyClaimRequests
+				.AsNoTracking()
+                .Include(c => c.Company)
+				.Include(c => c.User)
+				.Where(c => c.Status == ClaimRequestStatus.Pending)
+				.ToListAsync();
+		}
+
+		public async Task<IEnumerable<CompanyClaimRequest>> GetPendingClaimRequestsAgainstCompanyIdAsync(Guid companyId)
+		{
+			return await _context.CompanyClaimRequests.AsNoTracking()
+				.Include(c => c.Company)
+				.Include(c => c.User)
+				.Where(c => c.CompanyId == companyId && c.Status == ClaimRequestStatus.Pending)
+				.OrderByDescending(c => c.CreatedOn)
+                .ToListAsync();
+		}
+
+		public async Task<ApiResponse<bool>> UpdateClaimStatusAsync(Guid companyId, Guid requestUserId, ClaimRequestStatus status)
+		{
+			_logger.LogInformation("Admin updating claim status for CompanyId: {CompanyId}, UserId: {UserId} to {Status}", companyId, requestUserId, status);
+			try
+			{
+				var targetRequest = await _context.CompanyClaimRequests
+					.FirstOrDefaultAsync(c => c.CompanyId == companyId && c.RequestUserId == requestUserId);
+
+				if (targetRequest == null)
+					return new ApiResponse<bool>(false, "Claim request not found.", false);
+
+				if (status == ClaimRequestStatus.Accepted)
+				{
+					// Approve the selected request
+					targetRequest.Status = ClaimRequestStatus.Accepted;
+
+                    // Create associated user record
+					var associatedUser = new AssociatedUser
+					{
+						UserId = requestUserId,
+						CompanyId = companyId,
+						AssociatedUserType = AssociatedUserType.Admin,
+						CreatedBy = requestUserId,
+						CreatedOn = DateTimeOffset.UtcNow
+					};
+					_context.AssociatedUsers.Add(associatedUser);
+
+                    // Reject all other pending claims for same company
+                    var otherPending = await _context.CompanyClaimRequests
+						.Where(c => c.CompanyId == companyId && c.RequestUserId != requestUserId && c.Status == ClaimRequestStatus.Pending)
+						.ToListAsync();
+
+					foreach (var other in otherPending)
+					{
+						_context.CompanyClaimRequests.Remove(other);
+                    }
+				}
+				else
+				{
+                    _context.CompanyClaimRequests.Remove(targetRequest);
+                }
+
+				await _context.SaveChangesAsync();
+				return new ApiResponse<bool>(true, $"Claim status updated to {status}.", true);
+			}
+			catch (Exception ex)
+			{
+				_logger.LogError(ex, "Failed to update claim status");
+				throw;
+			}
+		}
+
+		public async Task<bool> DeleteClaimRequestAsync(Guid companyId, Guid requestUserId)
+		{
+			var claimRequest = await _context.CompanyClaimRequests
+				.FirstOrDefaultAsync(c => c.CompanyId == companyId && c.RequestUserId == requestUserId);
+
+			if (claimRequest == null)
+				return false;
+
+			_context.CompanyClaimRequests.Remove(claimRequest);
+			await _context.SaveChangesAsync();
+			return true;
+		}
+
+        public async Task<CompanyClaimRequest> GetClaimRequestAsync(Guid companyId, Guid requestUserId)
+        {
+            _logger.LogInformation("Retrieving claim requests");
+            try
+            {
+                var claimRequest = await _context.CompanyClaimRequests.FirstOrDefaultAsync(x => x.RequestUserId == requestUserId && x.CompanyId == companyId);
+
                 return claimRequest;
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, "Failed to retrieve claim request for CompanyId: {CompanyId}, UserId: {RequestUserId}", companyId, requestUserId);
-                throw;
-            }
-        }
-
-        public async Task<IEnumerable<CompanyClaimRequest>> GetPendingClaimRequestsAsync()
-        {
-            _logger.LogInformation("Retrieving all pending claim requests");
-            try
-            {
-                var pendingRequests = await _context.CompanyClaimRequests
-                    .Include(c => c.Company)
-                    .Include(c => c.User)
-                    .Where(c => c.Status == ClaimRequestStatus.Pending)
-                    .ToListAsync();
-
-                _logger.LogInformation("Successfully retrieved {Count} pending claim requests", pendingRequests.Count);
-                return pendingRequests;
-            }
-            catch (Exception ex)
-            {
-                _logger.LogError(ex, "Failed to retrieve pending claim requests");
-                throw;
-            }
-        }
-
-        public async Task<IEnumerable<CompanyClaimRequest>> GetPendingClaimRequestsAgainstCompanyIdAsync(Guid companyId)
-        {
-            _logger.LogInformation("Retrieving all pending claim requests");
-            try
-            {
-                var pendingRequests = await _context.CompanyClaimRequests
-                    .Include(c => c.Company)
-                    .Include(c => c.User)
-                    .Where(c => c.CompanyId == companyId && c.Status == ClaimRequestStatus.Pending)
-                    .ToListAsync();
-
-                _logger.LogInformation("Successfully retrieved {Count} pending claim requests", pendingRequests.Count);
-                return pendingRequests;
-            }
-            catch (Exception ex)
-            {
-                _logger.LogError(ex, "Failed to retrieve pending claim requests");
-                throw;
-            }
-        }
-
-        public async Task<bool> UpdateClaimStatusAsync(Guid companyId, Guid requestUserId, ClaimRequestStatus status)
-        {
-            _logger.LogInformation("Updating claim status for CompanyId: {CompanyId}, UserId: {RequestUserId} to {Status}", companyId, requestUserId, status);
-            try
-            {
-                var claimRequest = await _context.CompanyClaimRequests
-                    .FirstOrDefaultAsync(c => c.CompanyId == companyId && c.RequestUserId == requestUserId);
-
-                if (claimRequest == null)
-                {
-                    _logger.LogWarning("Claim request not found for CompanyId: {CompanyId}, UserId: {RequestUserId}", companyId, requestUserId);
-                    return false;
-                }
-
-                claimRequest.Status = status;
-                await _context.SaveChangesAsync();
-                _logger.LogInformation("Successfully updated claim status for CompanyId: {CompanyId}, UserId: {RequestUserId} to {Status}", companyId, requestUserId, status);
-                return true;
-            }
-            catch (Exception ex)
-            {
-                _logger.LogError(ex, "Failed to update claim status for CompanyId: {CompanyId}, UserId: {RequestUserId}", companyId, requestUserId);
-                throw;
-            }
-        }
-
-        public async Task<bool> DeleteClaimRequestAsync(Guid companyId, Guid requestUserId)
-        {
-            _logger.LogInformation("Deleting claim request for CompanyId: {CompanyId}, UserId: {RequestUserId}", companyId, requestUserId);
-            try
-            {
-                var claimRequest = await _context.CompanyClaimRequests
-                    .FirstOrDefaultAsync(c => c.CompanyId == companyId && c.RequestUserId == requestUserId);
-
-                if (claimRequest == null)
-                {
-                    _logger.LogWarning("Claim request not found for CompanyId: {CompanyId}, UserId: {RequestUserId}", companyId, requestUserId);
-                    return false;
-                }
-
-                _context.CompanyClaimRequests.Remove(claimRequest);
-                await _context.SaveChangesAsync();
-                _logger.LogInformation("Successfully deleted claim request for CompanyId: {CompanyId}, UserId: {RequestUserId}", companyId, requestUserId);
-                return true;
-            }
-            catch (Exception ex)
-            {
-                _logger.LogError(ex, "Failed to delete claim request for CompanyId: {CompanyId}, UserId: {RequestUserId}", companyId, requestUserId);
+                _logger.LogError(ex, "Failed to retrieve claim requests");
                 throw;
             }
         }
     }
+
 
 }

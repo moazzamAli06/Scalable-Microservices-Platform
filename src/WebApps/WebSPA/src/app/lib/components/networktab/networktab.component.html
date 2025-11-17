@@ -1,4 +1,4 @@
-<div class="fixed bottom-0 right-0 z-50 mr-24 hidden w-80 rounded-t-xl bg-white shadow-lg lg:block">
+<div class="fixed bottom-0 right-0 z-50 mr-2 hidden w-80 rounded-t-xl bg-white shadow-lg lg:block">
   <div
     class="relative cursor-pointer rounded-t-xl p-4 pb-0"
     [class]="unreadCount > 0 ? 'bg-accent text-white' : ''"
@@ -45,7 +45,7 @@
     <!-- <app-skeleton-loader type="card" for="chat" class="w-full" [count]="4"></app-skeleton-loader> -->
     <span class="flex items-center justify-center">
       <span
-        class="spinner-border h-5 w-5 animate-spin rounded-full border-2 border-dashed border-[#204c93] border-t-transparent"
+        class="spinner-border h-5 w-5 animate-spin rounded-full border-2 border-dashed border-primary border-t-transparent"
       ></span>
     </span>
     }@else { @if(users.length > 0){
@@ -96,7 +96,7 @@
       } @if(isLoading){
       <p class="flex items-center justify-center text-center">
         <span
-          class="spinner-border h-5 w-5 animate-spin rounded-full border-2 border-dashed border-[#204c93] border-t-transparent"
+          class="spinner-border h-5 w-5 animate-spin rounded-full border-2 border-dashed border-primary border-t-transparent"
         ></span>
       </p>
       }

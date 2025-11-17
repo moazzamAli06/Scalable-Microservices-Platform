@@ -14,6 +14,7 @@ import { CompanyService, ErrorHandlerService } from '@lib/services';
 import { common, storage } from '@lib/utils';
 import { TranslateModule } from '@ngx-translate/core';
 import { DropdownModule } from 'primeng/dropdown';
+import { ApiResponse } from '@lib/interfaces/apiResponse';
 import { debounceTime, distinctUntilChanged, Subject, switchMap, takeUntil } from 'rxjs';
 
 @Component({
@@ -69,8 +70,8 @@ export class ManageComponent implements OnDestroy, OnInit {
   constructor(
     private route: ActivatedRoute,
     private _companyService: CompanyService,
-    private _errorHandler: ErrorHandlerService,
-  ) {}
+    private _notificationService: ErrorHandlerService,
+  ) { }
 
   ngOnInit(): void {
     this.companyId = this.route.snapshot.paramMap.get('id') ?? '';
@@ -101,7 +102,7 @@ export class ManageComponent implements OnDestroy, OnInit {
         error: err => {
           this.isLoading = false;
           this.associatedUsers = [];
-          this._errorHandler.showMessage({ severity: 'error', summary: '', detail: err.message });
+          this._notificationService.showMessage({ severity: 'error', summary: '', detail: err.message });
         },
       });
 
@@ -200,6 +201,53 @@ export class ManageComponent implements OnDestroy, OnInit {
     };
   }
 
+  accept(userId: string): void {
+    this._companyService.acceptJoinRequest(this.companyId, userId)
+      .pipe(takeUntil(this.destroy$))
+      .subscribe({
+        next: () => {
+          this.associatedUsers.map(u => {
+            if (userId === u.userId) {
+              u.associatedUserType = AssociatedUserType.Member;
+            }
+          });
+          this._notificationService.showMessage({
+            severity: 'success',
+            summary: 'Success',
+            detail: 'User joined the company',
+          });
+        },
+        error: err => {
+          this._notificationService.showMessage({
+            severity: 'error',
+            summary: 'Error',
+            detail: 'Failed to join user to the company',
+          });
+        },
+      });
+  }
+
+  reject(userId: string): void {
+    this._companyService.rejectJoinRequest(this.companyId, userId).subscribe({
+      next: (response: ApiResponse<boolean>) => {
+        if (response.data) {
+          this.associatedUsers = this.associatedUsers.filter(u => userId !== u.userId);
+          this._notificationService.showMessage({
+            severity: 'success',
+            summary: 'Success',
+            detail: 'User request removed',
+          });
+        }
+      },
+      error: err => {
+        this._notificationService.showMessage({
+          severity: 'error',
+          summary: 'Error',
+          detail: 'Failed to remove the request',
+        });
+      },
+    });
+  }
   onPageChange(page: number): void {
     this.currentPage = page;
     this.getAssociatedUsers();
@@ -229,12 +277,12 @@ export class ManageComponent implements OnDestroy, OnInit {
     this.searchSubject.next(this.getPayload());
   }
 
-  remove(userId: string): void {
-    console.log('Removing user:', userId);
-    this.associatedUsers = this.associatedUsers.filter(item => item.userId !== userId);
-    this.totalItems--;
-    this.totalPages = Math.ceil(this.totalItems / this.itemsPerPage);
-  }
+  // remove(userId: string): void {
+  //   console.log('Removing user:', userId);
+  //   this.associatedUsers = this.associatedUsers.filter(item => item.userId !== userId);
+  //   this.totalItems--;
+  //   this.totalPages = Math.ceil(this.totalItems / this.itemsPerPage);
+  // }
 
   viewProfile(userId: string): void {
     console.log('Viewing profile for user:', userId);
@@ -283,9 +331,9 @@ export class ManageComponent implements OnDestroy, OnInit {
             }
             return user;
           });
-          this._errorHandler.showMessage({ severity: 'success', summary: '', detail: response.message });
+          this._notificationService.showMessage({ severity: 'success', summary: '', detail: response.message });
         } else {
-          this._errorHandler.showMessage({ severity: 'error', summary: '', detail: response.message });
+          this._notificationService.showMessage({ severity: 'error', summary: '', detail: response.message });
         }
       },
       error: error => {
@@ -300,9 +348,9 @@ export class ManageComponent implements OnDestroy, OnInit {
       next: response => {
         if (response.success) {
           this.associatedUsers = this.associatedUsers.filter((user: AssociatedUser) => user.userId !== userId);
-          this._errorHandler.showMessage({ severity: 'success', summary: '', detail: response.message });
+          this._notificationService.showMessage({ severity: 'success', summary: '', detail: response.message });
         } else {
-          this._errorHandler.showMessage({ severity: 'error', summary: '', detail: response.message });
+          this._notificationService.showMessage({ severity: 'error', summary: '', detail: response.message });
         }
       },
       error: error => {
