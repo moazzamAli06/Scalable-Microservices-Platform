@@ -165,6 +165,6 @@ export class CompanyService {
     return this.http.delete<ApiResponse<boolean>>(`${environment.API_BASE_URL}/us/associatedUser/remove?userId=${userId}&companyId=${companyId}`);
   }
   getCompanyDetails(companyId: string): Observable<ApiResponse<Company>> {
-    return this.http.get<ApiResponse<Company>>(`${environment.API_BASE_URL}/agg/company/${companyId}`);
+    return this.http.get<ApiResponse<Company>>(`${environment.API_BASE_URL}/us/company/${companyId}`);
   }
 }
