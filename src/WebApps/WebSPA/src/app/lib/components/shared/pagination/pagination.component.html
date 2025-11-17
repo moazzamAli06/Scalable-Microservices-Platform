@@ -1,31 +1,51 @@
-<div class="flex items-center justify-center gap-2">
+<div class="flex items-center justify-center gap-3 mt-6">
+  <!-- Previous Button -->
   <button
-    class="h-9 w-9 rounded-md bg-lightAccent text-dark disabled:cursor-not-allowed disabled:opacity-50"
+    class="h-10 w-10 rounded-lg bg-lightAccent text-dark flex items-center justify-center disabled:cursor-not-allowed disabled:opacity-50 transition-all hover:bg-gray-300"
     [disabled]="currentPage === 1"
-    (click)="previousPage()"
+    (click)="onPageChanged(currentPage - 1)"
+    aria-label="Previous page"
   >
-    <span class="text-3xl">&lt;</span>
+    <span class="text-2xl leading-none">&lt;</span>
   </button>
 
+  <!-- Page Numbers -->
   <div class="flex gap-2">
-    <button
-      *ngFor="let page of pages"
-      class="h-9 w-9 rounded-md text-sm"
-      [ngClass]="{
-        'bg-primary text-white': currentPage === page,
-        'bg-lightAccent text-dark': currentPage !== page
-      }"
-      (click)="goToPage(page)"
+    <pagination-controls
+      [maxSize]="7"
+      [directionLinks]="false"
+      [autoHide]="false"
+      [responsive]="true"
+
+      (pageChange)="onPageChanged($event)"
+      class="flex gap-2 items-center"
     >
-      {{ page }}
-    </button>
+      <ng-template pagination-template let-page>
+        <button
+          *ngFor="let p of page"
+          class="min-w-10 h-10 rounded-full text-sm font-medium transition-all duration-200 flex items-center justify-center"
+          [class.bg-primary]="currentPage === p"
+          [class.text-white]="currentPage === p"
+          [class.bg-lightAccent]="currentPage !== p && p !== '...'"
+          [class.text-dark]="currentPage !== p && p !== '...'"
+          [class.hover:bg-gray-300]="currentPage !== p && p !== '...'"
+          [class.cursor-default]="p === '...'"
+          [disabled]="p === '...'"
+          (click)="p !== '...' && onPageChanged(p)"
+        >
+          {{ p }}
+        </button>
+      </ng-template>
+    </pagination-controls>
   </div>
 
+  <!-- Next Button -->
   <button
-    class="h-9 w-9 rounded-md bg-lightAccent text-primary disabled:cursor-not-allowed disabled:opacity-50"
-    [disabled]="currentPage === totalPages"
-    (click)="nextPage()"
+    class="h-10 w-10 rounded-lg bg-lightAccent text-primary flex items-center justify-center disabled:cursor-not-allowed disabled:opacity-50 transition-all hover:bg-gray-300"
+    [disabled]="currentPage * itemsPerPage >= totalItems || totalItems === 0"
+    (click)="onPageChanged(currentPage + 1)"
+    aria-label="Next page"
   >
-    <span class="text-3xl">&gt;</span>
+    <span class="text-2xl leading-none">&gt;</span>
   </button>
 </div>

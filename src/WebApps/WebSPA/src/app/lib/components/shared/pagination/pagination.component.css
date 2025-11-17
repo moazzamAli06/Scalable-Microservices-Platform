@@ -1,0 +1,8 @@
+:host ::ng-deep .ngx-pagination .pagination-previous,
+:host ::ng-deep .ngx-pagination .pagination-next {
+  display: none !important;
+}
+
+:host ::ng-deep .ngx-pagination {
+  padding: 0 !important;
+}

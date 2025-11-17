@@ -1,40 +1,57 @@
 import { CommonModule } from '@angular/common';
-import { Component, EventEmitter, Input, Output } from '@angular/core';
+import {
+  Component,
+  EventEmitter,
+  Input,
+  OnChanges,
+  OnInit,
+  Output,
+  SimpleChanges,
+} from '@angular/core';
+import { NgxPaginationModule } from 'ngx-pagination';
 
 @Component({
   selector: 'app-pagination',
   standalone: true,
-  imports: [CommonModule],
+  imports: [CommonModule, NgxPaginationModule],
   templateUrl: './pagination.component.html',
   styleUrl: './pagination.component.css',
 })
-export class PaginationComponent {
-  @Input() currentPage = 1;
-  @Input() totalPages = 1;
-  @Input() itemsPerPage = 10;
-  @Input() totalItems = 0;
+export class PaginationComponent implements OnInit, OnChanges {
+  // Inputs from parent
+  @Input() currentPage: number = 1;
+  @Input() totalItems: number = 0;
+  @Input() itemsPerPage: number = 10;
+  @Input() totalPages: number = 0;
 
+
+  // Output to notify parent of page change
   @Output() pageChange = new EventEmitter<number>();
 
-  get pages(): number[] {
-    return Array.from({ length: this.totalPages }, (_, i) => i + 1);
+  // Dummy array required by ngx-pagination to calculate pages
+  dummy: any[] = [];
+
+  ngOnInit(): void {
+    this.updateDummyArray();
   }
 
-  previousPage(): void {
-    if (this.currentPage > 1) {
-      this.currentPage--;
+  ngOnChanges(changes: SimpleChanges): void {
+    this.updateDummyArray();
+  }
+
+  private updateDummyArray(): void {
+    // This forces ngx-pagination to calculate correct number of pages
+    this.dummy = this.totalItems > 0 ? Array(this.totalItems) : [];
+
+    // Auto-correct currentPage if it's beyond valid range
+    const totalPages = Math.ceil(this.totalItems / this.itemsPerPage) || 1;
+    if (this.currentPage > totalPages) {
+      this.currentPage = totalPages;
       this.pageChange.emit(this.currentPage);
     }
   }
 
-  nextPage(): void {
-    if (this.currentPage < this.totalPages) {
-      this.currentPage++;
-      this.pageChange.emit(this.currentPage);
-    }
-  }
-
-  goToPage(page: number): void {
+  onPageChanged(page: number): void {
     if (page !== this.currentPage) {
       this.currentPage = page;
       this.pageChange.emit(page);
