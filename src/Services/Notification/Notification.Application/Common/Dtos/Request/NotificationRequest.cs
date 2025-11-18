@@ -24,6 +24,8 @@ namespace Notification.Application.Common.Dtos.Request
         MessageReceived,
         AdvisorAssigned,
         ResourceRecommendation,
-        Recommendation
+        Recommendation,
+        CompanyJoinAccepted,
+        CompanyClaimAccepted
     }
 }

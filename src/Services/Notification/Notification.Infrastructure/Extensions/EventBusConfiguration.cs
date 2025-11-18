@@ -41,6 +41,9 @@ namespace Notification.Infrastructure.Extensions
             services.AddTransient<IdentityUserForgotPasswordIntegrationEventHandler>();
             services.AddTransient<MessageSentIntegrationEventHandler>();
             services.AddTransient<AssignAdvisorIntegrationEventHandler>();
+            services.AddTransient<CompanyJoinRequestCreatedIntegrationEventHandler>();
+            services.AddTransient<CompanyJoinRequestAcceptedIntegrationEventHandler>();
+            services.AddTransient<CompanyClaimRequestAcceptedIntegrationEventHandler>();
             //services.AddTransient<OrderStatusChangedToAwaitingValidationIntegrationEventHandler>();
             //services.AddTransient<OrderStatusChangedToPaidIntegrationEventHandler>();
 

@@ -1,0 +1,31 @@
+using EventBus.Events;
+
+namespace Notification.Infrastructure.IntegrationEvents.Events
+{
+    public record CompanyJoinRequestAcceptedIntegrationEvent : IntegrationEvent
+    {
+        public string CompanyId { get; }
+        public string CompanyName { get; }
+        public string RequestUserId { get; }
+        public string RequestUserName { get; }
+        public string ApprovedByUserId { get; }
+        public string ApprovedByUserName { get; }
+
+        public CompanyJoinRequestAcceptedIntegrationEvent(
+            string companyId,
+            string companyName,
+            string requestUserId,
+            string requestUserName,
+            string approvedByUserId,
+            string approvedByUserName)
+        {
+            CompanyId = companyId;
+            CompanyName = companyName;
+            RequestUserId = requestUserId;
+            RequestUserName = requestUserName;
+            ApprovedByUserId = approvedByUserId;
+            ApprovedByUserName = approvedByUserName;
+        }
+    }
+}
+
