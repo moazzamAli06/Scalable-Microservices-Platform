@@ -221,6 +221,15 @@ namespace UserManagement.Infrastructure.Services
 
                 var response = _mapper.Map<CompanyResponse>(company);
 
+                foreach(var item in response.AssociatedUsers)
+                {
+                    var user = await _context.Users.FirstOrDefaultAsync(c => c.Id == item.UserId);
+                    if(user != null)
+                    {
+                        item.Name = user.Name ?? string.Empty;
+                        item.Email = user.Email ?? string.Empty;
+                    }
+                }
                 foreach (var item in response.CompanyCategories)
                 {
                     item.Title = _context.Categories.FirstOrDefault(c => c.Id == item.CategoryId).Name ?? string.Empty;

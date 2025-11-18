@@ -1,13 +1,14 @@
 import { CommonModule } from '@angular/common';
 import { Component, HostListener, inject, OnDestroy, OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { Router, ActivatedRoute, RouterModule } from '@angular/router';
+import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import { ButtonComponent } from '@lib/components/shared/button/button.component';
 import { CardComponent } from '@lib/components/shared/card/card.component';
 import { CompanyCardComponent } from '@lib/components/shared/company-card/company-card.component';
 import { MemberCardComponent } from '@lib/components/shared/member-card/member-card.component';
 import { SkeletonLoaderComponent } from '@lib/components/shared/skeleton-loader/skeleton-loader.component';
 import { countries } from '@lib/constants';
+import { AssociatedUserType } from '@lib/enums/associated-user-type.enum';
 import { SensitiveProfileFields } from '@lib/enums/fields-visibility.enum';
 import { AssociatedUser, claimStatus, Company, CompanyResponse, Interest, InvitePayload, UserProfile, UserProfileData } from '@lib/interfaces';
 import { ApiResponse } from '@lib/interfaces/apiResponse';
@@ -440,24 +441,35 @@ currentUserProfileLink: string | null = '/settings/account';
   }
 
   private processCompanies(businessCompanies: CompanyResponse | undefined, userId: string): void {
-    if (businessCompanies?.data) {
-      businessCompanies.data.forEach((company: Company) => {
-        company.canEdit = company.associatedUsers?.some(
-          (user: AssociatedUser) => (user.userId === userId && (user.associatedUserType === 1 || user.associatedUserType === 0)) // Admin or Super Admin
-        );
-        // company.associatedUsers = company.associatedUsers?.filter(
-        //   (user: AssociatedUser) => user.userId !== userId
-        // );
-        company.associatedUsers = company.associatedUsers?.filter(
-          (user: AssociatedUser) => user.userId !== userId && user.associatedUserType !== 0 // Exclude Super Admins
-        );
-      });
-      this.userProfileData!.businessCompanies!.data.push(...businessCompanies.data);
-      this.pageNumber = businessCompanies.pageNumber;
-      this.totalRecords = businessCompanies.totalRecords;
-      this.hasMore = this.pageNumber < Math.ceil(this.totalRecords / this.pageSize);
-    }
+  if (businessCompanies?.data) {
+    businessCompanies.data.forEach((company: Company) => {
+      // Determine if current user can edit (Admin or SuperAdmin)
+      company.canEdit = company.associatedUsers?.some(
+        (user: AssociatedUser) =>
+          user.userId === userId &&
+          (user.associatedUserType === AssociatedUserType.Admin ||
+           user.associatedUserType === AssociatedUserType.SuperAdmin)
+      ) ?? false;
+
+      // Filter associatedUsers:
+      // - Always include the current user
+      // - Exclude other SuperAdmins (but keep current user even if SuperAdmin)
+      company.associatedUsers = company.associatedUsers?.filter((user: AssociatedUser) => {
+        const isCurrentUser = user.userId === userId;
+        const isOtherSuperAdmin =
+          user.associatedUserType === AssociatedUserType.SuperAdmin && !isCurrentUser;
+
+        return !isOtherSuperAdmin;
+      }) ?? [];
+    });
+
+    // Append to existing list
+    this.userProfileData!.businessCompanies!.data.push(...businessCompanies.data);
+    this.pageNumber = businessCompanies.pageNumber;
+    this.totalRecords = businessCompanies.totalRecords;
+    this.hasMore = this.pageNumber < Math.ceil(this.totalRecords / this.pageSize);
   }
+}
 
   // Dropdown management methods
   toggleDropdown(id: string, event?: Event): void {

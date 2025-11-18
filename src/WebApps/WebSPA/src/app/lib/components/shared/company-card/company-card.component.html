@@ -9,10 +9,7 @@
           <!-- ==================== FAVORITE BUTTON (Ecosystem Only) ==================== -->
           @if (isEcosystem) {
           <div class="absolute right-[1px] top-[1px] z-10">
-            <button
-              (click)="onFavouriteClick($event)"
-              class="cursor-pointer"
-            >
+            <app-button (click)="onFavouriteClick($event)" class="cursor-pointer">
               <ng-container *ngIf="!company.isFavourite; else favoriteIcon">
                 <svg xmlns="http://www.w3.org/2000/svg" width="18.566" height="15.877" viewBox="0 0 18.566 15.877">
                   <g id="heart" transform="translate(0 -42.151)" fill="none">
@@ -43,14 +40,14 @@
                   </g>
                 </svg>
               </ng-template>
-            </button>
+            </app-button>
           </div>
           }
 
           <!-- ==================== DROPDOWN / LEAVE ==================== -->
-          @if (company.canEdit && !isPublicProfile) {
+          @if(!hideAllActions) { @if (company.canEdit && !isPublicProfile) {
           <div class="dropdown-container relative float-right mb-2 text-sm text-primary">
-            <button (click)="toggleDropdown($event)" class="cursor-pointer">
+            <app-button (click)="toggleDropdown($event)" class="cursor-pointer">
               <svg xmlns="http://www.w3.org/2000/svg" width="6" height="22" viewBox="0 0 6 22">
                 <g transform="translate(-222 -21)">
                   <circle cx="3" cy="3" r="3" transform="translate(222 43) rotate(-90)" fill="#202020" />
@@ -58,8 +55,7 @@
                   <circle cx="3" cy="3" r="3" transform="translate(222 27) rotate(-90)" fill="#202020" />
                 </g>
               </svg>
-            </button>
-
+            </app-button>
             @if (activeDropdown === company.id) {
             <div
               class="absolute right-full top-0 z-20 mr-1 w-48 rounded-md border border-dark bg-white py-2 text-black shadow-lg"
@@ -77,7 +73,7 @@
                 <li>
                   <a
                     (click)="openLeaveConfirmation($event)"
-                    class="text-red-500 text-1sm block w-full cursor-pointer px-4 py-2 text-left hover:bg-grayLight"
+                    class="text-red text-1sm block w-full cursor-pointer px-4 py-2 text-left hover:bg-grayLight"
                   >
                     {{ 'setting.account.leaveCompany' | translate }}
                   </a>
@@ -87,14 +83,24 @@
             }
           </div>
           } @else if (!isPublicProfile) { @if (company.isAssociated) {
-          <a href="#" class="float-right mb-2 text-sm text-red" (click)="openLeaveConfirmation($event)">
+          <a
+            href="#"
+            class="absolute top-[1px] z-10 mb-2 text-sm text-red"
+            [ngClass]="isEcosystem ? 'right-10' : 'right-1'"
+            (click)="openLeaveConfirmation($event)"
+          >
             {{ 'setting.account.leaveCompany' | translate }}
           </a>
           } @if (company.isCompanyAlreadyClaimedByUser && !company.isAssociated) {
-          <a href="#" class="float-right mb-2 text-sm text-red" (click)="openCancelClaimConfirmation($event)">
+          <a
+            href="#"
+            class="absolute top-[1px] z-10 mb-2 text-sm text-red"
+            [ngClass]="isEcosystem ? 'right-10' : 'right-1'"
+            (click)="openCancelClaimConfirmation($event)"
+          >
             {{ 'setting.account.cancelClaimRequest' | translate }}
           </a>
-          } }
+          } } }
 
           <!-- ==================== CONFIRM DIALOGS ==================== -->
           @if (showConfirmDialog) {
@@ -208,13 +214,13 @@
                   </ng-container>
                   } } @if (showCategoriesMore) {
                   <span class="select-none">, </span>
-                  <button
+                  <app-button
                     type="button"
                     class="text-primary underline hover:text-primary/80 focus:outline-none"
                     (click)="expandCategories()"
                   >
                     +{{ categoriesMoreCount }} more
-                  </button>
+                  </app-button>
                   } }
                 </div>
               </div>
@@ -302,13 +308,13 @@
                   </ng-container>
                   } } @if (showIndustriesMore) {
                   <span class="select-none">, </span>
-                  <button
+                  <app-button
                     type="button"
                     class="text-primary underline hover:text-primary/80 focus:outline-none"
                     (click)="expandIndustries()"
                   >
                     +{{ industriesMoreCount }} more
-                  </button>
+                  </app-button>
                   }
                 </div>
                 } @else {
@@ -322,13 +328,13 @@
                   <p class="leading-tight">
                     {{ displayedDescription }}
                     @if (shouldShowReadMore) {
-                    <button
+                    <app-button
                       type="button"
                       class="ml-1 text-sm text-primary underline hover:text-primary/80 focus:outline-none"
                       (click)="expandDescription()"
                     >
                       Read more
-                    </button>
+                    </app-button>
                     }
                   </p>
                   }
@@ -372,12 +378,14 @@
                   {{ 'ecosystem.join' | translate }}
                 </app-button>
                 } @if (company.isCompanyAlreadyClaimedByUser) {
-                <app-button
-                  [class]="'py-1.5 px-4 font-semibold text-sm rounded-md border border-disabledBackground text-borderGray bg-disabledBackground'"
+                <!-- <app-button
+                  [class]="
+                    'py-1.5 px-4 font-semibold text-sm rounded-md border border-disabledBackground text-borderGray bg-disabledBackground'
+                  "
                   [disabled]="true"
                 >
                   {{ 'ecosystem.pendingApproval' | translate }}
-                </app-button>
+                </app-button> -->
                 } }
               </div>
               }
