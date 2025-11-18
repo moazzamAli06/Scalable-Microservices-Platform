@@ -318,7 +318,7 @@ export class EcosystemComponent implements OnInit, OnDestroy {
 
   private joinCompany(companyId: string): void {
     const userId = storage.getUserId();
-    this._companyService.JoinCompany(companyId, userId).subscribe({
+    this._companyService.joinRequestCompany(companyId, userId).subscribe({
       next: () => {
         this.companies = this.companies.map((c) =>
           c.id === companyId ? { ...c, isUserAssociated: true } : c,
@@ -326,14 +326,14 @@ export class EcosystemComponent implements OnInit, OnDestroy {
         this._errorHandler.showMessage({
           severity: 'success',
           summary: 'Success',
-          detail: 'Successfully joined the company',
+          detail: 'Compnay join request submitted',
         });
       },
       error: () => {
         this._errorHandler.showMessage({
           severity: 'error',
           summary: 'Error',
-          detail: 'Failed to join company',
+          detail: 'Failed to submit company join request',
         });
       },
     });

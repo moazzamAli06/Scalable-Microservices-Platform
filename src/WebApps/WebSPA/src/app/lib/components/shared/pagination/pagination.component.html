@@ -7,12 +7,11 @@
   </ul>
 
   <div class="flex gap-2">
-    <pagination-controls 
+    <pagination-controls
       [id]="paginationId"
       [responsive]="true"
       [previousLabel]="'Previous'"
       [nextLabel]="'Next'"
-      [(page)]="currentPage"
       (pageChange)="onPageChange($event)"
     >
     </pagination-controls>
