@@ -1,7 +1,6 @@
 import { CommonModule } from '@angular/common';
 import {
   Component,
-  CUSTOM_ELEMENTS_SCHEMA,
   EventEmitter,
   Input,
   OnChanges,
@@ -9,7 +8,7 @@ import {
   Output,
   SimpleChanges,
 } from '@angular/core';
-import { NgxPaginationModule, PaginationInstance } from 'ngx-pagination';
+import { NgxPaginationModule } from 'ngx-pagination';
 
 @Component({
   selector: 'app-pagination',
@@ -18,7 +17,7 @@ import { NgxPaginationModule, PaginationInstance } from 'ngx-pagination';
   templateUrl: './pagination.component.html',
   styleUrl: './pagination.component.css',
 })
-export class PaginationComponent implements OnInit {
+export class PaginationComponent implements OnInit, OnChanges {
   @Input() currentPage: number = 1;
   @Input() totalItems: number = 0;
   @Input() itemsPerPage: number = 10;
@@ -29,9 +28,25 @@ export class PaginationComponent implements OnInit {
   dummy: any[] = [];
 
   ngOnInit(): void {
+    this.updatePaginationState();
   }
 
+  ngOnChanges(_: SimpleChanges): void {
+    this.updatePaginationState();
+  }
 
+  private updatePaginationState(): void {
+    this.dummy = this.totalItems > 0 ? Array.from({ length: this.totalItems }) : [];
+
+    const maxPage = Math.ceil(this.totalItems / this.itemsPerPage) || 1;
+    if (this.currentPage > maxPage) {
+      this.currentPage = maxPage;
+      this.pageChange.emit(this.currentPage);
+    } else if (this.currentPage < 1) {
+      this.currentPage = 1;
+      this.pageChange.emit(this.currentPage);
+    }
+  }
 
   onPageChange(page: number): void {
     this.currentPage = page;
