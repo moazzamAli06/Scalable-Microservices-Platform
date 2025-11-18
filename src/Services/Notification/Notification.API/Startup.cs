@@ -154,6 +154,9 @@ namespace Notification.API
             eventBus.Subscribe<IdentityUserForgotPasswordIntegrationEvent, IdentityUserForgotPasswordIntegrationEventHandler>();
             eventBus.Subscribe<MessageSentIntegrationEvent, MessageSentIntegrationEventHandler>();
             eventBus.Subscribe<AdvisorAssignedEvent, AssignAdvisorIntegrationEventHandler>();
+            eventBus.Subscribe<CompanyJoinRequestCreatedIntegrationEvent, CompanyJoinRequestCreatedIntegrationEventHandler>();
+            eventBus.Subscribe<CompanyJoinRequestAcceptedIntegrationEvent, CompanyJoinRequestAcceptedIntegrationEventHandler>();
+            eventBus.Subscribe<CompanyClaimRequestAcceptedIntegrationEvent, CompanyClaimRequestAcceptedIntegrationEventHandler>();
         }
     }
 }

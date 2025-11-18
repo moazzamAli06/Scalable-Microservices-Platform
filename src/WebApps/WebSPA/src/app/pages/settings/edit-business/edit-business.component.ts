@@ -143,7 +143,7 @@ export class EditBusinessComponent implements OnInit, OnDestroy, CanDeactivateGu
   ) {
     this.businessForm = this._fb.group({
       name: ['', [Validators.required, Validators.maxLength(200)]],
-      email: ['', [formValidations.strictEmailValidator]],
+      email: ['', [Validators.email, Validators.maxLength(100)]],
       phoneNumber: ['', [Validators.maxLength(13)]],
       cvrNumber: ['', [Validators.required, Validators.maxLength(8), Validators.minLength(8)]],
       address: ['', [Validators.maxLength(200)]],

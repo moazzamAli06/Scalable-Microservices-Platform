@@ -16,7 +16,7 @@ namespace UserManagement.Application.Common.Contracts
         Task<PagedResponse<CompanyClaimRequest>> GetClaimRequestsAsync(int pageNumber, int pageSize);
         Task<IEnumerable<CompanyClaimRequest>> GetPendingClaimRequestsAsync();
         Task<IEnumerable<CompanyClaimRequest>> GetPendingClaimRequestsAgainstCompanyIdAsync(Guid companyId);
-        Task<ApiResponse<bool>> UpdateClaimStatusAsync(Guid companyId, Guid requestUserId, ClaimRequestStatus status);
+        Task<ApiResponse<bool>> UpdateClaimStatusAsync(Guid companyId, Guid requestUserId, ClaimRequestStatus status, Guid actionedByUserId);
         Task<bool> DeleteClaimRequestAsync(Guid companyId, Guid requestUserId);
     }
 }

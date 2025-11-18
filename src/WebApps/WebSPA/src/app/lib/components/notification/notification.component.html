@@ -74,6 +74,7 @@
                       notification.senderName
                     }}</span>
                     <span class="block">{{ notification.title }}</span>
+                    <span class="text-sm" *ngIf="notification.details">{{ notification.details }}</span>
                   </a>
                 </p>
               </div>

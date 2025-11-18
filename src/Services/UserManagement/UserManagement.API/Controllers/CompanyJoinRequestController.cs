@@ -1,5 +1,6 @@
 ﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using System.Security.Claims;
 using UserManagement.Application.Common.Contracts;
 using UserManagement.Application.Common.Models.Request.CompanyJoinRequest;
 using UserManagement.Domain.Entities;
@@ -95,7 +96,17 @@ namespace UserManagement.API.Controllers
             _logger.LogInformation("Updating Join status for CompanyId: {CompanyId}, UserId: {RequestUserId} to {Status}", companyId, requestUserId, status.Status);
             try
             {
-                var updated = await _JoinRequestService.UpdateJoinStatusAsync(companyId, requestUserId, status.Status);
+                var userIdClaim = User.Claims.FirstOrDefault(x => x.Type == ClaimTypes.NameIdentifier);
+                if (userIdClaim == null)
+                {
+                    return Unauthorized("User context is missing identifier.");
+                }
+
+                var updated = await _JoinRequestService.UpdateJoinStatusAsync(
+                    companyId,
+                    requestUserId,
+                    status.Status,
+                    Guid.Parse(userIdClaim.Value));
                 if (!updated.Success)
                 {
                     _logger.LogWarning("Join request not found for CompanyId: {CompanyId}, UserId: {RequestUserId}", companyId, requestUserId);

@@ -1,7 +1,7 @@
 import { CommonModule } from '@angular/common';
 import { Component, HostListener, OnDestroy, OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { ActivatedRoute, RouterModule } from '@angular/router';
+import { Router, ActivatedRoute, RouterModule } from '@angular/router';
 import { ButtonComponent } from '@lib/components/shared/button/button.component';
 import { CardComponent } from '@lib/components/shared/card/card.component';
 import { PaginationComponent } from '@lib/components/shared/pagination/pagination.component';
@@ -17,6 +17,8 @@ import { DropdownModule } from 'primeng/dropdown';
 import { ApiResponse } from '@lib/interfaces/apiResponse';
 import { debounceTime, distinctUntilChanged, Subject, switchMap, takeUntil } from 'rxjs';
 
+import { ConfirmDialogComponent } from '@lib/components/shared/confirm-dialog/confirm-dialog.component';
+
 @Component({
   selector: 'app-user',
   standalone: true,
@@ -31,6 +33,7 @@ import { debounceTime, distinctUntilChanged, Subject, switchMap, takeUntil } fro
     DropdownModule,
     SkeletonLoaderComponent,
     AssociatedUserTypePipe,
+    ConfirmDialogComponent
   ],
   templateUrl: './manage.component.html',
   styleUrl: './manage.component.css',
@@ -44,7 +47,10 @@ export class ManageComponent implements OnDestroy, OnInit {
   accordionOpen = true;
   selectedRole: string | null = null;
   companyId!: string;
+  userIdToLeave :string | null = null;
   isLoading = true;
+  showConfirmDialog = false;
+  showTransferAdminshipConfirmDialog = false;
   searchType = SearchType;
   AssociatedUserType = AssociatedUserType;
   selectedUserType: AssociatedUserType = AssociatedUserType.All;
@@ -68,6 +74,7 @@ export class ManageComponent implements OnDestroy, OnInit {
   private searchSubject = new Subject<ManageCompanyAssociatedUserFilter>();
 
   constructor(
+    private router: Router,
     private route: ActivatedRoute,
     private _companyService: CompanyService,
     private _notificationService: ErrorHandlerService,
@@ -276,7 +283,7 @@ export class ManageComponent implements OnDestroy, OnInit {
     this.search = input;
     this.searchSubject.next(this.getPayload());
   }
-
+  
   // remove(userId: string): void {
   //   console.log('Removing user:', userId);
   //   this.associatedUsers = this.associatedUsers.filter(item => item.userId !== userId);
@@ -358,7 +365,56 @@ export class ManageComponent implements OnDestroy, OnInit {
       },
     });
   }
+  openLeaveConfirmation(event: Event, userId: string) {
+    event.preventDefault();
+    this.showConfirmDialog = true;
 
+    const currentUserId = storage.getUserId();
+    const companyId = this.companyId;
+
+    if (this.associatedUsers) {
+      // Count admins and check if current user is one
+      const admins = this.associatedUsers.filter(u => u.associatedUserType === 1);
+      const isCurrentUserAdmin = admins.some(u => u.userId === currentUserId);
+      // Count non-admins
+      const nonAdmins = this.associatedUsers.filter(u => u.associatedUserType !== 1);
+
+      if (
+        isCurrentUserAdmin &&                 // User is admin
+        admins.length === 1 &&                 // Only one admin in company
+        nonAdmins.length > 0                   // There are other members (non-admin)
+      ) {
+        this.userIdToLeave = userId;
+        this.showTransferAdminshipConfirmDialog = true;
+        return;
+      }
+    }
+    // Default behavior, just show leave confirmation
+    this.userIdToLeave = userId;
+    this.showConfirmDialog = true;
+  }
+  // === DIALOG HANDLERS ===
+  handleLeaveConfirm() {
+    if (this.userIdToLeave) {
+      this.RemoveUserAssociation(this.userIdToLeave);
+    }
+    if(this.userIdToLeave === storage.getUserId()){
+      this.router.navigate(['settings/account']);
+    }
+    this.closeDialogs();
+  }
+  handleTransferAdminshipConfirm(){
+    this.closeDialogs();
+  }
+  handleDialogCancel() {
+    this.closeDialogs();
+    this.showTransferAdminshipConfirmDialog = false;
+    this.userIdToLeave = null;
+  }
+  private closeDialogs() {
+    this.showConfirmDialog = false;
+    this.activeDropdown = null;
+  }
   ngOnDestroy(): void {
     this.destroy$.next();
     this.destroy$.complete();

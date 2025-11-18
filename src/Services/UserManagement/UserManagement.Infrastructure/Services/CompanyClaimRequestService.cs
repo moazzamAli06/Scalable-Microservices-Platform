@@ -1,8 +1,6 @@
-﻿using Amazon.Runtime.Internal.Util;
-using AutoMapper;
+﻿using AutoMapper;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
-using Polly.Caching;
 using Promentum.Shared.Common.Exceptions;
 using System;
 using System.Collections.Generic;
@@ -13,6 +11,8 @@ using UserManagement.Application.Common;
 using UserManagement.Application.Common.Contracts;
 using UserManagement.Application.Common.Models.AssociatedUser;
 using UserManagement.Domain.Entities;
+using UserManagement.Infrastructure.IntegrationEvents;
+using UserManagement.Infrastructure.IntegrationEvents.Events;
 using UserManagement.Persistence;
 
 namespace UserManagement.Infrastructure.Services
@@ -22,12 +22,18 @@ namespace UserManagement.Infrastructure.Services
 		private readonly UserManagementDbContext _context;
 		private readonly IMapper _mapper;
 		private readonly ILogger<CompanyClaimRequestService> _logger;
+        private readonly IUserManagementIntegrationEventService _userManagementIntegrationEventService;
 
-		public CompanyClaimRequestService(UserManagementDbContext context, IMapper mapper, ILogger<CompanyClaimRequestService> logger)
+		public CompanyClaimRequestService(
+            UserManagementDbContext context,
+            IMapper mapper,
+            ILogger<CompanyClaimRequestService> logger,
+            IUserManagementIntegrationEventService userManagementIntegrationEventService)
 		{
 			_context = context;
 			_mapper = mapper;
 			_logger = logger;
+            _userManagementIntegrationEventService = userManagementIntegrationEventService;
 		}
 
 		public async Task<PagedResponse<CompanyClaimRequest>> GetClaimRequestsAsync(int pageNumber, int pageSize)
@@ -61,13 +67,13 @@ namespace UserManagement.Infrastructure.Services
 			try
 			{
 				// Check if company is already claimed (approved)
-				bool alreadyClaimed = await _context.CompanyClaimRequests
-					.AnyAsync(c => c.CompanyId == companyId && c.Status == ClaimRequestStatus.Accepted);
+				//bool alreadyClaimed = await _context.CompanyClaimRequests
+				//	.AnyAsync(c => c.CompanyId == companyId && c.Status == ClaimRequestStatus.Accepted);
 
-				if (alreadyClaimed)
-				{
-					return new ApiResponse<bool>(false, "Company is already claimed by another user.", false);
-				}
+				//if (alreadyClaimed)
+				//{
+				//	return new ApiResponse<bool>(false, "Company is already claimed by another user.", false);
+				//}
 
                 // Check if a pending claim already exists
                 var existingClaim = await _context.CompanyClaimRequests
@@ -128,7 +134,7 @@ namespace UserManagement.Infrastructure.Services
                 .ToListAsync();
 		}
 
-		public async Task<ApiResponse<bool>> UpdateClaimStatusAsync(Guid companyId, Guid requestUserId, ClaimRequestStatus status)
+		public async Task<ApiResponse<bool>> UpdateClaimStatusAsync(Guid companyId, Guid requestUserId, ClaimRequestStatus status, Guid actionedByUserId)
 		{
 			_logger.LogInformation("Admin updating claim status for CompanyId: {CompanyId}, UserId: {UserId} to {Status}", companyId, requestUserId, status);
 			try
@@ -139,23 +145,20 @@ namespace UserManagement.Infrastructure.Services
 				if (targetRequest == null)
 					return new ApiResponse<bool>(false, "Claim request not found.", false);
 
-				if (status == ClaimRequestStatus.Accepted)
+                if (status == ClaimRequestStatus.Accepted)
 				{
-					// Approve the selected request
 					targetRequest.Status = ClaimRequestStatus.Accepted;
 
-                    // Create associated user record
 					var associatedUser = new AssociatedUser
 					{
 						UserId = requestUserId,
 						CompanyId = companyId,
 						AssociatedUserType = AssociatedUserType.Admin,
-						CreatedBy = requestUserId,
+						CreatedBy = actionedByUserId,
 						CreatedOn = DateTimeOffset.UtcNow
 					};
 					_context.AssociatedUsers.Add(associatedUser);
 
-                    // Reject all other pending claims for same company
                     var otherPending = await _context.CompanyClaimRequests
 						.Where(c => c.CompanyId == companyId && c.RequestUserId != requestUserId && c.Status == ClaimRequestStatus.Pending)
 						.ToListAsync();
@@ -164,13 +167,28 @@ namespace UserManagement.Infrastructure.Services
 					{
 						_context.CompanyClaimRequests.Remove(other);
                     }
-				}
+
+                    var company = await _context.Companies.AsNoTracking().FirstOrDefaultAsync(c => c.Id == companyId);
+                    var requestUser = await _context.Users.AsNoTracking().FirstOrDefaultAsync(u => u.Id == requestUserId);
+                    var approver = await _context.Users.AsNoTracking().FirstOrDefaultAsync(u => u.Id == actionedByUserId);
+
+                    var @event = new CompanyClaimRequestAcceptedIntegrationEvent(
+                        companyId.ToString(),
+                        company?.Name ?? string.Empty,
+                        requestUserId.ToString(),
+                        requestUser?.Name ?? string.Empty,
+                        actionedByUserId.ToString(),
+                        approver?.Name ?? string.Empty);
+
+                    await _userManagementIntegrationEventService.SaveEventAndIdentityContextChangesAsync(@event);
+                    await _userManagementIntegrationEventService.PublishThroughEventBusAsync(@event);
+                }
 				else
 				{
                     _context.CompanyClaimRequests.Remove(targetRequest);
+                    await _context.SaveChangesAsync();
                 }
 
-				await _context.SaveChangesAsync();
 				return new ApiResponse<bool>(true, $"Claim status updated to {status}.", true);
 			}
 			catch (Exception ex)

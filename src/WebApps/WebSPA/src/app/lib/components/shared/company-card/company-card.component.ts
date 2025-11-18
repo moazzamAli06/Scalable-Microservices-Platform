@@ -3,6 +3,7 @@ import { Component, EventEmitter, HostListener, Input, Output } from '@angular/c
 import { Router, RouterModule } from '@angular/router';
 import { ButtonComponent } from '@lib/components/shared/button/button.component';
 import { Company } from '@lib/interfaces';
+import { storage } from '@lib/utils';
 import {
   InvestmentPreferencePipe,
   InvestmentSizePipe,
@@ -10,7 +11,7 @@ import {
 } from '@lib/pipes/associated-user-type.pipe';
 import { TranslateModule } from '@ngx-translate/core';
 import { CardComponent } from '../card/card.component';
-import { ConfirmDialogComponent } from '../confirm-dialog/confirm-dialog.component';
+import { ConfirmDialogComponent } from '@lib/components/shared/confirm-dialog/confirm-dialog.component';
 
 @Component({
   selector: 'app-company-card',
@@ -49,6 +50,8 @@ export class CompanyCardComponent {
   activeDropdown: string | null = null;
   showConfirmDialog = false;
   showDeclineClaimConfirmDialog = false;
+  companyIdToLeave: string | null = null;
+  showTransferAdminshipConfirmDialog = false;
 
   isCategoriesExpanded = false;
   isIndustriesExpanded = false;
@@ -126,6 +129,31 @@ export class CompanyCardComponent {
   openLeaveConfirmation(event: Event) {
     event.preventDefault();
     this.showConfirmDialog = true;
+
+    const currentUserId = storage.getUserId();
+    const businessCompany = this.company;;
+    const companyId = businessCompany.id;
+
+    if (businessCompany && businessCompany.associatedUsers) {
+      // Count admins and check if current user is one
+      const admins = businessCompany.associatedUsers.filter(u => u.associatedUserType === 1);
+      const isCurrentUserAdmin = admins.some(u => u.userId === currentUserId);
+      // Count non-admins
+      const nonAdmins = businessCompany.associatedUsers.filter(u => u.associatedUserType !== 1);
+
+      if (
+        businessCompany.isAdmin &&                 // User is admin
+        admins.length === 1 &&                 // Only one admin in company
+        nonAdmins.length > 0                   // There are other members (non-admin)
+      ) {
+        this.companyIdToLeave = companyId;
+        this.showTransferAdminshipConfirmDialog = true;
+        return;
+      }
+    }
+    // Default behavior, just show leave confirmation
+    this.companyIdToLeave = companyId;
+    this.showConfirmDialog = true;
   }
 
   openCancelClaimConfirmation(event: Event) {
@@ -165,6 +193,8 @@ export class CompanyCardComponent {
 
   handleDialogCancel() {
     this.closeDialogs();
+    this.showTransferAdminshipConfirmDialog = false;
+    this.companyIdToLeave = null;
   }
 
   private closeDialogs() {
@@ -198,5 +228,9 @@ export class CompanyCardComponent {
         this.activeDropdown = null;
       }
     }, 150);
+  }
+
+  handleTransferAdminshipConfirm(): void {
+    this.router.navigate(['/settings/account/manage/'.concat(this.companyIdToLeave || '')]);
   }
 }
