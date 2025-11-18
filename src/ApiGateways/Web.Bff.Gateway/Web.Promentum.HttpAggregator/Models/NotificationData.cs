@@ -31,7 +31,11 @@ namespace Web.Promentum.HttpAggregator.Models
         InviteAccepted,
         MessageReceived,
         AdvisorAssigned,
+        AdvisorRevoked,
         ResourceRecommendation,
-        Recommendation
+        Recommendation,
+        CompanyJoinRequested,
+        CompanyJoinAccepted,
+        CompanyClaimAccepted
     }
 }

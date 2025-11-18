@@ -199,7 +199,7 @@
 
                       <!-- Remove from Company Option -->
                       <li>
-                        <a (click)="RemoveUserAssociation(item.userId);"
+                        <a (click)="openLeaveConfirmation($event, item.userId);"
                           class="text-red-500 block w-full cursor-pointer px-4 py-2 text-left text-sm transition-colors duration-150 hover:bg-grayLight">
                           {{ 'setting.account.manage.remove' | translate }}
                         </a>
@@ -267,3 +267,20 @@
     </div>
   </div>
 </div>
+
+
+<!-- ==================== CONFIRM DIALOGS ==================== -->
+          @if (showConfirmDialog) {
+          <app-confirm-dialog [title]="'setting.account.leaveCompanyConfirmTitle' | translate"
+                              [message]="'setting.account.leaveCompanyConfirm' | translate"
+                              [isVisible]="showConfirmDialog"
+                              (onConfirm)="handleLeaveConfirm()"
+                              (onCancel)="handleDialogCancel()"></app-confirm-dialog>
+          <!-- Confirm Transfer Ownership Dialog -->
+          <app-confirm-dialog *ngIf="showTransferAdminshipConfirmDialog"
+                              [title]="'setting.account.transferAdminshipTitle' | translate"
+                              [message]="'setting.account.transferAdminshipConfirm' | translate"
+                              [confirmButtonText]="'setting.account.transferAdminshipConfirmBtn' | translate"
+                              [isVisible]="showTransferAdminshipConfirmDialog"
+                              (onConfirm)="handleTransferAdminshipConfirm()" (onCancel)="handleDialogCancel()"></app-confirm-dialog>
+          }

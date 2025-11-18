@@ -313,35 +313,6 @@ currentUserProfileLink: string | null = '/settings/account';
     this._messagingService.setActiveUser(user);
   }
 
-  openLeaveConfirmation(event: Event, companyId: string): void {
-    event.preventDefault();
-    const currentUserId = storage.getUserId();
-    const businessCompany = (this.userProfileData?.businessCompanies?.data || []).find(
-      company => company.id === companyId,
-    );
-
-    if (businessCompany && businessCompany.associatedUsers) {
-      // Count admins and check if current user is one
-      const admins = businessCompany.associatedUsers.filter(u => u.associatedUserType === 1);
-      const isCurrentUserAdmin = admins.some(u => u.userId === currentUserId);
-      // Count non-admins
-      const nonAdmins = businessCompany.associatedUsers.filter(u => u.associatedUserType !== 1);
-
-      if (
-        businessCompany.isAdmin &&                 // User is admin
-        admins.length === 0 &&                 // Only one admin in company
-        nonAdmins.length > 0                   // There are other members (non-admin)
-      ) {
-        this.companyIdToLeave = companyId;
-        this.showTransferAdminshipConfirmDialog = true;
-        return;
-      }
-    }
-
-    // Default behavior, just show leave confirmation
-    this.companyIdToLeave = companyId;
-    this.showConfirmDialog = true;
-  }
   cancelClaimRequestConfirmation(event: Event, companyId: string): void {
     event.preventDefault();
     this.companyIdToLeave = companyId;

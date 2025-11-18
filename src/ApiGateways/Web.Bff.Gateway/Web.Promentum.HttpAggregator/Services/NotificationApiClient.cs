@@ -45,7 +45,8 @@ namespace Web.Promentum.HttpAggregator.Services
 
                 var notificationTasks = notificationList.Data.Select(async item =>
                 {
-                    if(item.Type == NotificationType.InviteToConnect || item.Type == NotificationType.MessageReceived || item.Type == NotificationType.InviteAccepted)
+                    if (item.Type == NotificationType.InviteToConnect || item.Type == NotificationType.MessageReceived || item.Type == NotificationType.InviteAccepted ||
+                    item.Type == NotificationType.InviteToConnect || item.Type == NotificationType.InviteAccepted || item.Type == NotificationType.CompanyJoinAccepted || item.Type == NotificationType.CompanyClaimAccepted || item.Type == NotificationType.CompanyJoinRequested)
                     {
                         var user = await _redisCache.GetUserAsync(item.SenderId);
 

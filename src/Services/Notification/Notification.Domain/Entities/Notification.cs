@@ -33,6 +33,9 @@ namespace Notification.Domain.Entities
         AdvisorAssigned,
         AdvisorRevoked,
         ResourceRecommendation,
-        Recommendation
+        Recommendation,
+        CompanyJoinRequested,
+        CompanyJoinAccepted,
+        CompanyClaimAccepted
     }
 }

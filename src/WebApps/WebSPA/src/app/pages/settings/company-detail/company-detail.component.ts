@@ -87,9 +87,10 @@ export class CompanyDetailComponent implements OnInit, OnDestroy {
     ) ?? false;
 
     // Remove current user from member list (member-card handles display)
-    company.associatedUsers = company.associatedUsers?.filter(
-      (u) => u.userId !== currentUserId
-    ) ?? [];
+    // company.associatedUsers = company.associatedUsers?.filter(
+    //   (u) => u.userId !== currentUserId
+    // ) ?? [];
+    company.associatedUsers = company.associatedUsers ?? [];
     return company;
   }
 

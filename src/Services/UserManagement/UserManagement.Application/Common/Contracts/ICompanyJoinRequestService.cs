@@ -16,7 +16,7 @@ namespace UserManagement.Application.Common.Contracts
         Task<PagedResponse<CompanyJoinRequest>> GetJoinRequestsAsync(int pageNumber, int pageSize);
         Task<IEnumerable<CompanyJoinRequest>> GetPendingJoinRequestsAsync();
         Task<IEnumerable<CompanyJoinRequest>> GetPendingJoinRequestsAgainstCompanyIdAsync(Guid companyId);
-        Task<ApiResponse<bool>> UpdateJoinStatusAsync(Guid companyId, Guid requestUserId, JoinRequestStatus status);
+        Task<ApiResponse<bool>> UpdateJoinStatusAsync(Guid companyId, Guid requestUserId, JoinRequestStatus status, Guid actionedByUserId);
         Task<bool> DeleteJoinRequestAsync(Guid companyId, Guid requestUserId);
     }
 }

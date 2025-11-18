@@ -139,7 +139,17 @@ namespace UserManagement.API.Controllers
             _logger.LogInformation("Updating claim status for CompanyId: {CompanyId}, UserId: {RequestUserId} to {Status}", companyId, requestUserId, status.Status);
             try
             {
-                var updated = await _claimRequestService.UpdateClaimStatusAsync(companyId, requestUserId, status.Status);
+                var userIdClaim = User.Claims.FirstOrDefault(x => x.Type == ClaimTypes.NameIdentifier);
+                if (userIdClaim == null)
+                {
+                    return Unauthorized("User context is missing identifier.");
+                }
+
+                var updated = await _claimRequestService.UpdateClaimStatusAsync(
+                    companyId,
+                    requestUserId,
+                    status.Status,
+                    Guid.Parse(userIdClaim.Value));
                 if (!updated.Success)
                 {
                     _logger.LogWarning("Claim request not found for CompanyId: {CompanyId}, UserId: {RequestUserId}", companyId, requestUserId);
