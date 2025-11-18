@@ -19,6 +19,9 @@
     font-weight: 500;
     transition: background 0.2s;
   }
+  :host ::ng-deep .ngx-pagination a:hover {
+    background: transparent;
+  }
   
   :host ::ng-deep .ngx-pagination li.current span {
     background-color: rgb(1 79 152 / var(--tw-bg-opacity, 1));
