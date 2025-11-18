@@ -85,7 +85,7 @@
           } @else if (!isPublicProfile) { @if (company.isAssociated) {
           <a
             href="#"
-            class="absolute top-[1px] mb-2 text-sm text-red"
+            class="absolute top-[1px] z-10 mb-2 text-sm text-red"
             [ngClass]="isEcosystem ? 'right-10' : 'right-1'"
             (click)="openLeaveConfirmation($event)"
           >
@@ -94,7 +94,7 @@
           } @if (company.isCompanyAlreadyClaimedByUser && !company.isAssociated) {
           <a
             href="#"
-            class="absolute top-[1px] mb-2 text-sm text-red"
+            class="absolute top-[1px] z-10 mb-2 text-sm text-red"
             [ngClass]="isEcosystem ? 'right-10' : 'right-1'"
             (click)="openCancelClaimConfirmation($event)"
           >
