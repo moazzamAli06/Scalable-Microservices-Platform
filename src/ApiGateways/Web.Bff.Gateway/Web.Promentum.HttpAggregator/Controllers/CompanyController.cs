@@ -40,7 +40,7 @@ namespace Web.Promentum.HttpAggregator.Controllers
 		//	return Ok(result);
 		//}
         [HttpGet("claims")]
-        public async Task<IActionResult> GetCompanyClaims(int pageNumber = 1, int pageSize = 20)
+        public async Task<IActionResult> GetCompanyClaims(int pageNumber = 1, int pageSize = 20, CancellationToken ct = default)
         {
             // 2. Check user role and set OwnerId
             var userRole = User.Claims.FirstOrDefault(x => x.Type == ClaimTypes.Role)?.Value;
@@ -52,7 +52,7 @@ namespace Web.Promentum.HttpAggregator.Controllers
                 return BadRequest("unauthorized");
             }
 
-            var result = await _claimApiClient.GetPendingCompanyClaimsAsync(pageNumber, pageSize);
+            var result = await _claimApiClient.GetPendingCompanyClaimsAsync(pageNumber, pageSize, ct);
             return Ok(result);
         }
     }
