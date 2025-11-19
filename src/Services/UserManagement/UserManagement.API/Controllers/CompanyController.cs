@@ -168,6 +168,40 @@ namespace UserManagement.API.Controllers
             }
         }
 
+        // ──────────────────────────────────────────────────────────────
+        // 2. NEW: Batch get companies by IDs (THE MOST IMPORTANT ONE)
+        // ──────────────────────────────────────────────────────────────
+        [HttpGet("batch")]
+        public async Task<ActionResult> GetCompaniesBatch(
+            [FromQuery] Guid[] ids,
+            CancellationToken ct = default)
+        {
+            if (ids == null || ids.Length == 0 || ids.Length > 500)
+                return BadRequest("Provide 1–500 company IDs");
+
+            var distinctIds = ids.Distinct().ToArray();
+            var userIdClaim = User.Claims.FirstOrDefault(x => x.Type == ClaimTypes.NameIdentifier);
+            if (userIdClaim == null || !Guid.TryParse(userIdClaim.Value, out var userId))
+            {
+                _logger.LogWarning("API call: GetCompany failed - User ID not found in claims");
+                return Unauthorized("User ID not found");
+            }
+
+            if (userId == Guid.Empty)
+                return Unauthorized("Invalid user authentication");
+
+            _logger.LogInformation("GetCompaniesBatch called with {Count} IDs by UserId: {UserId}", distinctIds.Length, userId);
+
+            var results = await _companyService.GetCompaniesByIdsBatchAsync(distinctIds, userId, ct);
+
+            // Convert to string-keyed dictionary as expected by frontend
+            var response = results.ToDictionary(
+                kvp => kvp.Key.ToString(),
+                kvp => kvp.Value
+            );
+
+            return Ok(response);
+        }
         //[HttpGet("{id:guid}/userId/{userId:guid}")]
         //public async Task<IActionResult> GetCompany(Guid id, Guid userId)
         //{

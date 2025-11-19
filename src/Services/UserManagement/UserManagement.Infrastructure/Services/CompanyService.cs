@@ -217,14 +217,14 @@ namespace UserManagement.Infrastructure.Services
                     _logger.LogWarning($"Company with ID {id} not found");
                     throw new ApiException(ResponseMessages.ErrorCompanyNotFound, 404);
                 }
-               
+
 
                 var response = _mapper.Map<CompanyResponse>(company);
 
-                foreach(var item in response.AssociatedUsers)
+                foreach (var item in response.AssociatedUsers)
                 {
                     var user = await _context.Users.FirstOrDefaultAsync(c => c.Id == item.UserId);
-                    if(user != null)
+                    if (user != null)
                     {
                         item.Name = user.Name ?? string.Empty;
                         item.Email = user.Email ?? string.Empty;
@@ -250,6 +250,139 @@ namespace UserManagement.Infrastructure.Services
             {
                 _logger.LogError($"Error occurred while getting company with ID {id}: {ex.Message}");
                 throw new ApiException(ResponseMessages.ErrorGetCompany, 500);
+            }
+        }
+
+        public async Task<Dictionary<Guid, ApiResponse<CompanyResponse>>> GetCompaniesByIdsBatchAsync(
+    Guid[] companyIds,
+    Guid requestingUserId,
+    CancellationToken ct = default)
+        {
+            if (companyIds == null || companyIds.Length == 0)
+                return new Dictionary<Guid, ApiResponse<CompanyResponse>>();
+
+            var distinctIds = companyIds.Distinct().ToArray();
+
+            try
+            {
+                _logger.LogInformation("Batch fetching {Count} companies for user {UserId}", distinctIds.Length, requestingUserId);
+
+                // 1. Single query: Get all companies + related data in ONE go
+                var companies = await _context.Companies
+                    .AsNoTracking()
+                    .Include(c => c.CompanyIndustries).ThenInclude(ci => ci.CompanyServices)
+                    .Include(c => c.AssociatedUsers.Where(au =>
+                        au.AssociatedUserType != AssociatedUserType.SuperAdmin &&
+                        !au.IsDeleted))
+                    .Include(c => c.CompanyCategories)
+                    .Include(c => c.ClaimRequests)
+                    .Where(c => distinctIds.Contains(c.Id) &&
+                               c.AssociatedUsers.Any(au => !au.IsDeleted))
+                    .ToListAsync(ct);
+
+                // 2. Extract all foreign keys we need to resolve names
+                var userIds = companies
+                    .SelectMany(c => c.AssociatedUsers)
+                    .Select(au => au.UserId)
+                    .Distinct()
+                    .ToList();
+
+                var categoryIds = companies
+                    .SelectMany(c => c.CompanyCategories)
+                    .Select(cc => cc.CategoryId)
+                    .Distinct()
+                    .ToList();
+
+                var industryIds = companies
+                    .SelectMany(c => c.CompanyIndustries)
+                    .Select(ci => ci.IndustryId)
+                    .Distinct()
+                    .ToList();
+
+                // 3. Batch load lookup tables (3 fast queries max)
+                var usersTask = _context.Users
+                    .Where(u => userIds.Contains(u.Id))
+                    .Select(u => new { u.Id, u.Name, u.Email })
+                    .ToDictionaryAsync(u => u.Id, ct);
+
+                var categoriesTask = _context.Categories
+                    .Where(cat => categoryIds.Contains(cat.Id))
+                    .Select(cat => new { cat.Id, cat.Name })
+                    .ToDictionaryAsync(cat => cat.Id, ct);
+
+                var industriesTask = _context.Industry
+                    .Where(i => industryIds.Contains(i.Id))
+                    .Select(i => new { i.Id, i.Title })
+                    .ToDictionaryAsync(i => i.Id, ct);
+
+                await Task.WhenAll(usersTask, categoriesTask, industriesTask);
+
+                var usersMap = await usersTask;
+                var categoriesMap = await categoriesTask;
+                var industriesMap = await industriesTask;
+
+                // 4. Map everything in memory (super fast)
+                var result = new Dictionary<Guid, ApiResponse<CompanyResponse>>();
+
+                foreach (var company in companies)
+                {
+                    var response = _mapper.Map<CompanyResponse>(company);
+
+                    // Enrich AssociatedUsers
+                    foreach (var au in response.AssociatedUsers)
+                    {
+                        if (usersMap.TryGetValue(au.UserId, out var user))
+                        {
+                            au.Name = user.Name ?? string.Empty;
+                            au.Email = user.Email ?? string.Empty;
+                        }
+                    }
+
+                    // Enrich Categories
+                    foreach (var cc in response.CompanyCategories)
+                    {
+                        if (categoriesMap.TryGetValue(cc.CategoryId, out var cat))
+                            cc.Title = cat.Name ?? string.Empty;
+                    }
+
+                    // Enrich Industries
+                    foreach (var ci in response.CompanyIndustries)
+                    {
+                        if (industriesMap.TryGetValue(ci.IndustryId, out var ind))
+                            ci.Title = ind.Title ?? string.Empty;
+                    }
+
+                    SetCompanyStatusProperties(response, company, requestingUserId);
+
+                    // Exactly same style as your original method
+                    result[company.Id] = new ApiResponse<CompanyResponse>(
+                        true,
+                        ResponseMessages.CompanyGetSuccessfully,
+                        response);
+                }
+
+                // Add missing companies (not found)
+                foreach (var id in distinctIds.Except(companies.Select(c => c.Id)))
+                {
+                    result[id] = new ApiResponse<CompanyResponse>(
+                        false,
+                        ResponseMessages.ErrorCompanyNotFound,
+                        null);
+                }
+
+                return result;
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error in GetCompaniesByIdsBatchAsync");
+
+                // Return error for all requested IDs
+                return distinctIds.ToDictionary(
+                    id => id,
+                    id => new ApiResponse<CompanyResponse>(
+                        false,
+                        "An error occurred while processing batch request",
+                        null));
             }
         }
         public async Task<ApiResponse<CompanyResponse>> GetCompanyByCvrNumberAsync(string cvrNumber, Guid userId)
@@ -318,7 +451,7 @@ namespace UserManagement.Infrastructure.Services
                     .Include(x => x.JoinRequests)
                     .Include(x => x.AssociatedUsers)
                     .Include(x => x.CompanyCategories)
-                    .Where(x => x.AssociatedUsers.Any(u => u.UserId == userId && !u.IsDeleted) 
+                    .Where(x => x.AssociatedUsers.Any(u => u.UserId == userId && !u.IsDeleted)
                     || x.ClaimRequests.Any(cl => cl.RequestUserId == userId && cl.Status == ClaimRequestStatus.Pending)
                     || x.JoinRequests.Any(cl => cl.RequestUserId == userId && cl.Status == JoinRequestStatus.Pending))
                     .OrderByDescending(x => x.CreatedOn);
@@ -332,7 +465,7 @@ namespace UserManagement.Infrastructure.Services
                     _logger.LogInformation("No companies found for user {UserId}", userId);
                     return new PagedResponse<CompanyResponse>([], pageNumber, pageSize, 0);
                 }
-                
+
 
                 var companyResponses = _mapper.Map<List<CompanyResponse>>(companiesList);
                 foreach (var company in companyResponses)
@@ -675,7 +808,7 @@ namespace UserManagement.Infrastructure.Services
             }
             return new ApiResponse<bool>(false, "Failed to delete image", false);
         }
-        
+
         #region private
         private async Task<(List<CompanyIndustry> Industries, List<Domain.Entities.CompanyService> Services)>
             CreateCompanyIndustriesAndServicesAsync(Guid companyId, ICollection<Application.Common.Models.Company.CompanyIndustryRequest> industryRequests)
@@ -840,7 +973,7 @@ namespace UserManagement.Infrastructure.Services
         {
             response.IsCompanyAlreadyExist = true;
             response.IsCompanyOpenToClaim = !response.AssociatedUsers.Any(x => x.AssociatedUserType == AssociatedUserType.Admin && !x.IsDeleted);
-               // && !(response.AssociatedUsers.Count(x => x.AssociatedUserType != AssociatedUserType.SuperAdmin && !x.IsDeleted) > 0);
+            // && !(response.AssociatedUsers.Count(x => x.AssociatedUserType != AssociatedUserType.SuperAdmin && !x.IsDeleted) > 0);
             response.IsCompanyAlreadyClaimedByUser = response.ClaimRequests.Any(x => x.RequestUserId == userId && x.Status == ClaimRequestStatus.Pending);
             response.IsUserAssociated = response.AssociatedUsers.Any(x => x.UserId == userId && !x.IsDeleted);
             response.IsAdmin = response.AssociatedUsers.Any(x =>
