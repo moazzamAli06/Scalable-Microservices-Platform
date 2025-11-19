@@ -11,7 +11,9 @@ namespace Web.Promentum.HttpAggregator.Config
 
             public static string GetUserCompanies(string userId, int pageNumber, int pageSize) => $"/api/user/{userId}/company?pageNumber={pageNumber}&pageSize={pageSize}";
             public static string GetCompanyById(string companyId) => $"/api/company/{companyId}";
-			public static string GetCompanyById(string companyId, string userId) => $"/api/company/{companyId}/userId/{userId}";
+
+            public static string GetCompanybatch(Guid[] companyIds) => $"/api/company/batch?{string.Join("&", companyIds.Select(id => $"ids={id}"))}";
+            public static string GetCompanyById(string companyId, string userId) => $"/api/company/{companyId}/userId/{userId}";
 			public static string GetUsers(int pageNumber, int pageSize) => $"/api/user?pageNumber={pageNumber}&pageSize={pageSize}";
             
             public static string GetUsers(string query, int pageNumber, int pageSize) => $"/api/user?query={query}&pageNumber={pageNumber}&pageSize={pageSize}";
