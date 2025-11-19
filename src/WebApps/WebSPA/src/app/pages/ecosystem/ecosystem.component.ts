@@ -9,8 +9,9 @@ import { PaginationComponent } from '@lib/components/shared/pagination/paginatio
 import { SkeletonLoaderComponent } from '@lib/components/shared/skeleton-loader/skeleton-loader.component';
 import { EcoSearchType } from '@lib/enums/eco.enum';
 import { SortingType } from '@lib/enums/network.enum';
-import { Category, Company, CompanyFilter, Industry } from '@lib/interfaces';
-import { CategoryService, CompanyService, ErrorHandlerService } from '@lib/services';
+import { ApiResponse } from '@lib/interfaces/apiResponse';
+import { claimStatus, Category, Company, CompanyFilter, Industry } from '@lib/interfaces';
+import { ClaimService, CategoryService, CompanyService, ErrorHandlerService } from '@lib/services';
 import { common, storage } from '@lib/utils';
 import { TranslateModule } from '@ngx-translate/core';
 import { DropdownModule } from 'primeng/dropdown';
@@ -66,6 +67,7 @@ export class EcosystemComponent implements OnInit, OnDestroy {
   totalItems = 0;
   totalPages = 1;
 
+  companyIdToLeave: string | null = null;
   showDeleteAlert = false;
   companyIdToDelete: string | null = null;
 
@@ -96,6 +98,7 @@ export class EcosystemComponent implements OnInit, OnDestroy {
 
   constructor(
     private router: Router,
+    private _claimService: ClaimService,
     private _companyService: CompanyService,
     private _categoryService: CategoryService,
     private _errorHandler: ErrorHandlerService,
@@ -368,7 +371,40 @@ export class EcosystemComponent implements OnInit, OnDestroy {
     this.showDeleteAlert = false;
     this.companyIdToDelete = null;
   }
-
+  declineCompanyClaim(companyId: string): void {
+      const company = this.companies.find(item => item.id === companyId);
+      if (company) {
+        this._claimService.updateClaimStatus(companyId, storage.getUserId(), claimStatus.REJECTED).subscribe({
+          next: (response: ApiResponse<boolean>) => {
+            if (response.data) {
+              if (this.companies) {
+                this.companies = this.companies.filter(
+                  (item: any) => item.id !== companyId
+                );
+                this._errorHandler.showMessage({
+                  severity: 'success',
+                  summary: 'Success',
+                  detail: 'Claim successfully declined.',
+                });
+              }
+            }
+          },
+          error: err => {
+            this._errorHandler.showMessage({
+              severity: 'error',
+              summary: 'Error',
+              detail: 'Failed to leave company',
+            });
+          },
+        });
+      }
+    }
+  handleDeclineClaimConfirm(): void {
+    if (this.companyIdToLeave) {
+      this.declineCompanyClaim(this.companyIdToLeave);
+    }
+    this.companyIdToLeave = null;
+  }
   private removeCompany(companyId: string): void {
     this._companyService.RemoveCompany(companyId).subscribe({
       next: () => {
