@@ -258,110 +258,88 @@ namespace UserManagement.Infrastructure.Services
     Guid requestingUserId,
     CancellationToken ct = default)
         {
-            if (companyIds == null || companyIds.Length == 0)
-                return new Dictionary<Guid, ApiResponse<CompanyResponse>>();
+            if (companyIds == null || !companyIds.Any())
+                return new();
 
             var distinctIds = companyIds.Distinct().ToArray();
 
             try
             {
-                _logger.LogInformation("Batch fetching {Count} companies for user {UserId}", distinctIds.Length, requestingUserId);
+                _logger.LogInformation("Batch fetching {Count} companies", distinctIds.Length);
 
-                // 1. Single query: Get all companies + related data in ONE go
+                // 1. Load companies + includes (single query – safe)
                 var companies = await _context.Companies
+                    .Include(x => x.CompanyIndustries).ThenInclude(x => x.CompanyServices)
+                    .Include(x => x.AssociatedUsers.Where(x =>
+                        x.AssociatedUserType != AssociatedUserType.SuperAdmin && !x.IsDeleted))
+                    .Include(x => x.CompanyCategories)
+                    .Include(x => x.ClaimRequests)
                     .AsNoTracking()
-                    .Include(c => c.CompanyIndustries).ThenInclude(ci => ci.CompanyServices)
-                    .Include(c => c.AssociatedUsers.Where(au =>
-                        au.AssociatedUserType != AssociatedUserType.SuperAdmin &&
-                        !au.IsDeleted))
-                    .Include(c => c.CompanyCategories)
-                    .Include(c => c.ClaimRequests)
-                    .Where(c => distinctIds.Contains(c.Id) &&
-                               c.AssociatedUsers.Any(au => !au.IsDeleted))
+                    .Where(x => distinctIds.Contains(x.Id) &&
+                               x.AssociatedUsers.Any(au => !au.IsDeleted))
                     .ToListAsync(ct);
 
-                // 2. Extract all foreign keys we need to resolve names
-                var userIds = companies
-                    .SelectMany(c => c.AssociatedUsers)
-                    .Select(au => au.UserId)
-                    .Distinct()
-                    .ToList();
+                // 2. Collect foreign keys
+                var userIds = companies.SelectMany(c => c.AssociatedUsers).Select(au => au.UserId).Distinct().ToArray();
+                var categoryIds = companies.SelectMany(c => c.CompanyCategories).Select(cc => cc.CategoryId).Distinct().ToArray();
+                var industryIds = companies.SelectMany(c => c.CompanyIndustries).Select(ci => ci.IndustryId).Distinct().ToArray();
 
-                var categoryIds = companies
-                    .SelectMany(c => c.CompanyCategories)
-                    .Select(cc => cc.CategoryId)
-                    .Distinct()
-                    .ToList();
+                // 3. Load lookup tables SEQUENTIALLY
+                var usersMap = userIds.Any()
+                    ? await _context.Users
+                        .Where(u => userIds.Contains(u.Id))
+                        .Select(u => new { u.Id, u.Name, u.Email })
+                        .ToDictionaryAsync(
+                            u => u.Id,
+                            u => (Name: u.Name ?? "", Email: u.Email ?? ""),
+                            ct)
+                    : new Dictionary<Guid, (string Name, string Email)>();
 
-                var industryIds = companies
-                    .SelectMany(c => c.CompanyIndustries)
-                    .Select(ci => ci.IndustryId)
-                    .Distinct()
-                    .ToList();
+                var categoriesMap = categoryIds.Any()
+                    ? await _context.Categories
+                        .Where(c => categoryIds.Contains(c.Id))
+                        .ToDictionaryAsync(c => c.Id, c => c.Name ?? "", ct)
+                    : new Dictionary<Guid, string>();
 
-                // 3. Batch load lookup tables (3 fast queries max)
-                var usersTask = _context.Users
-                    .Where(u => userIds.Contains(u.Id))
-                    .Select(u => new { u.Id, u.Name, u.Email })
-                    .ToDictionaryAsync(u => u.Id, ct);
+                var industriesMap = industryIds.Any()
+                    ? await _context.Industry
+                        .Where(i => industryIds.Contains(i.Id))
+                        .ToDictionaryAsync(i => i.Id, i => i.Title ?? "", ct)
+                    : new Dictionary<Guid, string>();
 
-                var categoriesTask = _context.Categories
-                    .Where(cat => categoryIds.Contains(cat.Id))
-                    .Select(cat => new { cat.Id, cat.Name })
-                    .ToDictionaryAsync(cat => cat.Id, ct);
-
-                var industriesTask = _context.Industry
-                    .Where(i => industryIds.Contains(i.Id))
-                    .Select(i => new { i.Id, i.Title })
-                    .ToDictionaryAsync(i => i.Id, ct);
-
-                await Task.WhenAll(usersTask, categoriesTask, industriesTask);
-
-                var usersMap = await usersTask;
-                var categoriesMap = await categoriesTask;
-                var industriesMap = await industriesTask;
-
-                // 4. Map everything in memory (super fast)
+                // 4. Build result (same as before)
                 var result = new Dictionary<Guid, ApiResponse<CompanyResponse>>();
 
                 foreach (var company in companies)
                 {
                     var response = _mapper.Map<CompanyResponse>(company);
 
-                    // Enrich AssociatedUsers
-                    foreach (var au in response.AssociatedUsers)
+                    // Enrich users
+                    foreach (var item in response.AssociatedUsers)
                     {
-                        if (usersMap.TryGetValue(au.UserId, out var user))
+                        if (usersMap.TryGetValue(item.UserId, out var user))
                         {
-                            au.Name = user.Name ?? string.Empty;
-                            au.Email = user.Email ?? string.Empty;
+                            item.Name = user.Name ?? string.Empty;
+                            item.Email = user.Email ?? string.Empty;
                         }
                     }
 
-                    // Enrich Categories
-                    foreach (var cc in response.CompanyCategories)
-                    {
-                        if (categoriesMap.TryGetValue(cc.CategoryId, out var cat))
-                            cc.Title = cat.Name ?? string.Empty;
-                    }
+                    // Enrich categories & industries
+                    foreach (var item in response.CompanyCategories)
+                        item.Title = categoriesMap.GetValueOrDefault(item.CategoryId);
 
-                    // Enrich Industries
-                    foreach (var ci in response.CompanyIndustries)
-                    {
-                        if (industriesMap.TryGetValue(ci.IndustryId, out var ind))
-                            ci.Title = ind.Title ?? string.Empty;
-                    }
+                    foreach (var item in response.CompanyIndustries)
+                        item.Title = industriesMap.GetValueOrDefault(item.IndustryId);
 
                     SetCompanyStatusProperties(response, company, requestingUserId);
 
-                    // Exactly same style as your original method
                     result[company.Id] = new ApiResponse<CompanyResponse>(
                         true,
                         ResponseMessages.CompanyGetSuccessfully,
                         response);
                 }
 
-                // Add missing companies (not found)
+                // Add missing/not found
                 foreach (var id in distinctIds.Except(companies.Select(c => c.Id)))
                 {
                     result[id] = new ApiResponse<CompanyResponse>(
@@ -375,14 +353,9 @@ namespace UserManagement.Infrastructure.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error in GetCompaniesByIdsBatchAsync");
-
-                // Return error for all requested IDs
                 return distinctIds.ToDictionary(
                     id => id,
-                    id => new ApiResponse<CompanyResponse>(
-                        false,
-                        "An error occurred while processing batch request",
-                        null));
+                    id => new ApiResponse<CompanyResponse>(false, "Batch processing error", null));
             }
         }
         public async Task<ApiResponse<CompanyResponse>> GetCompanyByCvrNumberAsync(string cvrNumber, Guid userId)
