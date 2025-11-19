@@ -380,6 +380,7 @@ export class ManageComponent implements OnDestroy, OnInit {
       const nonAdmins = this.associatedUsers.filter(u => u.associatedUserType !== 1);
 
       if (
+        currentUserId === userId &&
         isCurrentUserAdmin &&                 // User is admin
         admins.length === 1 &&                 // Only one admin in company
         nonAdmins.length > 0                   // There are other members (non-admin)
@@ -391,7 +392,13 @@ export class ManageComponent implements OnDestroy, OnInit {
     }
     // Default behavior, just show leave confirmation
     this.userIdToLeave = userId;
-    this.showConfirmDialog = true;
+    if(currentUserId === userId) {
+      this.showConfirmDialog = true;
+    }
+    else{
+      this.handleLeaveConfirm();
+    }
+    
   }
   // === DIALOG HANDLERS ===
   handleLeaveConfirm() {

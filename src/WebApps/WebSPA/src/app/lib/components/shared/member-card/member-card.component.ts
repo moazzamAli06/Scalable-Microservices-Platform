@@ -43,7 +43,6 @@ export class MemberCardComponent {
   get admins(): AssociatedUser[] {
     const adminList = this.associatedUsers.filter(
       u =>
-        u.associatedUserType === AssociatedUserType.SuperAdmin ||
         u.associatedUserType === AssociatedUserType.Admin
     );
     return this.sortWithCurrentUserFirst(adminList);
