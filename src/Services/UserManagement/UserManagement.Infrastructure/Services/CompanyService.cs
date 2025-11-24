@@ -20,6 +20,7 @@ using UserManagement.Application.Common.Models.Claim;
 using UserManagement.Application.Common.Models.Company;
 using UserManagement.Application.Common.Models.CompanyCategory;
 using UserManagement.Application.Common.Models.CompanyFavourite;
+using UserManagement.Application.Common.Models.Join;
 using UserManagement.Application.Common.Models.Request.Company;
 using UserManagement.Application.Common.Models.Response.Company;
 using UserManagement.Domain.Entities;
@@ -69,8 +70,9 @@ namespace UserManagement.Infrastructure.Services
                 .AsNoTracking() // Improve performance by disabling change tracking
                 .Include(c => c.CompanyCategories).ThenInclude(cc => cc.Category)
                 .Include(c => c.CompanyIndustries).ThenInclude(ci => ci.Industry)
+                 .Include(c => c.ClaimRequests)
+                .Include(c => c.JoinRequests)
                 .Include(c => c.CompanyFavourites).ThenInclude(cf => cf.Company)
-                .Include(c => c.ClaimRequests).ThenInclude(cr => cr.Company)
                 .Where(c => c.IsActive && c.IsPublished);
 
             // Apply favorites filter if OnlyFavourites is true and UserId is provided
@@ -185,6 +187,13 @@ namespace UserManagement.Infrastructure.Services
                         Status = cr.Status,
                         CreatedOn = cr.CreatedOn
                     }).ToList(),
+                    JoinRequests = c.JoinRequests.Select(cr => new CompanyJoinRequestDto
+                    {
+                        CompanyId = cr.CompanyId,
+                        RequestUserId = cr.RequestUserId,
+                        Status = cr.Status,
+                        CreatedOn = cr.CreatedOn
+                    }).ToList(),
                     CreatedOn = c.CreatedOn
                 })
                 .ToListAsync();
@@ -209,6 +218,7 @@ namespace UserManagement.Infrastructure.Services
                 var company = await _context.Companies.Include(x => x.CompanyIndustries).ThenInclude(x => x.CompanyServices)
                     .AsNoTracking() // Improve performance by disabling change tracking
                     .Include(x => x.AssociatedUsers.Where(x => x.AssociatedUserType != AssociatedUserType.SuperAdmin && !x.IsDeleted))
+                    .Include(c => c.JoinRequests)
                     .Include(x => x.CompanyCategories)
                     .Include(x => x.ClaimRequests)
                 .FirstOrDefaultAsync(x => x.Id == id && x.AssociatedUsers.Any(x => x.IsDeleted == false));
@@ -274,6 +284,7 @@ namespace UserManagement.Infrastructure.Services
                         x.AssociatedUserType != AssociatedUserType.SuperAdmin && !x.IsDeleted))
                     .Include(x => x.CompanyCategories)
                     .Include(x => x.ClaimRequests)
+                    .Include(c => c.JoinRequests)
                     .AsNoTracking()
                     .Where(x => distinctIds.Contains(x.Id) &&
                                x.AssociatedUsers.Any(au => !au.IsDeleted))
@@ -371,6 +382,7 @@ namespace UserManagement.Infrastructure.Services
                     .Include(c => c.AssociatedUsers)
                     .Include(c => c.CompanyCategories)
                     .Include(c => c.ClaimRequests) // Include claim requests to avoid extra queries
+                    .Include(c => c.JoinRequests)
                     .FirstOrDefaultAsync(c => c.CvrNumber == cvrNumber);
 
                 if (company == null)
@@ -936,6 +948,7 @@ namespace UserManagement.Infrastructure.Services
             response.IsCompanyOpenToClaim = !company.AssociatedUsers.Any(x => x.CompanyId == company.Id && x.AssociatedUserType == AssociatedUserType.Admin && !x.IsDeleted)
                 && !(company.AssociatedUsers.Count(x => x.CompanyId == company.Id && x.AssociatedUserType != AssociatedUserType.SuperAdmin && !x.IsDeleted) > 0);
             response.IsCompanyAlreadyClaimedByUser = company.ClaimRequests.Any(x => x.RequestUserId == userId && x.Status == ClaimRequestStatus.Pending);
+            response.IsPendingJoinRequestByUser = company.JoinRequests.Any(x => x.RequestUserId == userId && x.Status == JoinRequestStatus.Pending);
             response.IsAssociated = company.AssociatedUsers.Any(x => x.UserId == userId && !x.IsDeleted);
             response.IsAdmin = company.AssociatedUsers.Any(x =>
                 x.UserId == userId &&
@@ -948,6 +961,7 @@ namespace UserManagement.Infrastructure.Services
             response.IsCompanyOpenToClaim = !response.AssociatedUsers.Any(x => x.AssociatedUserType == AssociatedUserType.Admin && !x.IsDeleted);
             // && !(response.AssociatedUsers.Count(x => x.AssociatedUserType != AssociatedUserType.SuperAdmin && !x.IsDeleted) > 0);
             response.IsCompanyAlreadyClaimedByUser = response.ClaimRequests.Any(x => x.RequestUserId == userId && x.Status == ClaimRequestStatus.Pending);
+            response.IsPendingJoinRequestByUser = response.JoinRequests.Any(x => x.RequestUserId == userId && x.Status == JoinRequestStatus.Pending);
             response.IsUserAssociated = response.AssociatedUsers.Any(x => x.UserId == userId && !x.IsDeleted);
             response.IsAdmin = response.AssociatedUsers.Any(x =>
                 x.UserId == userId &&

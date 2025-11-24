@@ -7,6 +7,7 @@ using UserManagement.Application.Common.Models.AssociatedUser;
 using UserManagement.Application.Common.Models.Claim;
 using UserManagement.Application.Common.Models.Company;
 using UserManagement.Application.Common.Models.CompanyCategory;
+using UserManagement.Application.Common.Models.Join;
 using UserManagement.Application.Common.Models.User;
 
 namespace UserManagement.Application.Common.Models.Response.Company
@@ -37,12 +38,14 @@ namespace UserManagement.Application.Common.Models.Response.Company
         public bool IsCompanyAlreadyExist { get; set; }
         public bool IsCompanyOpenToClaim { get; set; }
         public bool IsCompanyAlreadyClaimedByUser { get; set; }
+        public bool IsPendingJoinRequestByUser { get; set; }
         public CompanyType? CompanyType { get; set; }
         //public ICollection<CompanyServiceDto> CompanySerivces { get; set; }
         public virtual ICollection<AssociatedUserDto> AssociatedUsers { get; set; }
         public ICollection<CompanyIndustryDto>? CompanyIndustries { get; set; }
         public ICollection<CompanyCategoryDto>? CompanyCategories { get; set; }
         public virtual ICollection<CompanyClaimRequestDto> ClaimRequests { get; set; }
+        public virtual ICollection<CompanyJoinRequestDto> JoinRequests { get; set; }
     }
 
 }

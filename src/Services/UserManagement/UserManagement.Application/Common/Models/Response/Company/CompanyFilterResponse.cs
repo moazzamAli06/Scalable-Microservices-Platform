@@ -8,6 +8,8 @@ using UserManagement.Application.Common.Models.Claim;
 using UserManagement.Application.Common.Models.Company;
 using UserManagement.Application.Common.Models.CompanyCategory;
 using UserManagement.Application.Common.Models.CompanyFavourite;
+using UserManagement.Application.Common.Models.Join;
+using UserManagement.Domain.Entities;
 
 namespace UserManagement.Application.Common.Models.Response.Company
 {
@@ -39,12 +41,14 @@ namespace UserManagement.Application.Common.Models.Response.Company
         public UserManagement.Application.Common.Models.Company.InvestmentSize? InvestmentSize { get; set; }
         public UserManagement.Application.Common.Models.Company.InvestmentPreference? InvestmentPreference { get; set; }
         public bool IsCompanyAlreadyClaimedByUser { get; set; }
+        public bool IsPendingJoinRequestByUser { get; set; }
         public UserManagement.Application.Common.Models.Company.CompanyType? CompanyType { get; set; }
         //public ICollection<CompanyServiceDto> CompanySerivces { get; set; }
         public virtual ICollection<AssociatedUserDto> AssociatedUsers { get; set; }
         public ICollection<CompanyIndustryDto>? CompanyIndustries { get; set; }
         public ICollection<CompanyCategoryDto>? CompanyCategories { get; set; }
         public virtual ICollection<CompanyClaimRequestDto>? ClaimRequests { get; set; }
+        public virtual ICollection<CompanyJoinRequestDto> JoinRequests { get; set; }
         public virtual ICollection<CompanyFavouriteDto>? CompanyFavourites { get; set; }
     }
 }

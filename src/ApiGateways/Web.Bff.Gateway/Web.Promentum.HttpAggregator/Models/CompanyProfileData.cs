@@ -21,6 +21,7 @@
         public bool IsCompanyAlreadyExist { get; set; }
         public bool IsCompanyOpenToClaim { get; set; }
         public bool IsCompanyAlreadyClaimedByUser { get; set; }
+        public bool IsPendingJoinRequestByUser { get; set; }
         public DateTimeOffset? CreatedOn { get; set; }
         public InvestmentStage? InvestmentStage { get; set; }
 		public InvestmentSize? InvestmentSize { get; set; }

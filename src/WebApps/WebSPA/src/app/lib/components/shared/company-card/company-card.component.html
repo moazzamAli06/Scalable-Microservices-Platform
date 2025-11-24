@@ -82,7 +82,17 @@
              (click)="openCancelClaimConfirmation($event)">
             {{ 'setting.account.cancelClaimRequest' | translate }}
           </a>
-          } } }
+          }
+          @if (company.isPendingJoinRequestByUser && !company.isAssociated) { 
+            <a href="#"
+             class="absolute top-[1px] z-10 mb-2 text-sm text-red"
+             [ngClass]="isEcosystem ? 'right-10' : 'right-1'"
+             (click)="openCancelJoinRequestConfirmation($event)">
+            {{ 'setting.account.cancelJoinRequest' | translate }}
+          </a>
+        }
+        }}
+        
 
           <!-- ==================== CONFIRM DIALOGS ==================== -->
           @if (showConfirmDialog) {
@@ -103,6 +113,13 @@
                               [message]="'setting.account.cancelClaimConfirm' | translate"
                               [isVisible]="showDeclineClaimConfirmDialog"
                               (onConfirm)="handleDeclineClaimConfirm()"
+                              (onCancel)="handleDialogCancel()"></app-confirm-dialog>
+          }
+          @if (showDeclineJoinRequestConfirmDialog) {
+          <app-confirm-dialog [title]="'setting.account.cancelJoinRequestConfirmTitle' | translate"
+                              [message]="'setting.account.cancelJoinRequestConfirm' | translate"
+                              [isVisible]="showDeclineJoinRequestConfirmDialog"
+                              (onConfirm)="handleDeclineJoinConfirm()"
                               (onCancel)="handleDialogCancel()"></app-confirm-dialog>
           }
 
@@ -319,7 +336,7 @@
                   {{ 'ecosystem.claim' | translate }}
                 </app-button>
                 } @if (!company.isUserAssociated && !company.isCompanyOpenToClaim &&
-                !company.isCompanyAlreadyClaimedByUser) {
+                !company.isCompanyAlreadyClaimedByUser && !company.isPendingJoinRequestByUser) {
                 <app-button [class]="'py-1.5 px-4 font-semibold text-sm rounded-md text-primary border border-primary'"
                             (click)="onJoinCompany()">
                   {{ 'ecosystem.join' | translate }}

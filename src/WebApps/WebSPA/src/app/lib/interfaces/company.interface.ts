@@ -59,6 +59,7 @@ export interface Company {
   isAssociated: boolean;
   isCompanyAlreadyExist: boolean;
   isCompanyAlreadyClaimedByUser: boolean;
+  isPendingJoinRequestByUser: boolean;
   associatedUsers: AssociatedUser[];
   canEdit: boolean; // Assuming UserProfile is defined elsewhere
 }
