@@ -84,6 +84,7 @@ namespace UserManagement.Infrastructure.Services
                     if (existingClaim.Status == ClaimRequestStatus.Accepted)
                     {
                         existingClaim.Status = ClaimRequestStatus.Pending;
+						existingClaim.CreatedOn = DateTime.UtcNow;
                     }
                     else
                     {
