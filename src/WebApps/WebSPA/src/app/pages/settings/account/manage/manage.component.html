@@ -2,15 +2,30 @@
   <!-- Search Bar -->
   <div class="col-span-12">
     <div class="form-control relative flex items-center gap-2 rounded-lg bg-white p-4 text-sm">
-      <input type="search" name="search" id="search" placeholder="{{ 'common.search' | translate }}" [value]="search"
+      <input
+        type="search"
+        name="search"
+        id="search"
+        placeholder="{{ 'common.search' | translate }}"
+        [value]="search"
         (input)="onSearchInput($event)"
-        class="peer block flex-1 appearance-none border-0 p-0 text-dark placeholder:text-gray focus:border-transparent focus:outline-none focus:ring-0 sm:text-sm sm:leading-6 md:text-sm" />
+        class="peer block flex-1 appearance-none border-0 p-0 text-dark placeholder:text-gray focus:border-transparent focus:outline-none focus:ring-0 sm:text-sm sm:leading-6 md:text-sm"
+      />
       <div class="flex items-center">
-        <svg xmlns="http://www.w3.org/2000/svg" width="1.125em" height="1.25em" class="cursor-pointer"
-          (click)="onSearch()" viewBox="0 0 16 16">
-          <path fill="#014f98" fill-rule="evenodd"
+        <svg
+          xmlns="http://www.w3.org/2000/svg"
+          width="1.125em"
+          height="1.25em"
+          class="cursor-pointer"
+          (click)="onSearch()"
+          viewBox="0 0 16 16"
+        >
+          <path
+            fill="#014f98"
+            fill-rule="evenodd"
             d="M11.5 7a4.5 4.5 0 1 1-9 0a4.5 4.5 0 0 1 9 0m-.82 4.74a6 6 0 1 1 1.06-1.06l2.79 2.79a.75.75 0 1 1-1.06 1.06z"
-            clip-rule="evenodd" />
+            clip-rule="evenodd"
+          />
         </svg>
       </div>
     </div>
@@ -28,8 +43,13 @@
       <div class="p-3">
         <button (click)="toggleAccordion()" class="flex w-full items-center justify-between">
           <div class="text-sm font-semibold text-primary">{{ 'setting.account.manage.byRole' | translate }}</div>
-          <svg class="h-3 w-3 text-primary transition-transform" [class.rotate-180]="!accordionOpen" fill="none"
-            viewBox="0 0 24 24" stroke="currentColor">
+          <svg
+            class="h-3 w-3 text-primary transition-transform"
+            [class.rotate-180]="!accordionOpen"
+            fill="none"
+            viewBox="0 0 24 24"
+            stroke="currentColor"
+          >
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
           </svg>
         </button>
@@ -37,28 +57,44 @@
         <div [class.hidden]="!accordionOpen" class="mt-2 space-y-2">
           <!-- Admin Checkbox -->
           <div class="flex items-center">
-            <input type="checkbox" id="filter-admin" [checked]="isRoleSelected('Admin')" (change)="selectRole('Admin')"
-              class="h-5 w-5 rounded border-2 checked:border-primary checked:bg-primary hover:border-[#2F69C6] checked:hover:bg-[#2F69C6] focus:border-primary focus:ring-1 focus:ring-primary focus:ring-offset-0 active:border-black active:bg-[#2F69C6] disabled:bg-[#D9D9D9] disabled:checked:bg-[#D9D9D9]" />
-            <label for="filter-admin" class="ml-2 text-sm text-grayDark">{{ 'setting.account.manage.admin' | translate
-              }}</label>
+            <input
+              type="checkbox"
+              id="filter-admin"
+              [checked]="isRoleSelected('Admin')"
+              (change)="selectRole('Admin')"
+              class="h-5 w-5 rounded border-2 checked:border-primary checked:bg-primary hover:border-[#2F69C6] checked:hover:bg-[#2F69C6] focus:border-primary focus:ring-1 focus:ring-primary focus:ring-offset-0 active:border-black active:bg-[#2F69C6] disabled:bg-[#D9D9D9] disabled:checked:bg-[#D9D9D9]"
+            />
+            <label for="filter-admin" class="ml-2 text-sm text-grayDark">{{
+              'setting.account.manage.admin' | translate
+            }}</label>
           </div>
 
           <!-- Contributor Checkbox -->
           <div class="flex items-center">
-            <input type="checkbox" id="filter-contributor" [checked]="isRoleSelected('Contributor')"
+            <input
+              type="checkbox"
+              id="filter-contributor"
+              [checked]="isRoleSelected('Contributor')"
               (change)="selectRole('Contributor')"
-              class="h-5 w-5 rounded border-2 checked:border-primary checked:bg-primary hover:border-[#2F69C6] checked:hover:bg-[#2F69C6] focus:border-primary focus:ring-1 focus:ring-primary focus:ring-offset-0 active:border-black active:bg-[#2F69C6] disabled:bg-[#D9D9D9] disabled:checked:bg-[#D9D9D9]" />
-            <label for="filter-contributor" class="ml-2 text-sm text-grayDark">{{ 'setting.account.manage.contributor' |
-              translate }}</label>
+              class="h-5 w-5 rounded border-2 checked:border-primary checked:bg-primary hover:border-[#2F69C6] checked:hover:bg-[#2F69C6] focus:border-primary focus:ring-1 focus:ring-primary focus:ring-offset-0 active:border-black active:bg-[#2F69C6] disabled:bg-[#D9D9D9] disabled:checked:bg-[#D9D9D9]"
+            />
+            <label for="filter-contributor" class="ml-2 text-sm text-grayDark">{{
+              'setting.account.manage.contributor' | translate
+            }}</label>
           </div>
 
           <!-- Member Checkbox -->
           <div class="flex items-center">
-            <input type="checkbox" id="filter-member" [checked]="isRoleSelected('Member')"
+            <input
+              type="checkbox"
+              id="filter-member"
+              [checked]="isRoleSelected('Member')"
               (change)="selectRole('Member')"
-              class="h-5 w-5 rounded border-2 checked:border-primary checked:bg-primary hover:border-[#2F69C6] checked:hover:bg-[#2F69C6] focus:border-primary focus:ring-1 focus:ring-primary focus:ring-offset-0 active:border-black active:bg-[#2F69C6] disabled:bg-[#D9D9D9] disabled:checked:bg-[#D9D9D9]" />
-            <label for="filter-member" class="ml-2 text-sm text-grayDark">{{ 'setting.account.manage.member' | translate
-              }}</label>
+              class="h-5 w-5 rounded border-2 checked:border-primary checked:bg-primary hover:border-[#2F69C6] checked:hover:bg-[#2F69C6] focus:border-primary focus:ring-1 focus:ring-primary focus:ring-offset-0 active:border-black active:bg-[#2F69C6] disabled:bg-[#D9D9D9] disabled:checked:bg-[#D9D9D9]"
+            />
+            <label for="filter-member" class="ml-2 text-sm text-grayDark">{{
+              'setting.account.manage.member' | translate
+            }}</label>
           </div>
         </div>
       </div>
@@ -71,8 +107,14 @@
           <div class="flex gap-10"></div>
           <div class="flex gap-3 text-sm">
             <div class="mb-0 text-primary">{{ 'setting.account.manage.sort' | translate }}:</div>
-            <p-dropdown [options]="sortingOptions" [(ngModel)]="selectedSort" (onChange)="onSort($event)"
-              optionLabel="name" class="sorting-dropdown" styleClass="custom-dropdown text-sm" />
+            <p-dropdown
+              [options]="sortingOptions"
+              [(ngModel)]="selectedSort"
+              (onChange)="onSort($event)"
+              optionLabel="name"
+              class="sorting-dropdown"
+              styleClass="custom-dropdown text-sm"
+            />
           </div>
         </div>
       </app-card>
@@ -83,13 +125,16 @@
         <div class="w-full">
           <div class="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
             @for (item of associatedUsers; track $index) {
-            <div class="rounded-md bg-graishBlue py-2 pr-3 pl-2">
+            <div class="rounded-md bg-graishBlue py-2 pl-2 pr-3">
               <div class="flex flex-row items-center justify-between gap-2">
                 <div class="flex flex-row items-center gap-2">
                   <span class="">
                     <a [routerLink]="['/settings/user', item?.userId]">
-                      <img [src]="item.imageUrl ? item.imageUrl : commonUtils.getAvatarUrl(item.name || item.email)"
-                        [alt]="item.name ?? ''" class="h-9 w-9 rounded-full" />
+                      <img
+                        [src]="item.imageUrl ? item.imageUrl : commonUtils.getAvatarUrl(item.name || item.email)"
+                        [alt]="item.name ?? ''"
+                        class="h-9 w-9 rounded-full"
+                      />
                     </a>
                   </span>
                   <div class="flex flex-col capitalize">
@@ -108,52 +153,93 @@
                     <div class="text-sm italic text-dark">{{ item.associatedUserType | associatedUserType }}</div>
                   </div>
                 </div>
-                @if(!item.isCompanyOwner){
-                @if(item.associatedUserType !== 5) {
+                @if(!item.isCompanyOwner){ @if(item.associatedUserType !== 5) {
                 <div class="dropdown-container relative">
+                  @if (!(item.userId === currentUserId && item.associatedUserType === AssociatedUserType.Admin)) {
                   <button (click)="toggleDropdown(item.userId); $event.stopPropagation()" class="cursor-pointer">
                     <svg xmlns="http://www.w3.org/2000/svg" width="6" height="22" viewBox="0 0 6 22">
                       <g id="Group_8995" data-name="Group 8995" transform="translate(-222 -21)">
-                        <circle id="Ellipse_424" data-name="Ellipse 424" cx="3" cy="3" r="3"
-                          transform="translate(222 43) rotate(-90)" fill="#202020" />
-                        <circle id="Ellipse_425" data-name="Ellipse 425" cx="3" cy="3" r="3"
-                          transform="translate(222 35) rotate(-90)" fill="#202020" />
-                        <circle id="Ellipse_426" data-name="Ellipse 426" cx="3" cy="3" r="3"
-                          transform="translate(222 27) rotate(-90)" fill="#202020" />
+                        <circle
+                          id="Ellipse_424"
+                          data-name="Ellipse 424"
+                          cx="3"
+                          cy="3"
+                          r="3"
+                          transform="translate(222 43) rotate(-90)"
+                          fill="#202020"
+                        />
+                        <circle
+                          id="Ellipse_425"
+                          data-name="Ellipse 425"
+                          cx="3"
+                          cy="3"
+                          r="3"
+                          transform="translate(222 35) rotate(-90)"
+                          fill="#202020"
+                        />
+                        <circle
+                          id="Ellipse_426"
+                          data-name="Ellipse 426"
+                          cx="3"
+                          cy="3"
+                          r="3"
+                          transform="translate(222 27) rotate(-90)"
+                          fill="#202020"
+                        />
                       </g>
                     </svg>
                   </button>
+                }
                   @if(activeDropdown === item.userId) {
                   <div
                     class="dropdown-container absolute right-full top-0 z-20 mr-1 w-48 rounded-md border border-dark bg-white py-2 text-black shadow-lg"
-                    (mouseleave)="onDropdownMouseLeave($event)">
+                    (mouseleave)="onDropdownMouseLeave($event)"
+                  >
                     <!-- View Profile Link -->
                     <ul class="list-none">
                       <li>
-                        <a [routerLink]="['/settings/user', item?.userId]"
-                          class="block w-full cursor-pointer px-4 py-2 text-left text-sm transition-colors duration-150 hover:bg-grayLight">
+                        <a
+                          [routerLink]="['/settings/user', item?.userId]"
+                          class="block w-full cursor-pointer px-4 py-2 text-left text-sm transition-colors duration-150 hover:bg-grayLight"
+                        >
                           {{ 'setting.account.manage.viewProfile' | translate }}
                         </a>
                       </li>
                       <hr class="mx-3 border-disabledBackground" />
 
                       <!-- Role Change Dropdown -->
-                      <li class="relative" (mouseenter)="onRoleChangeParentMouseEnter()"
-                        (mouseleave)="onRoleChangeParentMouseLeave()">
+                      <li
+                        class="relative"
+                        (mouseenter)="onRoleChangeParentMouseEnter()"
+                        (mouseleave)="onRoleChangeParentMouseLeave()"
+                      >
                         <div
-                          class="flex w-full cursor-pointer items-center justify-between px-4 py-2 text-left text-sm transition-colors duration-150 hover:bg-grayLight">
+                          class="flex w-full cursor-pointer items-center justify-between px-4 py-2 text-left text-sm transition-colors duration-150 hover:bg-grayLight"
+                        >
                           <span>{{ 'setting.account.manage.changeRole' | translate }}</span>
-                          <svg xmlns="http://www.w3.org/2000/svg" width="6.048" height="11.665"
+                          <svg
+                            xmlns="http://www.w3.org/2000/svg"
+                            width="6.048"
+                            height="11.665"
                             viewBox="0 0 6.048 11.665"
-                            class="transition-transform duration-150 group-hover:translate-x-0.5">
-                            <g id="_004__arrow_down" data-name="004__arrow_down"
-                              transform="translate(0.551 11.114) rotate(-90)">
+                            class="transition-transform duration-150 group-hover:translate-x-0.5"
+                          >
+                            <g
+                              id="_004__arrow_down"
+                              data-name="004__arrow_down"
+                              transform="translate(0.551 11.114) rotate(-90)"
+                            >
                               <g id="Group_126" data-name="Group 126" transform="translate(0)">
                                 <g id="Group_125" data-name="Group 125">
-                                  <path id="Path_1677" data-name="Path 1677"
+                                  <path
+                                    id="Path_1677"
+                                    data-name="Path 1677"
                                     d="M18.772,22.547a2.336,2.336,0,0,1-1.463-.569l-3.738-3.738a.4.4,0,1,1,.569-.569l3.738,3.738a1.178,1.178,0,0,0,1.706,0l3.738-3.738a.4.4,0,1,1,.569.569l-3.738,3.738A1.96,1.96,0,0,1,18.772,22.547Z"
-                                    transform="translate(-13.45 -17.55)" fill="none" stroke="#014f98"
-                                    stroke-width="1" />
+                                    transform="translate(-13.45 -17.55)"
+                                    fill="none"
+                                    stroke="#014f98"
+                                    stroke-width="1"
+                                  />
                                 </g>
                               </g>
                             </g>
@@ -163,32 +249,37 @@
                         <!-- Role Change Options -->
                         <ul
                           class="role-change-menu absolute left-full top-0 ml-1 w-48 list-none rounded-md border border-dark bg-white py-2 shadow-lg"
-                          [class.hidden]="!showRoleChangeMenu" (mouseenter)="onRoleChangeMenuMouseEnter()"
-                          (mouseleave)="onRoleChangeMenuMouseLeave()">
+                          [class.hidden]="!showRoleChangeMenu"
+                          (mouseenter)="onRoleChangeMenuMouseEnter()"
+                          (mouseleave)="onRoleChangeMenuMouseLeave()"
+                        >
                           @if(item.associatedUserType !== AssociatedUserType.Admin) {
                           <li>
-                            <a (click)="
-                                changeRole(item.userId, AssociatedUserType.Admin); $event.stopPropagation()
-                              "
-                              class="block w-full cursor-pointer px-4 py-2 text-left text-sm transition-colors duration-150 hover:bg-grayLight">
+                            <a
+                              (click)="changeRole(item.userId, AssociatedUserType.Admin); $event.stopPropagation()"
+                              class="block w-full cursor-pointer px-4 py-2 text-left text-sm transition-colors duration-150 hover:bg-grayLight"
+                            >
                               Make Admin
                             </a>
                           </li>
                           <hr class="mx-3 border-disabledBackground" />
-                          }
-                          @if(item.associatedUserType !== AssociatedUserType.Contributor) {
+                          } @if(item.associatedUserType !== AssociatedUserType.Contributor) {
                           <li>
-                            <a (click)="
+                            <a
+                              (click)="
                                 changeRole(item.userId, AssociatedUserType.Contributor); $event.stopPropagation()
                               "
-                              class="block w-full cursor-pointer px-4 py-2 text-left text-sm transition-colors duration-150 hover:bg-grayLight">
+                              class="block w-full cursor-pointer px-4 py-2 text-left text-sm transition-colors duration-150 hover:bg-grayLight"
+                            >
                               {{ 'setting.account.manage.makeContributor' | translate }}
                             </a>
                           </li>
                           <hr class="mx-3 border-disabledBackground" />
                           <li>
-                            <a (click)="changeRole(item.userId, AssociatedUserType.Member); $event.stopPropagation()"
-                              class="block w-full cursor-pointer px-4 py-2 text-left text-sm transition-colors duration-150 hover:bg-grayLight">
+                            <a
+                              (click)="changeRole(item.userId, AssociatedUserType.Member); $event.stopPropagation()"
+                              class="block w-full cursor-pointer px-4 py-2 text-left text-sm transition-colors duration-150 hover:bg-grayLight"
+                            >
                               {{ 'setting.account.manage.makeMember' | translate }}
                             </a>
                           </li>
@@ -199,8 +290,10 @@
 
                       <!-- Remove from Company Option -->
                       <li>
-                        <a (click)="openLeaveConfirmation($event, item.userId);"
-                          class="text-red-500 block w-full cursor-pointer px-4 py-2 text-left text-sm transition-colors duration-150 hover:bg-grayLight">
+                        <a
+                          (click)="openLeaveConfirmation($event, item.userId)"
+                          class="text-red-500 block w-full cursor-pointer px-4 py-2 text-left text-sm transition-colors duration-150 hover:bg-grayLight"
+                        >
                           {{ 'setting.account.manage.remove' | translate }}
                         </a>
                       </li>
@@ -208,19 +301,31 @@
                   </div>
                   }
                 </div>
-                }
-                @if(item.associatedUserType === 5) {
+                } @if(item.associatedUserType === 5) {
                 <div class="flex items-center gap-2">
-                  <app-button [type]="'button'" [dataCy]="'signup-button'" (click)="accept(item.userId)"
-                    [class]="'flex items-center justify-center'">
+                  <app-button
+                    [type]="'button'"
+                    [dataCy]="'signup-button'"
+                    (click)="accept(item.userId)"
+                    [class]="'flex items-center justify-center'"
+                  >
                     <svg xmlns="http://www.w3.org/2000/svg" width="21" height="21" viewBox="0 0 21 21">
                       <g id="Group_8949" data-name="Group 8949" transform="translate(0.195 0.105)">
-                        <circle id="Ellipse_341" cx="10.5" cy="10.5" r="10.5" transform="translate(-0.195 -0.105)"
-                          fill="#014f98" />
+                        <circle
+                          id="Ellipse_341"
+                          cx="10.5"
+                          cy="10.5"
+                          r="10.5"
+                          transform="translate(-0.195 -0.105)"
+                          fill="#014f98"
+                        />
                         <g id="tick" transform="translate(4.119 6.013)">
-                          <path id="Path_9224"
+                          <path
+                            id="Path_9224"
                             d="M11.76,68.172a.6.6,0,0,0-.844,0l-7.15,7.15L1.018,72.574a.6.6,0,1,0-.844.844l3.17,3.17a.6.6,0,0,0,.844,0l7.572-7.572A.6.6,0,0,0,11.76,68.172Z"
-                            transform="translate(0 -67.997)" fill="#fff" />
+                            transform="translate(0 -67.997)"
+                            fill="#fff"
+                          />
                         </g>
                       </g>
                     </svg>
@@ -229,16 +334,27 @@
                   <button class="cursor-pointer pr-1" (click)="reject(item.userId)">
                     <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 11.378 11.378">
                       <g transform="translate(-4.707 -4.707)">
-                        <line x1="13.091" transform="translate(5.767 5.767) rotate(45)" fill="none" stroke="#014f98"
-                          stroke-linecap="round" stroke-width="1.5" />
-                        <line x1="13.091" transform="translate(15.024 5.767) rotate(135)" fill="none" stroke="#014f98"
-                          stroke-linecap="round" stroke-width="1.5" />
+                        <line
+                          x1="13.091"
+                          transform="translate(5.767 5.767) rotate(45)"
+                          fill="none"
+                          stroke="#014f98"
+                          stroke-linecap="round"
+                          stroke-width="1.5"
+                        />
+                        <line
+                          x1="13.091"
+                          transform="translate(15.024 5.767) rotate(135)"
+                          fill="none"
+                          stroke="#014f98"
+                          stroke-linecap="round"
+                          stroke-width="1.5"
+                        />
                       </g>
                     </svg>
                   </button>
                 </div>
-                }
-                }
+                } }
               </div>
             </div>
             }
@@ -268,19 +384,23 @@
   </div>
 </div>
 
-
 <!-- ==================== CONFIRM DIALOGS ==================== -->
-          @if (showConfirmDialog) {
-          <app-confirm-dialog [title]="'setting.account.leaveCompanyConfirmTitle' | translate"
-                              [message]="'setting.account.leaveCompanyConfirm' | translate"
-                              [isVisible]="showConfirmDialog"
-                              (onConfirm)="handleLeaveConfirm()"
-                              (onCancel)="handleDialogCancel()"></app-confirm-dialog>
-          <!-- Confirm Transfer Ownership Dialog -->
-          <app-confirm-dialog *ngIf="showTransferAdminshipConfirmDialog"
-                              [title]="'setting.account.transferAdminshipTitle' | translate"
-                              [message]="'setting.account.transferAdminshipConfirm' | translate"
-                              [confirmButtonText]="'setting.account.transferAdminshipConfirmBtn' | translate"
-                              [isVisible]="showTransferAdminshipConfirmDialog"
-                              (onConfirm)="handleTransferAdminshipConfirm()" (onCancel)="handleDialogCancel()"></app-confirm-dialog>
-          }
+@if (showConfirmDialog) {
+<app-confirm-dialog
+  [title]="'setting.account.leaveCompanyConfirmTitle' | translate"
+  [message]="'setting.account.leaveCompanyConfirm' | translate"
+  [isVisible]="showConfirmDialog"
+  (onConfirm)="handleLeaveConfirm()"
+  (onCancel)="handleDialogCancel()"
+></app-confirm-dialog>
+<!-- Confirm Transfer Ownership Dialog -->
+<app-confirm-dialog
+  *ngIf="showTransferAdminshipConfirmDialog"
+  [title]="'setting.account.transferAdminshipTitle' | translate"
+  [message]="'setting.account.transferAdminshipConfirm' | translate"
+  [confirmButtonText]="'setting.account.transferAdminshipConfirmBtn' | translate"
+  [isVisible]="showTransferAdminshipConfirmDialog"
+  (onConfirm)="handleTransferAdminshipConfirm()"
+  (onCancel)="handleDialogCancel()"
+></app-confirm-dialog>
+}

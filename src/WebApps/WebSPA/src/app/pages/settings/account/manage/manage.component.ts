@@ -1,7 +1,7 @@
 import { CommonModule } from '@angular/common';
 import { Component, HostListener, OnDestroy, OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { Router, ActivatedRoute, RouterModule } from '@angular/router';
+import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import { ButtonComponent } from '@lib/components/shared/button/button.component';
 import { CardComponent } from '@lib/components/shared/card/card.component';
 import { PaginationComponent } from '@lib/components/shared/pagination/pagination.component';
@@ -9,12 +9,12 @@ import { SkeletonLoaderComponent } from '@lib/components/shared/skeleton-loader/
 import { AssociatedUserType } from '@lib/enums/associated-user-type.enum';
 import { SearchType, SortingType } from '@lib/enums/network.enum';
 import { AssociatedUser, ManageCompanyAssociatedUserFilter } from '@lib/interfaces';
+import { ApiResponse } from '@lib/interfaces/apiResponse';
 import { AssociatedUserTypePipe } from '@lib/pipes/associated-user-type.pipe';
 import { CompanyService, ErrorHandlerService } from '@lib/services';
 import { common, storage } from '@lib/utils';
 import { TranslateModule } from '@ngx-translate/core';
 import { DropdownModule } from 'primeng/dropdown';
-import { ApiResponse } from '@lib/interfaces/apiResponse';
 import { debounceTime, distinctUntilChanged, Subject, switchMap, takeUntil } from 'rxjs';
 
 import { ConfirmDialogComponent } from '@lib/components/shared/confirm-dialog/confirm-dialog.component';
@@ -64,6 +64,7 @@ export class ManageComponent implements OnDestroy, OnInit {
   userRole = storage.getUserRole();
   commonUtils = common;
   activeDropdown: string | null = null;
+  currentUserId: string = storage.getUserId();
 
   // Dropdown state management
   showRoleChangeMenu = false;
