@@ -12,7 +12,7 @@ import { AssociatedUserType } from '@lib/enums/associated-user-type.enum';
 import { SensitiveProfileFields } from '@lib/enums/fields-visibility.enum';
 import { AssociatedUser, claimStatus, Company, CompanyResponse, Interest, InvitePayload, UserProfile, UserProfileData } from '@lib/interfaces';
 import { ApiResponse } from '@lib/interfaces/apiResponse';
-import { ClaimService, CompanyService, ErrorHandlerService, MessagingService, NetworkService, UserService } from '@lib/services';
+import { ClaimService, CompanyService, ErrorHandlerService, MessagingService, NetworkService, UserService, JoinRequestService } from '@lib/services';
 import { common, storage } from '@lib/utils';
 import { TranslateModule } from '@ngx-translate/core';
 import { Observable, Subject, takeUntil } from 'rxjs';
@@ -51,6 +51,7 @@ export class AccountComponent implements OnInit, OnDestroy {
   commonUtils = common;
   showConfirmDialog = false;
   showDeclineClaimConfirmDialog = false;
+  showDeclineJoinRequestConfirmDialog = false;
   showTransferAdminshipConfirmDialog = false;
   editPositionState = false;
   positionInputValue: string = '';
@@ -72,6 +73,7 @@ currentUserProfileLink: string | null = '/settings/account';
     private _userService: UserService,
     private _companyService: CompanyService,
     private _claimService: ClaimService,
+    private _joinRequestService: JoinRequestService,
     private _notificationService: ErrorHandlerService,
     private route: ActivatedRoute,
     private router: Router,
@@ -334,6 +336,15 @@ currentUserProfileLink: string | null = '/settings/account';
     this.showConfirmDialog = false;
     this.companyIdToLeave = null;
   }
+  handleDeclineJoinRequestConfirm(): void {
+    this.showDeclineJoinRequestConfirmDialog = false;
+     if (this.companyIdToLeave) {
+      this.declineCompanyJoinRequest(this.companyIdToLeave);
+    }
+    this.showConfirmDialog = false;
+    this.companyIdToLeave = null;
+  }
+
   handleTransferAdminshipConfirm(): void {
     this.router.navigate(['/settings/account/manage/'.concat(this.companyIdToLeave || '')]);
   }
@@ -380,13 +391,11 @@ currentUserProfileLink: string | null = '/settings/account';
     if (company) {
       this._claimService.updateClaimStatus(companyId, storage.getUserId(), claimStatus.REJECTED).subscribe({
         next: (response: ApiResponse<boolean>) => {
-          if (response.data) {
+          if (response.success && response.data) {
             if (this.userProfileData && this.userProfileData.businessCompanies) {
               this.userProfileData.businessCompanies.data = this.userProfileData.businessCompanies.data.filter(
                 (item: any) => item.id !== companyId
               );
-              this.totalRecords -= 1;
-              this.hasMore = this.pageNumber < Math.ceil(this.totalRecords / this.pageSize);
               this.showDeclineClaimConfirmDialog = false;
               this._notificationService.showMessage({
                 severity: 'success',
@@ -400,13 +409,43 @@ currentUserProfileLink: string | null = '/settings/account';
           this._notificationService.showMessage({
             severity: 'error',
             summary: 'Error',
-            detail: 'Failed to leave company',
+            detail: 'Failed to decline claim',
           });
         },
       });
     }
   }
 
+  declineCompanyJoinRequest(companyId: string): void {
+    const company = this.userProfileData?.businessCompanies?.data.find(item => item.id === companyId);
+    if (company) {
+      this._joinRequestService.updateJoinRequestStatus(companyId, storage.getUserId(), claimStatus.REJECTED).subscribe({
+        next: (response: ApiResponse<boolean>) => {
+          if (response.success && response.data) {
+            if (this.userProfileData && this.userProfileData.businessCompanies) {
+              this.userProfileData.businessCompanies.data = this.userProfileData.businessCompanies.data.filter(
+                (item: any) => item.id !== companyId
+              );
+              this.showDeclineJoinRequestConfirmDialog = false;
+              this._notificationService.showMessage({
+                severity: 'success',
+                summary: 'Success',
+                detail: response.message || 'Join request successfully declined.',
+              });
+            }
+          }
+        },
+        error: err => {
+          this._notificationService.showMessage({
+            severity: 'error',
+            summary: 'Error',
+            detail: 'Failed to decline join request',
+          });
+        },
+      });
+    }
+  }
+  
   editPosition(): void {
     this.editPositionState = true;
   }

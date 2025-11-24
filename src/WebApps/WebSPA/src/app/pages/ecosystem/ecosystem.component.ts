@@ -11,7 +11,7 @@ import { EcoSearchType } from '@lib/enums/eco.enum';
 import { SortingType } from '@lib/enums/network.enum';
 import { ApiResponse } from '@lib/interfaces/apiResponse';
 import { claimStatus, Category, Company, CompanyFilter, Industry } from '@lib/interfaces';
-import { ClaimService, CategoryService, CompanyService, ErrorHandlerService } from '@lib/services';
+import { ClaimService, CategoryService, CompanyService, ErrorHandlerService, JoinRequestService } from '@lib/services';
 import { common, storage } from '@lib/utils';
 import { TranslateModule } from '@ngx-translate/core';
 import { DropdownModule } from 'primeng/dropdown';
@@ -68,6 +68,7 @@ export class EcosystemComponent implements OnInit, OnDestroy {
   totalPages = 1;
 
   companyIdToLeave: string | null = null;
+  showDeclineJoinRequestConfirmDialog = false;
   showDeleteAlert = false;
   companyIdToDelete: string | null = null;
 
@@ -101,6 +102,7 @@ export class EcosystemComponent implements OnInit, OnDestroy {
     private _claimService: ClaimService,
     private _companyService: CompanyService,
     private _categoryService: CategoryService,
+    private _joinRequestService: JoinRequestService,
     private _errorHandler: ErrorHandlerService,
   ) {}
 
@@ -322,15 +324,23 @@ export class EcosystemComponent implements OnInit, OnDestroy {
   private joinCompany(companyId: string): void {
     const userId = storage.getUserId();
     this._companyService.joinRequestCompany(companyId, userId).subscribe({
-      next: () => {
-        this.companies = this.companies.map((c) =>
-          c.id === companyId ? { ...c, isUserAssociated: true } : c,
-        );
-        this._errorHandler.showMessage({
-          severity: 'success',
-          summary: 'Success',
-          detail: 'Compnay join request submitted',
-        });
+      next: (response) => {
+        if (response.success) {
+          this.companies = this.companies.map((c) =>
+            c.id === companyId ? { ...c, isUserAssociated: false, isPendingJoinRequestByUser: true } : c,
+          );
+          this._errorHandler.showMessage({
+            severity: 'success',
+            summary: 'Success',
+            detail: 'Company join request submitted',
+          });
+        } else {
+          this._errorHandler.showMessage({
+            severity: 'error',
+            summary: 'Error',
+            detail: 'Failed to submit company join request',
+          });
+        }
       },
       error: () => {
         this._errorHandler.showMessage({
@@ -404,6 +414,45 @@ export class EcosystemComponent implements OnInit, OnDestroy {
       this.declineCompanyClaim(this.companyIdToLeave);
     }
     this.companyIdToLeave = null;
+  }
+  handleDeclineJoinRequestConfirm(): void {
+    this.showDeclineJoinRequestConfirmDialog = false;
+     if (this.companyIdToLeave) {
+      this.declineCompanyJoinRequest(this.companyIdToLeave);
+    }
+    this.companyIdToLeave = null;
+  }
+  declineCompanyJoinRequest(companyId: string): void {
+    const company = this.companies.find(item => item.id === companyId);
+      if (company) {
+        this._joinRequestService.updateJoinRequestStatus(companyId, storage.getUserId(), claimStatus.REJECTED).subscribe({
+          next: (response: ApiResponse<boolean>) => {
+            if (response.success) {
+          this.companies = this.companies.map((c) =>
+            c.id === companyId ? { ...c, isUserAssociated: false, isPendingJoinRequestByUser: false } : c,
+          );
+          this._errorHandler.showMessage({
+            severity: 'success',
+            summary: 'Success',
+            detail: 'Company join request submitted',
+          });
+        } else {
+          this._errorHandler.showMessage({
+            severity: 'error',
+            summary: 'Error',
+            detail: 'Failed to submit company join request',
+          });
+        }
+          },
+          error: err => {
+            this._errorHandler.showMessage({
+              severity: 'error',
+              summary: 'Error',
+              detail: 'Failed to leave company',
+            });
+          },
+        });
+      }
   }
   private removeCompany(companyId: string): void {
     this._companyService.RemoveCompany(companyId).subscribe({

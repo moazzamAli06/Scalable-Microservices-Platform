@@ -11,3 +11,4 @@ export * from './notification/notification.service';
 export * from './hubs/signalr.service';
 export * from './session-sync/session-sync.service';
 export * from './claim/claim.service';
+export * from './join-reqeust/joinRequest.service';

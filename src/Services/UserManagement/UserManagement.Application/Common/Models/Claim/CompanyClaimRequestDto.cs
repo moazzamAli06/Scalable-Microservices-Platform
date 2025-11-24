@@ -14,4 +14,5 @@ namespace UserManagement.Application.Common.Models.Claim
         public ClaimRequestStatus Status { get; set; }
         public DateTimeOffset? CreatedOn { get; set; }
     }
+
 }

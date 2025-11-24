@@ -42,6 +42,7 @@ export class CompanyCardComponent {
 
   @Output() onLeave = new EventEmitter<string>();
   @Output() onCancelClaim = new EventEmitter<string>();
+  @Output() onCancelJoinRequest = new EventEmitter<string>();
   @Output() onClaim = new EventEmitter<Company>();
   @Output() onJoin = new EventEmitter<Company>();
   @Output() onView = new EventEmitter<Company>();
@@ -50,6 +51,7 @@ export class CompanyCardComponent {
   activeDropdown: string | null = null;
   showConfirmDialog = false;
   showDeclineClaimConfirmDialog = false;
+  showDeclineJoinRequestConfirmDialog = false;
   companyIdToLeave: string | null = null;
   showTransferAdminshipConfirmDialog = false;
 
@@ -161,6 +163,11 @@ export class CompanyCardComponent {
     this.showDeclineClaimConfirmDialog = true;
   }
 
+  openCancelJoinRequestConfirmation(event: Event) {
+    event.preventDefault();
+    this.showDeclineJoinRequestConfirmDialog = true;
+  }
+
   onClaimCompany() {
     this.onClaim.emit(this.company);
   }
@@ -191,6 +198,11 @@ export class CompanyCardComponent {
     this.closeDialogs();
   }
 
+  handleDeclineJoinConfirm() {
+    this.onCancelJoinRequest.emit(this.company.id); // ← Emit ID
+    this.closeDialogs();
+  }
+
   handleDialogCancel() {
     this.closeDialogs();
     this.showTransferAdminshipConfirmDialog = false;
@@ -200,6 +212,7 @@ export class CompanyCardComponent {
   private closeDialogs() {
     this.showConfirmDialog = false;
     this.showDeclineClaimConfirmDialog = false;
+    this.showDeclineJoinRequestConfirmDialog = false;
     this.activeDropdown = null;
   }
 

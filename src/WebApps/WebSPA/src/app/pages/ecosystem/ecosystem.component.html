@@ -95,7 +95,8 @@
                 (onClaim)="claimCompanyEvent($event)"
                 (onJoin)="joinCompanyEvent($event)"
                 (onFavourite)="favourite($event)"  
-                (onCancelClaim)="declineCompanyClaim($event)"
+                (onCancelClaim)="declineCompanyClaim(item.id)"
+          (onCancelJoinRequest)="declineCompanyJoinRequest(item.id)"
               ></app-company-card>
             </div>
             }
