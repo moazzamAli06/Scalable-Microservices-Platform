@@ -148,6 +148,13 @@ export class CompanyService {
     }
     return this.http.get<ApiResponse<AssociatedUserResponse>>(`${environment.API_BASE_URL}/agg/company/${filter.companyId}/manageUsers`,{params});
   }
+  setDefaultPosition(associatedUserId: string): Observable<ApiResponse<boolean>> {
+    return this.http.put<ApiResponse<boolean>>(
+      `${environment.API_BASE_URL}/us/associatedUser/setDefaultPosition/${associatedUserId}`,
+      {}
+    );
+  }
+
   updateUserAssociationInCompany(associtedUser: AssociatedUser): Observable<ApiResponse<AssociatedUser>> {
     let params = new HttpParams();
     if (associtedUser.companyId) {

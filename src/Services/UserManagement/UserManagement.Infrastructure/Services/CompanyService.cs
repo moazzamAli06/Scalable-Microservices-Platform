@@ -158,7 +158,7 @@ namespace UserManagement.Infrastructure.Services
                     WebsiteUrl = c.WebsiteUrl,
                     IsActive = c.IsActive,
                     IsPublished = c.IsPublished,
-                    AssociatedUsers = c.AssociatedUsers.Where(x => !x.IsDeleted).Select(u => new AssociatedUserDto { Id = u.Id, UserId = u.UserId, CompanyId = u.CompanyId, AssociatedUserType = u.AssociatedUserType, CreatedBy = u.CreatedBy, CreatedOn = u.CreatedOn, ModifiedBy = u.ModifiedBy, IsDeleted = u.IsDeleted, ModifiedOn = u.ModifiedOn }).ToList(),
+                    AssociatedUsers = c.AssociatedUsers.Where(x => !x.IsDeleted).Select(u => new AssociatedUserDto { Id = u.Id, UserId = u.UserId, CompanyId = u.CompanyId, AssociatedUserType = u.AssociatedUserType, CreatedBy = u.CreatedBy, CreatedOn = u.CreatedOn, ModifiedBy = u.ModifiedBy, IsDeleted = u.IsDeleted, ModifiedOn = u.ModifiedOn, Position = u.Position, IsDefault = u.IsDefault }).ToList(),
                     IsUserAssociated = c.AssociatedUsers.Any(cr => cr.UserId == request.UserId && !cr.IsDeleted),
                     InvestmentStage = c.InvestmentStage != null ? (UserManagement.Application.Common.Models.Company.InvestmentStage)c.InvestmentStage : null,
                     InvestmentSize = c.InvestmentSize != null ? (UserManagement.Application.Common.Models.Company.InvestmentSize)c.InvestmentSize : null,

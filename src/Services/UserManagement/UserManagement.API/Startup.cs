@@ -16,6 +16,8 @@ using Promentum.Shared.Common.Contract;
 using UserManagement.Application.Common.Contracts;
 using AutoMapper;
 using System;
+using Microsoft.EntityFrameworkCore;
+using UserManagement.Persistence;
 namespace UserManagement.API
 {
     public class Startup
@@ -159,13 +161,43 @@ namespace UserManagement.API
             using (var scope = _serviceProvider.CreateScope())
             {
                 var userService = scope.ServiceProvider.GetRequiredService<IUserService>();
+                var dbContext = scope.ServiceProvider.GetRequiredService<UserManagementDbContext>();
 
                 // Call the required method in IUserService
                 var userList = await userService.GetUsersAsync();
 
                 if(userList is not null)
                 {
-                    var users = _mapper.Map<IEnumerable<Promentum.Shared.utility.UserDto>>(userList);
+                    var users = _mapper.Map<IEnumerable<Promentum.Shared.utility.UserDto>>(userList).ToList();
+                    var userIds = users.Select(u => u.Id).ToList();
+                    
+                    // Fetch all default positions in a single query
+                    var defaultAssociatedUsers = await dbContext.AssociatedUsers
+                        .Include(au => au.Company)
+                        .Where(x => userIds.Contains(x.UserId) && x.IsDefault && !x.IsDeleted)
+                        .ToListAsync(cancellationToken);
+                    
+                    // Create a dictionary for quick lookup
+                    var defaultPositionMap = defaultAssociatedUsers
+                        .Where(au => !string.IsNullOrEmpty(au.Position))
+                        .ToDictionary(au => au.UserId, au => new
+                        {
+                            Position = au.Position,
+                            CompanyName = au.Company?.Name,
+                            CompanyId = au.CompanyId
+                        });
+                    
+                    // Populate default position information for each user
+                    foreach (var user in users)
+                    {
+                        if (defaultPositionMap.TryGetValue(user.Id, out var defaultInfo))
+                        {
+                            user.BusinessCompanyPosition = defaultInfo.Position;
+                            user.BusinessCompanyName = defaultInfo.CompanyName;
+                            user.BusinessCompanyId = defaultInfo.CompanyId;
+                        }
+                    }
+                    
                     // Save users to Redis cache
                     await _redisCacheService.SaveAllUsersAsync(users);
                 }

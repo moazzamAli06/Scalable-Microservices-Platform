@@ -187,6 +187,7 @@ export class CompanyCardComponent {
     this.onFavourite.emit(this.company.id);
   }
 
+
   // === DIALOG HANDLERS ===
   handleLeaveConfirm() {
     this.onLeave.emit(this.company.id); // ← Emit ID

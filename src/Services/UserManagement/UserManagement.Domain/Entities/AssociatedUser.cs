@@ -13,6 +13,8 @@ namespace UserManagement.Domain.Entities
         public Guid UserId { get; set; }
         public Guid CompanyId { get; set; }
         public AssociatedUserType AssociatedUserType { get; set; }
+        public string? Position { get; set; }
+        public bool IsDefault { get; set; } = false;
         [ForeignKey(nameof(UserId))]
         public virtual User User { get; set; }
         [ForeignKey(nameof(CompanyId))]

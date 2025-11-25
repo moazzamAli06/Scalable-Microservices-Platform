@@ -138,5 +138,6 @@ namespace UserManagement.API.Controllers
                 return StatusCode(StatusCodes.Status500InternalServerError, "An error occurred while removing the profile image");
             }
         }
+
     }
 }
