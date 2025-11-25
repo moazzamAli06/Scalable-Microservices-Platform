@@ -6,6 +6,7 @@ using Promentum.Shared.Common.Contract;
 using Promentum.Shared.utility;
 using Serilog;
 using System.Text.Json;
+using System.Text.Json.Nodes;
 using Web.Promentum.HttpAggregator.Config;
 using Web.Promentum.HttpAggregator.Models;
 using Web.Promentum.HttpAggregator.Models.Enum;
@@ -85,6 +86,39 @@ namespace Web.Promentum.HttpAggregator.Services
                                        (user.ProfileImageVisibility == Visibility.OnlyConnects))
                                        ? user.ImageUrl : null);
                         item.Position = item.Position;
+                        item.BusinessCompanyPosition = user.BusinessCompanyPosition;
+                        item.BusinessCompanyName = user.BusinessCompanyName;
+                        item.BusinessCompanyId = user.BusinessCompanyId;
+
+                    }
+                }
+
+                // Populate BusinessCompanyPosition from default position
+                if (userProfileCollection.UserInfo != null && userProfileCollection.BusinessCompanies?.Data != null)
+                {
+                    try
+                    {
+                        // Find the default AssociatedUser across all companies
+                        var defaultAssociatedUser = userProfileCollection.BusinessCompanies.Data
+                            .SelectMany(c => c.AssociatedUsers ?? new List<AssociatedUserDto>())
+                            .FirstOrDefault(au => au != null && au.UserId == new Guid(userId) && au.IsDefault && !au.IsDeleted);
+
+                        if (defaultAssociatedUser != null && !string.IsNullOrEmpty(defaultAssociatedUser.Position))
+                        {
+                            var defaultCompany = userProfileCollection.BusinessCompanies.Data
+                                .FirstOrDefault(c => c != null && c.Id == defaultAssociatedUser.CompanyId);
+                            if (defaultCompany != null)
+                            {
+                                userProfileCollection.UserInfo.BusinessCompanyPosition = defaultAssociatedUser.Position;
+                                userProfileCollection.UserInfo.BusinessCompanyName = defaultCompany.Name;
+                                userProfileCollection.UserInfo.BusinessCompanyId = defaultCompany.Id;
+                            }
+                        }
+                    }
+                    catch (Exception ex)
+                    {
+                        Log.Warning(ex, "Error populating default position for User ID: {UserId}", userId);
+                        // Continue execution even if default position population fails
                     }
                 }
 
@@ -230,6 +264,38 @@ namespace Web.Promentum.HttpAggregator.Services
                                        (user.ProfileImageVisibility == Visibility.OnlyConnects && userStatus == UserStatus.Connected))
                                        ? user.ImageUrl : null;
                         item.Position = item.Position;
+                        item.BusinessCompanyPosition = user.BusinessCompanyPosition;
+                        item.BusinessCompanyName = user.BusinessCompanyName;
+                        item.BusinessCompanyId = user.BusinessCompanyId;
+                    }
+                }
+
+                // Populate BusinessCompanyPosition from default position for the viewed user
+                if (userProfileCollection.UserInfo != null && userProfileCollection.BusinessCompanies?.Data != null)
+                {
+                    try
+                    {
+                        // Find the default AssociatedUser across all companies
+                        var defaultAssociatedUser = userProfileCollection.BusinessCompanies.Data
+                            .SelectMany(c => c.AssociatedUsers ?? new List<AssociatedUserDto>())
+                            .FirstOrDefault(au => au != null && au.UserId == new Guid(userId) && au.IsDefault && !au.IsDeleted);
+
+                        if (defaultAssociatedUser != null && !string.IsNullOrEmpty(defaultAssociatedUser.Position))
+                        {
+                            var defaultCompany = userProfileCollection.BusinessCompanies.Data
+                                .FirstOrDefault(c => c != null && c.Id == defaultAssociatedUser.CompanyId);
+                            if (defaultCompany != null)
+                            {
+                                userProfileCollection.UserInfo.BusinessCompanyPosition = defaultAssociatedUser.Position;
+                                userProfileCollection.UserInfo.BusinessCompanyName = defaultCompany.Name;
+                                userProfileCollection.UserInfo.BusinessCompanyId = defaultCompany.Id;
+                            }
+                        }
+                    }
+                    catch (Exception ex)
+                    {
+                        Log.Warning(ex, "Error populating default position for User ID: {UserId}", userId);
+                        // Continue execution even if default position population fails
                     }
                 }
 
@@ -332,6 +398,9 @@ namespace Web.Promentum.HttpAggregator.Services
                                        (user.ProfileImageVisibility == Visibility.OnlyConnects))
                                        ? user.ImageUrl : null);
                         item.Position = item.Position;
+                        item.BusinessCompanyPosition = user.BusinessCompanyPosition;
+                        item.BusinessCompanyName = user.BusinessCompanyName;
+                        item.BusinessCompanyId = user.BusinessCompanyId;
                     }
                 }
 
@@ -483,6 +552,9 @@ namespace Web.Promentum.HttpAggregator.Services
                                        (user.ProfileImageVisibility == Visibility.OnlyConnects))
                                        ? user.ImageUrl : null);
                         item.Position = item?.Position ?? string.Empty;
+                        item.BusinessCompanyPosition = user.BusinessCompanyPosition;
+                        item.BusinessCompanyName = user.BusinessCompanyName;
+                        item.BusinessCompanyId = user.BusinessCompanyId;
                         return item;
                     });
                 var enrichedUsers = await Task.WhenAll(userTasks).ConfigureAwait(false);
@@ -628,7 +700,13 @@ namespace Web.Promentum.HttpAggregator.Services
 		// Helper method to deserialize HTTP response content
 		private async Task<T> DeserializeResponseAsync<T>(HttpResponseMessage response)
         {
-            response.EnsureSuccessStatusCode();
+            if (!response.IsSuccessStatusCode)
+            {
+                var errorContent = await response.Content.ReadAsStringAsync();
+                Log.Error("HTTP request failed with status {StatusCode}. URL: {RequestUri}, Response: {ErrorContent}", 
+                    response.StatusCode, response.RequestMessage?.RequestUri, errorContent);
+                response.EnsureSuccessStatusCode();
+            }
             var responseData = await response.Content.ReadAsStringAsync();
             return JsonSerializer.Deserialize<T>(responseData, new JsonSerializerOptions { PropertyNameCaseInsensitive = true });
         }

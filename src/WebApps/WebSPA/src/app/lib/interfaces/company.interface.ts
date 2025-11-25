@@ -65,6 +65,7 @@ export interface Company {
 }
 
 export interface AssociatedUser {
+  id?: string;
   associatedUserType: AssociatedUserType;
   isCompanyOwner?: boolean;
   companyId: string;
@@ -75,6 +76,7 @@ export interface AssociatedUser {
   email?: string;
   imageUrl?: string;
   isDeleted?: boolean;
+  isDefault?: boolean;
   modifiedBy?: string | null;
   modifiedOn?: string | null;
   name?: string;

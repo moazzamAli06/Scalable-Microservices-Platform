@@ -81,7 +81,11 @@
         public Guid? ModifiedBy { get; set; }
         public DateTimeOffset? ModifiedOn { get; set; }
         public bool IsDeleted { get; set; } = false;
+        public bool IsDefault { get; set; } = false;
         public AssociatedUserType AssociatedUserType { get; set; }
+        public string? BusinessCompanyPosition { get; set; }
+        public string? BusinessCompanyName { get; set; }
+        public Guid? BusinessCompanyId { get; set; }
     }
     public enum AssociatedUserType
     {

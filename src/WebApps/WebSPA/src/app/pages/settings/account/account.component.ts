@@ -474,7 +474,35 @@ currentUserProfileLink: string | null = '/settings/account';
     });
 
     // Append to existing list
-    this.userProfileData!.businessCompanies!.data.push(...businessCompanies.data);
+    // Sort companies: default position company first, then others
+    const sortedCompanies = [...businessCompanies.data].sort((a, b) => {
+      const aHasDefault = a.associatedUsers?.some(
+        (user: AssociatedUser) => user.userId === userId && user.isDefault
+      ) ?? false;
+      const bHasDefault = b.associatedUsers?.some(
+        (user: AssociatedUser) => user.userId === userId && user.isDefault
+      ) ?? false;
+      
+      if (aHasDefault && !bHasDefault) return -1;
+      if (!aHasDefault && bHasDefault) return 1;
+      return 0;
+    });
+
+    this.userProfileData!.businessCompanies!.data.push(...sortedCompanies);
+    // Re-sort all companies to ensure default is always first
+    this.userProfileData!.businessCompanies!.data.sort((a, b) => {
+      const aHasDefault = a.associatedUsers?.some(
+        (user: AssociatedUser) => user.userId === userId && user.isDefault
+      ) ?? false;
+      const bHasDefault = b.associatedUsers?.some(
+        (user: AssociatedUser) => user.userId === userId && user.isDefault
+      ) ?? false;
+      
+      if (aHasDefault && !bHasDefault) return -1;
+      if (!aHasDefault && bHasDefault) return 1;
+      return 0;
+    });
+    
     this.pageNumber = businessCompanies.pageNumber;
     this.totalRecords = businessCompanies.totalRecords;
     this.hasMore = this.pageNumber < Math.ceil(this.totalRecords / this.pageSize);
@@ -518,6 +546,7 @@ getCurrentUserRole() {
   console.log(this.userProfileData?.userInfo);
   // return this.userProfileData?.userInfo?.isAdmin || false;
 }
+
 
   ngOnDestroy(): void {
     this.destroy$.next();

@@ -9,18 +9,20 @@
       [alt]="user.name"
     />
   </a>
-  <div class="user-info flex">
-    <a [routerLink]="['/settings/user', user.id]">
-      <h6 class="capitalize">{{ user.name }}</h6></a
-    >
+  <div class="user-info flex flex-col capitalize">
+    <h6 class="m-0 text-md font-semibold">
+      <a [routerLink]="['/settings/user', user?.id]">
+        {{ user.name ?? '' }}
+      </a>
+    </h6>
     <p class="text-sm italic">
-      {{ user.headline || user.businessCompanyPosition }}
+      {{ user.businessCompanyPosition }}
       @if(user.businessCompanyName){
       <span class="lowercase">at </span>
-      <span>{{ user.businessCompanyName }}</span
-      >}
+      <span>{{ user.businessCompanyName }}</span>
+      }
     </p>
-
+    
     @if (advisorDashboard) {
     <app-button
       [text]="'Send welcome message!'"

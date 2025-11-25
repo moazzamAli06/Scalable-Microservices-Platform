@@ -5,6 +5,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using Microsoft.IdentityModel.Tokens;
 using Polly.Caching;
+using Promentum.Shared.Common.Contract;
 using Promentum.Shared.Common.Exceptions;
 using System;
 using System.Collections.Generic;
@@ -26,12 +27,14 @@ namespace UserManagement.Infrastructure.Services
         private readonly UserManagementDbContext _context;
         private readonly IMapper _mapper;
         private readonly ILogger<AssociatedUserService> _logger;
+        private readonly IRedisUserManager _redisCache;
 
-        public AssociatedUserService(UserManagementDbContext context, IMapper mapper, ILogger<AssociatedUserService> logger)
+        public AssociatedUserService(UserManagementDbContext context, IMapper mapper, ILogger<AssociatedUserService> logger, IRedisUserManager redisCache)
         {
             _context = context;
             _mapper = mapper;
             _logger = logger;
+            _redisCache = redisCache;
         }
 
         public async Task<PagedResponse<AssociatedUserDto>> GetCompanyUsersAsync(Guid companyId, int pageNumber, int pageSize)
@@ -48,7 +51,9 @@ namespace UserManagement.Infrastructure.Services
                     Id = x.Id,
                     UserId = x.UserId,
                     CompanyId = x.CompanyId,
+                    Position = x.Position,
                     AssociatedUserType = x.AssociatedUserType,
+                    IsDefault = x.IsDefault,
                     CreatedBy = x.CreatedBy,
                     CreatedOn = x.CreatedOn,
                     IsDeleted = x.IsDeleted,
@@ -62,6 +67,7 @@ namespace UserManagement.Infrastructure.Services
                 {
                     UserId = x.RequestUserId,
                     CompanyId = x.CompanyId,
+                        Position = null,
                     AssociatedUserType = AssociatedUserType.Pending,
                     CreatedOn = x.CreatedOn
                 }).ToList();
@@ -98,6 +104,7 @@ namespace UserManagement.Infrastructure.Services
                     existingAssociation.ModifiedOn = DateTimeOffset.UtcNow;
                     existingAssociation.ModifiedBy = dto.CreatedBy ?? Guid.Empty;
                     existingAssociation.AssociatedUserType = dto.AssociatedUserType;
+                    existingAssociation.Position = dto.Position ?? existingAssociation.Position;
 
                     _context.AssociatedUsers.Update(existingAssociation);
                     await _context.SaveChangesAsync().ConfigureAwait(false);
@@ -139,12 +146,33 @@ namespace UserManagement.Infrastructure.Services
                 // Update entity properties
                 existingUser.AssociatedUserType = dto.AssociatedUserType;
                 existingUser.IsDeleted = dto.IsDeleted;
+                existingUser.Position = dto.Position ?? existingUser.Position;
+                existingUser.IsDefault = dto.IsDefault;
                 existingUser.ModifiedBy = dto.ModifiedBy ?? existingUser.ModifiedBy; // Preserve existing value if null
                 existingUser.ModifiedOn = DateTimeOffset.UtcNow;
+
+                // If setting as default, unset other defaults for this user
+                if (dto.IsDefault)
+                {
+                    var otherDefaults = await _context.AssociatedUsers
+                        .Where(x => x.UserId == dto.UserId && x.Id != existingUser.Id && x.IsDefault && !x.IsDeleted)
+                        .ToListAsync();
+                    foreach (var otherDefault in otherDefaults)
+                    {
+                        otherDefault.IsDefault = false;
+                        _context.AssociatedUsers.Update(otherDefault);
+                    }
+                }
 
                 // Explicitly mark entity as modified since AsNoTracking is used
                 _context.AssociatedUsers.Update(existingUser);
                 await _context.SaveChangesAsync();
+
+                // Update cache if this is the default position
+                if (existingUser.IsDefault)
+                {
+                    await UpdateUserCacheWithDefaultPosition(dto.UserId);
+                }
 
                 // Map to DTO
                 var updatedDto = _mapper.Map<AssociatedUserDto>(existingUser);
@@ -208,6 +236,80 @@ namespace UserManagement.Infrastructure.Services
             return user != null && user.AssociatedUserType == AssociatedUserType.Admin;
         }
 
+        public async Task<ApiResponse<bool>> SetDefaultPositionAsync(Guid associatedUserId, Guid userId)
+        {
+            try
+            {
+                // Verify the associated user belongs to the requesting user
+                var associatedUser = await _context.AssociatedUsers
+                    .FirstOrDefaultAsync(x => x.Id == associatedUserId && x.UserId == userId && !x.IsDeleted);
+
+                if (associatedUser == null)
+                {
+                    return new ApiResponse<bool>(false, "Associated user record not found or you don't have permission.", false);
+                }
+
+                // Unset all other default positions for this user
+                var allUserAssociations = await _context.AssociatedUsers
+                    .Where(x => x.UserId == userId && !x.IsDeleted)
+                    .ToListAsync();
+
+                foreach (var association in allUserAssociations)
+                {
+                    association.IsDefault = false;
+                }
+
+                // Set the selected position as default
+                associatedUser.IsDefault = true;
+
+                await _context.SaveChangesAsync();
+
+                // Update user cache with new default position
+                await UpdateUserCacheWithDefaultPosition(userId);
+
+                _logger.LogInformation("Default position set for user {UserId} on associated user {AssociatedUserId}", userId, associatedUserId);
+                return new ApiResponse<bool>(true, "Default position updated successfully.", true);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error setting default position for user {UserId}, associated user {AssociatedUserId}", userId, associatedUserId);
+                return new ApiResponse<bool>(false, "Error setting default position.", false);
+            }
+        }
+
+        private async Task UpdateUserCacheWithDefaultPosition(Guid userId)
+        {
+            try
+            {
+                // Find the default AssociatedUser for this user
+                var defaultAssociatedUser = await _context.AssociatedUsers
+                    .Include(au => au.Company)
+                    .FirstOrDefaultAsync(x => x.UserId == userId && x.IsDefault && !x.IsDeleted);
+
+                var cacheUser = await _redisCache.GetUserAsync(userId);
+                if (cacheUser != null)
+                {
+                    if (defaultAssociatedUser != null && !string.IsNullOrEmpty(defaultAssociatedUser.Position))
+                    {
+                        cacheUser.BusinessCompanyPosition = defaultAssociatedUser.Position;
+                        cacheUser.BusinessCompanyName = defaultAssociatedUser.Company?.Name;
+                        cacheUser.BusinessCompanyId = defaultAssociatedUser.CompanyId;
+                    }
+                    else
+                    {
+                        cacheUser.BusinessCompanyPosition = null;
+                        cacheUser.BusinessCompanyName = null;
+                        cacheUser.BusinessCompanyId = null;
+                    }
+                    await _redisCache.UpdateUserAsync(cacheUser);
+                }
+            }
+            catch (Exception ex)
+            {
+                _logger.LogWarning(ex, "Failed to update cache with default position for user {UserId}", userId);
+                // Don't throw - cache update failure shouldn't break the main operation
+            }
+        }
 
     }
 

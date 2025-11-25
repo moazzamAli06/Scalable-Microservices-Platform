@@ -1,10 +1,12 @@
 // src/app/lib/components/shared/member-card/member-card.component.ts
 import { CommonModule } from '@angular/common';
 import { Component, EventEmitter, Input, Output } from '@angular/core';
+import { FormsModule } from '@angular/forms';
 import { RouterModule } from '@angular/router';
 import { AssociatedUserType } from '@lib/enums/associated-user-type.enum';
 import { AssociatedUser } from '@lib/interfaces/company.interface';
 import { AssociatedUserTypePipe } from '@lib/pipes/associated-user-type.pipe';
+import { CompanyService, ErrorHandlerService } from '@lib/services';
 import { common } from '@lib/utils';
 import { TranslateModule } from '@ngx-translate/core';
 import { CardComponent } from '../card/card.component';
@@ -18,6 +20,7 @@ import { CardComponent } from '../card/card.component';
     TranslateModule,
     CardComponent,
     AssociatedUserTypePipe,
+    FormsModule,
   ],
   templateUrl: './member-card.component.html',
   styleUrl: './member-card.component.css',
@@ -35,6 +38,15 @@ export class MemberCardComponent {
   @Output() profileClick = new EventEmitter<Event>();
 
   commonUtils = common;
+  editingPositionUserId: string | null = null;
+  positionDraft = '';
+  isDefaultDraft = false;
+  isSavingPosition = false;
+
+  constructor(
+    private readonly _companyService: CompanyService,
+    private readonly _notificationService: ErrorHandlerService,
+  ) {}
 
   /** --------------------------------------------------------------------
    *  Split users into Admins (SuperAdmin + Admin) and Members (Member + Contributor)
@@ -92,5 +104,117 @@ export class MemberCardComponent {
     if (user.userId === this.currentUserId) {
       this.profileClick.emit(event);
     }
+  }
+
+  isCurrentUser(user: AssociatedUser): boolean {
+    return user.userId === this.currentUserId;
+  }
+
+  beginPositionEdit(user: AssociatedUser): void {
+    if (!this.isCurrentUser(user)) {
+      return;
+    }
+    this.editingPositionUserId = user.userId;
+    this.positionDraft = user.position ?? '';
+    this.isDefaultDraft = user.isDefault ?? false;
+  }
+
+  cancelPositionEdit(): void {
+    this.editingPositionUserId = null;
+    this.positionDraft = '';
+    this.isDefaultDraft = false;
+    this.isSavingPosition = false;
+  }
+
+  savePosition(user: AssociatedUser): void {
+    if (!this.companyId || !this.isCurrentUser(user) || this.isSavingPosition) {
+      return;
+    }
+
+    const cleanedPosition = (this.positionDraft ?? '').trim();
+    const payload: AssociatedUser = {
+      userId: user.userId,
+      companyId: this.companyId,
+      associatedUserType: user.associatedUserType,
+      position: cleanedPosition.length ? cleanedPosition : null,
+    };
+
+    this.isSavingPosition = true;
+    this._companyService.updateUserAssociationInCompany(payload).subscribe({
+      next: response => {
+        if (response.success) {
+          const updatedPosition = payload.position ?? null;
+          const targetIndex = this.associatedUsers.findIndex(u => u.userId === user.userId);
+          const associatedUserId = response.data?.id || user.id;
+          
+          if (targetIndex > -1) {
+            this.associatedUsers[targetIndex] = {
+              ...this.associatedUsers[targetIndex],
+              position: updatedPosition,
+              id: associatedUserId || this.associatedUsers[targetIndex].id,
+            };
+          }
+
+          // If checkbox is checked and we have an id, set as default position
+          if (this.isDefaultDraft && associatedUserId && cleanedPosition.length > 0) {
+            this._companyService.setDefaultPosition(associatedUserId).subscribe({
+              next: defaultResponse => {
+                this.isSavingPosition = false;
+                if (defaultResponse.success) {
+                  // Update all users to reflect the new default
+                  this.associatedUsers.forEach(u => {
+                    u.isDefault = u.id === associatedUserId;
+                  });
+                  this._notificationService.showMessage({
+                    severity: 'success',
+                    summary: '',
+                    detail: defaultResponse.message ?? 'Position and default setting updated successfully.',
+                  });
+                } else {
+                  this._notificationService.showMessage({
+                    severity: 'success',
+                    summary: '',
+                    detail: response.message ?? 'Position updated successfully.',
+                  });
+                }
+                this.cancelPositionEdit();
+              },
+              error: error => {
+                this.isSavingPosition = false;
+                this._notificationService.showMessage({
+                  severity: 'success',
+                  summary: '',
+                  detail: response.message ?? 'Position updated successfully.',
+                });
+                this.cancelPositionEdit();
+              },
+            });
+          } else {
+            this.isSavingPosition = false;
+            this._notificationService.showMessage({
+              severity: 'success',
+              summary: '',
+              detail: response.message ?? 'Position updated successfully.',
+            });
+            this.cancelPositionEdit();
+          }
+        } else {
+          this.isSavingPosition = false;
+          this._notificationService.showMessage({
+            severity: 'error',
+            summary: '',
+            detail: response.message ?? 'Failed to update position.',
+          });
+        }
+      },
+      error: error => {
+        this.isSavingPosition = false;
+        this._notificationService.showMessage({
+          severity: 'error',
+          summary: '',
+          detail: error?.error?.message ?? 'Failed to update position.',
+        });
+      },
+    });
   }
 }

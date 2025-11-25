@@ -20,6 +20,9 @@ namespace Web.Promentum.HttpAggregator.Models
         public Visibility EmailVisibility { get; set; } = Visibility.Anyone;
         public Visibility PhoneNumberVisibility { get; set; } = Visibility.Anyone;
         public Visibility UserInterestVisibility { get; set; } = Visibility.Anyone;
+        public string? BusinessCompanyPosition { get; set; }
+        public string? BusinessCompanyName { get; set; }
+        public Guid? BusinessCompanyId { get; set; }
     }
     public enum OnlineStatus
     {

@@ -267,6 +267,9 @@ namespace Promentum.Shared.utility
         public DateTimeOffset? CreatedOn { get; set; }
         public DateTimeOffset? ModifiedOn { get; set; }
         public string? Bio { get; set; }
+        public string? BusinessCompanyPosition { get; set; }
+        public string? BusinessCompanyName { get; set; }
+        public Guid? BusinessCompanyId { get; set; }
     }
 
     public class SubscriptionPlanDto
