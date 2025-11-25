@@ -68,6 +68,9 @@ namespace Web.Promentum.HttpAggregator.Services
                     item.EmailVisibility = user.EmailVisibility;
                     item.PhoneNumberVisibility = user.PhoneNumberVisibility;
                     item.UserInterestVisibility = user.UserInterestVisibility;
+                    item.BusinessCompanyPosition = user.BusinessCompanyPosition;
+                    item.BusinessCompanyName = user.BusinessCompanyName;
+                    item.BusinessCompanyId = user.BusinessCompanyId;
 
                     if (item.ProfileImageVisibility == Visibility.OnlyMe)
                         item.ImageUrl = null;
@@ -131,6 +134,9 @@ namespace Web.Promentum.HttpAggregator.Services
                     item.EmailVisibility = user.EmailVisibility;
                     item.PhoneNumberVisibility = user.PhoneNumberVisibility;
                     item.UserInterestVisibility = user.UserInterestVisibility;
+                    item.BusinessCompanyPosition = user.BusinessCompanyPosition;
+                    item.BusinessCompanyName = user.BusinessCompanyName;
+                    item.BusinessCompanyId = user.BusinessCompanyId;
 
                     if (item.ProfileImageVisibility == Visibility.OnlyMe || item.ProfileImageVisibility == Visibility.OnlyConnects)
                         item.ImageUrl = null;
@@ -202,6 +208,9 @@ namespace Web.Promentum.HttpAggregator.Services
                     item.EmailVisibility = user.EmailVisibility;
                     item.PhoneNumberVisibility = user.PhoneNumberVisibility;
                     item.UserInterestVisibility = user.UserInterestVisibility;
+                    item.BusinessCompanyPosition = user.BusinessCompanyPosition;
+                    item.BusinessCompanyName = user.BusinessCompanyName;
+                    item.BusinessCompanyId = user.BusinessCompanyId;
 
                     if (searchType == SearchType.community)
                     {
@@ -307,6 +316,9 @@ namespace Web.Promentum.HttpAggregator.Services
                     item.EmailVisibility = user.EmailVisibility;
                     item.PhoneNumberVisibility = user.PhoneNumberVisibility;
                     item.UserInterestVisibility = user.UserInterestVisibility;
+                    item.BusinessCompanyPosition = user.BusinessCompanyPosition;
+                    item.BusinessCompanyName = user.BusinessCompanyName;
+                    item.BusinessCompanyId = user.BusinessCompanyId;
 
                     if (item.ProfileImageVisibility == Visibility.OnlyMe)
                         item.ImageUrl = null;
@@ -371,6 +383,9 @@ namespace Web.Promentum.HttpAggregator.Services
                 item.EmailVisibility = user.EmailVisibility;
                 item.PhoneNumberVisibility = user.PhoneNumberVisibility;
                 item.UserInterestVisibility = user.UserInterestVisibility;
+                item.BusinessCompanyPosition = user.BusinessCompanyPosition;
+                item.BusinessCompanyName = user.BusinessCompanyName;
+                item.BusinessCompanyId = user.BusinessCompanyId;
 
                 if (item.ProfileImageVisibility == Visibility.OnlyMe || item.ProfileImageVisibility == Visibility.OnlyConnects)
                     item.ImageUrl = null;
@@ -423,6 +438,9 @@ namespace Web.Promentum.HttpAggregator.Services
                 item.EmailVisibility = user.EmailVisibility;
                 item.PhoneNumberVisibility = user.PhoneNumberVisibility;
                 item.UserInterestVisibility = user.UserInterestVisibility;
+                item.BusinessCompanyPosition = user.BusinessCompanyPosition;
+                item.BusinessCompanyName = user.BusinessCompanyName;
+                item.BusinessCompanyId = user.BusinessCompanyId;
 
                 if (item.ProfileImageVisibility == Visibility.OnlyMe)
                     item.ImageUrl = null;

@@ -93,6 +93,25 @@ namespace UserManagement.API.Controllers
 
             return Ok(result); // returns ApiResponse<bool> with message
         }
+
+        /// <summary>
+        /// Set a position as default for the current user
+        /// </summary>
+        [HttpPut("setDefaultPosition/{associatedUserId:guid}")]
+        public async Task<IActionResult> SetDefaultPosition(Guid associatedUserId)
+        {
+            var currentUserId = User.Claims.FirstOrDefault(x => x.Type == ClaimTypes.NameIdentifier)?.Value;
+            if (currentUserId == null)
+            {
+                _logger.LogWarning("Unauthorized attempt to set default position for AssociatedUser {AssociatedUserId}", associatedUserId);
+                return Unauthorized("You must be logged in to perform this action.");
+            }
+
+            _logger.LogInformation("API call: SetDefaultPosition for AssociatedUserId: {AssociatedUserId}, UserId: {UserId}", associatedUserId, currentUserId);
+
+            var result = await _associatedUserService.SetDefaultPositionAsync(associatedUserId, new Guid(currentUserId));
+            return result.Success ? Ok(result) : BadRequest(result);
+        }
     }
 
 }
