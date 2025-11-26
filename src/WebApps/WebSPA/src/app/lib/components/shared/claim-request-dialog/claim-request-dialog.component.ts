@@ -1,12 +1,13 @@
 import { CommonModule } from '@angular/common';
 import { Component, EventEmitter, Input, Output } from '@angular/core';
-import { CardComponent } from '../card/card.component';
+import { Company, UserProfile } from '@lib/interfaces';
 import { common } from '@lib/utils';
-import { UserProfile, Company } from '@lib/interfaces';
+import { TranslateModule } from '@ngx-translate/core';
+import { CardComponent } from '../card/card.component';
 @Component({
   selector: 'app-claim-request-dialog',
   standalone: true,
-  imports: [CommonModule, CardComponent],
+  imports: [CommonModule, CardComponent, TranslateModule],
   templateUrl: './claim-request-dialog.component.html',
 })
 export class ClaimRequestDialogComponent {

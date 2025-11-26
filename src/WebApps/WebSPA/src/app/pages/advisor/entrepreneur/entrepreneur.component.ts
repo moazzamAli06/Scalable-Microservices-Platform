@@ -123,7 +123,7 @@ export class EntrepreneurComponent implements OnInit, OnDestroy {
         error: err => {
           this.isLoading = false;
           this.users = [];
-          this._errorHandler.showMessage({ severity: 'error', summary: '', detail: err.message });
+          this._errorHandler.showMessage({ severity: 'error', summary: '', detail: 'common.genericError' });
         },
       });
   }
@@ -147,7 +147,7 @@ export class EntrepreneurComponent implements OnInit, OnDestroy {
       .subscribe({
         next: response => {
           if (response.success) {
-            this._errorHandler.showMessage({ severity: 'success', summary: '', detail: response.message });
+            this._errorHandler.showMessage({ severity: 'success', summary: '', detail: 'common.acceptSuccess' });
             this.getNetworks();
             this.searchSubject.next('');
             this.btnLoadingState[userId] = false;
@@ -155,7 +155,7 @@ export class EntrepreneurComponent implements OnInit, OnDestroy {
         },
         error: err => {
           this.btnLoadingState[userId] = false;
-          this._errorHandler.showMessage({ severity: 'error', summary: '', detail: err.message });
+          this._errorHandler.showMessage({ severity: 'error', summary: '', detail: 'common.genericError' });
         },
       });
   }
@@ -173,14 +173,14 @@ export class EntrepreneurComponent implements OnInit, OnDestroy {
       .subscribe({
         next: response => {
           if (response.success) {
-            this._errorHandler.showMessage({ severity: 'success', summary: '', detail: response.message });
+            this._errorHandler.showMessage({ severity: 'success', summary: '', detail: 'common.rejectSuccess' });
             this.users = this.users.map(u => (u.id === userId ? { ...u, status: 0 } : u));
             this.btnLoadingState[userId] = false;
           }
         },
         error: err => {
           this.btnLoadingState[userId] = false;
-          this._errorHandler.showMessage({ severity: 'error', summary: '', detail: err.message });
+          this._errorHandler.showMessage({ severity: 'error', summary: '', detail: 'common.genericError' });
         },
       });
   }
@@ -198,14 +198,14 @@ export class EntrepreneurComponent implements OnInit, OnDestroy {
       .subscribe({
         next: response => {
           if (response) {
-            this._errorHandler.showMessage({ severity: 'success', summary: '', detail: response.message });
+            this._errorHandler.showMessage({ severity: 'success', summary: '', detail: 'common.inviteSuccess' });
             this.users = this.users.map(u => (u.id === userId ? { ...u, status: 2 } : u));
             this.btnLoadingState[userId] = false;
           }
         },
         error: err => {
           this.btnLoadingState[userId] = false;
-          this._errorHandler.showMessage({ severity: 'error', summary: '', detail: err.message });
+          this._errorHandler.showMessage({ severity: 'error', summary: '', detail: 'common.genericError' });
         },
       });
   }

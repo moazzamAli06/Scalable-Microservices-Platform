@@ -119,7 +119,7 @@
       <div class="relative" #dropdownMenu>
         <button type="button" (click)="toggleDropdown()" class="flex cursor-pointer items-center space-x-1">
           <img
-            alt="User Profile"
+            alt="{{ 'auth.navbar.userAvatarAlt' | translate }}"
             [src]="
               (userService.user$ | async)?.imageUrl
                 ? (userService.user$ | async)?.imageUrl

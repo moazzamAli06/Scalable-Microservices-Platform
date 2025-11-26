@@ -11,6 +11,7 @@ import { TranslateModule } from '@ngx-translate/core';
 })
 export class BroadcastComponent {
   broadcastForm: FormGroup;
+  companyName = 'Decro';
   broadcastList = [
     {
       title: 'Big investment, big opportunities',

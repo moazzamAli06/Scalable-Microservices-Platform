@@ -63,14 +63,14 @@ export class CompanyDetailComponent implements OnInit, OnDestroy {
         error: (err: HttpErrorResponse) => {
           const errorMessage =
             err.status === 404
-              ? 'Company not found'
+              ? 'common.companyNotFound'
               : err.status === 500
-              ? 'Server error'
-              : 'Failed to load company';
+              ? 'common.serverError'
+              : 'common.failedToLoadCompanyData';
           this._notificationService.showMessage({
             severity: 'error',
             summary: 'Error',
-            detail: errorMessage,
+            detail: 'common.failedToLoadCompanyData',
           });
         },
       });

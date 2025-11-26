@@ -35,7 +35,7 @@
               >
                 <h5 class="mb-0 text-xs font-semibold capitalize">{{ admins[0].name }}</h5>
                 <p class="text-xs text-borderGray">
-                  {{ admins[0].position ?? 'No position' }}
+                  {{ admins[0].position ?? ('memberCard.noPosition' | translate) }}
                 </p>
                 <p class="text-xs italic">
                   {{ admins[0].associatedUserType | associatedUserType }}
@@ -77,7 +77,7 @@
                 >
                   <h5 class="mb-0 text-xs font-semibold capitalize">{{ admin.name }}</h5>
                   <p class="text-xs text-borderGray">
-                    {{ admin.position ?? 'No position' }}
+                    {{ admin.position ?? ('memberCard.noPosition' | translate) }}
                   </p>
                   <p class="text-xs italic">
                     {{ admin.associatedUserType | associatedUserType }}
@@ -113,7 +113,7 @@
               >
                 <h5 class="mb-0 text-xs font-semibold capitalize">{{ member.name }}</h5>
                 <p class="-mt-0.5 text-xs text-borderGray">
-                  {{ member.position ?? 'No position' }}
+                  {{ member.position ?? ('memberCard.noPosition' | translate) }}
                 </p>
                 <p class="text-xs italic">
                   {{ member.associatedUserType | associatedUserType }}
@@ -126,7 +126,7 @@
         <!-- Centered "No other members" message -->
         <div class="flex h-full min-h-[80px] items-center justify-center px-4">
           <p class="text-center text-sm font-medium italic text-dark">
-            No other members
+            {{ 'memberCard.noOtherMembers' | translate }}
           </p>
         </div>
       }

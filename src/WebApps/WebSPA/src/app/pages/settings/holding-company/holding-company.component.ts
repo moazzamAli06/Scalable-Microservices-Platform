@@ -1,23 +1,22 @@
 /* eslint-disable indent */
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { CommonModule } from '@angular/common';
-import { Component, OnInit, OnDestroy } from '@angular/core';
+import { Component, OnDestroy, OnInit } from '@angular/core';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
-import { Router, RouterModule } from '@angular/router';
+import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import { ButtonComponent } from '@lib/components/shared/button/button.component';
 import { CardComponent } from '@lib/components/shared/card/card.component';
+import { ImgCropperComponent } from '@lib/components/shared/image-cropper/image-cropper.component';
 import { InputComponent } from '@lib/components/shared/input/input.component';
 import { countries } from '@lib/constants';
+import { CompanyIndustry, Industry } from '@lib/interfaces';
 import { CompanyService, ErrorHandlerService, UserService } from '@lib/services';
 import { formValidations, storage } from '@lib/utils';
 import { TranslateModule } from '@ngx-translate/core';
-import { MultiSelectModule } from 'primeng/multiselect';
 import { DropdownModule } from 'primeng/dropdown';
-import { distinctUntilChanged, of, Subject, switchMap, takeUntil } from 'rxjs';
-import { ActivatedRoute } from '@angular/router';
-import { ImgCropperComponent } from '@lib/components/shared/image-cropper/image-cropper.component';
 import { FloatLabelModule } from 'primeng/floatlabel';
-import { CompanyIndustry, Industry } from '@lib/interfaces';
+import { MultiSelectModule } from 'primeng/multiselect';
+import { distinctUntilChanged, of, Subject, switchMap, takeUntil } from 'rxjs';
 
 @Component({
   selector: 'app-holding-company',
@@ -170,9 +169,9 @@ export class HoldingCompanyComponent implements OnInit, OnDestroy {
         .pipe(takeUntil(this.destroy$))
         .subscribe(response => {
           if (response.success) {
-            this._errorHandler.showMessage({ severity: 'success', summary: '', detail: response.message });
+            this._errorHandler.showMessage({ severity: 'success', summary: '', detail: 'common.genericSuccess' });
           } else {
-            this._errorHandler.showMessage({ severity: 'error', summary: '', detail: response.message });
+            this._errorHandler.showMessage({ severity: 'error', summary: '', detail: 'common.genericError' });
           }
         });
     } else {
@@ -182,7 +181,7 @@ export class HoldingCompanyComponent implements OnInit, OnDestroy {
         .subscribe(response => {
           if (response.success) {
             this.companyId = response.data.id;
-            this._errorHandler.showMessage({ severity: 'success', summary: '', detail: response.message });
+            this._errorHandler.showMessage({ severity: 'success', summary: '', detail: 'common.genericSuccess' });
             if (this.tempCompanyImage) {
               this.uploadImage(this.tempCompanyImage);
             } else {
@@ -191,7 +190,7 @@ export class HoldingCompanyComponent implements OnInit, OnDestroy {
               }, 500);
             }
           } else {
-            this._errorHandler.showMessage({ severity: 'error', summary: '', detail: response.message });
+            this._errorHandler.showMessage({ severity: 'error', summary: '', detail: 'common.genericError' });
           }
         });
     }
@@ -229,7 +228,7 @@ export class HoldingCompanyComponent implements OnInit, OnDestroy {
         if (response.success) {
           this.companyProfileImage = response.data;
           if (!this.tempCompanyImage) {
-            this._errorHandler.showMessage({ severity: 'success', summary: '', detail: response.message });
+            this._errorHandler.showMessage({ severity: 'success', summary: '', detail: 'common.imageUploadSuccess' });
           }
           if (this.tempCompanyImage) {
             this.tempCompanyImage = null;
@@ -238,7 +237,7 @@ export class HoldingCompanyComponent implements OnInit, OnDestroy {
             }, 500);
           }
         } else {
-          this._errorHandler.showMessage({ severity: 'error', summary: '', detail: response.message });
+          this._errorHandler.showMessage({ severity: 'error', summary: '', detail: 'common.imageUploadError' });
         }
       });
   }
@@ -251,9 +250,9 @@ export class HoldingCompanyComponent implements OnInit, OnDestroy {
         .subscribe(response => {
           if (response.success) {
             this.companyProfileImage = null;
-            this._errorHandler.showMessage({ severity: 'success', summary: '', detail: response.message });
+            this._errorHandler.showMessage({ severity: 'success', summary: '', detail: 'common.imageRemoveSuccess' });
           } else {
-            this._errorHandler.showMessage({ severity: 'error', summary: '', detail: response.message });
+            this._errorHandler.showMessage({ severity: 'error', summary: '', detail: 'common.imageRemoveError' });
           }
         });
     } else {

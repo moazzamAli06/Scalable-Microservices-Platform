@@ -12,7 +12,7 @@ import { AssociatedUserType } from '@lib/enums/associated-user-type.enum';
 import { SensitiveProfileFields } from '@lib/enums/fields-visibility.enum';
 import { AssociatedUser, claimStatus, Company, CompanyResponse, Interest, InvitePayload, UserProfile, UserProfileData } from '@lib/interfaces';
 import { ApiResponse } from '@lib/interfaces/apiResponse';
-import { ClaimService, CompanyService, ErrorHandlerService, MessagingService, NetworkService, UserService, JoinRequestService } from '@lib/services';
+import { ClaimService, CompanyService, ErrorHandlerService, JoinRequestService, MessagingService, NetworkService, UserService } from '@lib/services';
 import { common, storage } from '@lib/utils';
 import { TranslateModule } from '@ngx-translate/core';
 import { Observable, Subject, takeUntil } from 'rxjs';
@@ -184,9 +184,9 @@ currentUserProfileLink: string | null = '/settings/account';
       .pipe(takeUntil(this.destroy$))
       .subscribe(response => {
         if (response.success) {
-          this._notificationService.showMessage({ severity: 'success', summary: '', detail: response.message });
+          this._notificationService.showMessage({ severity: 'success', summary: '', detail: 'common.changesSavedSuccessfully' });
         } else {
-          this._notificationService.showMessage({ severity: 'error', summary: '', detail: response.message });
+          this._notificationService.showMessage({ severity: 'error', summary: '', detail: 'common.changesSavedError' });
         }
       });
   }
@@ -202,9 +202,9 @@ currentUserProfileLink: string | null = '/settings/account';
       .pipe(takeUntil(this.destroy$))
       .subscribe(response => {
         if (response.success) {
-          this._notificationService.showMessage({ severity: 'success', summary: '', detail: response.message });
+          this._notificationService.showMessage({ severity: 'success', summary: '', detail: 'common.changesSavedSuccessfully' });
         } else {
-          this._notificationService.showMessage({ severity: 'error', summary: '', detail: response.message });
+          this._notificationService.showMessage({ severity: 'error', summary: '', detail: 'common.changesSavedError' });
         }
       });
   }
@@ -222,7 +222,7 @@ currentUserProfileLink: string | null = '/settings/account';
       .subscribe({
         next: response => {
           if (response) {
-            this._notificationService.showMessage({ severity: 'success', summary: '', detail: response.message });
+            this._notificationService.showMessage({ severity: 'success', summary: '', detail: 'common.inviteSuccess' });
             if (this.userProfileData) {
               this.userProfileData.userInfo.status = 2;
             }
@@ -231,7 +231,7 @@ currentUserProfileLink: string | null = '/settings/account';
         },
         error: err => {
           this.btnLoadingState = false;
-          this._notificationService.showMessage({ severity: 'error', summary: '', detail: err.message });
+          this._notificationService.showMessage({ severity: 'error', summary: '', detail: 'common.inviteError' });
         },
       });
   }
@@ -249,14 +249,14 @@ currentUserProfileLink: string | null = '/settings/account';
       .subscribe({
         next: response => {
           if (response.success) {
-            this._notificationService.showMessage({ severity: 'success', summary: '', detail: response.message });
+            this._notificationService.showMessage({ severity: 'success', summary: '', detail: 'common.acceptSuccess' });
             this.btnLoadingState = false;
             this.userPublicProfile(userId);
           }
         },
         error: err => {
           this.btnLoadingState = false;
-          this._notificationService.showMessage({ severity: 'error', summary: '', detail: err.message });
+          this._notificationService.showMessage({ severity: 'error', summary: '', detail: 'common.acceptError' });
         },
       });
   }
@@ -274,7 +274,7 @@ currentUserProfileLink: string | null = '/settings/account';
       .subscribe({
         next: response => {
           if (response.success) {
-            this._notificationService.showMessage({ severity: 'success', summary: '', detail: response.message });
+            this._notificationService.showMessage({ severity: 'success', summary: '', detail: 'common.rejectSuccess' });
             if (this.userProfileData) {
               this.userProfileData.userInfo.status = 0;
               this.userPublicProfile(userId);
@@ -284,7 +284,7 @@ currentUserProfileLink: string | null = '/settings/account';
         },
         error: err => {
           this.btnLoadingState = false;
-          this._notificationService.showMessage({ severity: 'error', summary: '', detail: err.message });
+          this._notificationService.showMessage({ severity: 'error', summary: '', detail: 'common.rejectError' });
         },
       });
   }
@@ -370,7 +370,7 @@ currentUserProfileLink: string | null = '/settings/account';
               this._notificationService.showMessage({
                 severity: 'success',
                 summary: 'Success',
-                detail: 'Successfully left the company',
+                detail: 'common.leftCompanySuccess',
               });
             }
           }
@@ -379,7 +379,7 @@ currentUserProfileLink: string | null = '/settings/account';
           this._notificationService.showMessage({
             severity: 'error',
             summary: 'Error',
-            detail: 'Failed to leave company',
+            detail: 'common.leftCompanyError',
           });
         },
       });
@@ -400,7 +400,7 @@ currentUserProfileLink: string | null = '/settings/account';
               this._notificationService.showMessage({
                 severity: 'success',
                 summary: 'Success',
-                detail: 'Claim successfully declined.',
+                detail: 'common.claimDeclineSuccess',
               });
             }
           }
@@ -409,7 +409,7 @@ currentUserProfileLink: string | null = '/settings/account';
           this._notificationService.showMessage({
             severity: 'error',
             summary: 'Error',
-            detail: 'Failed to decline claim',
+            detail: 'common.claimDeclineError',
           });
         },
       });
@@ -430,7 +430,7 @@ currentUserProfileLink: string | null = '/settings/account';
               this._notificationService.showMessage({
                 severity: 'success',
                 summary: 'Success',
-                detail: response.message || 'Join request successfully declined.',
+                detail: 'common.joinDeclineSuccess',
               });
             }
           }
@@ -439,7 +439,7 @@ currentUserProfileLink: string | null = '/settings/account';
           this._notificationService.showMessage({
             severity: 'error',
             summary: 'Error',
-            detail: 'Failed to decline join request',
+            detail: 'common.joinDeclineError',
           });
         },
       });

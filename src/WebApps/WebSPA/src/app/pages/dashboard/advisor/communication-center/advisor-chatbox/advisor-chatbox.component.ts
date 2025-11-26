@@ -2,16 +2,16 @@ import { CommonModule } from '@angular/common';
 import { Component, EventEmitter, Output, ViewChild } from '@angular/core';
 import { ButtonComponent } from '@lib/components/shared/button/button.component';
 import { ChatboxComponent } from '@lib/components/shared/chatbox/chatbox.component';
-import { Message, NetworkItem, ConnectedUser } from '@lib/interfaces';
-import { MessagingService, SignalrService } from '@lib/services';
-import { ChatService } from '@lib/services';
+import { ConnectedUser, Message, NetworkItem } from '@lib/interfaces';
+import { ChatService, MessagingService, SignalrService } from '@lib/services';
 import { storage } from '@lib/utils';
+import { TranslateModule } from '@ngx-translate/core';
 import { BehaviorSubject, Subject, take, takeUntil } from 'rxjs';
 
 @Component({
   selector: 'app-advisor-chatbox',
   standalone: true,
-  imports: [ButtonComponent, CommonModule, ChatboxComponent],
+  imports: [ButtonComponent, CommonModule, ChatboxComponent, TranslateModule],
   templateUrl: './advisor-chatbox.component.html',
   styleUrl: './advisor-chatbox.component.css',
 })
@@ -89,7 +89,7 @@ export class AdvisorChatboxComponent {
       .pipe(take(1), takeUntil(this.destroy$))
       .subscribe(sendWelcomeMessage => {
         if (sendWelcomeMessage) {
-          this.newMessage = "Hi there! I'm here to help you with your business. Let's chat!";
+          this.newMessage = "advisorChatbox.welcomeMessage";
           this.onSendWelcomeMessage();
           this.messagingService.setSendWelcomeMessage(false);
           this.hasWelcomeMessageBeenSent.set(userId, true); // Mark welcome message as sent

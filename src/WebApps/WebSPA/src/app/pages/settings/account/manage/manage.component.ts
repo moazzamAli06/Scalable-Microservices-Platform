@@ -1,7 +1,7 @@
 import { CommonModule } from '@angular/common';
 import { Component, HostListener, OnDestroy, OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { Router, ActivatedRoute, RouterModule } from '@angular/router';
+import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import { ButtonComponent } from '@lib/components/shared/button/button.component';
 import { CardComponent } from '@lib/components/shared/card/card.component';
 import { PaginationComponent } from '@lib/components/shared/pagination/pagination.component';
@@ -9,12 +9,12 @@ import { SkeletonLoaderComponent } from '@lib/components/shared/skeleton-loader/
 import { AssociatedUserType } from '@lib/enums/associated-user-type.enum';
 import { SearchType, SortingType } from '@lib/enums/network.enum';
 import { AssociatedUser, ManageCompanyAssociatedUserFilter } from '@lib/interfaces';
+import { ApiResponse } from '@lib/interfaces/apiResponse';
 import { AssociatedUserTypePipe } from '@lib/pipes/associated-user-type.pipe';
 import { CompanyService, ErrorHandlerService } from '@lib/services';
 import { common, storage } from '@lib/utils';
 import { TranslateModule } from '@ngx-translate/core';
 import { DropdownModule } from 'primeng/dropdown';
-import { ApiResponse } from '@lib/interfaces/apiResponse';
 import { debounceTime, distinctUntilChanged, Subject, switchMap, takeUntil } from 'rxjs';
 
 import { ConfirmDialogComponent } from '@lib/components/shared/confirm-dialog/confirm-dialog.component';
@@ -109,7 +109,7 @@ export class ManageComponent implements OnDestroy, OnInit {
         error: err => {
           this.isLoading = false;
           this.associatedUsers = [];
-          this._notificationService.showMessage({ severity: 'error', summary: '', detail: err.message });
+          this._notificationService.showMessage({ severity: 'error', summary: '', detail: 'common.genericError' });
         },
       });
 
@@ -221,14 +221,14 @@ export class ManageComponent implements OnDestroy, OnInit {
           this._notificationService.showMessage({
             severity: 'success',
             summary: 'Success',
-            detail: 'User joined the company',
+            detail: 'common.userJoinedCompanySuccess',
           });
         },
         error: err => {
           this._notificationService.showMessage({
             severity: 'error',
             summary: 'Error',
-            detail: 'Failed to join user to the company',
+            detail: 'common.userJoinedCompanyError',
           });
         },
       });
@@ -242,7 +242,7 @@ export class ManageComponent implements OnDestroy, OnInit {
           this._notificationService.showMessage({
             severity: 'success',
             summary: 'Success',
-            detail: 'User request removed',
+            detail: 'common.userRequestRemovedSuccess',
           });
         }
       },
@@ -250,7 +250,7 @@ export class ManageComponent implements OnDestroy, OnInit {
         this._notificationService.showMessage({
           severity: 'error',
           summary: 'Error',
-          detail: 'Failed to remove the request',
+          detail: 'common.userRequestRemovedError',
         });
       },
     });
@@ -338,9 +338,9 @@ export class ManageComponent implements OnDestroy, OnInit {
             }
             return user;
           });
-          this._notificationService.showMessage({ severity: 'success', summary: '', detail: response.message });
+          this._notificationService.showMessage({ severity: 'success', summary: '', detail: 'common.userRoleChangedSuccess' });
         } else {
-          this._notificationService.showMessage({ severity: 'error', summary: '', detail: response.message });
+          this._notificationService.showMessage({ severity: 'error', summary: '', detail: 'common.userRoleChangedError' });
         }
       },
       error: error => {
@@ -355,9 +355,9 @@ export class ManageComponent implements OnDestroy, OnInit {
       next: response => {
         if (response.success) {
           this.associatedUsers = this.associatedUsers.filter((user: AssociatedUser) => user.userId !== userId);
-          this._notificationService.showMessage({ severity: 'success', summary: '', detail: response.message });
+          this._notificationService.showMessage({ severity: 'success', summary: '', detail: 'common.userRoleRemovedSuccess' });
         } else {
-          this._notificationService.showMessage({ severity: 'error', summary: '', detail: response.message });
+          this._notificationService.showMessage({ severity: 'error', summary: '', detail: 'common.userRoleRemovedError' });
         }
       },
       error: error => {

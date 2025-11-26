@@ -91,7 +91,7 @@ export class CommunityComponent implements OnInit, OnDestroy {
         error: err => {
           this.isLoading = false;
           this.users = [];
-          this._errorHandler.showMessage({ severity: 'error', summary: '', detail: err.message });
+          this._errorHandler.showMessage({ severity: 'error', summary: '', detail: 'common.genericError' });
         },
       });
     this.searchSubject.next(`${this.searchType}-${this.search}`);
@@ -127,7 +127,7 @@ export class CommunityComponent implements OnInit, OnDestroy {
         },
         error: err => {
           this.isLoading = false;
-          this._errorHandler.showMessage({ severity: 'error', summary: '', detail: err.message });
+          this._errorHandler.showMessage({ severity: 'error', summary: '', detail: 'common.genericError' });
         },
       });
   }
@@ -150,7 +150,7 @@ export class CommunityComponent implements OnInit, OnDestroy {
       .subscribe({
         next: response => {
           if (response.success) {
-            this._errorHandler.showMessage({ severity: 'success', summary: '', detail: response.message || '' });
+            this._errorHandler.showMessage({ severity: 'success', summary: '', detail: 'common.acceptSuccess' });
             this.resetData();
             this.loadMoreData();
             this.btnLoadingState[userId] = false;
@@ -158,7 +158,7 @@ export class CommunityComponent implements OnInit, OnDestroy {
         },
         error: err => {
           this.btnLoadingState[userId] = false;
-          this._errorHandler.showMessage({ severity: 'error', summary: '', detail: err.message });
+          this._errorHandler.showMessage({ severity: 'error', summary: '', detail: 'common.genericError' });
         },
       });
   }
@@ -176,7 +176,7 @@ export class CommunityComponent implements OnInit, OnDestroy {
       .subscribe({
         next: response => {
           if (response.success) {
-            this._errorHandler.showMessage({ severity: 'success', summary: '', detail: response.message || '' });
+            this._errorHandler.showMessage({ severity: 'success', summary: '', detail: 'common.rejectSuccess' });
             this.users.map(u => {
               if (userId === u.id) {
                 u.status = 0;
@@ -187,7 +187,7 @@ export class CommunityComponent implements OnInit, OnDestroy {
         },
         error: err => {
           this.btnLoadingState[userId] = false;
-          this._errorHandler.showMessage({ severity: 'error', summary: '', detail: err.message });
+          this._errorHandler.showMessage({ severity: 'error', summary: '', detail: 'common.genericError' });
         },
       });
   }
@@ -205,7 +205,7 @@ export class CommunityComponent implements OnInit, OnDestroy {
       .subscribe({
         next: response => {
           if (response) {
-            this._errorHandler.showMessage({ severity: 'success', summary: '', detail: response.message || '' });
+            this._errorHandler.showMessage({ severity: 'success', summary: '', detail: 'common.inviteSuccess' });
             this.users.map(u => {
               if (userId === u.id) {
                 u.status = 2;
@@ -216,7 +216,7 @@ export class CommunityComponent implements OnInit, OnDestroy {
         },
         error: err => {
           this.btnLoadingState[userId] = false;
-          this._errorHandler.showMessage({ severity: 'error', summary: '', detail: err.message });
+          this._errorHandler.showMessage({ severity: 'error', summary: '', detail: 'common.genericError' });
         },
       });
   }

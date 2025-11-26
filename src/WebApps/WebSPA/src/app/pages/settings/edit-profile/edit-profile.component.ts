@@ -144,12 +144,12 @@ export class EditProfileComponent implements OnInit, OnDestroy, CanDeactivateGua
       .pipe(takeUntil(this.destroy$))
       .subscribe(response => {
         if (response.success) {
-          this._notificationService.showMessage({ severity: 'success', summary: '', detail: response.message });
+          this._notificationService.showMessage({ severity: 'success', summary: '', detail: 'common.genericSuccess' });
           this.isFormDirty = false;
           this.profileForm.markAsPristine();
           this.router.navigate(['/settings/account']);
         } else {
-          this._notificationService.showMessage({ severity: 'error', summary: '', detail: response.message });
+          this._notificationService.showMessage({ severity: 'error', summary: '', detail: 'common.genericError' });
         }
       });
   }
@@ -160,9 +160,9 @@ export class EditProfileComponent implements OnInit, OnDestroy, CanDeactivateGua
       .pipe(takeUntil(this.destroy$))
       .subscribe(response => {
         if (response.success) {
-          this._notificationService.showMessage({ severity: 'success', summary: '', detail: response.message });
+          this._notificationService.showMessage({ severity: 'success', summary: '', detail: 'common.genericSuccess' });
         } else {
-          this._notificationService.showMessage({ severity: 'error', summary: '', detail: response.message });
+          this._notificationService.showMessage({ severity: 'error', summary: '', detail: 'common.genericError' });
         }
       });
   }
@@ -184,9 +184,9 @@ export class EditProfileComponent implements OnInit, OnDestroy, CanDeactivateGua
         .subscribe(response => {
           if (response.success) {
             this.userProfileImage = response.data;
-            this._notificationService.showMessage({ severity: 'success', summary: '', detail: response.message });
+            this._notificationService.showMessage({ severity: 'success', summary: '', detail: 'common.imageCropSuccess' });
           } else {
-            this._notificationService.showMessage({ severity: 'error', summary: '', detail: response.message });
+            this._notificationService.showMessage({ severity: 'error', summary: '', detail: 'common.imageCropError' });
           }
         });
     }
@@ -200,9 +200,9 @@ export class EditProfileComponent implements OnInit, OnDestroy, CanDeactivateGua
       .subscribe(response => {
         if (response.success) {
           this.userProfileImage = null;
-          this._notificationService.showMessage({ severity: 'success', summary: '', detail: response.message });
+          this._notificationService.showMessage({ severity: 'success', summary: '', detail: 'common.imageRemoveSuccess' });
         } else {
-          this._notificationService.showMessage({ severity: 'error', summary: '', detail: response.message });
+          this._notificationService.showMessage({ severity: 'error', summary: '', detail: 'common.imageRemoveError' });
         }
       });
   }
