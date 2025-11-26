@@ -6,14 +6,14 @@ import mongoose from 'mongoose';
 class IdentityUserOnboardedIntegrationEventHandler {
     private userService: UserService = new UserService();
     async handle(event: IdentityUserOnboardedIntegrationEvent): Promise<void> {
-        console.log(event);
+        //console.log(event);
         
         if (!event.Id || !event.Email) {
             console.error('Missing user information in event:', event.Id);
             throw new Error('User information is incomplete in the event data');
         }
 
-        console.log(`Handling event for user: ${event.UserId}, email: ${event.Email}`);
+        //console.log(`Handling event for user: ${event.UserId}, email: ${event.Email}`);
 
         try {
             const userDTO = new CreateUserDTO(
@@ -26,7 +26,7 @@ class IdentityUserOnboardedIntegrationEventHandler {
                 event.UserId
             );
 
-            console.log(userDTO);
+            //console.log(userDTO);
 
             const user = await this.userService.getUserById(event.UserId);
             if (!user) {

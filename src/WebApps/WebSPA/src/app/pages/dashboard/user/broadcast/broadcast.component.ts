@@ -55,6 +55,6 @@ export class BroadcastComponent {
     }
     
     // Handle form submission here
-    console.log(this.broadcastForm.value);
+   // console.log(this.broadcastForm.value);
   }
 }

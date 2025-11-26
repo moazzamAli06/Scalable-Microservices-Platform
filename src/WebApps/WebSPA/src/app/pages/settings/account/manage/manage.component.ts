@@ -296,7 +296,7 @@ export class ManageComponent implements OnDestroy, OnInit {
   // }
 
   viewProfile(userId: string): void {
-    console.log('Viewing profile for user:', userId);
+    //console.log('Viewing profile for user:', userId);
   }
 
   changeRole(userId: string, role: AssociatedUserType): void {

@@ -97,7 +97,7 @@ export class NewOnbaordUsersComponent implements OnInit, OnDestroy {
   }
 
   assignAdvisor(userId: string): void {
-    console.log('Assigning advisor to user:', userId);
+    //console.log('Assigning advisor to user:', userId);
   }
 
   ngOnDestroy(): void {

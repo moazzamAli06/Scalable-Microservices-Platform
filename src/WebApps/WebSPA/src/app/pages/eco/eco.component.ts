@@ -261,12 +261,12 @@ export class EcoComponent implements OnInit, OnDestroy {
   }
 
   claimCompanyEvent(company: Company): void {
-    console.log('Claim company event:', company);
+    //console.log('Claim company event:', company);
     this.navigateToSignup(company);
   }
 
   joinCompanyEvent(company: Company): void {
-    console.log('Join company event:', company);
+    //console.log('Join company event:', company);
     this.navigateToSignup(company);
   }
 

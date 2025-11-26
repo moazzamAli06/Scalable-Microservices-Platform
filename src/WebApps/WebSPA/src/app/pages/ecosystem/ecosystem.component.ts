@@ -366,7 +366,7 @@ export class EcosystemComponent implements OnInit, OnDestroy {
   onAddCompany(): void {
     // Implement navigation or modal as per your routing strategy
     // Example: this.router.navigate(['/settings/add-business']);
-    console.log('Add company button clicked – implement navigation here');
+    //console.log('Add company button clicked – implement navigation here');
   }
 
   /* ==============================================================

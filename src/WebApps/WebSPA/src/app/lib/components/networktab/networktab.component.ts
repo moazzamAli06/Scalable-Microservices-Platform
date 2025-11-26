@@ -199,6 +199,6 @@ export class NetworktabComponent implements OnInit {
   }
 
   closeMessaging(): void {
-    console.log('Messaging closed');
+    //console.log('Messaging closed');
   }
 }

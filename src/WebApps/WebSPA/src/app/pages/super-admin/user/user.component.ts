@@ -136,11 +136,11 @@ export class UserComponent implements OnDestroy, OnInit {
   }
 
   assignAdvisor(userId: string): void {
-    console.log('Assigning advisor to user:', userId);
+    //console.log('Assigning advisor to user:', userId);
   }
 
   remove(userId: string): void {
-    console.log('Removing user:', userId);
+    //console.log('Removing user:', userId);
   }
 
   onSearch(): void {

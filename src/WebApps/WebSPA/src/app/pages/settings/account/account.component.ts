@@ -56,6 +56,7 @@ export class AccountComponent implements OnInit, OnDestroy {
   editPositionState = false;
   positionInputValue: string = '';
   isLoading = false;
+  isLoadingCompanies = false;
   pageNumber: number = 1;
   pageSize: number = 10;
   totalRecords: number = 0;
@@ -111,6 +112,10 @@ currentUserProfileLink: string | null = '/settings/account';
         next: response => {
           if (response.success) {
             this.userProfileData = response.data;
+            // Sort companies to show default position company first
+            if (this.userProfileData?.businessCompanies?.data) {
+              this.sortCompaniesByDefault(userId);
+            }
             this.isProfileLoaded = true;
             this.isLoading = false;
           }
@@ -155,7 +160,7 @@ currentUserProfileLink: string | null = '/settings/account';
 
   loadMore(): void {
     if (this.hasMore && !this.isLoading) {
-      this.isLoading = true;
+      this.isLoadingCompanies = true;
       this.pageNumber++;
       this._userService
         .getUserCompanies(storage.getUserId(), this.pageNumber, this.pageSize)
@@ -164,10 +169,12 @@ currentUserProfileLink: string | null = '/settings/account';
           next: (response: CompanyResponse) => {
             this.processCompanies(response, storage.getUserId());
             this.isLoading = false;
+            this.isLoadingCompanies = false;
           },
           error: error => {
             console.error('Error loading more companies:', error);
             this.isLoading = false;
+            this.isLoadingCompanies = false;
           },
         });
     }
@@ -475,40 +482,56 @@ currentUserProfileLink: string | null = '/settings/account';
     });
 
     // Append to existing list
-    // Sort companies: default position company first, then others
     const sortedCompanies = [...businessCompanies.data].sort((a, b) => {
-      const aHasDefault = a.associatedUsers?.some(
-        (user: AssociatedUser) => user.userId === userId && user.isDefault
-      ) ?? false;
-      const bHasDefault = b.associatedUsers?.some(
-        (user: AssociatedUser) => user.userId === userId && user.isDefault
-      ) ?? false;
-      
-      if (aHasDefault && !bHasDefault) return -1;
-      if (!aHasDefault && bHasDefault) return 1;
-      return 0;
+      return this.compareCompaniesByDefault(a, b, userId);
     });
 
     this.userProfileData!.businessCompanies!.data.push(...sortedCompanies);
     // Re-sort all companies to ensure default is always first
-    this.userProfileData!.businessCompanies!.data.sort((a, b) => {
-      const aHasDefault = a.associatedUsers?.some(
-        (user: AssociatedUser) => user.userId === userId && user.isDefault
-      ) ?? false;
-      const bHasDefault = b.associatedUsers?.some(
-        (user: AssociatedUser) => user.userId === userId && user.isDefault
-      ) ?? false;
-      
-      if (aHasDefault && !bHasDefault) return -1;
-      if (!aHasDefault && bHasDefault) return 1;
-      return 0;
-    });
+    this.sortCompaniesByDefault(userId);
     
     this.pageNumber = businessCompanies.pageNumber;
     this.totalRecords = businessCompanies.totalRecords;
     this.hasMore = this.pageNumber < Math.ceil(this.totalRecords / this.pageSize);
   }
 }
+
+  /**
+   * Helper method to compare two companies by default position
+   * Returns -1 if a should come before b, 1 if b should come before a, 0 if equal
+   */
+  private compareCompaniesByDefault(a: Company, b: Company, userId: string): number {
+    const aHasDefault = a.associatedUsers?.some(
+      (user: AssociatedUser) => user.userId === userId && user.isDefault
+    ) ?? false;
+    const bHasDefault = b.associatedUsers?.some(
+      (user: AssociatedUser) => user.userId === userId && user.isDefault
+    ) ?? false;
+    
+    if (aHasDefault && !bHasDefault) return -1;
+    if (!aHasDefault && bHasDefault) return 1;
+    return 0;
+  }
+
+  /**
+   * Sort companies array to ensure default position company is always first
+   */
+  private sortCompaniesByDefault(userId: string): void {
+    if (this.userProfileData?.businessCompanies?.data) {
+      this.userProfileData.businessCompanies.data.sort((a, b) => {
+        return this.compareCompaniesByDefault(a, b, userId);
+      });
+    }
+  }
+
+  /**
+   * Called when default position is changed in member-card component
+   * Re-sorts companies to ensure default company is first
+   */
+  onDefaultPositionChanged(): void {
+    const userId = storage.getUserId();
+    this.sortCompaniesByDefault(userId);
+  }
 
   // Dropdown management methods
   toggleDropdown(id: string, event?: Event): void {
@@ -541,10 +564,10 @@ currentUserProfileLink: string | null = '/settings/account';
   openBroadcast(event: Event): void {
   event.stopPropagation();
   // TODO: implement broadcast modal / action
-  console.log('Broadcast clicked for company', this.companyIdToLeave);
+  //console.log('Broadcast clicked for company', this.companyIdToLeave);
 }
 getCurrentUserRole() {
-  console.log(this.userProfileData?.userInfo);
+  //console.log(this.userProfileData?.userInfo);
   // return this.userProfileData?.userInfo?.isAdmin || false;
 }
 
