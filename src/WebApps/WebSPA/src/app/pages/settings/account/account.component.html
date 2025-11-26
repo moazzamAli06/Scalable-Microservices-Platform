@@ -206,6 +206,7 @@
     <app-button
       [text]="'common.accept' | translate"
       (click)="accept(userProfileData.userInfo.id)"
+      [isLoading]="btnLoadingState"
       [type]="'button'"
       [dataCy]="'accept-button'"
       [class]="'py-3 mt-3 font-semibold w-full rounded-lg text-sm text-white btn-primary'"
@@ -213,6 +214,7 @@
     <app-button
       [text]="'common.reject' | translate"
       (click)="reject(userProfileData.userInfo.id)"
+      [isLoading]="btnLoadingState"
       [type]="'button'"
       [dataCy]="'chat-button'"
       [class]="
@@ -361,6 +363,7 @@
   <app-button
     [text]="'auth.notification.loadMore' | translate"
     (click)="loadMore()"
+    [isLoading]="isLoading"
     [type]="'button'"
     [class]="'py-2 px-5 font-semibold rounded-md text-sm text-white btn-primary'"
   />

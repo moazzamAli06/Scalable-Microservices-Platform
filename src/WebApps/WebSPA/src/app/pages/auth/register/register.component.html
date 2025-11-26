@@ -182,6 +182,7 @@
       <app-button
         [text]="'interests.form.submit' | translate"
         [disabled]="!selectedInterests.length"
+        [isLoading]="isLoading"
         [type]="'button'"
         (click)="onSubmitInterests()"
         [class]="'md:w-1/3 text-lg btn btn-primary font-semibold'"

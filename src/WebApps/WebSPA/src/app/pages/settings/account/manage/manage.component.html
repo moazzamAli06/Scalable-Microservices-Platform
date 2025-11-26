@@ -211,7 +211,7 @@
                 }
                 @if(item.associatedUserType === 5) {
                 <div class="flex items-center gap-2">
-                  <app-button [type]="'button'" [dataCy]="'signup-button'" (click)="accept(item.userId)"
+                  <app-button [type]="'button'" [dataCy]="'signup-button'" [isLoading]="btnLoadingState" (click)="accept(item.userId)"
                     [class]="'flex items-center justify-center'">
                     <svg xmlns="http://www.w3.org/2000/svg" width="21" height="21" viewBox="0 0 21 21">
                       <g id="Group_8949" data-name="Group 8949" transform="translate(0.195 0.105)">

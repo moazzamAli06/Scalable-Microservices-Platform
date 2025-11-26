@@ -49,6 +49,7 @@ export class ManageComponent implements OnDestroy, OnInit {
   companyId!: string;
   userIdToLeave :string | null = null;
   isLoading = true;
+  btnLoadingState = false;
   showConfirmDialog = false;
   showTransferAdminshipConfirmDialog = false;
   searchType = SearchType;
@@ -209,6 +210,7 @@ export class ManageComponent implements OnDestroy, OnInit {
   }
 
   accept(userId: string): void {
+    this.btnLoadingState = true;
     this._companyService.acceptJoinRequest(this.companyId, userId)
       .pipe(takeUntil(this.destroy$))
       .subscribe({
@@ -223,6 +225,7 @@ export class ManageComponent implements OnDestroy, OnInit {
             summary: 'Success',
             detail: 'User joined the company',
           });
+          this.btnLoadingState = false;
         },
         error: err => {
           this._notificationService.showMessage({
@@ -230,6 +233,7 @@ export class ManageComponent implements OnDestroy, OnInit {
             summary: 'Error',
             detail: 'Failed to join user to the company',
           });
+          this.btnLoadingState = false;
         },
       });
   }

@@ -332,12 +332,14 @@
                 <!-- Claim, Join, Pending Approval Buttons -->
                 @if (!company.isCompanyAlreadyClaimedByUser && company.isCompanyOpenToClaim) {
                 <app-button [class]="'py-2 px-4 font-semibold text-sm rounded-md text-white bg-primary'"
+                            [isLoading]="isClaimLoading"
                             (click)="onClaimCompany()">
                   {{ 'ecosystem.claim' | translate }}
                 </app-button>
                 } @if (!company.isUserAssociated && !company.isCompanyOpenToClaim &&
                 !company.isCompanyAlreadyClaimedByUser && !company.isPendingJoinRequestByUser) {
                 <app-button [class]="'py-1.5 px-4 font-semibold text-sm rounded-md text-primary border border-primary'"
+                            [isLoading]="isJoinLoading"
                             (click)="onJoinCompany()">
                   {{ 'ecosystem.join' | translate }}
                 </app-button>
