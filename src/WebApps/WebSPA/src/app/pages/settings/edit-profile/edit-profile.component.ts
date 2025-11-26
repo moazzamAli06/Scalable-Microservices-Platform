@@ -68,6 +68,7 @@ export class EditProfileComponent implements OnInit, OnDestroy, CanDeactivateGua
   isFormDirty = false;
   showUnsavedChangesDialog = false;
   isCropperVisible = false;
+  isLoading = false;
   sensitiveFields = SensitiveProfileFields;
   userData: UserProfile | null = null;
   businessCompanyId!: string;
@@ -139,17 +140,24 @@ export class EditProfileComponent implements OnInit, OnDestroy, CanDeactivateGua
     const phone = formValue.phoneNumber;
     formValue.phoneNumber = `${phone}`; // Adjust based on phone number requirements
 
+    this.isLoading = true;
     this._userService
       .updateProfile(storage.getUserId(), formValue)
       .pipe(takeUntil(this.destroy$))
-      .subscribe(response => {
-        if (response.success) {
-          this._notificationService.showMessage({ severity: 'success', summary: '', detail: response.message });
-          this.isFormDirty = false;
-          this.profileForm.markAsPristine();
-          this.router.navigate(['/settings/account']);
-        } else {
-          this._notificationService.showMessage({ severity: 'error', summary: '', detail: response.message });
+      .subscribe({
+        next: response => {
+          if (response.success) {
+            this._notificationService.showMessage({ severity: 'success', summary: '', detail: response.message });
+            this.isFormDirty = false;
+            this.profileForm.markAsPristine();
+            this.router.navigate(['/settings/account']);
+          } else {
+            this._notificationService.showMessage({ severity: 'error', summary: '', detail: response.message });
+          }
+          this.isLoading = false;
+        },
+        error: () => {
+          this.isLoading = false;
         }
       });
   }

@@ -52,6 +52,7 @@ export class HoldingCompanyComponent implements OnInit, OnDestroy {
   countries: { name: string; code: string }[] = countries;
   industries: Industry[] = [];
   selectedIndustries: string[] = [];
+  isLoading = false;
 
   constructor(
     private route: ActivatedRoute,
@@ -154,6 +155,7 @@ export class HoldingCompanyComponent implements OnInit, OnDestroy {
       this.businessForm.markAllAsTouched();
       return;
     }
+    this.isLoading = true;
     const formData = {
       ...this.businessForm.value,
       id: this.companyId,
@@ -168,30 +170,42 @@ export class HoldingCompanyComponent implements OnInit, OnDestroy {
       this._companyService
         .updateCompany(formData)
         .pipe(takeUntil(this.destroy$))
-        .subscribe(response => {
-          if (response.success) {
-            this._errorHandler.showMessage({ severity: 'success', summary: '', detail: response.message });
-          } else {
-            this._errorHandler.showMessage({ severity: 'error', summary: '', detail: response.message });
+        .subscribe({
+          next: response => {
+            if (response.success) {
+              this._errorHandler.showMessage({ severity: 'success', summary: '', detail: response.message });
+            } else {
+              this._errorHandler.showMessage({ severity: 'error', summary: '', detail: response.message });
+            }
+            this.isLoading = false;
+          },
+          error: () => {
+            this.isLoading = false;
           }
         });
     } else {
       this._companyService
         .createCompany(formData)
         .pipe(takeUntil(this.destroy$))
-        .subscribe(response => {
-          if (response.success) {
-            this.companyId = response.data.id;
-            this._errorHandler.showMessage({ severity: 'success', summary: '', detail: response.message });
-            if (this.tempCompanyImage) {
-              this.uploadImage(this.tempCompanyImage);
+        .subscribe({
+          next: response => {
+            if (response.success) {
+              this.companyId = response.data.id;
+              this._errorHandler.showMessage({ severity: 'success', summary: '', detail: response.message });
+              if (this.tempCompanyImage) {
+                this.uploadImage(this.tempCompanyImage);
+              } else {
+                setTimeout(() => {
+                  this.router.navigate([`/settings/edit-holding/${this.companyId}`]);
+                }, 500);
+              }
             } else {
-              setTimeout(() => {
-                this.router.navigate([`/settings/edit-holding/${this.companyId}`]);
-              }, 500);
+              this._errorHandler.showMessage({ severity: 'error', summary: '', detail: response.message });
             }
-          } else {
-            this._errorHandler.showMessage({ severity: 'error', summary: '', detail: response.message });
+            this.isLoading = false;
+          },
+          error: () => {
+            this.isLoading = false;
           }
         });
     }

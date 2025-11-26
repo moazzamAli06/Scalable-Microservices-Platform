@@ -155,6 +155,7 @@ currentUserProfileLink: string | null = '/settings/account';
 
   loadMore(): void {
     if (this.hasMore && !this.isLoading) {
+      this.isLoading = true;
       this.pageNumber++;
       this._userService
         .getUserCompanies(storage.getUserId(), this.pageNumber, this.pageSize)
