@@ -46,7 +46,7 @@ export class ForgotPasswordComponent implements OnInit {
     this.route.queryParams.subscribe(params => {
       this.resetPasswordToken = params['userCode'];
       this.userEmail = params['userEmail'];
-      console.log('Reset Password Token:', this.resetPasswordToken, this.userEmail);
+      //console.log('Reset Password Token:', this.resetPasswordToken, this.userEmail);
     });
   }
 
@@ -67,7 +67,7 @@ export class ForgotPasswordComponent implements OnInit {
         this.isLoading = false;
       }
     });
-    console.log('Form Submitted', this.forgotForm.value);
+    //console.log('Form Submitted', this.forgotForm.value);
   }
 
   resendForgotPasswordEmail(): void {
@@ -102,7 +102,7 @@ export class ForgotPasswordComponent implements OnInit {
           this.isMailSent = false;
           this.resetPasswordToken = '';
           this.isPasswordChanged = true;
-          console.log('Reset Password Form Submitted', this.resetPasswordForm.value);
+          //console.log('Reset Password Form Submitted', this.resetPasswordForm.value);
         }
         this.isResetting = false;
       },

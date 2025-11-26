@@ -83,7 +83,7 @@ export class NetworktabComponent implements OnInit {
         },
         error: err => {
           this.isLoading = false;
-          this._errorHandler.showMessage({ severity: 'error', summary: '', detail: err.message });
+          this._errorHandler.showMessage({ severity: 'error', summary: '', detail: 'common.genericError' });
         },
       });
 
@@ -182,7 +182,7 @@ export class NetworktabComponent implements OnInit {
   // Handle API error
   private handleApiError(err: any): void {
     this.isLoading = false;
-    this._errorHandler.showMessage({ severity: 'error', summary: '', detail: err.message });
+    this._errorHandler.showMessage({ severity: 'error', summary: '', detail: 'common.genericError' });
   }
   openChat(user: ConnectedUser): void {
     this.users.map(u => {
@@ -199,6 +199,6 @@ export class NetworktabComponent implements OnInit {
   }
 
   closeMessaging(): void {
-    console.log('Messaging closed');
+    //console.log('Messaging closed');
   }
 }

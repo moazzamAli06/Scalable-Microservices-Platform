@@ -72,7 +72,7 @@ export class NavbarComponent implements OnInit, OnDestroy {
       });
 
     this.signalrService.onNotificationEvent('ReceiveNotification', (notification: string) => {
-      console.log('Notification Hub:', notification);
+      //console.log('Notification Hub:', notification);
     });
 
     this.userService.user$.subscribe(user => {

@@ -33,7 +33,7 @@ export class UserController {
         return res.status(204).send();
     }
     async getAllUsers(req: Request, res: Response): Promise<Response> {
-        console.log('getUsers');
+        //console.log('getUsers');
         const users = await this.userService.getAllUsers();
         return res.status(200).json(users);
     }

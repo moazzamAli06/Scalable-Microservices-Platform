@@ -15,7 +15,7 @@
               ? (userService.user$ | async)?.imageUrl
               : commonUtils.getAvatarUrl(_userInfo?.name || _userInfo?.email)
           "
-          alt="User profile picture"
+          alt="{{'auth.networktab.userProfilePicture' | translate}}"
           class="rounded-full"
           width="30"
           height="30"
@@ -87,7 +87,7 @@
             [class]="user.unreadMessageCount > 0 ? 'font-semibold' : ''"
           >
             @if(user.lastMessageSenderId === userId){
-            {{ 'You: ' }}
+            {{ 'auth.networktab.you' | translate }}: 
             }
             {{ user.lastMessage }}
           </div>
