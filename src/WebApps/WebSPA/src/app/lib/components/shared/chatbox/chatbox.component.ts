@@ -165,9 +165,9 @@ export class ChatboxComponent implements OnInit, OnDestroy, AfterViewInit {
       const yesterday = moment().subtract(1, 'days').startOf('day');
 
       if (moment(date).isSame(today, 'day')) {
-        label = 'Today';
+        label = 'common.today';
       } else if (moment(date).isSame(yesterday, 'day')) {
-        label = 'Yesterday';
+        label = 'common.yesterday';
       } else {
         label = moment(date).format('DD MMM YYYY');
       }

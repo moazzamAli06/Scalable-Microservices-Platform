@@ -54,18 +54,18 @@ export const formValidations = {
 
 // Enum values as objects for display
 const INVESTMENT_STAGES = [
-  { value: 1, label: 'Early Stage' },
-  { value: 2, label: 'Late Stage' },
-  { value: 3, label: 'Turnaround' }
+  { value: 1, label: 'profile.businessForm.earlyStage' },
+  { value: 2, label: 'profile.businessForm.lateStage' },
+  { value: 3, label: 'profile.businessForm.turnaround' }
 ];
 const INVESTMENT_SIZES = [
-  { value: 1, label: 'Up to 250k' },
-  { value: 2, label: 'Above 1M' },
-  { value: 3, label: 'Below 1M' }
+  { value: 1, label: 'profile.businessForm.upTo250k' },
+  { value: 2, label: 'profile.businessForm.above1M' },
+  { value: 3, label: 'profile.businessForm.below1M' }
 ];
 const INVESTMENT_PREFERENCES = [
-  { value: 1, label: 'Venture Capital Cases' },
-  { value: 2, label: 'Traditional Cases' }
+  { value: 1, label: 'profile.businessForm.ventureCapitalCases' },
+  { value: 2, label: 'profile.businessForm.traditionalCases' }
 ];
 
 @Component({
@@ -91,7 +91,7 @@ export class EditBusinessComponent implements OnInit, OnDestroy, CanDeactivateGu
   businessForm: FormGroup;
   companyId!: string;
   holdingCompanyId!: string;
-  submitBtnTxt: string = this.translate.instant('Save');
+  submitBtnTxt: string = this.translate.instant('profile.businessForm.save');
   cvr: string = '';
   isCvrTxtDisable: boolean = false;
   disabled: boolean = false;
@@ -268,7 +268,7 @@ export class EditBusinessComponent implements OnInit, OnDestroy, CanDeactivateGu
       if (response.success) {
         if (response?.data?.companyIndustries) this.setSelectedCompanyIndustries(response?.data?.companyIndustries);
         if (response?.data?.companyCategories) this.setSelectedCompanyCategories(response?.data?.companyCategories);
-        this._errorHandler.showMessage({ severity: 'success', summary: '', detail: response.message });
+        this._errorHandler.showMessage({ severity: 'success', summary: '', detail: 'common.genericSuccess' });
         this.isFormDirty = false; // Reset form dirty state after successful save
         if (this.tempCompanyImage) {
           this.uploadImage(this.tempCompanyImage);
@@ -278,7 +278,7 @@ export class EditBusinessComponent implements OnInit, OnDestroy, CanDeactivateGu
         this.isLoading = false;
       } else {
         this.isLoading = false;
-        this._errorHandler.showMessage({ severity: 'error', summary: '', detail: response.message });
+        this._errorHandler.showMessage({ severity: 'error', summary: '', detail: 'common.genericError' });
       }
     };
 
@@ -297,7 +297,7 @@ export class EditBusinessComponent implements OnInit, OnDestroy, CanDeactivateGu
             successHandler(response);
           } else {
             this.isLoading = false;
-            this._errorHandler.showMessage({ severity: 'error', summary: '', detail: response.message });
+            this._errorHandler.showMessage({ severity: 'error', summary: '', detail: 'common.genericError' });
           }
         });
     }
@@ -441,12 +441,12 @@ export class EditBusinessComponent implements OnInit, OnDestroy, CanDeactivateGu
         .subscribe(response => {
           if (response.success) {
             this.companyProfileImage = response.data;
-            this._errorHandler.showMessage({ severity: 'success', summary: '', detail: response.message });
+            this._errorHandler.showMessage({ severity: 'success', summary: '', detail: 'common.imageUploadSuccess' });
             this.tempCompanyImage = null;
             this.isFormDirty = false; // Reset form dirty state after successful image upload
             this.router.navigate(['/settings/account']);
           } else {
-            this._errorHandler.showMessage({ severity: 'error', summary: '', detail: response.message });
+            this._errorHandler.showMessage({ severity: 'error', summary: '', detail: 'common.imageUploadError' });
           }
         });
     }
@@ -460,9 +460,9 @@ export class EditBusinessComponent implements OnInit, OnDestroy, CanDeactivateGu
         .subscribe(response => {
           if (response.success) {
             this.companyProfileImage = null;
-            this._errorHandler.showMessage({ severity: 'success', summary: '', detail: response.message });
+            this._errorHandler.showMessage({ severity: 'success', summary: '', detail: 'common.imageRemoveSuccess' });
           } else {
-            this._errorHandler.showMessage({ severity: 'error', summary: '', detail: response.message });
+            this._errorHandler.showMessage({ severity: 'error', summary: '', detail: 'common.imageRemoveError' });
           }
         });
     } else {
@@ -678,11 +678,11 @@ export class EditBusinessComponent implements OnInit, OnDestroy, CanDeactivateGu
   }
   private handleSearchError(err: any): void {
     this.isLoading = false;
-    const errorMessage = err?.message || 'An error occurred while fetching company data';
+    const errorMessage = err?.message || 'profile.businessForm.searchError';
     this._errorHandler.showMessage({
       severity: 'error',
       summary: 'Error',
-      detail: err.error,
+      detail: 'common.searchError',
     });
   }
 

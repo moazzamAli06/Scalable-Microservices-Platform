@@ -64,7 +64,7 @@
             <div class="flex items-center gap-3">
               <img
                 [src]="notification.senderProfileImageUrl || commonUtils.getAvatarUrl(notification.senderName)"
-                alt="Profile"
+                alt="{{ 'auth.notification.profile' | translate }}"
                 class="h-12 w-12 rounded-full object-cover"
               />
               <div class="flex-1">

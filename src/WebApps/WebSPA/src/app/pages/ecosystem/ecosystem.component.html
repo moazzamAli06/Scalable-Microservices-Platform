@@ -6,7 +6,7 @@
         type="search"
         name="search"
         id="search"
-        placeholder="Search with name or CVR"
+        placeholder="{{'ecosystem.searchPlaceholder' | translate}}"
         [value]="search"
         (input)="onSearchInput($event)"
         class="peer block flex-1 appearance-none border-0 p-0 text-dark placeholder:text-gray focus:border-transparent focus:outline-none focus:ring-0 sm:text-sm sm:leading-6 md:text-sm"
@@ -114,7 +114,7 @@
             <app-button
               [class]="'py-2 px-4 font-semibold text-sm rounded-lg btn-primary'"
               [url]="'/settings/add-business'"
-              [text]="'Register company'"
+              [text]="'ecosystem.registerCompany' | translate"
               [dataCy]="'find-people-button'"
             />
           </div>

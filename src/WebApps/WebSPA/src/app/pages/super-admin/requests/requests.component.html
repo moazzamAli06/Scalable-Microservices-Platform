@@ -8,21 +8,21 @@
         <button (click)="setTab(0)" [class.active-tab]="searchType === 0"
           class="flex-1 px-16 py-1 text-center text-md font-medium transition-all duration-300"
           [ngClass]="searchType === 0 ? 'text-primary font-semibold' : 'text-borderGray'" #tabAll>
-          All
+          {{ 'superAdmin.requests.all' | translate }}
         </button>
 
         <!-- Advisor Tab -->
         <button (click)="setTab(1)" [class.active-tab]="searchType === 1"
           class="flex-1 px-12 py-1 text-center text-md font-medium transition-all duration-300"
           [ngClass]="searchType === 1 ? 'text-primary font-semibold' : 'text-borderGray'" #tabAdvisor>
-          Advisor
+          {{ 'superAdmin.requests.advisor' | translate }}
         </button>
 
         <!-- Ecosystem Tab -->
         <button (click)="setTab(2)" [class.active-tab]="searchType === 2"
           class="flex-1 px-10 py-1 text-center text-md font-medium transition-all duration-300"
           [ngClass]="searchType === 2 ? 'text-primary font-semibold' : 'text-borderGray'" #tabEcosystem>
-          Ecosystem
+          {{ 'superAdmin.requests.ecosystem' | translate }}
         </button>
 
         <!-- Active Tab Indicator -->
@@ -41,9 +41,9 @@
                 <p class="text-md leading-snug">
                   <span class="font-semibold">{{ notification.userInfo.name }}</span>
                   <ng-container>
-                    with email address
+                    {{ 'superAdmin.requests.withEmailAddress' | translate }}
                     <span class="font-semibold">{{ notification.userInfo.email }}</span>
-                    wants to claim the company
+                    {{ 'superAdmin.requests.wantsToClaimCompany' | translate }}
                     <span class="font-semibold">{{ notification.companyInfo?.name }}</span>.
                   </ng-container>
                 </p>
@@ -54,7 +54,7 @@
               <button
                 class="mr-5 rounded-md border border-primary bg-white px-2.5 py-1 text-sm font-semibold text-primary"
                 (click)="openClaimDialog(notification)">
-                View Details
+                {{ 'superAdmin.requests.viewDetails' | translate }}
               </button>
               <button class="mr-5" (click)="rejectClaim(notification)">
                 <svg xmlns="http://www.w3.org/2000/svg" width="27" height="27" viewBox="0 0 27 27">
@@ -96,7 +96,7 @@
         <div class="flex h-[500px] w-full flex-col items-center justify-center rounded-lg bg-white p-4 text-center">
           <div>
             <h3 class="text-gray-800 custom-lg-size my-1 text-md font-semibold">
-              {{ 'ecosystem.noRecord' | translate }}
+              {{ 'superAdmin.requests.noRecord' | translate }}
             </h3>
           </div>
         </div>

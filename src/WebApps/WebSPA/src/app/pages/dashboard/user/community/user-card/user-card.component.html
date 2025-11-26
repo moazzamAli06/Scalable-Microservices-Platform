@@ -21,11 +21,14 @@
       <span class="lowercase">at </span>
       <span>{{ user.businessCompanyName }}</span>
       }
+      <span class="lowercase">{{'userCard.at' | translate}} </span>
+      <span>{{ user.businessCompanyName }}</span
+      >}
     </p>
     
     @if (advisorDashboard) {
     <app-button
-      [text]="'Send welcome message!'"
+      [text]="'userCard.welcomeMessage' | translate"
       (click)="openChat(user, true)"
       [type]="'button'"
       [dataCy]="'chat-button'"

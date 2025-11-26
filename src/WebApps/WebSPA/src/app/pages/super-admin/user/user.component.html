@@ -6,7 +6,7 @@
         type="search"
         name="search"
         id="search"
-        placeholder="Search"
+        placeholder="{{ 'superAdmin.user.searchPlaceholder' | translate }}"
         [value]="search"
         (input)="onSearchInput($event)"
         class="peer block flex-1 appearance-none border-0 p-0 text-dark placeholder:text-gray focus:border-transparent focus:outline-none focus:ring-0 sm:text-sm sm:leading-6 md:text-sm"
@@ -101,7 +101,7 @@
                 </h6>
                 <p class="text-sm text-grayDark">
                   {{ item.businessCompanyPosition }} @if(item.businessCompanyName){
-                  <span class="lowercase">at </span>
+                  <span class="lowercase">{{ 'superAdmin.user.at' | translate }} </span>
                   <span>{{ item.businessCompanyName }}</span
                   >}
                 </p>

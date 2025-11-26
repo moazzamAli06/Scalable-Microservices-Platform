@@ -45,7 +45,6 @@ export class DashboardComponent implements OnInit, OnDestroy {
 
   ngOnInit(): void {
     this.getUnconnectedUsers();
-    console.log('User Role:', this.userRole);
   }
 
   getUnconnectedUsers(): void {
@@ -89,7 +88,7 @@ export class DashboardComponent implements OnInit, OnDestroy {
         },
         error: err => {
           this.btnLoadingState[userId] = false;
-          this._errorHandler.showMessage({ severity: 'error', summary: '', detail: err.message });
+          this._errorHandler.showMessage({ severity: 'error', summary: '', detail: 'common.genericError' });
         },
       });
   }
@@ -107,14 +106,14 @@ export class DashboardComponent implements OnInit, OnDestroy {
       .subscribe({
         next: response => {
           if (response.success) {
-            this._errorHandler.showMessage({ severity: 'success', summary: '', detail: response.message });
+            this._errorHandler.showMessage({ severity: 'success', summary: '', detail: 'common.acceptSuccess' });
             this.getUnconnectedUsers();
             this.btnLoadingState[userId] = false;
           }
         },
         error: err => {
           this.btnLoadingState[userId] = false;
-          this._errorHandler.showMessage({ severity: 'error', summary: '', detail: err.message });
+          this._errorHandler.showMessage({ severity: 'error', summary: '', detail: 'common.genericError' });
         },
       });
   }
@@ -132,7 +131,7 @@ export class DashboardComponent implements OnInit, OnDestroy {
       .subscribe({
         next: response => {
           if (response.success) {
-            this._errorHandler.showMessage({ severity: 'success', summary: '', detail: response.message });
+            this._errorHandler.showMessage({ severity: 'success', summary: '', detail: 'common.rejectSuccess' });
             this.userProfiles.map(u => {
               if (userId === u.id) {
                 u.status = 0;
@@ -143,7 +142,7 @@ export class DashboardComponent implements OnInit, OnDestroy {
         },
         error: err => {
           this.btnLoadingState[userId] = false;
-          this._errorHandler.showMessage({ severity: 'error', summary: '', detail: err.message });
+          this._errorHandler.showMessage({ severity: 'error', summary: '', detail: 'common.genericError' });
         },
       });
   }

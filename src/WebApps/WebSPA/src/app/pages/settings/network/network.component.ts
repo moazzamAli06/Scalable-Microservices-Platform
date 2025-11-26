@@ -35,16 +35,16 @@ import { debounceTime, distinctUntilChanged, Subject, switchMap, takeUntil } fro
 })
 export class NetworkComponent implements OnDestroy, OnInit {
   sortingOptions = [
-    { name: 'Ascending', code: SortingType.AlphabeticAsc },
-    { name: 'Descending', code: SortingType.AlphabeticDesc },
-    { name: 'Recent', code: SortingType.RecentlyAdded },
+    { name: 'common.ascending', code: SortingType.AlphabeticAsc },
+    { name: 'common.descending', code: SortingType.AlphabeticDesc },
+    { name: 'common.recent', code: SortingType.RecentlyAdded },
   ];
   isLoading = true;
   searchType = SearchType;
   selectedFilters: Filter[] = [];
   filters = [
     // { title: 'Type', options: ['Founder', 'Investor', 'Employee', 'Advisor', 'Business Partner'] },
-    { title: 'Position', showInput: true, options: ['CEO', 'CTO', 'Developer'] },
+    { title: 'common.position', showInput: true, options: ['CEO', 'CTO', 'Developer'] },
     // { title: 'Location', options: ['New York', 'San Francisco', 'Remote'] },
   ];
   selectedSort = this.sortingOptions[0];
@@ -110,7 +110,7 @@ export class NetworkComponent implements OnDestroy, OnInit {
         error: err => {
           this.isLoading = false;
           this.networkRecords = [];
-          this._errorHandler.showMessage({ severity: 'error', summary: '', detail: err.message });
+          this._errorHandler.showMessage({ severity: 'error', summary: '', detail: 'common.genericError' });
         },
       });
     this.getNetworks();
@@ -144,7 +144,7 @@ export class NetworkComponent implements OnDestroy, OnInit {
       .subscribe({
         next: response => {
           if (response) {
-            this._errorHandler.showMessage({ severity: 'success', summary: '', detail: response.message });
+            this._errorHandler.showMessage({ severity: 'success', summary: '', detail: 'common.inviteSuccess' });
             this.networkRecords.map(u => {
               if (userId === u.id) {
                 u.status = 2;
@@ -155,7 +155,7 @@ export class NetworkComponent implements OnDestroy, OnInit {
         },
         error: err => {
           this.btnLoadingState[userId] = false;
-          this._errorHandler.showMessage({ severity: 'error', summary: '', detail: err.message });
+          this._errorHandler.showMessage({ severity: 'error', summary: '', detail: 'common.inviteError' });
         },
       });
   }
@@ -173,14 +173,14 @@ export class NetworkComponent implements OnDestroy, OnInit {
       .subscribe({
         next: response => {
           if (response.success) {
-            this._errorHandler.showMessage({ severity: 'success', summary: '', detail: response.message });
+            this._errorHandler.showMessage({ severity: 'success', summary: '', detail: 'common.acceptSuccess' });
             this.getNetworks();
             this.btnLoadingState[userId] = false;
           }
         },
         error: err => {
           this.btnLoadingState[userId] = false;
-          this._errorHandler.showMessage({ severity: 'error', summary: '', detail: err.message });
+          this._errorHandler.showMessage({ severity: 'error', summary: '', detail: 'common.acceptError' });
         },
       });
   }
@@ -198,7 +198,7 @@ export class NetworkComponent implements OnDestroy, OnInit {
       .subscribe({
         next: response => {
           if (response.success) {
-            this._errorHandler.showMessage({ severity: 'success', summary: '', detail: response.message });
+            this._errorHandler.showMessage({ severity: 'success', summary: '', detail: 'common.rejectSuccess' });
             this.networkRecords.map(u => {
               if (userId === u.id) {
                 u.status = 0;
@@ -209,7 +209,7 @@ export class NetworkComponent implements OnDestroy, OnInit {
         },
         error: err => {
           this.btnLoadingState[userId] = false;
-          this._errorHandler.showMessage({ severity: 'error', summary: '', detail: err.message });
+          this._errorHandler.showMessage({ severity: 'error', summary: '', detail: 'common.rejectError' });
         },
       });
   }
