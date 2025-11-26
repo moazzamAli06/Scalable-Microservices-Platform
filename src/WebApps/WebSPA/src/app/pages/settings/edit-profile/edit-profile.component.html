@@ -100,7 +100,7 @@
       <div class="mt-4 flex flex-row items-center justify-end gap-2 text-right align-middle">
         <app-button [text]="'common.back' | translate" (click)="onBackClick()" [dataCy]="'back-button'"
           [class]="' font-semibold text-primary btn-primary bg-white/0'" />
-        <app-button [text]="'common.save' | translate" [type]="'submit'" [dataCy]="'save-button'"
+        <app-button [text]="'common.save' | translate" [type]="'submit'" [isLoading]="isLoading" [dataCy]="'save-button'"
           [class]="'px-5 py-2 font-semibold btn-primary'" />
       </div>
     </form>

@@ -92,6 +92,8 @@
                 [isEcosystem]="true"
                 [showJoinClaimButtons]="true"
                 [cardClass]="'bg-lightBlueCardEcosystem p-4 rounded-lg shadow-sm'"
+                [isClaimLoading]="claimLoading.get(item.id) || false"
+                [isJoinLoading]="joinLoading.get(item.id) || false"
                 (onClaim)="claimCompanyEvent($event)"
                 (onJoin)="joinCompanyEvent($event)"
                 (onFavourite)="favourite($event)"  

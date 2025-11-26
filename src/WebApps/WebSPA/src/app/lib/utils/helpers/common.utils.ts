@@ -54,7 +54,7 @@ function shouldShowImage(
 }
 
 function getAvatarUrl(nameOrEmail?: string): string {
-  const encoded = encodeURIComponent(nameOrEmail || 'User');
+  const encoded = encodeURIComponent(nameOrEmail || '');
   // return `https://api.dicebear.com/7.x/initials/svg?seed=${encoded}`;
   return `https://ui-avatars.com/api/?name=${encoded}&background=f7f7f7&color=204c93`;
 }

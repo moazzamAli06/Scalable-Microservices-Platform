@@ -71,6 +71,8 @@ export class EcosystemComponent implements OnInit, OnDestroy {
   showDeclineJoinRequestConfirmDialog = false;
   showDeleteAlert = false;
   companyIdToDelete: string | null = null;
+  claimLoading: Map<string, boolean> = new Map();
+  joinLoading: Map<string, boolean> = new Map();
 
   commonUtils = common;
 
@@ -292,6 +294,7 @@ export class EcosystemComponent implements OnInit, OnDestroy {
   }
 
   private claimCompanyInternal(companyId: string): void {
+    this.claimLoading.set(companyId, true);
     this._companyService.claimCompany(companyId).subscribe({
       next: (response) => {
         if (response.success) {
@@ -310,6 +313,7 @@ export class EcosystemComponent implements OnInit, OnDestroy {
             detail: response.message || 'Failed to submit claim request',
           });
         }
+        this.claimLoading.set(companyId, false);
       },
       error: () => {
         this._errorHandler.showMessage({
@@ -317,11 +321,13 @@ export class EcosystemComponent implements OnInit, OnDestroy {
           summary: 'Error',
           detail: 'Failed to submit company claim request',
         });
+        this.claimLoading.set(companyId, false);
       },
     });
   }
 
   private joinCompany(companyId: string): void {
+    this.joinLoading.set(companyId, true);
     const userId = storage.getUserId();
     this._companyService.joinRequestCompany(companyId, userId).subscribe({
       next: (response) => {
@@ -341,6 +347,7 @@ export class EcosystemComponent implements OnInit, OnDestroy {
             detail: 'Failed to submit company join request',
           });
         }
+        this.joinLoading.set(companyId, false);
       },
       error: () => {
         this._errorHandler.showMessage({
@@ -348,6 +355,7 @@ export class EcosystemComponent implements OnInit, OnDestroy {
           summary: 'Error',
           detail: 'Failed to submit company join request',
         });
+        this.joinLoading.set(companyId, false);
       },
     });
   }

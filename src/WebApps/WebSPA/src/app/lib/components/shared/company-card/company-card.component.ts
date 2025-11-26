@@ -39,6 +39,8 @@ export class CompanyCardComponent {
   @Input() isEcosystem = false;
   @Input() isEco = false;
   @Input() hideAllActions = false;
+  @Input() isClaimLoading = false;
+  @Input() isJoinLoading = false;
 
   @Output() onLeave = new EventEmitter<string>();
   @Output() onCancelClaim = new EventEmitter<string>();
