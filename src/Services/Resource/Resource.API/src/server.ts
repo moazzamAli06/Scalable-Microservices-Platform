@@ -77,7 +77,7 @@ async function configureEventBus() {
         await eventBus.subscribe('IdentityUserOnboardedIntegrationEvent', IdentityUserOnboardedIntegrationEventHandler);
         await eventBus.subscribe('AddOrUpdateInterestIntegrationEvent', AddOrUpdateInterestIntegrationEventHandler);
 
-        console.log('Event Bus configured and subscriptions set up');
+        //console.log('Event Bus configured and subscriptions set up');
     } catch (error) {
         console.error('Error configuring Event Bus:', error);
     }
@@ -97,7 +97,7 @@ const startServer = async () => {
         const Http_server = http.createServer(app);
         
         if(config.ENVIRONMENT == "Production"){
-            console.log(config.Certificate_Path)
+            //console.log(config.Certificate_Path)
             
             const options: https.ServerOptions = {
                 pfx: fs.readFileSync(config.Certificate_Path),
@@ -106,13 +106,13 @@ const startServer = async () => {
             const Https_Server = https.createServer(options, app);
             // Starting HTTPS server
             Https_Server.listen(HTTPS_PORT, () => {
-                console.log(`HTTPS Server is running on port ${HTTPS_PORT}`);
+                //console.log(`HTTPS Server is running on port ${HTTPS_PORT}`);
             });
         }
         
         // Starting HTTP server
         Http_server.listen(HTTP_PORT, () => {
-            console.log(`HTTP Server is running on port ${HTTP_PORT}`);
+            //console.log(`HTTP Server is running on port ${HTTP_PORT}`);
         });
     } catch (err) {
         logger.error('Failed to start server:', err); // Log any errors during server start

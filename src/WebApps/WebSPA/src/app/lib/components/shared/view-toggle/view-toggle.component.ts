@@ -1,11 +1,12 @@
 import { CommonModule } from '@angular/common';
-import { Component, Input, Output, EventEmitter, OnInit, HostListener, ElementRef } from '@angular/core';
+import { Component, ElementRef, EventEmitter, HostListener, Input, OnInit, Output } from '@angular/core';
 import { FieldsVisibility, SensitiveProfileFields } from '@lib/enums/fields-visibility.enum';
+import { TranslateModule } from '@ngx-translate/core';
 
 @Component({
   selector: 'app-view-toggle',
   standalone: true,
-  imports: [CommonModule],
+  imports: [CommonModule, TranslateModule],
   templateUrl: './view-toggle.component.html',
   styleUrls: ['./view-toggle.component.css'],
 })
@@ -22,15 +23,15 @@ export class ViewToggleComponent implements OnInit {
     this.class = this.for === SensitiveProfileFields.Email ? ' bg-transparent ' : ' bg-white ';
   }
   options = [
-    { value: FieldsVisibility.OnlyMe, label: 'Only you', icon: 'lock' },
+    { value: FieldsVisibility.OnlyMe, label: 'common.onlyYou', icon: 'lock' },
     {
       value: FieldsVisibility.OnlyConnects,
-      label: 'Your connections',
+      label: 'common.yourConnections',
       icon: 'group',
     },
     {
       value: FieldsVisibility.Anyone,
-      label: 'Anyone',
+      label: 'common.anyone',
       icon: 'globe',
     },
   ];

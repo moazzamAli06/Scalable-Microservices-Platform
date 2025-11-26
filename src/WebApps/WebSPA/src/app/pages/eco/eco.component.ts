@@ -45,9 +45,9 @@ import { debounceTime, distinctUntilChanged, forkJoin, of, Subject, switchMap, t
 export class EcoComponent implements OnInit, OnDestroy {
   // === SORTING OPTIONS ===
   sortingOptions = [
-    { name: 'Ascending', code: SortingType.AlphabeticAsc },
-    { name: 'Descending', code: SortingType.AlphabeticDesc },
-    { name: 'Recent', code: SortingType.RecentlyAdded },
+    { name: 'common.ascending', code: SortingType.AlphabeticAsc },
+    { name: 'common.descending', code: SortingType.AlphabeticDesc },
+    { name: 'common.recent', code: SortingType.RecentlyAdded },
   ];
 
   selectedSort = this.sortingOptions[0];
@@ -131,7 +131,7 @@ export class EcoComponent implements OnInit, OnDestroy {
           this._errorHandler.showMessage({
             severity: 'error',
             summary: 'Error',
-            detail: err.message,
+            detail: 'common.genericError',
           });
         },
       });
@@ -181,7 +181,7 @@ export class EcoComponent implements OnInit, OnDestroy {
           this._errorHandler.showMessage({
             severity: 'error',
             summary: 'Error',
-            detail: err.message,
+            detail: 'common.genericError',
           });
         },
       });
@@ -261,12 +261,12 @@ export class EcoComponent implements OnInit, OnDestroy {
   }
 
   claimCompanyEvent(company: Company): void {
-    console.log('Claim company event:', company);
+    //console.log('Claim company event:', company);
     this.navigateToSignup(company);
   }
 
   joinCompanyEvent(company: Company): void {
-    console.log('Join company event:', company);
+    //console.log('Join company event:', company);
     this.navigateToSignup(company);
   }
 

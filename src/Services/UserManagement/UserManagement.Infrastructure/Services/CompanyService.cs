@@ -428,6 +428,8 @@ namespace UserManagement.Infrastructure.Services
                 }
 
                 // Define the query
+                // Ensure that the company where the current user has the default position
+                // is always ordered first, followed by the remaining companies by CreatedOn
                 var query = _context.Companies
                     .AsNoTracking() // Improve performance by disabling change tracking
                     .Include(x => x.CompanyIndustries)
@@ -437,9 +439,11 @@ namespace UserManagement.Infrastructure.Services
                     .Include(x => x.AssociatedUsers)
                     .Include(x => x.CompanyCategories)
                     .Where(x => x.AssociatedUsers.Any(u => u.UserId == userId && !u.IsDeleted)
-                    || x.ClaimRequests.Any(cl => cl.RequestUserId == userId && cl.Status == ClaimRequestStatus.Pending)
-                    || x.JoinRequests.Any(cl => cl.RequestUserId == userId && cl.Status == JoinRequestStatus.Pending))
-                    .OrderByDescending(x => x.CreatedOn);
+                        || x.ClaimRequests.Any(cl => cl.RequestUserId == userId && cl.Status == ClaimRequestStatus.Pending)
+                        || x.JoinRequests.Any(cl => cl.RequestUserId == userId && cl.Status == JoinRequestStatus.Pending))
+                    // Order so that the company with user's default position comes first
+                    .OrderByDescending(x => x.AssociatedUsers.Any(u => u.UserId == userId && u.IsDefault && !u.IsDeleted))
+                    .ThenByDescending(x => x.CreatedOn);
 
                 // Execute queries sequentially
                 var totalRecordsCount = await query.CountAsync();

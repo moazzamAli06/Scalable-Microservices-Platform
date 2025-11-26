@@ -19,6 +19,10 @@
     font-weight: 500;
     transition: background 0.2s;
   }
+  :host ::ng-deep .ngx-pagination li.disabled span{
+    background: none;
+  }
+  
   :host ::ng-deep .ngx-pagination a:hover {
     background: transparent;
   }

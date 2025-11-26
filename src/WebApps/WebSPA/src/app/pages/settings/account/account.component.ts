@@ -12,7 +12,7 @@ import { AssociatedUserType } from '@lib/enums/associated-user-type.enum';
 import { SensitiveProfileFields } from '@lib/enums/fields-visibility.enum';
 import { AssociatedUser, claimStatus, Company, CompanyResponse, Interest, InvitePayload, UserProfile, UserProfileData } from '@lib/interfaces';
 import { ApiResponse } from '@lib/interfaces/apiResponse';
-import { ClaimService, CompanyService, ErrorHandlerService, MessagingService, NetworkService, UserService, JoinRequestService } from '@lib/services';
+import { ClaimService, CompanyService, ErrorHandlerService, JoinRequestService, MessagingService, NetworkService, UserService } from '@lib/services';
 import { common, storage } from '@lib/utils';
 import { TranslateModule } from '@ngx-translate/core';
 import { Observable, Subject, takeUntil } from 'rxjs';
@@ -56,6 +56,7 @@ export class AccountComponent implements OnInit, OnDestroy {
   editPositionState = false;
   positionInputValue: string = '';
   isLoading = false;
+  isLoadingCompanies = false;
   pageNumber: number = 1;
   pageSize: number = 10;
   totalRecords: number = 0;
@@ -111,6 +112,10 @@ currentUserProfileLink: string | null = '/settings/account';
         next: response => {
           if (response.success) {
             this.userProfileData = response.data;
+            // Sort companies to show default position company first
+            if (this.userProfileData?.businessCompanies?.data) {
+              this.sortCompaniesByDefault(userId);
+            }
             this.isProfileLoaded = true;
             this.isLoading = false;
           }
@@ -155,7 +160,7 @@ currentUserProfileLink: string | null = '/settings/account';
 
   loadMore(): void {
     if (this.hasMore && !this.isLoading) {
-      this.isLoading = true;
+      this.isLoadingCompanies = true;
       this.pageNumber++;
       this._userService
         .getUserCompanies(storage.getUserId(), this.pageNumber, this.pageSize)
@@ -164,10 +169,12 @@ currentUserProfileLink: string | null = '/settings/account';
           next: (response: CompanyResponse) => {
             this.processCompanies(response, storage.getUserId());
             this.isLoading = false;
+            this.isLoadingCompanies = false;
           },
           error: error => {
             console.error('Error loading more companies:', error);
             this.isLoading = false;
+            this.isLoadingCompanies = false;
           },
         });
     }
@@ -185,9 +192,9 @@ currentUserProfileLink: string | null = '/settings/account';
       .pipe(takeUntil(this.destroy$))
       .subscribe(response => {
         if (response.success) {
-          this._notificationService.showMessage({ severity: 'success', summary: '', detail: response.message });
+          this._notificationService.showMessage({ severity: 'success', summary: '', detail: 'common.changesSavedSuccessfully' });
         } else {
-          this._notificationService.showMessage({ severity: 'error', summary: '', detail: response.message });
+          this._notificationService.showMessage({ severity: 'error', summary: '', detail: 'common.changesSavedError' });
         }
       });
   }
@@ -203,9 +210,9 @@ currentUserProfileLink: string | null = '/settings/account';
       .pipe(takeUntil(this.destroy$))
       .subscribe(response => {
         if (response.success) {
-          this._notificationService.showMessage({ severity: 'success', summary: '', detail: response.message });
+          this._notificationService.showMessage({ severity: 'success', summary: '', detail: 'common.changesSavedSuccessfully' });
         } else {
-          this._notificationService.showMessage({ severity: 'error', summary: '', detail: response.message });
+          this._notificationService.showMessage({ severity: 'error', summary: '', detail: 'common.changesSavedError' });
         }
       });
   }
@@ -223,7 +230,7 @@ currentUserProfileLink: string | null = '/settings/account';
       .subscribe({
         next: response => {
           if (response) {
-            this._notificationService.showMessage({ severity: 'success', summary: '', detail: response.message });
+            this._notificationService.showMessage({ severity: 'success', summary: '', detail: 'common.inviteSuccess' });
             if (this.userProfileData) {
               this.userProfileData.userInfo.status = 2;
             }
@@ -232,7 +239,7 @@ currentUserProfileLink: string | null = '/settings/account';
         },
         error: err => {
           this.btnLoadingState = false;
-          this._notificationService.showMessage({ severity: 'error', summary: '', detail: err.message });
+          this._notificationService.showMessage({ severity: 'error', summary: '', detail: 'common.inviteError' });
         },
       });
   }
@@ -250,14 +257,14 @@ currentUserProfileLink: string | null = '/settings/account';
       .subscribe({
         next: response => {
           if (response.success) {
-            this._notificationService.showMessage({ severity: 'success', summary: '', detail: response.message });
+            this._notificationService.showMessage({ severity: 'success', summary: '', detail: 'common.acceptSuccess' });
             this.btnLoadingState = false;
             this.userPublicProfile(userId);
           }
         },
         error: err => {
           this.btnLoadingState = false;
-          this._notificationService.showMessage({ severity: 'error', summary: '', detail: err.message });
+          this._notificationService.showMessage({ severity: 'error', summary: '', detail: 'common.acceptError' });
         },
       });
   }
@@ -275,7 +282,7 @@ currentUserProfileLink: string | null = '/settings/account';
       .subscribe({
         next: response => {
           if (response.success) {
-            this._notificationService.showMessage({ severity: 'success', summary: '', detail: response.message });
+            this._notificationService.showMessage({ severity: 'success', summary: '', detail: 'common.rejectSuccess' });
             if (this.userProfileData) {
               this.userProfileData.userInfo.status = 0;
               this.userPublicProfile(userId);
@@ -285,7 +292,7 @@ currentUserProfileLink: string | null = '/settings/account';
         },
         error: err => {
           this.btnLoadingState = false;
-          this._notificationService.showMessage({ severity: 'error', summary: '', detail: err.message });
+          this._notificationService.showMessage({ severity: 'error', summary: '', detail: 'common.rejectError' });
         },
       });
   }
@@ -371,7 +378,7 @@ currentUserProfileLink: string | null = '/settings/account';
               this._notificationService.showMessage({
                 severity: 'success',
                 summary: 'Success',
-                detail: 'Successfully left the company',
+                detail: 'common.leftCompanySuccess',
               });
             }
           }
@@ -380,7 +387,7 @@ currentUserProfileLink: string | null = '/settings/account';
           this._notificationService.showMessage({
             severity: 'error',
             summary: 'Error',
-            detail: 'Failed to leave company',
+            detail: 'common.leftCompanyError',
           });
         },
       });
@@ -401,7 +408,7 @@ currentUserProfileLink: string | null = '/settings/account';
               this._notificationService.showMessage({
                 severity: 'success',
                 summary: 'Success',
-                detail: 'Claim successfully declined.',
+                detail: 'common.claimDeclineSuccess',
               });
             }
           }
@@ -410,7 +417,7 @@ currentUserProfileLink: string | null = '/settings/account';
           this._notificationService.showMessage({
             severity: 'error',
             summary: 'Error',
-            detail: 'Failed to decline claim',
+            detail: 'common.claimDeclineError',
           });
         },
       });
@@ -431,7 +438,7 @@ currentUserProfileLink: string | null = '/settings/account';
               this._notificationService.showMessage({
                 severity: 'success',
                 summary: 'Success',
-                detail: response.message || 'Join request successfully declined.',
+                detail: 'common.joinDeclineSuccess',
               });
             }
           }
@@ -440,7 +447,7 @@ currentUserProfileLink: string | null = '/settings/account';
           this._notificationService.showMessage({
             severity: 'error',
             summary: 'Error',
-            detail: 'Failed to decline join request',
+            detail: 'common.joinDeclineError',
           });
         },
       });
@@ -475,40 +482,56 @@ currentUserProfileLink: string | null = '/settings/account';
     });
 
     // Append to existing list
-    // Sort companies: default position company first, then others
     const sortedCompanies = [...businessCompanies.data].sort((a, b) => {
-      const aHasDefault = a.associatedUsers?.some(
-        (user: AssociatedUser) => user.userId === userId && user.isDefault
-      ) ?? false;
-      const bHasDefault = b.associatedUsers?.some(
-        (user: AssociatedUser) => user.userId === userId && user.isDefault
-      ) ?? false;
-      
-      if (aHasDefault && !bHasDefault) return -1;
-      if (!aHasDefault && bHasDefault) return 1;
-      return 0;
+      return this.compareCompaniesByDefault(a, b, userId);
     });
 
     this.userProfileData!.businessCompanies!.data.push(...sortedCompanies);
     // Re-sort all companies to ensure default is always first
-    this.userProfileData!.businessCompanies!.data.sort((a, b) => {
-      const aHasDefault = a.associatedUsers?.some(
-        (user: AssociatedUser) => user.userId === userId && user.isDefault
-      ) ?? false;
-      const bHasDefault = b.associatedUsers?.some(
-        (user: AssociatedUser) => user.userId === userId && user.isDefault
-      ) ?? false;
-      
-      if (aHasDefault && !bHasDefault) return -1;
-      if (!aHasDefault && bHasDefault) return 1;
-      return 0;
-    });
+    this.sortCompaniesByDefault(userId);
     
     this.pageNumber = businessCompanies.pageNumber;
     this.totalRecords = businessCompanies.totalRecords;
     this.hasMore = this.pageNumber < Math.ceil(this.totalRecords / this.pageSize);
   }
 }
+
+  /**
+   * Helper method to compare two companies by default position
+   * Returns -1 if a should come before b, 1 if b should come before a, 0 if equal
+   */
+  private compareCompaniesByDefault(a: Company, b: Company, userId: string): number {
+    const aHasDefault = a.associatedUsers?.some(
+      (user: AssociatedUser) => user.userId === userId && user.isDefault
+    ) ?? false;
+    const bHasDefault = b.associatedUsers?.some(
+      (user: AssociatedUser) => user.userId === userId && user.isDefault
+    ) ?? false;
+    
+    if (aHasDefault && !bHasDefault) return -1;
+    if (!aHasDefault && bHasDefault) return 1;
+    return 0;
+  }
+
+  /**
+   * Sort companies array to ensure default position company is always first
+   */
+  private sortCompaniesByDefault(userId: string): void {
+    if (this.userProfileData?.businessCompanies?.data) {
+      this.userProfileData.businessCompanies.data.sort((a, b) => {
+        return this.compareCompaniesByDefault(a, b, userId);
+      });
+    }
+  }
+
+  /**
+   * Called when default position is changed in member-card component
+   * Re-sorts companies to ensure default company is first
+   */
+  onDefaultPositionChanged(): void {
+    const userId = storage.getUserId();
+    this.sortCompaniesByDefault(userId);
+  }
 
   // Dropdown management methods
   toggleDropdown(id: string, event?: Event): void {
@@ -541,10 +564,10 @@ currentUserProfileLink: string | null = '/settings/account';
   openBroadcast(event: Event): void {
   event.stopPropagation();
   // TODO: implement broadcast modal / action
-  console.log('Broadcast clicked for company', this.companyIdToLeave);
+  //console.log('Broadcast clicked for company', this.companyIdToLeave);
 }
 getCurrentUserRole() {
-  console.log(this.userProfileData?.userInfo);
+  //console.log(this.userProfileData?.userInfo);
   // return this.userProfileData?.userInfo?.isAdmin || false;
 }
 

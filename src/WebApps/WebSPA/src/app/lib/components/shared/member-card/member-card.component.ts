@@ -36,6 +36,7 @@ export class MemberCardComponent {
 
   @Output() broadcastClick = new EventEmitter<Event>();
   @Output() profileClick = new EventEmitter<Event>();
+  @Output() defaultPositionChanged = new EventEmitter<void>();
 
   commonUtils = common;
   editingPositionUserId: string | null = null;
@@ -165,6 +166,8 @@ export class MemberCardComponent {
                   this.associatedUsers.forEach(u => {
                     u.isDefault = u.id === associatedUserId;
                   });
+                  // Emit event to notify parent component to re-sort companies
+                  this.defaultPositionChanged.emit();
                   this._notificationService.showMessage({
                     severity: 'success',
                     summary: '',

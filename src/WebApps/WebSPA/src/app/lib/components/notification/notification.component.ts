@@ -90,7 +90,7 @@ export class NotificationComponent implements OnInit {
       error: err => {
         this.notifications$.next(this.notifications);
         this.isLoading = false;
-        this._errorHandler.showMessage({ severity: 'error', summary: '', detail: err.message });
+        this._errorHandler.showMessage({ severity: 'error', summary: '', detail: 'common.genericError' });
       },
     });
   }
@@ -136,7 +136,7 @@ export class NotificationComponent implements OnInit {
       error: err => {
         this.notifications$.next(this.notifications);
         this.isLoading = false;
-        this._errorHandler.showMessage({ severity: 'error', summary: '', detail: err.message });
+        this._errorHandler.showMessage({ severity: 'error', summary: '', detail: 'common.genericError' });
       },
     });
   }
@@ -163,7 +163,7 @@ export class NotificationComponent implements OnInit {
       },
       error: err => {
         this.isLoading = false;
-        this._errorHandler.showMessage({ severity: 'error', summary: '', detail: err.message });
+        this._errorHandler.showMessage({ severity: 'error', summary: '', detail: 'common.genericError' });
       },
     });
   }

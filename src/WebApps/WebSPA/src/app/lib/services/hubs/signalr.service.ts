@@ -10,7 +10,7 @@ export class SignalrService implements OnDestroy {
   private networkHubConnection!: signalR.HubConnection;
   private notificationHubConnection!: signalR.HubConnection;
 
-  constructor() {}
+  constructor() { }
 
   // Start connection for Network Hub
   public startNetworkConnection(): void {
@@ -30,8 +30,13 @@ export class SignalrService implements OnDestroy {
 
     this.networkHubConnection
       .start()
-      .then(() => console.log('Network Hub SignalR connection started.'))
-      .catch(err => console.error('Error while starting Network Hub SignalR connection:', err));
+      .then(() => {
+        //console.log('Network Hub SignalR connection started.')
+      })
+      .catch(err => {
+        //console.error('Error while starting Network Hub SignalR connection:', err)
+      }
+      );
   }
 
   // Start connection for Notification Hub
@@ -52,8 +57,16 @@ export class SignalrService implements OnDestroy {
 
     this.notificationHubConnection
       .start()
-      .then(() => console.log('Notification Hub SignalR connection started.'))
-      .catch(err => console.error('Error while starting Notification Hub SignalR connection:', err));
+      .then(() => {
+
+        //console.log('Notification Hub SignalR connection started.')
+      }
+      )
+      .catch(err => {
+        //console.error('Error while starting Notification Hub SignalR connection:', err)
+
+
+      });
   }
 
   // Listener for Network Hub events
@@ -70,16 +83,24 @@ export class SignalrService implements OnDestroy {
   public stopNetworkConnection(): void {
     this.networkHubConnection
       .stop()
-      .then(() => console.log('Network Hub SignalR connection stopped.'))
-      .catch(err => console.error('Error while stopping Network Hub SignalR connection:', err));
+      .then(() => {
+        // console.log('Network Hub SignalR connection stopped.')
+      })
+      .catch(err => {
+        //console.error('Error while stopping Network Hub SignalR connection:', err)
+      });
   }
 
   // Stop Notification Hub connection
   public stopNotificationConnection(): void {
     this.notificationHubConnection
       .stop()
-      .then(() => console.log('Notification Hub SignalR connection stopped.'))
-      .catch(err => console.error('Error while stopping Notification Hub SignalR connection:', err));
+      .then(() => {
+        //console.log('Notification Hub SignalR connection stopped.')
+      })
+      .catch(err => {
+        //console.error('Error while stopping Notification Hub SignalR connection:', err)
+      });
   }
   ngOnDestroy(): void {
     this.stopNetworkConnection();

@@ -11,6 +11,7 @@ import { TranslateModule } from '@ngx-translate/core';
 })
 export class BroadcastComponent {
   broadcastForm: FormGroup;
+  companyName = 'Decro';
   broadcastList = [
     {
       title: 'Big investment, big opportunities',
@@ -55,6 +56,6 @@ export class BroadcastComponent {
     }
     
     // Handle form submission here
-    console.log(this.broadcastForm.value);
+   // console.log(this.broadcastForm.value);
   }
 }

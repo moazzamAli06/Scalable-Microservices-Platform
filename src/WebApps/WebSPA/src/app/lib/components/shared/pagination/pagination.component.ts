@@ -8,12 +8,13 @@ import {
   Output,
   SimpleChanges,
 } from '@angular/core';
+import { TranslateModule } from '@ngx-translate/core';
 import { NgxPaginationModule } from 'ngx-pagination';
 
 @Component({
   selector: 'app-pagination',
   standalone: true,
-  imports: [CommonModule, NgxPaginationModule],
+  imports: [CommonModule, NgxPaginationModule, TranslateModule],
   templateUrl: './pagination.component.html',
   styleUrl: './pagination.component.css',
 })

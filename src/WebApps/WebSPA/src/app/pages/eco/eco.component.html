@@ -23,7 +23,7 @@
           type="search"
           name="search"
           id="search"
-          placeholder="Search with name or CVR"
+          placeholder="{{'eco.searchPlaceholder' | translate}}"
           [value]="search"
           (input)="onSearchInput($event)"
           class="peer block flex-1 appearance-none border-0 p-0 text-dark placeholder:text-gray focus:border-transparent focus:outline-none focus:ring-0 sm:text-sm sm:leading-6 md:text-sm"
@@ -65,11 +65,11 @@
                 [ngClass]="{ active: selectedSearchType === searchType.EcoSystem }"
                 class="cursor-pointer p-0"
                 (click)="toggleSearchType(searchType.EcoSystem)"
-                >{{ 'ecosystem.title' | translate }}</span
+                >{{ 'eco.title' | translate }}</span
               >
             </div>
             <div class="flex gap-3 text-sm">
-              <div class="mb-0 text-primary">{{ 'ecosystem.sort' | translate }}:</div>
+              <div class="mb-0 text-primary">{{ 'eco.sort' | translate }}:</div>
               <p-dropdown
                 [options]="sortingOptions"
                 [(ngModel)]="selectedSort"
@@ -110,7 +110,7 @@
           <div class="flex h-[500px] w-full flex-col items-center justify-center rounded-lg bg-white p-4 text-center">
             <div>
               <h3 class="text-gray-800 custom-lg-size my-1 text-md font-semibold">
-                {{ 'ecosystem.noRecord' | translate }}
+                {{ 'eco.noRecord' | translate }}
               </h3>
               <p class="text-gray-600 mb-4 text-sm">{{ 'eco.noRecordDescription' | translate }}</p>
               <a
