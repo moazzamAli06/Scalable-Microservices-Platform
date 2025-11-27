@@ -2,7 +2,7 @@
   <hr class="mb-2 text-[#ddd]" *ngIf="!isCollapsed" />
   <div
     class="bg--light--sky overflow-y-auto rounded-md px-3 text-xs transition-all duration-300"
-    [ngClass]="isCollapsed ? 'h-0' : 'mb-2 mt-3 h-96'"
+    [ngClass]="isCollapsed ? 'h-0' : 'mb-2 mt-3 h-80'"
     [class]="classList"
     #contentContainer
     (scroll)="onScroll($event)"
