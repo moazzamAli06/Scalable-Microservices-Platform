@@ -5,7 +5,7 @@
   <div class="col-span-12 max-h-[430px] md:sticky md:top-20 md:col-span-1">
     <app-card
       [title]="'setting.account.personalInfo' | translate"
-      [class]="'h-full flex flex-col text-sm rounded-lg bg-white max-h-full overflow-y-auto '"
+      [class]="'h-full flex flex-col text-sm rounded-lg bg-white max-h-full overflow-hidden '"
     >
       <div class="flex-grow rounded-b-lg bg-white">
         <a
@@ -297,23 +297,25 @@
           (onCancelJoinRequest)="declineCompanyJoinRequest(company.id)"
         ></app-company-card>
       </div>
-
-      <div class="col-span-12 md:col-span-4">
-        <app-member-card
-          [companyId]="company.id"
-          [canEdit]="company.canEdit"
-          [associatedUsers]="company.associatedUsers"
-          [currentUserId]="currentUserId"
-          [currentUserName]="_currentUserProfile?.name ?? ''"
-          [currentUserImageUrl]="_currentUserProfile?.imageUrl ?? ''"
-          [currentUserProfileLink]="currentUserProfileLink"
-          (profileClick)="navigateToProfile($event)"
-          (broadcastClick)="openBroadcast($event)"
-          (defaultPositionChanged)="onDefaultPositionChanged()"
-        ></app-member-card>
+      
+      <div class="col-span-12 flex md:col-span-4 overflow-y-auto">
+        <div class="flex-1 max-h-[300px] ">
+          <app-member-card
+            [companyId]="company.id"
+            [canEdit]="company.canEdit"
+            [associatedUsers]="company.associatedUsers"
+            [currentUserId]="currentUserId"
+            [currentUserName]="_currentUserProfile?.name ?? ''"
+            [currentUserImageUrl]="_currentUserProfile?.imageUrl ?? ''"
+            [currentUserProfileLink]="currentUserProfileLink"
+            (profileClick)="navigateToProfile($event)"
+            (broadcastClick)="openBroadcast($event)"
+            (defaultPositionChanged)="onDefaultPositionChanged()"
+          ></app-member-card>
+        </div>
       </div>
-      } 
-    }
+
+      } }
     </div>
   </div>
   } @else {

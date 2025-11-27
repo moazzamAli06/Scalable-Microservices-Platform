@@ -1,10 +1,19 @@
-<h5 class="dull-bg font-semibold text-primary">{{ 'dashboard.user.advisor.myAdvisor' | translate }}</h5>
-<div class="advisor-container">
-  <div class="rounded-lg bg-white p-3">
-    @if(!advisorId){
-    <div class="text-center">
-      <div class="icon-wrapper">
-        <svg id="avatar" xmlns="http://www.w3.org/2000/svg" width="60.154" height="70.72" viewBox="0 0 60.154 70.72">
+<div class="h-[60vh] flex flex-col">
+  <h5 class="dull-bg font-semibold text-primary">
+    {{ 'dashboard.user.advisor.myAdvisor' | translate }}
+  </h5>
+
+  <!-- Full height container that centers everything -->
+  <div class="advisor-container flex-1 flex items-center justify-center">
+    <!-- Full-height white card -->
+    <div class="rounded-lg bg-white p-3 h-full w-full flex items-center justify-center">
+      <div class="flex justify-center items-center h-full">
+
+        @if (!advisorId) {
+        <!-- No Advisor Screen -->
+        <div class="text-center">
+          <div class="icon-wrapper flex justify-center mb-3">
+             <svg id="avatar" xmlns="http://www.w3.org/2000/svg" width="60.154" height="70.72" viewBox="0 0 60.154 70.72">
           <g id="Group_8534" data-name="Group 8534" transform="translate(0)">
             <path
               id="Path_8761"
@@ -22,52 +31,77 @@
             />
           </g>
         </svg>
-      </div>
-      <h2 class="title text-md">{{ 'dashboard.user.advisor.hangInThere' | translate }}</h2>
-      <p class="description text-sm">{{ 'dashboard.user.advisor.weAreCarefullyMatching' | translate }}.</p>
-    </div>
-    } @if(advisorDetails){
-    <div class="mb-3 flex items-center gap-3">
-      <!-- Profile Image -->
-      <a [routerLink]="['/settings/user', advisorDetails.id]">
-        <img
-          class="h-16 w-16 rounded-full object-cover"
-          [src]="
-            advisorDetails.imageUrl && commonUtils.shouldShowImage(advisorDetails, true)
-              ? advisorDetails.imageUrl
-              : commonUtils.getAvatarUrl(advisorDetails.name || advisorDetails.email)
-          "
-          [alt]="advisorDetails.name"
-        />
-      </a>
+          </div>
 
-      <!-- User Info -->
-      <div class="flex flex-col items-start">
-        <a [routerLink]="['/settings/user', advisorDetails.id]"
-          ><h5 class="mb-0 text-base capitalize">{{ advisorDetails.name }}</h5></a
-        >
-        <p class="text-sm">{{ advisorDetails.headline || advisorDetails.businessCompanyPosition }}</p>
-        @if(commonUtils.shouldShowPhoneNumber(advisorDetails, true)){
-        <a
-          href="tel:{{ advisorDetails.phoneNumber }}"
-          class="text-sm font-medium text-primary underline hover:no-underline"
-          >{{ advisorDetails.phoneNumber }}</a
-        >
-        } @if(commonUtils.shouldShowEmail(advisorDetails, true)){
-        <a href="mail:{{ advisorDetails.email }}" class="text-sm text-primary underline hover:no-underline">
-          {{ advisorDetails.email }}
-        </a>
+          <h2 class="title text-md">
+            {{ 'dashboard.user.advisor.hangInThere' | translate }}
+          </h2>
+
+          <p class="description text-sm">
+            {{ 'dashboard.user.advisor.weAreCarefullyMatching' | translate }}.
+          </p>
+        </div>
         }
+
+        @if (advisorDetails) {
+        <!-- Advisor Details -->
+        <div class="mb-3 flex items-center gap-3">
+          <a [routerLink]="['/settings/user', advisorDetails.id]">
+            <img
+              class="h-16 w-16 rounded-full object-cover"
+              [src]="
+                advisorDetails.imageUrl && commonUtils.shouldShowImage(advisorDetails, true)
+                  ? advisorDetails.imageUrl
+                  : commonUtils.getAvatarUrl(advisorDetails.name || advisorDetails.email)
+              "
+              [alt]="advisorDetails.name"
+            />
+          </a>
+
+          <div class="flex flex-col items-start">
+            <a [routerLink]="['/settings/user', advisorDetails.id]">
+              <h5 class="mb-0 text-base capitalize">
+                {{ advisorDetails.name }}
+              </h5>
+            </a>
+
+            <p class="text-sm">
+              {{ advisorDetails.headline || advisorDetails.businessCompanyPosition }}
+            </p>
+
+            @if (commonUtils.shouldShowPhoneNumber(advisorDetails, true)) {
+            <a
+              href="tel:{{ advisorDetails.phoneNumber }}"
+              class="text-sm font-medium text-primary underline hover:no-underline"
+            >
+              {{ advisorDetails.phoneNumber }}
+            </a>
+            }
+
+            @if (commonUtils.shouldShowEmail(advisorDetails, true)) {
+            <a
+              href="mail:{{ advisorDetails.email }}"
+              class="text-sm text-primary underline hover:no-underline"
+            >
+              {{ advisorDetails.email }}
+            </a>
+            }
+          </div>
+        </div>
+        }
+
+        @if (advisorId) {
+        <!-- Chatbox -->
+        <app-chatbox
+          [connectedUserId]="advisorDetails?.id || ''"
+          [isCollapsed]="false"
+          (sendMessage)="onSendMessage($event)"
+          (onScrollUp)="onScrollUp($event)"
+          [classList]="'max-h-[400px] min-h-[348px] mb-2 mt-3'"
+        ></app-chatbox>
+        }
+
       </div>
     </div>
-    } @if(advisorId){
-    <app-chatbox
-      [connectedUserId]="advisorDetails?.id || ''"
-      [isCollapsed]="false"
-      (sendMessage)="onSendMessage($event)"
-      (onScrollUp)="onScrollUp($event)"
-      [classList]="'max-h-[400px] min-h-[348px] mb-2 mt-3'"
-    ></app-chatbox>
-    }
   </div>
 </div>
