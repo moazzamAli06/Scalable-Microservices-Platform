@@ -71,7 +71,7 @@ namespace Web.Promentum.HttpAggregator.Services
                 var updatedNotifications = await Task.WhenAll(notificationTasks).ConfigureAwait(false);
 
                 Log.Information("User query results retrieved successfully for User ID: {userId}", userId);
-                return new ApiResponse<PagedResponse<NotificationData>>(true, "User profile retrieved successfully",
+                return new ApiResponse<PagedResponse<NotificationData>>(true, "User notifications retrieved successfully",
                     new PagedResponse<NotificationData>(updatedNotifications, notificationList.PageNumber, notificationList.PageSize, notificationList.TotalRecords));
             }
             catch (HttpRequestException httpEx)

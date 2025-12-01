@@ -16,6 +16,7 @@ namespace Notification.Domain.Entities
         public string Details { get; set; }
         public bool IsRead { get; set; }
         public NotificationType Type { get; set; }
+        public Guid? RelatedEntityId { get; set; }
         [ForeignKey(nameof(SenderId))]
         public virtual User SenderUser { get; set; }
 

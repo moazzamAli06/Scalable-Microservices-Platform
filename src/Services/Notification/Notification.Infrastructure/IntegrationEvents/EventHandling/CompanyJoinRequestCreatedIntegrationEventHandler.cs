@@ -46,6 +46,7 @@ namespace Notification.Infrastructure.IntegrationEvents.EventHandling
                     var receivers = @event.Approvers.ToList();
                     var details = string.Format(NetworkConstant.CompanyJoinRequestCreatedDetails,@event.RequestUserName, @event.CompanyName);
 
+                    var companyId = Guid.Parse(@event.CompanyId);
                     foreach (var receiver in receivers)
                     {
                         var notificationEntity = new Notification.Domain.Entities.Notification
@@ -57,6 +58,7 @@ namespace Notification.Infrastructure.IntegrationEvents.EventHandling
                             IsDeleted = false,
                             CreatedOn = DateTime.UtcNow,
                             Type = Notification.Domain.Entities.NotificationType.CompanyJoinRequested,
+                            RelatedEntityId = companyId,
                             CreatedBy = senderId,
                             IsRead = false,
                         };
@@ -80,6 +82,7 @@ namespace Notification.Infrastructure.IntegrationEvents.EventHandling
                             IsDeleted = false,
                             CreatedOn = notificationEntity.CreatedOn,
                             Type = Notification.Application.Common.Dtos.NotificationType.CompanyJoinRequested,
+                            RelatedEntityId = companyId,
                             CreatedBy = senderId,
                             ModifiedBy = senderId,
                             IsRead = false,

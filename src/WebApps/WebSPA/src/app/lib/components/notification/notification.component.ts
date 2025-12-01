@@ -1,7 +1,7 @@
 import { CommonModule } from '@angular/common';
 import { Component, ElementRef, HostListener, OnInit, inject } from '@angular/core';
-import { RouterModule } from '@angular/router';
-import { InvitePayload, Notification, NotificationPayload, UserProfile } from '@lib/interfaces';
+import { Router, RouterModule } from '@angular/router';
+import { InvitePayload, Notification, NotificationPayload, NotificationType, UserProfile } from '@lib/interfaces';
 import { ErrorHandlerService, NetworkService, NotificationService, SignalrService, UserService } from '@lib/services';
 import { common, storage } from '@lib/utils';
 import { TranslateModule } from '@ngx-translate/core';
@@ -17,11 +17,14 @@ import { map } from 'rxjs/operators';
   styleUrls: ['./notification.component.css'],
 })
 export class NotificationComponent implements OnInit {
+  NotificationType = NotificationType;
+  
   constructor(
     private _notificationService: NotificationService,
     private _signalrService: SignalrService,
     private _networkService: NetworkService,
     private _errorHandler: ErrorHandlerService,
+    private _router: Router,
     private eRef: ElementRef,
   ) {}
 
@@ -54,6 +57,7 @@ export class NotificationComponent implements OnInit {
         senderName: notification.senderName,
         senderProfileImageUrl: notification.senderProfileImageUrl,
         type: notification.type,
+        relatedEntityId: notification.relatedEntityId,
         createdBy: notification.createdBy,
         modifiedBy: notification.modifiedBy,
         modifiedOn: notification.modifiedOn,
@@ -118,6 +122,15 @@ export class NotificationComponent implements OnInit {
   markAsRead(notification: Notification): void {
     notification.isRead = true;
     this.notifications$.next([...this.notifications$.getValue()]);
+    
+    // Handle navigation based on notification type
+    if (notification.type === NotificationType.CompanyJoinRequested && notification.relatedEntityId) {
+      this.isNotificationTabOpen = false; // Close notification tab before navigating
+      this._router.navigate(['/settings/account/manage', notification.relatedEntityId]);
+    }else if (notification.type === NotificationType.CompanyClaimAccepted) {
+      this.isNotificationTabOpen = false; // Close notification tab before navigating
+      this._router.navigate(['/settings/account']);
+    }
   }
 
   accept(notification: Notification): void {

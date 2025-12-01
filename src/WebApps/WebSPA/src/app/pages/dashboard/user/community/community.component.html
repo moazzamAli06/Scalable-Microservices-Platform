@@ -1,4 +1,4 @@
-<div style="height: 60vh; overflow: hidden;">
+<div style="">
 <h5 class="dull-bg font-semibold text-primary">{{ 'dashboard.user.community.community' | translate }}</h5>
 <div class=" bg-white rounded-lg p-3">
   <!-- Community Header -->
@@ -76,7 +76,7 @@
     }
 
     @if(users.length > 0) {
-      <cdk-virtual-scroll-viewport itemSize="85" class="viewport h-96" (scrolledIndexChange)="onScroll()">
+      <cdk-virtual-scroll-viewport itemSize="85" class="viewport" (scrolledIndexChange)="onScroll()" style="height: 394px;">
         <app-user-card
           *cdkVirtualFor="let user of users"
           [user]="user"
@@ -93,7 +93,7 @@
       <!-- ==== CONDITIONAL EMPTY STATE ==== -->
       @if (searchType === 1) {
         <!-- My Network Tab: Full Message + Button to Switch to Other Tab -->
-        <div class="flex h-96 flex-col items-center justify-center">
+        <div class="flex flex-col items-center justify-center" style="height: 395px;">
           <p class="mb-2 flex items-center justify-center text-center text-sm">
             {{ 'dashboard.user.community.thereIsNoOneInYour' | translate }} <br />
             {{ 'dashboard.user.community.networkRightNow' | translate }}
@@ -107,7 +107,7 @@
         </div>
       }
       @else {
-        <div class="flex h-96 flex-col items-center justify-center">
+        <div class="flex flex-col items-center justify-center" style="height: 395px;">
           <p class="mb-2 flex items-center justify-center text-center text-sm">
             {{ 'dashboard.user.community.thereAreNoOneInCommunity' | translate }}
           </p>

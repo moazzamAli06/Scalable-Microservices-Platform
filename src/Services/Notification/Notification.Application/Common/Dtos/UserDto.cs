@@ -35,6 +35,7 @@ namespace Notification.Application.Common.Dtos
         public string Details { get; set; }
         public bool IsRead { get; set; }
         public NotificationType Type { get; set; }
+        public Guid? RelatedEntityId { get; set; }
         public Guid? CreatedBy { get; set; }
         public DateTimeOffset? CreatedOn { get; set; }
         public Guid? ModifiedBy { get; set; }
