@@ -1,4 +1,4 @@
-<div class="fixed bottom-0 right-0 z-50 mr-2 hidden w-80  rounded-t-xl bg-white shadow-lg lg:block">
+<div class="fixed bottom-0 right-0 z-50 mr-2 hidden w-80 rounded-t-xl bg-white shadow-lg lg:block">
   <div
     class="relative cursor-pointer rounded-t-xl p-4 pb-0"
     [class]="unreadCount > 0 ? 'bg-accent text-white' : ''"
@@ -40,7 +40,7 @@
       (searchInput)="onSearchInput($event)"
     />
   </div>
-  <div [ngClass]="!isCollapsed ? 'h-[400px] py-4' : 'h-0'" class="overflow-y-auto px-3 transition-all duration-300">
+  <div [ngClass]="!isCollapsed ? 'h-[70vh] py-4' : 'h-0'" class="overflow-y-auto px-3 transition-all duration-300">
     @if(isLoading){
     <!-- <app-skeleton-loader type="card" for="chat" class="w-full" [count]="4"></app-skeleton-loader> -->
     <span class="flex items-center justify-center">
