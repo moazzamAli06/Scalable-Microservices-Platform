@@ -41,7 +41,7 @@
     *ngIf="isNotificationTabOpen"
     class="notification-section absolute right-0 z-30 mt-4 w-[475px] rounded-lg border border-lightestGray bg-grayLight text-black"
   >
-    <div class="notification-tab">
+    <div class="notification-tab rounded-[10px]">
       <div class="relative mx-4 pb-5">
         <div class="relative flex justify-center border-b border-borderGray border-opacity-50 pb-1 pt-4">
           <!-- Notification Tab -->
@@ -51,55 +51,69 @@
         </div>
       </div>
 
-      <div class="max-h-96 overflow-y-auto">
-        @if(!isLoading && filteredNotifications.length > 0){
-        <div
-          *ngFor="let notification of filteredNotifications"
-          class="notification-item cursor-pointer px-3 py-2"
-          [class]="!notification.isRead ? 'bg-lightBlue' : 'bg-white'"
-          (click)="markAsRead(notification)"
-        >
-          <div class="notification-content">
-            <!-- Regular Notification Layout -->
-            <div class="flex items-center gap-3">
-              <img
-                [src]="notification.senderProfileImageUrl || commonUtils.getAvatarUrl(notification.senderName)"
-                alt="{{ 'auth.notification.profile' | translate }}"
-                class="h-12 w-12 rounded-full object-cover"
-              />
-              <div class="flex-1">
-                <p class="text-sm">
-                  <a [routerLink]="['/settings/user', notification.senderId]">
-                    <span class="font-bold capitalize" *ngIf="notification.senderName">{{
-                      notification.senderName
-                    }}</span>
-                    <span class="block">{{ notification.title }}</span>
-                    <span class="text-sm" *ngIf="notification.details">{{ notification.details }}</span>
-                  </a>
-                </p>
-              </div>
-            </div>
-            <div class="time-stamp text-gray-500 mt-1 text-right text-sm">
-              {{ getFormattedTime(notification.createdOn) }}
-            </div>
+      <div>
+        @if(isLoading && filteredNotifications.length === 0){
+          <div class="flex items-center justify-center py-8">
+            <span
+              class="spinner-border h-5 w-5 animate-spin rounded-full border-2 border-dashed border-primary border-t-transparent"
+            ></span>
           </div>
-        </div>
-        }@else if(!isLoading && filteredNotifications.length === 0){
-        <div class="flex items-center justify-center pb-5">
-          <small>{{ 'auth.notification.noNotificationsFound' | translate }}</small>
-        </div>
         }
-        <div *ngIf="isLoading" class="flex justify-center py-2">
-          <span
-            class="spinner-border h-5 w-5 animate-spin rounded-full border-2 border-dashed border-primary border-t-transparent"
-          ></span>
-        </div>
-      </div>
-      <div class="rounded-b-lg py-2 text-center">
-        @if(!isLoading && filteredNotifications.length > 5){
-        <div class="load-more text-blue-500 cursor-pointer" (click)="loadMore()">
-          {{ 'auth.notification.loadMore' | translate }}
-        </div>
+
+        @if(!isLoading && filteredNotifications.length > 0) {
+          <div style="height: 384px; position: relative;">
+            <cdk-virtual-scroll-viewport 
+              itemSize="85" 
+              class="notification-viewport" 
+              (scrolledIndexChange)="onScroll()" 
+              style="height: 384px;"
+            >
+              <div
+                *cdkVirtualFor="let notification of filteredNotifications"
+                class="notification-item cursor-pointer px-3 py-2"
+                [class]="!notification.isRead ? 'bg-lightBlue' : 'bg-white'"
+                (click)="markAsRead(notification)"
+              >
+                <div class="notification-content">
+                  <!-- Regular Notification Layout -->
+                  <div class="flex items-center gap-3">
+                    <img
+                      [src]="notification.senderProfileImageUrl || commonUtils.getAvatarUrl(notification.senderName)"
+                      alt="{{ 'auth.notification.profile' | translate }}"
+                      class="h-12 w-12 rounded-full object-cover"
+                    />
+                    <div class="flex-1">
+                      <p class="text-sm">
+                        <a [routerLink]="['/settings/user', notification.senderId]">
+                          <span class="font-bold capitalize" *ngIf="notification.senderName">{{
+                            notification.senderName
+                          }}</span>
+                          <span class="block">{{ notification.title }}</span>
+                          <span class="text-sm" *ngIf="notification.details">{{ notification.details }}</span>
+                        </a>
+                      </p>
+                    </div>
+                  </div>
+                  <div class="time-stamp text-gray-500 mt-1 text-right text-sm">
+                    {{ getFormattedTime(notification.createdOn) }}
+                  </div>
+                </div>
+              </div>
+            </cdk-virtual-scroll-viewport>
+            @if(isLoadingMore){
+              <div class="absolute bottom-0 left-0 right-0 flex items-center justify-center bg-grayLight py-2">
+                <span
+                  class="spinner-border h-5 w-5 animate-spin rounded-full border-2 border-dashed border-primary border-t-transparent"
+                ></span>
+              </div>
+            }
+          </div>
+        }
+
+        @if(!isLoading && filteredNotifications.length === 0){
+          <div class="flex items-center justify-center pb-5" style="height: 384px;">
+            <small>{{ 'auth.notification.noNotificationsFound' | translate }}</small>
+          </div>
         }
       </div>
     </div>
