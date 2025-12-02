@@ -157,6 +157,7 @@ namespace Notification.API
             eventBus.Subscribe<CompanyJoinRequestCreatedIntegrationEvent, CompanyJoinRequestCreatedIntegrationEventHandler>();
             eventBus.Subscribe<CompanyJoinRequestAcceptedIntegrationEvent, CompanyJoinRequestAcceptedIntegrationEventHandler>();
             eventBus.Subscribe<CompanyClaimRequestAcceptedIntegrationEvent, CompanyClaimRequestAcceptedIntegrationEventHandler>();
+            eventBus.Subscribe<UserDeletedIntegrationEvent, UserDeletedIntegrationEventHandler>();
         }
     }
 }

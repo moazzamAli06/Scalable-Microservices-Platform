@@ -44,6 +44,7 @@ namespace Notification.Infrastructure.Extensions
             services.AddTransient<CompanyJoinRequestCreatedIntegrationEventHandler>();
             services.AddTransient<CompanyJoinRequestAcceptedIntegrationEventHandler>();
             services.AddTransient<CompanyClaimRequestAcceptedIntegrationEventHandler>();
+            services.AddTransient<UserDeletedIntegrationEventHandler>();
             //services.AddTransient<OrderStatusChangedToAwaitingValidationIntegrationEventHandler>();
             //services.AddTransient<OrderStatusChangedToPaidIntegrationEventHandler>();
 

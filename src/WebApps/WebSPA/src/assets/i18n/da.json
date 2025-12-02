@@ -420,7 +420,13 @@
       "viewMembers": "View members",
       "personalInfo": "Personal info",
       "businessCompanyProfile": "Business Company Profile",
-      "businessCompany": "Business company"
+      "businessCompany": "Business company",
+      "deleteAccount": "Slet konto",
+      "deleteUserConfirmTitle": "Er du sikker på, at du vil slette din konto?",
+      "deleteUserConfirm": "Denne handling kan ikke fortrydes. Alle dine data vil blive permanent slettet fra systemet.",
+      "deleteUserConfirmBtn": "Slet konto",
+      "deleteUserSuccess": "Din konto er blevet slettet",
+      "deleteUserError": "Kunne ikke slette din konto. Prøv venligst igen."
     },
     "network": {
       "startBuildingNetwork": "Start building your network",
