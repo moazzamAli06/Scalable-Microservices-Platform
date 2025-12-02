@@ -7,6 +7,7 @@ import { CardComponent } from '@lib/components/shared/card/card.component';
 import { CompanyCardComponent } from '@lib/components/shared/company-card/company-card.component';
 import { MemberCardComponent } from '@lib/components/shared/member-card/member-card.component';
 import { SkeletonLoaderComponent } from '@lib/components/shared/skeleton-loader/skeleton-loader.component';
+import { ConfirmDialogComponent } from '@lib/components/shared/confirm-dialog/confirm-dialog.component';
 import { countries } from '@lib/constants';
 import { AssociatedUserType } from '@lib/enums/associated-user-type.enum';
 import { SensitiveProfileFields } from '@lib/enums/fields-visibility.enum';
@@ -30,6 +31,7 @@ import { Observable, Subject, takeUntil } from 'rxjs';
     FormsModule,
     CompanyCardComponent,
     MemberCardComponent,
+    ConfirmDialogComponent,
   ],
   templateUrl: './account.component.html',
 })
