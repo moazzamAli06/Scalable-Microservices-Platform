@@ -6,7 +6,7 @@ import { SkeletonLoaderComponent } from '@lib/components/shared/skeleton-loader/
 import { ClaimData, claimStatus, Company, UserProfile } from '@lib/interfaces';
 import { ClaimService, ErrorHandlerService } from '@lib/services';
 import { common } from '@lib/utils';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import moment from 'moment';
 
 interface Notification {
@@ -43,7 +43,7 @@ export class RequestsComponent implements OnInit, AfterViewInit {
   advisorNotifications: Notification[] = [];
   ecosystemNotifications: Notification[] = [];
 
-  constructor(private _claimService: ClaimService,private _errorHandler: ErrorHandlerService) {}
+  constructor(private _claimService: ClaimService,private _errorHandler: ErrorHandlerService, private translate: TranslateService) {}
 
   ngOnInit() {
     this.getPendingClaims(); // Fetch claims on initialization
@@ -62,7 +62,7 @@ export class RequestsComponent implements OnInit, AfterViewInit {
             companyInfo: claim.companyInfo,
             status: claim.status,
             createdOn: claim.createdOn,
-            actionText: 'superAdmin.requests.wantsToClaimCompany',
+            actionText: this.translate.instant('superAdmin.requests.wantsToClaimCompany'),
             type: 'ecosystem', // Mark as ecosystem notification
           }));
           this.ecosystemNotifications.push(...notifications);
@@ -206,17 +206,17 @@ export class RequestsComponent implements OnInit, AfterViewInit {
                   n.companyInfo.id === this.selectedNotification!.companyInfo.id
                 )
             );
-            this._errorHandler.showMessage({ severity: 'success', summary: '', detail: 'common.approveClaimSuccess' });
+            this._errorHandler.showMessage({ severity: 'success', summary: '', detail: this.translate.instant('common.approveClaimSuccess') });
             } else {
-              this._errorHandler.showMessage({ severity: 'Failed to approve claim:', summary: '', detail: 'common.approveClaimError' });
+              this._errorHandler.showMessage({ severity: 'Failed to approve claim:', summary: '', detail: this.translate.instant('common.approveClaimError') });
             }
           },
           error: (error) => {
-            this._errorHandler.showMessage({ severity: 'Error approving claim:', summary: '', detail: 'common.ErrorWhileApprovingClaim' });
+            this._errorHandler.showMessage({ severity: 'Error approving claim:', summary: '', detail: this.translate.instant('common.ErrorWhileApprovingClaim') });
           },
         });
     } else {
-       this._errorHandler.showMessage({ severity: 'Missing companyId, userId, or notification', summary: '', detail: 'common.missingDataError' });
+       this._errorHandler.showMessage({ severity: 'Missing companyId, userId, or notification', summary: '', detail: this.translate.instant('common.missingDataError') });
     }
   }
 
@@ -261,7 +261,7 @@ export class RequestsComponent implements OnInit, AfterViewInit {
                   n.companyInfo.id === this.selectedNotification!.companyInfo.id
                 )
             );
-            this._errorHandler.showMessage({ severity: 'success', summary: '', detail: 'common.rejectClaimSuccess' });
+            this._errorHandler.showMessage({ severity: 'success', summary: '', detail: this.translate.instant('common.rejectClaimSuccess') });
             } else {
               console.error('Failed to reject claim:', response.message);
             }

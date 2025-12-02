@@ -5,7 +5,7 @@ import { SearchType } from '@lib/enums/network.enum';
 import { ConnectedUser, NetworkPayload, UserProfile } from '@lib/interfaces';
 import { ErrorHandlerService, MessagingService, NetworkService, SignalrService, UserService } from '@lib/services';
 import { common, storage } from '@lib/utils';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { debounceTime, distinctUntilChanged, Subject, switchMap, takeUntil } from 'rxjs';
 import { SearchBarComponent } from '../shared/search-bar/search-bar.component';
 
@@ -41,6 +41,7 @@ export class NetworktabComponent implements OnInit {
     private _signalrService: SignalrService,
     private _errorHandler: ErrorHandlerService,
     private cdr: ChangeDetectorRef, // Inject ChangeDetectorRef
+    private translate: TranslateService
   ) {}
 
   ngOnInit(): void {
@@ -83,7 +84,7 @@ export class NetworktabComponent implements OnInit {
         },
         error: err => {
           this.isLoading = false;
-          this._errorHandler.showMessage({ severity: 'error', summary: '', detail: 'common.genericError' });
+          this._errorHandler.showMessage({ severity: 'error', summary: '', detail: this.translate.instant('common.genericError') });
         },
       });
 
@@ -182,7 +183,7 @@ export class NetworktabComponent implements OnInit {
   // Handle API error
   private handleApiError(err: any): void {
     this.isLoading = false;
-    this._errorHandler.showMessage({ severity: 'error', summary: '', detail: 'common.genericError' });
+    this._errorHandler.showMessage({ severity: 'error', summary: '', detail: this.translate.instant('common.genericError') });
   }
   openChat(user: ConnectedUser): void {
     this.users.map(u => {

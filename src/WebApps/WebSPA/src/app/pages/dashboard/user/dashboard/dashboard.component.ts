@@ -4,7 +4,7 @@ import { UserRole } from '@lib/enums/user-role.enum';
 import { ConnectedUser, InvitePayload, NetworkItem } from '@lib/interfaces';
 import { ErrorHandlerService, MessagingService, NetworkService } from '@lib/services';
 import { storage } from '@lib/utils';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { EntrepreneurComponent } from '@pages/advisor/entrepreneur/entrepreneur.component';
 import { NewAssignedUserComponent } from '@pages/advisor/new-assigned-user/new-assigned-user.component';
 import { CommunicationCenterComponent } from '@pages/dashboard/advisor/communication-center/communication-center.component';
@@ -41,6 +41,7 @@ export class DashboardComponent implements OnInit, OnDestroy {
     private _networkService: NetworkService,
     private _errorHandler: ErrorHandlerService,
     private _messagingService: MessagingService,
+    private translate: TranslateService
   ) {}
 
   ngOnInit(): void {
@@ -88,7 +89,7 @@ export class DashboardComponent implements OnInit, OnDestroy {
         },
         error: err => {
           this.btnLoadingState[userId] = false;
-          this._errorHandler.showMessage({ severity: 'error', summary: '', detail: 'common.genericError' });
+          this._errorHandler.showMessage({ severity: 'error', summary: '', detail: this.translate.instant('common.genericError') });
         },
       });
   }
@@ -106,14 +107,14 @@ export class DashboardComponent implements OnInit, OnDestroy {
       .subscribe({
         next: response => {
           if (response.success) {
-            this._errorHandler.showMessage({ severity: 'success', summary: '', detail: 'common.acceptSuccess' });
+            this._errorHandler.showMessage({ severity: 'success', summary: '', detail: this.translate.instant('common.acceptSuccess') });
             this.getUnconnectedUsers();
             this.btnLoadingState[userId] = false;
           }
         },
         error: err => {
           this.btnLoadingState[userId] = false;
-          this._errorHandler.showMessage({ severity: 'error', summary: '', detail: 'common.genericError' });
+          this._errorHandler.showMessage({ severity: 'error', summary: '', detail: this.translate.instant('common.genericError') });
         },
       });
   }
@@ -131,7 +132,7 @@ export class DashboardComponent implements OnInit, OnDestroy {
       .subscribe({
         next: response => {
           if (response.success) {
-            this._errorHandler.showMessage({ severity: 'success', summary: '', detail: 'common.rejectSuccess' });
+            this._errorHandler.showMessage({ severity: 'success', summary: '', detail: this.translate.instant('common.rejectSuccess') });
             this.userProfiles.map(u => {
               if (userId === u.id) {
                 u.status = 0;
@@ -142,7 +143,7 @@ export class DashboardComponent implements OnInit, OnDestroy {
         },
         error: err => {
           this.btnLoadingState[userId] = false;
-          this._errorHandler.showMessage({ severity: 'error', summary: '', detail: 'common.genericError' });
+          this._errorHandler.showMessage({ severity: 'error', summary: '', detail: this.translate.instant('common.genericError') });
         },
       });
   }

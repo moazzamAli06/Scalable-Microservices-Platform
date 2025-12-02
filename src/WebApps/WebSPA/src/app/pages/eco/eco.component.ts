@@ -14,7 +14,7 @@ import { CategoryService } from '@lib/services/category/category.service';
 import { CompanyService } from '@lib/services/company/company.service';
 import { ErrorHandlerService } from '@lib/services/error-handler/error-handler.service';
 import { common } from '@lib/utils';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { HeaderComponent } from '@pages/auth/header/header.component';
 import { FilterComponent } from '@pages/ecosystem/filter/filter.component';
 import { DropdownModule } from 'primeng/dropdown';
@@ -45,9 +45,9 @@ import { debounceTime, distinctUntilChanged, forkJoin, of, Subject, switchMap, t
 export class EcoComponent implements OnInit, OnDestroy {
   // === SORTING OPTIONS ===
   sortingOptions = [
-    { name: 'common.ascending', code: SortingType.AlphabeticAsc },
-    { name: 'common.descending', code: SortingType.AlphabeticDesc },
-    { name: 'common.recent', code: SortingType.RecentlyAdded },
+    { name: this.translate.instant('common.ascending'), code: SortingType.AlphabeticAsc },
+    { name: this.translate.instant('common.descending'), code: SortingType.AlphabeticDesc },
+    { name: this.translate.instant('common.recent'), code: SortingType.RecentlyAdded },
   ];
 
   selectedSort = this.sortingOptions[0];
@@ -90,7 +90,8 @@ export class EcoComponent implements OnInit, OnDestroy {
     private _companyService: CompanyService,
     private _categoryService: CategoryService,
     private _errorHandler: ErrorHandlerService,
-    private router: Router // Injected for navigation
+    private router: Router, // Injected for navigation
+    private translate: TranslateService
   ) {}
 
   ngOnInit(): void {
@@ -131,7 +132,7 @@ export class EcoComponent implements OnInit, OnDestroy {
           this._errorHandler.showMessage({
             severity: 'error',
             summary: 'Error',
-            detail: 'common.genericError',
+            detail: this.translate.instant('common.genericError'),
           });
         },
       });
@@ -181,7 +182,7 @@ export class EcoComponent implements OnInit, OnDestroy {
           this._errorHandler.showMessage({
             severity: 'error',
             summary: 'Error',
-            detail: 'common.genericError',
+            detail: this.translate.instant('common.genericError'),
           });
         },
       });

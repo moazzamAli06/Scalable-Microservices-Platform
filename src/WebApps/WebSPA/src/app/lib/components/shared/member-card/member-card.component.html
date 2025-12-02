@@ -44,7 +44,7 @@
         <!-- Centered "No other members" message -->
         <div class="flex h-full min-h-[80px] items-center justify-center px-4">
           <p class="text-center text-sm font-medium italic text-dark">
-            No other members
+            {{ 'memberCard.noOtherMembers' | translate }}
           </p>
         </div>
       }
@@ -73,7 +73,7 @@
       <div class="w-full">
         <div class="flex flex-wrap items-center gap-2">
           <p class="text-xs text-borderGray">
-            {{ user.position && user.position.length ? user.position : 'No position' }}
+            {{ user.position && user.position.length ? user.position : ('memberCard.noPosition' | translate) }}
           </p>
           @if (isCurrentUser(user) && editingPositionUserId !== user.userId) {
             <button
@@ -81,7 +81,7 @@
               class="text-[10px] font-semibold text-primary underline"
               (click)="beginPositionEdit(user)"
             >
-              {{ user.position ? 'Edit' : 'Add position' }}
+              {{ user.position ? ('memberCard.edit' | translate) : ('memberCard.addPosition' | translate) }}
             </button>
           }
         </div>
@@ -92,7 +92,7 @@
               class="w-full rounded border border-borderGray px-2 py-1 text-xs focus:border-primary focus:outline-none"
               [(ngModel)]="positionDraft"
               maxlength="120"
-              placeholder="Enter your position"
+              placeholder="{{ 'memberCard.enterYourPosition' | translate }}"
             />
             <div class="flex items-center gap-2">
               <input
@@ -106,7 +106,7 @@
                 [for]="'default-' + user.userId"
                 class="text-[10px] text-dark cursor-pointer"
               >
-                Set as default position
+                {{ 'memberCard.setAsDefault' | translate }}
               </label>
             </div>
             <div class="flex gap-2">
@@ -116,7 +116,7 @@
                 (click)="savePosition(user)"
                 [disabled]="isSavingPosition"
               >
-                {{ isSavingPosition ? 'Saving...' : 'Save' }}
+                {{ isSavingPosition ? ('memberCard.saving' | translate) : ('memberCard.save' | translate) }}
               </button>
               <button
                 type="button"
@@ -124,7 +124,7 @@
                 (click)="cancelPositionEdit()"
                 [disabled]="isSavingPosition"
               >
-                Cancel
+                {{ 'common.cancel' | translate }}
               </button>
             </div>
           </div>

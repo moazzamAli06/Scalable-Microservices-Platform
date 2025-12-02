@@ -13,7 +13,7 @@ import { CanDeactivateGuard } from '@lib/guards';
 import { UserProfile } from '@lib/interfaces';
 import { ErrorHandlerService, UserService } from '@lib/services';
 import { common, storage } from '@lib/utils';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { Subject, takeUntil } from 'rxjs';
 
 // URL Validator without modifying input field
@@ -82,6 +82,7 @@ export class EditProfileComponent implements OnInit, OnDestroy, CanDeactivateGua
     private router: Router,
     private _userService: UserService,
     private _notificationService: ErrorHandlerService,
+    private translate: TranslateService
   ) {
     this.profileForm = this._fb.group({
       name: ['', [Validators.required, Validators.maxLength(50)]],
@@ -147,12 +148,12 @@ export class EditProfileComponent implements OnInit, OnDestroy, CanDeactivateGua
       .subscribe({
         next: response => {
           if (response.success) {
-            this._notificationService.showMessage({ severity: 'success', summary: '', detail: response.message });
+            this._notificationService.showMessage({ severity: 'success', summary: '', detail: this.translate.instant('common.genericSuccess') });
             this.isFormDirty = false;
             this.profileForm.markAsPristine();
             this.router.navigate(['/settings/account']);
           } else {
-            this._notificationService.showMessage({ severity: 'error', summary: '', detail: response.message });
+            this._notificationService.showMessage({ severity: 'error', summary: '', detail: this.translate.instant('common.genericError') });
           }
           this.isLoading = false;
         },
@@ -168,9 +169,9 @@ export class EditProfileComponent implements OnInit, OnDestroy, CanDeactivateGua
       .pipe(takeUntil(this.destroy$))
       .subscribe(response => {
         if (response.success) {
-          this._notificationService.showMessage({ severity: 'success', summary: '', detail: 'common.genericSuccess' });
+          this._notificationService.showMessage({ severity: 'success', summary: '', detail: this.translate.instant('common.genericSuccess') });
         } else {
-          this._notificationService.showMessage({ severity: 'error', summary: '', detail: 'common.genericError' });
+          this._notificationService.showMessage({ severity: 'error', summary: '', detail: this.translate.instant('common.genericError') });
         }
       });
   }
@@ -192,9 +193,9 @@ export class EditProfileComponent implements OnInit, OnDestroy, CanDeactivateGua
         .subscribe(response => {
           if (response.success) {
             this.userProfileImage = response.data;
-            this._notificationService.showMessage({ severity: 'success', summary: '', detail: 'common.imageCropSuccess' });
+            this._notificationService.showMessage({ severity: 'success', summary: '', detail: this.translate.instant('common.imageCropSuccess') });
           } else {
-            this._notificationService.showMessage({ severity: 'error', summary: '', detail: 'common.imageCropError' });
+            this._notificationService.showMessage({ severity: 'error', summary: '', detail: this.translate.instant('common.imageCropError') });
           }
         });
     }
@@ -208,9 +209,9 @@ export class EditProfileComponent implements OnInit, OnDestroy, CanDeactivateGua
       .subscribe(response => {
         if (response.success) {
           this.userProfileImage = null;
-          this._notificationService.showMessage({ severity: 'success', summary: '', detail: 'common.imageRemoveSuccess' });
+          this._notificationService.showMessage({ severity: 'success', summary: '', detail: this.translate.instant('common.imageRemoveSuccess') });
         } else {
-          this._notificationService.showMessage({ severity: 'error', summary: '', detail: 'common.imageRemoveError' });
+          this._notificationService.showMessage({ severity: 'error', summary: '', detail: this.translate.instant('common.imageRemoveError') });
         }
       });
   }
