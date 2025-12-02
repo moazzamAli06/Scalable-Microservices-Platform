@@ -238,9 +238,9 @@ export class CompanyCardComponent {
     this.isMouseInside = false;
     setTimeout(() => {
       if (!this.isMouseInside) {
-        this.isCategoriesExpanded = false;
-        this.isIndustriesExpanded = false;
-        this.isDescriptionExpanded = false;
+        //this.isCategoriesExpanded = false;
+        //this.isIndustriesExpanded = false;
+        //this.isDescriptionExpanded = false;
         this.activeDropdown = null;
       }
     }, 150);
