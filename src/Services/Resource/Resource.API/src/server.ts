@@ -29,6 +29,7 @@ import EventBusFactory from './integrationEvents/eventBusFactory';
 
 import EventBus from './integrationEvents/eventBus';
 import IdentityUserOnboardedIntegrationEventHandler from './integrationEvents/handlers/IdentityUserOnboardedIntegrationEventHandler';
+import UserDeletedIntegrationEventHandler from './integrationEvents/handlers/UserDeletedIntegrationEventHandler';
 import AddOrUpdateInterestIntegrationEventHandler from './integrationEvents/handlers/AddOrUpdateInterestIntegrationEventHandler';
 
 
@@ -76,6 +77,7 @@ async function configureEventBus() {
         await eventBus.connect();
         await eventBus.subscribe('IdentityUserOnboardedIntegrationEvent', IdentityUserOnboardedIntegrationEventHandler);
         await eventBus.subscribe('AddOrUpdateInterestIntegrationEvent', AddOrUpdateInterestIntegrationEventHandler);
+        await eventBus.subscribe('UserDeletedIntegrationEvent', UserDeletedIntegrationEventHandler);
 
         //console.log('Event Bus configured and subscriptions set up');
     } catch (error) {

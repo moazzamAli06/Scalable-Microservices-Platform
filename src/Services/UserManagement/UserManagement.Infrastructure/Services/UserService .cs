@@ -335,9 +335,24 @@ namespace UserManagement.Infrastructure.Services
                     throw new ApiException(ResponseMessages.UserNotFound, 404);
                 }
 
+                // Create integration event before deleting
+                var userDeletedEvent = new UserDeletedIntegrationEvent(
+                    user.Id.ToString(),
+                    user.Email ?? string.Empty,
+                    user.Name ?? string.Empty
+                );
+
+                // Remove user from context
                 _context.Users.Remove(user);
-                await _context.SaveChangesAsync();
+                
+                // Save event and user deletion in transaction
+                await _userManagementIntegrationEventService.SaveEventAndIdentityContextChangesAsync(userDeletedEvent);
+                
                 await _redisCache.DeleteUserAsync(user.Id);
+
+                // Publish event after successful deletion
+                await _userManagementIntegrationEventService.PublishThroughEventBusAsync(userDeletedEvent);
+
                 return new ApiResponse<bool>(true, ResponseMessages.UserDeletedSuccessfully, true);
             }
             catch (ApiException ex)

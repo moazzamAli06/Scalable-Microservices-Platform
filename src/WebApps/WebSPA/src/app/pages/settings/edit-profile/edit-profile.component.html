@@ -37,6 +37,9 @@
           [dropdownClass]="'text-left'"></app-view-toggle>
       </div>
     </div>
+    <app-button [text]="'setting.account.deleteAccount' | translate" (click)="deleteUserConfirmation()"
+      [isLoading]="isLoading" [type]="'button'" [dataCy]="'delete-account-button'"
+      [class]="'px-5 py-2 font-semibold w-full rounded-lg text-sm text-white bg-red hover:bg-red-dark'" />
   </div>
   <div class="col-span-12 p-4 md:col-span-8 lg:col-span-9">
     <form [formGroup]="profileForm" (ngSubmit)="onSubmit()">
@@ -97,11 +100,14 @@
           </div>
         </div>
       </app-card>
-      <div class="mt-4 flex flex-row items-center justify-end gap-2 text-right align-middle">
-        <app-button [text]="'common.back' | translate" (click)="onBackClick()" [dataCy]="'back-button'"
-          [class]="' font-semibold text-primary btn-primary bg-white/0'" />
-        <app-button [text]="'common.save' | translate" [type]="'submit'" [isLoading]="isLoading" [dataCy]="'save-button'"
-          [class]="'px-5 py-2 font-semibold btn-primary'" />
+      <div class="mt-4 flex flex-row items-center justify-between gap-2 text-right align-middle">
+
+        <div class="flex gap-2">
+          <app-button [text]="'common.back' | translate" (click)="onBackClick()" [dataCy]="'back-button'"
+            [class]="' font-semibold text-primary btn-primary bg-white/0'" />
+          <app-button [text]="'common.save' | translate" [type]="'submit'" [isLoading]="isLoading"
+            [dataCy]="'save-button'" [class]="'px-5 py-2 font-semibold btn-primary'" />
+        </div>
       </div>
     </form>
   </div>
@@ -115,3 +121,10 @@
 <app-confirm-dialog *ngIf="showUnsavedChangesDialog" [title]="'unsavedChanges.title' | translate"
   [message]="'unsavedChanges.message' | translate" [isVisible]="showUnsavedChangesDialog"
   (onConfirm)="onUnsavedChangesConfirm()" (onCancel)="onUnsavedChangesDiscard()"></app-confirm-dialog>
+
+<!-- Delete User Confirmation Dialog -->
+<app-confirm-dialog [title]="'setting.account.deleteUserConfirmTitle' | translate"
+  [message]="'setting.account.deleteUserConfirm' | translate" [isVisible]="showDeleteUserConfirmDialog"
+  [confirmButtonText]="'setting.account.deleteUserConfirmBtn' | translate"
+  [cancelButtonText]="'confirmDialog.cancel' | translate" (onConfirm)="handleDeleteUserConfirm()"
+  (onCancel)="handleDeleteUserCancel()"></app-confirm-dialog>

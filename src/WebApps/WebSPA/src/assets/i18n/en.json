@@ -420,7 +420,13 @@
       "viewMembers": "View members",
       "personalInfo": "Personal info",
       "businessCompanyProfile": "Business Company Profile",
-      "businessCompany": "Business company"
+      "businessCompany": "Business company",
+      "deleteAccount": "Delete Account",
+      "deleteUserConfirmTitle": "Are you sure you want to delete your account?",
+      "deleteUserConfirm": "This action cannot be undone. All your data will be permanently deleted from the system.",
+      "deleteUserConfirmBtn": "Delete Account",
+      "deleteUserSuccess": "Your account has been deleted successfully",
+      "deleteUserError": "Failed to delete your account. Please try again."
     },
     "network": {
       "startBuildingNetwork": "Start building your network",
