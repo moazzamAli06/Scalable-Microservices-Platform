@@ -7,7 +7,7 @@ import { SubscriptionType } from '@lib/enums/network.enum';
 import { InvitePayload, NetworkItem, NetworkPayload } from '@lib/interfaces';
 import { ErrorHandlerService, NetworkService, SignalrService } from '@lib/services';
 import { storage } from '@lib/utils';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { UserCardComponent } from '@pages/dashboard/user/community/user-card/user-card.component';
 import { debounceTime, distinctUntilChanged, Subject, switchMap, takeUntil } from 'rxjs';
 
@@ -21,6 +21,7 @@ import { debounceTime, distinctUntilChanged, Subject, switchMap, takeUntil } fro
 export class EntrepreneurComponent implements OnInit, OnDestroy {
   constructor(private _networkService: NetworkService,
     private _signalrService: SignalrService,
+    private translate: TranslateService,
     private _errorHandler: ErrorHandlerService) {}
 
   btnLoadingState: Record<string, boolean> = {};
@@ -123,7 +124,7 @@ export class EntrepreneurComponent implements OnInit, OnDestroy {
         error: err => {
           this.isLoading = false;
           this.users = [];
-          this._errorHandler.showMessage({ severity: 'error', summary: '', detail: 'common.genericError' });
+          this._errorHandler.showMessage({ severity: 'error', summary: '', detail: this.translate.instant('common.genericError') });
         },
       });
   }
@@ -147,7 +148,7 @@ export class EntrepreneurComponent implements OnInit, OnDestroy {
       .subscribe({
         next: response => {
           if (response.success) {
-            this._errorHandler.showMessage({ severity: 'success', summary: '', detail: 'common.acceptSuccess' });
+            this._errorHandler.showMessage({ severity: 'success', summary: '', detail: this.translate.instant('common.acceptSuccess') });
             this.getNetworks();
             this.searchSubject.next('');
             this.btnLoadingState[userId] = false;
@@ -155,7 +156,7 @@ export class EntrepreneurComponent implements OnInit, OnDestroy {
         },
         error: err => {
           this.btnLoadingState[userId] = false;
-          this._errorHandler.showMessage({ severity: 'error', summary: '', detail: 'common.genericError' });
+          this._errorHandler.showMessage({ severity: 'error', summary: '', detail: this.translate.instant('common.genericError') });
         },
       });
   }
@@ -173,14 +174,14 @@ export class EntrepreneurComponent implements OnInit, OnDestroy {
       .subscribe({
         next: response => {
           if (response.success) {
-            this._errorHandler.showMessage({ severity: 'success', summary: '', detail: 'common.rejectSuccess' });
+            this._errorHandler.showMessage({ severity: 'success', summary: '', detail: this.translate.instant('common.rejectSuccess') });
             this.users = this.users.map(u => (u.id === userId ? { ...u, status: 0 } : u));
             this.btnLoadingState[userId] = false;
           }
         },
         error: err => {
           this.btnLoadingState[userId] = false;
-          this._errorHandler.showMessage({ severity: 'error', summary: '', detail: 'common.genericError' });
+          this._errorHandler.showMessage({ severity: 'error', summary: '', detail: this.translate.instant('common.genericError') });
         },
       });
   }
@@ -198,14 +199,14 @@ export class EntrepreneurComponent implements OnInit, OnDestroy {
       .subscribe({
         next: response => {
           if (response) {
-            this._errorHandler.showMessage({ severity: 'success', summary: '', detail: 'common.inviteSuccess' });
+            this._errorHandler.showMessage({ severity: 'success', summary: '', detail: this.translate.instant('common.inviteSuccess') });
             this.users = this.users.map(u => (u.id === userId ? { ...u, status: 2 } : u));
             this.btnLoadingState[userId] = false;
           }
         },
         error: err => {
           this.btnLoadingState[userId] = false;
-          this._errorHandler.showMessage({ severity: 'error', summary: '', detail: 'common.genericError' });
+          this._errorHandler.showMessage({ severity: 'error', summary: '', detail: this.translate.instant('common.genericError') });
         },
       });
   }

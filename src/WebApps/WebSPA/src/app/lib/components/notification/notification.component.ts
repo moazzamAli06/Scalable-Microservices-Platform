@@ -5,7 +5,7 @@ import { Router, RouterModule } from '@angular/router';
 import { InvitePayload, Notification, NotificationPayload, NotificationType, UserProfile } from '@lib/interfaces';
 import { ErrorHandlerService, NetworkService, NotificationService, SignalrService, UserService } from '@lib/services';
 import { common, storage } from '@lib/utils';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import moment from 'moment';
 import { BehaviorSubject } from 'rxjs';
 import { map } from 'rxjs/operators';
@@ -27,6 +27,7 @@ export class NotificationComponent implements OnInit {
     private _errorHandler: ErrorHandlerService,
     private _router: Router,
     private eRef: ElementRef,
+    private translate: TranslateService,
   ) {}
 
   commonUtils = common;
@@ -121,8 +122,7 @@ export class NotificationComponent implements OnInit {
       },
       error: err => {
         this.isLoading = false;
-        this.isLoadingMore = false;
-        this._errorHandler.showMessage({ severity: 'error', summary: '', detail: 'common.genericError' });
+        this._errorHandler.showMessage({ severity: 'error', summary: '', detail: this.translate.instant('common.genericError') });
       },
     });
   }
@@ -176,7 +176,7 @@ export class NotificationComponent implements OnInit {
       },
       error: err => {
         this.isLoading = false;
-        this._errorHandler.showMessage({ severity: 'error', summary: '', detail: 'common.genericError' });
+        this._errorHandler.showMessage({ severity: 'error', summary: '', detail: this.translate.instant('common.genericError') });
       },
     });
   }
@@ -203,7 +203,7 @@ export class NotificationComponent implements OnInit {
       },
       error: err => {
         this.isLoading = false;
-        this._errorHandler.showMessage({ severity: 'error', summary: '', detail: 'common.genericError' });
+        this._errorHandler.showMessage({ severity: 'error', summary: '', detail: this.translate.instant('common.genericError') });
       },
     });
   }

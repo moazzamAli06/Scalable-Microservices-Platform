@@ -8,7 +8,7 @@ import { AssociatedUser } from '@lib/interfaces/company.interface';
 import { AssociatedUserTypePipe } from '@lib/pipes/associated-user-type.pipe';
 import { CompanyService, ErrorHandlerService } from '@lib/services';
 import { common } from '@lib/utils';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { CardComponent } from '../card/card.component';
 
 @Component({
@@ -47,6 +47,7 @@ export class MemberCardComponent {
   constructor(
     private readonly _companyService: CompanyService,
     private readonly _notificationService: ErrorHandlerService,
+    private translate: TranslateService
   ) {}
 
   /** --------------------------------------------------------------------
@@ -171,13 +172,13 @@ export class MemberCardComponent {
                   this._notificationService.showMessage({
                     severity: 'success',
                     summary: '',
-                    detail: defaultResponse.message ?? 'Position and default setting updated successfully.',
+                    detail: this.translate.instant('memberCard.positionDefaultSettingUpdateSuccess'),
                   });
                 } else {
                   this._notificationService.showMessage({
                     severity: 'success',
                     summary: '',
-                    detail: response.message ?? 'Position updated successfully.',
+                    detail: this.translate.instant('memberCard.positionUpdatedSuccess'),
                   });
                 }
                 this.cancelPositionEdit();
@@ -187,7 +188,7 @@ export class MemberCardComponent {
                 this._notificationService.showMessage({
                   severity: 'success',
                   summary: '',
-                  detail: response.message ?? 'Position updated successfully.',
+                  detail: this.translate.instant('memberCard.positionUpdatedSuccess'),
                 });
                 this.cancelPositionEdit();
               },
@@ -197,7 +198,7 @@ export class MemberCardComponent {
             this._notificationService.showMessage({
               severity: 'success',
               summary: '',
-              detail: response.message ?? 'Position updated successfully.',
+              detail: this.translate.instant('memberCard.positionUpdatedSuccess'),
             });
             this.cancelPositionEdit();
           }
@@ -206,7 +207,7 @@ export class MemberCardComponent {
           this._notificationService.showMessage({
             severity: 'error',
             summary: '',
-            detail: response.message ?? 'Failed to update position.',
+            detail: this.translate.instant('memberCard.positionUpdatedFailed'),
           });
         }
       },
@@ -215,7 +216,7 @@ export class MemberCardComponent {
         this._notificationService.showMessage({
           severity: 'error',
           summary: '',
-          detail: error?.error?.message ?? 'Failed to update position.',
+          detail: error?.error?.message ?? this.translate.instant('memberCard.positionUpdatedFailed'),
         });
       },
     });
