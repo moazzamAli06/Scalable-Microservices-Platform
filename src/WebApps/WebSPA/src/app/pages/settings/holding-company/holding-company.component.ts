@@ -12,7 +12,7 @@ import { countries } from '@lib/constants';
 import { CompanyIndustry, Industry } from '@lib/interfaces';
 import { CompanyService, ErrorHandlerService, UserService } from '@lib/services';
 import { formValidations, storage } from '@lib/utils';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { DropdownModule } from 'primeng/dropdown';
 import { FloatLabelModule } from 'primeng/floatlabel';
 import { MultiSelectModule } from 'primeng/multiselect';
@@ -60,6 +60,7 @@ export class HoldingCompanyComponent implements OnInit, OnDestroy {
     private _errorHandler: ErrorHandlerService,
     private _userService: UserService,
     private router: Router,
+    private translate: TranslateService
   ) {
     this.businessForm = this._fb.group({
       name: ['', [Validators.maxLength(50)]],
@@ -172,9 +173,9 @@ export class HoldingCompanyComponent implements OnInit, OnDestroy {
         .subscribe({
           next: response => {
             if (response.success) {
-              this._errorHandler.showMessage({ severity: 'success', summary: '', detail: response.message });
+              this._errorHandler.showMessage({ severity: 'success', summary: '', detail: this.translate.instant('common.genericSuccess') });
             } else {
-              this._errorHandler.showMessage({ severity: 'error', summary: '', detail: response.message });
+              this._errorHandler.showMessage({ severity: 'error', summary: '', detail: this.translate.instant('common.genericError') });
             }
             this.isLoading = false;
           },
@@ -190,7 +191,7 @@ export class HoldingCompanyComponent implements OnInit, OnDestroy {
           next: response => {
             if (response.success) {
               this.companyId = response.data.id;
-              this._errorHandler.showMessage({ severity: 'success', summary: '', detail: response.message });
+              this._errorHandler.showMessage({ severity: 'success', summary: '', detail: this.translate.instant('common.genericSuccess') });
               if (this.tempCompanyImage) {
                 this.uploadImage(this.tempCompanyImage);
               } else {
@@ -199,7 +200,7 @@ export class HoldingCompanyComponent implements OnInit, OnDestroy {
                 }, 500);
               }
             } else {
-              this._errorHandler.showMessage({ severity: 'error', summary: '', detail: response.message });
+              this._errorHandler.showMessage({ severity: 'error', summary: '', detail: this.translate.instant('common.genericError') });
             }
             this.isLoading = false;
           },
@@ -242,7 +243,7 @@ export class HoldingCompanyComponent implements OnInit, OnDestroy {
         if (response.success) {
           this.companyProfileImage = response.data;
           if (!this.tempCompanyImage) {
-            this._errorHandler.showMessage({ severity: 'success', summary: '', detail: 'common.imageUploadSuccess' });
+            this._errorHandler.showMessage({ severity: 'success', summary: '', detail: this.translate.instant('common.imageUploadSuccess') });
           }
           if (this.tempCompanyImage) {
             this.tempCompanyImage = null;
@@ -251,7 +252,7 @@ export class HoldingCompanyComponent implements OnInit, OnDestroy {
             }, 500);
           }
         } else {
-          this._errorHandler.showMessage({ severity: 'error', summary: '', detail: 'common.imageUploadError' });
+          this._errorHandler.showMessage({ severity: 'error', summary: '', detail: this.translate.instant('common.imageUploadError') });
         }
       });
   }
@@ -264,9 +265,9 @@ export class HoldingCompanyComponent implements OnInit, OnDestroy {
         .subscribe(response => {
           if (response.success) {
             this.companyProfileImage = null;
-            this._errorHandler.showMessage({ severity: 'success', summary: '', detail: 'common.imageRemoveSuccess' });
+            this._errorHandler.showMessage({ severity: 'success', summary: '', detail: this.translate.instant('common.imageRemoveSuccess') });
           } else {
-            this._errorHandler.showMessage({ severity: 'error', summary: '', detail: 'common.imageRemoveError' });
+            this._errorHandler.showMessage({ severity: 'error', summary: '', detail: this.translate.instant('common.imageRemoveError') });
           }
         });
     } else {

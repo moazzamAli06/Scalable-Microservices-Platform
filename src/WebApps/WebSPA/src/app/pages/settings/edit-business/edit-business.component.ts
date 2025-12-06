@@ -268,7 +268,7 @@ export class EditBusinessComponent implements OnInit, OnDestroy, CanDeactivateGu
       if (response.success) {
         if (response?.data?.companyIndustries) this.setSelectedCompanyIndustries(response?.data?.companyIndustries);
         if (response?.data?.companyCategories) this.setSelectedCompanyCategories(response?.data?.companyCategories);
-        this._errorHandler.showMessage({ severity: 'success', summary: '', detail: 'common.genericSuccess' });
+        this._errorHandler.showMessage({ severity: 'success', summary: '', detail: this.translate.instant('common.genericSuccess') });
         this.isFormDirty = false; // Reset form dirty state after successful save
         if (this.tempCompanyImage) {
           this.uploadImage(this.tempCompanyImage);
@@ -278,7 +278,7 @@ export class EditBusinessComponent implements OnInit, OnDestroy, CanDeactivateGu
         this.isLoading = false;
       } else {
         this.isLoading = false;
-        this._errorHandler.showMessage({ severity: 'error', summary: '', detail: 'common.genericError' });
+        this._errorHandler.showMessage({ severity: 'error', summary: '', detail: this.translate.instant('common.genericError') });
       }
     };
 
@@ -297,7 +297,7 @@ export class EditBusinessComponent implements OnInit, OnDestroy, CanDeactivateGu
             successHandler(response);
           } else {
             this.isLoading = false;
-            this._errorHandler.showMessage({ severity: 'error', summary: '', detail: 'common.genericError' });
+            this._errorHandler.showMessage({ severity: 'error', summary: '', detail: this.translate.instant('common.genericError') });
           }
         });
     }
@@ -441,12 +441,12 @@ export class EditBusinessComponent implements OnInit, OnDestroy, CanDeactivateGu
         .subscribe(response => {
           if (response.success) {
             this.companyProfileImage = response.data;
-            this._errorHandler.showMessage({ severity: 'success', summary: '', detail: 'common.imageUploadSuccess' });
+            this._errorHandler.showMessage({ severity: 'success', summary: '', detail: this.translate.instant('common.imageUploadSuccess') });
             this.tempCompanyImage = null;
             this.isFormDirty = false; // Reset form dirty state after successful image upload
             this.router.navigate(['/settings/account']);
           } else {
-            this._errorHandler.showMessage({ severity: 'error', summary: '', detail: 'common.imageUploadError' });
+            this._errorHandler.showMessage({ severity: 'error', summary: '', detail: this.translate.instant('common.imageUploadError') });
           }
         });
     }
@@ -460,9 +460,9 @@ export class EditBusinessComponent implements OnInit, OnDestroy, CanDeactivateGu
         .subscribe(response => {
           if (response.success) {
             this.companyProfileImage = null;
-            this._errorHandler.showMessage({ severity: 'success', summary: '', detail: 'common.imageRemoveSuccess' });
+            this._errorHandler.showMessage({ severity: 'success', summary: '', detail: this.translate.instant('common.imageRemoveSuccess') });
           } else {
-            this._errorHandler.showMessage({ severity: 'error', summary: '', detail: 'common.imageRemoveError' });
+            this._errorHandler.showMessage({ severity: 'error', summary: '', detail: this.translate.instant('common.imageRemoveError') });
           }
         });
     } else {
@@ -561,7 +561,7 @@ export class EditBusinessComponent implements OnInit, OnDestroy, CanDeactivateGu
       this.showServices = false;
       this.companyProfileImage = null;
       this.base64Image = null;
-      this.submitBtnTxt = this.translate.instant('Save');
+      this.submitBtnTxt = this.translate.instant('profile.businessForm.save');
       this.isCvrTxtDisable = false;
       return;
     }
@@ -638,7 +638,7 @@ export class EditBusinessComponent implements OnInit, OnDestroy, CanDeactivateGu
       (!isCompanyAlreadyExist && !isCompanyAlreadyClaimedByUser) ||
       (isCompanyAlreadyExist && isAdmin)
     ) {
-      this.submitBtnTxt = this.translate.instant('Save');
+      this.submitBtnTxt = this.translate.instant('profile.businessForm.save');
       this.isCvrTxtDisable = true;
       this.businessForm.get('cvrNumber')?.disable({ emitEvent: false });
       return;
@@ -649,7 +649,7 @@ export class EditBusinessComponent implements OnInit, OnDestroy, CanDeactivateGu
       !isCompanyAlreadyClaimedByUser &&
       isCompanyOpenToClaim
     ) {
-      this.submitBtnTxt = this.translate.instant('Claim');
+      this.submitBtnTxt = this.translate.instant('profile.businessForm.claim');
       this.businessForm.disable();
       this.disabled = true;
       return;
@@ -663,7 +663,7 @@ export class EditBusinessComponent implements OnInit, OnDestroy, CanDeactivateGu
       !isAdmin &&
       !isCompanyOpenToClaim
     ) {
-      this.submitBtnTxt = this.translate.instant('Join');
+      this.submitBtnTxt = this.translate.instant('profile.businessForm.join');
       this.businessForm.disable();
       this.disabled = true;
       return;
@@ -682,7 +682,7 @@ export class EditBusinessComponent implements OnInit, OnDestroy, CanDeactivateGu
     this._errorHandler.showMessage({
       severity: 'error',
       summary: 'Error',
-      detail: 'common.searchError',
+      detail: this.translate.instant('common.searchError'),
     });
   }
 

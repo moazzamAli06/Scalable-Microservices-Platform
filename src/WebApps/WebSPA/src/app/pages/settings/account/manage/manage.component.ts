@@ -13,7 +13,7 @@ import { ApiResponse } from '@lib/interfaces/apiResponse';
 import { AssociatedUserTypePipe } from '@lib/pipes/associated-user-type.pipe';
 import { CompanyService, ErrorHandlerService } from '@lib/services';
 import { common, storage } from '@lib/utils';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { DropdownModule } from 'primeng/dropdown';
 import { debounceTime, distinctUntilChanged, Subject, switchMap, takeUntil } from 'rxjs';
 
@@ -40,9 +40,9 @@ import { ConfirmDialogComponent } from '@lib/components/shared/confirm-dialog/co
 })
 export class ManageComponent implements OnDestroy, OnInit {
   sortingOptions = [
-    { name: 'Ascending', code: SortingType.AlphabeticAsc },
-    { name: 'Descending', code: SortingType.AlphabeticDesc },
-    { name: 'Recent', code: SortingType.RecentlyAdded },
+    { name: this.translate.instant('common.ascending'), code: SortingType.AlphabeticAsc },
+    { name: this.translate.instant('common.descending'), code: SortingType.AlphabeticDesc },
+    { name: this.translate.instant('common.recent'), code: SortingType.RecentlyAdded },
   ];
   accordionOpen = true;
   selectedRole: string | null = null;
@@ -79,6 +79,7 @@ export class ManageComponent implements OnDestroy, OnInit {
     private route: ActivatedRoute,
     private _companyService: CompanyService,
     private _notificationService: ErrorHandlerService,
+    public translate: TranslateService,
   ) { }
 
   ngOnInit(): void {
@@ -110,7 +111,7 @@ export class ManageComponent implements OnDestroy, OnInit {
         error: err => {
           this.isLoading = false;
           this.associatedUsers = [];
-          this._notificationService.showMessage({ severity: 'error', summary: '', detail: 'common.genericError' });
+          this._notificationService.showMessage({ severity: 'error', summary: '', detail: this.translate.instant('common.genericError') });
         },
       });
 
@@ -223,7 +224,7 @@ export class ManageComponent implements OnDestroy, OnInit {
           this._notificationService.showMessage({
             severity: 'success',
             summary: 'Success',
-            detail: 'common.userJoinedCompanySuccess',
+            detail: this.translate.instant('common.userJoinedCompanySuccess'),
           });
           this.btnLoadingState = false;
         },
@@ -231,7 +232,7 @@ export class ManageComponent implements OnDestroy, OnInit {
           this._notificationService.showMessage({
             severity: 'error',
             summary: 'Error',
-            detail: 'common.userJoinedCompanyError',
+            detail: this.translate.instant('common.userJoinedCompanyError'),
           });
           this.btnLoadingState = false;
         },
@@ -246,7 +247,7 @@ export class ManageComponent implements OnDestroy, OnInit {
           this._notificationService.showMessage({
             severity: 'success',
             summary: 'Success',
-            detail: 'common.userRequestRemovedSuccess',
+            detail: this.translate.instant('common.userRequestRemovedSuccess'),
           });
         }
       },
@@ -254,7 +255,7 @@ export class ManageComponent implements OnDestroy, OnInit {
         this._notificationService.showMessage({
           severity: 'error',
           summary: 'Error',
-          detail: 'common.userRequestRemovedError',
+          detail: this.translate.instant('common.userRequestRemovedError'),
         });
       },
     });
@@ -342,9 +343,9 @@ export class ManageComponent implements OnDestroy, OnInit {
             }
             return user;
           });
-          this._notificationService.showMessage({ severity: 'success', summary: '', detail: 'common.userRoleChangedSuccess' });
+          this._notificationService.showMessage({ severity: 'success', summary: '', detail: this.translate.instant('common.userRoleChangedSuccess') });
         } else {
-          this._notificationService.showMessage({ severity: 'error', summary: '', detail: 'common.userRoleChangedError' });
+          this._notificationService.showMessage({ severity: 'error', summary: '', detail: this.translate.instant('common.userRoleChangedError') });
         }
       },
       error: error => {
@@ -359,9 +360,9 @@ export class ManageComponent implements OnDestroy, OnInit {
       next: response => {
         if (response.success) {
           this.associatedUsers = this.associatedUsers.filter((user: AssociatedUser) => user.userId !== userId);
-          this._notificationService.showMessage({ severity: 'success', summary: '', detail: 'common.userRoleRemovedSuccess' });
+          this._notificationService.showMessage({ severity: 'success', summary: '', detail: this.translate.instant('common.userRoleRemovedSuccess') });
         } else {
-          this._notificationService.showMessage({ severity: 'error', summary: '', detail: 'common.userRoleRemovedError' });
+          this._notificationService.showMessage({ severity: 'error', summary: '', detail: this.translate.instant('common.userRoleRemovedError') });
         }
       },
       error: error => {

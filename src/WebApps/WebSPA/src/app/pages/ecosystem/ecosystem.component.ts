@@ -13,7 +13,7 @@ import { Category, claimStatus, Company, CompanyFilter, Industry } from '@lib/in
 import { ApiResponse } from '@lib/interfaces/apiResponse';
 import { CategoryService, ClaimService, CompanyService, ErrorHandlerService, JoinRequestService } from '@lib/services';
 import { common, storage } from '@lib/utils';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { DropdownModule } from 'primeng/dropdown';
 import { debounceTime, distinctUntilChanged, forkJoin, Subject, switchMap, takeUntil } from 'rxjs';
 import { FilterComponent } from './filter/filter.component';
@@ -43,9 +43,9 @@ export class EcosystemComponent implements OnInit, OnDestroy {
    *  SELECT OPTIONS & ENUMS
    * ============================================================== */
   sortingOptions = [
-    { name: 'common.ascending', code: SortingType.AlphabeticAsc },
-    { name: 'common.descending', code: SortingType.AlphabeticDesc },
-    { name: 'common.recent', code: SortingType.RecentlyAdded },
+    { name: this.translate.instant('common.ascending'), code: SortingType.AlphabeticAsc },
+    { name: this.translate.instant('common.descending'), code: SortingType.AlphabeticDesc },
+    { name: this.translate.instant('common.recent'), code: SortingType.RecentlyAdded },
   ];
   selectedSort = this.sortingOptions[0];
 
@@ -106,6 +106,7 @@ export class EcosystemComponent implements OnInit, OnDestroy {
     private _categoryService: CategoryService,
     private _joinRequestService: JoinRequestService,
     private _errorHandler: ErrorHandlerService,
+    private translate: TranslateService
   ) {}
 
   /* ==============================================================
@@ -149,7 +150,7 @@ export class EcosystemComponent implements OnInit, OnDestroy {
         error: (err) => {
           this.isLoading = false;
           this.companies = [];
-          this._errorHandler.showMessage({ severity: 'error', summary: 'Error', detail: 'common.genericError' });
+          this._errorHandler.showMessage({ severity: 'error', summary: 'Error', detail: this.translate.instant('common.genericError') });
         },
       });
   }
@@ -183,7 +184,7 @@ export class EcosystemComponent implements OnInit, OnDestroy {
         },
         error: (err) => {
           this.isLoading = false;
-          this._errorHandler.showMessage({ severity: 'error', summary: 'Error', detail: 'common.genericError' });
+          this._errorHandler.showMessage({ severity: 'error', summary: 'Error', detail: this.translate.instant('common.genericError') });
         },
       });
   }
@@ -271,7 +272,7 @@ export class EcosystemComponent implements OnInit, OnDestroy {
         this._errorHandler.showMessage({
           severity: 'error',
           summary: 'Error',
-          detail: 'ecosystem.favouriteError',
+          detail: this.translate.instant('ecosystem.favouriteError'),
         });
       },
     });
@@ -304,13 +305,13 @@ export class EcosystemComponent implements OnInit, OnDestroy {
           this._errorHandler.showMessage({
             severity: 'success',
             summary: 'Success',
-            detail: 'ecosystem.claimSuccess',
+            detail: this.translate.instant('ecosystem.claimSuccess'),
           });
         } else {
           this._errorHandler.showMessage({
             severity: 'error',
             summary: 'Error',
-            detail: 'ecosystem.claimError',
+            detail: this.translate.instant('ecosystem.claimError'),
           });
         }
         this.claimLoading.set(companyId, false);
@@ -319,7 +320,7 @@ export class EcosystemComponent implements OnInit, OnDestroy {
         this._errorHandler.showMessage({
           severity: 'error',
           summary: 'Error',
-          detail: 'ecosystem.claimCompanyError',
+          detail: this.translate.instant('ecosystem.claimCompanyError'),
         });
         this.claimLoading.set(companyId, false);
       },
@@ -338,13 +339,13 @@ export class EcosystemComponent implements OnInit, OnDestroy {
           this._errorHandler.showMessage({
             severity: 'success',
             summary: 'Success',
-            detail: 'ecosystem.companyJoinSuccess',
+            detail: this.translate.instant('ecosystem.companyJoinSuccess'),
           });
         } else {
           this._errorHandler.showMessage({
             severity: 'error',
             summary: 'Error',
-            detail: 'ecosystem.companyJoinError',
+            detail: this.translate.instant('ecosystem.companyJoinError'),
           });
         }
         this.joinLoading.set(companyId, false);
@@ -353,7 +354,7 @@ export class EcosystemComponent implements OnInit, OnDestroy {
         this._errorHandler.showMessage({
           severity: 'error',
           summary: 'Error',
-          detail: 'ecosystem.companyJoinError',
+          detail: this.translate.instant('ecosystem.companyJoinError'),
         });
         this.joinLoading.set(companyId, false);
       },
@@ -402,7 +403,7 @@ export class EcosystemComponent implements OnInit, OnDestroy {
                 this._errorHandler.showMessage({
                   severity: 'success',
                   summary: 'Success',
-                  detail: 'ecosystem.claimRequestDeclineSuccess',
+                  detail: this.translate.instant('ecosystem.claimRequestDeclineSuccess'),
                 });
               }
             }
@@ -411,7 +412,7 @@ export class EcosystemComponent implements OnInit, OnDestroy {
             this._errorHandler.showMessage({
               severity: 'error',
               summary: 'Error',
-              detail: 'ecosystem.failedToLeave',
+              detail: this.translate.instant('ecosystem.failedToLeave'),
             });
           },
         });
@@ -442,13 +443,13 @@ export class EcosystemComponent implements OnInit, OnDestroy {
           this._errorHandler.showMessage({
             severity: 'success',
             summary: 'Success',
-            detail: 'ecosystem.companyJoinRequestDeclineSuccess',
+            detail: this.translate.instant('ecosystem.companyJoinRequestDeclineSuccess'),
           });
         } else {
           this._errorHandler.showMessage({
             severity: 'error',
             summary: 'Error',
-            detail: 'ecosystem.companyJoinError',
+            detail: this.translate.instant('ecosystem.companyJoinError'),
           });
         }
           },
@@ -456,7 +457,7 @@ export class EcosystemComponent implements OnInit, OnDestroy {
             this._errorHandler.showMessage({
               severity: 'error',
               summary: 'Error',
-              detail: 'ecosystem.failedToLeave',
+              detail: this.translate.instant('ecosystem.failedToLeave'),
             });
           },
         });
@@ -471,14 +472,14 @@ export class EcosystemComponent implements OnInit, OnDestroy {
         this._errorHandler.showMessage({
           severity: 'success',
           summary: 'Success',
-          detail: 'ecosystem.companyDeletedSuccess',
+          detail: this.translate.instant('ecosystem.companyDeletedSuccess'),
         });
       },
       error: () => {
         this._errorHandler.showMessage({
           severity: 'error',
           summary: 'Error',
-          detail: 'ecosystem.companyDeletedError',
+          detail: this.translate.instant('ecosystem.companyDeletedError'),
         });
       },
     });
