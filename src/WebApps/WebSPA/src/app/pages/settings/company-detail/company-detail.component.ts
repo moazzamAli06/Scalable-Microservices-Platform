@@ -9,7 +9,7 @@ import { Company, UserProfile } from '@lib/interfaces';
 import { ApiResponse } from '@lib/interfaces/apiResponse';
 import { CompanyService, ErrorHandlerService, UserService } from '@lib/services';
 import { common, storage } from '@lib/utils';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { Subject, takeUntil } from 'rxjs';
 
 @Component({
@@ -34,6 +34,8 @@ export class CompanyDetailComponent implements OnInit, OnDestroy {
   company: Company | null = null;
   commonUtils = common;
   private destroy$ = new Subject<void>();
+
+  constructor(private translate: TranslateService) {}
 
   ngOnInit(): void {
     this._currentUserProfile = storage.getUserInfo();
@@ -63,14 +65,14 @@ export class CompanyDetailComponent implements OnInit, OnDestroy {
         error: (err: HttpErrorResponse) => {
           const errorMessage =
             err.status === 404
-              ? 'common.companyNotFound'
+              ? this.translate.instant('common.companyNotFound')
               : err.status === 500
-              ? 'common.serverError'
-              : 'common.failedToLoadCompanyData';
+              ? this.translate.instant('common.serverError')
+              : this.translate.instant('common.failedToLoadCompanyData');
           this._notificationService.showMessage({
             severity: 'error',
             summary: 'Error',
-            detail: 'common.failedToLoadCompanyData',
+            detail: this.translate.instant('common.failedToLoadCompanyData'),
           });
         },
       });

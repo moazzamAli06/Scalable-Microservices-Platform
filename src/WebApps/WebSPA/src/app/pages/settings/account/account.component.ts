@@ -15,7 +15,7 @@ import { AssociatedUser, claimStatus, Company, CompanyResponse, Interest, Invite
 import { ApiResponse } from '@lib/interfaces/apiResponse';
 import { ClaimService, CompanyService, ErrorHandlerService, JoinRequestService, MessagingService, NetworkService, UserService } from '@lib/services';
 import { common, storage } from '@lib/utils';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { Observable, Subject, takeUntil } from 'rxjs';
 
 
@@ -82,6 +82,7 @@ currentUserProfileLink: string | null = '/settings/account';
     private router: Router,
     private _networkService: NetworkService,
     private _messagingService: MessagingService,
+    private translate: TranslateService,
   ) { }
 
   ngOnInit(): void {
@@ -194,9 +195,9 @@ currentUserProfileLink: string | null = '/settings/account';
       .pipe(takeUntil(this.destroy$))
       .subscribe(response => {
         if (response.success) {
-          this._notificationService.showMessage({ severity: 'success', summary: '', detail: 'common.changesSavedSuccessfully' });
+          this._notificationService.showMessage({ severity: 'success', summary: '', detail: this.translate.instant('common.changesSavedSuccessfully') });
         } else {
-          this._notificationService.showMessage({ severity: 'error', summary: '', detail: 'common.changesSavedError' });
+          this._notificationService.showMessage({ severity: 'error', summary: '', detail: this.translate.instant('common.changesSavedError') });
         }
       });
   }
@@ -212,9 +213,9 @@ currentUserProfileLink: string | null = '/settings/account';
       .pipe(takeUntil(this.destroy$))
       .subscribe(response => {
         if (response.success) {
-          this._notificationService.showMessage({ severity: 'success', summary: '', detail: 'common.changesSavedSuccessfully' });
+          this._notificationService.showMessage({ severity: 'success', summary: '', detail: this.translate.instant('common.changesSavedSuccessfully') });
         } else {
-          this._notificationService.showMessage({ severity: 'error', summary: '', detail: 'common.changesSavedError' });
+          this._notificationService.showMessage({ severity: 'error', summary: '', detail: this.translate.instant('common.changesSavedError') });
         }
       });
   }
@@ -232,7 +233,7 @@ currentUserProfileLink: string | null = '/settings/account';
       .subscribe({
         next: response => {
           if (response) {
-            this._notificationService.showMessage({ severity: 'success', summary: '', detail: 'common.inviteSuccess' });
+            this._notificationService.showMessage({ severity: 'success', summary: '', detail: this.translate.instant('common.inviteSuccess') });
             if (this.userProfileData) {
               this.userProfileData.userInfo.status = 2;
             }
@@ -241,7 +242,7 @@ currentUserProfileLink: string | null = '/settings/account';
         },
         error: err => {
           this.btnLoadingState = false;
-          this._notificationService.showMessage({ severity: 'error', summary: '', detail: 'common.inviteError' });
+          this._notificationService.showMessage({ severity: 'error', summary: '', detail: this.translate.instant('common.inviteError') });
         },
       });
   }
@@ -259,14 +260,14 @@ currentUserProfileLink: string | null = '/settings/account';
       .subscribe({
         next: response => {
           if (response.success) {
-            this._notificationService.showMessage({ severity: 'success', summary: '', detail: 'common.acceptSuccess' });
+            this._notificationService.showMessage({ severity: 'success', summary: '', detail: this.translate.instant('common.acceptSuccess') });
             this.btnLoadingState = false;
             this.userPublicProfile(userId);
           }
         },
         error: err => {
           this.btnLoadingState = false;
-          this._notificationService.showMessage({ severity: 'error', summary: '', detail: 'common.acceptError' });
+          this._notificationService.showMessage({ severity: 'error', summary: '', detail: this.translate.instant('common.acceptError') });
         },
       });
   }
@@ -284,7 +285,7 @@ currentUserProfileLink: string | null = '/settings/account';
       .subscribe({
         next: response => {
           if (response.success) {
-            this._notificationService.showMessage({ severity: 'success', summary: '', detail: 'common.rejectSuccess' });
+            this._notificationService.showMessage({ severity: 'success', summary: '', detail: this.translate.instant('common.rejectSuccess') });
             if (this.userProfileData) {
               this.userProfileData.userInfo.status = 0;
               this.userPublicProfile(userId);
@@ -294,7 +295,7 @@ currentUserProfileLink: string | null = '/settings/account';
         },
         error: err => {
           this.btnLoadingState = false;
-          this._notificationService.showMessage({ severity: 'error', summary: '', detail: 'common.rejectError' });
+          this._notificationService.showMessage({ severity: 'error', summary: '', detail: this.translate.instant('common.rejectError') });
         },
       });
   }
@@ -380,7 +381,7 @@ currentUserProfileLink: string | null = '/settings/account';
               this._notificationService.showMessage({
                 severity: 'success',
                 summary: 'Success',
-                detail: 'common.leftCompanySuccess',
+                detail: this.translate.instant('common.leftCompanySuccess'),
               });
             }
           }
@@ -389,7 +390,7 @@ currentUserProfileLink: string | null = '/settings/account';
           this._notificationService.showMessage({
             severity: 'error',
             summary: 'Error',
-            detail: 'common.leftCompanyError',
+            detail: this.translate.instant('common.leftCompanyError'),
           });
         },
       });
@@ -410,7 +411,7 @@ currentUserProfileLink: string | null = '/settings/account';
               this._notificationService.showMessage({
                 severity: 'success',
                 summary: 'Success',
-                detail: 'common.claimDeclineSuccess',
+                detail: this.translate.instant('common.claimDeclineSuccess'),
               });
             }
           }
@@ -419,7 +420,7 @@ currentUserProfileLink: string | null = '/settings/account';
           this._notificationService.showMessage({
             severity: 'error',
             summary: 'Error',
-            detail: 'common.claimDeclineError',
+            detail: this.translate.instant('common.claimDeclineError'),
           });
         },
       });
@@ -440,7 +441,7 @@ currentUserProfileLink: string | null = '/settings/account';
               this._notificationService.showMessage({
                 severity: 'success',
                 summary: 'Success',
-                detail: 'common.joinDeclineSuccess',
+                detail: this.translate.instant('common.joinDeclineSuccess'),
               });
             }
           }
@@ -449,7 +450,7 @@ currentUserProfileLink: string | null = '/settings/account';
           this._notificationService.showMessage({
             severity: 'error',
             summary: 'Error',
-            detail: 'common.joinDeclineError',
+            detail: this.translate.instant('common.joinDeclineError'),
           });
         },
       });

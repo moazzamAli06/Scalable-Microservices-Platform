@@ -8,7 +8,7 @@ import { SearchType } from '@lib/enums/network.enum';
 import { InvitePayload, NetworkItem, NetworkPayload } from '@lib/interfaces';
 import { ErrorHandlerService, NetworkService } from '@lib/services';
 import { storage } from '@lib/utils';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { debounceTime, distinctUntilChanged, Subject, switchMap, takeUntil } from 'rxjs';
 import { UserCardComponent } from './user-card/user-card.component';
 
@@ -28,7 +28,7 @@ import { UserCardComponent } from './user-card/user-card.component';
   styleUrls: ['./community.component.css'],
 })
 export class CommunityComponent implements OnInit, OnDestroy {
-  constructor(private _networkService: NetworkService, private _errorHandler: ErrorHandlerService) {}
+  constructor(private _networkService: NetworkService, private _errorHandler: ErrorHandlerService, private translate: TranslateService) {}
   btnLoadingState: Record<string, boolean> = {}; // Track loading by user ID
 
   isLoading = true;
@@ -91,7 +91,7 @@ export class CommunityComponent implements OnInit, OnDestroy {
         error: err => {
           this.isLoading = false;
           this.users = [];
-          this._errorHandler.showMessage({ severity: 'error', summary: '', detail: 'common.genericError' });
+          this._errorHandler.showMessage({ severity: 'error', summary: '', detail: this.translate.instant('common.genericError') });
         },
       });
     this.searchSubject.next(`${this.searchType}-${this.search}`);
@@ -127,7 +127,7 @@ export class CommunityComponent implements OnInit, OnDestroy {
         },
         error: err => {
           this.isLoading = false;
-          this._errorHandler.showMessage({ severity: 'error', summary: '', detail: 'common.genericError' });
+          this._errorHandler.showMessage({ severity: 'error', summary: '', detail: this.translate.instant('common.genericError') });
         },
       });
   }
@@ -150,7 +150,7 @@ export class CommunityComponent implements OnInit, OnDestroy {
       .subscribe({
         next: response => {
           if (response.success) {
-            this._errorHandler.showMessage({ severity: 'success', summary: '', detail: 'common.acceptSuccess' });
+            this._errorHandler.showMessage({ severity: 'success', summary: '', detail: this.translate.instant('common.acceptSuccess') });
             this.resetData();
             this.loadMoreData();
             this.btnLoadingState[userId] = false;
@@ -158,7 +158,7 @@ export class CommunityComponent implements OnInit, OnDestroy {
         },
         error: err => {
           this.btnLoadingState[userId] = false;
-          this._errorHandler.showMessage({ severity: 'error', summary: '', detail: 'common.genericError' });
+          this._errorHandler.showMessage({ severity: 'error', summary: '', detail: this.translate.instant('common.genericError') });
         },
       });
   }
@@ -176,7 +176,7 @@ export class CommunityComponent implements OnInit, OnDestroy {
       .subscribe({
         next: response => {
           if (response.success) {
-            this._errorHandler.showMessage({ severity: 'success', summary: '', detail: 'common.rejectSuccess' });
+            this._errorHandler.showMessage({ severity: 'success', summary: '', detail: this.translate.instant('common.rejectSuccess') });
             this.users.map(u => {
               if (userId === u.id) {
                 u.status = 0;
@@ -187,7 +187,7 @@ export class CommunityComponent implements OnInit, OnDestroy {
         },
         error: err => {
           this.btnLoadingState[userId] = false;
-          this._errorHandler.showMessage({ severity: 'error', summary: '', detail: 'common.genericError' });
+          this._errorHandler.showMessage({ severity: 'error', summary: '', detail: this.translate.instant('common.genericError') });
         },
       });
   }
@@ -205,7 +205,7 @@ export class CommunityComponent implements OnInit, OnDestroy {
       .subscribe({
         next: response => {
           if (response) {
-            this._errorHandler.showMessage({ severity: 'success', summary: '', detail: 'common.inviteSuccess' });
+            this._errorHandler.showMessage({ severity: 'success', summary: '', detail: this.translate.instant('common.inviteSuccess') });
             this.users.map(u => {
               if (userId === u.id) {
                 u.status = 2;
@@ -216,7 +216,7 @@ export class CommunityComponent implements OnInit, OnDestroy {
         },
         error: err => {
           this.btnLoadingState[userId] = false;
-          this._errorHandler.showMessage({ severity: 'error', summary: '', detail: 'common.genericError' });
+          this._errorHandler.showMessage({ severity: 'error', summary: '', detail: this.translate.instant('common.genericError') });
         },
       });
   }
