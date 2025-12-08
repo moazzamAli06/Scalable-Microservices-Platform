@@ -46,11 +46,24 @@ export class LoginComponent {
     private sessionSyncService: SessionSyncService,
     private signalrService: SignalrService,
   ) {
-    const savedUser = JSON.parse(storage.getItem('rememberUser') as string);
+    // Get saved email (handle both old JSON format and new string format for backward compatibility)
+    const savedData = storage.getItem('rememberUser');
+    let savedEmail = '';
+    if (savedData) {
+      try {
+        const parsed = JSON.parse(savedData);
+        // If it's an object (old format), extract email; if it's a string (new format), use it directly
+        savedEmail = typeof parsed === 'string' ? parsed : parsed?.email || '';
+      } catch {
+        // If parsing fails, treat it as a plain string (email)
+        savedEmail = savedData;
+      }
+    }
+    
     this.loginForm = this._fb.group({
-      email: [savedUser ? savedUser.email : '', [Validators.required, Validators.email]],
-      password: [savedUser ? savedUser.password : '', [Validators.required, Validators.maxLength(20)]],
-      remember: [savedUser ? true : false],
+      email: [savedEmail, [Validators.required, Validators.email]],
+      password: ['', [Validators.required, Validators.maxLength(20)]], // Always empty for security
+      remember: [!!savedEmail],
     });
   }
 
@@ -62,8 +75,9 @@ export class LoginComponent {
       this.loginForm.markAllAsTouched();
       return;
     }
+    // Best practice: Only save email, never save password
     if (this.loginForm.value.remember) {
-      storage.setItem('rememberUser', JSON.stringify(this.loginForm.value));
+      storage.setItem('rememberUser', this.loginForm.value.email);
     } else {
       storage.removeItem('rememberUser');
     }
