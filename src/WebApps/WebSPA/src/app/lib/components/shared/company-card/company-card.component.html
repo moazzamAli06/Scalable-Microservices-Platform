@@ -338,6 +338,7 @@
                 }
                 
                 }
+                @if(!isPublicProfile) {
                 @if (company.isPendingJoinRequestByUser && !company.isAssociated) {
                 <app-button [class]="'py-1.5 px-4 font-semibold text-sm rounded-md text-primary border border-primary'"
                   [isLoading]="isJoinLoading" (click)="openCancelJoinRequestConfirmation($event)">
@@ -349,6 +350,7 @@
                   [isLoading]="isJoinLoading" (click)="openCancelClaimConfirmation($event)">
                   {{ 'setting.account.cancelClaimRequest' | translate }}
                 </app-button>
+                }
                 }
               </div>
 

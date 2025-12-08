@@ -108,6 +108,7 @@
                     <div class="text-sm italic text-dark">{{ item.associatedUserType | associatedUserType }}</div>
                   </div>
                 </div>
+                @if (!(item.userId === currentUserId && item.associatedUserType ===1 )) {
                 @if(!item.isCompanyOwner){
                 @if(item.associatedUserType !== 5) {
                 <div class="dropdown-container relative">
@@ -239,6 +240,7 @@
                 </div>
                 }
                 }
+              }
               </div>
             </div>
             }

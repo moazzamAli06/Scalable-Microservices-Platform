@@ -100,14 +100,11 @@
           </div>
         </div>
       </app-card>
-      <div class="mt-4 flex flex-row items-center justify-between gap-2 text-right align-middle">
-
-        <div class="flex gap-2">
+      <div class="mt-4 flex flex-row items-center justify-end gap-2 text-right align-middle">
           <app-button [text]="'common.back' | translate" (click)="onBackClick()" [dataCy]="'back-button'"
             [class]="' font-semibold text-primary btn-primary bg-white/0'" />
           <app-button [text]="'common.save' | translate" [type]="'submit'" [isLoading]="isLoading"
             [dataCy]="'save-button'" [class]="'px-5 py-2 font-semibold btn-primary'" />
-        </div>
       </div>
     </form>
   </div>
@@ -125,6 +122,6 @@
 <!-- Delete User Confirmation Dialog -->
 <app-confirm-dialog [title]="'setting.account.deleteUserConfirmTitle' | translate"
   [message]="'setting.account.deleteUserConfirm' | translate" [isVisible]="showDeleteUserConfirmDialog"
-  [confirmButtonText]="'setting.account.deleteUserConfirmBtn' | translate"
-  [cancelButtonText]="'confirmDialog.cancel' | translate" (onConfirm)="handleDeleteUserConfirm()"
+  [confirmButtonText]="'common.confirm' | translate"
+  [cancelButtonText]="'common.cancel' | translate" (onConfirm)="handleDeleteUserConfirm()"
   (onCancel)="handleDeleteUserCancel()"></app-confirm-dialog>
