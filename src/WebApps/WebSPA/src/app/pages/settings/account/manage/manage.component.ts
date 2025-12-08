@@ -65,6 +65,7 @@ export class ManageComponent implements OnDestroy, OnInit {
   userRole = storage.getUserRole();
   commonUtils = common;
   activeDropdown: string | null = null;
+  currentUserId = storage.getUserId();
 
   // Dropdown state management
   showRoleChangeMenu = false;

@@ -338,7 +338,9 @@
       "ventureCapitalCases": "Venture Capital Cases",
       "traditionalCases": "Traditional Cases",
       "save": "Save",
-      "searchError": "An error occurred while fetching company data"
+      "searchError": "An error occurred while fetching company data",
+      "claim": "Claim",
+      "join": "Join"
     },
     "form": {
       "about": "Short Bio",
@@ -421,12 +423,7 @@
       "personalInfo": "Personal info",
       "businessCompanyProfile": "Business Company Profile",
       "businessCompany": "Business company",
-      "deleteAccount": "Slet konto",
-      "deleteUserConfirmTitle": "Er du sikker på, at du vil slette din konto?",
-      "deleteUserConfirm": "Denne handling kan ikke fortrydes. Alle dine data vil blive permanent slettet fra systemet.",
-      "deleteUserConfirmBtn": "Slet konto",
-      "deleteUserSuccess": "Din konto er blevet slettet",
-      "deleteUserError": "Kunne ikke slette din konto. Prøv venligst igen."
+      "cancelJoinRequestConfirmTitle": "Are you sure to cancel join request?"
     },
     "network": {
       "startBuildingNetwork": "Start building your network",
@@ -497,7 +494,7 @@
       "startBuildingYourNetwork": "Start building your network",
       "thereIsNoOneInYourNetwork": "There is no one in your network right now",
       "searchPlaceholder": "Search",
-      "newOnboardUser": "New onboard users"
+      "newOnboardUser": "New onboarded users"
     },
     "requests": {
       "all": "All",
@@ -618,7 +615,16 @@
   },
   "memberCard": {
     "noPosition": "No position",
-    "noOtherMembers": "No other members"
+    "noOtherMembers": "No other members",
+    "addPosition": "Add position",
+    "edit": "Edit",
+    "enterYourPosition": "Enter your position",
+    "setAsDefault": "Set as default position",
+    "saving": "Saving…",
+    "save": "Save",
+    "positionDefaultSettingUpdateSuccess": "Position and default setting updated successfully.",
+    "positionUpdatedSuccess": "Position updated successfully.",
+    "positionUpdatedFailed": "Failed to update position."
   },
   "advisorChatbox": {
     "welcomeMessage": "Hi there! I'm here to help you with your business. Let's chat!"

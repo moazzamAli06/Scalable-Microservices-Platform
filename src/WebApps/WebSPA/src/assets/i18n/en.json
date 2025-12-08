@@ -198,7 +198,7 @@
       },
       "resources": {
         "excitingUpdate": "Exciting updates are coming your way!",
-        "ourResourceSection": "Our resources section is currently under development, and we’re excited to unveil it soon. In the meantime, feel free to expand your network by engaging with our community.",
+        "ourResourceSection": "Our resource section is currently in the works, and we can’t wait to unveil it soon. Why don’t you go ahead and expand your network through our community",
         "resource": "Resources"
       }
     }
@@ -338,7 +338,9 @@
       "ventureCapitalCases": "Venture Capital Cases",
       "traditionalCases": "Traditional Cases",
       "save": "Save",
-      "searchError": "An error occurred while fetching company data"
+      "searchError": "An error occurred while fetching company data",
+      "claim": "Claim",
+      "join": "Join"
     },
     "form": {
       "about": "Short Bio",
@@ -421,12 +423,7 @@
       "personalInfo": "Personal info",
       "businessCompanyProfile": "Business Company Profile",
       "businessCompany": "Business company",
-      "deleteAccount": "Delete Account",
-      "deleteUserConfirmTitle": "Are you sure you want to delete your account?",
-      "deleteUserConfirm": "This action cannot be undone. All your data will be permanently deleted from the system.",
-      "deleteUserConfirmBtn": "Delete Account",
-      "deleteUserSuccess": "Your account has been deleted successfully",
-      "deleteUserError": "Failed to delete your account. Please try again."
+      "cancelJoinRequestConfirmTitle": "Are you sure to cancel join request?"
     },
     "network": {
       "startBuildingNetwork": "Start building your network",
@@ -618,7 +615,16 @@
   },
   "memberCard": {
     "noPosition": "No position",
-    "noOtherMembers": "No other members"
+    "noOtherMembers": "No other members",
+    "addPosition": "Add position",
+    "edit": "Edit",
+    "enterYourPosition": "Enter your position",
+    "setAsDefault": "Set as default position",
+    "saving": "Saving…",
+    "save": "Save",
+    "positionDefaultSettingUpdateSuccess": "Position and default setting updated successfully.",
+    "positionUpdatedSuccess": "Position updated successfully.",
+    "positionUpdatedFailed": "Failed to update position."
   },
   "advisorChatbox": {
     "welcomeMessage": "Hi there! I'm here to help you with your business. Let's chat!"

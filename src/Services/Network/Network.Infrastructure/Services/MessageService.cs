@@ -48,7 +48,16 @@ namespace Network.Infrastructure.Services
                 var totalRecords = await query.CountAsync();
                 var messages = await query.Skip((pageNumber - 1) * pageSize).Take(pageSize).ToListAsync();
                 await MarkReadAllMessagesAsync(userId, senderId);
-                var messageDtos = _mapper.Map<IEnumerable<MessageDto>>(messages);
+                var messageDtos = _mapper.Map<IEnumerable<MessageDto>>(messages).ToList();
+                
+                // Messages sent by the current user should always show as read (sender has already seen their own message)
+                foreach (var messageDto in messageDtos)
+                {
+                    if (messageDto.SenderId == userId)
+                    {
+                        messageDto.IsRead = true;
+                    }
+                }
                
                 return new PagedResponse<MessageDto>(messageDtos, pageNumber, pageSize, totalRecords);
             }
@@ -209,20 +218,29 @@ namespace Network.Infrastructure.Services
         {
             try
             {
-                var messages = await _context.Messages.Where(x => (x.ReceiverId == userId && x.SenderId == senderId) || 
-                    (x.ReceiverId == senderId && x.SenderId == userId) && !x.IsRead).ToListAsync();
+                // Only mark messages as read where userId is the receiver (not the sender)
+                // This ensures that only received messages are marked as read, not messages sent by the user
+                var messages = await _context.Messages.Where(x => 
+                    x.ReceiverId == userId && 
+                    x.SenderId == senderId && 
+                    !x.IsRead).ToListAsync();
 
                 foreach(var item in messages)
                 {
                     item.IsRead = true;
                 }
 
-                _context.Messages.UpdateRange(messages);
-                return await _context.SaveChangesAsync() > 0;
+                if (messages.Any())
+                {
+                    _context.Messages.UpdateRange(messages);
+                    return await _context.SaveChangesAsync() > 0;
+                }
+
+                return true;
             }
             catch (Exception ex)
             {
-
+                _logger.LogError(ex, "An error occurred while marking messages as read.");
                 throw;
             }
         }
