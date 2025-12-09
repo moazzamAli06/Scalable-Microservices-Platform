@@ -7,6 +7,7 @@ import { CardComponent } from '@lib/components/shared/card/card.component';
 import { ConfirmDialogComponent } from '@lib/components/shared/confirm-dialog/confirm-dialog.component';
 import { ImgCropperComponent } from '@lib/components/shared/image-cropper/image-cropper.component';
 import { InputComponent } from '@lib/components/shared/input/input.component';
+import { SkeletonLoaderComponent } from '@lib/components/shared/skeleton-loader/skeleton-loader.component';
 import { ViewToggleComponent } from '@lib/components/shared/view-toggle/view-toggle.component';
 import { SensitiveProfileFields } from '@lib/enums/fields-visibility.enum';
 import { CanDeactivateGuard } from '@lib/guards';
@@ -57,7 +58,8 @@ export const formValidations = {
     ButtonComponent,
     ViewToggleComponent,
     ImgCropperComponent,
-    ConfirmDialogComponent
+    ConfirmDialogComponent,
+    SkeletonLoaderComponent,
   ],
   templateUrl: './edit-profile.component.html',
 })
@@ -70,6 +72,7 @@ export class EditProfileComponent implements OnInit, OnDestroy, CanDeactivateGua
   showDeleteUserConfirmDialog = false;
   isCropperVisible = false;
   isLoading = false;
+  isLoaded = false;
   sensitiveFields = SensitiveProfileFields;
   userData: UserProfile | null = null;
   businessCompanyId!: string;
@@ -99,11 +102,13 @@ export class EditProfileComponent implements OnInit, OnDestroy, CanDeactivateGua
   }
 
   ngOnInit(): void {
+    this.isLoaded = false;
     this.setFormValues();
     this.setupFormChangeTracking();
   }
 
   setFormValues(): void {
+    this.isLoaded = false;
     this._userService
       .getUserProfileInfo(storage.getUserId(), true)
       .pipe(takeUntil(this.destroy$))
@@ -120,6 +125,7 @@ export class EditProfileComponent implements OnInit, OnDestroy, CanDeactivateGua
           this.businessCompanyId = user.data.businessCompanyId ?? '';
           this.holdingCompanyId = user.data.holdingCompanyId ?? '';
         }
+        this.isLoaded = true;
       });
   }
 

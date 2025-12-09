@@ -1,3 +1,4 @@
+@if(isLoaded){
 <div class="grid grid-cols-12 gap-3 md:grid-cols-12 lg:grid-cols-12">
   <div class="col-span-12 w-auto py-4 md:col-span-4 md:w-72 lg:col-span-3">
     <div class="relative bg-slate-100 py-6">
@@ -280,3 +281,9 @@
   [cancelButtonText]="'unsavedChanges.cancel' | translate"
   [message]="'unsavedChanges.message' | translate" [isVisible]="showUnsavedChangesDialog"
   (onConfirm)="onUnsavedChangesConfirm()" (onCancel)="onUnsavedChangesDiscard()"></app-confirm-dialog>
+} @else {
+  <app-skeleton-loader
+    type="edit-business"
+    class="w-full"
+  ></app-skeleton-loader>
+}

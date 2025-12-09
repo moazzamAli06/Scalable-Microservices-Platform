@@ -1,105 +1,103 @@
 @if(type === 'card') {
-  <div class="mb-6 grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3" [ngClass]="for">
-    @for (item of placeholders; track $index) {
-      <div class="skeleton-card h-full w-full rounded-lg bg-white p-6 text-sm shadow-xl">
-        @if (for === 'network') {
-          <div class="skeleton-circle"></div>
-        }
-        <div class="skeleton-line"></div>
-        <div class="skeleton-line short"></div>
-        <div class="skeleton-line"></div>
-        @if (for === 'network') {
-          <div class="skeleton-line btn"></div>
-        }
-      </div>
+<div class="mb-6 grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3" [ngClass]="for">
+  @for (item of placeholders; track $index) {
+  <div class="skeleton-card h-full w-full rounded-lg bg-white p-6 text-sm shadow-xl">
+    @if (for === 'network') {
+    <div class="skeleton-circle"></div>
+    }
+    <div class="skeleton-line"></div>
+    <div class="skeleton-line short"></div>
+    <div class="skeleton-line"></div>
+    @if (for === 'network') {
+    <div class="skeleton-line btn"></div>
     }
   </div>
-} 
-@if(type === 'account') {
-  <div class="container mx-auto px-4">
-    <div class="mb-6 grid grid-cols-12 gap-4 md:grid-cols-4">
-      <!-- Personal Info Skeleton -->
-      <div class="col-span-12 md:col-span-1">
-        <div class="skeleton-account-card h-full rounded-lg bg-white p-6 shadow-xl">
-          <div class="flex flex-col items-center">
-              <div class="skeleton-circle"></div>
-            <div class="skeleton-line mb-4 h-6 w-3/4 rounded"></div>
-            <div class="skeleton-line mb-4 h-4 w-1/2 rounded"></div>
-            
-            <div class="w-full space-y-3">
-              <div class="flex items-center gap-4">
-                <div class="skeleton-square h-4 w-4 rounded"></div>
-                <div class="skeleton-line h-4 w-3/4 rounded"></div>
-              </div>
-              <div class="flex items-center gap-4">
-                <div class="skeleton-square h-4 w-4 rounded"></div>
-                <div class="skeleton-line h-4 w-2/3 rounded"></div>
-              </div>
-              <div class="flex items-center gap-4">
-                <div class="skeleton-square h-4 w-4 rounded"></div>
-                <div class="skeleton-line h-4 w-4/5 rounded"></div>
-              </div>
-              <div class="skeleton-line mt-4 h-4 w-full rounded"></div>
+  }
+</div>
+} @if(type === 'account') {
+<div class="container mx-auto px-4">
+  <div class="mb-6 grid grid-cols-12 gap-4 md:grid-cols-4">
+    <!-- Personal Info Skeleton -->
+    <div class="col-span-12 md:col-span-1">
+      <div class="skeleton-account-card h-full rounded-lg bg-white p-6 shadow-xl">
+        <div class="flex flex-col items-center">
+          <div class="skeleton-circle"></div>
+          <div class="skeleton-line mb-4 h-6 w-3/4 rounded"></div>
+          <div class="skeleton-line mb-4 h-4 w-1/2 rounded"></div>
+
+          <div class="w-full space-y-3">
+            <div class="flex items-center gap-4">
+              <div class="skeleton-square h-4 w-4 rounded"></div>
+              <div class="skeleton-line h-4 w-3/4 rounded"></div>
             </div>
+            <div class="flex items-center gap-4">
+              <div class="skeleton-square h-4 w-4 rounded"></div>
+              <div class="skeleton-line h-4 w-2/3 rounded"></div>
+            </div>
+            <div class="flex items-center gap-4">
+              <div class="skeleton-square h-4 w-4 rounded"></div>
+              <div class="skeleton-line h-4 w-4/5 rounded"></div>
+            </div>
+            <div class="skeleton-line mt-4 h-4 w-full rounded"></div>
           </div>
         </div>
       </div>
+    </div>
 
-      <!-- Business Companies Skeleton -->
-      <div class="col-span-12 md:col-span-3">
+    <!-- Business Companies Skeleton -->
+    <div class="col-span-12 md:col-span-3">
         
-        <div class="grid grid-cols-12 gap-4">
-          <!-- Company Info Skeleton -->
-          <div class="col-span-12 md:col-span-8">
-            <div class="skeleton-account-card h-full rounded-lg bg-white p-6 shadow-xl">
-              <div class="flex gap-4">
-                <div class="skeleton-circle h-20 w-20 rounded-full"></div>
-                <div class="flex-1 space-y-3">
-                  <div class="skeleton-line h-6 w-3/4 rounded"></div>
-                  <div class="skeleton-line h-4 w-full rounded"></div>
-                  <div class="skeleton-line h-4 w-2/3 rounded"></div>
-                  <div class="skeleton-line h-4 w-1/2 rounded"></div>
-                  <div class="skeleton-line h-4 w-3/4 rounded"></div>
-                  <div class="skeleton-line h-4 w-full rounded"></div>
-                </div>
+      <div class="grid grid-cols-12 gap-4">
+        <!-- Company Info Skeleton -->
+        <div class="col-span-12 md:col-span-8">
+          <div class="skeleton-account-card h-full rounded-lg bg-white p-6 shadow-xl">
+            <div class="flex gap-4">
+              <div class="skeleton-circle h-20 w-20 rounded-full"></div>
+              <div class="flex-1 space-y-3">
+                <div class="skeleton-line h-6 w-3/4 rounded"></div>
+                <div class="skeleton-line h-4 w-full rounded"></div>
+                <div class="skeleton-line h-4 w-2/3 rounded"></div>
+                <div class="skeleton-line h-4 w-1/2 rounded"></div>
+                <div class="skeleton-line h-4 w-3/4 rounded"></div>
+                <div class="skeleton-line h-4 w-full rounded"></div>
               </div>
             </div>
           </div>
+        </div>
 
-          <!-- Members Skeleton -->
-          <div class="col-span-12 md:col-span-4">
-            <div class="skeleton-account-card h-full rounded-lg bg-white p-6 shadow-xl">
-              <div class="flex justify-between   p-3">
-                <div class="flex items-center gap-2">
-                  <div class="skeleton-circle h-9 w-9 rounded-full"></div>
-                  <div>
-                    <div class="skeleton-line mb-1 h-4 w-24 rounded"></div>
-                    <div class="skeleton-line h-3 w-16 rounded"></div>
-                  </div>
+        <!-- Members Skeleton -->
+        <div class="col-span-12 md:col-span-4">
+          <div class="skeleton-account-card h-full rounded-lg bg-white p-6 shadow-xl">
+            <div class="flex justify-between p-3">
+              <div class="flex items-center gap-2">
+                <div class="skeleton-circle h-9 w-9 rounded-full"></div>
+                <div>
+                  <div class="skeleton-line mb-1 h-4 w-24 rounded"></div>
+                  <div class="skeleton-line h-3 w-16 rounded"></div>
                 </div>
               </div>
-              
-              <div class="mt-4 space-y-3">
-                <div class="flex items-center gap-2">
-                  <div class="skeleton-circle h-9 w-9 rounded-full"></div>
-                  <div>
-                    <div class="skeleton-line mb-1 h-4 w-24 rounded"></div>
-                    <div class="skeleton-line h-3 w-16 rounded"></div>
-                  </div>
+            </div>
+
+            <div class="mt-4 space-y-3">
+              <div class="flex items-center gap-2">
+                <div class="skeleton-circle h-9 w-9 rounded-full"></div>
+                <div>
+                  <div class="skeleton-line mb-1 h-4 w-24 rounded"></div>
+                  <div class="skeleton-line h-3 w-16 rounded"></div>
                 </div>
-                <div class="flex items-center gap-2">
-                  <div class="skeleton-circle h-9 w-9 rounded-full"></div>
-                  <div>
-                    <div class="skeleton-line mb-1 h-4 w-24 rounded"></div>
-                    <div class="skeleton-line h-3 w-16 rounded"></div>
-                  </div>
+              </div>
+              <div class="flex items-center gap-2">
+                <div class="skeleton-circle h-9 w-9 rounded-full"></div>
+                <div>
+                  <div class="skeleton-line mb-1 h-4 w-24 rounded"></div>
+                  <div class="skeleton-line h-3 w-16 rounded"></div>
                 </div>
-                <div class="flex items-center gap-2">
-                  <div class="skeleton-circle h-9 w-9 rounded-full"></div>
-                  <div>
-                    <div class="skeleton-line mb-1 h-4 w-24 rounded"></div>
-                    <div class="skeleton-line h-3 w-16 rounded"></div>
-                  </div>
+              </div>
+              <div class="flex items-center gap-2">
+                <div class="skeleton-circle h-9 w-9 rounded-full"></div>
+                <div>
+                  <div class="skeleton-line mb-1 h-4 w-24 rounded"></div>
+                  <div class="skeleton-line h-3 w-16 rounded"></div>
                 </div>
               </div>
             </div>
@@ -108,43 +106,78 @@
       </div>
     </div>
   </div>
-}
-@if(type === 'circle') {
-  <div class="flex justify-center gap-4">
-    @for (item of placeholders; track $index) {
-      <div class="skeleton-circle"></div>
-    }
-  </div>
-}
-
-@if(type === 'ecosystem') {
-  <div class="mb-6 grid grid-cols-1 gap-6 md:grid-cols-1">
-    @for (item of placeholders; track $index) {
-      <div class="skeleton-ecosystem rounded-md bg-white p-3 shadow-xl">
-        <!-- Header Row -->
-        <div class="flex flex-row items-center justify-between gap-2">
-          <div class="flex flex-row items-center gap-2">
-            <div class="skeleton-circle-sm h-9 w-9 rounded-full"></div>
-            <div class="flex flex-col">
-              <div class="skeleton-line h-4 w-32 mb-1 rounded"></div>
-              <div class="skeleton-line h-4 w-32 mb-1 rounded"></div>
-            </div>
-          </div>
-          <div class="flex gap-2">
-            <div class="skeleton-square h-4 w-4 rounded"></div>
-            <div class="skeleton-square h-4 w-4 rounded"></div>
-          </div>
-        </div>
-
-        <!-- Description -->
-        <div class="skeleton-line mt-4 mb-2 h-4 w-full rounded"></div>
-        <div class="skeleton-line mb-2 h-4 w-2/3 rounded"></div>
-
-        <!-- Buttons -->
-        <div class="mt-3 flex justify-end gap-2">
-          <div class="skeleton-line  h-8 w-24  rounded-md"></div>
+</div>
+} @if(type === 'circle') {
+<div class="flex justify-center gap-4">
+  @for (item of placeholders; track $index) {
+  <div class="skeleton-circle"></div>
+  }
+</div>
+} @if(type === 'ecosystem') {
+<div class="mb-6 grid grid-cols-1 gap-6 md:grid-cols-1">
+  @for (item of placeholders; track $index) {
+  <div class="skeleton-ecosystem rounded-md bg-white p-3 shadow-xl">
+    <!-- Header Row -->
+    <div class="flex flex-row items-center justify-between gap-2">
+      <div class="flex flex-row items-center gap-2">
+        <div class="skeleton-circle-sm h-9 w-9 rounded-full"></div>
+        <div class="flex flex-col">
+          <div class="skeleton-line mb-1 h-4 w-32 rounded"></div>
+          <div class="skeleton-line mb-1 h-4 w-32 rounded"></div>
         </div>
       </div>
-    }
+      <div class="flex gap-2">
+        <div class="skeleton-square h-4 w-4 rounded"></div>
+        <div class="skeleton-square h-4 w-4 rounded"></div>
+      </div>
+    </div>
+
+    <!-- Description -->
+    <div class="skeleton-line mb-2 mt-4 h-4 w-full rounded"></div>
+    <div class="skeleton-line mb-2 h-4 w-2/3 rounded"></div>
+
+    <!-- Buttons -->
+    <div class="mt-3 flex justify-end gap-2">
+      <div class="skeleton-line h-8 w-24 rounded-md"></div>
+    </div>
   </div>
+  }
+</div>
+} @if(type === 'edit-business') {
+<div class="container mx-auto px-4">
+  <div class="mb-6 grid grid-cols-12 gap-4">
+    <!-- Image Skeleton -->
+    <div class="col-span-3 h-48">
+      <div class="skeleton-account-card h-full rounded-lg bg-white p-6 shadow-xl">
+        <div class="flex flex-col items-center bg-none">
+          <div class="skeleton-ecosystem rounded-full border border-lightAccent p-20 shadow-xl"></div>
+          <div class="skeleton-line mt-10 h-8 w-24 mb-5 rounded-md"></div>
+        </div>
+      </div>
+    </div>
+    <div class="col-span-9 space-y-5">
+      <div class="skeleton-card h-full rounded-lg bg-white p-6 shadow-xl">
+        <div class="flex gap-4">
+          <div class="skeleton-circle h-20 w-20 rounded-full"></div>
+          <div class="mt-10 flex-1 space-y-3">
+            <div class="skeleton-line h-6 w-full rounded py-3"></div>
+            <div class="skeleton-line h-6 w-full rounded py-3"></div>
+            <div class="skeleton-line h-6 w-full rounded py-3"></div>
+            <div class="skeleton-line h-6 w-full rounded py-3"></div>
+            <div class="skeleton-line h-6 w-full rounded py-4"></div>
+            <div class="skeleton-line h-6 w-full rounded py-3"></div>
+            <div class="skeleton-line h-6 w-full rounded py-3"></div>
+            <div class="skeleton-line h-6 w-full rounded py-3"></div>
+            <div class="skeleton-line h-6 w-full rounded py-3"></div>
+            <div class="skeleton-line h-6 w-full rounded py-8"></div>
+          </div>
+        </div>
+        <div class="flex justify-end gap-2">
+          <div class="skeleton-line h-8 w-24 rounded-md py-4"></div>
+          <div class="skeleton-line h-8 w-24 rounded-md py-4"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
 }
