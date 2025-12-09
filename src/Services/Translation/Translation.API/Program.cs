@@ -10,6 +10,7 @@ using System.Text;
 using Promentum.Shared.utility;
 using Promentum.Shared.Common.Contract;
 using Promentum.Shared.Settings;
+using Prometheus;
 
 var builder = WebApplication.CreateBuilder(args);
 // Extract configuration into a separate variable for better readability
@@ -122,6 +123,9 @@ var app = builder.Build();
 
 app.UseCors("AllowSpecificOrigins");
 
+// Prometheus HTTP metrics
+app.UseHttpMetrics();
+
 // Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment())
 {
@@ -135,5 +139,7 @@ app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapControllers();
+// Prometheus metrics endpoint
+app.MapMetrics("/metrics");
 
 app.Run();
