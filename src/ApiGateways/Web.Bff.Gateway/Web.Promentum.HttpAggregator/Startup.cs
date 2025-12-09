@@ -18,6 +18,7 @@ using Web.Promentum.HttpAggregator.Services;
 using Serilog;
 using Promentum.Shared.utility;
 using Promentum.Shared.Common.Contract;
+using Prometheus;
 
 namespace Web.Promentum.HttpAggregator;
 
@@ -81,6 +82,10 @@ public class Startup
 
         app.UseRouting();
         app.UseCors("CorsPolicy");
+        
+        // Prometheus HTTP metrics
+        app.UseHttpMetrics();
+        
         app.UseAuthentication();
         app.UseAuthorization();
 
@@ -97,6 +102,8 @@ public class Startup
             {
                 Predicate = r => r.Name.Contains("self")
             });
+            // Prometheus metrics endpoint
+            endpoints.MapMetrics("/metrics");
         });
     }
 }

@@ -18,6 +18,7 @@ using AutoMapper;
 using System;
 using Microsoft.EntityFrameworkCore;
 using UserManagement.Persistence;
+using Prometheus;
 namespace UserManagement.API
 {
     public class Startup
@@ -112,6 +113,9 @@ namespace UserManagement.API
             //app.UseCors(PolicyNames.AllowAll);
             app.UseCors("AllowSpecificOrigins");
 
+            // Prometheus HTTP metrics
+            app.UseHttpMetrics();
+
             // Using Authentication and Authorization
             app.UseAuthentication();
             app.UseAuthorization();
@@ -124,6 +128,8 @@ namespace UserManagement.API
                     Predicate = _ => true,
                     ResponseWriter = UIResponseWriter.WriteHealthCheckUIResponse
                 });
+                // Prometheus metrics endpoint
+                endpoints.MapMetrics("/metrics");
                 //endpoints.MapGrpcService<UserService>();
                 endpoints.MapDefaultControllerRoute();
             });
