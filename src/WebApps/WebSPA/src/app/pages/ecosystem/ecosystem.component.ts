@@ -397,9 +397,14 @@ export class EcosystemComponent implements OnInit, OnDestroy {
           next: (response: ApiResponse<boolean>) => {
             if (response.data) {
               if (this.companies) {
-                this.companies = this.companies.filter(
-                  (item: any) => item.id !== companyId
-                );
+                this.companies = this.companies.map((c: any) =>
+              c.id === companyId
+                ? {
+                    ...c,
+                    isCompanyAlreadyClaimedByUser: false 
+                  }
+                : c
+            );
                 this._errorHandler.showMessage({
                   severity: 'success',
                   summary: 'Success',
