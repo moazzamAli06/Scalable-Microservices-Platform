@@ -12,7 +12,7 @@ namespace Identity.Application.Common.Contracts
 {
 	public interface IUserService
 	{
-		Task<GenericResponse<LoginResult>> Login(string email, string password);
+		Task<GenericResponse<LoginResult>> Login(string email, string password, bool rememberMe = false);
 		Task<GenericResponse<LoginResult>> Register(RegisterModel request);
         Task<bool> IsUserExist(string email);
         Task<GenericResponse<LoginResult>> RefreshToken(RefreshTokenRequest request);
