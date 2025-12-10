@@ -10,6 +10,7 @@ import { ConfirmDialogComponent } from '@lib/components/shared/confirm-dialog/co
 import { ImgCropperComponent } from '@lib/components/shared/image-cropper/image-cropper.component';
 import { InputComponent } from '@lib/components/shared/input/input.component';
 import { SearchBarComponent } from '@lib/components/shared/search-bar/search-bar.component';
+import { SkeletonLoaderComponent } from '@lib/components/shared/skeleton-loader/skeleton-loader.component';
 import { countries } from '@lib/constants';
 import { CanDeactivateGuard } from '@lib/guards';
 import { Category, Company, CompanyCategory, CompanyIndustry, Industry, Service } from '@lib/interfaces';
@@ -84,6 +85,7 @@ const INVESTMENT_PREFERENCES = [
     FloatLabelModule,
     ConfirmDialogComponent,
     SearchBarComponent,
+    SkeletonLoaderComponent
   ],
   templateUrl: './edit-business.component.html',
 })
@@ -100,6 +102,7 @@ export class EditBusinessComponent implements OnInit, OnDestroy, CanDeactivateGu
   search = '';
   isSubmitBtnVisible = true;
   isLoading = false;
+  isLoaded = false;
   file: File | null = null;
   isCvrInvalid = false;
   showServices = false;
@@ -162,19 +165,23 @@ export class EditBusinessComponent implements OnInit, OnDestroy, CanDeactivateGu
   }
 
   ngOnInit(): void {
+    this.isLoaded = false;
     this.initializeComponent();
     this.setupSearchPipeline();
     this.setupFormChangeTracking();
   }
 
   getUser(): void {
+    this.isLoaded = false;
     this._userService.getUserProfileInfo(storage.getUserId()).subscribe({
       next: response => {
         if (response.success) {
           if (response.data?.holdingCompanyId) this.holdingCompanyId = response.data?.holdingCompanyId;
+          this.isLoaded = true;
         }
       },
       error: err => {
+        this.isLoaded = true;
         console.error('Error fetching user profile:', err);
       },
     });
@@ -501,6 +508,7 @@ export class EditBusinessComponent implements OnInit, OnDestroy, CanDeactivateGu
   }
 
   private setupSearchPipeline(): void {
+    this.isLoaded = false;
     this.searchSubject
       .pipe(
         debounceTime(300),
@@ -528,6 +536,7 @@ export class EditBusinessComponent implements OnInit, OnDestroy, CanDeactivateGu
         },
         complete: () => {
           this.isLoading = false;
+          this.isLoaded = true;
         }
       });
   }

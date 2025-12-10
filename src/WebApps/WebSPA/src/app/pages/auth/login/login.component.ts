@@ -82,8 +82,14 @@ export class LoginComponent {
       storage.removeItem('rememberUser');
     }
     this.isLoading = true;
+    const rememberMe = this.loginForm.value.remember;
+    
     this._authService
-      .login({ email: this.loginForm.value.email, password: this.loginForm.value.password })
+      .login({ 
+        email: this.loginForm.value.email, 
+        password: this.loginForm.value.password,
+        rememberMe: rememberMe
+      })
       .pipe(
         catchError(error => {
           this.isLoading = false;
@@ -93,10 +99,13 @@ export class LoginComponent {
       .subscribe({
         next: response => {
           if (response.succeeded) {
+            // Store tokens in localStorage for "Remember Me" or sessionStorage for regular sessions
+            const storageType = rememberMe ? 'LocalStorage' : 'SessionStorage';
             storage.setItem('appSession', {
               accessToken: response?.data.accessToken,
               refreshToken: response?.data.refreshToken,
-            });
+            }, { api: storageType });
+            
             this.signalrService.startNetworkConnection();
             this.signalrService.startNotificationConnection();
             this._authService.isAuthenticated$.next(true);

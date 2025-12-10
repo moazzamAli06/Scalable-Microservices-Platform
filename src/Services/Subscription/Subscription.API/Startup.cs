@@ -13,6 +13,7 @@ using Subscription.Application.Common.Mapping;
 using Promentum.Shared.Common.Contract;
 using AutoMapper;
 using Subscription.Application.Common.Contracts;
+using Prometheus;
 namespace Subscription.API
 {
 	public class Startup
@@ -119,6 +120,9 @@ namespace Subscription.API
             //app.UseCors(PolicyNames.AllowAll);
             app.UseCors("AllowSpecificOrigins");
 
+            // Prometheus HTTP metrics
+            app.UseHttpMetrics();
+
             // Using Authentication and Authorization
             app.UseAuthentication();
 			app.UseAuthorization();
@@ -131,6 +135,8 @@ namespace Subscription.API
                     Predicate = _ => true,
                     ResponseWriter = UIResponseWriter.WriteHealthCheckUIResponse
                 });
+                // Prometheus metrics endpoint
+                endpoints.MapMetrics("/metrics");
                 //endpoints.MapGrpcService<UserService>();
                 endpoints.MapDefaultControllerRoute();
 			});

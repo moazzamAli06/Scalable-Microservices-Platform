@@ -10,6 +10,7 @@ using Network.Infrastructure.IntegrationEvents.EventHandling;
 using Network.Infrastructure.IntegrationEvents.Events;
 using Network.Infrastructure.Services;
 using Network.Persistence.Seeds;
+using Prometheus;
 using Promentum.Shared.Extensions;
 
 namespace Network.API
@@ -123,6 +124,10 @@ namespace Network.API
             // Using routing
             app.UseRouting();
             app.UseCors("AllowSpecificOrigins");
+            
+            // Prometheus HTTP metrics
+            app.UseHttpMetrics();
+
             // Using Authentication and Authorization
             app.UseAuthentication();
             app.UseAuthorization();
@@ -135,6 +140,8 @@ namespace Network.API
                     Predicate = _ => true,
                     ResponseWriter = UIResponseWriter.WriteHealthCheckUIResponse
                 });
+                // Prometheus metrics endpoint
+                endpoints.MapMetrics("/metrics");
                 //endpoints.MapGrpcService<UserService>();
 
                 endpoints.MapDefaultControllerRoute();

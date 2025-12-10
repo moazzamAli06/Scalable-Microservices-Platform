@@ -1,3 +1,4 @@
+@if(isLoaded){
 <div class="mt-5 flex items-center gap-10 text-lg">
   <span class="active">{{ 'profile.businessForm.personalInformation' | translate }}</span>
   @if(businessCompanyId){
@@ -125,3 +126,6 @@
   [confirmButtonText]="'common.confirm' | translate"
   [cancelButtonText]="'common.cancel' | translate" (onConfirm)="handleDeleteUserConfirm()"
   (onCancel)="handleDeleteUserCancel()"></app-confirm-dialog>
+} @else {
+<app-skeleton-loader type="edit-business"></app-skeleton-loader> 
+}

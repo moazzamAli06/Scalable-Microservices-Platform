@@ -1,0 +1,76 @@
+# Prometheus Configuration Example
+# This is an example configuration file for scraping metrics from your services
+# Place this file in your Prometheus server configuration directory
+
+global:
+  scrape_interval: 15s
+  evaluation_interval: 15s
+
+scrape_configs:
+  # Identity Service
+  - job_name: 'identity-api'
+    static_configs:
+      - targets: ['localhost:5001']  # Update with your actual Identity API URL
+        labels:
+          service: 'identity'
+          environment: 'production'
+
+  # Network Service
+  - job_name: 'network-api'
+    static_configs:
+      - targets: ['localhost:5002']  # Update with your actual Network API URL
+        labels:
+          service: 'network'
+          environment: 'production'
+
+  # Notification Service
+  - job_name: 'notification-api'
+    static_configs:
+      - targets: ['localhost:5003']  # Update with your actual Notification API URL
+        labels:
+          service: 'notification'
+          environment: 'production'
+
+  # Subscription Service
+  - job_name: 'subscription-api'
+    static_configs:
+      - targets: ['localhost:5004']  # Update with your actual Subscription API URL
+        labels:
+          service: 'subscription'
+          environment: 'production'
+
+  # User Management Service
+  - job_name: 'usermanagement-api'
+    static_configs:
+      - targets: ['localhost:5005']  # Update with your actual UserManagement API URL
+        labels:
+          service: 'usermanagement'
+          environment: 'production'
+
+  # Translation Service
+  - job_name: 'translation-api'
+    static_configs:
+      - targets: ['localhost:5006']  # Update with your actual Translation API URL
+        labels:
+          service: 'translation'
+          environment: 'production'
+
+  # HTTP Aggregator Gateway
+  - job_name: 'http-aggregator-gateway'
+    static_configs:
+      - targets: ['localhost:5000']  # Update with your actual Gateway URL
+        labels:
+          service: 'gateway'
+          environment: 'production'
+
+# Note: Each service exposes metrics at the /metrics endpoint
+# Example: http://localhost:5001/metrics
+
+# If your services require authentication, you can add basic_auth or bearer_token:
+# basic_auth:
+#   username: 'prometheus'
+#   password: 'your-password'
+#
+# Or use bearer_token:
+# bearer_token: 'your-token-here'
+

@@ -59,10 +59,12 @@ export const HttpInterceptorService: HttpInterceptorFn = (
               timeout(REFRESH_TOKEN_TIMEOUT), // Add timeout to prevent hanging
               switchMap(tokenResponse => {
                 if (tokenResponse.succeeded && tokenResponse.data) {
+                  // Detect which storage type was used (localStorage or sessionStorage)
+                  const storageType = localStorage.getItem('appSession') ? 'LocalStorage' : 'SessionStorage';
                   storage.setItem('appSession', {
                     accessToken: tokenResponse.data.accessToken,
                     refreshToken: tokenResponse.data.refreshToken,
-                  });
+                  }, { api: storageType });
 
                   isRefreshing = false;
                   refreshTokenSubject.next(tokenResponse.data.accessToken); // Share the new token with all queued requests

@@ -183,7 +183,7 @@ namespace Network.Infrastructure.Services
                             .Select(m => new { SenderId = m.SenderId, LastConversationTime = m.CreatedAt, LastConversationMessage = m.MessageText })
                             .FirstOrDefault(), // Last conversation time
                         UnreadMessageCount = _context.Messages
-                            .Where(m => (m.SenderId == userId && m.ReceiverId == c.ConnecetedUserId && !m.IsRead) ||
+                            .Where(m => 
                                         (m.SenderId == c.ConnecetedUserId && m.ReceiverId == userId && !m.IsRead)).Count()
                     });
 

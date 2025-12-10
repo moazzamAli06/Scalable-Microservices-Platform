@@ -11,8 +11,8 @@ namespace Identity.Application.Common.Contracts
 {
 	public interface IJwtHandlerService
 	{
-		Task<JwtAuthResult> GetTokenAsync(ApplicationUser user, string sessionId);
+		Task<JwtAuthResult> GetTokenAsync(ApplicationUser user, string sessionId, bool rememberMe = false);
 		IEnumerable<string> GetPermissionsForRole(string role);
-		Task<JwtAuthResult> Refresh(string userId, string accessToken, string sessionId);
+		Task<JwtAuthResult> Refresh(string userId, string accessToken, string sessionId, bool rememberMe = false);
 	}
 }

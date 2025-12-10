@@ -48,21 +48,21 @@ namespace Identity.API.Controllers
 			}
 		}
 
-		[HttpPost("login")]
-		public async Task<IActionResult> Login([FromBody] LoginModel model)
-		{
-			if (model == null) return BadRequest("Invalid model");
+	[HttpPost("login")]
+	public async Task<IActionResult> Login([FromBody] LoginModel model)
+	{
+		if (model == null) return BadRequest("Invalid model");
 
-			try
-			{
-				var respones = await _userService.Login(model.Email, model.Password);
-				return Ok(respones);
-			}
-			catch (Exception)
-			{
-				return Unauthorized();
-			}
+		try
+		{
+			var respones = await _userService.Login(model.Email, model.Password, model.RememberMe);
+			return Ok(respones);
 		}
+		catch (Exception)
+		{
+			return Unauthorized();
+		}
+	}
         [HttpPost("logout")]
         public async Task<IActionResult> Logout([FromBody] LogoutModel model)
         {

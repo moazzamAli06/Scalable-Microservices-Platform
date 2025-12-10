@@ -10,6 +10,7 @@ using Notification.Infrastructure.IntegrationEvents.EventHandling;
 using Notification.Infrastructure.IntegrationEvents.Events;
 using Notification.Infrastructure.Services;
 using Notification.Persistence.Seeds;
+using Prometheus;
 using Promentum.Shared.Extensions;
 using UserManagement.Infrastructure.IntegrationEvents.EventHandling;
 
@@ -122,6 +123,10 @@ namespace Notification.API
             // Using routing
             app.UseRouting();
             app.UseCors("AllowSpecificOrigins");
+            
+            // Prometheus HTTP metrics
+            app.UseHttpMetrics();
+
             // Using Authentication and Authorization
             app.UseAuthentication();
             app.UseAuthorization();
@@ -134,6 +139,8 @@ namespace Notification.API
                     Predicate = _ => true,
                     ResponseWriter = UIResponseWriter.WriteHealthCheckUIResponse
                 });
+                // Prometheus metrics endpoint
+                endpoints.MapMetrics("/metrics");
 
                 endpoints.MapDefaultControllerRoute();
                 endpoints.MapHub<NotificationHub>("/api/notificationHub").RequireCors("AllowSpecificOrigins");

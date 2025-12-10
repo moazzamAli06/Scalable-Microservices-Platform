@@ -110,10 +110,11 @@ export class RegisterComponent implements OnDestroy {
       .pipe(takeUntil(this.destroy$))
       .subscribe(response => {
         if (response.succeeded) {
+          // Store in localStorage for new registrations (users typically want to stay logged in)
           storage.setItem('appSession', {
             accessToken: response?.data.accessToken,
             refreshToken: response?.data.refreshToken,
-          });
+          }, { api: 'LocalStorage' });
 
           this._authService.isAuthenticated$.next(true);
           this._userService.getUserProfileInfo(storage.getUserId()).subscribe(response => {

@@ -11,6 +11,21 @@ function getStorageApi(api: StorageOptions['api']): Storage {
 }
 
 function getItem<T extends StorageObjectType>(item: T, options?: StorageOptions): StorageObjectData<T>['data'] | null {
+  // For appSession, check both localStorage and sessionStorage to support "Remember Me"
+  if (item === 'appSession' && !options?.api) {
+    // First check localStorage (for "Remember Me" sessions)
+    const localData = localStorage.getItem(item.toString());
+    if (localData) {
+      return JSON.parse(localData) as StorageObjectData<T>['data'];
+    }
+    // Then check sessionStorage (for regular sessions)
+    const sessionData = sessionStorage.getItem(item.toString());
+    if (sessionData) {
+      return JSON.parse(sessionData) as StorageObjectData<T>['data'];
+    }
+    return null;
+  }
+  
   const api = getStorageApi(options?.api || 'LocalStorage');
   const data = api.getItem(item.toString());
   return data ? (JSON.parse(data) as StorageObjectData<T>['data']) : null;
@@ -30,6 +45,13 @@ function setItem<T extends StorageObjectType>(
 }
 
 function removeItem<T extends StorageObjectType>(item: T, options?: StorageOptions): void {
+  // For appSession, remove from both localStorage and sessionStorage
+  if (item === 'appSession' && !options?.api) {
+    localStorage.removeItem(item);
+    sessionStorage.removeItem(item);
+    return;
+  }
+  
   const api = getStorageApi(options?.api || 'LocalStorage');
   api.removeItem(item);
 }
