@@ -60,7 +60,7 @@ export class ChatboxComponent implements OnInit, OnDestroy, AfterViewInit {
     this.chat$ = this.connectedUserIdSubject.pipe(
       distinctUntilChanged(),
       switchMap(connectedUserId => {
-        return this.chatService.getChat$(connectedUserId).pipe(map(this.groupMessagesByDate));
+        return this.chatService.getChat$(connectedUserId).pipe(map(messages => this.groupMessagesByDate(messages)));
       }),
     );
 

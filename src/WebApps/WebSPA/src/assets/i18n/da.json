@@ -423,7 +423,12 @@
       "personalInfo": "Personal info",
       "businessCompanyProfile": "Business Company Profile",
       "businessCompany": "Business company",
-      "cancelJoinRequestConfirmTitle": "Are you sure to cancel join request?"
+      "cancelJoinRequestConfirmTitle": "Are you sure to cancel join request?",
+      "cancelJoinRequest": "Cancel join request",
+      "cancelJoinRequestConfirm": "Decline join request will remove company information from your profile.",
+      "deleteAccount": "Delete account",
+      "deleteUserConfirmTitle": "Are you sure you want to delete your account?",
+      "deleteUserConfirm": "Deleting your account will remove all your data permanently and cannot be undone."
     },
     "network": {
       "startBuildingNetwork": "Start building your network",
@@ -632,5 +637,9 @@
   "userCard": {
     "at": "at",
     "welcomeMessage": "Send welcome message!"
+  },
+  "companyDetail": {
+    "companyInfo": "Company info",
+    "memberInfo": "Member info"
   }
 }
