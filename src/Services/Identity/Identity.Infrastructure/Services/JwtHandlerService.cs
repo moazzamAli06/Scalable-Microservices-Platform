@@ -35,32 +35,44 @@ namespace Identity.Infrastructure.Services
 			_userManager = userManager;
 		}
 
-		public async Task<JwtAuthResult> GetTokenAsync(ApplicationUser user, string sessionId)
+	public async Task<JwtAuthResult> GetTokenAsync(ApplicationUser user, string sessionId, bool rememberMe = false)
+	{
+		var claims = await GetClaimsAsync(user, sessionId);
+		
+		// Adjust token expiry based on RememberMe
+		// For RememberMe: longer access token (7 days) and refresh token (30 days)
+		// For regular session: shorter access token (default) and refresh token (default)
+		int accessTokenExpiryMinutes = rememberMe 
+			? 7 * 24 * 60 // 7 days in minutes
+			: _jwtSettings.AccessTokenExpiryMinutes;
+		
+		int refreshTokenExpiryDays = rememberMe 
+			? 30 // 30 days for persistent sessions
+			: _jwtSettings.RefreshTokenExpiryDays;
+		
+		var jwt = new JwtSecurityToken(
+		issuer: _jwtSettings.Issuer,
+			//audience: _jwtSettings.Audience.ToImmutableArray(),
+			expires: DateTime.UtcNow.AddMinutes(accessTokenExpiryMinutes),
+			claims: claims,
+			signingCredentials: GetSigningCredentials());
+
+		var accessToken = new JwtSecurityTokenHandler().WriteToken(jwt);
+
+		var refreshToken = new RefreshToken
 		{
-			var claims = await GetClaimsAsync(user, sessionId);
-			var jwt = new JwtSecurityToken(
-			issuer: _jwtSettings.Issuer,
-				//audience: _jwtSettings.Audience.ToImmutableArray(),
-				expires: DateTime.UtcNow.AddMinutes(_jwtSettings.AccessTokenExpiryMinutes),
-				claims: claims,
-				signingCredentials: GetSigningCredentials());
+			UserName = user.UserName,
+			TokenString = GenerateRefreshTokenString(),
+			CreatedAt = DateTime.UtcNow,
+			ExpireAt = DateTime.UtcNow.AddDays(refreshTokenExpiryDays)
+		};
 
-			var accessToken = new JwtSecurityTokenHandler().WriteToken(jwt);
-
-			var refreshToken = new RefreshToken
-			{
-				UserName = user.UserName,
-				TokenString = GenerateRefreshTokenString(),
-				CreatedAt = DateTime.UtcNow,
-				ExpireAt = DateTime.UtcNow.AddDays(_jwtSettings.RefreshTokenExpiryDays)
-			};
-
-			return new JwtAuthResult
-			{
-				AccessToken = accessToken,
-				RefreshToken = refreshToken
-			};
-		}
+		return new JwtAuthResult
+		{
+			AccessToken = accessToken,
+			RefreshToken = refreshToken
+		};
+	}
 
 		private async Task<List<Claim>> GetClaimsAsync(ApplicationUser user, string sessionId)
 		{
@@ -90,26 +102,26 @@ namespace Identity.Infrastructure.Services
 			return claims;
 		}
 
-		public async Task<JwtAuthResult> Refresh(string userId, string accessToken, string sessionId)
+	public async Task<JwtAuthResult> Refresh(string userId, string accessToken, string sessionId, bool rememberMe = false)
+	{
+		var (principal, jwtToken) = DecodeJwtToken(accessToken);
+		if (jwtToken == null || !jwtToken.Header.Alg.Equals(SecurityAlgorithms.HmacSha256Signature, StringComparison.OrdinalIgnoreCase))
 		{
-			var (principal, jwtToken) = DecodeJwtToken(accessToken);
-			if (jwtToken == null || !jwtToken.Header.Alg.Equals(SecurityAlgorithms.HmacSha256Signature, StringComparison.OrdinalIgnoreCase))
-			{
-				throw new SecurityTokenException("Invalid token");
-			}
-
-			//var tokenExp = DateTimeOffset.FromUnixTimeSeconds(
-			//	Convert.ToInt64(principal.Claims.Single(x => x.Type == JwtRegisteredClaimNames.Exp).Value))
-			//	.UtcDateTime;
-			var user = await _userManager.FindByIdAsync(userId);
-			//var userName = principal.Identity?.Name;
-			if (principal.Claims.Single(x => x.Type == ClaimTypes.Email).Value != user.Email)
-			{
-				throw new SecurityTokenException("Invalid token");
-			}
-
-			return await GetTokenAsync(user, sessionId);
+			throw new SecurityTokenException("Invalid token");
 		}
+
+		//var tokenExp = DateTimeOffset.FromUnixTimeSeconds(
+		//	Convert.ToInt64(principal.Claims.Single(x => x.Type == JwtRegisteredClaimNames.Exp).Value))
+		//	.UtcDateTime;
+		var user = await _userManager.FindByIdAsync(userId);
+		//var userName = principal.Identity?.Name;
+		if (principal.Claims.Single(x => x.Type == ClaimTypes.Email).Value != user.Email)
+		{
+			throw new SecurityTokenException("Invalid token");
+		}
+
+		return await GetTokenAsync(user, sessionId, rememberMe);
+	}
 
         private (ClaimsPrincipal, JwtSecurityToken?) DecodeJwtToken(string token, bool allowExpired = false)
         {

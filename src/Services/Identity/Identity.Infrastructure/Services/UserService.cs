@@ -74,7 +74,7 @@ namespace Identity.Infrastructure.Services
             _applicationUrlSettings = applicationUrlSettings.Value;
             _identityIntegrationEventService = identityIntegrationEventService;
         }
-        public async Task<GenericResponse<LoginResult>> Login(string email, string password)
+        public async Task<GenericResponse<LoginResult>> Login(string email, string password, bool rememberMe = false)
         {
             try
             {
@@ -86,7 +86,7 @@ namespace Identity.Infrastructure.Services
                 var sessionId = Guid.NewGuid().ToString();
                 await _redisCache.StringSetAsync(sessionId, user.Id.ToString());
 
-                var jwt = await _jwtHandlerService.GetTokenAsync(user, sessionId);
+                var jwt = await _jwtHandlerService.GetTokenAsync(user, sessionId, rememberMe);
 
                 if (jwt != null && jwt.RefreshToken != null)
                 {
@@ -235,7 +235,11 @@ namespace Identity.Infrastructure.Services
 
                 if (validToken != null)
                 {
-                    jwtResult = await _jwtHandlerService.Refresh(validToken.UserId.ToString(), request.AccessToken, sessionId);
+                    // Infer rememberMe from refresh token expiry: if expiry is ~30 days, it was a remember me session
+                    var tokenLifetime = (validToken.Expires.Value - validToken.Created).TotalDays;
+                    bool rememberMe = tokenLifetime >= 29; // 30 days for remember me vs 15 days for regular
+                    
+                    jwtResult = await _jwtHandlerService.Refresh(validToken.UserId.ToString(), request.AccessToken, sessionId, rememberMe);
                 }
                 else
                 {
