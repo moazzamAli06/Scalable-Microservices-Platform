@@ -67,11 +67,11 @@ export class SessionSyncService implements OnDestroy {
   private handleEvent(type: string, returnUrl?: string) {
     this.zone.run(() => {
       if (type === 'LOGOUT') {
-        // this.authService.isAuthenticated$.next(false);
-        // this.signalrService.stopNetworkConnection();
-        // this.signalrService.stopNotificationConnection();
+        // Ensure all tabs cleanly stop SignalR and mark user as logged out
+        this.authService.isAuthenticated$.next(false);
+        this.signalrService.stopNetworkConnection();
+        this.signalrService.stopNotificationConnection();
         window.location.reload();
-        // this.router.navigate(['/auth/login']);
       } else if (type === 'LOGIN') {
         // this.authService.isAuthenticated$.next(true);
         // this.signalrService.startNetworkConnection();
