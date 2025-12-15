@@ -30,25 +30,38 @@ namespace Network.Infrastructure.Services
         {
             var userId = Context.UserIdentifier;
 
-            if(userId != null)
+            if (userId != null)
             {
-                var response = await this._userService.GetConnectedUsersAsync(new Guid(userId));
-                foreach(var connection in response)
+                // Check if the user already had any active connections before this one
+                var alreadyConnected = _userConnectionManager.IsConnectionExist(userId);
+
+                // Register this connection in Redis (BaseHub)
+                await base.OnConnectedAsync();
+
+                // Only broadcast online when this is the first active connection
+                if (!alreadyConnected)
                 {
-                    await this.Clients.User(connection.Id.ToString()).SendAsync("UserIsOnline", userId);
+                    var response = await this._userService.GetConnectedUsersAsync(new Guid(userId));
+                    foreach (var connection in response)
+                    {
+                        await this.Clients.User(connection.Id.ToString()).SendAsync("UserIsOnline", userId);
+                    }
                 }
             }
-            
-            await base.OnConnectedAsync();
+            else
+            {
+                await base.OnConnectedAsync();
+            }
         }
 
         public override async Task OnDisconnectedAsync(Exception? exception)
         {
             var userId = Context.UserIdentifier;
 
-            // First update Redis (remove this connection)
+            // Let BaseHub remove this specific connection from Redis
             await base.OnDisconnectedAsync(exception);
 
+            // Only when no connections remain, broadcast offline
             if (userId != null && !_userConnectionManager.IsConnectionExist(userId))
             {
                 var response = await _userService.GetConnectedUsersAsync(new Guid(userId));
