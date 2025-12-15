@@ -27,6 +27,18 @@ export class ChatboxtabComponent implements OnInit {
   cameFromDashboard = false;
   @ViewChild(ChatboxComponent) chatboxComponent!: ChatboxComponent;
   private destroy$ = new Subject<void>();
+  private userOnlineHandler = (userId: string) => {
+    if (userId === this.activeUser?.id) {
+      this.activeUser!.status = 0;
+      this.cdr.detectChanges();
+    }
+  };
+  private userOfflineHandler = (userId: string) => {
+    if (userId === this.activeUser?.id) {
+      this.activeUser!.status = 2;
+      this.cdr.detectChanges();
+    }
+  };
   constructor(
     private chatService: ChatService,
     private messagingService: MessagingService,
@@ -69,19 +81,8 @@ export class ChatboxtabComponent implements OnInit {
   }
 
   checkUserStatus(): void {
-    this._signalrService.onNetworkEvent('UserIsOnline', (userId: string) => {
-      if (userId === this.activeUser?.id) {
-        this.activeUser.status = 0;
-        this.cdr.detectChanges();
-      }
-    });
-
-    this._signalrService.onNetworkEvent('UserIsOffline', (userId: string) => {
-      if (userId === this.activeUser?.id) {
-        this.activeUser.status = 2;
-        this.cdr.detectChanges();
-      }
-    });
+    this._signalrService.onNetworkEvent('UserIsOnline', this.userOnlineHandler);
+    this._signalrService.onNetworkEvent('UserIsOffline', this.userOfflineHandler);
   }
 
   onScrollUp(event: any): void {
@@ -116,6 +117,8 @@ export class ChatboxtabComponent implements OnInit {
     if (this.activeUser) {
       this.chatService.clearChatState(this.activeUser.id);
     }
+    this._signalrService.offNetworkEvent('UserIsOnline', this.userOnlineHandler);
+    this._signalrService.offNetworkEvent('UserIsOffline', this.userOfflineHandler);
     this.destroy$.next();
     this.destroy$.complete();
     this.chatService.destroy();
