@@ -101,9 +101,9 @@
                         {{ item.name ?? '' }}
                       </a>
                     </h6>
-                    <p class="text-sm">
+                    <p class="text-sm text-borderGray">
                       @if(item.businessCompanyPosition){
-                        <div class="italic">
+                        <div>
                           {{ item.businessCompanyPosition }}
                         </div>
                      
@@ -113,7 +113,7 @@
                       <span>{{ item.businessCompanyName }}</span>
                       }  
                     } @else {
-                        <div class="text-gray">
+                        <div class="text-borderGray text-sm">
                           {{'profile.network.noPosition' | translate}}
                         </div>
                       }
