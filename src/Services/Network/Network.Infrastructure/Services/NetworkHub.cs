@@ -46,16 +46,17 @@ namespace Network.Infrastructure.Services
         {
             var userId = Context.UserIdentifier;
 
-            if (userId != null)
+            // First update Redis (remove this connection)
+            await base.OnDisconnectedAsync(exception);
+
+            if (userId != null && !_userConnectionManager.IsConnectionExist(userId))
             {
-                var response = await this._userService.GetConnectedUsersAsync(new Guid(userId));
+                var response = await _userService.GetConnectedUsersAsync(new Guid(userId));
                 foreach (var connection in response)
                 {
-                    await this.Clients.User(connection.Id.ToString()).SendAsync("UserIsOffline", userId);
+                    await Clients.User(connection.Id.ToString()).SendAsync("UserIsOffline", userId);
                 }
             }
-
-            await base.OnDisconnectedAsync(exception);
         }
         public async Task SendMessageToUser(string userId, string message)
         {

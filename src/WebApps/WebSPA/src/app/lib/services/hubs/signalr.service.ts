@@ -15,7 +15,7 @@ export class SignalrService implements OnDestroy {
   // Start connection for Network Hub
   public startNetworkConnection(): void {
     const token = storage.getItem('appSession')?.accessToken;
-
+    
     this.networkHubConnection = new signalR.HubConnectionBuilder()
       .withUrl(
         `${environment.API_BASE_URL}/net/networkHub`,
@@ -71,12 +71,42 @@ export class SignalrService implements OnDestroy {
 
   // Listener for Network Hub events
   public onNetworkEvent(eventName: string, callback: (...args: any[]) => void): void {
+    if (!this.networkHubConnection) {
+      return;
+    }
     this.networkHubConnection.on(eventName, callback);
+  }
+
+  // Remove listener for Network Hub events
+  public offNetworkEvent(eventName: string, callback?: (...args: any[]) => void): void {
+    if (!this.networkHubConnection) {
+      return;
+    }
+    if (callback) {
+      this.networkHubConnection.off(eventName, callback);
+    } else {
+      this.networkHubConnection.off(eventName);
+    }
   }
 
   // Listener for Notification Hub events
   public onNotificationEvent(eventName: string, callback: (...args: any[]) => void): void {
+    if (!this.notificationHubConnection) {
+      return;
+    }
     this.notificationHubConnection.on(eventName, callback);
+  }
+
+  // Remove listener for Notification Hub events
+  public offNotificationEvent(eventName: string, callback?: (...args: any[]) => void): void {
+    if (!this.notificationHubConnection) {
+      return;
+    }
+    if (callback) {
+      this.notificationHubConnection.off(eventName, callback);
+    } else {
+      this.notificationHubConnection.off(eventName);
+    }
   }
 
   // Stop Network Hub connection
