@@ -106,15 +106,16 @@
                         <div class="italic">
                           {{ item.businessCompanyPosition }}
                         </div>
-                      } @else {
-                        <div class="text-gray">
-                          {{'profile.network.noPosition' | translate}}
-                        </div>
-                      }
+                     
 
                       @if(item.businessCompanyName){
                       <span class="lowercase">{{ 'profile.network.at' | translate }} </span>
                       <span>{{ item.businessCompanyName }}</span>
+                      }  
+                    } @else {
+                        <div class="text-gray">
+                          {{'profile.network.noPosition' | translate}}
+                        </div>
                       }
                     </p>
                   </div>
