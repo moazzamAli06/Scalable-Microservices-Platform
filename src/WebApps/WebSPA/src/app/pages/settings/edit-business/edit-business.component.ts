@@ -166,28 +166,30 @@ export class EditBusinessComponent implements OnInit, OnDestroy, CanDeactivateGu
 
   ngOnInit(): void {
     this.isLoaded = false;
+    this.updateInvestmentOptionLabels();
+    this.translate.onLangChange
+      .pipe(takeUntil(this.destroy$))
+      .subscribe(() => this.updateInvestmentOptionLabels());
     this.initializeComponent();
     this.setupSearchPipeline();
     this.setupFormChangeTracking();
   }
 
   getUser(): void {
-    this.isLoaded = false;
     this._userService.getUserProfileInfo(storage.getUserId()).subscribe({
       next: response => {
         if (response.success) {
           if (response.data?.holdingCompanyId) this.holdingCompanyId = response.data?.holdingCompanyId;
-          this.isLoaded = true;
         }
       },
       error: err => {
-        this.isLoaded = true;
         console.error('Error fetching user profile:', err);
       },
     });
   }
 
   getIndustriesCategoriesAndCompany(): void {
+    this.isLoaded = false;
     forkJoin({
       industries: this._companyService.getIndustries(),
       categories: this._categoryService.getCategories()
@@ -206,38 +208,47 @@ export class EditBusinessComponent implements OnInit, OnDestroy, CanDeactivateGu
             : of(null);
         })
       )
-      .subscribe(response => {
-        if (response && response.data) {
-          const patchData: any = {
-            name: response.data.name && response.data.name.trim() ? response.data.name : this.businessForm.get('name')?.value,
-            email: response.data.email || '',
-            phoneNumber: response.data.phoneNumber || '',
-            cvrNumber: response.data.cvrNumber || this.businessForm.get('cvrNumber')?.value,
-            address: response.data.address || '',
-            zipcode: response.data.zipcode || '',
-            city: response.data.city || '',
-            country: countries.find(x => x.code === response.data.country) ?? null,
-            websiteUrl: response.data.websiteUrl || '',
-            description: response.data.description || '',
-            investmentStage: response.data.investmentStage || '',
-            investmentSize: response.data.investmentSize || '',
-            investmentPreference: response.data.investmentPreference || '',
-            industry: response.data.companyIndustries ? response.data.companyIndustries.map((ci: CompanyIndustry) => this.industries.find(i => i.id === ci.industryId)) : [],
-            category: response.data.companyCategories ? response.data.companyCategories.map((cc: CompanyCategory) => this.categories.find(c => c.id === cc.categoryId)) : [],
-          };
-          this.businessForm.patchValue(patchData, { emitEvent: false });
-          if (response.data.companyIndustries) this.setSelectedCompanyIndustries(response.data.companyIndustries);
-          if (response.data.companyCategories) this.setSelectedCompanyCategories(response.data.companyCategories);
-          this.companyProfileImage = response.data.imageUrl;
-          this.cvr = response.data.cvrNumber || this.cvr;
+      .subscribe({
+        next: response => {
+          if (response && response.data) {
+            const patchData: any = {
+              name: response.data.name && response.data.name.trim() ? response.data.name : this.businessForm.get('name')?.value,
+              email: response.data.email || '',
+              phoneNumber: response.data.phoneNumber || '',
+              cvrNumber: response.data.cvrNumber || this.businessForm.get('cvrNumber')?.value,
+              address: response.data.address || '',
+              zipcode: response.data.zipcode || '',
+              city: response.data.city || '',
+              country: countries.find(x => x.code === response.data.country) ?? null,
+              websiteUrl: response.data.websiteUrl || '',
+              description: response.data.description || '',
+              investmentStage: response.data.investmentStage || '',
+              investmentSize: response.data.investmentSize || '',
+              investmentPreference: response.data.investmentPreference || '',
+              industry: response.data.companyIndustries ? response.data.companyIndustries.map((ci: CompanyIndustry) => this.industries.find(i => i.id === ci.industryId)) : [],
+              category: response.data.companyCategories ? response.data.companyCategories.map((cc: CompanyCategory) => this.categories.find(c => c.id === cc.categoryId)) : [],
+            };
+            this.businessForm.patchValue(patchData, { emitEvent: false });
+            if (response.data.companyIndustries) this.setSelectedCompanyIndustries(response.data.companyIndustries);
+            if (response.data.companyCategories) this.setSelectedCompanyCategories(response.data.companyCategories);
+            this.companyProfileImage = response.data.imageUrl;
+            this.cvr = response.data.cvrNumber || this.cvr;
 
-          // Update company status properties for template binding
-          this.isCompanyAlreadyExist = response.data.isCompanyAlreadyExist || false;
-          this.isCompanyAlreadyClaimedByUser = response.data.isCompanyAlreadyClaimedByUser || false;
-          this.isAssociated = response.data.isAssociated || false;
-          this.isAdmin = response.data.isAdmin || false;
-          this.isCompanyOpenToClaim = response.data.isCompanyOpenToClaim || false;
-          this.updateSubmitButtonText(response.data);
+            // Update company status properties for template binding
+            this.isCompanyAlreadyExist = response.data.isCompanyAlreadyExist || false;
+            this.isCompanyAlreadyClaimedByUser = response.data.isCompanyAlreadyClaimedByUser || false;
+            this.isAssociated = response.data.isAssociated || false;
+            this.isAdmin = response.data.isAdmin || false;
+            this.isCompanyOpenToClaim = response.data.isCompanyOpenToClaim || false;
+            this.updateSubmitButtonText(response.data);
+          }
+        },
+        error: err => {
+          console.error('Error fetching industries/categories/company:', err);
+          this.isLoaded = true;
+        },
+        complete: () => {
+          this.isLoaded = true;
         }
       });
   }
@@ -508,7 +519,6 @@ export class EditBusinessComponent implements OnInit, OnDestroy, CanDeactivateGu
   }
 
   private setupSearchPipeline(): void {
-    this.isLoaded = false;
     this.searchSubject
       .pipe(
         debounceTime(300),
@@ -541,6 +551,21 @@ export class EditBusinessComponent implements OnInit, OnDestroy, CanDeactivateGu
       });
   }
 
+  private updateInvestmentOptionLabels(): void {
+    this.investmentStages = INVESTMENT_STAGES.map(option => ({
+      ...option,
+      label: this.translate.instant(option.label)
+    }));
+    this.investmentSizes = INVESTMENT_SIZES.map(option => ({
+      ...option,
+      label: this.translate.instant(option.label)
+    }));
+    this.investmentPreferences = INVESTMENT_PREFERENCES.map(option => ({
+      ...option,
+      label: this.translate.instant(option.label)
+    }));
+  }
+  
   private handleSearchResponse(response: ApiResponse<Company> | null): void {
     this.isLoading = false;
     const cvrValue = this.businessForm.get('cvrNumber')?.value;
