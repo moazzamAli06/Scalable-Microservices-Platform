@@ -8,19 +8,21 @@
       class="flex items-center justify-between border-b pb-4"
       [ngClass]="!isCollapsed && unreadCount === 0 ? 'border-[#ddd]' : 'border-transparent'"
     >
-      <div class="bar--image--wrapper relative flex items-center space-x-2">
-        <img
+      <div class="bar--image--wrapper relative flex items-center space-x-2 message-head">
+        <div class=" profile-wrapper">
+          <img
           [src]="
             (userService.user$ | async)?.imageUrl
-              ? (userService.user$ | async)?.imageUrl
-              : commonUtils.getAvatarUrl(_userInfo?.name || _userInfo?.email)
-          "
+            ? (userService.user$ | async)?.imageUrl
+            : commonUtils.getAvatarUrl(_userInfo?.name || _userInfo?.email)
+            "
           alt="User profile picture"
-          class="rounded-full"
+          class="rounded-full profile-pic"
           width="30"
           height="30"
-        />
-        <span class="absolute h-4 w-4 rounded-full border-2 border-white status--icon--active"></span>
+          />
+          <span class="status--icon--active absolute h-4 w-4 rounded-full border-2 border-white"></span>
+        </div>
         <span class="text-md font-normal">{{ 'auth.networktab.messaging' | translate }}</span>
       </div>
       <div class="flex items-center space-x-2" [class]="unreadCount > 0 ? 'text-white' : 'text-dark'">
