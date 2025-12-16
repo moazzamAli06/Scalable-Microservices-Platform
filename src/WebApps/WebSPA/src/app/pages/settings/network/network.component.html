@@ -103,13 +103,9 @@
                     </h6>
                     <p class="text-sm text-borderGray">
                       @if(item.businessCompanyPosition){
-                        <div>
                           {{ item.businessCompanyPosition }}
-                        </div>
-                     
-
                       @if(item.businessCompanyName){
-                      <span class="lowercase">{{ 'profile.network.at' | translate }} </span>
+                      <span class="lowercase"> {{ 'profile.network.at' | translate }} </span>
                       <span>{{ item.businessCompanyName }}</span>
                       }  
                     } @else {
