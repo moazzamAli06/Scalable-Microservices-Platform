@@ -194,7 +194,8 @@
         "other": "Others",
         "thereIsNoOneInYour": "There is no one in your",
         "viewAll": "View all posts",
-        "findPeople": "Find people"
+        "findPeople": "Find people",
+        "searchNotMatch": "Search not match,Please try again!"
       },
       "resources": {
         "excitingUpdate": "Exciting updates are coming your way!",
@@ -364,7 +365,9 @@
       "startBuildingNetwork": "Start building your network",
       "thereAreNoOne": "There is no one in your network right now",
       "sort": "Sort",
-      "at": "at"
+      "at": "at",
+      "noOneInNetwork": "There is no one in your network right now",
+      "noPosition": "No position"
     }
   },
   "setting": {
@@ -636,10 +639,11 @@
   },
   "userCard": {
     "at": "at",
-    "welcomeMessage": "Send welcome message!"
+    "welcomeMessage": "Send welcome message!",
+    "noPosition": "No position"
   },
   "companyDetail": {
-    "companyInfo": "Company information",
-    "memberInfo": "Members information"
+    "companyInfo": "Company info",
+    "memberInfo": "Member info"
   }
 }
