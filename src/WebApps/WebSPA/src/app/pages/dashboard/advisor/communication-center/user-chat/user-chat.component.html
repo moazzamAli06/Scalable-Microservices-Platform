@@ -41,7 +41,7 @@
       </div>
       <div
         *ngIf="user.lastMessage"
-        class="h-8 overflow-hidden text-ellipsis text-xs"
+        class="h-7 overflow-hidden text-ellipsis text-xs"
         [class]="user.id === activeUser?.id ? 'text-dark' : 'text-gray'"
       >
         @if(user.lastMessageSenderId === userId){
