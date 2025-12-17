@@ -254,16 +254,16 @@
       </app-card>
 
       <!-- Buttons -->
-      <div class="mt-4 flex flex-row items-center justify-end gap-2 text-right align-middle">
-        <app-button [text]="'common.back' | translate" (click)="onBackClick()" [dataCy]="'canel-button'"
-          [class]="'font-semibold text-primary btn-primary bg-white/0'" />
+      <div class="mt-4 flex flex-row items-center justify-end gap-4 text-right align-middle">
+        <app-button [text]="'common.cancel' | translate" (click)="onBackClick()" [dataCy]="'canel-button'"
+          [class]="'font-semibold text-primary text-sm btn-primary bg-white/0 hover:text-hoverBlue'" />
         @if(isSubmitBtnVisible){
         <app-button 
         [text]="submitBtnTxt" 
         [isLoading]="isLoading"
         [type]="'submit'" 
         [dataCy]="'signup-button'"
-        [class]="'px-5 py-2 font-semibold btn-primary'" />
+        [class]="'py-[5px] px-[13px] font-semibold text-sm rounded-[5px] leading-[17px] mt-auto self-start bg-primary text-white hover:bg-hoverBlue'" />
         }
       </div>
     </form>

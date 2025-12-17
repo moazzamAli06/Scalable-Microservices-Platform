@@ -300,25 +300,25 @@
                 <!-- Show ONLY when Claim button is NOT available -->
                 @if (showJoinClaimButtons && !company.isAdmin && !( !company.isCompanyAlreadyClaimedByUser &&
                 company.isCompanyOpenToClaim )) { @if (isEco) {
-                <app-button [class]="'py-1.5 px-4 font-semibold text-sm rounded-md text-primary border border-primary'"
+                <app-button [class]="'py-[5px] px-[13px] font-semibold text-sm rounded-[5px] leading-[17px] text-primary border border-primary hover:text-hoverBlue hover:border-hoverBlue'"
                   (click)="onViewCompany()">
                   {{'setting.account.viewMembers' | translate}}
                 </app-button>
                 } @else {
-                <app-button [class]="'py-1.5 px-4 font-semibold text-sm rounded-md text-primary border border-primary'"
+                <app-button [class]="'py-[5px] px-[13px] font-semibold text-sm rounded-[5px] leading-[17px] text-primary border border-primary hover:text-hoverBlue hover:border-hoverBlue'"
                   (click)="navigateToCompanyDetail()">
                   {{'setting.account.viewMembers' | translate}}
                 </app-button>
                 } } @if(showJoinClaimButtons && !company.isAdmin) {
                 <!-- Claim, Join, Pending Approval Buttons -->
                 @if (!company.isCompanyAlreadyClaimedByUser && company.isCompanyOpenToClaim) {
-                <app-button [class]="'py-2 px-4 font-semibold text-sm rounded-md text-white bg-primary'"
+                <app-button [class]="'py-[5px] px-[13px] font-semibold text-sm rounded-[5px] leading-[17px] mt-auto self-start bg-primary text-white hover:bg-hoverBlue'"
                   [isLoading]="isClaimLoading" (click)="onClaimCompany()">
                   {{ 'ecosystem.claim' | translate }}
                 </app-button>
                 } @if (!company.isUserAssociated && !company.isCompanyOpenToClaim &&
                 !company.isCompanyAlreadyClaimedByUser && !company.isPendingJoinRequestByUser) {
-                <app-button [class]="'py-1.5 px-4 font-semibold text-sm rounded-md text-primary border border-primary'"
+                <app-button [class]="'py-[5px] px-[13px] font-semibold text-sm rounded-[5px] leading-[17px] mt-auto self-start bg-primary text-white hover:bg-hoverBlue'"
                   [isLoading]="isJoinLoading" (click)="onJoinCompany()">
                   {{ 'ecosystem.join' | translate }}
                 </app-button>
@@ -339,17 +339,19 @@
                 
                 }
                 @if(!isPublicProfile) {
+                @if(!isCompanyDetail) {
                 @if (company.isPendingJoinRequestByUser && !company.isAssociated) {
-                <app-button [class]="'py-1.5 px-4 font-semibold text-sm rounded-md text-primary border border-primary'"
+                <app-button [class]="'py-[5px] px-[13px] font-semibold text-sm rounded-[5px] leading-[17px] text-primary border border-primary hover:text-hoverBlue hover:border-hoverBlue'"
                   [isLoading]="isJoinLoading" (click)="openCancelJoinRequestConfirmation($event)">
                   {{ 'setting.account.cancelJoinRequest' | translate }}
                 </app-button>
                 }
                 @if (company.isCompanyAlreadyClaimedByUser && !company.isAssociated) {
-                <app-button [class]="'py-1.5 px-4 font-semibold text-sm rounded-md text-primary border border-primary'"
+                <app-button [class]="'py-[5px] px-[13px] font-semibold text-sm rounded-[5px] leading-[17px] text-primary border border-primary hover:text-hoverBlue hover:border-hoverBlue'"
                   [isLoading]="isJoinLoading" (click)="openCancelClaimConfirmation($event)">
                   {{ 'setting.account.cancelClaimRequest' | translate }}
                 </app-button>
+              }
                 }
                 }
               </div>

@@ -2,16 +2,16 @@ import { CommonModule } from '@angular/common';
 import { Component, EventEmitter, HostListener, Input, Output } from '@angular/core';
 import { Router, RouterModule } from '@angular/router';
 import { ButtonComponent } from '@lib/components/shared/button/button.component';
+import { ConfirmDialogComponent } from '@lib/components/shared/confirm-dialog/confirm-dialog.component';
 import { Company } from '@lib/interfaces';
-import { storage } from '@lib/utils';
 import {
   InvestmentPreferencePipe,
   InvestmentSizePipe,
   InvestmentStagePipe,
 } from '@lib/pipes/associated-user-type.pipe';
+import { storage } from '@lib/utils';
 import { TranslateModule } from '@ngx-translate/core';
 import { CardComponent } from '../card/card.component';
-import { ConfirmDialogComponent } from '@lib/components/shared/confirm-dialog/confirm-dialog.component';
 
 @Component({
   selector: 'app-company-card',
@@ -38,6 +38,7 @@ export class CompanyCardComponent {
   @Input() cardClass = '';
   @Input() isEcosystem = false;
   @Input() isEco = false;
+  @Input() isCompanyDetail = false;
   @Input() hideAllActions = false;
   @Input() isClaimLoading = false;
   @Input() isJoinLoading = false;

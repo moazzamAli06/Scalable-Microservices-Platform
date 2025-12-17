@@ -62,7 +62,8 @@ export default {
         grayblack: '#707070',
         redButton: '#E63946', // Red Button
         selectedBlue: '#5793F2', // Selected Blue
-        lightestGray: '#d3d3d3'
+        lightestGray: '#d3d3d3',
+        hoverBlue: '#2F69C6'
       },
       fontSize: {
         // override the default 'text-sm'

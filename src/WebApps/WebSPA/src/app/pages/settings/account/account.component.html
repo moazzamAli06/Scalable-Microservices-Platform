@@ -265,14 +265,13 @@
           @if(!isPublicProfile){
           <a
             [routerLink]="'/settings/add-business/'"
-            class="btn-primary rounded-md px-4 py-[7px] text-sm font-semibold text-white"
-            ><span class="mr-1 size-4">
-              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
-                <path
-                  fill="#fff"
-                  d="M480 480V128a32 32 0 0 1 64 0v352h352a32 32 0 1 1 0 64H544v352a32 32 0 1 1-64 0V544H128a32 32 0 0 1 0-64z"
-                  stroke="#fff"
-                />
+            class="btn-primary add-company rounded-md px-4 py-[7px] text-sm font-semibold text-white"
+            ><span class="">
+              <svg xmlns="http://www.w3.org/2000/svg" width="8.222" height="8.222" viewBox="0 0 8.222 8.222">
+                <g id="Group_9171" data-name="Group 9171" transform="translate(-12 -9.389)">
+                  <path id="Line_240" data-name="Line 240" d="M6.222,1H0A1,1,0,0,1-1,0,1,1,0,0,1,0-1H6.222a1,1,0,0,1,1,1A1,1,0,0,1,6.222,1Z" transform="translate(16.111 10.389) rotate(90)" fill="#fff"/>
+                  <path id="Line_241" data-name="Line 241" d="M6.222,1H0A1,1,0,0,1-1,0,1,1,0,0,1,0-1H6.222a1,1,0,0,1,1,1A1,1,0,0,1,6.222,1Z" transform="translate(19.222 13.5) rotate(180)" fill="#fff"/>
+                </g>
               </svg>
             </span>
             <span>{{ 'setting.account.addCompany' | translate }}</span></a

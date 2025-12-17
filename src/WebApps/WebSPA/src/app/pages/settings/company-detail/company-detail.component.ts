@@ -1,7 +1,8 @@
 import { CommonModule } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, OnDestroy, OnInit, inject } from '@angular/core';
-import { ActivatedRoute } from '@angular/router';
+import { ActivatedRoute, Router, RouterModule } from '@angular/router';
+import { ButtonComponent } from '@lib/components/shared/button/button.component';
 import { CompanyCardComponent } from '@lib/components/shared/company-card/company-card.component';
 import { MemberCardComponent } from '@lib/components/shared/member-card/member-card.component';
 import { countries } from '@lib/constants';
@@ -20,6 +21,8 @@ import { Subject, takeUntil } from 'rxjs';
     TranslateModule,
     CompanyCardComponent,
     MemberCardComponent,
+    ButtonComponent,
+    RouterModule
   ],
   templateUrl: './company-detail.component.html',
   styleUrl: './company-detail.component.css',
@@ -35,7 +38,7 @@ export class CompanyDetailComponent implements OnInit, OnDestroy {
   commonUtils = common;
   private destroy$ = new Subject<void>();
 
-  constructor(private translate: TranslateService) {}
+  constructor(private translate: TranslateService, private router: Router) {}
 
   ngOnInit(): void {
     this._currentUserProfile = storage.getUserInfo();
@@ -98,6 +101,10 @@ export class CompanyDetailComponent implements OnInit, OnDestroy {
 
   getCountryName(countryCode: string): string {
     return countries.find((c) => c.code === countryCode)?.name ?? '';
+  }
+
+  onBackClick(): void {
+      this.router.navigate(['/ecosystem']);
   }
 
   ngOnDestroy(): void {
