@@ -244,3 +244,9 @@ p-messages.p-element {
 .filters-multiselect .p-multiselect-token {
   @apply mb-0;
 }
+.p-overlay.p-component.ng-star-inserted li {
+font-size: 14px;
+}
+ .p-float-label label, .p-element.p-dropdown-label.p-inputtext  {
+font-size: 14px;
+}

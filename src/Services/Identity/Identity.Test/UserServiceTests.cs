@@ -108,7 +108,7 @@ namespace Identity.Test
 			};
             var sessionId = Guid.NewGuid().ToString();
 
-            _jwtHandlerServiceMock.Setup(x => x.GetTokenAsync(It.IsAny<ApplicationUser>(), sessionId)).ReturnsAsync(jwtToken);
+            _jwtHandlerServiceMock.Setup(x => x.GetTokenAsync(It.IsAny<ApplicationUser>(), sessionId, false)).ReturnsAsync(jwtToken);
 
 			// Act
 			var result = await _userService.Register(registerModel);
@@ -203,11 +203,11 @@ namespace Identity.Test
 			_userManagerMock.Setup(um => um.CheckPasswordAsync(user, password))
 				.ReturnsAsync(true);
             var sessionId = Guid.NewGuid().ToString();
-            _jwtHandlerServiceMock.Setup(j => j.GetTokenAsync(user, sessionId))
-				.ReturnsAsync(jwt);
+            _jwtHandlerServiceMock.Setup(j => j.GetTokenAsync(user, sessionId, false))
+                .ReturnsAsync(jwt);
 
-			// Act
-			var result = await _userService.Login(email, password);
+            // Act
+            var result = await _userService.Login(email, password);
 
 			// Assert
 			Assert.NotNull(result);

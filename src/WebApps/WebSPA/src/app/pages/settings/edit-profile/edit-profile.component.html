@@ -47,7 +47,7 @@
       <app-card [class]="'h-full text-sm bg-slate-100'">
         <div class="grid grid-cols-1 sm:gap-6 lg:grid-cols-2">
           <div class="flex w-full flex-col gap-4 text-left">
-            <app-input [name]="'name'" formControlName="name" [label]="'auth.signup.form.name' | translate"
+            <app-input [name]="'name'" formControlName="name" class="text-md" [label]="'auth.signup.form.name' | translate"
               [type]="'text'"></app-input>
             <!-- <app-input
               [name]="'headline'"
@@ -101,11 +101,11 @@
           </div>
         </div>
       </app-card>
-      <div class="mt-4 flex flex-row items-center justify-end gap-2 text-right align-middle">
-          <app-button [text]="'common.back' | translate" (click)="onBackClick()" [dataCy]="'back-button'"
-            [class]="' font-semibold text-primary btn-primary bg-white/0'" />
+      <div class="mt-4 flex flex-row items-center justify-end gap-4 text-right align-middle">
+          <app-button [text]="'common.cancel' | translate" (click)="onBackClick()" [dataCy]="'back-button'"
+            [class]="' font-semibold text-primary btn-primary text-sm bg-white/0 hover:text-hoverBlue'" />
           <app-button [text]="'common.save' | translate" [type]="'submit'" [isLoading]="isLoading"
-            [dataCy]="'save-button'" [class]="'px-5 py-2 font-semibold btn-primary'" />
+            [dataCy]="'save-button'" [class]="'py-[5px] px-[13px] font-semibold text-sm rounded-[5px] leading-[17px] mt-auto self-start bg-primary text-white hover:bg-hoverBlue'" />
       </div>
     </form>
   </div>

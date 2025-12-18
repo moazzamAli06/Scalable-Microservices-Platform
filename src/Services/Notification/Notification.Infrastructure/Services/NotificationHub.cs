@@ -25,7 +25,13 @@ namespace Notification.Infrastructure.Services
             var connections = await _userConnectionManager.GetUserConnectionsAsync(userId);
             foreach (var connection in connections)
             {
-                await this.Clients.Client(connection).SendAsync("ReceiveNotification", message);
+                if(this.Clients == null)
+                {
+                    _logger.LogWarning("Clients is null in NotificationHub");
+                    continue;
+                }
+                else
+                    await this.Clients.Client(connection).SendAsync("ReceiveNotification", message);
             }
         }
     }

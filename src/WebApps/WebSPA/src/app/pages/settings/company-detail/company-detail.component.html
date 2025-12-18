@@ -12,6 +12,7 @@
         [company]="company"
         [isEcosystem]="false"
         [isEco]="false"
+        [isCompanyDetail]="true"
         [showJoinClaimButtons]="false"
         [hideAllActions]="true"
         class="h-full bg-white p-4 rounded-lg shadow-sm flex flex-col"
@@ -38,5 +39,9 @@
         class="h-full bg-white p-4 rounded-lg shadow-sm flex flex-col"
       ></app-member-card>
     </div>
+  </div>
+  <div class="col-span-12 flex justify-end">
+    <app-button [class]="'py-[5px] px-5 font-semibold text-sm rounded-[5px] leading-[17px] text-primary border border-primary hover:text-hoverBlue hover:border-hoverBlue'"
+    [text]="'common.back' | translate" (click)="onBackClick()" [dataCy]="'back-button'"/>
   </div>
 </div>

@@ -1,0 +1,10 @@
+.btn-primary{
+    &.add-company{
+            display: flex;
+    gap: 6px;
+    align-items: center;
+            &:hover {
+                background: #2F69C6;
+            }
+    }
+}

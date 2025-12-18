@@ -11,10 +11,8 @@
 }
 
 .status--icon--offline {
-  right: -5px;
-  background: #ccc;
-  top: -5px;
-}
+  display: none;
+} 
 .message-head .profile-wrapper {
   flex-shrink: 0;
   width: 30px;
