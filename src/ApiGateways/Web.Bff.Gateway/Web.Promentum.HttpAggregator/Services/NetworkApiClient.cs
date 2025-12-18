@@ -2,6 +2,7 @@
 using Amazon.Runtime.Credentials.Internal;
 using MailKit.Search;
 using Microsoft.Extensions.Options;
+using Promentum.Shared.Common.Constant;
 using Promentum.Shared.Common.Contract;
 using Promentum.Shared.Settings;
 using Promentum.Shared.utility;
@@ -151,6 +152,32 @@ namespace Web.Promentum.HttpAggregator.Services
                 });
 
                 var updatedProfiles = await Task.WhenAll(userProfileTasks).ConfigureAwait(false);
+                
+                // Get subscription plans once
+                var subscriptionPlans = await _subscriptionPlanCacheService.GetAllSubscriptionPlansAsync();
+                var promentumPlanId = subscriptionPlans.FirstOrDefault(x => x.Name == UserRoles.SuperAdmin)?.Id;
+
+                if (promentumPlanId != null)
+                {
+                    var filteredProfiles = new List<UserDto>();
+
+                    foreach (var profile in updatedProfiles)
+                    {
+                        //var user = await _userCache.GetUserAsync(profile.Id);
+
+                        Log.Information("Going to get user subscription userId:{profile.Id}", profile.Id);
+                        var subscription = await _subscriptionPlanCacheService.GetUserSubscriptionAsync(profile.Id);
+
+                        if (subscription?.PlanId != promentumPlanId)
+                        {
+                            filteredProfiles.Add(profile);
+                        }
+                    }
+
+                    updatedProfiles = filteredProfiles.ToArray();
+                }
+
+                
 
                 Log.Information("User unconnected network retrieved successfully for User ID: {userId}", userId);
                 return new ApiResponse<IEnumerable<UserDto>>(true, "User unconnected network retrieved successfully", updatedProfiles.Where(x => x.IsActive == true));
@@ -243,7 +270,7 @@ namespace Web.Promentum.HttpAggregator.Services
 
                 // Get subscription plans once
                 var subscriptionPlans = await _subscriptionPlanCacheService.GetAllSubscriptionPlansAsync();
-                var promentumPlanId = subscriptionPlans.FirstOrDefault(x => x.Name == "Promentum")?.Id;
+                var promentumPlanId = subscriptionPlans.FirstOrDefault(x => x.Name == UserRoles.SuperAdmin)?.Id;
 
                 if (promentumPlanId != null)
                 {

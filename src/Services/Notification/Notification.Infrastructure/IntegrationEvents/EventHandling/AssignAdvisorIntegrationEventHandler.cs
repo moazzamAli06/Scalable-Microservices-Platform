@@ -49,7 +49,7 @@ namespace UserManagement.Infrastructure.IntegrationEvents.EventHandling
 
                     var notificationEntity = new Notification.Domain.Entities.Notification
                     {
-                        SenderId = new Guid(@event.UserId),
+                        SenderId = new Guid(@event.AdvisorId),
                         ReceiverId = new Guid(@event.UserId),
                         Title = string.Format(GenericNotifications.AdvisorAssigned),
                         Details = string.Format(GenericNotifications.AdvisorAssigned),
@@ -67,7 +67,8 @@ namespace UserManagement.Infrastructure.IntegrationEvents.EventHandling
 
                     await _notificationHub.SendNotificationToUser(@event.UserId, new Notification.Application.Common.Dtos.NotificationDto
                     {
-                        SenderId = Guid.Empty,
+                        Id = Guid.NewGuid(),
+                        SenderId = new Guid(@event.AdvisorId),
                         ReceiverId = new Guid(@event.UserId),
                         Title = string.Format(GenericNotifications.AdvisorAssigned),
                         Details = string.Format(GenericNotifications.AdvisorAssigned),

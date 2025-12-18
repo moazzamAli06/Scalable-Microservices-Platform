@@ -59,12 +59,27 @@ namespace Subscription.Infrastructure.IntegrationEvents.EventHandling
                     {
                         var currentSubscriptionPlan = await _context.SubscriptionPlans.FirstAsync(x => x.Name == Promentum.Shared.Common.Constant.UserRoles.EntrepreneurFree);
                         var requestedSubscriptionPlan = await _context.SubscriptionPlans.FirstAsync(x => x.Name == @event.SubscriptionPlan);
-                        await _context.UserSubscriptions.AddAsync(new Domain.Entities.UserSubscription
+
+                        if (@event.SubscriptionPlan == Promentum.Shared.Common.Constant.UserRoles.Advisor ||
+                            @event.SubscriptionPlan == Promentum.Shared.Common.Constant.UserRoles.SuperAdmin)
                         {
-                            UserId = new Guid(@event.UserId),
-                            RequestedPlanId = requestedSubscriptionPlan.Id,
-                            PlanId = currentSubscriptionPlan.Id
-                        });
+                            await _context.UserSubscriptions.AddAsync(new Domain.Entities.UserSubscription
+                            {
+                                UserId = new Guid(@event.UserId),
+                                RequestedPlanId = requestedSubscriptionPlan.Id,
+                                PlanId = requestedSubscriptionPlan.Id
+                            });
+                        }
+                        else
+                        {
+                            await _context.UserSubscriptions.AddAsync(new Domain.Entities.UserSubscription
+                            {
+                                UserId = new Guid(@event.UserId),
+                                RequestedPlanId = requestedSubscriptionPlan.Id,
+                                PlanId = currentSubscriptionPlan.Id
+                            });
+                        }
+
 
                         await _context.SaveChangesAsync();
 
@@ -73,7 +88,7 @@ namespace Subscription.Infrastructure.IntegrationEvents.EventHandling
                     }
                     await transation.CommitAsync();
 
-                    
+
                     _logger.LogInformation("User onboard eventual consistency complete.");
                 }
                 catch (Exception ex)
@@ -81,7 +96,7 @@ namespace Subscription.Infrastructure.IntegrationEvents.EventHandling
                     await transation.RollbackAsync();
                     throw;
                 }
-               
+
             }
         }
     }

@@ -158,6 +158,8 @@ export class NotificationComponent implements OnInit {
     }else if (notification.type === NotificationType.CompanyClaimAccepted) {
       this.isNotificationTabOpen = false; // Close notification tab before navigating
       this._router.navigate(['/settings/account']);
+    }else if(notification.type === NotificationType.AdvisorAssigned && notification.relatedEntityId) {
+      this.isNotificationTabOpen = false;
     }
   }
 

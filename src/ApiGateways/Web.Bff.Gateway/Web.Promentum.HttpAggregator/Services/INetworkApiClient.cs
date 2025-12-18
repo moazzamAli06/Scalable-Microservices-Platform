@@ -6,6 +6,7 @@ namespace Web.Promentum.HttpAggregator.Services
 {
     public interface INetworkApiClient
     {
+        //Task<ApiResponse<IEnumerable<UserDto>>> GetUnConnectedUsersForDashboardAsync(string userId);
         Task<ApiResponse<PagedResponse<UserProfileData>>> GetNetworkBasedOnQueryAsync(string userId, string? query, int? pageNumber, int? pageSize, SortbyOrder orderType, SearchType searchType);
         Task<ApiResponse<NetworkPagedResponse<ConnectedUser>>> GetConnectedUsersAsync(string userId, string? query, int? pageNumber, int? pageSize);
         Task<ApiResponse<IEnumerable<UserDto>>> GetUnConnectedUsersAsync(string userId, int? pageNumber, int? pageSize);
