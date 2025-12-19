@@ -28,7 +28,7 @@
       <!-- Profile Image -->
       <a [routerLink]="['/settings/user', advisorDetails.id]">
         <img class="h-16 w-16 rounded-full object-cover" [src]="
-            advisorDetails.imageUrl && commonUtils.shouldShowImage(advisorDetails, true)
+            advisorDetails.imageUrl && commonUtils.shouldShowImage(advisorDetails, true,true)
               ? advisorDetails.imageUrl
               : commonUtils.getAvatarUrl(advisorDetails.name || advisorDetails.email)
           " [alt]="advisorDetails.name" />
