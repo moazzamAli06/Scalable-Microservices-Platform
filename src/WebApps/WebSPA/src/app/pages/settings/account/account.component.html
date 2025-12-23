@@ -295,8 +295,9 @@
         <h5 class="mb-0 text-lg font-semibold text-primary">{{ 'setting.account.memberInfo' | translate }}</h5>
       </div>
     </div>
-    <div class="flex flex-wrap gap-4">
-      @if (!isLoading) { @for (company of userProfileData.businessCompanies?.data; track company.id) {
+    <div class="flex flex-col gap-4">
+    @if (!isLoading) { @for (company of userProfileData.businessCompanies?.data; track company.id) {
+        <div class="flex flex-wrap gap-4 company-row ">
       <!-- LEFT COLUMN – Company Card -->
       <div class="col-span-12 flex-grow md:col-span-8">
         <app-company-card
@@ -325,8 +326,9 @@
         </div>
       </div>
 
-      } }
     </div>
+  } }
+</div>
   </div>
   } @else {
   <div class="h-400 col-span-12 max-h-[615px] md:col-span-2">
