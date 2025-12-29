@@ -41,7 +41,7 @@ export class NetworktabComponent implements OnInit {
     private _signalrService: SignalrService,
     private _errorHandler: ErrorHandlerService,
     private cdr: ChangeDetectorRef, // Inject ChangeDetectorRef
-    private translate: TranslateService
+    private translate: TranslateService,
   ) {}
 
   ngOnInit(): void {
@@ -100,9 +100,15 @@ export class NetworktabComponent implements OnInit {
   listenToNewMessage(): void {
     this._signalrService.onNetworkEvent('ReceiveMessage', message => {
       if (message) {
+        this.playSound();
         this.searchSubject.next(this.search);
       }
     });
+  }
+
+  private playSound(): void {
+    const audio = new Audio('assets/notification/chat.mp3');
+    audio.play().catch(err => console.error('Error playing sound:', err));
   }
 
   checkUserStatus(): void {
