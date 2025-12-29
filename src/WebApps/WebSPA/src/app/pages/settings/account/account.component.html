@@ -297,7 +297,7 @@
     </div>
     <div class="flex flex-col gap-4">
     @if (!isLoading) { @for (company of userProfileData.businessCompanies?.data; track company.id) {
-        <div class="flex flex-wrap gap-4 company-row ">
+        <div class="flex  gap-4 company-row ">
       <!-- LEFT COLUMN – Company Card -->
       <div class="col-span-12 flex-grow md:col-span-8">
         <app-company-card
@@ -309,7 +309,7 @@
         ></app-company-card>
       </div>
 
-      <div class="col-span-12 flex w-[310px] shrink-0 md:col-span-4">
+      <div class="col-span-12 flex right-card  shrink-0 md:col-span-4">
         <div class="flex-1">
           <app-member-card
             [companyId]="company.id"
