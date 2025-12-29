@@ -712,12 +712,11 @@ export class EditBusinessComponent implements OnInit, OnDestroy, CanDeactivateGu
   }
   private handleSearchError(err: any): void {
     this.isLoading = false;
-    const errorMessage = err?.message || 'profile.businessForm.searchError';
-    this._errorHandler.showMessage({
-      severity: 'error',
-      summary: 'Error',
-      detail: this.translate.instant('common.searchError'),
-    });
+    // this._errorHandler.showMessage({
+    //   severity: 'error',
+    //   summary: 'Error',
+    //   detail: this.translate.instant('common.searchError'),
+    // });
   }
 
   private setupFormChangeTracking(): void {

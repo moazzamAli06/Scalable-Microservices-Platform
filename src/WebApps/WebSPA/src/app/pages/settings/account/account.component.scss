@@ -8,3 +8,20 @@
             }
     }
 }
+.company-row{
+    flex-wrap: wrap;
+    @media(min-width: 768px){
+        flex-wrap: nowrap;
+    }
+    .right-card{
+        width: 100%;
+        @media(min-width: 768px){
+            width: 196px;
+        }
+
+        @media(min-width: 992px){
+            width: 310px;
+        }
+
+    }
+}

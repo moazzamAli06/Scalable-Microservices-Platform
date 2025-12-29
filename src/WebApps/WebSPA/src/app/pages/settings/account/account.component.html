@@ -1,8 +1,8 @@
 <!-- Cards Section -->
 @if(userProfileData && isProfileLoaded){
-<div class="mb-6 grid grid-cols-12 gap-4 md:grid-cols-4">
+<div class="mb-6 grid grid-cols-12 gap-4 md:grid-cols-4 items-start">
   <!-- Card 1: Personal Info -->
-  <div class="col-span-12 max-h-[430px] md:sticky md:top-20 md:col-span-1">
+  <div class="col-span-12  md:sticky md:top-20 md:col-span-1">
     <app-card
       [title]="'setting.account.personalInfo' | translate"
       [class]="'h-full flex flex-col text-sm rounded-lg bg-white max-h-full overflow-hidden '"
@@ -269,8 +269,20 @@
             ><span class="">
               <svg xmlns="http://www.w3.org/2000/svg" width="8.222" height="8.222" viewBox="0 0 8.222 8.222">
                 <g id="Group_9171" data-name="Group 9171" transform="translate(-12 -9.389)">
-                  <path id="Line_240" data-name="Line 240" d="M6.222,1H0A1,1,0,0,1-1,0,1,1,0,0,1,0-1H6.222a1,1,0,0,1,1,1A1,1,0,0,1,6.222,1Z" transform="translate(16.111 10.389) rotate(90)" fill="#fff"/>
-                  <path id="Line_241" data-name="Line 241" d="M6.222,1H0A1,1,0,0,1-1,0,1,1,0,0,1,0-1H6.222a1,1,0,0,1,1,1A1,1,0,0,1,6.222,1Z" transform="translate(19.222 13.5) rotate(180)" fill="#fff"/>
+                  <path
+                    id="Line_240"
+                    data-name="Line 240"
+                    d="M6.222,1H0A1,1,0,0,1-1,0,1,1,0,0,1,0-1H6.222a1,1,0,0,1,1,1A1,1,0,0,1,6.222,1Z"
+                    transform="translate(16.111 10.389) rotate(90)"
+                    fill="#fff"
+                  />
+                  <path
+                    id="Line_241"
+                    data-name="Line 241"
+                    d="M6.222,1H0A1,1,0,0,1-1,0,1,1,0,0,1,0-1H6.222a1,1,0,0,1,1,1A1,1,0,0,1,6.222,1Z"
+                    transform="translate(19.222 13.5) rotate(180)"
+                    fill="#fff"
+                  />
                 </g>
               </svg>
             </span>
@@ -283,11 +295,11 @@
         <h5 class="mb-0 text-lg font-semibold text-primary">{{ 'setting.account.memberInfo' | translate }}</h5>
       </div>
     </div>
-    <div class="grid grid-cols-12 gap-4">
-      @if (!isLoading) { 
-        @for (company of userProfileData.businessCompanies?.data; track company.id) {
+    <div class="flex flex-col gap-4">
+    @if (!isLoading) { @for (company of userProfileData.businessCompanies?.data; track company.id) {
+        <div class="flex  gap-4 company-row ">
       <!-- LEFT COLUMN – Company Card -->
-      <div class="col-span-12 md:col-span-8">
+      <div class="col-span-12 flex-grow md:col-span-8">
         <app-company-card
           [company]="company"
           [isPublicProfile]="isPublicProfile"
@@ -296,8 +308,8 @@
           (onCancelJoinRequest)="declineCompanyJoinRequest(company.id)"
         ></app-company-card>
       </div>
-      
-      <div class="col-span-12 flex md:col-span-4 overflow-y-auto">
+
+      <div class="col-span-12 flex right-card  shrink-0 md:col-span-4">
         <div class="flex-1">
           <app-member-card
             [companyId]="company.id"
@@ -314,8 +326,9 @@
         </div>
       </div>
 
-      } }
     </div>
+  } }
+</div>
   </div>
   } @else {
   <div class="h-400 col-span-12 max-h-[615px] md:col-span-2">
