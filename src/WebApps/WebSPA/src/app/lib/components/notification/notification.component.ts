@@ -71,6 +71,8 @@ export class NotificationComponent implements OnInit {
       this.notifications$.next([newNotification, ...currentNotifications]);
       // Update total items count since we received a new notification
       this.totalItems++;
+      // Play sound when notification arrives
+      this.playSound();
     });
 
     this.userService.user$.subscribe(user => {
@@ -253,5 +255,10 @@ export class NotificationComponent implements OnInit {
     } else {
       return `${diffInYears}y`;
     }
+  }
+
+  private playSound(): void {
+    const audio = new Audio('assets/notification/notification.mp3');
+    audio.play().catch(err => console.error('Error playing sound:', err));
   }
 }
