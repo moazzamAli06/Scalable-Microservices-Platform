@@ -223,6 +223,8 @@ namespace Web.Promentum.HttpAggregator.Services
                 //networkResponse.EnsureSuccessStatusCode(); // Ensures HTTP status 200-299
                 var networkList = await DeserializeResponseAsync<PagedResponse<UserProfileData>>(networkResponse).ConfigureAwait(false);
 
+                Log.Information("Deserialized network list with {count} users", networkList.Data.Count());
+
                 var userProfileTasks = networkList.Data.Select(async item =>
                 {
                     var user = await _userCache.GetUserAsync(item.Id);
@@ -267,6 +269,8 @@ namespace Web.Promentum.HttpAggregator.Services
 
                
                 var updatedProfiles = await Task.WhenAll(userProfileTasks).ConfigureAwait(false);
+
+                Log.Information("Enriching user profiles with subscription data. user count {count}", updatedProfiles.Count());
 
                 // Get subscription plans once
                 var subscriptionPlans = await _subscriptionPlanCacheService.GetAllSubscriptionPlansAsync();
