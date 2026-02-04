@@ -1,4 +1,4 @@
-﻿using AutoMapper;
+using AutoMapper;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using Network.Application.Common.Contracts;
@@ -441,31 +441,38 @@ namespace Network.Infrastructure.Services
 
         public async Task<IEnumerable<Application.Common.Dtos.UserDto>> GetUncontactedUsersAsync(Guid userId, int pageNumber = 1, int pageSize = 2)
         {
-            try
-            {
-                var uncontactedUsers = await _context.Users
-                    .Where(u => u.Id != userId &&
-                                !_context.Messages.Any(m => (m.SenderId == u.Id && m.ReceiverId == userId) ||
-                                                            (m.SenderId == userId && m.ReceiverId == u.Id)) &&
-                                !_context.InvitationRequests.Any(m => (m.SenderId == u.Id && m.ReceiverId == userId) ||
-                                                            (m.SenderId == userId && m.ReceiverId == u.Id)) &&
-                                !_context.Connects.Any(m => (m.ConnecetedUserId == u.Id && m.UserId == userId) ||
-                                                            (m.ConnecetedUserId == userId && m.UserId == u.Id)))
-                    .Select(u => new Application.Common.Dtos.UserDto
-                    {
-                        Id = u.Id,
-                        Name = u.Name,
-                        Email = u.Email
-                    })
-                    .Skip((pageNumber - 1) * pageSize).Take(pageSize).ToListAsync();
+            // Build a single query for all contacted user IDs (messages, invitations, connects)
+            var contactedUserIdsQuery =
+                _context.Messages
+                    .Where(m => m.SenderId == userId || m.ReceiverId == userId)
+                    .Select(m => m.SenderId == userId ? m.ReceiverId : m.SenderId)
+                .Union(
+                    _context.InvitationRequests
+                        .Where(m => m.SenderId == userId || m.ReceiverId == userId)
+                        .Select(m => m.SenderId == userId ? m.ReceiverId : m.SenderId)
+                )
+                .Union(
+                    _context.Connects
+                        .Where(c => c.UserId == userId || c.ConnecetedUserId == userId)
+                        .Select(c => c.UserId == userId ? c.ConnecetedUserId : c.UserId)
+                );
 
-                return uncontactedUsers;
-            }
-            catch (Exception ex)
-            {
-                // Log the exception properly in real-world scenarios
-                throw;
-            }
+            var uncontactedUsersQuery = _context.Users
+                .Where(u => u.Id != userId && !contactedUserIdsQuery.Contains(u.Id))
+                .OrderBy(u => u.Name); // ensure deterministic paging
+
+            var uncontactedUsers = await uncontactedUsersQuery
+                .Skip((pageNumber - 1) * pageSize)
+                .Take(pageSize)
+                .Select(u => new Application.Common.Dtos.UserDto
+                {
+                    Id = u.Id,
+                    Name = u.Name,
+                    Email = u.Email
+                })
+                .ToListAsync();
+
+            return uncontactedUsers;
         }
 
         public async Task<List<Application.Common.Dtos.UserDto>> GetUncontactedAdvisorUsersAsync(Guid advisorId)
