@@ -441,7 +441,25 @@ namespace Network.Infrastructure.Services
 
         public async Task<IEnumerable<Application.Common.Dtos.UserDto>> GetUncontactedUsersAsync(Guid userId, int pageNumber = 1, int pageSize = 2)
         {
-            // Build a single query for all contacted user IDs (messages, invitations, connects)
+            // Resolve admin/advisor user IDs from cache once (avoids N+1 and full table materialization)
+            var subscriptionPlansTask = _subscriptionPlanCacheService.GetAllSubscriptionPlansAsync();
+            var userSubscriptionsTask = _subscriptionPlanCacheService.GetAllUserSubscriptionsAsync();
+            await Task.WhenAll(subscriptionPlansTask, userSubscriptionsTask);
+
+            var subscriptionPlans = await subscriptionPlansTask;
+            var userSubscriptions = await userSubscriptionsTask;
+
+            var adminOrAdvisorPlanIds = subscriptionPlans
+                .Where(p => p.Name == UserRoles.SuperAdmin || p.Name == UserRoles.Advisor)
+                .Select(p => p.Id)
+                .ToHashSet();
+
+            var adminOrAdvisorUserIds = userSubscriptions
+                .Where(us => adminOrAdvisorPlanIds.Contains(us.PlanId))
+                .Select(us => us.UserId)
+                .ToHashSet();
+
+            // Single query: contacted = anyone with message, invitation, or connect involving userId
             var contactedUserIdsQuery =
                 _context.Messages
                     .Where(m => m.SenderId == userId || m.ReceiverId == userId)
@@ -457,11 +475,11 @@ namespace Network.Infrastructure.Services
                         .Select(c => c.UserId == userId ? c.ConnecetedUserId : c.UserId)
                 );
 
-            var uncontactedUsersQuery = _context.Users
-                .Where(u => u.Id != userId && !contactedUserIdsQuery.Contains(u.Id))
-                .OrderBy(u => u.Name); // ensure deterministic paging
-
-            var uncontactedUsers = await uncontactedUsersQuery
+            var uncontactedUsers = await _context.Users
+                .Where(u => u.Id != userId
+                    && !contactedUserIdsQuery.Contains(u.Id)
+                    && !adminOrAdvisorUserIds.Contains(u.Id))
+                .OrderBy(u => u.CreatedOn)
                 .Skip((pageNumber - 1) * pageSize)
                 .Take(pageSize)
                 .Select(u => new Application.Common.Dtos.UserDto
