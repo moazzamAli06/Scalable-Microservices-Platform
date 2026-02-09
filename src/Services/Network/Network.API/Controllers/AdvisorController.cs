@@ -1,4 +1,4 @@
-﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Network.Application.Common.Contracts;
 using Promentum.Shared.utility;
@@ -102,5 +102,18 @@ namespace Network.API.Controllers
             }
         }
 
+        [HttpGet("list")]
+        public async Task<IActionResult> GetAdvisorsAsync()
+        {
+            try
+            {
+                var result = await _advisorService.GetAdvisorsAsync();
+                return Ok(result);
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(new { Message = ex.Message });
+            }
+        }
     }
 }

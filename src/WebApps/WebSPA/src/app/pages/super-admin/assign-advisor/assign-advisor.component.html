@@ -1,0 +1,178 @@
+<div class="mb-3 grid grid-cols-12">
+  <div class="col-span-12">
+    <div class="form-control relative flex items-center gap-2 rounded-lg bg-white p-4 text-sm">
+      <input
+        type="search"
+        name="search"
+        id="search"
+        placeholder="{{ 'common.search' | translate }}"
+        [value]="search"
+        (input)="onSearchInput($event)"
+        class="peer block flex-1 appearance-none border-0 p-0 text-dark placeholder:text-gray focus:border-transparent focus:outline-none focus:ring-0 sm:text-sm sm:leading-6 md:text-sm"
+      />
+      <div class="flex items-center">
+        <svg
+          xmlns="http://www.w3.org/2000/svg"
+          width="1.125em"
+          height="1.25em"
+          class="cursor-pointer"
+          (click)="onSearch()"
+          viewBox="0 0 16 16"
+        >
+          <path
+            fill="#014f98"
+            fill-rule="evenodd"
+            d="M11.5 7a4.5 4.5 0 1 1-9 0a4.5 4.5 0 0 1 9 0m-.82 4.74a6 6 0 1 1 1.06-1.06l2.79 2.79a.75.75 0 1 1-1.06 1.06z"
+            clip-rule="evenodd"
+          />
+        </svg>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="w-ful flex flex-col gap-3">
+  <app-card class="flex flex-wrap rounded-xl bg-white sm:shadow-none">
+    @if (isLoading) {
+      <app-skeleton-loader type="card" for="network" class="w-full" [count]="itemsPerPage" />
+    } @else {
+      @if (totalItems > 0) {
+        <div class="w-full">
+          <div class="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
+            @for (item of users; track item.id) {
+              <div class="rounded-md bg-graishBlue py-2 pr-3 pl-2">
+                <div class="flex flex-row items-center justify-between gap-2">
+                  <div class="flex flex-row items-center gap-2">
+                    <span>
+                      <a [routerLink]="['/settings/user', item.id]">
+                        <img
+                          [src]="getAvatarUrl(item)"
+                          [alt]="item.name ?? ''"
+                          class="h-9 w-9 rounded-full"
+                        />
+                      </a>
+                    </span>
+                    <div class="flex flex-col capitalize">
+                      <h6 class="m-0 text-sm font-semibold">
+                        <a [routerLink]="['/settings/user', item.id]">{{ item.name ?? '' }}</a>
+                      </h6>
+                      <p class="text-sm italic text-dark">
+                        {{ item.email }}
+                        @if (item.advisorId) {
+                          <span class="block text-xs text-grayDark">{{ 'superAdmin.assignAdvisor.advisorLabel' | translate }}: {{ getAdvisorName(item.advisorId) }}</span>
+                        }
+                      </p>
+                    </div>
+                  </div>
+                  <div class="dropdown-container relative">
+                    <button (click)="toggleDropdown(item.id, $event)" class="cursor-pointer">
+                      <svg xmlns="http://www.w3.org/2000/svg" width="6" height="22" viewBox="0 0 6 22">
+                        <g transform="translate(-222 -21)">
+                          <circle cx="3" cy="3" r="3" transform="translate(222 43) rotate(-90)" fill="#202020" />
+                          <circle cx="3" cy="3" r="3" transform="translate(222 35) rotate(-90)" fill="#202020" />
+                          <circle cx="3" cy="3" r="3" transform="translate(222 27) rotate(-90)" fill="#202020" />
+                        </g>
+                      </svg>
+                    </button>
+                    @if (activeDropdown === item.id) {
+                      <div
+                        class="dropdown-container absolute right-0 z-20 mt-2 w-48 rounded-lg border border-dark bg-white py-2 text-black shadow-lg"
+                      >
+                        <button
+                          (click)="openAssignPopup(item)"
+                          class="block w-full px-4 py-2 text-left text-sm transition-colors duration-150 hover:bg-grayLight"
+                        >
+                          {{ 'superAdmin.assignAdvisor.assignAdvisor' | translate }}
+                        </button>
+                        <hr class="mx-3 border-disabledBackground" />
+                        @if (item.advisorId) {
+                          <button
+                            (click)="openRevokeConfirm(item)"
+                            class="text-red-500 block w-full px-4 py-2 text-left text-sm transition-colors duration-150 hover:bg-grayLight"
+                          >
+                            {{ 'superAdmin.assignAdvisor.revokeAdvisor' | translate }}
+                          </button>
+                        }
+                      </div>
+                    }
+                  </div>
+                </div>
+              </div>
+            }
+          </div>
+        </div>
+      } @else {
+        <div class="flex h-[500px] w-full flex-col items-center justify-center rounded-lg bg-white p-4 text-center">
+          <h3 class="custom-lg-size my-1 text-md font-semibold text-gray-800">
+            {{ 'superAdmin.assignAdvisor.noUsers' | translate }}
+          </h3>
+        </div>
+      }
+      @if (totalItems > itemsPerPage) {
+        <div class="mb-0 mt-14 flex w-full justify-center lg:mb-4">
+          <app-pagination
+            [paginationId]="'assign-advisor-users'"
+            [currentPage]="currentPage"
+            [itemsPerPage]="itemsPerPage"
+            [totalItems]="totalItems"
+            (pageChange)="onPageChange($event)"
+          />
+        </div>
+      }
+    }
+  </app-card>
+</div>
+
+<!-- Assign Advisor Popup -->
+@if (showAssignPopup && selectedUser) {
+  <div class="fixed inset-0 z-50 flex items-center justify-center bg-black/50" (click)="closeAssignPopup()">
+    <div
+      class="max-h-[90vh] w-full max-w-md overflow-auto rounded-lg bg-white p-6 shadow-xl"
+      (click)="$event.stopPropagation()"
+    >
+      <h3 class="mb-4 text-lg font-semibold text-primary">
+        {{ 'superAdmin.assignAdvisor.assignAdvisor' | translate }} - {{ selectedUser.name }}
+      </h3>
+      <div class="mb-4">
+        <label class="mb-2 block text-sm font-medium text-dark">{{ 'superAdmin.assignAdvisor.selectAdvisor' | translate }}</label>
+        <select
+          [(ngModel)]="selectedAdvisorId"
+          class="w-full rounded border border-gray-300 px-3 py-2 text-sm focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary"
+        >
+          <option [ngValue]="null">{{ 'superAdmin.assignAdvisor.chooseAdvisor' | translate }}</option>
+          @for (adv of advisors; track adv.id) {
+            <option [ngValue]="adv.id">{{ adv.name }} ({{ adv.email }})</option>
+          }
+        </select>
+      </div>
+      <div class="flex justify-end gap-2">
+        <button
+          type="button"
+          (click)="closeAssignPopup()"
+          class="rounded-lg border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50"
+        >
+          {{ 'confirmDialog.cancel' | translate }}
+        </button>
+        <button
+          type="button"
+          (click)="assignAdvisor()"
+          [disabled]="!selectedAdvisorId || assignLoading"
+          class="rounded-lg bg-primary px-4 py-2 text-sm font-medium text-white hover:bg-primary/90 disabled:opacity-50"
+        >
+          {{ assignLoading ? ('common.loading' | translate) : ('superAdmin.assignAdvisor.assign' | translate) }}
+        </button>
+      </div>
+    </div>
+  </div>
+}
+
+<!-- Revoke Advisor Confirm -->
+@if (showRevokeConfirm && selectedUser) {
+  <app-confirm-dialog
+    [title]="'superAdmin.assignAdvisor.revokeConfirmTitle' | translate"
+    [message]="'superAdmin.assignAdvisor.revokeConfirmMessage' | translate"
+    [isVisible]="showRevokeConfirm"
+    (onConfirm)="confirmRevoke()"
+    (onCancel)="closeRevokeConfirm()"
+  />
+}

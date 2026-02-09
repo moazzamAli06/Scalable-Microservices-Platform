@@ -1,4 +1,4 @@
-﻿using Amazon.Runtime.Internal;
+using Amazon.Runtime.Internal;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Options;
 using Org.BouncyCastle.Asn1.Ocsp;
@@ -447,6 +447,52 @@ namespace Web.Promentum.HttpAggregator.Services
                 Log.Error(ex, "An error occurred while retrieving user profile for User ID: {UserId}", userId);
                 return null;
             }
+        }
+
+        public async Task<ApiResponse<PagedResponse<UserDto>>> GetUsersForAdminAsync(string? query, int pageNumber, int pageSize)
+        {
+            var url = $"{_urls.UserManagementApi}{UrlsConfig.UserManagementOperations.GetUsersWithQuery(query, pageNumber, pageSize)}";
+            try
+            {
+                var response = await _apiClient.GetAsync(url).ConfigureAwait(false);
+                if (!response.IsSuccessStatusCode)
+                {
+                    var content = await response.Content.ReadAsStringAsync();
+                    Log.Error("Failed to get users for admin. Status: {StatusCode}, Response: {Content}", response.StatusCode, content);
+
+                    // "Users not found" from search should return empty list, not error (better UX)
+                    if (response.StatusCode == System.Net.HttpStatusCode.BadRequest && TryParseErrorDetail(content, out var parsedDetail) && parsedDetail != null && parsedDetail.Contains("Users not found", StringComparison.OrdinalIgnoreCase))
+                        return new ApiResponse<PagedResponse<UserDto>>(true, "Users retrieved successfully", new PagedResponse<UserDto>(Array.Empty<UserDto>(), pageNumber, pageSize, 0));
+
+                    var message = TryParseErrorDetail(content, out var errorMsg) ? (errorMsg ?? content) : content;
+                    return new ApiResponse<PagedResponse<UserDto>>(false, message ?? "Failed to retrieve users", null);
+                }
+                var paged = await DeserializeResponseAsync<PagedResponse<UserDto>>(response).ConfigureAwait(false);
+                return new ApiResponse<PagedResponse<UserDto>>(true, "Users retrieved successfully", paged ?? new PagedResponse<UserDto>(Array.Empty<UserDto>(), pageNumber, pageSize, 0));
+            }
+            catch (Exception ex)
+            {
+                Log.Error(ex, "Error getting users for admin");
+                return new ApiResponse<PagedResponse<UserDto>>(false, ex.Message, null);
+            }
+        }
+
+        private static bool TryParseErrorDetail(string jsonContent, out string? detail)
+        {
+            detail = null;
+            if (string.IsNullOrWhiteSpace(jsonContent)) return false;
+            try
+            {
+                var doc = JsonSerializer.Deserialize<JsonElement>(jsonContent);
+                if (doc.TryGetProperty("detail", out var d)) { detail = d.GetString(); return true; }
+                if (doc.TryGetProperty("Detail", out var dP)) { detail = dP.GetString(); return true; }
+                if (doc.TryGetProperty("message", out var m)) { detail = m.GetString(); return true; }
+                if (doc.TryGetProperty("Message", out var mP)) { detail = mP.GetString(); return true; }
+                if (doc.TryGetProperty("title", out var t)) { detail = t.GetString(); return true; }
+                if (doc.TryGetProperty("Title", out var tP)) { detail = tP.GetString(); return true; }
+            }
+            catch { /* ignore */ }
+            return false;
         }
 
         public async Task<ApiResponse<UserProfileCollection>> GetSimpleUserProfileInfoAsync(string currentUserId, string userId)

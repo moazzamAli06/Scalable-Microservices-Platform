@@ -1,4 +1,4 @@
-﻿using System.Text.Json;
+using System.Text.Json;
 using Amazon.Runtime.Credentials.Internal;
 using MailKit.Search;
 using Microsoft.Extensions.Options;
@@ -500,6 +500,47 @@ namespace Web.Promentum.HttpAggregator.Services
                     new PagedResponse<ConnectedUser>(updatedProfiles.Where(x => x.IsActive == true), networkList.PageNumber, networkList.PageSize, networkList.TotalRecords));
         }
 
+        public async Task<ApiResponse<IEnumerable<UserDto>>> GetAdvisorsAsync()
+        {
+            var requestUrl = $"{_urls.NetworkApi}{UrlsConfig.NetworkOperations.GetAdvisorsList()}";
+            var response = await _apiClient.GetAsync(requestUrl).ConfigureAwait(false);
+            if (!response.IsSuccessStatusCode)
+            {
+                var content = await response.Content.ReadAsStringAsync();
+                Log.Error("Failed to get advisors. Status: {StatusCode}, Response: {Content}", response.StatusCode, content);
+                throw new HttpRequestException($"Error retrieving advisors: {content}");
+            }
+            var advisors = await DeserializeResponseAsync<IEnumerable<UserDto>>(response).ConfigureAwait(false);
+            return new ApiResponse<IEnumerable<UserDto>>(true, "Advisors retrieved successfully", advisors ?? Array.Empty<UserDto>());
+        }
+
+        public async Task<ApiResponse<object>> AssignAdvisorAsync(string userId, string advisorId)
+        {
+            var requestUrl = $"{_urls.NetworkApi}{UrlsConfig.NetworkOperations.AssignAdvisor(userId, advisorId)}";
+            var response = await _apiClient.PostAsync(requestUrl, null).ConfigureAwait(false);
+            if (!response.IsSuccessStatusCode)
+            {
+                var content = await response.Content.ReadAsStringAsync();
+                Log.Error("Failed to assign advisor. Status: {StatusCode}, Response: {Content}", response.StatusCode, content);
+                var message = TryGetErrorMessage(content);
+                return new ApiResponse<object>(false, message, null);
+            }
+            return new ApiResponse<object>(true, "Advisor assigned successfully.", null);
+        }
+
+        public async Task<ApiResponse<object>> RevokeAdvisorAsync(string userId)
+        {
+            var requestUrl = $"{_urls.NetworkApi}{UrlsConfig.NetworkOperations.RevokeAdvisor(userId)}";
+            var response = await _apiClient.PostAsync(requestUrl, null).ConfigureAwait(false);
+            if (!response.IsSuccessStatusCode)
+            {
+                var content = await response.Content.ReadAsStringAsync();
+                Log.Error("Failed to revoke advisor. Status: {StatusCode}, Response: {Content}", response.StatusCode, content);
+                var message = TryGetErrorMessage(content);
+                return new ApiResponse<object>(false, message, null);
+            }
+            return new ApiResponse<object>(true, "Advisor revoked successfully.", null);
+        }
 
         // Helper method to deserialize HTTP response content
         private async Task<T> DeserializeResponseAsync<T>(HttpResponseMessage response)
@@ -507,6 +548,19 @@ namespace Web.Promentum.HttpAggregator.Services
             response.EnsureSuccessStatusCode();
             var responseData = await response.Content.ReadAsStringAsync();
             return JsonSerializer.Deserialize<T>(responseData, new JsonSerializerOptions { PropertyNameCaseInsensitive = true });
+        }
+
+        private static string TryGetErrorMessage(string jsonContent)
+        {
+            if (string.IsNullOrWhiteSpace(jsonContent)) return "An error occurred.";
+            try
+            {
+                var doc = JsonSerializer.Deserialize<JsonElement>(jsonContent);
+                if (doc.TryGetProperty("message", out var msg)) return msg.GetString() ?? jsonContent;
+                if (doc.TryGetProperty("Message", out var msgPascal)) return msgPascal.GetString() ?? jsonContent;
+            }
+            catch { /* fall through to return raw */ }
+            return jsonContent;
         }
 
     }

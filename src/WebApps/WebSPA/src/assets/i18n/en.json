@@ -47,7 +47,8 @@
       "request": "Requests",
       "resources": "Resources",
       "user": "Users",
-      "userAvatarAlt": "User Profile"
+      "userAvatarAlt": "User Profile",
+      "assignAdvisor": "Assign Advisor"
     },
     "networktab": {
       "messaging": "Messaging",
@@ -199,7 +200,7 @@
       },
       "resources": {
         "excitingUpdate": "Exciting updates are coming your way!",
-        "ourResourceSection": "Our resource section is currently in the works, and we can’t wait to unveil it soon. Why don’t you go ahead and expand your network through our community",
+        "ourResourceSection": "Our resources section is currently under development, and we’re excited to unveil it soon. In the meantime, feel free to expand your network by engaging with our community.",
         "resource": "Resources"
       }
     }
@@ -511,6 +512,20 @@
       "withEmailAddress": "with email address",
       "wantsToClaimCompany": "wants to claim the company",
       "viewDetails": "View Details"
+    },
+    "assignAdvisor": {
+      "advisorLabel": "Advisor",
+      "assignAdvisor": "Assign Advisor",
+      "assign": "Assign",
+      "assignedSuccess": "Advisor assigned successfully. The user will be notified.",
+      "chooseAdvisor": "Choose an advisor",
+      "hasAdvisor": "Has advisor",
+      "noUsers": "No users found.",
+      "revokeAdvisor": "Revoke Advisor",
+      "revokeConfirmMessage": "Are you sure you want to revoke the advisor for this user?",
+      "revokeConfirmTitle": "Revoke Advisor",
+      "revokedSuccess": "Advisor revoked successfully.",
+      "selectAdvisor": "Select advisor"
     }
   },
   "user": {
@@ -645,5 +660,61 @@
   "companyDetail": {
     "companyInfo": "Company info",
     "memberInfo": "Member info"
+  },
+  "mobile": {
+    "appTitle": "Promentum",
+    "clients": "Clients",
+    "chats": "Chats",
+    "noCommunityFound": "No Community Found",
+    "noCompanyFound": "No Network Found",
+    "errorOccurred": "An error occurred. Please try again later.",
+    "offline": "You are currently offline.",
+    "failedToLoadUserData": "Failed to load user data",
+    "failedToLogout": "Failed to logout",
+    "failedToDeleteProfileImage": "Failed to delete profile image",
+    "failedToUpload": "Failed to upload",
+    "errorGeneric": "something went wrong, please try again later",
+    "areYouSure": "Are you sure?",
+    "logoutConfirm": "Do you want to logout?",
+    "cancel": "Cancel",
+    "continue": "Continue",
+    "denmarkCountryCode": "45",
+    "sentYouAMessage": "sent you a message.",
+    "onlyYou": "Only You",
+    "yourConnection": "Your Connection",
+    "anyone": "Anyone",
+    "enterTextHere": "Enter text here...",
+    "CVR": "CVR",
+    "profile": {
+      "form": {
+        "phone": "Phone",
+        "about": "Short Bio"
+      },
+      "businessForm": {
+        "companyName": "Company Name",
+        "position": "Position",
+        "companyDescription": "Company description",
+        "personalInformation": "Personal info"
+      }
+    },
+    "companyInfo": {
+      "title": "title",
+      "basicInfo": "Basic info",
+      "membersInfo": "Member info",
+      "noMembersYet": "No members yet",
+      "address": "Address",
+      "zipcode": "Zipcode",
+      "city": "City",
+      "country": "Country",
+      "phone": "Phone",
+      "email": "Email",
+      "website": "Website",
+      "description": "Description",
+      "investmentStage": "Investment stage",
+      "investmentPreference": "Investment preference",
+      "investmentSize": "Investment size",
+      "category": "Category",
+      "industry": "Industry"
+    }
   }
 }

@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -16,5 +16,6 @@ namespace Network.Application.Common.Contracts
         Task<List<Dtos.UserDto>> GetUncontactedAdvisorUsersAsync(Guid advisorId);
         Task<NetworkPagedResponse<Dtos.UserDto>> GetAdvisorAssignedUsersAsync(Guid userId, int pageNumber, int pageSize, string? query);
         Task<PagedResponse<Application.Common.Dtos.UserDto>> GetAssignedUsersBasedOnSubscriptionAsync(Guid userId, int pageNumber, int pageSize, string? query, SubscriptionType subscriptionType);
+        Task<IEnumerable<Application.Common.Dtos.UserDto>> GetAdvisorsAsync();
     }
 }
