@@ -479,7 +479,7 @@ namespace Network.Infrastructure.Services
                 .Where(u => u.Id != userId
                     && !contactedUserIdsQuery.Contains(u.Id)
                     && !adminOrAdvisorUserIds.Contains(u.Id))
-                .OrderBy(u => u.CreatedOn)
+                .OrderBy(_ => EF.Functions.Random())
                 .Skip((pageNumber - 1) * pageSize)
                 .Take(pageSize)
                 .Select(u => new Application.Common.Dtos.UserDto
@@ -584,6 +584,40 @@ namespace Network.Infrastructure.Services
             }
         }
 
-        
+        public async Task<IEnumerable<Application.Common.Dtos.UserDto>> GetAdvisorsAsync()
+        {
+            var subscriptionPlansTask = _subscriptionPlanCacheService.GetAllSubscriptionPlansAsync();
+            var userSubscriptionsTask = _subscriptionPlanCacheService.GetAllUserSubscriptionsAsync();
+            await Task.WhenAll(subscriptionPlansTask, userSubscriptionsTask);
+
+            var subscriptionPlans = await subscriptionPlansTask;
+            var userSubscriptions = await userSubscriptionsTask;
+
+            var advisorPlanIds = subscriptionPlans
+                .Where(p => p.Name == UserRoles.Advisor)
+                .Select(p => p.Id)
+                .ToHashSet();
+
+            var advisorUserIds = userSubscriptions
+                .Where(us => advisorPlanIds.Contains(us.PlanId))
+                .Select(us => us.UserId)
+                .ToHashSet();
+
+            if (advisorUserIds.Count == 0)
+                return new List<Application.Common.Dtos.UserDto>();
+
+            var advisors = await _context.Users
+                .Where(u => advisorUserIds.Contains(u.Id))
+                .OrderBy(u => u.Name)
+                .Select(u => new Application.Common.Dtos.UserDto
+                {
+                    Id = u.Id,
+                    Name = u.Name,
+                    Email = u.Email
+                })
+                .ToListAsync();
+
+            return advisors;
+        }
     }
 }

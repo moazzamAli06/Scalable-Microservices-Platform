@@ -48,7 +48,6 @@
           <a
             [routerLink]="'/super-admin'"
             routerLinkActive="active"
-            class="rounded-md px-3 py-2 hover:text-primary"
             [routerLinkActiveOptions]="{ exact: true }"
             class="text-borderGray"
             >{{ 'auth.navbar.dashboard' | translate }}</a
@@ -57,7 +56,6 @@
           <a
             [routerLink]="'/super-admin/user'"
             routerLinkActive="active"
-            class="rounded-md px-3 py-2"
             [routerLinkActiveOptions]="{ exact: true }"
             class="text-borderGray"
             >{{ 'auth.navbar.user' | translate }}</a
@@ -66,16 +64,22 @@
           <a
             [routerLink]="'/super-admin/requests'"
             routerLinkActive="active"
-            class="rounded-md px-3 py-2 hover:text-primary"
             [routerLinkActiveOptions]="{ exact: true }"
             class="text-borderGray"
             >{{ 'auth.navbar.request' | translate }}</a
           >
 
           <a
+            [routerLink]="'/super-admin/assign-advisor'"
+            routerLinkActive="active"
+            [routerLinkActiveOptions]="{ exact: true }"
+            class="text-borderGray"
+            >{{ 'auth.navbar.assignAdvisor' | translate }}</a
+          >
+
+          <a
             [routerLink]="'/super-admin/broadcast'"
             routerLinkActive="active"
-            class="rounded-md px-3 py-2 hover:text-primary"
             [routerLinkActiveOptions]="{ exact: true }"
             class="text-borderGray"
             >{{ 'auth.navbar.broadcast' | translate }}</a
@@ -84,7 +88,6 @@
           <a
             [routerLink]=""
             routerLinkActive="active"
-            class="rounded-md px-3 py-2 hover:text-primary"
             [routerLinkActiveOptions]="{ exact: true }"
             class="text-borderGray"
             >{{ 'auth.navbar.resources' | translate }}</a
@@ -93,7 +96,6 @@
           <a
             [routerLink]=""
             routerLinkActive="active"
-            class="rounded-md px-3 py-2 hover:text-primary"
             [routerLinkActiveOptions]="{ exact: true }"
             class="text-borderGray"
             >{{ 'auth.navbar.ecosystem' | translate }}</a
@@ -102,7 +104,6 @@
           <a
             [routerLink]=""
             routerLinkActive="active"
-            class="rounded-md px-3 py-2 hover:text-primary"
             [routerLinkActiveOptions]="{ exact: true }"
             class="text-borderGray"
             >{{ 'auth.navbar.invoice' | translate }}</a
