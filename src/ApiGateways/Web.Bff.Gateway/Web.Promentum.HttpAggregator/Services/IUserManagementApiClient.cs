@@ -1,4 +1,4 @@
-﻿using Promentum.Shared.utility;
+using Promentum.Shared.utility;
 using Web.Promentum.HttpAggregator.Models;
 using Web.Promentum.HttpAggregator.Models.Enum;
 
@@ -20,5 +20,6 @@ namespace Web.Promentum.HttpAggregator.Services
 
         //Task<ApiResponse<CompanyProfile>> GetCompanyAsync(string companyId, string userId);
 		Task<PagedResponse<CompanyProfileData>> GetUserCompaniesAsync(string userId, int pageNumber, int pageSize);
+        Task<ApiResponse<PagedResponse<UserDto>>> GetUsersForAdminAsync(string? query, int pageNumber, int pageSize);
     }
 }

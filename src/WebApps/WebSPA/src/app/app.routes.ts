@@ -65,6 +65,12 @@ export const routes: Routes = [
     canMatch: [authGuard()],
   },
   {
+    path: 'super-admin/assign-advisor',
+    title: 'Assign Advisor',
+    loadComponent: async () => (await import('@pages/super-admin/assign-advisor/assign-advisor.component')).AssignAdvisorComponent,
+    canMatch: [authGuard()],
+  },
+  {
     path: 'broadcast',
     title: 'Broadcast',
     loadComponent: async () => (await import('@pages/dashboard/user/broadcast/broadcast.component')).BroadcastComponent,  

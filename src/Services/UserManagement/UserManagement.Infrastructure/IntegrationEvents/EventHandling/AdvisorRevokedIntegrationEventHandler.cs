@@ -41,7 +41,7 @@ namespace UserManagement.Infrastructure.IntegrationEvents.EventHandling
                 {
                     _logger.LogInformation($"Going to revoke advisor for user {@event.UserId}");
 
-                    var user = await _context.Users.FindAsync(@event.UserId);
+                    var user = await _context.Users.FindAsync(new Guid(@event.UserId));
                     if (user == null)
                         throw new KeyNotFoundException("User not found.");
 
