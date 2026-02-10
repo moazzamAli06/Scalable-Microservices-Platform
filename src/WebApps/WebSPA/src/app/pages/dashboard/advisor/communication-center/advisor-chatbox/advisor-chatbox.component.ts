@@ -37,6 +37,7 @@ export class AdvisorChatboxComponent {
     private messagingService: MessagingService,
     private chatService: ChatService,
     private _signalrService: SignalrService,
+    private translate: TranslateService
   ) {}
 
   ngOnInit(): void {
@@ -89,7 +90,7 @@ export class AdvisorChatboxComponent {
       .pipe(take(1), takeUntil(this.destroy$))
       .subscribe(sendWelcomeMessage => {
         if (sendWelcomeMessage) {
-          this.newMessage = "advisorChatbox.welcomeMessage";
+          this.newMessage = this.translate.instant("advisorChatbox.welcomeMessage");
           this.onSendWelcomeMessage();
           this.messagingService.setSendWelcomeMessage(false);
           this.hasWelcomeMessageBeenSent.set(userId, true); // Mark welcome message as sent
