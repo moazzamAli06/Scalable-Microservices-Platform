@@ -428,6 +428,9 @@ export class ManageComponent implements OnDestroy, OnInit {
     this.showConfirmDialog = false;
     this.activeDropdown = null;
   }
+  onBackClick(): void {
+    this.router.navigate(['/settings/account']);
+  }
   ngOnDestroy(): void {
     this.destroy$.next();
     this.destroy$.complete();

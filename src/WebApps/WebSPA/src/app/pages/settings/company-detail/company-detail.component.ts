@@ -6,9 +6,9 @@ import { ButtonComponent } from '@lib/components/shared/button/button.component'
 import { CompanyCardComponent } from '@lib/components/shared/company-card/company-card.component';
 import { MemberCardComponent } from '@lib/components/shared/member-card/member-card.component';
 import { countries } from '@lib/constants';
-import { Company, UserProfile } from '@lib/interfaces';
+import { Company, UserProfile, claimStatus } from '@lib/interfaces';
 import { ApiResponse } from '@lib/interfaces/apiResponse';
-import { CompanyService, ErrorHandlerService, UserService } from '@lib/services';
+import { ClaimService, CompanyService, ErrorHandlerService, JoinRequestService, UserService } from '@lib/services';
 import { common, storage } from '@lib/utils';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { Subject, takeUntil } from 'rxjs';
@@ -22,7 +22,7 @@ import { Subject, takeUntil } from 'rxjs';
     CompanyCardComponent,
     MemberCardComponent,
     ButtonComponent,
-    RouterModule
+    RouterModule,
   ],
   templateUrl: './company-detail.component.html',
   styleUrl: './company-detail.component.css',
@@ -30,15 +30,25 @@ import { Subject, takeUntil } from 'rxjs';
 export class CompanyDetailComponent implements OnInit, OnDestroy {
   private _userService = inject(UserService);
   private _companyService = inject(CompanyService);
-  private _notificationService = inject(ErrorHandlerService);
+  private _claimService = inject(ClaimService);
+  private _joinRequestService = inject(JoinRequestService);
+  private _errorHandler = inject(ErrorHandlerService);
   private route = inject(ActivatedRoute);
+  private router = inject(Router);
+  private translate = inject(TranslateService);
 
   _currentUserProfile: UserProfile | null = null;
   company: Company | null = null;
   commonUtils = common;
+
+  companyIdToLeave: string | null = null;
+  showDeclineJoinRequestConfirmDialog = false;
+  showDeclineClaimConfirmDialog = false;
+
   private destroy$ = new Subject<void>();
 
-  constructor(private translate: TranslateService, private router: Router) {}
+  claimLoading: Map<string, boolean> = new Map();
+  joinLoading: Map<string, boolean> = new Map();
 
   ngOnInit(): void {
     this._currentUserProfile = storage.getUserInfo();
@@ -72,10 +82,10 @@ export class CompanyDetailComponent implements OnInit, OnDestroy {
               : err.status === 500
               ? this.translate.instant('common.serverError')
               : this.translate.instant('common.failedToLoadCompanyData');
-          this._notificationService.showMessage({
+          this._errorHandler.showMessage({
             severity: 'error',
             summary: 'Error',
-            detail: this.translate.instant('common.failedToLoadCompanyData'),
+            detail: errorMessage,
           });
         },
       });
@@ -84,17 +94,11 @@ export class CompanyDetailComponent implements OnInit, OnDestroy {
   private processCompany(company: Company): Company {
     const currentUserId = storage.getUserId();
 
-    // Set canEdit: user is SuperAdmin or Admin
-    company.canEdit = company.associatedUsers?.some(
-      (u) =>
-        u.userId === currentUserId &&
-        (u.associatedUserType === 1 || u.associatedUserType === 2) // SuperAdmin=1, Admin=2
-    ) ?? false;
+    company.canEdit =
+      company.associatedUsers?.some(
+        (u) => u.userId === currentUserId && (u.associatedUserType === 1 || u.associatedUserType === 2),
+      ) ?? false;
 
-    // Remove current user from member list (member-card handles display)
-    // company.associatedUsers = company.associatedUsers?.filter(
-    //   (u) => u.userId !== currentUserId
-    // ) ?? [];
     company.associatedUsers = company.associatedUsers ?? [];
     return company;
   }
@@ -103,8 +107,169 @@ export class CompanyDetailComponent implements OnInit, OnDestroy {
     return countries.find((c) => c.code === countryCode)?.name ?? '';
   }
 
+  claimCompanyEvent(company: Company): void {
+    this.claimCompanyInternal(company.id);
+  }
+
+  joinCompanyEvent(company: Company): void {
+    this.joinCompany(company.id);
+  }
+
+  private claimCompanyInternal(companyId: string): void {
+    this.claimLoading.set(companyId, true);
+    this._companyService.claimCompany(companyId).subscribe({
+      next: (response) => {
+        if (response.success && this.company?.id === companyId) {
+          this.company = {
+            ...this.company,
+            isCompanyAlreadyClaimedByUser: true,
+          };
+          this._errorHandler.showMessage({
+            severity: 'success',
+            summary: 'Success',
+            detail: this.translate.instant('ecosystem.claimSuccess'),
+          });
+        } else if (!response.success) {
+          this._errorHandler.showMessage({
+            severity: 'error',
+            summary: 'Error',
+            detail: this.translate.instant('ecosystem.claimError'),
+          });
+        }
+        this.claimLoading.set(companyId, false);
+      },
+      error: () => {
+        this._errorHandler.showMessage({
+          severity: 'error',
+          summary: 'Error',
+          detail: this.translate.instant('ecosystem.claimCompanyError'),
+        });
+        this.claimLoading.set(companyId, false);
+      },
+    });
+  }
+
+  private joinCompany(companyId: string): void {
+    this.joinLoading.set(companyId, true);
+    const userId = storage.getUserId();
+    this._companyService.joinRequestCompany(companyId, userId).subscribe({
+      next: (response) => {
+        if (response.success && this.company?.id === companyId) {
+          this.company = {
+            ...this.company,
+            isPendingJoinRequestByUser: true,
+            isUserAssociated: false,
+          };
+          this._errorHandler.showMessage({
+            severity: 'success',
+            summary: 'Success',
+            detail: this.translate.instant('ecosystem.companyJoinSuccess'),
+          });
+        } else if (!response.success) {
+          this._errorHandler.showMessage({
+            severity: 'error',
+            summary: 'Error',
+            detail: this.translate.instant('ecosystem.companyJoinError'),
+          });
+        }
+        this.joinLoading.set(companyId, false);
+      },
+      error: () => {
+        this._errorHandler.showMessage({
+          severity: 'error',
+          summary: 'Error',
+          detail: this.translate.instant('ecosystem.companyJoinError'),
+        });
+        this.joinLoading.set(companyId, false);
+      },
+    });
+  }
+
+  declineCompanyJoinRequest(companyId: string): void {
+    this._joinRequestService
+      .updateJoinRequestStatus(companyId, storage.getUserId(), claimStatus.REJECTED)
+      .subscribe({
+        next: (response: ApiResponse<boolean>) => {
+          if (response.success && this.company?.id === companyId) {
+            this.company = {
+              ...this.company,
+              isPendingJoinRequestByUser: false,
+              isUserAssociated: false,
+            };
+            this._errorHandler.showMessage({
+              severity: 'success',
+              summary: 'Success',
+              detail: this.translate.instant('ecosystem.companyJoinRequestDeclineSuccess'),
+            });
+          } else {
+            this._errorHandler.showMessage({
+              severity: 'error',
+              summary: 'Error',
+              detail: this.translate.instant('ecosystem.companyJoinError'),
+            });
+          }
+        },
+        error: () => {
+          this._errorHandler.showMessage({
+            severity: 'error',
+            summary: 'Error',
+            detail: this.translate.instant('ecosystem.failedToLeave'),
+          });
+        },
+      });
+  }
+
+  declineCompanyClaim(companyId: string): void {
+    this._claimService
+      .updateClaimStatus(companyId, storage.getUserId(), claimStatus.REJECTED)
+      .subscribe({
+        next: (response: ApiResponse<boolean>) => {
+          if (response.success && this.company?.id === companyId) {
+            this.company = {
+              ...this.company,
+              isCompanyAlreadyClaimedByUser: false,
+            };
+            this._errorHandler.showMessage({
+              severity: 'success',
+              summary: 'Success',
+              detail: this.translate.instant('ecosystem.claimRequestDeclineSuccess'),
+            });
+          } else {
+            this._errorHandler.showMessage({
+              severity: 'error',
+              summary: 'Error',
+              detail: this.translate.instant('ecosystem.claimError'),
+            });
+          }
+        },
+        error: () => {
+          this._errorHandler.showMessage({
+            severity: 'error',
+            summary: 'Error',
+            detail: this.translate.instant('ecosystem.failedToLeave'),
+          });
+        },
+      });
+  }
+
+  handleDeclineJoinRequestConfirm(): void {
+    this.showDeclineJoinRequestConfirmDialog = false;
+    if (this.companyIdToLeave) {
+      this.declineCompanyJoinRequest(this.companyIdToLeave);
+    }
+    this.companyIdToLeave = null;
+  }
+
+  handleDeclineClaimConfirm(): void {
+    this.showDeclineClaimConfirmDialog = false;
+    if (this.companyIdToLeave) {
+      this.declineCompanyClaim(this.companyIdToLeave);
+    }
+    this.companyIdToLeave = null;
+  }
+
   onBackClick(): void {
-      this.router.navigate(['/ecosystem']);
+    this.router.navigate(['/ecosystem']);
   }
 
   ngOnDestroy(): void {

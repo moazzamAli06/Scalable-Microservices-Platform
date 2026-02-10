@@ -376,9 +376,9 @@
               <!-- ECOSYSTEM ACTION BUTTONS -->
 
               <div class="mt-auto flex justify-end gap-2 pt-4">
-                @if (isEcosystem || isEco) {
+                @if (isEcosystem || isEco || isCompanyDetail) {
                 <!-- Show ONLY when Claim button is NOT available -->
-                @if (showJoinClaimButtons && !company.isAdmin && !( !company.isCompanyAlreadyClaimedByUser &&
+                @if (!showJoinClaimButtons && showJoinClaimButtons && !company.isAdmin && !( !company.isCompanyAlreadyClaimedByUser &&
                 company.isCompanyOpenToClaim )) { @if (isEco) {
                 <app-button
                   [class]="
@@ -429,7 +429,7 @@
         >
           {{ 'ecosystem.pendingApproval' | translate }}
         </app-button> -->
-                } } } @if(!isPublicProfile) { @if(!isCompanyDetail) { @if (company.isPendingJoinRequestByUser &&
+                } } } @if(!isPublicProfile) { @if (company.isPendingJoinRequestByUser &&
                 !company.isAssociated) {
                 <app-button
                   [class]="
@@ -450,7 +450,7 @@
                 >
                   {{ 'setting.account.cancelClaimRequest' | translate }}
                 </app-button>
-                } } }
+                } } 
               </div>
             </div>
           </div>
