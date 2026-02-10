@@ -143,6 +143,31 @@ namespace Network.Infrastructure.Services
                         .ToList();
                 }
 
+                // Exclude SuperAdmin users from results (based on subscription plans)
+                var subscriptionPlansTask = _subscriptionPlanCacheService.GetAllSubscriptionPlansAsync();
+                var userSubscriptionsTask = _subscriptionPlanCacheService.GetAllUserSubscriptionsAsync();
+                await Task.WhenAll(subscriptionPlansTask, userSubscriptionsTask);
+
+                var subscriptionPlans = await subscriptionPlansTask;
+                var userSubscriptions = await userSubscriptionsTask;
+
+                var superAdminPlanIds = subscriptionPlans
+                    .Where(p => p.Name == UserRoles.SuperAdmin)
+                    .Select(p => p.Id)
+                    .ToHashSet();
+
+                if (superAdminPlanIds.Any())
+                {
+                    var superAdminUserIds = userSubscriptions
+                        .Where(us => superAdminPlanIds.Contains(us.PlanId))
+                        .Select(us => us.UserId)
+                        .ToHashSet();
+
+                    filteredUsers = filteredUsers
+                        .Where(u => !superAdminUserIds.Contains(u.Id))
+                        .ToList();
+                }
+
                 // Apply ordering
                 var orderedUsers = orderType switch
                 {

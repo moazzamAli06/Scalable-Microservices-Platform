@@ -67,11 +67,9 @@ namespace UserManagement.Infrastructure.Services
 
 
                 var totalRecords = users.Count;
-                var pagedUsers = users.Skip((pageNumber - 1) * pageSize).Take(pageSize);
+                var pagedUsers = users.OrderBy(x => x.Name).Skip((pageNumber - 1) * pageSize).Take(pageSize);
 
                 var usersList = _mapper.Map<IEnumerable<UserReponse>>(pagedUsers);
-                
-                usersList = usersList.OrderBy(u => u.Name);
 
                 return new PagedResponse<UserReponse>(usersList, pageNumber, pageSize, totalRecords);
             }
@@ -87,7 +85,7 @@ namespace UserManagement.Infrastructure.Services
             {
                 var results = new List<UserReponse>();
                 _logger.LogInformation("Getting users from database");
-                var users = await _context.Users.Skip((pageNumber - 1) * pageSize).Take(pageSize).ToListAsync();
+                var users = await _context.Users.OrderBy(x => x.Name).Skip((pageNumber - 1) * pageSize).Take(pageSize).ToListAsync();
                 var totalRecords = await _context.Users.CountAsync();
                 //var result = _mapper.Map<IEnumerable<UserReponse>>(users);
 
@@ -97,7 +95,7 @@ namespace UserManagement.Infrastructure.Services
                     results.Add(user);
 
                 }
-                return new PagedResponse<UserReponse>(results.OrderBy(x => x.Name), pageNumber, pageSize, totalRecords);
+                return new PagedResponse<UserReponse>(results, pageNumber, pageSize, totalRecords);
             }
             catch (Exception ex)
             {
