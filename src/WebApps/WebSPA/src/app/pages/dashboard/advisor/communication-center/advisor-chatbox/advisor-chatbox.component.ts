@@ -5,7 +5,7 @@ import { ChatboxComponent } from '@lib/components/shared/chatbox/chatbox.compone
 import { ConnectedUser, Message, NetworkItem } from '@lib/interfaces';
 import { ChatService, MessagingService, SignalrService } from '@lib/services';
 import { storage } from '@lib/utils';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { BehaviorSubject, Subject, take, takeUntil } from 'rxjs';
 
 @Component({
