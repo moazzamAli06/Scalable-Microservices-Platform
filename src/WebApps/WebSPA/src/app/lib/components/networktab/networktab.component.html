@@ -37,6 +37,7 @@
     <!-- Search Bar Component -->
     <app-search-bar
       [search]="search"
+      [placeholder]="'common.search' | translate"
       [parentClass]="'network-tab'"
       [disabled]="false"
       (searchInput)="onSearchInput($event)"

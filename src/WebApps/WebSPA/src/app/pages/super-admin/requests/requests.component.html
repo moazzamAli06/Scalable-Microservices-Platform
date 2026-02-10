@@ -44,7 +44,7 @@
                     {{ 'superAdmin.requests.withEmailAddress' | translate }}
                     <span class="font-semibold">{{ notification.userInfo.email }}</span>
                     {{ 'superAdmin.requests.wantsToClaimCompany' | translate }}
-                    <span class="font-semibold">{{ notification.companyInfo?.name }}</span>.
+                    <span class="font-semibold">{{ notification?.companyInfo?.name }}</span>.
                   </ng-container>
                 </p>
                 <p class="mt-1 text-sm text-borderGray">{{getFormattedTime(notification.createdOn)}}</p>
