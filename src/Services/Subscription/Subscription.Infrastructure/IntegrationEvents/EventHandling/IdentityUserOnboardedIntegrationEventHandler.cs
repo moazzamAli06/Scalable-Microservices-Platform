@@ -60,6 +60,10 @@ namespace Subscription.Infrastructure.IntegrationEvents.EventHandling
                         var currentSubscriptionPlan = await _context.SubscriptionPlans.FirstAsync(x => x.Name == Promentum.Shared.Common.Constant.UserRoles.EntrepreneurFree);
                         var requestedSubscriptionPlan = await _context.SubscriptionPlans.FirstAsync(x => x.Name == @event.SubscriptionPlan);
 
+                        if(requestedSubscriptionPlan.Name == Promentum.Shared.Common.Constant.UserRoles.Advisor || requestedSubscriptionPlan.Name == Promentum.Shared.Common.Constant.UserRoles.SuperAdmin)
+                        {
+                            currentSubscriptionPlan = requestedSubscriptionPlan;
+                        }
                         if (@event.SubscriptionPlan == Promentum.Shared.Common.Constant.UserRoles.Advisor ||
                             @event.SubscriptionPlan == Promentum.Shared.Common.Constant.UserRoles.SuperAdmin)
                         {
