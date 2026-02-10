@@ -34,7 +34,7 @@
 
     <div class="px-4">
       <!-- Search Bar Component -->
-      <app-search-bar [search]="search" [classes]="'bg-white'" [disabled]="false" (searchInput)="onSearchInput($event)" />
+      <app-search-bar [search]="search" [placeholder]="'common.search' | translate" [classes]="'bg-white'" [disabled]="false" (searchInput)="onSearchInput($event)" />
     </div>
 
     <div>

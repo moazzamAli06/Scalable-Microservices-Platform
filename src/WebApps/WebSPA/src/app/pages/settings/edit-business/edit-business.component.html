@@ -33,7 +33,7 @@
           <!-- CVR -->
           <div class="flex w-full flex-col text-left lg:w-4/5">
             <h6 class="mb-2 text-md font-semibold text-primary">{{ 'profile.businessForm.enterCVR' | translate }}</h6>
-            <app-search-bar [search]="cvr" [parentClass]="'company-form'"
+            <app-search-bar [search]="cvr" [placeholder]="'common.search' | translate" [parentClass]="'company-form'"
               [classes]="companyId ? 'bg-disabledBackground cursor-not-allowed text-dark' : 'bg-white text-lightest'"
               [disabled]="!!companyId" [placeholder]="'profile.businessForm.cvrPlaceholder' | translate" [maxlength]="8" (searchInput)="onSearchInput($event)" />
             <!-- Error message for CVR validation -->
