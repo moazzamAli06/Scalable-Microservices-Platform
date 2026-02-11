@@ -37,7 +37,7 @@
               [classes]="companyId ? 'bg-disabledBackground cursor-not-allowed text-dark' : 'bg-white text-lightest'"
               [disabled]="!!companyId" [placeholder]="'profile.businessForm.cvrPlaceholder' | translate" [maxlength]="8" (searchInput)="onSearchInput($event)" />
             <!-- Error message for CVR validation -->
-            <div *ngIf="isCvrInvalid" class="error-message">
+            <div *ngIf="isCvrInvalid" class="error-message text-red">
               <!-- {{ 'formErrors.cvrMaxLength' | translate }} -->
               <span class="flex items-center gap-2">
                 <svg xmlns="http://www.w3.org/2000/svg" width="20.759" height="20.759" viewBox="0 0 20.759 20.759">
@@ -54,7 +54,7 @@
                         !isCompanyAlreadyClaimedByUser &&
                         !isAssociated &&
                         !isAdmin &&
-                        !isCompanyOpenToClaim" class="error-message">
+                        !isCompanyOpenToClaim" class="error-message text-red">
               <!-- {{ 'formErrors.cvrMaxLength' | translate }} -->
               <span class="flex items-center gap-2">
                 <svg xmlns="http://www.w3.org/2000/svg" width="42.759" height="20.759" viewBox="0 0 20.759 20.759">
@@ -69,7 +69,7 @@
             </div>
             <div *ngIf="isCompanyAlreadyExist &&
                         !isCompanyAlreadyClaimedByUser &&
-                        isCompanyOpenToClaim" class="error-message">
+                        isCompanyOpenToClaim" class="error-message text-red">
               <!-- {{ 'formErrors.cvrMaxLength' | translate }} -->
               <span class="flex items-center gap-2">
                 <svg xmlns="http://www.w3.org/2000/svg" width="20.759" height="20.759" viewBox="0 0 20.759 20.759">
@@ -89,7 +89,7 @@
                         !isCompanyAlreadyClaimedByUser &&
                         !isAssociated &&
                         !isAdmin &&
-                        !isCompanyOpenToClaim" class="error-message">
+                        !isCompanyOpenToClaim" class="error-message text-red">
               <!-- {{ 'formErrors.cvrMaxLength' | translate }} -->
               <span class="flex items-center gap-2">
                 <svg xmlns="http://www.w3.org/2000/svg" width="28.759" height="28.759" viewBox="0 0 20.759 20.759">
@@ -106,7 +106,7 @@
                         !isCompanyAlreadyClaimedByUser &&
                         isAssociated &&
                         !isAdmin &&
-                        !isCompanyOpenToClaim" class="error-message">
+                        !isCompanyOpenToClaim" class="error-message text-red">
               <!-- {{ 'formErrors.cvrMaxLength' | translate }} -->
               <span class="flex items-center gap-2">
                 <svg xmlns="http://www.w3.org/2000/svg" width="20.759" height="20.759" viewBox="0 0 20.759 20.759">
@@ -125,13 +125,13 @@
             <div *ngIf="
                 businessForm.get('cvrNumber')?.hasError('pattern') &&
                 (businessForm.get('cvrNumber')?.touched || businessForm.get('cvrNumber')?.dirty)
-              " class="error-message">
+              " class="error-message text-red">
               {{ 'formErrors.cvrMaxLength' | translate }}
             </div>
             <div *ngIf="
                 businessForm.get('cvrNumber')?.hasError('required') &&
                 (businessForm.get('cvrNumber')?.touched || businessForm.get('cvrNumber')?.dirty)
-              " class="error-message">
+              " class="error-message text-red">
               {{ 'formErrors.required' | translate }}
             </div>
           </div>
@@ -172,7 +172,7 @@
             <div *ngIf="
                 businessForm.get('country')?.invalid &&
                 (businessForm.get('country')?.touched || businessForm.get('country')?.dirty)
-              " class="error-message">
+              " class="error-message text-red">
               {{ 'formErrors.required' | translate }}
             </div>
             <app-input [name]="'phoneNumber'"

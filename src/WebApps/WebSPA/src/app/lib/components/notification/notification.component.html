@@ -88,8 +88,16 @@
                           <span class="font-bold capitalize" *ngIf="notification.senderName">{{
                             notification.senderName
                           }}</span>
-                          <span class="block">{{ notification.title }}</span>
-                          <span class="text-sm" *ngIf="notification.details">{{ notification.details }}</span>
+                          @if(notification.type === 1){
+                            <br>
+                            <span class="text-sm">{{ 'auth.notification.wantsToConnect' | translate}}</span>
+                          } @else if (notification.type === 2) {
+                            <br>
+                            <span class="text-sm">{{ 'auth.notification.acceptedInvite' | translate}}</span>
+                          }@else {
+                            <span class="block">{{ notification.title }}</span>
+                            <span class="text-sm" *ngIf="notification.details">{{ notification.details }}</span>
+                          }
                         </a>
                       </p>
                     </div>

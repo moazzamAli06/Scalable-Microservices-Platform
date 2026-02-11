@@ -76,8 +76,14 @@ export class AppComponent implements OnInit, OnDestroy {
     this.checkScreenWidth();
   }
 
+  private isLoginRelatedPage(): boolean {
+  const path = window.location.pathname;
+  return path.startsWith('/auth/login') || path === '/auth/login?returnUrl=';
+}
+
   private checkScreenWidth(): void {
     if (!environment.ALLOW_WEB) return;
+    if (this.isLoginRelatedPage()) return;
 
     const width = window.innerWidth;
 

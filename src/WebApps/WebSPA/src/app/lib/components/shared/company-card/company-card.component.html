@@ -216,7 +216,7 @@
                     >
                       {{ company.name }}
                     </app-button>
-                    }@else if (isEcosystem) {
+                    }@else if (!isCompanyDetail) {
                     <app-button
                       class="text-primary hover:underline focus:outline-none"
                       (click)="navigateToCompanyDetail()"
