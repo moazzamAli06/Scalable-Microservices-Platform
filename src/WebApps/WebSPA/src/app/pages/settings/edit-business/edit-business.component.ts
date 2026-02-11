@@ -21,6 +21,7 @@ import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { DropdownModule } from 'primeng/dropdown';
 import { FloatLabelModule } from 'primeng/floatlabel';
 import { MultiSelectModule } from 'primeng/multiselect';
+import { InputSwitchModule } from 'primeng/inputswitch';
 import { catchError, debounceTime, distinctUntilChanged, forkJoin, of, Subject, switchMap, takeUntil } from 'rxjs';
 
 // URL Validator without modifying input field
@@ -81,6 +82,7 @@ const INVESTMENT_PREFERENCES = [
     ButtonComponent,
     InputComponent,
     DropdownModule,
+    InputSwitchModule,
     ImgCropperComponent,
     FloatLabelModule,
     ConfirmDialogComponent,
@@ -133,6 +135,8 @@ export class EditBusinessComponent implements OnInit, OnDestroy, CanDeactivateGu
   isAssociated = false;
   isAdmin = false;
   isCompanyOpenToClaim = false;
+  // Indicates whether the loaded company already has a CVR number stored
+  hasExistingCvr = false;
 
   constructor(
     private route: ActivatedRoute,
@@ -149,6 +153,8 @@ export class EditBusinessComponent implements OnInit, OnDestroy, CanDeactivateGu
       email: ['', [Validators.email, Validators.maxLength(100)]],
       phoneNumber: ['', [Validators.maxLength(13)]],
       cvrNumber: ['', [Validators.required, Validators.maxLength(8), Validators.minLength(8)]],
+      // Frontend flag: true = CVR-based onboarding, false = manual registration
+      isCvrBasedRegistration: [true],
       address: ['', [Validators.maxLength(200)]],
       zipcode: ['', [Validators.maxLength(10)]],
       city: ['', [Validators.maxLength(20)]],
@@ -173,6 +179,20 @@ export class EditBusinessComponent implements OnInit, OnDestroy, CanDeactivateGu
     this.initializeComponent();
     this.setupSearchPipeline();
     this.setupFormChangeTracking();
+
+    // Toggle CVR validators based on flag
+    this.businessForm.get('isCvrBasedRegistration')?.valueChanges
+      .pipe(takeUntil(this.destroy$))
+      .subscribe((useCvr: boolean) => {
+        const cvrControl = this.businessForm.get('cvrNumber');
+        if (!cvrControl) return;
+        if (useCvr) {
+          cvrControl.setValidators([Validators.required, Validators.maxLength(8), Validators.minLength(8)]);
+        } else {
+          cvrControl.clearValidators();
+        }
+        cvrControl.updateValueAndValidity({ emitEvent: false });
+      });
   }
 
   getUser(): void {
@@ -222,6 +242,7 @@ export class EditBusinessComponent implements OnInit, OnDestroy, CanDeactivateGu
               country: countries.find(x => x.code === response.data.country) ?? null,
               websiteUrl: response.data.websiteUrl || '',
               description: response.data.description || '',
+              isCvrBasedRegistration: response.data.isCvrBasedRegistration ?? true,
               investmentStage: response.data.investmentStage || '',
               investmentSize: response.data.investmentSize || '',
               investmentPreference: response.data.investmentPreference || '',
@@ -229,6 +250,20 @@ export class EditBusinessComponent implements OnInit, OnDestroy, CanDeactivateGu
               category: response.data.companyCategories ? response.data.companyCategories.map((cc: CompanyCategory) => this.categories.find(c => c.id === cc.categoryId)) : [],
             };
             this.businessForm.patchValue(patchData, { emitEvent: false });
+            // Determine CVR behavior on edit:
+            // If a CVR number already exists, lock the flag and CVR field.
+            // If no CVR is present, allow user to toggle flag and add CVR.
+            this.hasExistingCvr = !!(response.data.cvrNumber && response.data.cvrNumber.trim().length > 0);
+            const cvrControl = this.businessForm.get('cvrNumber');
+            const cvrFlagControl = this.businessForm.get('isCvrBasedRegistration');
+            if (this.hasExistingCvr) {
+              cvrControl?.disable({ emitEvent: false });
+              cvrFlagControl?.setValue(true, { emitEvent: false });
+              cvrFlagControl?.disable({ emitEvent: false });
+            } else {
+              cvrControl?.enable({ emitEvent: false });
+              cvrFlagControl?.enable({ emitEvent: false });
+            }
             if (response.data.companyIndustries) this.setSelectedCompanyIndustries(response.data.companyIndustries);
             if (response.data.companyCategories) this.setSelectedCompanyCategories(response.data.companyCategories);
             this.companyProfileImage = response.data.imageUrl;
@@ -512,7 +547,6 @@ export class EditBusinessComponent implements OnInit, OnDestroy, CanDeactivateGu
     this.companyId = this.route.snapshot.paramMap.get('id') ?? '';
     if (this.companyId) {
       this.businessForm.get('name')?.disable({ emitEvent: false });
-      this.businessForm.get('cvrNumber')?.disable({ emitEvent: false });
     }
     this.getUser();
     this.getIndustriesCategoriesAndCompany();
@@ -632,7 +666,7 @@ export class EditBusinessComponent implements OnInit, OnDestroy, CanDeactivateGu
       category: data.companyCategories ? data.companyCategories.map((cc: CompanyCategory) => this.categories.find(c => c.id === cc.categoryId)) : [],
     };
     this.businessForm.patchValue(patchData, { emitEvent: false });
-    if (data?.id) this.companyId = data?.id;
+    //if (data?.id) this.companyId = data?.id;
     if (data?.companyIndustries) this.setSelectedCompanyIndustries(data?.companyIndustries);
     if (data?.companyCategories) this.setSelectedCompanyCategories(data?.companyCategories);
     this.companyProfileImage = data.imageUrl ?? '';

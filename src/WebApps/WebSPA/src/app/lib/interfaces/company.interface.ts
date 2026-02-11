@@ -38,6 +38,8 @@ export interface Company {
   position: number;
   address: string;
   cvrNumber: string;
+  // Indicates if this company was registered via CVR lookup (true) or manually (false)
+  isCvrBasedRegistration?: boolean;
   zipcode: string;
   phoneNumber: string;
   countryCode: string;

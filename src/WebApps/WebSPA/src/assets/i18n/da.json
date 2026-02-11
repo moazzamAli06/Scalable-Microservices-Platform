@@ -342,7 +342,8 @@
       "save": "Gem",
       "searchError": "Der opstod en fejl under hentning af virksomhedsdata",
       "claim": "Krav",
-      "join": "Deltag"
+      "join": "Deltag",
+      "registrationMode": "CVR number available"
     },
     "form": {
       "about": "Kort biografi",

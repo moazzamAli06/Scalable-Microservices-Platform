@@ -342,7 +342,8 @@
       "save": "Save",
       "searchError": "An error occurred while fetching company data",
       "claim": "Claim",
-      "join": "Join"
+      "join": "Join",
+      "registrationMode": "CVR number available"
     },
     "form": {
       "about": "Short Bio",
