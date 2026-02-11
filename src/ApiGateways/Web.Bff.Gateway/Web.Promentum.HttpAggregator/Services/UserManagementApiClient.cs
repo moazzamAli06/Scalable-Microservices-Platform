@@ -253,7 +253,8 @@ namespace Web.Promentum.HttpAggregator.Services
 
                 foreach (var businessCompany in userProfileCollection.BusinessCompanies.Data)
                 {
-                    businessCompany.AssociatedUsers = businessCompany.AssociatedUsers.Where(x => !x.IsDeleted && x.UserId != new Guid(currentUserId)).ToList();
+                    //businessCompany.AssociatedUsers = businessCompany.AssociatedUsers.Where(x => !x.IsDeleted && x.UserId != new Guid(currentUserId)).ToList();
+                    businessCompany.AssociatedUsers = businessCompany.AssociatedUsers.Where(x => !x.IsDeleted).ToList();
                     foreach (var item in businessCompany.AssociatedUsers)
                     {
                         var user = await _userCache.GetUserAsync(item.UserId);

@@ -1,4 +1,4 @@
-﻿using AutoMapper;
+using AutoMapper;
 using Microsoft.AspNetCore.Http;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
@@ -144,6 +144,7 @@ namespace UserManagement.Infrastructure.Services
                     Id = c.Id,
                     Name = c.Name,
                     CvrNumber = c.CvrNumber,
+                    IsCvrBasedRegistration = c.IsCvrBasedRegistration,
                     Email = c.Email,
                     ImageUrl = c.ImageUrl,
                     Position = c.Position,
@@ -544,6 +545,7 @@ namespace UserManagement.Infrastructure.Services
                 var company = new Company
                 {
                     CvrNumber = model.CvrNumber,
+                    IsCvrBasedRegistration = model.IsCvrBasedRegistration,
                     Name = model.Name,
                     Email = model.Email,
                     PhoneNumber = model.PhoneNumber,
@@ -636,6 +638,7 @@ namespace UserManagement.Infrastructure.Services
                 }
 
                 company.Name = model.Name;
+                company.CvrNumber = model.CvrNumber ?? company.CvrNumber;
                 company.Email = model.Email;
                 company.PhoneNumber = model.PhoneNumber;
                 company.Address = model.Address;
@@ -646,6 +649,8 @@ namespace UserManagement.Infrastructure.Services
                 company.Description = model.Description;
                 company.Zipcode = model.Zipcode;
                 company.WebsiteUrl = model.WebsiteUrl;
+                // Persist registration mode flag (CVR-based vs manual)
+                company.IsCvrBasedRegistration = model.IsCvrBasedRegistration;
                 company.CompanyType = model.CompanyType == Application.Common.Models.Company.CompanyType.Business ? Domain.Entities.CompanyType.Business : Domain.Entities.CompanyType.Holding;
                 company.ModifiedBy = model.UserId;
                 company.ModifiedOn = DateTime.UtcNow;

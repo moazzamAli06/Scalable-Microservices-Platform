@@ -269,7 +269,7 @@ export class CompanyDetailComponent implements OnInit, OnDestroy {
   }
 
   onBackClick(): void {
-    this.router.navigate(['/ecosystem']);
+    window.history.back();
   }
 
   ngOnDestroy(): void {
