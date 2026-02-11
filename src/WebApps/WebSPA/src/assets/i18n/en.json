@@ -62,7 +62,9 @@
       "noNotificationsFound": "No notifications found!",
       "notification": "Notifications",
       "unread": "Unread",
-      "profile": "Profile"
+      "profile": "Profile",
+      "wantsToConnect": "wants to connect.",
+      "acceptedInvite": "has accepted your invite."
     },
     "signup": {
       "alreadyHaveAccount": "Already have an account?",
@@ -201,7 +203,8 @@
       "resources": {
         "excitingUpdate": "Exciting updates are coming your way!",
         "ourResourceSection": "Our resources section is currently under development, and we’re excited to unveil it soon. In the meantime, feel free to expand your network by engaging with our community.",
-        "resource": "Resources"
+        "resource": "Resources",
+        "contactAdvisor": "For further information about resources, consult your advisor."
       }
     }
   },

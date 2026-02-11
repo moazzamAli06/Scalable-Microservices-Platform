@@ -92,12 +92,12 @@ export class EditProfileComponent implements OnInit, OnDestroy, CanDeactivateGua
     this.profileForm = this._fb.group({
       name: ['', [Validators.required, Validators.maxLength(50)]],
       email: ['', [Validators.required, Validators.email]],
-      phoneNumber: ['', [Validators.required, Validators.maxLength(13)]],
+      phoneNumber: ['', [Validators.required, Validators.maxLength(25)]],
       linkedInUrl: ['', formValidations.urlValidator()],
       facebookUrl: ['', formValidations.urlValidator()],
       instaUrl: ['', formValidations.urlValidator()],
       twitterUrl: ['', formValidations.urlValidator()],
-      bio: ['', Validators.maxLength(150)],
+      bio: ['', Validators.maxLength(500)],
     });
   }
 
