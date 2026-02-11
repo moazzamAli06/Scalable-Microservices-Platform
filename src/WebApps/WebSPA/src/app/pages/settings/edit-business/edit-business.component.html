@@ -142,10 +142,10 @@
               <div *ngIf="
                 businessForm.get('cvrNumber')?.hasError('pattern') &&
                 (businessForm.get('cvrNumber')?.touched || businessForm.get('cvrNumber')?.dirty)
-              " class="error-message">
-                {{ 'formErrors.cvrMaxLength' | translate }}
-              </div>
-              <div *ngIf="
+              " class="error-message text-red">
+              {{ 'formErrors.cvrMaxLength' | translate }}
+            </div>
+            <div *ngIf="
                 businessForm.get('cvrNumber')?.hasError('required') &&
                 businessForm.get('isCvrBasedRegistration')?.value &&
                 (businessForm.get('cvrNumber')?.touched || businessForm.get('cvrNumber')?.dirty)
@@ -192,7 +192,7 @@
             <div *ngIf="
                 businessForm.get('country')?.invalid &&
                 (businessForm.get('country')?.touched || businessForm.get('country')?.dirty)
-              " class="error-message">
+              " class="error-message text-red">
               {{ 'formErrors.required' | translate }}
             </div>
             <app-input [name]="'phoneNumber'"
