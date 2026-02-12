@@ -62,7 +62,9 @@
       "noNotificationsFound": "Ingen notifikationer fundet!",
       "notification": "Notifikationer",
       "unread": "Ulæst",
-      "profile": "Profil"
+      "profile": "Profil",
+      "wantsToConnect": "Ønsker at oprette forbindelse.",
+      "acceptedInvite": "har accepteret din invitation."
     },
     "signup": {
       "alreadyHaveAccount": "Har du allerede en konto?",
@@ -201,7 +203,8 @@
       "resources": {
         "excitingUpdate": "Spændende opdateringer er på vej!",
         "ourResourceSection": "Vores ressourcesektion er i øjeblikket under udvikling, og vi glæder os til at afsløre den snart. Hvorfor ikke gå videre og udvide dit netværk gennem vores fællesskab",
-        "resource": "Ressourcer"
+        "resource": "Ressourcer",
+        "contactAdvisor": "Fo føøder inførméjsh’n ebaut rissååses, konsålt jor edvajser."
       }
     }
   },
@@ -342,7 +345,8 @@
       "save": "Gem",
       "searchError": "Der opstod en fejl under hentning af virksomhedsdata",
       "claim": "Krav",
-      "join": "Deltag"
+      "join": "Deltag",
+      "registrationMode": "CVR-nummer tilgængeligt"
     },
     "form": {
       "about": "Kort biografi",

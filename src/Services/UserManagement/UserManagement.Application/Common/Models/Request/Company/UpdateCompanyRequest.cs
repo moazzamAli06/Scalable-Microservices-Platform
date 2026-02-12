@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -15,6 +15,7 @@ namespace UserManagement.Application.Common.Models.Request.Company
         public Guid? UserId { get; set; }
         public string Name { get; set; }
         public string CvrNumber { get; set; }
+        public bool IsCvrBasedRegistration { get; set; }
         public string? Email { get; set; }
         public string? PhoneNumber { get; set; }
         public string? ImageUrl { get; set; }

@@ -214,6 +214,9 @@ namespace UserManagement.Persistence.Data.Migrations.Application
                     b.Property<bool>("IsActive")
                         .HasColumnType("boolean");
 
+                    b.Property<bool>("IsCvrBasedRegistration")
+                        .HasColumnType("boolean");
+
                     b.Property<bool>("IsDeleted")
                         .HasColumnType("boolean");
 
