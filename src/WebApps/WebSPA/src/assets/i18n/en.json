@@ -64,7 +64,9 @@
       "unread": "Unread",
       "profile": "Profile",
       "wantsToConnect": "wants to connect.",
-      "acceptedInvite": "has accepted your invite."
+      "acceptedInvite": "has accepted your invite.",
+      "declinedInvite": "declined your invite.",
+      "declinedCompanyInvite": "declined your request to join the company."
     },
     "signup": {
       "alreadyHaveAccount": "Already have an account?",
@@ -246,8 +248,8 @@
     "premium": "Premium"
   },
   "filter": {
-    "above1M": "Above 1M",
-    "below1M": "Below 1M",
+    "above1M": "Above 1M €",
+    "below1M": "Below 1M €",
     "category": "Category",
     "early": "Early",
     "filter": "Filters",
@@ -258,7 +260,7 @@
     "late": "Late",
     "traditional": "Traditional cases",
     "turnaround": "Turnaround",
-    "upTo250k": "Upto 250k",
+    "upTo250k": "Upto 250k €",
     "ventureCapital": "Venture capital cases"
   },
   "formErrors": {
@@ -337,8 +339,8 @@
       "earlyStage": "Early Stage",
       "lateStage": "Late Stage",
       "turnaround": "Turnaround",
-      "upTo250k": "Up to 250k",
-      "above1M": "Above 1M",
+      "upTo250k": "Up to 250k €",
+      "above1M": "Above 1M €",
       "below1M": "Below 1M",
       "ventureCapitalCases": "Venture Capital Cases",
       "traditionalCases": "Traditional Cases",
@@ -346,7 +348,8 @@
       "searchError": "An error occurred while fetching company data",
       "claim": "Claim",
       "join": "Join",
-      "registrationMode": "CVR number available"
+      "registrationMode": "CVR number available",
+      "upTo1M": "Up to 1M €"
     },
     "form": {
       "about": "Short Bio",
@@ -719,6 +722,12 @@
       "investmentSize": "Investment size",
       "category": "Category",
       "industry": "Industry"
+    }
+  },
+  "pipes": {
+    "undisclosed": "undisclosed",
+    "associatedUserType": {
+      "superAdmin": "superAdmin"
     }
   }
 }

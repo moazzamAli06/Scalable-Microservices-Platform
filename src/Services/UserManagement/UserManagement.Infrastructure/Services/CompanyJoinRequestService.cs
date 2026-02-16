@@ -1,4 +1,4 @@
-﻿using AutoMapper;
+using AutoMapper;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using Promentum.Shared.Common.Exceptions;
@@ -179,8 +179,19 @@ namespace UserManagement.Infrastructure.Services
                     await _userManagementIntegrationEventService.SaveEventAndIdentityContextChangesAsync(@event);
                     await _userManagementIntegrationEventService.PublishThroughEventBusAsync(@event);
                 }
-				else
+				else if (status == JoinRequestStatus.Rejected)
 				{
+                    var company = await _context.Companies.AsNoTracking().FirstOrDefaultAsync(c => c.Id == companyId);
+                    var rejectedByUser = await _context.Users.AsNoTracking().FirstOrDefaultAsync(u => u.Id == actionedByUserId);
+                    var companyJoinRejectedEvent = new CompanyJoinRequestRejectedIntegrationEvent(
+                        companyId.ToString(),
+                        company?.Name ?? string.Empty,
+                        requestUserId.ToString(),
+                        actionedByUserId.ToString(),
+                        rejectedByUser?.Name ?? string.Empty);
+                    await _userManagementIntegrationEventService.SaveEventAndIdentityContextChangesAsync(companyJoinRejectedEvent);
+                    await _userManagementIntegrationEventService.PublishThroughEventBusAsync(companyJoinRejectedEvent);
+
                     _context.CompanyJoinRequests.Remove(targetRequest);
                     await _context.SaveChangesAsync();
                 }

@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -47,6 +47,7 @@ namespace Notification.Application.Common.Dtos
         WelcomeGreetings,
         InviteToConnect,
         InviteAccepted,
+        InviteRejected,
         MessageReceived,
         AdvisorAssigned,
         AdvisorRevoked,
@@ -54,6 +55,7 @@ namespace Notification.Application.Common.Dtos
         Recommendation,
         CompanyJoinRequested,
         CompanyJoinAccepted,
+        CompanyJoinRequestRejected,
         CompanyClaimAccepted
     }
 }

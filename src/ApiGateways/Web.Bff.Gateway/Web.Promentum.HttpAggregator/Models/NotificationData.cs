@@ -30,6 +30,7 @@ namespace Web.Promentum.HttpAggregator.Models
         WelcomeGreetings,
         InviteToConnect,
         InviteAccepted,
+        InviteRejected,
         MessageReceived,
         AdvisorAssigned,
         AdvisorRevoked,
@@ -37,6 +38,7 @@ namespace Web.Promentum.HttpAggregator.Models
         Recommendation,
         CompanyJoinRequested,
         CompanyJoinAccepted,
+        CompanyJoinRequestRejected,
         CompanyClaimAccepted
     }
 }
