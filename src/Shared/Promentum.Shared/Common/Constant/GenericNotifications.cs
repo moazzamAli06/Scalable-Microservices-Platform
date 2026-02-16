@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -22,11 +22,14 @@ namespace Promentum.Shared.Common.Constant
         public const string UpdatingInvitationRequest = "Updating invitation request with ID: {0}";
         public const string DeletingInvitationRequest = "Deleting invitation request with userID: {0}";
         public const string InvitationAccepted = "accepted your invite.";
+        public const string InvitationRejected = "declined your invite.";
         public const string InvitationSent = "has sent you an invite to chat.";
         public const string CompanyJoinRequestCreatedTitle = "Company join request";
         public const string CompanyJoinRequestCreatedDetails = "{0} sent reqeust to join your company {1} .";
         public const string CompanyJoinRequestAcceptedTitle = "Company access approved";
         public const string CompanyJoinRequestAcceptedDetails = "approved your request to join {0}.";
+        public const string CompanyJoinRequestRejectedTitle = "Company join request declined";
+        public const string CompanyJoinRequestRejectedDetails = "declined your request to join the company.";
         public const string CompanyClaimRequestAcceptedTitle = "Company claim approved";
         public const string CompanyClaimRequestAcceptedDetails = "Your claim request for {0} has been approved.";
     }

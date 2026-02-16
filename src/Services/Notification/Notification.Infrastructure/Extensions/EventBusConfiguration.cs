@@ -1,4 +1,4 @@
-﻿using EventBus.Abstractions;
+using EventBus.Abstractions;
 using EventBus;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -38,11 +38,13 @@ namespace Notification.Infrastructure.Extensions
             services.AddTransient<IdentityUserWelcomeGreetingIntegrationEventHandler>();
             services.AddTransient<InvitationToConnectIntegrationEventHandler>();
             services.AddTransient<InvitationAcceptedIntegrationEventHandler>();
+            services.AddTransient<InvitationRejectedIntegrationEventHandler>();
             services.AddTransient<IdentityUserForgotPasswordIntegrationEventHandler>();
             services.AddTransient<MessageSentIntegrationEventHandler>();
             services.AddTransient<AssignAdvisorIntegrationEventHandler>();
             services.AddTransient<CompanyJoinRequestCreatedIntegrationEventHandler>();
             services.AddTransient<CompanyJoinRequestAcceptedIntegrationEventHandler>();
+            services.AddTransient<CompanyJoinRequestRejectedIntegrationEventHandler>();
             services.AddTransient<CompanyClaimRequestAcceptedIntegrationEventHandler>();
             services.AddTransient<UserDeletedIntegrationEventHandler>();
             //services.AddTransient<OrderStatusChangedToAwaitingValidationIntegrationEventHandler>();

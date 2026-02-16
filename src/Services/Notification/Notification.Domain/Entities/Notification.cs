@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations.Schema;
 using System.Linq;
@@ -30,6 +30,7 @@ namespace Notification.Domain.Entities
         WelcomeGreetings,
         InviteToConnect,
         InviteAccepted,
+        InviteRejected,
         MessageReceived,
         AdvisorAssigned,
         AdvisorRevoked,
@@ -37,6 +38,7 @@ namespace Notification.Domain.Entities
         Recommendation,
         CompanyJoinRequested,
         CompanyJoinAccepted,
+        CompanyJoinRequestRejected,
         CompanyClaimAccepted
     }
 }

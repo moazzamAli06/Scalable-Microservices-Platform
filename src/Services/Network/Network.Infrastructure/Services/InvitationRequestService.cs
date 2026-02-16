@@ -1,4 +1,4 @@
-﻿using AutoMapper;
+using AutoMapper;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using Network.Application.Common.Contracts;
@@ -133,6 +133,18 @@ namespace Network.Infrastructure.Services
                     existingInvitation.IsAccepted = invitationRequestDto.IsAccepted;
                     await _context.SaveChangesAsync();
                 }
+                else if (!existingInvitation.IsAccepted && !invitationRequestDto.IsAccepted)
+                {
+                    // Receiver explicitly declined the invitation
+                    var receiver = await _context.Users.FindAsync(existingInvitation.ReceiverId);
+                    var invitationRejectedEvent = new InvitationRejectedIntegrationEvent(
+                        existingInvitation.SenderId.ToString(),
+                        receiver?.Name ?? string.Empty,
+                        existingInvitation.ReceiverId.ToString(),
+                        NetworkConstant.InvitationRejected);
+                    await _networkIntegrationEventService.SaveEventAndNetworkContextChangesAsync(invitationRejectedEvent);
+                    await _networkIntegrationEventService.PublishThroughEventBusAsync(invitationRejectedEvent);
+                }
                 if (existingInvitation.IsAccepted == true)
                 {
                     await _context.Connects.AddAsync(
@@ -190,6 +202,15 @@ namespace Network.Infrastructure.Services
 
                 if (userId != existingInvitation.ReceiverId)
                     throw new ApiException("Error accepting invitation requests: User not allowed to accept this request", 500);
+
+                var receiver = await _context.Users.FindAsync(userId);
+                var invitationRejectedEvent = new InvitationRejectedIntegrationEvent(
+                    existingInvitation.SenderId.ToString(),
+                    receiver?.Name ?? string.Empty,
+                    existingInvitation.ReceiverId.ToString(),
+                    NetworkConstant.InvitationRejected);
+                await _networkIntegrationEventService.SaveEventAndNetworkContextChangesAsync(invitationRejectedEvent);
+                await _networkIntegrationEventService.PublishThroughEventBusAsync(invitationRejectedEvent);
 
                 _context.InvitationRequests.Remove(existingInvitation);
                 var response = await _context.SaveChangesAsync() > 0 ? true : false;

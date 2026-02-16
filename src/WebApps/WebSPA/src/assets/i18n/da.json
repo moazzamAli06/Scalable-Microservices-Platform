@@ -64,7 +64,9 @@
       "unread": "Ulæst",
       "profile": "Profil",
       "wantsToConnect": "Ønsker at oprette forbindelse.",
-      "acceptedInvite": "har accepteret din invitation."
+      "acceptedInvite": "har accepteret din invitation.",
+      "declinedInvite": "har afvist din invitation.",
+      "declinedCompanyInvite": "declined your request to join the company."
     },
     "signup": {
       "alreadyHaveAccount": "Har du allerede en konto?",
@@ -246,8 +248,8 @@
     "premium": "Premium"
   },
   "filter": {
-    "above1M": "Over 1 mio.",
-    "below1M": "Under 1 mio.",
+    "above1M": "Over 1 mio €",
+    "below1M": "Under 1 mio €",
     "category": "Kategori",
     "early": "Tidlig",
     "filter": "Filtre",
@@ -258,7 +260,7 @@
     "late": "Sen",
     "traditional": "Traditionelle cases",
     "turnaround": "Turnaround",
-    "upTo250k": "Op til 250.000",
+    "upTo250k": "Op til 250k €",
     "ventureCapital": "Venturekapital cases"
   },
   "formErrors": {
@@ -337,8 +339,8 @@
       "earlyStage": "Tidlig fase",
       "lateStage": "Sen fase",
       "turnaround": "Omstrukturering",
-      "upTo250k": "Op til 250k",
-      "above1M": "Over 1M",
+      "upTo250k": "Op til 250k €",
+      "above1M": "Over 1M €",
       "below1M": "Under 1M",
       "ventureCapitalCases": "Venturekapital-sager",
       "traditionalCases": "Traditionelle sager",
@@ -346,7 +348,8 @@
       "searchError": "Der opstod en fejl under hentning af virksomhedsdata",
       "claim": "Krav",
       "join": "Deltag",
-      "registrationMode": "CVR-nummer tilgængeligt"
+      "registrationMode": "CVR-nummer tilgængeligt",
+      "upTo1M": "Op til 1M €"
     },
     "form": {
       "about": "Kort biografi",
@@ -720,6 +723,12 @@
       "investmentSize": "Investment size",
       "category": "Category",
       "industry": "Industry"
+    }
+  },
+  "pipes": {
+    "undisclosed": "undisclosed",
+    "associatedUserType": {
+      "superAdmin": "superAdmin"
     }
   }
 }
