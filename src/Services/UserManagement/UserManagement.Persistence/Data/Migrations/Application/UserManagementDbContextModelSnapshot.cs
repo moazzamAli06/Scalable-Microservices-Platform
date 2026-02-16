@@ -40,6 +40,9 @@ namespace UserManagement.Persistence.Data.Migrations.Application
                     b.Property<DateTimeOffset?>("CreatedOn")
                         .HasColumnType("timestamp with time zone");
 
+                    b.Property<bool>("IsDefault")
+                        .HasColumnType("boolean");
+
                     b.Property<bool>("IsDeleted")
                         .HasColumnType("boolean");
 
@@ -48,6 +51,9 @@ namespace UserManagement.Persistence.Data.Migrations.Application
 
                     b.Property<DateTimeOffset?>("ModifiedOn")
                         .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Position")
+                        .HasColumnType("text");
 
                     b.Property<Guid>("UserId")
                         .HasColumnType("uuid");
@@ -206,6 +212,9 @@ namespace UserManagement.Persistence.Data.Migrations.Application
                         .HasColumnType("integer");
 
                     b.Property<bool>("IsActive")
+                        .HasColumnType("boolean");
+
+                    b.Property<bool>("IsCvrBasedRegistration")
                         .HasColumnType("boolean");
 
                     b.Property<bool>("IsDeleted")

@@ -1,0 +1,368 @@
+<div class="grid h-full grid-cols-12">
+  <div class="col-span-12">
+    <ng-container>
+      <app-card *ngIf="company"
+        [class]="(cardClass || 'bg-white') + ' flex flex-col text-sm flex-grow-0 rounded-lg h-full overflow-y-auto'">
+        <div class="relative h-full rounded-b-lg">
+          <!-- ==================== FAVORITE BUTTON (Ecosystem Only) ==================== -->
+          @if (isEcosystem) {
+          <div class="absolute right-[1px] top-[1px] z-10">
+            <app-button (click)="onFavouriteClick($event)" class="cursor-pointer">
+              <ng-container *ngIf="!company.isFavourite; else favoriteIcon">
+                <svg xmlns="http://www.w3.org/2000/svg" width="18.566" height="15.877" viewBox="0 0 18.566 15.877">
+                  <g id="heart" transform="translate(0 -42.151)" fill="none">
+                    <path
+                      d="M1.726,51.515l6.552,6.117a1.474,1.474,0,0,0,2.009,0l6.552-6.117a5.425,5.425,0,0,0,1.726-3.971v-.21a5.183,5.183,0,0,0-8.848-3.666l-.435.435-.435-.435A5.183,5.183,0,0,0,0,47.334v.21A5.425,5.425,0,0,0,1.726,51.515Z"
+                      stroke="none" />
+                    <path
+                      d="M 9.282876968383789 55.83419799804688 L 15.47696495056152 50.05144882202148 C 16.16890525817871 49.40730667114258 16.56575584411621 48.49363708496094 16.56575584411621 47.54470825195312 L 16.56575584411621 47.33439636230469 C 16.56575584411621 45.77203750610352 15.44754505157471 44.4514274597168 13.90735530853271 44.19435882568359 C 13.73429489135742 44.16550827026367 13.55782508850098 44.15088653564453 13.38283538818359 44.15088653564453 C 12.54465484619141 44.15088653564453 11.72433471679688 44.49048614501953 11.13223552703857 45.08258819580078 L 9.282875061035156 46.93198776245117 L 7.433535099029541 45.08260726928711 C 6.841414928436279 44.49048614501953 6.021095275878906 44.15088653564453 5.182915210723877 44.15088653564453 C 5.007915019989014 44.15088653564453 4.831445217132568 44.16550827026367 4.658854961395264 44.19427871704102 C 3.118215084075928 44.45141983032227 2.000005006790161 45.77203750610352 2.000005006790161 47.33439636230469 L 2.000005006790161 47.54470825195312 C 2.000005006790161 48.49363708496094 2.396845102310181 49.40730667114258 3.090875148773193 50.05339813232422 L 9.282876968383789 55.83419799804688 M 9.282875061035156 58.02783966064453 C 8.909384727478027 58.02783966064453 8.550395011901855 57.88641738891602 8.278434753417969 57.63258743286133 L 1.726035118103027 51.51531982421875 C 0.6236950755119324 50.48912811279297 5.061035153630655e-06 49.04955673217773 5.061035153630655e-06 47.54470825195312 L 5.061035153630655e-06 47.33439636230469 C 5.061035153630655e-06 44.79973983764648 1.831195116043091 42.63856887817383 4.32959508895874 42.2215690612793 C 5.983105182647705 41.94594955444336 7.665625095367432 42.48627853393555 8.847744941711426 43.66838836669922 L 9.282875061035156 44.1035270690918 L 9.718005180358887 43.66838836669922 C 10.90012550354004 42.48627853393555 12.58264636993408 41.94598388671875 14.23615550994873 42.2215690612793 C 16.73455429077148 42.63856887817383 18.56575584411621 44.79973983764648 18.56575584411621 47.33439636230469 L 18.56575584411621 47.54470825195312 C 18.56575584411621 49.04955673217773 17.94205474853516 50.48912811279297 16.8397159576416 51.51531982421875 L 10.28731536865234 57.63258743286133 C 10.01535511016846 57.88641738891602 9.656365394592285 58.02783966064453 9.282875061035156 58.02783966064453 Z"
+                      stroke="none" fill="#014f98" />
+                  </g>
+                </svg>
+              </ng-container>
+              <ng-template #favoriteIcon>
+                <svg xmlns="http://www.w3.org/2000/svg" width="18.567" height="15.878" viewBox="0 0 18.567 15.878">
+                  <g id="heart" transform="translate(0 -42.151)" fill="#014f98">
+                    <path
+                      d="M 9.283445358276367 57.02881240844727 C 9.162965774536133 57.02881240844727 9.048544883728027 56.98394393920898 8.961255073547363 56.90247344970703 L 2.408565282821655 50.78493118286133 C 1.513015389442444 49.95125198364258 0.9999953508377075 48.77071380615234 0.9999953508377075 47.5450439453125 L 0.9999953508377075 47.33471298217773 C 0.9999953508377075 45.28145217895508 2.469645261764526 43.54588317871094 4.494485378265381 43.20792388916016 C 4.721475124359131 43.17009353637695 4.953275203704834 43.15088272094727 5.183205127716064 43.15088272094727 C 6.284725189208984 43.15088272094727 7.362865447998047 43.59727096557617 8.141175270080566 44.37559127807617 L 8.576334953308105 44.81075286865234 L 9.283445358276367 45.51785278320312 L 9.990555763244629 44.81075286865234 L 10.42571544647217 44.37559127807617 C 11.21547508239746 43.58582305908203 12.26596546173096 43.15088272094727 13.38368511199951 43.15088272094727 C 13.61361503601074 43.15088272094727 13.84541511535645 43.17009353637695 14.07264518737793 43.20796203613281 C 16.09724617004395 43.54588317871094 17.56689453125 45.28145217895508 17.56689453125 47.33471298217773 L 17.56689453125 47.5450439453125 C 17.56689453125 48.77071380615234 17.05387496948242 49.95125198364258 16.15937614440918 50.78395080566406 L 9.605525016784668 56.90258407592773 C 9.518345832824707 56.98394393920898 9.403924942016602 57.02881240844727 9.283445358276367 57.02881240844727 Z"
+                      stroke="none" />
+                    <path
+                      d="M 9.283443450927734 55.83521270751953 L 15.47800540924072 50.0520133972168 C 16.17000579833984 49.40782165527344 16.56689453125 48.49406433105469 16.56689453125 47.5450439453125 L 16.56689453125 47.33471298217773 C 16.56689453125 45.77219390869141 15.44857501983643 44.45144271850586 13.9082555770874 44.19435119628906 C 13.73517513275146 44.16551208496094 13.55868530273438 44.15088272094727 13.38368511199951 44.15088272094727 C 12.54540538787842 44.15088272094727 11.72499561309814 44.49051284790039 11.13281536102295 45.08269119262695 L 9.283445358276367 46.93207168579102 L 7.434075355529785 45.08269119262695 C 6.841895580291748 44.49051284790039 6.021485328674316 44.15088272094727 5.183205127716064 44.15088272094727 C 5.008195400238037 44.15088272094727 4.83171558380127 44.16550064086914 4.659115314483643 44.19427108764648 C 3.118315458297729 44.45144271850586 1.999995350837708 45.77219390869141 1.999995350837708 47.33471298217773 L 1.999995350837708 47.5450439453125 C 1.999995350837708 48.49406433105469 2.396885395050049 49.40782165527344 3.090985298156738 50.05397415161133 L 9.283443450927734 55.83521270751953 M 9.283445358276367 58.02881240844727 C 8.909934997558594 58.02881240844727 8.550925254821777 57.88738250732422 8.278944969177246 57.63354110717773 L 1.726145386695862 51.51589202880859 C 0.6237353682518005 50.48964309692383 -4.641723535314668e-06 49.04997253417969 -4.641723535314668e-06 47.5450439453125 L -4.641723535314668e-06 47.33471298217773 C -4.641723535314668e-06 44.79989242553711 1.831305384635925 42.63859176635742 4.329855442047119 42.22156143188477 C 5.983477115631104 41.94597625732422 7.666094779968262 42.48628997802734 8.848285675048828 43.66848373413086 L 9.283445358276367 44.10364151000977 L 9.718605041503906 43.66848373413086 C 10.90079498291016 42.48628616333008 12.58342266082764 41.94594955444336 14.23703575134277 42.22156143188477 C 16.73558616638184 42.63859176635742 18.56689453125 44.79989242553711 18.56689453125 47.33471298217773 L 18.56689453125 47.5450439453125 C 18.56689453125 49.04997253417969 17.94315528869629 50.48964309692383 16.84074592590332 51.51589202880859 L 10.28794574737549 57.63354110717773 C 10.01596546173096 57.88738250732422 9.656955718994141 58.02881240844727 9.283445358276367 58.02881240844727 Z"
+                      stroke="none" fill="#014f98" />
+                  </g>
+                </svg>
+              </ng-template>
+            </app-button>
+          </div>
+          }
+
+          <!-- ==================== DROPDOWN / LEAVE ==================== -->
+          @if(!hideAllActions) { @if (company.canEdit && !isPublicProfile) {
+          <div class="dropdown-container relative float-right mb-2 text-sm text-primary">
+            <app-button (click)="toggleDropdown($event)" class="cursor-pointer">
+              <svg xmlns="http://www.w3.org/2000/svg" width="6" height="22" viewBox="0 0 6 22">
+                <g transform="translate(-222 -21)">
+                  <circle cx="3" cy="3" r="3" transform="translate(222 43) rotate(-90)" fill="#202020" />
+                  <circle cx="3" cy="3" r="3" transform="translate(222 35) rotate(-90)" fill="#202020" />
+                  <circle cx="3" cy="3" r="3" transform="translate(222 27) rotate(-90)" fill="#202020" />
+                </g>
+              </svg>
+            </app-button>
+            @if (activeDropdown === company.id) {
+            <div
+              class="absolute right-full top-0 z-20 mr-1 w-48 rounded-md border border-dark bg-white py-2 text-black shadow-lg">
+              <ul class="list-none">
+                <li *ngIf="!isPublicProfile">
+                  <a class="block w-full cursor-pointer px-4 py-2 text-left text-sm hover:bg-grayLight"
+                    [routerLink]="'/settings/edit-business/' + company.id">
+                    {{ 'setting.account.edit' | translate }}
+                  </a>
+                </li>
+                <li>
+                  <hr class="mx-3 border-disabledBackground" />
+                </li>
+                <li>
+                  <a (click)="openLeaveConfirmation($event)"
+                    class="text-1sm block w-full cursor-pointer px-4 py-2 text-left text-red hover:bg-grayLight">
+                    {{ 'setting.account.leaveCompany' | translate }}
+                  </a>
+                </li>
+              </ul>
+            </div>
+            }
+          </div>
+          } @else if (!isPublicProfile) { @if (company.isAssociated) {
+          <a href="#" class="absolute top-[1px] z-10 mb-2 text-sm text-red"
+            [ngClass]="isEcosystem ? 'right-10' : 'right-1'" (click)="openLeaveConfirmation($event)">
+            {{ 'setting.account.leaveCompany' | translate }}
+          </a>
+          }
+          <!-- @if (company.isCompanyAlreadyClaimedByUser && !company.isAssociated) {
+          <a href="#" class="absolute top-[1px] z-10 mb-2 text-sm text-red"
+            [ngClass]="isEcosystem ? 'right-10' : 'right-1'" (click)="openCancelClaimConfirmation($event)">
+            {{ 'setting.account.cancelClaimRequest' | translate }}
+          </a>
+          }
+          @if (company.isPendingJoinRequestByUser && !company.isAssociated) {
+          <a href="#" class="absolute top-[1px] z-10 mb-2 text-sm text-red"
+            [ngClass]="isEcosystem ? 'right-10' : 'right-1'" (click)="openCancelJoinRequestConfirmation($event)">
+            {{ 'setting.account.cancelJoinRequest' | translate }}
+          </a>
+          } -->
+          }}
+
+          <!-- ==================== CONFIRM DIALOGS ==================== -->
+          @if (showConfirmDialog) {
+          <app-confirm-dialog [title]="'setting.account.leaveCompanyConfirmTitle' | translate"
+            [message]="'setting.account.leaveCompanyConfirm' | translate" [isVisible]="showConfirmDialog"
+            (onConfirm)="handleLeaveConfirm()" (onCancel)="handleDialogCancel()"></app-confirm-dialog>
+          <!-- Confirm Transfer Ownership Dialog -->
+          <app-confirm-dialog *ngIf="showTransferAdminshipConfirmDialog"
+            [title]="'setting.account.transferAdminshipTitle' | translate"
+            [message]="'setting.account.transferAdminshipConfirm' | translate"
+            [confirmButtonText]="'setting.account.transferAdminshipConfirmBtn' | translate"
+            [isVisible]="showTransferAdminshipConfirmDialog" (onConfirm)="handleTransferAdminshipConfirm()"
+            (onCancel)="handleDialogCancel()"></app-confirm-dialog>
+          } @if (showDeclineClaimConfirmDialog) {
+          <app-confirm-dialog [title]="'setting.account.cancelClaimConfirmTitle' | translate"
+            [message]="'setting.account.cancelClaimConfirm' | translate" [isVisible]="showDeclineClaimConfirmDialog"
+            (onConfirm)="handleDeclineClaimConfirm()" (onCancel)="handleDialogCancel()"></app-confirm-dialog>
+          } @if (showDeclineJoinRequestConfirmDialog) {
+          <app-confirm-dialog [title]="'setting.account.cancelJoinRequestConfirmTitle' | translate"
+            [message]="'setting.account.cancelJoinRequestConfirm' | translate"
+            [isVisible]="showDeclineJoinRequestConfirmDialog" (onConfirm)="handleDeclineJoinConfirm()"
+            (onCancel)="handleDialogCancel()"></app-confirm-dialog>
+          }
+
+          <!-- ==================== MAIN LAYOUT ==================== -->
+          <div class="relative flex h-full gap-4">
+            <!-- LEFT – LOGO + QUICK INFO -->
+            <div class="flex flex-col items-center">
+              <span class="mb-3 h-20 w-20">
+                <img [src]="company.imageUrl || 'assets/images/company-placeholder.svg'"
+                  alt="{{ 'setting.account.companyLogo' | translate }}"
+                  class="h-full w-full rounded-full border-2 border-black/30 object-contain" />
+              </span>
+
+              <a [href]="company.websiteUrl" target="_blank" *ngIf="company.websiteUrl">
+                <svg xmlns="http://www.w3.org/2000/svg" width="15.875" height="15.877" viewBox="0 0 15.875 15.877">
+                  <g transform="translate(-505.718 -250.718)">
+                    <rect width="15.492" height="15.492" rx="1.5" transform="translate(505.909 250.909)"
+                      fill="#014f98" />
+                    <path
+                      d="M10.481,18.457l-6.4,0a1.5,1.5,0,0,1-1.5-1.5v-6.32a7.964,7.964,0,0,0,.25,1.866H6.649a19.761,19.761,0,0,1,0-3.969H2.831a7.953,7.953,0,0,0-.25,1.866V4.081a1.5,1.5,0,0,1,1.5-1.5h6.382a1.376,1.376,0,0,0-.805.428,5.093,5.093,0,0,0-1.04,1.6,12.575,12.575,0,0,0-.837,2.936h5.476a12.367,12.367,0,0,0-.838-2.936,5.089,5.089,0,0,0-1.039-1.6,1.365,1.365,0,0,0-.806-.425l6.382,0a1.5,1.5,0,0,1,1.5,1.5v6.391a7.917,7.917,0,0,0-.251-1.938H14.388a19.73,19.73,0,0,1,.1,1.984,19.753,19.753,0,0,1-.1,1.984h3.817a7.926,7.926,0,0,0,.251-1.984v6.438a1.5,1.5,0,0,1-1.5,1.5h-6.4a1.336,1.336,0,0,0,.825-.43,5.093,5.093,0,0,0,1.039-1.6,12.515,12.515,0,0,0,.838-2.934H7.781a12.4,12.4,0,0,0,.837,2.934,5.083,5.083,0,0,0,1.04,1.6,1.338,1.338,0,0,0,.824.427Zm3.783-4.963a10.963,10.963,0,0,1-1.714,4.7,7.981,7.981,0,0,0,5.331-4.7Zm-11.107,0h0a7.981,7.981,0,0,0,5.333,4.7,10.917,10.917,0,0,1-1.715-4.7H3.157ZM7.645,8.534a19.287,19.287,0,0,0-.1,1.984,18.557,18.557,0,0,0,.1,1.984h5.748a19.563,19.563,0,0,0,.1-1.984,18.557,18.557,0,0,0-.1-1.984H7.645Zm4.9-5.693a10.932,10.932,0,0,1,1.715,4.7h3.615A7.97,7.97,0,0,0,12.547,2.84Zm-4.056,0h0a7.981,7.981,0,0,0-5.333,4.7H6.776a10.92,10.92,0,0,1,1.715-4.7Z"
+                      transform="translate(503.137 248.137)" fill="#eef4fe" />
+                  </g>
+                </svg>
+              </a>
+              @if(company.cvrNumber) {
+              <div class="mt-2 flex flex-col items-center text-xs">
+                <div class="whitespace-nowrap font-semibold text-borderGray">
+                  {{ 'setting.account.cvr' | translate }}:
+                </div>
+                <div>{{ company.cvrNumber }}</div>
+              </div>
+              }
+              <div class="mt-2 flex flex-col items-center text-xs">
+                <div class="whitespace-nowrap font-semibold text-borderGray">
+                  {{ 'setting.account.stage' | translate }}:
+                </div>
+                <div>{{ company.investmentStage | investmentStage }}</div>
+              </div>
+              <div class="mt-2 flex flex-col items-center text-xs">
+                <div class="whitespace-nowrap font-semibold text-borderGray">
+                  {{ 'setting.account.preferredCases' | translate }}:
+                </div>
+                <div>{{ company.investmentPreference | investmentPreference }}</div>
+              </div>
+              <div class="my-2 flex flex-col items-center text-xs">
+                <div class="whitespace-nowrap font-semibold text-borderGray">
+                  {{ 'setting.account.investmentSize' | translate }}:
+                </div>
+                <div>{{ company.investmentSize | investmentSize }}</div>
+              </div>
+            </div>
+
+            <!-- RIGHT – NAME, CATEGORIES, CONTACT, INDUSTRIES, DESCRIPTION, ACTIONS -->
+            <div class="flex flex-1 flex-col">
+              <div
+                [ngClass]="isEcosystem || isEco || isCompanyDetail ? '' : 'md:max-w-[208px] lg:max-w-[231px] xl:max-w-[420px]'">
+                <div class="mt-2 text-lg text-primary">
+                  <!-- COMPANY NAME: Clickable only in Ecosystem -->
+                  <div class="font-bold">
+                    @if (isEco) {
+                    <app-button type="button" class="text-primary hover:underline focus:outline-none"
+                      (click)="onViewCompany()">
+                      {{ company.name }}
+                    </app-button>
+                    }@else if (!isCompanyDetail) {
+                    <app-button
+                      class="text-primary hover:underline focus:outline-none"
+                      (click)="navigateToCompanyDetail()"
+                    >
+                      {{ company.name }}
+                    </app-button>
+                    }@else {
+                    <span class="text-primary">{{ company.name }}</span>
+                    }
+                  </div>
+
+                  <!-- CATEGORIES -->
+                  <div class="text-sm text-borderGray">
+                    @if (!hasCategories) {
+                    <span>{{ 'setting.account.noCategory' | translate }}</span>
+                    } @else { @for (cat of visibleCategories; track $index) { @if (cat.title) {
+                    <ng-container>
+                      <span>{{ cat.title }}</span>
+                      @if (getNextVisibleIndex(visibleCategories, $index) < visibleCategories.length) { <span
+                        class="select-none">, </span>
+                        }
+                    </ng-container>
+                    } } @if (showCategoriesMore) {
+                    <span class="select-none">, </span>
+                    <app-button type="button" class="text-primary underline hover:text-primary/80 focus:outline-none"
+                      (click)="expandCategories()">
+                      +{{ categoriesMoreCount }} {{ 'setting.account.more' | translate }}
+                    </app-button>
+                    } }
+                  </div>
+                </div>
+
+                <!-- CONTACT INFO -->
+                <div class="mt-3 flex flex-col items-start">
+                  @if (company.email) {
+                  <div class="flex items-center gap-2">
+                    <svg class="text-primary" xmlns="http://www.w3.org/2000/svg" width="15.213" height="10.459"
+                      viewBox="0 0 15.213 10.459">
+                      <g transform="translate(0 0)">
+                        <path
+                          d="M14.262,80H.951A.951.951,0,0,0,0,80.951v.541l7.607,3.221,7.607-3.222v-.54A.951.951,0,0,0,14.262,80Z"
+                          transform="translate(0 -80)" fill="#204c93" />
+                      </g>
+                      <g transform="translate(0 2.524)">
+                        <path
+                          d="M7.792,168.1a.471.471,0,0,1-.371,0L0,164.96v6.984a.951.951,0,0,0,.951.951H14.262a.951.951,0,0,0,.951-.951V164.96Z"
+                          transform="translate(0 -164.96)" fill="#204c93" />
+                      </g>
+                    </svg>
+                    <span>{{ company.email }}</span>
+                  </div>
+                  } @if (company.phoneNumber) {
+                  <div class="mt-1 flex items-center gap-2">
+                    <svg class="text-primary" xmlns="http://www.w3.org/2000/svg" width="12.234" height="12.234"
+                      viewBox="0 0 12.234 12.234">
+                      <path
+                        d="M11.253,8.03a6.946,6.946,0,0,1-2.181-.347,1,1,0,0,0-.97.2L6.726,8.926A7.6,7.6,0,0,1,3.308,5.509l1.008-1.34a.989.989,0,0,0,.243-1A6.957,6.957,0,0,1,4.21.982.983.983,0,0,0,3.229,0H.0A.983.983,0,0,0,0,.982,11.265,11.265,0,0,0,11.253,12.234a.983.983,0,0,0,.982-.982V9.012A.983.983,0,0,0,11.253,8.03Z"
+                        fill="#204c93" />
+                    </svg>
+                    <span>{{ company.phoneNumber }}</span>
+                  </div>
+                  } @if (company.address) {
+                  <div class="mt-1 flex items-start gap-2">
+                    <svg class="text-primary" xmlns="http://www.w3.org/2000/svg" width="12.243" height="18.52"
+                      viewBox="0 0 12.243 18.52">
+                      <path
+                        d="M89.415,0a6.122,6.122,0,0,0-6.122,6.122c0,3.381,6.122,12.4,6.122,12.4s6.122-9.017,6.122-12.4A6.122,6.122,0,0,0,89.415,0Zm0,9.967A3.845,3.845,0,1,1,93.26,6.122A3.845,3.845,0,0,1,89.415,9.967Z"
+                        transform="translate(-83.293 0)" fill="#204c93" />
+                    </svg>
+                    <span class="max-w-80 leading-tight">
+                      {{ company.address + ',' }}<br />
+                      {{ company.city ? company.city + ',' : '' }}<br />
+                      {{ company.country }}
+                    </span>
+                  </div>
+                  }
+                </div>
+
+                <!-- INDUSTRIES & DESCRIPTION -->
+                <div class="my-2">
+                  <div>
+                    <strong class="pb-[2px] font-bold">{{ 'setting.account.industry' | translate }}:</strong>
+                  </div>
+
+                  @if (hasIndustries) {
+                  <div>
+                    @for (ind of visibleIndustries; track $index) { @if (ind.title) {
+                    <ng-container>
+                      <span>{{ ind.title }}</span>
+                      @if (getNextVisibleIndex(visibleIndustries, $index) < visibleIndustries.length) { <span
+                        class="select-none">, </span>
+                        }
+                    </ng-container>
+                    } } @if (showIndustriesMore) {
+                    <span class="select-none">, </span>
+                    <app-button type="button" class="text-primary underline hover:text-primary/80 focus:outline-none"
+                      (click)="expandIndustries()">
+                      +{{ industriesMoreCount }} {{ 'setting.account.more' | translate }}
+                    </app-button>
+                    }
+                  </div>
+                  } @else {
+                  <span class="text-sm text-borderGray">{{ 'setting.account.noIndustryAvailable' | translate }}</span>
+                  }
+
+                  <div class="mt-2">
+                    @if (!hasDescription) {
+                    <span class="text-sm text-borderGray">{{
+                      'setting.account.noDescriptionAvailable' | translate
+                      }}</span>
+                    } @else {
+                    <p class="leading-tight">
+                      {{ displayedDescription }}
+                      @if (shouldShowReadMore) {
+                      <app-button type="button"
+                        class="ml-1 text-sm text-primary underline hover:text-primary/80 focus:outline-none"
+                        (click)="expandDescription()">
+                        {{ 'setting.account.readMore' | translate }}
+                      </app-button>
+                      }
+                    </p>
+                    }
+                  </div>
+                </div>
+              </div>
+
+              <!-- ECOSYSTEM ACTION BUTTONS -->
+
+              <div class="mt-auto flex justify-end gap-2 pt-4">
+                @if (isEcosystem || isEco || isCompanyDetail) {
+                <!-- Show ONLY when Claim button is NOT available -->
+                @if (!showJoinClaimButtons && showJoinClaimButtons && !company.isAdmin && !( !company.isCompanyAlreadyClaimedByUser &&
+                company.isCompanyOpenToClaim )) { @if (isEco) {
+                <app-button [class]="
+                    'py-[5px] px-[13px] font-semibold text-sm rounded-[5px] leading-[17px] text-primary border border-primary hover:text-hoverBlue hover:border-hoverBlue'
+                  " (click)="onViewCompany()">
+                  {{ 'setting.account.viewMembers' | translate }}
+                </app-button>
+                } @else {
+                <app-button [class]="
+                    'py-[5px] px-[13px] font-semibold text-sm rounded-[5px] leading-[17px] text-primary border border-primary hover:text-hoverBlue hover:border-hoverBlue'
+                  " (click)="navigateToCompanyDetail()">
+                  {{ 'setting.account.viewMembers' | translate }}
+                </app-button>
+                } } @if(showJoinClaimButtons && !company.isAdmin) {
+                <!-- Claim, Join, Pending Approval Buttons -->
+                @if (!company.isCompanyAlreadyClaimedByUser && company.isCompanyOpenToClaim) {
+                <app-button [class]="
+                    'py-[5px] px-[13px] font-semibold text-sm rounded-[5px] leading-[17px] mt-auto self-start bg-primary text-white hover:bg-hoverBlue'
+                  " [isLoading]="isClaimLoading" (click)="onClaimCompany()">
+                  {{ 'ecosystem.claim' | translate }}
+                </app-button>
+                } @if (!company.isUserAssociated && !company.isCompanyOpenToClaim &&
+                !company.isCompanyAlreadyClaimedByUser && !company.isPendingJoinRequestByUser) {
+                <app-button [class]="
+                    'py-[5px] px-[13px] font-semibold text-sm rounded-[5px] leading-[17px] mt-auto self-start bg-primary text-white hover:bg-hoverBlue'
+                  " [isLoading]="isJoinLoading" (click)="onJoinCompany()">
+                  {{ 'ecosystem.join' | translate }}
+                </app-button>
+                } @if (company.isCompanyAlreadyClaimedByUser) {
+                <!-- <app-button
+          [class]="
+            'py-1.5 px-4 font-semibold text-sm rounded-md border border-disabledBackground text-borderGray bg-disabledBackground'
+          "
+          [disabled]="true"
+        >
+          {{ 'ecosystem.pendingApproval' | translate }}
+        </app-button> -->
+                } } } @if(!isPublicProfile) { @if (company.isPendingJoinRequestByUser &&
+                !company.isAssociated) {
+                <app-button [class]="
+                    'py-[5px] px-[13px] font-semibold text-sm rounded-[5px] leading-[17px] text-primary border border-primary hover:text-hoverBlue hover:border-hoverBlue'
+                  " [isLoading]="isJoinLoading" (click)="openCancelJoinRequestConfirmation($event)">
+                  {{ 'setting.account.cancelJoinRequest' | translate }}
+                </app-button>
+                } @if (company.isCompanyAlreadyClaimedByUser && !company.isAssociated) {
+                <app-button [class]="
+                    'py-[5px] px-[13px] font-semibold text-sm rounded-[5px] leading-[17px] text-primary border border-primary hover:text-hoverBlue hover:border-hoverBlue'
+                  " [isLoading]="isJoinLoading" (click)="openCancelClaimConfirmation($event)">
+                  {{ 'setting.account.cancelClaimRequest' | translate }}
+                </app-button>
+                } } 
+              </div>
+            </div>
+          </div>
+        </div>
+      </app-card>
+    </ng-container>
+  </div>
+</div>

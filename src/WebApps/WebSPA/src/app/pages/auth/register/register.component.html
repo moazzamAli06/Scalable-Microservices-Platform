@@ -12,24 +12,24 @@
       <a href="{{ 'auth.signup.description.buttonUrl' | translate }}" class="text-primary underline">{{
         'auth.signup.description.button' | translate
       }}</a> -->
-      {{ 'auth.signup.description.content' | translate : { plan: planToDisplay ? planToDisplay : ''} }}
+      <!-- {{ 'auth.signup.description.content' | translate : { plan: planToDisplay ? planToDisplay : ''} }}   -->
     </app-auth-page-title>
     }@else {
     <app-auth-page-title [title]="'interests.title' | translate">
       {{ 'interests.description' | translate }}
     </app-auth-page-title>
     } @if (!registrationCompleted) {
-    <div class="max-w-[500px]">
+    <div class="max-w-[500px] min-w-[500px]">
       @if (!isValidPlan) {
       <div
         role="alert"
-        class="mt-4 flex w-full transform items-center rounded-lg border-l-4 border-red-500 bg-red-100 p-2 text-red-900 transition duration-300 ease-in-out hover:scale-105 hover:bg-red-200 dark:border-red-700 dark:bg-red-900 dark:text-red-100 dark:hover:bg-red-800"
+        class="mt-4 flex w-full transform items-center rounded-lg border-l-4 border-red bg-red p-2 text-red transition duration-300 ease-in-out hover:scale-105 hover:bg-red dark:border-red dark:bg-red dark:text-red dark:hover:bg-red"
       >
         <svg
           stroke="currentColor"
           viewBox="0 0 24 24"
           fill="none"
-          class="mr-2 h-5 w-5 flex-shrink-0 text-red-600"
+          class="mr-2 h-5 w-5 flex-shrink-0 text-red"
           xmlns="http://www.w3.org/2000/svg"
         >
           <path
@@ -86,7 +86,7 @@
               </button>
             </div>
           </app-input>
-          <small class="mt-2 text-xs text-grayDark">{{ 'auth.signup.form.passwordHelp' | translate }}</small>
+          <!-- <small class="mt-2 text-xs text-red">{{ 'auth.signup.form.passwordHelp' | translate }}</small> -->
         </div>
         <div class="confirm-password-input">
           <app-input
@@ -119,7 +119,7 @@
               </button>
             </div>
           </app-input>
-          <div class="text-base text-red-800 dark:text-red-400">
+          <div class="text-base text-red dark:text-red">
             <small *ngIf="signupForm?.hasError('missmatch')">
               {{ 'formErrors.missmatch' | translate }}
             </small>
@@ -140,7 +140,7 @@
             [innerHTML]="'auth.signup.form.terms' | translate"
           ></label>
           <div
-            class="text-base text-red-800 dark:text-red-400"
+            class="text-base text-red dark:text-red"
             *ngIf="signupForm.get('terms')?.invalid && signupForm.get('terms')?.touched"
           >
             <small class="font-medium" *ngIf="signupForm.get('terms')?.errors?.['required']">{{
@@ -182,6 +182,7 @@
       <app-button
         [text]="'interests.form.submit' | translate"
         [disabled]="!selectedInterests.length"
+        [isLoading]="isLoading"
         [type]="'button'"
         (click)="onSubmitInterests()"
         [class]="'md:w-1/3 text-lg btn btn-primary font-semibold'"

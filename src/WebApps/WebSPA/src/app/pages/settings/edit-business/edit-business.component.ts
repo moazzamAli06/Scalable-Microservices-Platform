@@ -10,6 +10,7 @@ import { ConfirmDialogComponent } from '@lib/components/shared/confirm-dialog/co
 import { ImgCropperComponent } from '@lib/components/shared/image-cropper/image-cropper.component';
 import { InputComponent } from '@lib/components/shared/input/input.component';
 import { SearchBarComponent } from '@lib/components/shared/search-bar/search-bar.component';
+import { SkeletonLoaderComponent } from '@lib/components/shared/skeleton-loader/skeleton-loader.component';
 import { countries } from '@lib/constants';
 import { CanDeactivateGuard } from '@lib/guards';
 import { Category, Company, CompanyCategory, CompanyIndustry, Industry, Service } from '@lib/interfaces';
@@ -20,6 +21,7 @@ import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { DropdownModule } from 'primeng/dropdown';
 import { FloatLabelModule } from 'primeng/floatlabel';
 import { MultiSelectModule } from 'primeng/multiselect';
+import { InputSwitchModule } from 'primeng/inputswitch';
 import { catchError, debounceTime, distinctUntilChanged, forkJoin, of, Subject, switchMap, takeUntil } from 'rxjs';
 
 // URL Validator without modifying input field
@@ -54,18 +56,18 @@ export const formValidations = {
 
 // Enum values as objects for display
 const INVESTMENT_STAGES = [
-  { value: 1, label: 'Early Stage' },
-  { value: 2, label: 'Late Stage' },
-  { value: 3, label: 'Turnaround' }
+  { value: 1, label: 'profile.businessForm.earlyStage' },
+  { value: 2, label: 'profile.businessForm.lateStage' },
+  { value: 3, label: 'profile.businessForm.turnaround' }
 ];
 const INVESTMENT_SIZES = [
-  { value: 1, label: 'Up to 250k' },
-  { value: 2, label: 'Above 1M' },
-  { value: 3, label: 'Below 1M' }
+  { value: 1, label: 'profile.businessForm.upTo250k' },
+  { value: 2, label: 'profile.businessForm.upTo1M' },
+  { value: 3, label: 'profile.businessForm.above1M' }
 ];
 const INVESTMENT_PREFERENCES = [
-  { value: 1, label: 'Venture Capital Cases' },
-  { value: 2, label: 'Traditional Cases' }
+  { value: 1, label: 'profile.businessForm.ventureCapitalCases' },
+  { value: 2, label: 'profile.businessForm.traditionalCases' }
 ];
 
 @Component({
@@ -80,10 +82,12 @@ const INVESTMENT_PREFERENCES = [
     ButtonComponent,
     InputComponent,
     DropdownModule,
+    InputSwitchModule,
     ImgCropperComponent,
     FloatLabelModule,
     ConfirmDialogComponent,
     SearchBarComponent,
+    SkeletonLoaderComponent
   ],
   templateUrl: './edit-business.component.html',
 })
@@ -91,7 +95,7 @@ export class EditBusinessComponent implements OnInit, OnDestroy, CanDeactivateGu
   businessForm: FormGroup;
   companyId!: string;
   holdingCompanyId!: string;
-  submitBtnTxt: string = this.translate.instant('Save');
+  submitBtnTxt: string = this.translate.instant('profile.businessForm.save');
   cvr: string = '';
   isCvrTxtDisable: boolean = false;
   disabled: boolean = false;
@@ -100,6 +104,7 @@ export class EditBusinessComponent implements OnInit, OnDestroy, CanDeactivateGu
   search = '';
   isSubmitBtnVisible = true;
   isLoading = false;
+  isLoaded = false;
   file: File | null = null;
   isCvrInvalid = false;
   showServices = false;
@@ -130,6 +135,8 @@ export class EditBusinessComponent implements OnInit, OnDestroy, CanDeactivateGu
   isAssociated = false;
   isAdmin = false;
   isCompanyOpenToClaim = false;
+  // Indicates whether the loaded company already has a CVR number stored
+  hasExistingCvr = false;
 
   constructor(
     private route: ActivatedRoute,
@@ -143,9 +150,11 @@ export class EditBusinessComponent implements OnInit, OnDestroy, CanDeactivateGu
   ) {
     this.businessForm = this._fb.group({
       name: ['', [Validators.required, Validators.maxLength(200)]],
-      email: ['', [formValidations.strictEmailValidator]],
+      email: ['', [Validators.email, Validators.maxLength(100)]],
       phoneNumber: ['', [Validators.maxLength(13)]],
       cvrNumber: ['', [Validators.required, Validators.maxLength(8), Validators.minLength(8)]],
+      // Frontend flag: true = CVR-based onboarding, false = manual registration
+      isCvrBasedRegistration: [true],
       address: ['', [Validators.maxLength(200)]],
       zipcode: ['', [Validators.maxLength(10)]],
       city: ['', [Validators.maxLength(20)]],
@@ -162,9 +171,28 @@ export class EditBusinessComponent implements OnInit, OnDestroy, CanDeactivateGu
   }
 
   ngOnInit(): void {
+    this.isLoaded = false;
+    this.updateInvestmentOptionLabels();
+    this.translate.onLangChange
+      .pipe(takeUntil(this.destroy$))
+      .subscribe(() => this.updateInvestmentOptionLabels());
     this.initializeComponent();
     this.setupSearchPipeline();
     this.setupFormChangeTracking();
+
+    // Toggle CVR validators based on flag
+    this.businessForm.get('isCvrBasedRegistration')?.valueChanges
+      .pipe(takeUntil(this.destroy$))
+      .subscribe((useCvr: boolean) => {
+        const cvrControl = this.businessForm.get('cvrNumber');
+        if (!cvrControl) return;
+        if (useCvr) {
+          cvrControl.setValidators([Validators.required, Validators.maxLength(8), Validators.minLength(8)]);
+        } else {
+          cvrControl.clearValidators();
+        }
+        cvrControl.updateValueAndValidity({ emitEvent: false });
+      });
   }
 
   getUser(): void {
@@ -181,6 +209,7 @@ export class EditBusinessComponent implements OnInit, OnDestroy, CanDeactivateGu
   }
 
   getIndustriesCategoriesAndCompany(): void {
+    this.isLoaded = false;
     forkJoin({
       industries: this._companyService.getIndustries(),
       categories: this._categoryService.getCategories()
@@ -199,38 +228,62 @@ export class EditBusinessComponent implements OnInit, OnDestroy, CanDeactivateGu
             : of(null);
         })
       )
-      .subscribe(response => {
-        if (response && response.data) {
-          const patchData: any = {
-            name: response.data.name && response.data.name.trim() ? response.data.name : this.businessForm.get('name')?.value,
-            email: response.data.email || '',
-            phoneNumber: response.data.phoneNumber || '',
-            cvrNumber: response.data.cvrNumber || this.businessForm.get('cvrNumber')?.value,
-            address: response.data.address || '',
-            zipcode: response.data.zipcode || '',
-            city: response.data.city || '',
-            country: countries.find(x => x.code === response.data.country) ?? null,
-            websiteUrl: response.data.websiteUrl || '',
-            description: response.data.description || '',
-            investmentStage: response.data.investmentStage || '',
-            investmentSize: response.data.investmentSize || '',
-            investmentPreference: response.data.investmentPreference || '',
-            industry: response.data.companyIndustries ? response.data.companyIndustries.map((ci: CompanyIndustry) => this.industries.find(i => i.id === ci.industryId)) : [],
-            category: response.data.companyCategories ? response.data.companyCategories.map((cc: CompanyCategory) => this.categories.find(c => c.id === cc.categoryId)) : [],
-          };
-          this.businessForm.patchValue(patchData, { emitEvent: false });
-          if (response.data.companyIndustries) this.setSelectedCompanyIndustries(response.data.companyIndustries);
-          if (response.data.companyCategories) this.setSelectedCompanyCategories(response.data.companyCategories);
-          this.companyProfileImage = response.data.imageUrl;
-          this.cvr = response.data.cvrNumber || this.cvr;
+      .subscribe({
+        next: response => {
+          if (response && response.data) {
+            const patchData: any = {
+              name: response.data.name && response.data.name.trim() ? response.data.name : this.businessForm.get('name')?.value,
+              email: response.data.email || '',
+              phoneNumber: response.data.phoneNumber || '',
+              cvrNumber: response.data.cvrNumber || this.businessForm.get('cvrNumber')?.value,
+              address: response.data.address || '',
+              zipcode: response.data.zipcode || '',
+              city: response.data.city || '',
+              country: countries.find(x => x.code === response.data.country) ?? null,
+              websiteUrl: response.data.websiteUrl || '',
+              description: response.data.description || '',
+              isCvrBasedRegistration: response.data.isCvrBasedRegistration ?? true,
+              investmentStage: response.data.investmentStage || '',
+              investmentSize: response.data.investmentSize || '',
+              investmentPreference: response.data.investmentPreference || '',
+              industry: response.data.companyIndustries ? response.data.companyIndustries.map((ci: CompanyIndustry) => this.industries.find(i => i.id === ci.industryId)) : [],
+              category: response.data.companyCategories ? response.data.companyCategories.map((cc: CompanyCategory) => this.categories.find(c => c.id === cc.categoryId)) : [],
+            };
+            this.businessForm.patchValue(patchData, { emitEvent: false });
+            // Determine CVR behavior on edit:
+            // If a CVR number already exists, lock the flag and CVR field.
+            // If no CVR is present, allow user to toggle flag and add CVR.
+            this.hasExistingCvr = !!(response.data.cvrNumber && response.data.cvrNumber.trim().length > 0);
+            const cvrControl = this.businessForm.get('cvrNumber');
+            const cvrFlagControl = this.businessForm.get('isCvrBasedRegistration');
+            if (this.hasExistingCvr) {
+              cvrControl?.disable({ emitEvent: false });
+              cvrFlagControl?.setValue(true, { emitEvent: false });
+              cvrFlagControl?.disable({ emitEvent: false });
+            } else {
+              cvrControl?.enable({ emitEvent: false });
+              cvrFlagControl?.enable({ emitEvent: false });
+            }
+            if (response.data.companyIndustries) this.setSelectedCompanyIndustries(response.data.companyIndustries);
+            if (response.data.companyCategories) this.setSelectedCompanyCategories(response.data.companyCategories);
+            this.companyProfileImage = response.data.imageUrl;
+            this.cvr = response.data.cvrNumber || this.cvr;
 
-          // Update company status properties for template binding
-          this.isCompanyAlreadyExist = response.data.isCompanyAlreadyExist || false;
-          this.isCompanyAlreadyClaimedByUser = response.data.isCompanyAlreadyClaimedByUser || false;
-          this.isAssociated = response.data.isAssociated || false;
-          this.isAdmin = response.data.isAdmin || false;
-          this.isCompanyOpenToClaim = response.data.isCompanyOpenToClaim || false;
-          this.updateSubmitButtonText(response.data);
+            // Update company status properties for template binding
+            this.isCompanyAlreadyExist = response.data.isCompanyAlreadyExist || false;
+            this.isCompanyAlreadyClaimedByUser = response.data.isCompanyAlreadyClaimedByUser || false;
+            this.isAssociated = response.data.isAssociated || false;
+            this.isAdmin = response.data.isAdmin || false;
+            this.isCompanyOpenToClaim = response.data.isCompanyOpenToClaim || false;
+            this.updateSubmitButtonText(response.data);
+          }
+        },
+        error: err => {
+          console.error('Error fetching industries/categories/company:', err);
+          this.isLoaded = true;
+        },
+        complete: () => {
+          this.isLoaded = true;
         }
       });
   }
@@ -268,7 +321,7 @@ export class EditBusinessComponent implements OnInit, OnDestroy, CanDeactivateGu
       if (response.success) {
         if (response?.data?.companyIndustries) this.setSelectedCompanyIndustries(response?.data?.companyIndustries);
         if (response?.data?.companyCategories) this.setSelectedCompanyCategories(response?.data?.companyCategories);
-        this._errorHandler.showMessage({ severity: 'success', summary: '', detail: response.message });
+        this._errorHandler.showMessage({ severity: 'success', summary: '', detail: this.translate.instant('common.genericSuccess') });
         this.isFormDirty = false; // Reset form dirty state after successful save
         if (this.tempCompanyImage) {
           this.uploadImage(this.tempCompanyImage);
@@ -278,7 +331,7 @@ export class EditBusinessComponent implements OnInit, OnDestroy, CanDeactivateGu
         this.isLoading = false;
       } else {
         this.isLoading = false;
-        this._errorHandler.showMessage({ severity: 'error', summary: '', detail: response.message });
+        this._errorHandler.showMessage({ severity: 'error', summary: '', detail: this.translate.instant('common.genericError') });
       }
     };
 
@@ -297,7 +350,7 @@ export class EditBusinessComponent implements OnInit, OnDestroy, CanDeactivateGu
             successHandler(response);
           } else {
             this.isLoading = false;
-            this._errorHandler.showMessage({ severity: 'error', summary: '', detail: response.message });
+            this._errorHandler.showMessage({ severity: 'error', summary: '', detail: this.translate.instant('common.genericError') });
           }
         });
     }
@@ -441,12 +494,12 @@ export class EditBusinessComponent implements OnInit, OnDestroy, CanDeactivateGu
         .subscribe(response => {
           if (response.success) {
             this.companyProfileImage = response.data;
-            this._errorHandler.showMessage({ severity: 'success', summary: '', detail: response.message });
+            this._errorHandler.showMessage({ severity: 'success', summary: '', detail: this.translate.instant('common.imageUploadSuccess') });
             this.tempCompanyImage = null;
             this.isFormDirty = false; // Reset form dirty state after successful image upload
             this.router.navigate(['/settings/account']);
           } else {
-            this._errorHandler.showMessage({ severity: 'error', summary: '', detail: response.message });
+            this._errorHandler.showMessage({ severity: 'error', summary: '', detail: this.translate.instant('common.imageUploadError') });
           }
         });
     }
@@ -460,9 +513,9 @@ export class EditBusinessComponent implements OnInit, OnDestroy, CanDeactivateGu
         .subscribe(response => {
           if (response.success) {
             this.companyProfileImage = null;
-            this._errorHandler.showMessage({ severity: 'success', summary: '', detail: response.message });
+            this._errorHandler.showMessage({ severity: 'success', summary: '', detail: this.translate.instant('common.imageRemoveSuccess') });
           } else {
-            this._errorHandler.showMessage({ severity: 'error', summary: '', detail: response.message });
+            this._errorHandler.showMessage({ severity: 'error', summary: '', detail: this.translate.instant('common.imageRemoveError') });
           }
         });
     } else {
@@ -494,7 +547,6 @@ export class EditBusinessComponent implements OnInit, OnDestroy, CanDeactivateGu
     this.companyId = this.route.snapshot.paramMap.get('id') ?? '';
     if (this.companyId) {
       this.businessForm.get('name')?.disable({ emitEvent: false });
-      this.businessForm.get('cvrNumber')?.disable({ emitEvent: false });
     }
     this.getUser();
     this.getIndustriesCategoriesAndCompany();
@@ -528,10 +580,26 @@ export class EditBusinessComponent implements OnInit, OnDestroy, CanDeactivateGu
         },
         complete: () => {
           this.isLoading = false;
+          this.isLoaded = true;
         }
       });
   }
 
+  private updateInvestmentOptionLabels(): void {
+    this.investmentStages = INVESTMENT_STAGES.map(option => ({
+      ...option,
+      label: this.translate.instant(option.label)
+    }));
+    this.investmentSizes = INVESTMENT_SIZES.map(option => ({
+      ...option,
+      label: this.translate.instant(option.label)
+    }));
+    this.investmentPreferences = INVESTMENT_PREFERENCES.map(option => ({
+      ...option,
+      label: this.translate.instant(option.label)
+    }));
+  }
+  
   private handleSearchResponse(response: ApiResponse<Company> | null): void {
     this.isLoading = false;
     const cvrValue = this.businessForm.get('cvrNumber')?.value;
@@ -561,7 +629,7 @@ export class EditBusinessComponent implements OnInit, OnDestroy, CanDeactivateGu
       this.showServices = false;
       this.companyProfileImage = null;
       this.base64Image = null;
-      this.submitBtnTxt = this.translate.instant('Save');
+      this.submitBtnTxt = this.translate.instant('profile.businessForm.save');
       this.isCvrTxtDisable = false;
       return;
     }
@@ -598,7 +666,7 @@ export class EditBusinessComponent implements OnInit, OnDestroy, CanDeactivateGu
       category: data.companyCategories ? data.companyCategories.map((cc: CompanyCategory) => this.categories.find(c => c.id === cc.categoryId)) : [],
     };
     this.businessForm.patchValue(patchData, { emitEvent: false });
-    if (data?.id) this.companyId = data?.id;
+    //if (data?.id) this.companyId = data?.id;
     if (data?.companyIndustries) this.setSelectedCompanyIndustries(data?.companyIndustries);
     if (data?.companyCategories) this.setSelectedCompanyCategories(data?.companyCategories);
     this.companyProfileImage = data.imageUrl ?? '';
@@ -638,7 +706,7 @@ export class EditBusinessComponent implements OnInit, OnDestroy, CanDeactivateGu
       (!isCompanyAlreadyExist && !isCompanyAlreadyClaimedByUser) ||
       (isCompanyAlreadyExist && isAdmin)
     ) {
-      this.submitBtnTxt = this.translate.instant('Save');
+      this.submitBtnTxt = this.translate.instant('profile.businessForm.save');
       this.isCvrTxtDisable = true;
       this.businessForm.get('cvrNumber')?.disable({ emitEvent: false });
       return;
@@ -649,7 +717,7 @@ export class EditBusinessComponent implements OnInit, OnDestroy, CanDeactivateGu
       !isCompanyAlreadyClaimedByUser &&
       isCompanyOpenToClaim
     ) {
-      this.submitBtnTxt = this.translate.instant('Claim');
+      this.submitBtnTxt = this.translate.instant('profile.businessForm.claim');
       this.businessForm.disable();
       this.disabled = true;
       return;
@@ -663,7 +731,7 @@ export class EditBusinessComponent implements OnInit, OnDestroy, CanDeactivateGu
       !isAdmin &&
       !isCompanyOpenToClaim
     ) {
-      this.submitBtnTxt = this.translate.instant('Join');
+      this.submitBtnTxt = this.translate.instant('profile.businessForm.join');
       this.businessForm.disable();
       this.disabled = true;
       return;
@@ -678,12 +746,11 @@ export class EditBusinessComponent implements OnInit, OnDestroy, CanDeactivateGu
   }
   private handleSearchError(err: any): void {
     this.isLoading = false;
-    const errorMessage = err?.message || 'An error occurred while fetching company data';
-    this._errorHandler.showMessage({
-      severity: 'error',
-      summary: 'Error',
-      detail: err.error,
-    });
+    // this._errorHandler.showMessage({
+    //   severity: 'error',
+    //   summary: 'Error',
+    //   detail: this.translate.instant('common.searchError'),
+    // });
   }
 
   private setupFormChangeTracking(): void {

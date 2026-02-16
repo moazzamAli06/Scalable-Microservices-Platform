@@ -1,8 +1,6 @@
-﻿using Amazon.Runtime.Internal.Util;
 using AutoMapper;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
-using Polly.Caching;
 using Promentum.Shared.Common.Exceptions;
 using System;
 using System.Collections.Generic;
@@ -13,6 +11,8 @@ using UserManagement.Application.Common;
 using UserManagement.Application.Common.Contracts;
 using UserManagement.Application.Common.Models.AssociatedUser;
 using UserManagement.Domain.Entities;
+using UserManagement.Infrastructure.IntegrationEvents;
+using UserManagement.Infrastructure.IntegrationEvents.Events;
 using UserManagement.Persistence;
 
 namespace UserManagement.Infrastructure.Services
@@ -22,12 +22,18 @@ namespace UserManagement.Infrastructure.Services
 		private readonly UserManagementDbContext _context;
 		private readonly IMapper _mapper;
 		private readonly ILogger<CompanyJoinRequestService> _logger;
+        private readonly IUserManagementIntegrationEventService _userManagementIntegrationEventService;
 
-		public CompanyJoinRequestService(UserManagementDbContext context, IMapper mapper, ILogger<CompanyJoinRequestService> logger)
+		public CompanyJoinRequestService(
+            UserManagementDbContext context,
+            IMapper mapper,
+            ILogger<CompanyJoinRequestService> logger,
+            IUserManagementIntegrationEventService userManagementIntegrationEventService)
 		{
 			_context = context;
 			_mapper = mapper;
 			_logger = logger;
+            _userManagementIntegrationEventService = userManagementIntegrationEventService;
 		}
 
 		public async Task<PagedResponse<CompanyJoinRequest>> GetJoinRequestsAsync(int pageNumber, int pageSize)
@@ -84,6 +90,23 @@ namespace UserManagement.Infrastructure.Services
                         Status = JoinRequestStatus.Pending,
                         CreatedOn = DateTime.UtcNow
                     });
+
+                    var company = await _context.Companies.AsNoTracking().FirstOrDefaultAsync(c => c.Id == companyId);
+                    var requestUser = await _context.Users.AsNoTracking().FirstOrDefaultAsync(u => u.Id == requestUserId);
+					var approvers = await _context.AssociatedUsers.AsNoTracking().Where(x => x.CompanyId == companyId && x.AssociatedUserType == AssociatedUserType.Admin && !x.IsDeleted)
+						.Join(_context.Users, au => au.UserId, u => u.Id, (au, u) => u)
+						.Select(u => new { Id = u.Id, ApproverName = u.Name }).ToListAsync();
+
+                    var @event = new CompanyJoinRequestCreatedIntegrationEvent(
+                        companyId.ToString(),
+                        company?.Name ?? string.Empty,
+                        requestUserId.ToString(),
+                        requestUser?.Name ?? string.Empty,
+						approvers.Select(a => new ApproverDto(a.Id.ToString(), a.ApproverName))
+                        );
+
+                    await _userManagementIntegrationEventService.SaveEventAndIdentityContextChangesAsync(@event);
+                    await _userManagementIntegrationEventService.PublishThroughEventBusAsync(@event);
                 }
                 await _context.SaveChangesAsync();
 
@@ -116,7 +139,7 @@ namespace UserManagement.Infrastructure.Services
 				.ToListAsync();
 		}
 
-		public async Task<ApiResponse<bool>> UpdateJoinStatusAsync(Guid companyId, Guid requestUserId, JoinRequestStatus status)
+		public async Task<ApiResponse<bool>> UpdateJoinStatusAsync(Guid companyId, Guid requestUserId, JoinRequestStatus status, Guid actionedByUserId)
 		{
 			_logger.LogInformation("Admin updating Join status for CompanyId: {CompanyId}, UserId: {UserId} to {Status}", companyId, requestUserId, status);
 			try
@@ -127,30 +150,52 @@ namespace UserManagement.Infrastructure.Services
 				if (targetRequest == null)
 					return new ApiResponse<bool>(false, "Join request not found.",false);
 
-				if (status == JoinRequestStatus.Accepted)
+                if (status == JoinRequestStatus.Accepted)
 				{
-					// Approve the selected request
 					targetRequest.Status = JoinRequestStatus.Accepted;
 
-                    // Create associated user record
 					var associatedUser = new AssociatedUser
 					{
 						UserId = requestUserId,
 						CompanyId = companyId,
 						AssociatedUserType = AssociatedUserType.Member,
-						CreatedBy = requestUserId,
+						CreatedBy = actionedByUserId,
 						CreatedOn = DateTimeOffset.UtcNow
 					};
 					_context.AssociatedUsers.Add(associatedUser);
 
-				}
-				else
-				{
-                    _context.CompanyJoinRequests.Remove(targetRequest);
+                    var company = await _context.Companies.AsNoTracking().FirstOrDefaultAsync(c => c.Id == companyId);
+                    var requestUser = await _context.Users.AsNoTracking().FirstOrDefaultAsync(u => u.Id == requestUserId);
+                    var approver = await _context.Users.AsNoTracking().FirstOrDefaultAsync(u => u.Id == actionedByUserId);
 
+                    var @event = new CompanyJoinRequestAcceptedIntegrationEvent(
+                        companyId.ToString(),
+                        company?.Name ?? string.Empty,
+                        requestUserId.ToString(),
+                        requestUser?.Name ?? string.Empty,
+                        actionedByUserId.ToString(),
+                        approver?.Name ?? string.Empty);
+
+                    await _userManagementIntegrationEventService.SaveEventAndIdentityContextChangesAsync(@event);
+                    await _userManagementIntegrationEventService.PublishThroughEventBusAsync(@event);
+                }
+				else if (status == JoinRequestStatus.Rejected)
+				{
+                    var company = await _context.Companies.AsNoTracking().FirstOrDefaultAsync(c => c.Id == companyId);
+                    var rejectedByUser = await _context.Users.AsNoTracking().FirstOrDefaultAsync(u => u.Id == actionedByUserId);
+                    var companyJoinRejectedEvent = new CompanyJoinRequestRejectedIntegrationEvent(
+                        companyId.ToString(),
+                        company?.Name ?? string.Empty,
+                        requestUserId.ToString(),
+                        actionedByUserId.ToString(),
+                        rejectedByUser?.Name ?? string.Empty);
+                    await _userManagementIntegrationEventService.SaveEventAndIdentityContextChangesAsync(companyJoinRejectedEvent);
+                    await _userManagementIntegrationEventService.PublishThroughEventBusAsync(companyJoinRejectedEvent);
+
+                    _context.CompanyJoinRequests.Remove(targetRequest);
+                    await _context.SaveChangesAsync();
                 }
 
-				await _context.SaveChangesAsync();
 				return new ApiResponse<bool>(true, $"Join status updated to {status}.",true);
 			}
 			catch (Exception ex)

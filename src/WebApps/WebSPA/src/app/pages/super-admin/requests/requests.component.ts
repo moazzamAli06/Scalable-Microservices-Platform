@@ -1,21 +1,20 @@
 import { CommonModule } from '@angular/common';
-import { Component, ViewChild, ElementRef, OnInit, AfterViewInit } from '@angular/core';
+import { AfterViewInit, Component, ElementRef, OnInit, ViewChild } from '@angular/core';
+import { ButtonComponent } from '@lib/components/shared/button/button.component';
 import { ClaimRequestDialogComponent } from '@lib/components/shared/claim-request-dialog/claim-request-dialog.component';
+import { SkeletonLoaderComponent } from '@lib/components/shared/skeleton-loader/skeleton-loader.component';
+import { ClaimData, claimStatus, Company, UserProfile } from '@lib/interfaces';
 import { ClaimService, ErrorHandlerService } from '@lib/services';
 import { common } from '@lib/utils';
-import { TranslateModule } from '@ngx-translate/core';
-import { ButtonComponent } from '@lib/components/shared/button/button.component';
-import { SkeletonLoaderComponent } from '@lib/components/shared/skeleton-loader/skeleton-loader.component';
-import { Observable } from 'rxjs';
+import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import moment from 'moment';
-import { ClaimRequestResponse, claimStatus, ClaimData, UserProfile, Company } from '@lib/interfaces';
 
 interface Notification {
   userInfo: UserProfile;
   companyInfo: Company;
   createdOn: string;
   status?: claimStatus;
-  actionText: string | 'wants to claim the company';
+  actionText: string | 'superAdmin.requests.wantsToClaimCompany';
   type?:string | 'advisor' | 'ecosystem'; // Added to distinguish notification types
 }
 
@@ -44,7 +43,7 @@ export class RequestsComponent implements OnInit, AfterViewInit {
   advisorNotifications: Notification[] = [];
   ecosystemNotifications: Notification[] = [];
 
-  constructor(private _claimService: ClaimService,private _errorHandler: ErrorHandlerService) {}
+  constructor(private _claimService: ClaimService,private _errorHandler: ErrorHandlerService, private translate: TranslateService) {}
 
   ngOnInit() {
     this.getPendingClaims(); // Fetch claims on initialization
@@ -63,7 +62,7 @@ export class RequestsComponent implements OnInit, AfterViewInit {
             companyInfo: claim.companyInfo,
             status: claim.status,
             createdOn: claim.createdOn,
-            actionText: 'wants to claim the company',
+            actionText: this.translate.instant('superAdmin.requests.wantsToClaimCompany'),
             type: 'ecosystem', // Mark as ecosystem notification
           }));
           this.ecosystemNotifications.push(...notifications);
@@ -207,17 +206,17 @@ export class RequestsComponent implements OnInit, AfterViewInit {
                   n.companyInfo.id === this.selectedNotification!.companyInfo.id
                 )
             );
-            this._errorHandler.showMessage({ severity: 'success', summary: '', detail: response.message });
+            this._errorHandler.showMessage({ severity: 'success', summary: '', detail: this.translate.instant('common.approveClaimSuccess') });
             } else {
-              this._errorHandler.showMessage({ severity: 'Failed to approve claim:', summary: '', detail: response.message });
+              this._errorHandler.showMessage({ severity: 'Failed to approve claim:', summary: '', detail: this.translate.instant('common.approveClaimError') });
             }
           },
           error: (error) => {
-            this._errorHandler.showMessage({ severity: 'Error approving claim:', summary: '', detail: error.message });
+            this._errorHandler.showMessage({ severity: 'Error approving claim:', summary: '', detail: this.translate.instant('common.ErrorWhileApprovingClaim') });
           },
         });
     } else {
-       this._errorHandler.showMessage({ severity: 'Missing companyId, userId, or notification', summary: '', detail: '' });
+       this._errorHandler.showMessage({ severity: 'Missing companyId, userId, or notification', summary: '', detail: this.translate.instant('common.missingDataError') });
     }
   }
 
@@ -262,7 +261,7 @@ export class RequestsComponent implements OnInit, AfterViewInit {
                   n.companyInfo.id === this.selectedNotification!.companyInfo.id
                 )
             );
-            this._errorHandler.showMessage({ severity: 'success', summary: '', detail: response.message });
+            this._errorHandler.showMessage({ severity: 'success', summary: '', detail: this.translate.instant('common.rejectClaimSuccess') });
             } else {
               console.error('Failed to reject claim:', response.message);
             }

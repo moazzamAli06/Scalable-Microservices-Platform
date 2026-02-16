@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations.Schema;
 using System.Linq;
@@ -16,6 +16,7 @@ namespace Notification.Domain.Entities
         public string Details { get; set; }
         public bool IsRead { get; set; }
         public NotificationType Type { get; set; }
+        public Guid? RelatedEntityId { get; set; }
         [ForeignKey(nameof(SenderId))]
         public virtual User SenderUser { get; set; }
 
@@ -29,10 +30,15 @@ namespace Notification.Domain.Entities
         WelcomeGreetings,
         InviteToConnect,
         InviteAccepted,
+        InviteRejected,
         MessageReceived,
         AdvisorAssigned,
         AdvisorRevoked,
         ResourceRecommendation,
-        Recommendation
+        Recommendation,
+        CompanyJoinRequested,
+        CompanyJoinAccepted,
+        CompanyJoinRequestRejected,
+        CompanyClaimAccepted
     }
 }

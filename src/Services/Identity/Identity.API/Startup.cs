@@ -13,6 +13,7 @@ using Microsoft.AspNetCore.CookiePolicy;
 using Microsoft.AspNetCore.Diagnostics.HealthChecks;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.OpenApi.Models;
+using Prometheus;
 using Promentum.Shared.Extensions;
 
 namespace Identity.API
@@ -121,6 +122,9 @@ namespace Identity.API
             //app.UseCors(PolicyNames.AllowAll);
             app.UseCors("AllowSpecificOrigins");
 
+            // Prometheus HTTP metrics
+            app.UseHttpMetrics();
+
             // Using Authentication and Authorization
             app.UseAuthentication();
             app.UseAuthorization();
@@ -136,6 +140,8 @@ namespace Identity.API
                     Predicate = _ => true,
                     ResponseWriter = UIResponseWriter.WriteHealthCheckUIResponse
                 });
+                // Prometheus metrics endpoint
+                endpoints.MapMetrics("/metrics");
                 //endpoints.MapGrpcService<UserService>();
                 endpoints.MapDefaultControllerRoute();
             });
@@ -147,6 +153,7 @@ namespace Identity.API
             var eventBus = app.ApplicationServices.GetRequiredService<IEventBus>();
 
             eventBus.Subscribe<UpdateUserNameIntegrationEvent, UpdateUserNameIntegrationEventHandler>();
+            eventBus.Subscribe<UserDeletedIntegrationEvent, UserDeletedIntegrationEventHandler>();
         }
     }
 }

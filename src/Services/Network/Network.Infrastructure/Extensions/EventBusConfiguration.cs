@@ -33,6 +33,7 @@ namespace Network.Infrastructure.Extensions
 
             services.AddSingleton<IEventBusSubscriptionsManager, InMemoryEventBusSubscriptionsManager>();
             services.AddTransient<IdentityUserOnboardedIntegrationEventHandler>();
+            services.AddTransient<UserDeletedIntegrationEventHandler>();
             //services.AddTransient<OrderStatusChangedToAwaitingValidationIntegrationEventHandler>();
             //services.AddTransient<OrderStatusChangedToPaidIntegrationEventHandler>();
 

@@ -26,6 +26,9 @@ export class ForgotPasswordComponent implements OnInit {
   isPasswordChanged = false;
   hidePassword = true;
   hideConfirmPassword = true;
+  isLoading = false;
+  isResending = false;
+  isResetting = false;
   constructor(private _fb: FormBuilder, private route: ActivatedRoute, private authService: AuthService) {
     this.forgotForm = this._fb.group({
       email: ['', [Validators.required, Validators.email]],
@@ -43,7 +46,7 @@ export class ForgotPasswordComponent implements OnInit {
     this.route.queryParams.subscribe(params => {
       this.resetPasswordToken = params['userCode'];
       this.userEmail = params['userEmail'];
-      console.log('Reset Password Token:', this.resetPasswordToken, this.userEmail);
+      //console.log('Reset Password Token:', this.resetPasswordToken, this.userEmail);
     });
   }
 
@@ -52,18 +55,32 @@ export class ForgotPasswordComponent implements OnInit {
       this.forgotForm.markAllAsTouched();
       return;
     }
-    this.authService.forgotPassword(this.forgotForm.value).subscribe(response => {
-      if (response.succeeded) {
-        this.isMailSent = true;
+    this.isLoading = true;
+    this.authService.forgotPassword(this.forgotForm.value).subscribe({
+      next: response => {
+        if (response.succeeded) {
+          this.isMailSent = true;
+        }
+        this.isLoading = false;
+      },
+      error: () => {
+        this.isLoading = false;
       }
     });
-    console.log('Form Submitted', this.forgotForm.value);
+    //console.log('Form Submitted', this.forgotForm.value);
   }
 
   resendForgotPasswordEmail(): void {
-    this.authService.forgotPassword(this.forgotForm.value).subscribe(response => {
-      if (response.succeeded) {
-        this.isMailSent = true;
+    this.isResending = true;
+    this.authService.forgotPassword(this.forgotForm.value).subscribe({
+      next: response => {
+        if (response.succeeded) {
+          this.isMailSent = true;
+        }
+        this.isResending = false;
+      },
+      error: () => {
+        this.isResending = false;
       }
     });
   }
@@ -73,17 +90,24 @@ export class ForgotPasswordComponent implements OnInit {
       this.resetPasswordForm.markAllAsTouched();
       return;
     }
+    this.isResetting = true;
     const resetPasswordModel: ResetPassword = {
       code: this.resetPasswordToken,
       email: this.userEmail,
       newPassword: this.resetPasswordForm.get('password')?.value ?? '',
     };
-    this.authService.resetPassword(resetPasswordModel).subscribe(response => {
-      if (response.succeeded) {
-        this.isMailSent = false;
-        this.resetPasswordToken = '';
-        this.isPasswordChanged = true;
-        console.log('Reset Password Form Submitted', this.resetPasswordForm.value);
+    this.authService.resetPassword(resetPasswordModel).subscribe({
+      next: response => {
+        if (response.succeeded) {
+          this.isMailSent = false;
+          this.resetPasswordToken = '';
+          this.isPasswordChanged = true;
+          //console.log('Reset Password Form Submitted', this.resetPasswordForm.value);
+        }
+        this.isResetting = false;
+      },
+      error: () => {
+        this.isResetting = false;
       }
     });
     this.isMailSent = false;

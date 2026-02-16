@@ -1,4 +1,4 @@
-﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.IdentityModel.Tokens;
@@ -168,6 +168,40 @@ namespace UserManagement.API.Controllers
             }
         }
 
+        // ──────────────────────────────────────────────────────────────
+        // 2. NEW: Batch get companies by IDs (THE MOST IMPORTANT ONE)
+        // ──────────────────────────────────────────────────────────────
+        [HttpGet("batch")]
+        public async Task<ActionResult> GetCompaniesBatch(
+            [FromQuery] Guid[] ids,
+            CancellationToken ct = default)
+        {
+            if (ids == null || ids.Length == 0 || ids.Length > 500)
+                return BadRequest("Provide 1–500 company IDs");
+
+            var distinctIds = ids.Distinct().ToArray();
+            var userIdClaim = User.Claims.FirstOrDefault(x => x.Type == ClaimTypes.NameIdentifier);
+            if (userIdClaim == null || !Guid.TryParse(userIdClaim.Value, out var userId))
+            {
+                _logger.LogWarning("API call: GetCompany failed - User ID not found in claims");
+                return Unauthorized("User ID not found");
+            }
+
+            if (userId == Guid.Empty)
+                return Unauthorized("Invalid user authentication");
+
+            _logger.LogInformation("GetCompaniesBatch called with {Count} IDs by UserId: {UserId}", distinctIds.Length, userId);
+
+            var results = await _companyService.GetCompaniesByIdsBatchAsync(distinctIds, userId, ct);
+
+            // Convert to string-keyed dictionary as expected by frontend
+            var response = results.ToDictionary(
+                kvp => kvp.Key.ToString(),
+                kvp => kvp.Value
+            );
+
+            return Ok(response);
+        }
         //[HttpGet("{id:guid}/userId/{userId:guid}")]
         //public async Task<IActionResult> GetCompany(Guid id, Guid userId)
         //{
@@ -227,29 +261,60 @@ namespace UserManagement.API.Controllers
                     return BadRequest("OwnerId is required for non-super admin users");
                 }
 
-                
-
-                // 3. Validate CVR number
-                var cvrCompany = await _cvrService.GetCompanyByCvrAsync(model.CvrNumber);
-                if (cvrCompany == null)
+                // Branch based on frontend flag: CVR-based vs manual registration
+                if (model.IsCvrBasedRegistration)
                 {
-                    _logger.LogWarning("Invalid or unreachable CVR number: {CvrNumber}", model.CvrNumber);
-                    return BadRequest("Invalid or unreachable CVR number");
+                    // CASE 1: CVR-based onboarding (existing behavior)
+                    if (string.IsNullOrWhiteSpace(model.CvrNumber))
+                    {
+                        _logger.LogWarning("CreateCompany: CVR number required when IsCvrBasedRegistration is true.");
+                        return BadRequest("CVR number is required.");
+                    }
+
+                    // 3. Validate CVR number
+                    var cvrCompany = await _cvrService.GetCompanyByCvrAsync(model.CvrNumber);
+                    if (cvrCompany == null)
+                    {
+                        _logger.LogWarning("Invalid or unreachable CVR number: {CvrNumber}", model.CvrNumber);
+                        return BadRequest("Invalid or unreachable CVR number");
+                    }
+
+                    // 4. Check if company already exists by CVR
+                    var existingCompany = await _companyService.GetCompanyByCvrNumberAsync(model.CvrNumber, model.UserId);
+                    if (existingCompany?.Success == true)
+                    {
+                        return await HandleExistingCompanyAsync(model, existingCompany.Data);
+                    }
                 }
-
-                // 4. Check if company already exists
-                var existingCompany = await _companyService.GetCompanyByCvrNumberAsync(model.CvrNumber, model.UserId);
-                if (existingCompany?.Success == true)
+                else
                 {
-                    return await HandleExistingCompanyAsync(model, existingCompany.Data);
+                    // CASE 2: Manual registration without CVR
+                    if (string.IsNullOrWhiteSpace(model.Name))
+                    {
+                        _logger.LogWarning("CreateCompany: Name is required when creating company without CVR.");
+                        return BadRequest("Company name is required.");
+                    }
+
+                    // Ensure unique company name
+                    if (await _companyService.IsCompanyExist(model.Name))
+                    {
+                        _logger.LogWarning("CreateCompany: Company with name {CompanyName} already exists.", model.Name);
+                        return BadRequest("A company with this name already exists.");
+                    }
+
+                    // Optional: clear CVR for manual registrations
+                    if (string.IsNullOrWhiteSpace(model.CvrNumber))
+                    {
+                        model.CvrNumber = string.Empty;
+                    }
                 }
 
                 // 5. Create new company
                 var createResult = await _companyService.CreateCompanyAsync(model);
                 if (!createResult.Success)
                 {
-                    _logger.LogWarning("Company creation failed for CVR: {CvrNumber}. Reason: {Reason}",
-                        model.CvrNumber, createResult.Message);
+                    _logger.LogWarning("Company creation failed for Name: {CompanyName}, CVR: {CvrNumber}. Reason: {Reason}",
+                        model.Name, model.CvrNumber, createResult.Message);
                     return BadRequest(createResult.Message);
                 }
 

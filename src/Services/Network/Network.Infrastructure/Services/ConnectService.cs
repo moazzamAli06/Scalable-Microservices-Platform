@@ -73,7 +73,20 @@ namespace Network.Infrastructure.Services
             {
                 var newConnect = _mapper.Map<Connect>(connectDto);
 
-                _context.Connects.Add(newConnect);
+                if(!_context.Connects.Any(x => x.UserId == connectDto.UserId && x.ConnecetedUserId == connectDto.ConnecetedUserId))
+                {
+                    _context.Connects.Add(newConnect);
+                }
+                if (!_context.Connects.Any(x => x.UserId == connectDto.ConnecetedUserId && x.ConnecetedUserId == connectDto.UserId))
+                {
+                    newConnect.ConnecetedUserId = connectDto.UserId;
+                    newConnect.UserId = connectDto.ConnecetedUserId;
+                    newConnect.CreatedAt = DateTime.UtcNow;
+                    newConnect.IsDeleted = false;
+                    newConnect.IsActive = true;
+                    _context.Connects.Add(newConnect);
+                }
+
                 var result = await _context.SaveChangesAsync() > 0 ? true : false;
 
                 return new ApiResponse<bool>(true, "Connection created succesfully", result);

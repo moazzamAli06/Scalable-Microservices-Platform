@@ -1,4 +1,4 @@
-﻿using AutoMapper;
+using AutoMapper;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using Network.Application.Common.Contracts;
@@ -143,6 +143,31 @@ namespace Network.Infrastructure.Services
                         .ToList();
                 }
 
+                // Exclude SuperAdmin users from results (based on subscription plans)
+                var subscriptionPlansTask = _subscriptionPlanCacheService.GetAllSubscriptionPlansAsync();
+                var userSubscriptionsTask = _subscriptionPlanCacheService.GetAllUserSubscriptionsAsync();
+                await Task.WhenAll(subscriptionPlansTask, userSubscriptionsTask);
+
+                var subscriptionPlans = await subscriptionPlansTask;
+                var userSubscriptions = await userSubscriptionsTask;
+
+                var superAdminPlanIds = subscriptionPlans
+                    .Where(p => p.Name == UserRoles.SuperAdmin)
+                    .Select(p => p.Id)
+                    .ToHashSet();
+
+                if (superAdminPlanIds.Any())
+                {
+                    var superAdminUserIds = userSubscriptions
+                        .Where(us => superAdminPlanIds.Contains(us.PlanId))
+                        .Select(us => us.UserId)
+                        .ToHashSet();
+
+                    filteredUsers = filteredUsers
+                        .Where(u => !superAdminUserIds.Contains(u.Id))
+                        .ToList();
+                }
+
                 // Apply ordering
                 var orderedUsers = orderType switch
                 {
@@ -183,7 +208,7 @@ namespace Network.Infrastructure.Services
                             .Select(m => new { SenderId = m.SenderId, LastConversationTime = m.CreatedAt, LastConversationMessage = m.MessageText })
                             .FirstOrDefault(), // Last conversation time
                         UnreadMessageCount = _context.Messages
-                            .Where(m => (m.SenderId == userId && m.ReceiverId == c.ConnecetedUserId && !m.IsRead) ||
+                            .Where(m => 
                                         (m.SenderId == c.ConnecetedUserId && m.ReceiverId == userId && !m.IsRead)).Count()
                     });
 
@@ -441,31 +466,56 @@ namespace Network.Infrastructure.Services
 
         public async Task<IEnumerable<Application.Common.Dtos.UserDto>> GetUncontactedUsersAsync(Guid userId, int pageNumber = 1, int pageSize = 2)
         {
-            try
-            {
-                var uncontactedUsers = await _context.Users
-                    .Where(u => u.Id != userId &&
-                                !_context.Messages.Any(m => (m.SenderId == u.Id && m.ReceiverId == userId) ||
-                                                            (m.SenderId == userId && m.ReceiverId == u.Id)) &&
-                                !_context.InvitationRequests.Any(m => (m.SenderId == u.Id && m.ReceiverId == userId) ||
-                                                            (m.SenderId == userId && m.ReceiverId == u.Id)) &&
-                                !_context.Connects.Any(m => (m.ConnecetedUserId == u.Id && m.UserId == userId) ||
-                                                            (m.ConnecetedUserId == userId && m.UserId == u.Id)))
-                    .Select(u => new Application.Common.Dtos.UserDto
-                    {
-                        Id = u.Id,
-                        Name = u.Name,
-                        Email = u.Email
-                    })
-                    .Skip((pageNumber - 1) * pageSize).Take(pageSize).ToListAsync();
+            // Resolve admin/advisor user IDs from cache once (avoids N+1 and full table materialization)
+            var subscriptionPlansTask = _subscriptionPlanCacheService.GetAllSubscriptionPlansAsync();
+            var userSubscriptionsTask = _subscriptionPlanCacheService.GetAllUserSubscriptionsAsync();
+            await Task.WhenAll(subscriptionPlansTask, userSubscriptionsTask);
 
-                return uncontactedUsers;
-            }
-            catch (Exception ex)
-            {
-                // Log the exception properly in real-world scenarios
-                throw;
-            }
+            var subscriptionPlans = await subscriptionPlansTask;
+            var userSubscriptions = await userSubscriptionsTask;
+
+            var adminOrAdvisorPlanIds = subscriptionPlans
+                .Where(p => p.Name == UserRoles.SuperAdmin || p.Name == UserRoles.Advisor)
+                .Select(p => p.Id)
+                .ToHashSet();
+
+            var adminOrAdvisorUserIds = userSubscriptions
+                .Where(us => adminOrAdvisorPlanIds.Contains(us.PlanId))
+                .Select(us => us.UserId)
+                .ToHashSet();
+
+            // Single query: contacted = anyone with message, invitation, or connect involving userId
+            var contactedUserIdsQuery =
+                _context.Messages
+                    .Where(m => m.SenderId == userId || m.ReceiverId == userId)
+                    .Select(m => m.SenderId == userId ? m.ReceiverId : m.SenderId)
+                .Union(
+                    _context.InvitationRequests
+                        .Where(m => m.SenderId == userId || m.ReceiverId == userId)
+                        .Select(m => m.SenderId == userId ? m.ReceiverId : m.SenderId)
+                )
+                .Union(
+                    _context.Connects
+                        .Where(c => c.UserId == userId || c.ConnecetedUserId == userId)
+                        .Select(c => c.UserId == userId ? c.ConnecetedUserId : c.UserId)
+                );
+
+            var uncontactedUsers = await _context.Users
+                .Where(u => u.Id != userId
+                    && !contactedUserIdsQuery.Contains(u.Id)
+                    && !adminOrAdvisorUserIds.Contains(u.Id))
+                .OrderBy(_ => EF.Functions.Random())
+                .Skip((pageNumber - 1) * pageSize)
+                .Take(pageSize)
+                .Select(u => new Application.Common.Dtos.UserDto
+                {
+                    Id = u.Id,
+                    Name = u.Name,
+                    Email = u.Email
+                })
+                .ToListAsync();
+
+            return uncontactedUsers;
         }
 
         public async Task<List<Application.Common.Dtos.UserDto>> GetUncontactedAdvisorUsersAsync(Guid advisorId)
@@ -559,6 +609,40 @@ namespace Network.Infrastructure.Services
             }
         }
 
-        
+        public async Task<IEnumerable<Application.Common.Dtos.UserDto>> GetAdvisorsAsync()
+        {
+            var subscriptionPlansTask = _subscriptionPlanCacheService.GetAllSubscriptionPlansAsync();
+            var userSubscriptionsTask = _subscriptionPlanCacheService.GetAllUserSubscriptionsAsync();
+            await Task.WhenAll(subscriptionPlansTask, userSubscriptionsTask);
+
+            var subscriptionPlans = await subscriptionPlansTask;
+            var userSubscriptions = await userSubscriptionsTask;
+
+            var advisorPlanIds = subscriptionPlans
+                .Where(p => p.Name == UserRoles.Advisor)
+                .Select(p => p.Id)
+                .ToHashSet();
+
+            var advisorUserIds = userSubscriptions
+                .Where(us => advisorPlanIds.Contains(us.PlanId))
+                .Select(us => us.UserId)
+                .ToHashSet();
+
+            if (advisorUserIds.Count == 0)
+                return new List<Application.Common.Dtos.UserDto>();
+
+            var advisors = await _context.Users
+                .Where(u => advisorUserIds.Contains(u.Id))
+                .OrderBy(u => u.Name)
+                .Select(u => new Application.Common.Dtos.UserDto
+                {
+                    Id = u.Id,
+                    Name = u.Name,
+                    Email = u.Email
+                })
+                .ToListAsync();
+
+            return advisors;
+        }
     }
 }

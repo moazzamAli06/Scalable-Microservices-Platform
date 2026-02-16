@@ -1,5 +1,5 @@
 .bar--image--wrapper .status--icon--active {
-  right: 5rem;
+  /* right: 5rem; */
   top: -4px;
   background: rgb(7, 161, 56);
 }
@@ -11,6 +11,11 @@
 }
 
 .status--icon--offline {
-  right: 15.9rem;
-  top: 0px;
+  display: none;
+} 
+.message-head .profile-wrapper {
+  flex-shrink: 0;
+  width: 30px;
+  height: 30px;
+  position: relative;
 }

@@ -1,81 +1,85 @@
-<h5 class="dull-bg font-semibold text-primary">{{ 'dashboard.user.community.community' | translate }}</h5>
-<div class="community-container p-3">
-  <!-- Community Header -->
-  <div class="community-header mb-2 flex flex-row-reverse text-primary">
-    <a [routerLink]="'/settings/network'" class="flex items-center">
-      <div class="mr-2 text-sm font-semibold">{{ 'dashboard.user.community.exploreAll' | translate }}</div>
-      <svg xmlns="http://www.w3.org/2000/svg" width="19" height="12.55" viewBox="0 0 19 12.55">
-        <g id="_022__arrow2_right" data-name="022__arrow2_right" transform="translate(-12.9 -15.55)">
-          <g id="Group_123" data-name="Group 123" transform="translate(12.9 15.55)">
-            <g id="Group_122" data-name="Group 122">
-              <g id="Group_120" data-name="Group 120" transform="translate(12.55)">
-                <path
-                  id="Path_1670"
-                  data-name="Path 1670"
-                  d="M22.621,28.1a.843.843,0,0,1-.561-.14.678.678,0,0,1,0-.982l4.627-4.627a.678.678,0,0,0,0-.982L22.06,16.742a.694.694,0,1,1,.982-.982l4.627,4.627a2.033,2.033,0,0,1,0,2.945l-4.627,4.627C23.042,28.1,22.9,28.1,22.621,28.1Z"
-                  transform="translate(-21.85 -15.55)"
-                  fill="#014f98"
-                />
-              </g>
-              <g id="Group_121" data-name="Group 121" transform="translate(0 5.539)">
-                <path
-                  id="Path_1671"
-                  data-name="Path 1671"
-                  d="M30.427,20.9H13.6a.7.7,0,0,1,0-1.4H30.427a.7.7,0,0,1,0,1.4Z"
-                  transform="translate(-12.9 -19.5)"
-                  fill="#014f98"
-                />
+<div style="">
+  <h5 class="dull-bg font-semibold text-primary">{{ 'dashboard.user.community.community' | translate }}</h5>
+  <div class="rounded-lg bg-white p-3">
+    <!-- Community Header -->
+    <div class="community-header mb-2 flex flex-row-reverse text-primary">
+      <a [routerLink]="'/settings/network'" class="flex items-center">
+        <div class="mr-2 text-sm font-semibold">{{ 'dashboard.user.community.exploreAll' | translate }}</div>
+        <svg xmlns="http://www.w3.org/2000/svg" width="19" height="12.55" viewBox="0 0 19 12.55">
+          <g id="_022__arrow2_right" data-name="022__arrow2_right" transform="translate(-12.9 -15.55)">
+            <g id="Group_123" data-name="Group 123" transform="translate(12.9 15.55)">
+              <g id="Group_122" data-name="Group 122">
+                <g id="Group_120" data-name="Group 120" transform="translate(12.55)">
+                  <path
+                    id="Path_1670"
+                    data-name="Path 1670"
+                    d="M22.621,28.1a.843.843,0,0,1-.561-.14.678.678,0,0,1,0-.982l4.627-4.627a.678.678,0,0,0,0-.982L22.06,16.742a.694.694,0,1,1,.982-.982l4.627,4.627a2.033,2.033,0,0,1,0,2.945l-4.627,4.627C23.042,28.1,22.9,28.1,22.621,28.1Z"
+                    transform="translate(-21.85 -15.55)"
+                    fill="#014f98"
+                  />
+                </g>
+                <g id="Group_121" data-name="Group 121" transform="translate(0 5.539)">
+                  <path
+                    id="Path_1671"
+                    data-name="Path 1671"
+                    d="M30.427,20.9H13.6a.7.7,0,0,1,0-1.4H30.427a.7.7,0,0,1,0,1.4Z"
+                    transform="translate(-12.9 -19.5)"
+                    fill="#014f98"
+                  />
+                </g>
               </g>
             </g>
           </g>
-        </g>
-      </svg>
-    </a>
-  </div>
-
-  <!-- Search Bar Component -->
-  <app-search-bar [search]="search" [disabled]="false" (searchInput)="onSearchInput($event)" />
-
-  <!-- All and Unread Buttons with Gray Line -->
-  <div class="relative pb-6">
-    <div class="relative flex justify-between border-b border-[#8A8E95] border-opacity-50 py-2">
-      <button
-        (click)="setTab(1)"
-        [class.active-tab]="searchType === 1"
-        class="w-1/2 text-sm font-medium transition-all duration-300"
-        [ngClass]="searchType === 1 ? 'text-dark' : 'text-[#8A8E95]'"
-      >
-        {{ 'dashboard.user.community.myNetwork' | translate }}
-      </button>
-
-      <button
-        (click)="setTab(0)"
-        [class.active-tab]="searchType === 0"
-        class="w-1/2 text-sm font-medium transition-all duration-300"
-        [ngClass]="searchType === 0 ? 'text-dark' : 'text-[#8A8E95]'"
-      >
-        {{ 'dashboard.user.community.other' | translate }}
-      </button>
-
-      <!-- Active Tab Indicator -->
-      <div
-        class="absolute -bottom-[2px] h-1 rounded-full bg-primary transition-all duration-300"
-        [ngStyle]="{ left: searchType === 1 ? '0' : '50%', width: '50%' }"
-      ></div>
+        </svg>
+      </a>
     </div>
-  </div>
 
-  <div>
-    @if(isLoading){
+    <!-- Search Bar Component -->
+    <app-search-bar [search]="search" [placeholder]="'common.search' | translate" [disabled]="false" (searchInput)="onSearchInput($event)" />
+
+    <!-- All and Unread Buttons with Gray Line -->
+    <div class="relative pb-6">
+      <div class="relative flex justify-between border-b border-borderGray border-opacity-50 py-2">
+        <button
+          (click)="setTab(1)"
+          [class.active-tab]="searchType === 1"
+          class="w-1/2 text-sm font-medium transition-all duration-300"
+          [ngClass]="searchType === 1 ? 'text-dark' : 'text-borderGray'"
+        >
+          {{ 'dashboard.user.community.myNetwork' | translate }}
+        </button>
+
+        <button
+          (click)="setTab(0)"
+          [class.active-tab]="searchType === 0"
+          class="w-1/2 text-sm font-medium transition-all duration-300"
+          [ngClass]="searchType === 0 ? 'text-dark' : 'text-borderGray'"
+        >
+          {{ 'dashboard.user.community.other' | translate }}
+        </button>
+
+        <!-- Active Tab Indicator -->
+        <div
+          class="absolute -bottom-[2px] h-1 rounded-full bg-primary transition-all duration-300"
+          [ngStyle]="{ left: searchType === 1 ? '0' : '50%', width: '50%' }"
+        ></div>
+      </div>
+    </div>
+
+    <div>
+      @if(isLoading){
       <p class="flex items-center justify-center text-center">
         <span
           class="spinner-border h-5 w-5 animate-spin rounded-full border-2 border-dashed border-primary border-t-transparent"
         ></span>
       </p>
-    }
-
-    @if(users.length > 0) {
-      <cdk-virtual-scroll-viewport itemSize="85" class="viewport h-96" (scrolledIndexChange)="onScroll()">
+      } @if(users.length > 0) {
+      <cdk-virtual-scroll-viewport
+        itemSize="85"
+        class="viewport"
+        (scrolledIndexChange)="onScroll()"
+        style="height: 394px"
+      >
         <app-user-card
           *cdkVirtualFor="let user of users"
           [user]="user"
@@ -86,32 +90,31 @@
           (onConnect)="sendInvite($event)"
         ></app-user-card>
       </cdk-virtual-scroll-viewport>
-    }
-
-    @if(users.length === 0 && !isLoading) {
+      } @if(users.length === 0 && !isLoading) {
       <!-- ==== CONDITIONAL EMPTY STATE ==== -->
       @if (searchType === 1) {
-        <!-- My Network Tab: Full Message + Button to Switch to Other Tab -->
-        <div class="flex h-96 flex-col items-center justify-center">
-          <p class="mb-2 flex items-center justify-center text-center text-sm">
-            {{ 'dashboard.user.community.thereIsNoOneInYour' | translate }} <br />
-            {{ 'dashboard.user.community.networkRightNow' | translate }}
-          </p>
-          <app-button
-            [class]="'py-2 px-4 font-semibold text-sm rounded-lg btn-primary'"
-            (click)="goToOtherTab()"
-            [text]="'Find people'"
-            [dataCy]="'find-people-button'"
-          />
-        </div>
-      }
-      @else {
-        <div class="flex h-96 flex-col items-center justify-center">
-          <p class="mb-2 flex items-center justify-center text-center text-sm">
-            {{ 'dashboard.user.community.thereAreNoOneInCommunity' | translate }}
-          </p>
-        </div>
-      }
-    }
+      <!-- My Network Tab: Full Message + Button to Switch to Other Tab -->
+      <div class="flex flex-col items-center justify-center" style="height: 395px">
+        <p class="mb-2 flex items-center justify-center text-center text-sm">
+          {{ 'dashboard.user.community.thereIsNoOneInYour' | translate }} <br />
+          {{ 'dashboard.user.community.networkRightNow' | translate }}
+        </p>
+        <app-button
+          [class]="
+            'py-[5px] px-[13px] font-semibold text-sm rounded-[5px] leading-[17px] mt-auto self-start bg-primary text-white hover:bg-hoverBlue'
+          "
+          (click)="goToOtherTab()"
+          [text]="'dashboard.user.community.findPeople' | translate"
+          [dataCy]="'find-people-button'"
+        />
+      </div>
+      } @else {
+      <div class="flex flex-col items-center justify-center" style="height: 395px">
+        <p class="mb-2 flex items-center justify-center text-center text-sm">
+          {{ 'dashboard.user.community.searchNotMatch' | translate }}
+        </p>
+      </div>
+      } }
+    </div>
   </div>
 </div>

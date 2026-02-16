@@ -7,7 +7,7 @@ import { SearchType } from '@lib/enums/network.enum';
 import { NetworkItem } from '@lib/interfaces';
 import { ErrorHandlerService, MessagingService, NetworkService, SignalrService } from '@lib/services';
 import { storage } from '@lib/utils';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { BehaviorSubject, Subject, debounceTime, distinctUntilChanged, switchMap, takeUntil } from 'rxjs';
 import { AdvisorChatboxComponent } from './advisor-chatbox/advisor-chatbox.component';
 import { UserChatComponent } from './user-chat/user-chat.component';
@@ -43,6 +43,7 @@ export class CommunicationCenterComponent {
     private _messagingService: MessagingService,
     private _signalrService: SignalrService,
     private cdr: ChangeDetectorRef,
+    private translate: TranslateService
   ) {}
 
   btnLoadingState: Record<string, boolean> = {}; // Track loading by user ID
@@ -156,7 +157,7 @@ export class CommunicationCenterComponent {
         error: err => {
           this.isLoading = false;
           this.tabData[this.searchType].users = [];
-          this._errorHandler.showMessage({ severity: 'error', summary: '', detail: err.message });
+          this._errorHandler.showMessage({ severity: 'error', summary: '', detail: this.translate.instant('common.genericError') });
         },
       });
 

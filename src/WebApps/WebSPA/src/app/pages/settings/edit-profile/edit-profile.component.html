@@ -1,3 +1,4 @@
+@if(isLoaded){
 <div class="mt-5 flex items-center gap-10 text-lg">
   <span class="active">{{ 'profile.businessForm.personalInformation' | translate }}</span>
   @if(businessCompanyId){
@@ -37,13 +38,16 @@
           [dropdownClass]="'text-left'"></app-view-toggle>
       </div>
     </div>
+    <app-button [text]="'setting.account.deleteAccount' | translate" (click)="deleteUserConfirmation()"
+      [isLoading]="isLoading" [type]="'button'" [dataCy]="'delete-account-button'"
+      [class]="'px-5 py-2 font-semibold w-full rounded-lg text-sm text-white bg-red hover:bg-red-dark'" />
   </div>
   <div class="col-span-12 p-4 md:col-span-8 lg:col-span-9">
     <form [formGroup]="profileForm" (ngSubmit)="onSubmit()">
       <app-card [class]="'h-full text-sm bg-slate-100'">
         <div class="grid grid-cols-1 sm:gap-6 lg:grid-cols-2">
           <div class="flex w-full flex-col gap-4 text-left">
-            <app-input [name]="'name'" formControlName="name" [label]="'auth.signup.form.name' | translate"
+            <app-input [name]="'name'" formControlName="name" class="text-md" [label]="'auth.signup.form.name' | translate"
               [type]="'text'"></app-input>
             <!-- <app-input
               [name]="'headline'"
@@ -97,11 +101,11 @@
           </div>
         </div>
       </app-card>
-      <div class="mt-4 flex flex-row items-center justify-end gap-2 text-right align-middle">
-        <app-button [text]="'common.back' | translate" (click)="onBackClick()" [dataCy]="'back-button'"
-          [class]="' font-semibold text-primary btn-primary bg-white/0'" />
-        <app-button [text]="'common.save' | translate" [type]="'submit'" [dataCy]="'save-button'"
-          [class]="'px-5 py-2 font-semibold btn-primary'" />
+      <div class="mt-4 flex flex-row items-center justify-end gap-4 text-right align-middle">
+          <app-button [text]="'common.cancel' | translate" (click)="onBackClick()" [dataCy]="'back-button'"
+            [class]="' font-semibold text-primary btn-primary text-sm bg-white/0 hover:text-hoverBlue'" />
+          <app-button [text]="'common.save' | translate" [type]="'submit'" [isLoading]="isLoading"
+            [dataCy]="'save-button'" [class]="'py-[5px] px-[13px] font-semibold text-sm rounded-[5px] leading-[17px] mt-auto self-start bg-primary text-white hover:bg-hoverBlue'" />
       </div>
     </form>
   </div>
@@ -115,3 +119,13 @@
 <app-confirm-dialog *ngIf="showUnsavedChangesDialog" [title]="'unsavedChanges.title' | translate"
   [message]="'unsavedChanges.message' | translate" [isVisible]="showUnsavedChangesDialog"
   (onConfirm)="onUnsavedChangesConfirm()" (onCancel)="onUnsavedChangesDiscard()"></app-confirm-dialog>
+
+<!-- Delete User Confirmation Dialog -->
+<app-confirm-dialog [title]="'setting.account.deleteUserConfirmTitle' | translate"
+  [message]="'setting.account.deleteUserConfirm' | translate" [isVisible]="showDeleteUserConfirmDialog"
+  [confirmButtonText]="'common.confirm' | translate"
+  [cancelButtonText]="'common.cancel' | translate" (onConfirm)="handleDeleteUserConfirm()"
+  (onCancel)="handleDeleteUserCancel()"></app-confirm-dialog>
+} @else {
+<app-skeleton-loader type="edit-business"></app-skeleton-loader> 
+}

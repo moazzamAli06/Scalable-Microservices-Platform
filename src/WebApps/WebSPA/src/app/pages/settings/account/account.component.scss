@@ -1,0 +1,27 @@
+.btn-primary{
+    &.add-company{
+            display: flex;
+    gap: 6px;
+    align-items: center;
+            &:hover {
+                background: #2F69C6;
+            }
+    }
+}
+.company-row{
+    flex-wrap: wrap;
+    @media(min-width: 768px){
+        flex-wrap: nowrap;
+    }
+    .right-card{
+        width: 100%;
+        @media(min-width: 768px){
+            width: 196px;
+        }
+
+        @media(min-width: 992px){
+            width: 310px;
+        }
+
+    }
+}

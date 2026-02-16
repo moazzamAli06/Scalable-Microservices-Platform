@@ -38,6 +38,8 @@ export interface Company {
   position: number;
   address: string;
   cvrNumber: string;
+  // Indicates if this company was registered via CVR lookup (true) or manually (false)
+  isCvrBasedRegistration?: boolean;
   zipcode: string;
   phoneNumber: string;
   countryCode: string;
@@ -59,11 +61,13 @@ export interface Company {
   isAssociated: boolean;
   isCompanyAlreadyExist: boolean;
   isCompanyAlreadyClaimedByUser: boolean;
+  isPendingJoinRequestByUser: boolean;
   associatedUsers: AssociatedUser[];
   canEdit: boolean; // Assuming UserProfile is defined elsewhere
 }
 
 export interface AssociatedUser {
+  id?: string;
   associatedUserType: AssociatedUserType;
   isCompanyOwner?: boolean;
   companyId: string;
@@ -74,6 +78,7 @@ export interface AssociatedUser {
   email?: string;
   imageUrl?: string;
   isDeleted?: boolean;
+  isDefault?: boolean;
   modifiedBy?: string | null;
   modifiedOn?: string | null;
   name?: string;

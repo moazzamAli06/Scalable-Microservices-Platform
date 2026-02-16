@@ -7,13 +7,14 @@ import { CardComponent } from '@lib/components/shared/card/card.component';
 import { ConfirmDialogComponent } from '@lib/components/shared/confirm-dialog/confirm-dialog.component';
 import { ImgCropperComponent } from '@lib/components/shared/image-cropper/image-cropper.component';
 import { InputComponent } from '@lib/components/shared/input/input.component';
+import { SkeletonLoaderComponent } from '@lib/components/shared/skeleton-loader/skeleton-loader.component';
 import { ViewToggleComponent } from '@lib/components/shared/view-toggle/view-toggle.component';
 import { SensitiveProfileFields } from '@lib/enums/fields-visibility.enum';
 import { CanDeactivateGuard } from '@lib/guards';
 import { UserProfile } from '@lib/interfaces';
-import { ErrorHandlerService, UserService } from '@lib/services';
+import { AuthService, ErrorHandlerService, UserService } from '@lib/services';
 import { common, storage } from '@lib/utils';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { Subject, takeUntil } from 'rxjs';
 
 // URL Validator without modifying input field
@@ -57,7 +58,8 @@ export const formValidations = {
     ButtonComponent,
     ViewToggleComponent,
     ImgCropperComponent,
-    ConfirmDialogComponent
+    ConfirmDialogComponent,
+    SkeletonLoaderComponent,
   ],
   templateUrl: './edit-profile.component.html',
 })
@@ -67,7 +69,10 @@ export class EditProfileComponent implements OnInit, OnDestroy, CanDeactivateGua
   profileForm: FormGroup;
   isFormDirty = false;
   showUnsavedChangesDialog = false;
+  showDeleteUserConfirmDialog = false;
   isCropperVisible = false;
+  isLoading = false;
+  isLoaded = false;
   sensitiveFields = SensitiveProfileFields;
   userData: UserProfile | null = null;
   businessCompanyId!: string;
@@ -79,27 +84,31 @@ export class EditProfileComponent implements OnInit, OnDestroy, CanDeactivateGua
   constructor(
     private _fb: FormBuilder,
     private router: Router,
+    private _authService: AuthService,
     private _userService: UserService,
     private _notificationService: ErrorHandlerService,
+    private translate: TranslateService
   ) {
     this.profileForm = this._fb.group({
       name: ['', [Validators.required, Validators.maxLength(50)]],
       email: ['', [Validators.required, Validators.email]],
-      phoneNumber: ['', [Validators.required, Validators.maxLength(13)]],
+      phoneNumber: ['', [Validators.required, Validators.maxLength(25)]],
       linkedInUrl: ['', formValidations.urlValidator()],
       facebookUrl: ['', formValidations.urlValidator()],
       instaUrl: ['', formValidations.urlValidator()],
       twitterUrl: ['', formValidations.urlValidator()],
-      bio: ['', Validators.maxLength(150)],
+      bio: ['', Validators.maxLength(500)],
     });
   }
 
   ngOnInit(): void {
+    this.isLoaded = false;
     this.setFormValues();
     this.setupFormChangeTracking();
   }
 
   setFormValues(): void {
+    this.isLoaded = false;
     this._userService
       .getUserProfileInfo(storage.getUserId(), true)
       .pipe(takeUntil(this.destroy$))
@@ -116,6 +125,7 @@ export class EditProfileComponent implements OnInit, OnDestroy, CanDeactivateGua
           this.businessCompanyId = user.data.businessCompanyId ?? '';
           this.holdingCompanyId = user.data.holdingCompanyId ?? '';
         }
+        this.isLoaded = true;
       });
   }
 
@@ -139,17 +149,24 @@ export class EditProfileComponent implements OnInit, OnDestroy, CanDeactivateGua
     const phone = formValue.phoneNumber;
     formValue.phoneNumber = `${phone}`; // Adjust based on phone number requirements
 
+    this.isLoading = true;
     this._userService
       .updateProfile(storage.getUserId(), formValue)
       .pipe(takeUntil(this.destroy$))
-      .subscribe(response => {
-        if (response.success) {
-          this._notificationService.showMessage({ severity: 'success', summary: '', detail: response.message });
-          this.isFormDirty = false;
-          this.profileForm.markAsPristine();
-          this.router.navigate(['/settings/account']);
-        } else {
-          this._notificationService.showMessage({ severity: 'error', summary: '', detail: response.message });
+      .subscribe({
+        next: response => {
+          if (response.success) {
+            this._notificationService.showMessage({ severity: 'success', summary: '', detail: this.translate.instant('common.genericSuccess') });
+            this.isFormDirty = false;
+            this.profileForm.markAsPristine();
+            this.router.navigate(['/settings/account']);
+          } else {
+            this._notificationService.showMessage({ severity: 'error', summary: '', detail: this.translate.instant('common.genericError') });
+          }
+          this.isLoading = false;
+        },
+        error: () => {
+          this.isLoading = false;
         }
       });
   }
@@ -160,9 +177,9 @@ export class EditProfileComponent implements OnInit, OnDestroy, CanDeactivateGua
       .pipe(takeUntil(this.destroy$))
       .subscribe(response => {
         if (response.success) {
-          this._notificationService.showMessage({ severity: 'success', summary: '', detail: response.message });
+          this._notificationService.showMessage({ severity: 'success', summary: '', detail: this.translate.instant('common.genericSuccess') });
         } else {
-          this._notificationService.showMessage({ severity: 'error', summary: '', detail: response.message });
+          this._notificationService.showMessage({ severity: 'error', summary: '', detail: this.translate.instant('common.genericError') });
         }
       });
   }
@@ -184,9 +201,9 @@ export class EditProfileComponent implements OnInit, OnDestroy, CanDeactivateGua
         .subscribe(response => {
           if (response.success) {
             this.userProfileImage = response.data;
-            this._notificationService.showMessage({ severity: 'success', summary: '', detail: response.message });
+            this._notificationService.showMessage({ severity: 'success', summary: '', detail: this.translate.instant('common.imageCropSuccess') });
           } else {
-            this._notificationService.showMessage({ severity: 'error', summary: '', detail: response.message });
+            this._notificationService.showMessage({ severity: 'error', summary: '', detail: this.translate.instant('common.imageCropError') });
           }
         });
     }
@@ -200,9 +217,9 @@ export class EditProfileComponent implements OnInit, OnDestroy, CanDeactivateGua
       .subscribe(response => {
         if (response.success) {
           this.userProfileImage = null;
-          this._notificationService.showMessage({ severity: 'success', summary: '', detail: response.message });
+          this._notificationService.showMessage({ severity: 'success', summary: '', detail: this.translate.instant('common.imageRemoveSuccess') });
         } else {
-          this._notificationService.showMessage({ severity: 'error', summary: '', detail: response.message });
+          this._notificationService.showMessage({ severity: 'error', summary: '', detail: this.translate.instant('common.imageRemoveError') });
         }
       });
   }
@@ -223,13 +240,13 @@ export class EditProfileComponent implements OnInit, OnDestroy, CanDeactivateGua
     return true;
   }
   @HostListener('window:beforeunload', ['$event'])
-    beforeUnloadHandler(event: BeforeUnloadEvent): void {
-      if (this.isFormDirty) {
-        //this.showUnsavedChangesDialog = true;
-        event.preventDefault();
-        //event.returnValue = '';
-      }
+  beforeUnloadHandler(event: BeforeUnloadEvent): void {
+    if (this.isFormDirty) {
+      //this.showUnsavedChangesDialog = true;
+      event.preventDefault();
+      //event.returnValue = '';
     }
+  }
   onUnsavedChangesConfirm(): void {
     //this.showUnsavedChangesDialog = false;
     //this.onSubmit();
@@ -255,6 +272,56 @@ export class EditProfileComponent implements OnInit, OnDestroy, CanDeactivateGua
     } else {
       this.router.navigate(['/settings/account']);
     }
+  }
+
+  deleteUserConfirmation(): void {
+    this.showDeleteUserConfirmDialog = true;
+  }
+
+  handleDeleteUserConfirm(): void {
+    this.showDeleteUserConfirmDialog = false;
+    this.deleteUser();
+  }
+
+  handleDeleteUserCancel(): void {
+    this.showDeleteUserConfirmDialog = false;
+  }
+
+  deleteUser(): void {
+    this.isLoading = true;
+    this._userService.deleteUser(storage.getUserId()).subscribe({
+      next: (response) => {
+        if (response.success) {
+          // this._notificationService.showMessage({
+          //   severity: 'success',
+          //   summary: 'Success',
+          //   detail: 'setting.account.deleteUserSuccess',
+          // });
+          // Logout and redirect to login
+          //storage.clearStorage();
+          this.isLoading = false;
+          this._authService.isAuthenticated$.next(false);
+          this._userService.userSubject.next(null);
+          this._authService.logout();
+          this.router.navigate(['/auth/login']);
+        } else {
+          this._notificationService.showMessage({
+            severity: 'error',
+            summary: 'Error',
+            detail: 'setting.account.deleteUserError',
+          });
+        }
+
+      },
+      error: err => {
+        this._notificationService.showMessage({
+          severity: 'error',
+          summary: 'Error',
+          detail: 'setting.account.deleteUserError',
+        });
+        this.isLoading = false;
+      },
+    });
   }
 
   ngOnDestroy(): void {

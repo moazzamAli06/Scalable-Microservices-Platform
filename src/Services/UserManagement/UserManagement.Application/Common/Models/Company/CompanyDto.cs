@@ -67,6 +67,7 @@ namespace UserManagement.Application.Common.Models.Company
     {
         public Guid CompanyId { get; set; }
         public Guid IndustryId { get; set; }
+        public string Title { get; set; }
         public ICollection<CompanyServiceDto>? CompanyServices { get; set; }
     }
     public record CompanyServiceDto

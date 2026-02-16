@@ -30,24 +30,37 @@ namespace Promentum.Shared.utility
         //////////////////////////////////////////////////////////////////////////////////////////////////////
         // SignalR User Management
         public bool IsConnectionExist(string userId) => _redisConnection.KeyExists(GetSignalRUserCacheKey(new Guid(userId)));
-        public Task AddUserConnectionAsync(string userId, string connectionId) => _redisConnection.StringSetAsync(GetSignalRUserCacheKey(new Guid(userId)), connectionId, TimeSpan.FromMinutes(int.TryParse(_configuration["JwtSettings:SessionTimeStamp"], out var sessionTimeout) ? sessionTimeout : 60));
 
-        public Task<bool> RemoveUserConnectionAsync(string userId) => _redisConnection.KeyDeleteAsync(GetSignalRUserCacheKey(new Guid(userId)));
+        public async Task AddUserConnectionAsync(string userId, string connectionId)
+        {
+            var key = GetSignalRUserCacheKey(new Guid(userId));
+            // Store connection IDs as a Redis Set so multiple connections per user are supported
+            await _redisConnection.SetAddAsync(key, connectionId);
+
+            // Refresh TTL based on session timeout
+            var sessionTimeout = int.TryParse(_configuration["JwtSettings:SessionTimeStamp"], out var timeout) ? timeout : 60;
+            await _redisConnection.KeyExpireAsync(key, TimeSpan.FromMinutes(sessionTimeout));
+        }
+
+        // Remove all connections for a user (used when explicitly clearing presence)
+        public Task<bool> RemoveUserConnectionAsync(string userId) =>
+            _redisConnection.KeyDeleteAsync(GetSignalRUserCacheKey(new Guid(userId)));
+
+        // Remove a specific SignalR connection for a user
         public async Task RemoveUserConnection(string userId, string connectionId)
         {
-            try
-            {
-                var userKey = GetSignalRUserCacheKey(new Guid(userId));
+            var key = GetSignalRUserCacheKey(new Guid(userId));
 
-                await _redisConnection.KeyDeleteAsync(userKey);
-            }
-            catch (Exception ex)
-            {
+            await _redisConnection.SetRemoveAsync(key, connectionId);
 
-                throw;
+            // If no connections remain, delete the key
+            var remainingConnections = await _redisConnection.SetLengthAsync(key);
+            if (remainingConnections == 0)
+            {
+                await _redisConnection.KeyDeleteAsync(key);
             }
-            
         }
+
         public async Task<List<string>> GetUserConnectionsAsync(string userId)
         {
             var redisValues = await _redisConnection.SetMembersAsync(GetSignalRUserCacheKey(new Guid(userId)));
@@ -267,6 +280,9 @@ namespace Promentum.Shared.utility
         public DateTimeOffset? CreatedOn { get; set; }
         public DateTimeOffset? ModifiedOn { get; set; }
         public string? Bio { get; set; }
+        public string? BusinessCompanyPosition { get; set; }
+        public string? BusinessCompanyName { get; set; }
+        public Guid? BusinessCompanyId { get; set; }
     }
 
     public class SubscriptionPlanDto

@@ -19,4 +19,8 @@ export class ButtonComponent {
   @Input() dataCy = '';
   @Input() url?: string = '';
   @Input() click?: () => void;
+
+  get isDisabled(): boolean {
+    return this.disabled || this.isLoading === true;
+  }
 }

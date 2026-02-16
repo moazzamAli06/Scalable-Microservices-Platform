@@ -1,7 +1,8 @@
-﻿using System.Text.Json;
+using System.Text.Json;
 using Amazon.Runtime.Credentials.Internal;
 using MailKit.Search;
 using Microsoft.Extensions.Options;
+using Promentum.Shared.Common.Constant;
 using Promentum.Shared.Common.Contract;
 using Promentum.Shared.Settings;
 using Promentum.Shared.utility;
@@ -68,6 +69,9 @@ namespace Web.Promentum.HttpAggregator.Services
                     item.EmailVisibility = user.EmailVisibility;
                     item.PhoneNumberVisibility = user.PhoneNumberVisibility;
                     item.UserInterestVisibility = user.UserInterestVisibility;
+                    item.BusinessCompanyPosition = user.BusinessCompanyPosition;
+                    item.BusinessCompanyName = user.BusinessCompanyName;
+                    item.BusinessCompanyId = user.BusinessCompanyId;
 
                     if (item.ProfileImageVisibility == Visibility.OnlyMe)
                         item.ImageUrl = null;
@@ -119,6 +123,8 @@ namespace Web.Promentum.HttpAggregator.Services
 
                 var networkList = await DeserializeResponseAsync<IEnumerable<UserDto>>(networkResponse).ConfigureAwait(false);
 
+                Log.Information("Deserialized network list with {count} users", networkList.Count());
+
                 var userProfileTasks = networkList.Select(async item =>
                 {
                     var user = await _userCache.GetUserAsync(item.Id);
@@ -131,6 +137,9 @@ namespace Web.Promentum.HttpAggregator.Services
                     item.EmailVisibility = user.EmailVisibility;
                     item.PhoneNumberVisibility = user.PhoneNumberVisibility;
                     item.UserInterestVisibility = user.UserInterestVisibility;
+                    item.BusinessCompanyPosition = user.BusinessCompanyPosition;
+                    item.BusinessCompanyName = user.BusinessCompanyName;
+                    item.BusinessCompanyId = user.BusinessCompanyId;
 
                     if (item.ProfileImageVisibility == Visibility.OnlyMe || item.ProfileImageVisibility == Visibility.OnlyConnects)
                         item.ImageUrl = null;
@@ -145,6 +154,34 @@ namespace Web.Promentum.HttpAggregator.Services
                 });
 
                 var updatedProfiles = await Task.WhenAll(userProfileTasks).ConfigureAwait(false);
+
+                Log.Information("Enriching user profiles with subscription data. user count {count}", updatedProfiles.Count());
+
+                // Get subscription plans once
+                var subscriptionPlans = await _subscriptionPlanCacheService.GetAllSubscriptionPlansAsync();
+                var promentumPlanId = subscriptionPlans.FirstOrDefault(x => x.Name == UserRoles.SuperAdmin)?.Id;
+
+                if (promentumPlanId != null)
+                {
+                    var filteredProfiles = new List<UserDto>();
+
+                    foreach (var profile in updatedProfiles)
+                    {
+                        //var user = await _userCache.GetUserAsync(profile.Id);
+
+                        Log.Information("Going to get user subscription userId:{profile.Id}", profile.Id);
+                        var subscription = await _subscriptionPlanCacheService.GetUserSubscriptionAsync(profile.Id);
+
+                        if (subscription?.PlanId != promentumPlanId)
+                        {
+                            filteredProfiles.Add(profile);
+                        }
+                    }
+
+                    updatedProfiles = filteredProfiles.ToArray();
+                }
+
+                
 
                 Log.Information("User unconnected network retrieved successfully for User ID: {userId}", userId);
                 return new ApiResponse<IEnumerable<UserDto>>(true, "User unconnected network retrieved successfully", updatedProfiles.Where(x => x.IsActive == true));
@@ -190,6 +227,8 @@ namespace Web.Promentum.HttpAggregator.Services
                 //networkResponse.EnsureSuccessStatusCode(); // Ensures HTTP status 200-299
                 var networkList = await DeserializeResponseAsync<PagedResponse<UserProfileData>>(networkResponse).ConfigureAwait(false);
 
+                
+
                 var userProfileTasks = networkList.Data.Select(async item =>
                 {
                     var user = await _userCache.GetUserAsync(item.Id);
@@ -202,6 +241,9 @@ namespace Web.Promentum.HttpAggregator.Services
                     item.EmailVisibility = user.EmailVisibility;
                     item.PhoneNumberVisibility = user.PhoneNumberVisibility;
                     item.UserInterestVisibility = user.UserInterestVisibility;
+                    item.BusinessCompanyPosition = user.BusinessCompanyPosition;
+                    item.BusinessCompanyName = user.BusinessCompanyName;
+                    item.BusinessCompanyId = user.BusinessCompanyId;
 
                     if (searchType == SearchType.community)
                     {
@@ -233,28 +275,28 @@ namespace Web.Promentum.HttpAggregator.Services
                 var updatedProfiles = await Task.WhenAll(userProfileTasks).ConfigureAwait(false);
 
                 // Get subscription plans once
-                var subscriptionPlans = await _subscriptionPlanCacheService.GetAllSubscriptionPlansAsync();
-                var promentumPlanId = subscriptionPlans.FirstOrDefault(x => x.Name == "Promentum")?.Id;
+                //var subscriptionPlans = await _subscriptionPlanCacheService.GetAllSubscriptionPlansAsync();
+                //var promentumPlanId = subscriptionPlans.FirstOrDefault(x => x.Name == UserRoles.SuperAdmin)?.Id;
 
-                if (promentumPlanId != null)
-                {
-                    var filteredProfiles = new List<UserProfileData>();
+                //if (promentumPlanId != null)
+                //{
+                //    var filteredProfiles = new List<UserProfileData>();
 
-                    foreach (var profile in updatedProfiles)
-                    {
-                        //var user = await _userCache.GetUserAsync(profile.Id);
+                //    foreach (var profile in updatedProfiles)
+                //    {
+                //        //var user = await _userCache.GetUserAsync(profile.Id);
 
-                        Log.Information("Going to get user subscription userId:{profile.Id}", profile.Id);
-                        var subscription = await _subscriptionPlanCacheService.GetUserSubscriptionAsync(profile.Id);
+                //        Log.Information("Going to get user subscription userId:{profile.Id}", profile.Id);
+                //        var subscription = await _subscriptionPlanCacheService.GetUserSubscriptionAsync(profile.Id);
 
-                        if (subscription?.PlanId != promentumPlanId)
-                        {
-                            filteredProfiles.Add(profile);
-                        }
-                    }
+                //        if (subscription?.PlanId != promentumPlanId)
+                //        {
+                //            filteredProfiles.Add(profile);
+                //        }
+                //    }
 
-                    updatedProfiles = filteredProfiles.ToArray();
-                }
+                //    updatedProfiles = filteredProfiles.ToArray();
+                //}
 
                 Log.Information("User query results retrieved successfully for User ID: {userId}", userId);
                 return new ApiResponse<PagedResponse<UserProfileData>>(true, "User profile retrieved successfully",
@@ -307,6 +349,9 @@ namespace Web.Promentum.HttpAggregator.Services
                     item.EmailVisibility = user.EmailVisibility;
                     item.PhoneNumberVisibility = user.PhoneNumberVisibility;
                     item.UserInterestVisibility = user.UserInterestVisibility;
+                    item.BusinessCompanyPosition = user.BusinessCompanyPosition;
+                    item.BusinessCompanyName = user.BusinessCompanyName;
+                    item.BusinessCompanyId = user.BusinessCompanyId;
 
                     if (item.ProfileImageVisibility == Visibility.OnlyMe)
                         item.ImageUrl = null;
@@ -371,6 +416,9 @@ namespace Web.Promentum.HttpAggregator.Services
                 item.EmailVisibility = user.EmailVisibility;
                 item.PhoneNumberVisibility = user.PhoneNumberVisibility;
                 item.UserInterestVisibility = user.UserInterestVisibility;
+                item.BusinessCompanyPosition = user.BusinessCompanyPosition;
+                item.BusinessCompanyName = user.BusinessCompanyName;
+                item.BusinessCompanyId = user.BusinessCompanyId;
 
                 if (item.ProfileImageVisibility == Visibility.OnlyMe || item.ProfileImageVisibility == Visibility.OnlyConnects)
                     item.ImageUrl = null;
@@ -423,6 +471,9 @@ namespace Web.Promentum.HttpAggregator.Services
                 item.EmailVisibility = user.EmailVisibility;
                 item.PhoneNumberVisibility = user.PhoneNumberVisibility;
                 item.UserInterestVisibility = user.UserInterestVisibility;
+                item.BusinessCompanyPosition = user.BusinessCompanyPosition;
+                item.BusinessCompanyName = user.BusinessCompanyName;
+                item.BusinessCompanyId = user.BusinessCompanyId;
 
                 if (item.ProfileImageVisibility == Visibility.OnlyMe)
                     item.ImageUrl = null;
@@ -449,6 +500,47 @@ namespace Web.Promentum.HttpAggregator.Services
                     new PagedResponse<ConnectedUser>(updatedProfiles.Where(x => x.IsActive == true), networkList.PageNumber, networkList.PageSize, networkList.TotalRecords));
         }
 
+        public async Task<ApiResponse<IEnumerable<UserDto>>> GetAdvisorsAsync()
+        {
+            var requestUrl = $"{_urls.NetworkApi}{UrlsConfig.NetworkOperations.GetAdvisorsList()}";
+            var response = await _apiClient.GetAsync(requestUrl).ConfigureAwait(false);
+            if (!response.IsSuccessStatusCode)
+            {
+                var content = await response.Content.ReadAsStringAsync();
+                Log.Error("Failed to get advisors. Status: {StatusCode}, Response: {Content}", response.StatusCode, content);
+                throw new HttpRequestException($"Error retrieving advisors: {content}");
+            }
+            var advisors = await DeserializeResponseAsync<IEnumerable<UserDto>>(response).ConfigureAwait(false);
+            return new ApiResponse<IEnumerable<UserDto>>(true, "Advisors retrieved successfully", advisors ?? Array.Empty<UserDto>());
+        }
+
+        public async Task<ApiResponse<object>> AssignAdvisorAsync(string userId, string advisorId)
+        {
+            var requestUrl = $"{_urls.NetworkApi}{UrlsConfig.NetworkOperations.AssignAdvisor(userId, advisorId)}";
+            var response = await _apiClient.PostAsync(requestUrl, null).ConfigureAwait(false);
+            if (!response.IsSuccessStatusCode)
+            {
+                var content = await response.Content.ReadAsStringAsync();
+                Log.Error("Failed to assign advisor. Status: {StatusCode}, Response: {Content}", response.StatusCode, content);
+                var message = TryGetErrorMessage(content);
+                return new ApiResponse<object>(false, message, null);
+            }
+            return new ApiResponse<object>(true, "Advisor assigned successfully.", null);
+        }
+
+        public async Task<ApiResponse<object>> RevokeAdvisorAsync(string userId)
+        {
+            var requestUrl = $"{_urls.NetworkApi}{UrlsConfig.NetworkOperations.RevokeAdvisor(userId)}";
+            var response = await _apiClient.PostAsync(requestUrl, null).ConfigureAwait(false);
+            if (!response.IsSuccessStatusCode)
+            {
+                var content = await response.Content.ReadAsStringAsync();
+                Log.Error("Failed to revoke advisor. Status: {StatusCode}, Response: {Content}", response.StatusCode, content);
+                var message = TryGetErrorMessage(content);
+                return new ApiResponse<object>(false, message, null);
+            }
+            return new ApiResponse<object>(true, "Advisor revoked successfully.", null);
+        }
 
         // Helper method to deserialize HTTP response content
         private async Task<T> DeserializeResponseAsync<T>(HttpResponseMessage response)
@@ -456,6 +548,19 @@ namespace Web.Promentum.HttpAggregator.Services
             response.EnsureSuccessStatusCode();
             var responseData = await response.Content.ReadAsStringAsync();
             return JsonSerializer.Deserialize<T>(responseData, new JsonSerializerOptions { PropertyNameCaseInsensitive = true });
+        }
+
+        private static string TryGetErrorMessage(string jsonContent)
+        {
+            if (string.IsNullOrWhiteSpace(jsonContent)) return "An error occurred.";
+            try
+            {
+                var doc = JsonSerializer.Deserialize<JsonElement>(jsonContent);
+                if (doc.TryGetProperty("message", out var msg)) return msg.GetString() ?? jsonContent;
+                if (doc.TryGetProperty("Message", out var msgPascal)) return msgPascal.GetString() ?? jsonContent;
+            }
+            catch { /* fall through to return raw */ }
+            return jsonContent;
         }
 
     }

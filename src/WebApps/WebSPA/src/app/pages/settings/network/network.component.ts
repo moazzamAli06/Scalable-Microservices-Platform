@@ -12,7 +12,7 @@ import { UserRole } from '@lib/enums/user-role.enum';
 import { ConnectedUser, Filter, InvitePayload, NetworkItem, NetworkPayload } from '@lib/interfaces';
 import { ErrorHandlerService, MessagingService, NetworkService } from '@lib/services';
 import { common, storage } from '@lib/utils';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { DropdownModule } from 'primeng/dropdown';
 import { debounceTime, distinctUntilChanged, Subject, switchMap, takeUntil } from 'rxjs';
 
@@ -35,16 +35,16 @@ import { debounceTime, distinctUntilChanged, Subject, switchMap, takeUntil } fro
 })
 export class NetworkComponent implements OnDestroy, OnInit {
   sortingOptions = [
-    { name: 'Ascending', code: SortingType.AlphabeticAsc },
-    { name: 'Descending', code: SortingType.AlphabeticDesc },
-    { name: 'Recent', code: SortingType.RecentlyAdded },
+    { name: this.translate.instant('common.ascending'), code: SortingType.AlphabeticAsc },
+    { name: this.translate.instant('common.descending'), code: SortingType.AlphabeticDesc },
+    { name: this.translate.instant('common.recent'), code: SortingType.RecentlyAdded },
   ];
   isLoading = true;
   searchType = SearchType;
   selectedFilters: Filter[] = [];
   filters = [
     // { title: 'Type', options: ['Founder', 'Investor', 'Employee', 'Advisor', 'Business Partner'] },
-    { title: 'Position', showInput: true, options: ['CEO', 'CTO', 'Developer'] },
+    { title: this.translate.instant('common.position'), showInput: true, options: ['CEO', 'CTO', 'Developer'] },
     // { title: 'Location', options: ['New York', 'San Francisco', 'Remote'] },
   ];
   selectedSort = this.sortingOptions[0];
@@ -66,6 +66,7 @@ export class NetworkComponent implements OnDestroy, OnInit {
     private _networkService: NetworkService,
     private _errorHandler: ErrorHandlerService,
     private _messagingService: MessagingService,
+    private translate: TranslateService
   ) {}
   onPageChange(page: number): void {
     this.currentPage = page;
@@ -110,7 +111,7 @@ export class NetworkComponent implements OnDestroy, OnInit {
         error: err => {
           this.isLoading = false;
           this.networkRecords = [];
-          this._errorHandler.showMessage({ severity: 'error', summary: '', detail: err.message });
+          this._errorHandler.showMessage({ severity: 'error', summary: '', detail: this.translate.instant('common.genericError') });
         },
       });
     this.getNetworks();
@@ -144,7 +145,7 @@ export class NetworkComponent implements OnDestroy, OnInit {
       .subscribe({
         next: response => {
           if (response) {
-            this._errorHandler.showMessage({ severity: 'success', summary: '', detail: response.message });
+            this._errorHandler.showMessage({ severity: 'success', summary: '', detail: this.translate.instant('common.inviteSuccess') });
             this.networkRecords.map(u => {
               if (userId === u.id) {
                 u.status = 2;
@@ -155,7 +156,7 @@ export class NetworkComponent implements OnDestroy, OnInit {
         },
         error: err => {
           this.btnLoadingState[userId] = false;
-          this._errorHandler.showMessage({ severity: 'error', summary: '', detail: err.message });
+          this._errorHandler.showMessage({ severity: 'error', summary: '', detail: this.translate.instant('common.inviteError') });
         },
       });
   }
@@ -173,14 +174,14 @@ export class NetworkComponent implements OnDestroy, OnInit {
       .subscribe({
         next: response => {
           if (response.success) {
-            this._errorHandler.showMessage({ severity: 'success', summary: '', detail: response.message });
+            this._errorHandler.showMessage({ severity: 'success', summary: '', detail: this.translate.instant('common.acceptSuccess') });
             this.getNetworks();
             this.btnLoadingState[userId] = false;
           }
         },
         error: err => {
           this.btnLoadingState[userId] = false;
-          this._errorHandler.showMessage({ severity: 'error', summary: '', detail: err.message });
+          this._errorHandler.showMessage({ severity: 'error', summary: '', detail: this.translate.instant('common.acceptError') });
         },
       });
   }
@@ -198,7 +199,7 @@ export class NetworkComponent implements OnDestroy, OnInit {
       .subscribe({
         next: response => {
           if (response.success) {
-            this._errorHandler.showMessage({ severity: 'success', summary: '', detail: response.message });
+            this._errorHandler.showMessage({ severity: 'success', summary: '', detail: this.translate.instant('common.rejectSuccess') });
             this.networkRecords.map(u => {
               if (userId === u.id) {
                 u.status = 0;
@@ -209,7 +210,7 @@ export class NetworkComponent implements OnDestroy, OnInit {
         },
         error: err => {
           this.btnLoadingState[userId] = false;
-          this._errorHandler.showMessage({ severity: 'error', summary: '', detail: err.message });
+          this._errorHandler.showMessage({ severity: 'error', summary: '', detail: this.translate.instant('common.rejectError') });
         },
       });
   }

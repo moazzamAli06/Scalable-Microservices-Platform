@@ -2,12 +2,7 @@
 .dull-bg {
   background-color: #f7f7f7;
 }
-.community-container {
-  width: 100%; /* Full width */
-  background-color: #ffffff;
-  border-radius: 8px;
-  position: relative;
-}
+
 
 /* Community Label (Top-Left) */
 .community-label {

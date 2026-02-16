@@ -32,10 +32,10 @@
   font-weight: 600;
 }
 
-.user-card .user-info p {
+/* .user-card .user-info p {
   margin: 4px 0 0;
   font-size: 0.75rem;
-}
+} */
 
 /* Message Button */
 .user-card .message-btn {

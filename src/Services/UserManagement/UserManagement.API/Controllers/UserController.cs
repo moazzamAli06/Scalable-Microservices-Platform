@@ -99,13 +99,13 @@ namespace UserManagement.API.Controllers
             var result = await _userService.UpdateSensitiveProfileFieldVisbility(model.UserId, model.SensitiveProfileFields, model.Status);
             return result.Success ? Ok(result) : NotFound(result.Message);
         }
-        //[HttpDelete("{id}")]
-        //public async Task<IActionResult> DeleteUser(Guid id)
-        //{
-        //    _logger.LogInformation($"API call: DeleteUser with ID {id}");
-        //    var result = await _userService.DeleteUserAsync(id);
-        //    return result.Success ? Ok(result) : NotFound(result.Message);
-        //}
+        [HttpDelete("{id}")]
+        public async Task<IActionResult> DeleteUser(Guid id)
+        {
+            _logger.LogInformation($"API call: DeleteUser with ID {id}");
+            var result = await _userService.DeleteUserAsync(id);
+            return result.Success ? Ok(result) : NotFound(result.Message);
+        }
 
         [HttpPost("updateProfileImage/{userId}")]
         public async Task<IActionResult> UpdateProfileImage(Guid userId, IFormFile? image)
@@ -138,5 +138,6 @@ namespace UserManagement.API.Controllers
                 return StatusCode(StatusCodes.Status500InternalServerError, "An error occurred while removing the profile image");
             }
         }
+
     }
 }

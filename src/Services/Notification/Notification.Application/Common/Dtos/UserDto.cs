@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -35,6 +35,7 @@ namespace Notification.Application.Common.Dtos
         public string Details { get; set; }
         public bool IsRead { get; set; }
         public NotificationType Type { get; set; }
+        public Guid? RelatedEntityId { get; set; }
         public Guid? CreatedBy { get; set; }
         public DateTimeOffset? CreatedOn { get; set; }
         public Guid? ModifiedBy { get; set; }
@@ -46,9 +47,15 @@ namespace Notification.Application.Common.Dtos
         WelcomeGreetings,
         InviteToConnect,
         InviteAccepted,
+        InviteRejected,
         MessageReceived,
         AdvisorAssigned,
+        AdvisorRevoked,
         ResourceRecommendation,
-        Recommendation
+        Recommendation,
+        CompanyJoinRequested,
+        CompanyJoinAccepted,
+        CompanyJoinRequestRejected,
+        CompanyClaimAccepted
     }
 }

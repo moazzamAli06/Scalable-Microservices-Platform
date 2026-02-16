@@ -9,21 +9,27 @@
       [alt]="user.name"
     />
   </a>
-  <div class="user-info flex">
-    <a [routerLink]="['/settings/user', user.id]">
-      <h6 class="capitalize">{{ user.name }}</h6></a
-    >
-    <p class="text-sm italic">
-      {{ user.headline || user.businessCompanyPosition }}
-      @if(user.businessCompanyName){
-      <span class="lowercase">at </span>
-      <span>{{ user.businessCompanyName }}</span
-      >}
+  <div class="user-info flex flex-col capitalize">
+    <h6 class="m-0 text-md font-semibold">
+      <a [routerLink]="['/settings/user', user?.id]">
+        {{ user.name ?? '' }}
+      </a>
+    </h6>
+    <p class="text-sm text-borderGray">
+      @if(user.businessCompanyPosition){
+        {{ user.businessCompanyPosition }}
+        @if(user.businessCompanyName){
+          <span class="lowercase">{{'userCard.at' | translate}} </span>
+          <span>{{ user.businessCompanyName }}</span>
+        }
+      } @else {
+        <div class="text-borderGray text-sm">{{'userCard.noPosition' | translate}}</div>
+      }
     </p>
-
+    
     @if (advisorDashboard) {
     <app-button
-      [text]="'Send welcome message!'"
+      [text]="'userCard.welcomeMessage' | translate"
       (click)="openChat(user, true)"
       [type]="'button'"
       [dataCy]="'chat-button'"

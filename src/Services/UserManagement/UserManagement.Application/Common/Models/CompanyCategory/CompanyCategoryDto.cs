@@ -10,6 +10,7 @@ namespace UserManagement.Application.Common.Models.CompanyCategory
     {
         public Guid CompanyId { get; set; }
         public Guid CategoryId { get; set; }
+        public string Title { get; set; }
     }
 
     public record CompanyCategoryRequest

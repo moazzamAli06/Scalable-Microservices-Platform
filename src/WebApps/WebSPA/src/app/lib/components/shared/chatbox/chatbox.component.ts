@@ -17,7 +17,7 @@ import { FormsModule } from '@angular/forms';
 import { ConnectedUser, Message, MessageGroup, NetworkItem } from '@lib/interfaces';
 import { ChatService } from '@lib/services';
 import { storage } from '@lib/utils';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import moment from 'moment';
 import { BehaviorSubject, Observable, Subject } from 'rxjs';
 import { distinctUntilChanged, map, switchMap, takeUntil } from 'rxjs/operators';
@@ -56,11 +56,11 @@ export class ChatboxComponent implements OnInit, OnDestroy, AfterViewInit {
 
   @ViewChild('contentContainer', { static: false }) contentContainer!: ElementRef;
 
-  constructor(private chatService: ChatService, private cdr: ChangeDetectorRef, private ngZone: NgZone) {
+  constructor(private chatService: ChatService, private cdr: ChangeDetectorRef, private ngZone: NgZone, private translate: TranslateService) {
     this.chat$ = this.connectedUserIdSubject.pipe(
       distinctUntilChanged(),
       switchMap(connectedUserId => {
-        return this.chatService.getChat$(connectedUserId).pipe(map(this.groupMessagesByDate));
+        return this.chatService.getChat$(connectedUserId).pipe(map(messages => this.groupMessagesByDate(messages)));
       }),
     );
 
@@ -165,9 +165,9 @@ export class ChatboxComponent implements OnInit, OnDestroy, AfterViewInit {
       const yesterday = moment().subtract(1, 'days').startOf('day');
 
       if (moment(date).isSame(today, 'day')) {
-        label = 'Today';
+        label = this.translate.instant('common.today');
       } else if (moment(date).isSame(yesterday, 'day')) {
-        label = 'Yesterday';
+        label = this.translate.instant('common.yesterday');
       } else {
         label = moment(date).format('DD MMM YYYY');
       }

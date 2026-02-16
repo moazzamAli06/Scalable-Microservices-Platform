@@ -1,16 +1,31 @@
 <div class="mb-3 grid grid-cols-12">
-  <!-- Search Bar -->
+  <!-- Search Bar (unchanged) -->
   <div class="col-span-12">
     <div class="form-control relative flex items-center gap-2 rounded-lg bg-white p-4 text-sm">
-      <input type="search" name="search" id="search" placeholder="Search with name or CVR" [value]="search"
+      <input
+        type="search"
+        name="search"
+        id="search"
+        placeholder="{{'ecosystem.searchPlaceholder' | translate}}"
+        [value]="search"
         (input)="onSearchInput($event)"
-        class="peer block flex-1 appearance-none border-0 p-0 text-dark placeholder:text-gray focus:border-transparent focus:outline-none focus:ring-0 sm:text-sm sm:leading-6 md:text-sm" />
+        class="peer block flex-1 appearance-none border-0 p-0 text-dark placeholder:text-gray focus:border-transparent focus:outline-none focus:ring-0 sm:text-sm sm:leading-6 md:text-sm"
+      />
       <div class="flex items-center">
-        <svg xmlns="http://www.w3.org/2000/svg" width="1.125em" height="1.25em" class="cursor-pointer"
-          (click)="onSearch()" viewBox="0 0 16 16">
-          <path fill="#014f98" fill-rule="evenodd"
+        <svg
+          xmlns="http://www.w3.org/2000/svg"
+          width="1.125em"
+          height="1.25em"
+          class="cursor-pointer"
+          (click)="onSearch()"
+          viewBox="0 0 16 16"
+        >
+          <path
+            fill="#014f98"
+            fill-rule="evenodd"
             d="M11.5 7a4.5 4.5 0 1 1-9 0a4.5 4.5 0 0 1 9 0m-.82 4.74a6 6 0 1 1 1.06-1.06l2.79 2.79a.75.75 0 1 1-1.06 1.06z"
-            clip-rule="evenodd" />
+            clip-rule="evenodd"
+          />
         </svg>
       </div>
     </div>
@@ -18,205 +33,73 @@
 </div>
 <div class="grid grid-cols-12 gap-3">
   <div class="col-span-3">
-    <app-filter [industries]="industries" [categories]="categories"
-      (filterChange)="onFilterChange($event)"></app-filter>
+    <app-filter
+      [industries]="industries"
+      [categories]="categories"
+      (filterChange)="onFilterChange($event)"
+    ></app-filter>
   </div>
   <div class="col-span-9">
     <div class="w-ful flex flex-col gap-3">
       <app-card class="rounded-lg bg-white sm:shadow-none">
         <div class="flex flex-row justify-between text-md text-borderGray">
           <div class="flex gap-10">
-            <span [ngClass]="{ active: selectedSearchType === searchType.EcoSystem }" class="cursor-pointer p-0"
-              (click)="toggleSearchType(searchType.EcoSystem)">{{ 'ecosystem.title' | translate }}</span>
-            <span [ngClass]="{ active: selectedSearchType === searchType.Favorites }" class="cursor-pointer p-0"
-              (click)="toggleSearchType(searchType.Favorites)">{{ 'ecosystem.favorite' | translate }}</span>
+            <span
+              [ngClass]="{ active: selectedSearchType === searchType.EcoSystem }"
+              class="cursor-pointer p-0"
+              (click)="toggleSearchType(searchType.EcoSystem)"
+              >{{ 'ecosystem.title' | translate }}</span
+            >
+            <span
+              [ngClass]="{ active: selectedSearchType === searchType.Favorites }"
+              class="cursor-pointer p-0"
+              (click)="toggleSearchType(searchType.Favorites)"
+              >{{ 'ecosystem.favorite' | translate }}</span
+            >
           </div>
           <div class="flex gap-3 text-sm">
             <div class="mb-0 text-primary">{{ 'ecosystem.sort' | translate }}:</div>
-            <p-dropdown [options]="sortingOptions" [(ngModel)]="selectedSort" (onChange)="onSort($event)"
-              optionLabel="name" class="sorting-dropdown" styleClass="custom-dropdown text-sm" />
+            <p-dropdown
+              [options]="sortingOptions"
+              [(ngModel)]="selectedSort"
+              (onChange)="onSort($event)"
+              optionLabel="name"
+              class="sorting-dropdown"
+              styleClass="custom-dropdown text-sm"
+            />
           </div>
         </div>
       </app-card>
       <app-card class="flex flex-wrap rounded-xl bg-white sm:shadow-none">
         @if(isLoading){
-        <app-skeleton-loader type="ecosystem" for="ecosystem" class="w-full"
-          [count]="itemsPerPage"></app-skeleton-loader>
+        <app-skeleton-loader
+          type="ecosystem"
+          for="ecosystem"
+          class="w-full"
+          [count]="itemsPerPage"
+        ></app-skeleton-loader>
         }@else{ @if(totalItems > 0){
         <div class="w-full">
-          <div class="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-2">
+          <div class="grid grid-cols-1 gap-5">
             @for (item of companies; track $index) {
-            <div class="flex h-full flex-col rounded-md bg-lightBlueCardEcosystem p-3">
-              <div class="flex flex-row items-center justify-between gap-2">
-                <div class="flex flex-row items-center gap-2">
-                  @if(item.isAdmin){
-                  <span class="">
-                    <a [routerLink]="['/settings/edit-business', item?.id]">
-                      <img [src]="item.imageUrl ? item.imageUrl : commonUtils.getAvatarUrl(item.name || item.email)"
-                        [alt]="item.name" class="w-9 rounded-full" />
-                    </a>
-                  </span>
-                  <div class="flex flex-col capitalize">
-                    <h6 class="m-0 text-sm font-semibold">
-                      <a [routerLink]="['/settings/edit-business', item?.id]">
-                        <div class="flex flex-col capitalize">
-                          <h6 class="m-0 text-sm font-semibold">
-                            <a [routerLink]="['company-detail', item.id]" >
-                            {{ item.name }}
-                            </a>
-                          </h6>
-                          <div class="text-xs font-medium">{{ item.cvrNumber }}</div>
-                        </div>
-                      </a>
-                    </h6>
-                  </div>
-                  } @else{
-                  <span class="">
-                    <img [src]="item.imageUrl ? item.imageUrl : commonUtils.getAvatarUrl(item.name || item.email)"
-                      [alt]="item.name" class="w-9 rounded-full" />
-                  </span>
-                  <div class="flex flex-col capitalize">
-                    <h6 class="m-0 text-sm font-semibold">
-                      <a [routerLink]="['company-detail', item.id]">
-                      {{ item.name }} 
-                      </a>
-                    </h6>
-                    <div class="text-xs font-medium">{{ item.cvrNumber }}</div>
-                  </div>
-                  }
-                </div>
-                <div class="dropdown-container relative flex">
-                  @if(item.websiteUrl){
-                  <a target="_blank" href="{{ item.websiteUrl }}" class="cursor-pointer">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="15.875" height="15.877" viewBox="0 0 15.875 15.877">
-                      <!-- Your original non-favorite icon SVG code -->
-                      <g id="Group_8996" data-name="Group 8996" transform="translate(-505.718 -250.718)">
-                        <rect id="Rectangle_9682" data-name="Rectangle 9682" width="15.492" height="15.492" rx="1.5"
-                          transform="translate(505.909 250.909)" fill="#014f98" />
-                        <path id="Subtraction_5" data-name="Subtraction 5"
-                          d="M10.481,18.457l-6.4,0a1.5,1.5,0,0,1-1.5-1.5v-6.32a7.964,7.964,0,0,0,.25,1.866H6.649a19.761,19.761,0,0,1,0-3.969H2.831a7.953,7.953,0,0,0-.25,1.866V4.081a1.5,1.5,0,0,1,1.5-1.5h6.382a1.376,1.376,0,0,0-.805.428,5.093,5.093,0,0,0-1.04,1.6,12.575,12.575,0,0,0-.837,2.936h5.476a12.367,12.367,0,0,0-.838-2.936,5.089,5.089,0,0,0-1.039-1.6,1.365,1.365,0,0,0-.806-.425l6.382,0a1.5,1.5,0,0,1,1.5,1.5v6.391a7.917,7.917,0,0,0-.251-1.938H14.388a19.73,19.73,0,0,1,.1,1.984,19.753,19.753,0,0,1-.1,1.984h3.817a7.926,7.926,0,0,0,.251-1.984v6.438a1.5,1.5,0,0,1-1.5,1.5h-6.4a1.336,1.336,0,0,0,.825-.43,5.093,5.093,0,0,0,1.039-1.6,12.515,12.515,0,0,0,.838-2.934H7.781a12.4,12.4,0,0,0,.837,2.934,5.083,5.083,0,0,0,1.04,1.6,1.338,1.338,0,0,0,.824.427Zm3.783-4.963a10.963,10.963,0,0,1-1.714,4.7,7.981,7.981,0,0,0,5.331-4.7Zm-11.107,0h0a7.981,7.981,0,0,0,5.333,4.7,10.917,10.917,0,0,1-1.715-4.7H3.157ZM7.645,8.534a19.287,19.287,0,0,0-.1,1.984,18.557,18.557,0,0,0,.1,1.984h5.748a19.563,19.563,0,0,0,.1-1.984,18.557,18.557,0,0,0-.1-1.984H7.645Zm4.9-5.693a10.932,10.932,0,0,1,1.715,4.7h3.615A7.97,7.97,0,0,0,12.547,2.84Zm-4.056,0h0a7.981,7.981,0,0,0-5.333,4.7H6.776a10.92,10.92,0,0,1,1.715-4.7Z"
-                          transform="translate(503.137 248.137)" fill="#eef4fe" />
-                      </g>
-                    </svg>
-                  </a>
-                  }
-                  <button (click)="favourite(item.id); $event.stopPropagation()" class="cursor-pointer pl-3">
-                    <ng-container *ngIf="!item.isFavourite; else favoriteIcon">
-                      <svg xmlns="http://www.w3.org/2000/svg" width="18.566" height="15.877"
-                        viewBox="0 0 18.566 15.877">
-                        <g id="heart" transform="translate(0 -42.151)" fill="none">
-                          <path
-                            d="M1.726,51.515l6.552,6.117a1.474,1.474,0,0,0,2.009,0l6.552-6.117a5.425,5.425,0,0,0,1.726-3.971v-.21a5.183,5.183,0,0,0-8.848-3.666l-.435.435-.435-.435A5.183,5.183,0,0,0,0,47.334v.21A5.425,5.425,0,0,0,1.726,51.515Z"
-                            stroke="none" />
-                          <path
-                            d="M 9.282876968383789 55.83419799804688 L 15.47696495056152 50.05144882202148 C 16.16890525817871 49.40730667114258 16.56575584411621 48.49363708496094 16.56575584411621 47.54470825195312 L 16.56575584411621 47.33439636230469 C 16.56575584411621 45.77203750610352 15.44754505157471 44.4514274597168 13.90735530853271 44.19435882568359 C 13.73429489135742 44.16550827026367 13.55782508850098 44.15088653564453 13.38283538818359 44.15088653564453 C 12.54465484619141 44.15088653564453 11.72433471679688 44.49048614501953 11.13223552703857 45.08258819580078 L 9.282875061035156 46.93198776245117 L 7.433535099029541 45.08260726928711 C 6.841414928436279 44.49048614501953 6.021095275878906 44.15088653564453 5.182915210723877 44.15088653564453 C 5.007915019989014 44.15088653564453 4.831445217132568 44.16550827026367 4.658854961395264 44.19427871704102 C 3.118215084075928 44.45141983032227 2.000005006790161 45.77203750610352 2.000005006790161 47.33439636230469 L 2.000005006790161 47.54470825195312 C 2.000005006790161 48.49363708496094 2.396845102310181 49.40730667114258 3.090875148773193 50.05339813232422 L 9.282876968383789 55.83419799804688 M 9.282875061035156 58.02783966064453 C 8.909384727478027 58.02783966064453 8.550395011901855 57.88641738891602 8.278434753417969 57.63258743286133 L 1.726035118103027 51.51531982421875 C 0.6236950755119324 50.48912811279297 5.061035153630655e-06 49.04955673217773 5.061035153630655e-06 47.54470825195312 L 5.061035153630655e-06 47.33439636230469 C 5.061035153630655e-06 44.79973983764648 1.831195116043091 42.63856887817383 4.32959508895874 42.2215690612793 C 5.983105182647705 41.94594955444336 7.665625095367432 42.48627853393555 8.847744941711426 43.66838836669922 L 9.282875061035156 44.1035270690918 L 9.718005180358887 43.66838836669922 C 10.90012550354004 42.48627853393555 12.58264636993408 41.94598388671875 14.23615550994873 42.2215690612793 C 16.73455429077148 42.63856887817383 18.56575584411621 44.79973983764648 18.56575584411621 47.33439636230469 L 18.56575584411621 47.54470825195312 C 18.56575584411621 49.04955673217773 17.94205474853516 50.48912811279297 16.8397159576416 51.51531982421875 L 10.28731536865234 57.63258743286133 C 10.01535511016846 57.88641738891602 9.656365394592285 58.02783966064453 9.282875061035156 58.02783966064453 Z"
-                            stroke="none" fill="#014f98" />
-                        </g>
-                      </svg>
-                    </ng-container>
-                    <ng-template #favoriteIcon>
-                      <svg xmlns="http://www.w3.org/2000/svg" width="18.567" height="15.878"
-                        viewBox="0 0 18.567 15.878">
-                        <!-- Your favorite heart icon SVG code -->
-                        <g id="heart" transform="translate(0 -42.151)" fill="#014f98">
-                          <path
-                            d="M 9.283445358276367 57.02881240844727 C 9.162965774536133 57.02881240844727 9.048544883728027 56.98394393920898 8.961255073547363 56.90247344970703 L 2.408565282821655 50.78493118286133 C 1.513015389442444 49.95125198364258 0.9999953508377075 48.77071380615234 0.9999953508377075 47.5450439453125 L 0.9999953508377075 47.33471298217773 C 0.9999953508377075 45.28145217895508 2.469645261764526 43.54588317871094 4.494485378265381 43.20792388916016 C 4.721475124359131 43.17009353637695 4.953275203704834 43.15088272094727 5.183205127716064 43.15088272094727 C 6.284725189208984 43.15088272094727 7.362865447998047 43.59727096557617 8.141175270080566 44.37559127807617 L 8.576334953308105 44.81075286865234 L 9.283445358276367 45.51785278320312 L 9.990555763244629 44.81075286865234 L 10.42571544647217 44.37559127807617 C 11.21547508239746 43.58582305908203 12.26596546173096 43.15088272094727 13.38368511199951 43.15088272094727 C 13.61361503601074 43.15088272094727 13.84541511535645 43.17009353637695 14.07264518737793 43.20796203613281 C 16.09724617004395 43.54588317871094 17.56689453125 45.28145217895508 17.56689453125 47.33471298217773 L 17.56689453125 47.5450439453125 C 17.56689453125 48.77071380615234 17.05387496948242 49.95125198364258 16.15937614440918 50.78395080566406 L 9.605525016784668 56.90258407592773 C 9.518345832824707 56.98394393920898 9.403924942016602 57.02881240844727 9.283445358276367 57.02881240844727 Z"
-                            stroke="none" />
-                          <path
-                            d="M 9.283443450927734 55.83521270751953 L 15.47800540924072 50.0520133972168 C 16.17000579833984 49.40782165527344 16.56689453125 48.49406433105469 16.56689453125 47.5450439453125 L 16.56689453125 47.33471298217773 C 16.56689453125 45.77219390869141 15.44857501983643 44.45144271850586 13.9082555770874 44.19435119628906 C 13.73517513275146 44.16551208496094 13.55868530273438 44.15088272094727 13.38368511199951 44.15088272094727 C 12.54540538787842 44.15088272094727 11.72499561309814 44.49051284790039 11.13281536102295 45.08269119262695 L 9.283445358276367 46.93207168579102 L 7.434075355529785 45.08269119262695 C 6.841895580291748 44.49051284790039 6.021485328674316 44.15088272094727 5.183205127716064 44.15088272094727 C 5.008195400238037 44.15088272094727 4.83171558380127 44.16550064086914 4.659115314483643 44.19427108764648 C 3.118315458297729 44.45144271850586 1.999995350837708 45.77219390869141 1.999995350837708 47.33471298217773 L 1.999995350837708 47.5450439453125 C 1.999995350837708 48.49406433105469 2.396885395050049 49.40782165527344 3.090985298156738 50.05397415161133 L 9.283443450927734 55.83521270751953 M 9.283445358276367 58.02881240844727 C 8.909934997558594 58.02881240844727 8.550925254821777 57.88738250732422 8.278944969177246 57.63354110717773 L 1.726145386695862 51.51589202880859 C 0.6237353682518005 50.48964309692383 -4.641723535314668e-06 49.04997253417969 -4.641723535314668e-06 47.5450439453125 L -4.641723535314668e-06 47.33471298217773 C -4.641723535314668e-06 44.79989242553711 1.831305384635925 42.63859176635742 4.329855442047119 42.22156143188477 C 5.983477115631104 41.94597625732422 7.666094779968262 42.48628997802734 8.848285675048828 43.66848373413086 L 9.283445358276367 44.10364151000977 L 9.718605041503906 43.66848373413086 C 10.90079498291016 42.48628616333008 12.58342266082764 41.94594955444336 14.23703575134277 42.22156143188477 C 16.73558616638184 42.63859176635742 18.56689453125 44.79989242553711 18.56689453125 47.33471298217773 L 18.56689453125 47.5450439453125 C 18.56689453125 49.04997253417969 17.94315528869629 50.48964309692383 16.84074592590332 51.51589202880859 L 10.28794574737549 57.63354110717773 C 10.01596546173096 57.88738250732422 9.656955718994141 58.02881240844727 9.283445358276367 58.02881240844727 Z"
-                            stroke="none" fill="#014f98" />
-                        </g>
-                      </svg>
-                    </ng-template>
-                  </button>
-                </div>
-              </div>
-              <div class="flex-1 py-3 text-justify text-sm">
-                {{ item.description }}
-              </div>
-              <!-- Details grid -->
-              <div class="mb-3 grid grid-cols-12 gap-1">
-                <!-- category -->
-                @if(item.companyCategories.length > 0){
-                <div class="col-span-4">
-                  <p class="text-xs font-semibold">{{ 'filter.category' | translate }}:</p>
-                </div>
-                <div class="col-span-8">
-                  <p class="text-sm">{{ item.companyCategories.join(', ') }}</p>
-                </div>
-                }
-                <!-- Industry -->
-                @if(item.companyIndustries.length > 0){
-                <div class="col-span-4">
-                  <p class="text-xs font-semibold">{{ 'ecosystem.industry' | translate }}:</p>
-                </div>
-                <div class="col-span-8">
-                  <p class="text-sm">{{ item.companyIndustries.join(', ') }}</p>
-                </div>
-                }
-                <!-- Stage -->
-                <div class="col-span-4">
-                  <p class="text-xs font-semibold">{{ 'ecosystem.stage' | translate }}:</p>
-                </div>
-                <div class="col-span-8">
-                  <p class="text-sm">{{ item.investmentStage | investmentStage }}</p>
-                </div>
+            <!-- Favorite Button (retained external; can move inside card if needed) -->
+            <div class="relative">
 
-                <!-- Preference -->
-                <div class="col-span-4">
-                  <p class="text-xs font-semibold">{{ 'ecosystem.preference' | translate }}:</p>
-                </div>
-                <div class="col-span-8">
-                  <p class="text-sm">{{ item.investmentPreference | investmentPreference }}</p>
-                </div>
-
-                <!-- Investment size -->
-                <div class="col-span-4">
-                  <p class="text-xs font-semibold">{{ 'ecosystem.investmentSize' | translate }}:</p>
-                </div>
-                <div class="col-span-8">
-                  <p class="text-sm">{{ item.investmentSize | investmentSize }}</p>
-                </div>
-              </div>
-              <div class="mt-auto flex justify-end gap-2">
-                @if(!item.isAdmin)
-                {
-                @if(!item.isCompanyAlreadyClaimedByUser && item.isCompanyOpenToClaim){
-                <app-button [class]="'py-2 px-4 font-semibold text-sm rounded-md text-white bg-primary'"
-                  [text]="'ecosystem.claim' | translate" (click)="claimCompany(item.id)">
-                  {{ 'ecosystem.claim' | translate }}
-                </app-button>
-                } @if(!item.isUserAssociated && !item.isCompanyOpenToClaim && !item.isCompanyAlreadyClaimedByUser){
-                <app-button [class]="'py-1.5 px-4 font-semibold text-sm rounded-md text-primary border border-primary'"
-                  [text]="'ecosystem.join' | translate" (click)="JoinCompany(item.id)">
-                  {{ 'ecosystem.join' | translate }}
-                </app-button>
-                } @if(item.isCompanyAlreadyClaimedByUser){
-                <app-button [class]="'py-2 px-4 font-semibold text-sm rounded-md text-borderGray bg-disabledBackground'"
-                  [text]="'Pending Approval'" [url]="'/'">
-                  {{ 'ecosystem.pendingApproval' | translate }}
-                </app-button>
-                }
-                }
-                <!-- @if (item.ownerId === currentUserId) {
-                <app-button
-                  [class]="'py-1.5 px-4 font-semibold text-sm rounded-md text-redButton border border-redButton'"
-                  [text]="'Delete'"
-                  (click)="openDeleteConfirmation(item.id)"
-                >
-                  {{ 'ecosystem.delete' | translate }}
-                </app-button>
-                @if (showDeleteAlert) {
-                <app-confirm-dialog
-                  [title]="'ecosystem.deleteConfirmation' | translate"
-                  [message]="'ecosystem.deleteWarning' | translate"
-                  [isVisible]="showDeleteAlert"
-                  (onConfirm)="confirmDelete()"
-                  (onCancel)="cancelDelete()"
-                ></app-confirm-dialog>
-
-                } } -->
-              </div>
+              <!-- Reusable Company Card -->
+              <app-company-card
+                [company]="item"
+                [isEco]="false"
+                [isEcosystem]="true"
+                [showJoinClaimButtons]="true"
+                [cardClass]="'bg-lightBlueCardEcosystem p-4 rounded-lg shadow-sm'"
+                [isClaimLoading]="claimLoading.get(item.id) || false"
+                [isJoinLoading]="joinLoading.get(item.id) || false"
+                (onClaim)="claimCompanyEvent($event)"
+                (onJoin)="joinCompanyEvent($event)"
+                (onFavourite)="favourite($event)"  
+                (onCancelClaim)="declineCompanyClaim(item.id)"
+          (onCancelJoinRequest)="declineCompanyJoinRequest(item.id)"
+              ></app-company-card>
             </div>
             }
           </div>
@@ -228,15 +111,28 @@
               {{ 'ecosystem.noRecord' | translate }}
             </h3>
             <p class="text-gray-600 mb-4 text-sm">{{ 'ecosystem.createCompanies' | translate }}</p>
-            <app-button [class]="'py-2 px-4 font-semibold text-sm rounded-lg btn-primary'"
-              [url]="'/settings/add-business'" [text]="'Register company'" [dataCy]="'find-people-button'" />
+            <app-button
+              [class]="'py-2 px-4 font-semibold text-sm rounded-lg btn-primary'"
+              [url]="'/settings/add-business'"
+              [text]="'ecosystem.registerCompany' | translate"
+              [dataCy]="'find-people-button'"
+            />
           </div>
         </div>
-
-        } @if (totalItems > 1 && totalPages > 1){
+        } @if (totalItems > itemsPerPage){
         <div class="mb-0 mt-14 flex w-full justify-center lg:mb-4">
-          <app-pagination [currentPage]="currentPage" [totalPages]="totalPages" [itemsPerPage]="itemsPerPage"
-            [totalItems]="totalItems" (pageChange)="onPageChange($event)" />
+          <!-- <app-pagination
+            
+            (pageChange)="onPageChange($event)"
+          /> -->
+          <app-pagination
+            [paginationId]="'ecosystem-companies'"
+            [currentPage]="currentPage"
+            [totalItems]="totalItems"
+            [itemsPerPage]="itemsPerPage"
+            (pageChange)="onPageChange($event)"
+          >
+          </app-pagination>
         </div>
         } }
       </app-card>

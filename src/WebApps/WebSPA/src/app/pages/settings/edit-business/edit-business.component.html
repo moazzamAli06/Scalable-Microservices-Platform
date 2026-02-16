@@ -1,7 +1,9 @@
+@if(isLoaded){
 <div class="grid grid-cols-12 gap-3 md:grid-cols-12 lg:grid-cols-12">
   <div class="col-span-12 w-auto py-4 md:col-span-4 md:w-72 lg:col-span-3">
     <div class="relative bg-slate-100 py-6">
-      <img [src]="companyProfileImage || base64Image || 'assets/images/company-placeholder.svg'" alt="company Profile"
+      <img [src]="companyProfileImage || base64Image || 'assets/images/company-placeholder.svg'"
+        alt="{{ 'profile.businessForm.companyProfile' | translate }}"
         class="mx-auto mb-5 h-40 w-40 rounded-full border-2 border-black/30 object-contain" />
       <div class="mt-2 text-center text-base">
         <button (click)="openImageCropper()" class="me-2 items-center space-x-2 rounded-lg bg-white p-2 shadow-sm">
@@ -29,115 +31,135 @@
     <form [formGroup]="businessForm" (ngSubmit)="onSubmit()">
       <app-card [class]="'h-full text-sm bg-slate-100'">
         <div class="grid grid-cols-1 sm:gap-6 lg:grid-cols-2">
-          <!-- CVR -->
+          <!-- Registration mode + CVR -->
           <div class="flex w-full flex-col text-left lg:w-4/5">
-            <h6 class="mb-2 text-md font-semibold text-primary">{{ 'profile.businessForm.enterCVR' | translate }}</h6>
-            <app-search-bar [search]="cvr" [parentClass]="'company-form'"
-              [classes]="companyId ? 'bg-disabledBackground cursor-not-allowed text-dark' : 'bg-white text-lightest'"
-              [disabled]="!!companyId" [placeholder]="'CVR'" [maxlength]="8" (searchInput)="onSearchInput($event)" />
-            <!-- Error message for CVR validation -->
-            <div *ngIf="isCvrInvalid" class="error-message">
-              <!-- {{ 'formErrors.cvrMaxLength' | translate }} -->
-              <span class="flex items-center gap-2">
-                <svg xmlns="http://www.w3.org/2000/svg" width="20.759" height="20.759" viewBox="0 0 20.759 20.759">
-                  <g id="check" transform="translate(0 0.154)">
-                    <path id="info-circle-svgrepo-com"
-                      d="M22.759,12.38A10.38,10.38,0,1,1,12.38,2,10.38,10.38,0,0,1,22.759,12.38ZM12.38,18.348a.778.778,0,0,0,.778-.778V11.342a.778.778,0,1,0-1.557,0v6.228A.778.778,0,0,0,12.38,18.348Zm0-11.158a1.038,1.038,0,1,1-1.038,1.038A1.038,1.038,0,0,1,12.38,7.19Z"
-                      transform="translate(-2 -2.154)" fill="#e63946" fill-rule="evenodd" />
-                  </g>
-                </svg>
-                <span class="text-redButton">{{ 'profile.businessForm.cvrStatus.invalid' | translate }}</span>
+            <!-- Mode toggle -->
+            <div class="mb-3 flex items-center text-sm">
+              <div class="flex items-center">
+                <p-inputSwitch
+                  formControlName="isCvrBasedRegistration"
+                  [disabled]="hasExistingCvr"
+                ></p-inputSwitch>
+              </div>
+              <span class="mb-2 ml-2 font-semibold">
+                {{ 'profile.businessForm.registrationMode' | translate }}
               </span>
             </div>
-            <div *ngIf="isCompanyAlreadyExist &&
-                        !isCompanyAlreadyClaimedByUser &&
-                        !isAssociated &&
-                        !isAdmin &&
-                        !isCompanyOpenToClaim" class="error-message">
-              <!-- {{ 'formErrors.cvrMaxLength' | translate }} -->
-              <span class="flex items-center gap-2">
-                <svg xmlns="http://www.w3.org/2000/svg" width="42.759" height="20.759" viewBox="0 0 20.759 20.759">
-                  <g id="check" transform="translate(0 0.154)">
-                    <path id="info-circle-svgrepo-com"
-                      d="M22.759,12.38A10.38,10.38,0,1,1,12.38,2,10.38,10.38,0,0,1,22.759,12.38ZM12.38,18.348a.778.778,0,0,0,.778-.778V11.342a.778.778,0,1,0-1.557,0v6.228A.778.778,0,0,0,12.38,18.348Zm0-11.158a1.038,1.038,0,1,1-1.038,1.038A1.038,1.038,0,0,1,12.38,7.19Z"
-                      transform="translate(-2 -2.154)" fill="#28a745" fill-rule="evenodd" />
-                  </g>
-                </svg>
-                <span class="text-greenButton">{{ 'profile.businessForm.cvrStatus.openToJoin' | translate }}</span>
-              </span>
-            </div>
-            <div *ngIf="isCompanyAlreadyExist &&
-                        !isCompanyAlreadyClaimedByUser &&
-                        isCompanyOpenToClaim" class="error-message">
-              <!-- {{ 'formErrors.cvrMaxLength' | translate }} -->
-              <span class="flex items-center gap-2">
-                <svg xmlns="http://www.w3.org/2000/svg" width="20.759" height="20.759" viewBox="0 0 20.759 20.759">
-                  <g id="check" transform="translate(0 0)">
-                    <g id="Group_8980" data-name="Group 8980">
-                      <path id="Path_9255" data-name="Path 9255"
-                        d="M17.719,3.04A10.38,10.38,0,0,0,3.04,17.719,10.38,10.38,0,0,0,17.719,3.04ZM15.7,7.651,9.379,13.968a.608.608,0,0,1-.86,0L5.064,10.513a.608.608,0,1,1,.86-.86l3.025,3.025,5.887-5.887a.608.608,0,1,1,.86.86Z"
-                        fill="#28a745" />
+            <!-- CVR search is only relevant when isCvrBasedRegistration is true -->
+            <div *ngIf="businessForm.get('isCvrBasedRegistration')?.value">
+              <h6 class="mb-2 text-md font-semibold text-primary">{{ 'profile.businessForm.enterCVR' | translate }}</h6>
+              <app-search-bar [search]="cvr" [parentClass]="'company-form'"
+                [classes]="hasExistingCvr ? 'bg-disabledBackground cursor-not-allowed text-dark' : 'bg-white text-lightest'"
+                [disabled]="hasExistingCvr" [placeholder]="'profile.businessForm.cvrPlaceholder' | translate"
+                [maxlength]="8" (searchInput)="onSearchInput($event)" />
+              <!-- Error message for CVR validation -->
+              <div *ngIf="isCvrInvalid" class="error-message text-red">
+                <!-- {{ 'formErrors.cvrMaxLength' | translate }} -->
+                <span class="flex items-center gap-2">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="20.759" height="20.759" viewBox="0 0 20.759 20.759">
+                    <g id="check" transform="translate(0 0.154)">
+                      <path id="info-circle-svgrepo-com"
+                        d="M22.759,12.38A10.38,10.38,0,1,1,12.38,2,10.38,10.38,0,0,1,22.759,12.38ZM12.38,18.348a.778.778,0,0,0,.778-.778V11.342a.778.778,0,1,0-1.557,0v6.228A.778.778,0,0,0,12.38,18.348Zm0-11.158a1.038,1.038,0,1,1-1.038,1.038A1.038,1.038,0,0,1,12.38,7.19Z"
+                        transform="translate(-2 -2.154)" fill="#e63946" fill-rule="evenodd" />
                     </g>
-                  </g>
-                </svg>
-                <span class="text-greenButton">{{ 'profile.businessForm.cvrStatus.openToClaim' | translate }}
+                  </svg>
+                  <span class="text-redButton">{{ 'profile.businessForm.cvrStatus.invalid' | translate }}</span>
                 </span>
-              </span>
-            </div>
-            <div *ngIf="businessForm.get('name')?.value && !isCompanyAlreadyExist &&
+              </div>
+              <div *ngIf="isCompanyAlreadyExist &&
                         !isCompanyAlreadyClaimedByUser &&
                         !isAssociated &&
                         !isAdmin &&
-                        !isCompanyOpenToClaim" class="error-message">
-              <!-- {{ 'formErrors.cvrMaxLength' | translate }} -->
-              <span class="flex items-center gap-2">
-                <svg xmlns="http://www.w3.org/2000/svg" width="28.759" height="28.759" viewBox="0 0 20.759 20.759">
-                  <g id="check" transform="translate(0 0.154)">
-                    <path id="info-circle-svgrepo-com"
-                      d="M22.759,12.38A10.38,10.38,0,1,1,12.38,2,10.38,10.38,0,0,1,22.759,12.38ZM12.38,18.348a.778.778,0,0,0,.778-.778V11.342a.778.778,0,1,0-1.557,0v6.228A.778.778,0,0,0,12.38,18.348Zm0-11.158a1.038,1.038,0,1,1-1.038,1.038A1.038,1.038,0,0,1,12.38,7.19Z"
-                      transform="translate(-2 -2.154)" fill="#202020" fill-rule="evenodd" />
-                  </g>
-                </svg>
-                <span class="text-blackButton">{{ 'profile.businessForm.cvrStatus.notAvailbleOnThisPlatform' | translate }}</span>
-              </span>
-            </div>
-            <div *ngIf="isCompanyAlreadyExist &&
+                        !isCompanyOpenToClaim" class="error-message text-red">
+                <!-- {{ 'formErrors.cvrMaxLength' | translate }} -->
+                <span class="flex items-center gap-2">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="42.759" height="20.759" viewBox="0 0 20.759 20.759">
+                    <g id="check" transform="translate(0 0.154)">
+                      <path id="info-circle-svgrepo-com"
+                        d="M22.759,12.38A10.38,10.38,0,1,1,12.38,2,10.38,10.38,0,0,1,22.759,12.38ZM12.38,18.348a.778.778,0,0,0,.778-.778V11.342a.778.778,0,1,0-1.557,0v6.228A.778.778,0,0,0,12.38,18.348Zm0-11.158a1.038,1.038,0,1,1-1.038,1.038A1.038,1.038,0,0,1,12.38,7.19Z"
+                        transform="translate(-2 -2.154)" fill="#28a745" fill-rule="evenodd" />
+                    </g>
+                  </svg>
+                  <span class="text-greenButton">{{ 'profile.businessForm.cvrStatus.openToJoin' | translate }}</span>
+                </span>
+              </div>
+              <div *ngIf="isCompanyAlreadyExist &&
+                        !isCompanyAlreadyClaimedByUser &&
+                        isCompanyOpenToClaim" class="error-message text-red">
+                <!-- {{ 'formErrors.cvrMaxLength' | translate }} -->
+                <span class="flex items-center gap-2">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="20.759" height="20.759" viewBox="0 0 20.759 20.759">
+                    <g id="check" transform="translate(0 0)">
+                      <g id="Group_8980" data-name="Group 8980">
+                        <path id="Path_9255" data-name="Path 9255"
+                          d="M17.719,3.04A10.38,10.38,0,0,0,3.04,17.719,10.38,10.38,0,0,0,17.719,3.04ZM15.7,7.651,9.379,13.968a.608.608,0,0,1-.86,0L5.064,10.513a.608.608,0,1,1,.86-.86l3.025,3.025,5.887-5.887a.608.608,0,1,1,.86.86Z"
+                          fill="#28a745" />
+                      </g>
+                    </g>
+                  </svg>
+                  <span class="text-greenButton">{{ 'profile.businessForm.cvrStatus.openToClaim' | translate }}
+                  </span>
+                </span>
+              </div>
+              <div *ngIf="businessForm.get('name')?.value && !isCompanyAlreadyExist &&
+                        !isCompanyAlreadyClaimedByUser &&
+                        !isAssociated &&
+                        !isAdmin &&
+                        !isCompanyOpenToClaim" class="error-message text-red">
+                <!-- {{ 'formErrors.cvrMaxLength' | translate }} -->
+                <span class="flex items-center gap-2">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="28.759" height="28.759" viewBox="0 0 20.759 20.759">
+                    <g id="check" transform="translate(0 0.154)">
+                      <path id="info-circle-svgrepo-com"
+                        d="M22.759,12.38A10.38,10.38,0,1,1,12.38,2,10.38,10.38,0,0,1,22.759,12.38ZM12.38,18.348a.778.778,0,0,0,.778-.778V11.342a.778.778,0,1,0-1.557,0v6.228A.778.778,0,0,0,12.38,18.348Zm0-11.158a1.038,1.038,0,1,1-1.038,1.038A1.038,1.038,0,0,1,12.38,7.19Z"
+                        transform="translate(-2 -2.154)" fill="#202020" fill-rule="evenodd" />
+                    </g>
+                  </svg>
+                  <span class="text-blackButton">{{ 'profile.businessForm.cvrStatus.notAvailbleOnThisPlatform' |
+                    translate }}</span>
+                </span>
+              </div>
+              <div *ngIf="isCompanyAlreadyExist &&
                         !isCompanyAlreadyClaimedByUser &&
                         isAssociated &&
                         !isAdmin &&
-                        !isCompanyOpenToClaim" class="error-message">
-              <!-- {{ 'formErrors.cvrMaxLength' | translate }} -->
-              <span class="flex items-center gap-2">
-                <svg xmlns="http://www.w3.org/2000/svg" width="20.759" height="20.759" viewBox="0 0 20.759 20.759">
-                  <g id="check" transform="translate(0 0)">
-                    <g id="Group_8980" data-name="Group 8980">
-                      <path id="Path_9255" data-name="Path 9255"
-                        d="M17.719,3.04A10.38,10.38,0,0,0,3.04,17.719,10.38,10.38,0,0,0,17.719,3.04ZM15.7,7.651,9.379,13.968a.608.608,0,0,1-.86,0L5.064,10.513a.608.608,0,1,1,.86-.86l3.025,3.025,5.887-5.887a.608.608,0,1,1,.86.86Z"
-                        fill="#28a745" />
+                        !isCompanyOpenToClaim" class="error-message text-red">
+                <!-- {{ 'formErrors.cvrMaxLength' | translate }} -->
+                <span class="flex items-center gap-2">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="20.759" height="20.759" viewBox="0 0 20.759 20.759">
+                    <g id="check" transform="translate(0 0)">
+                      <g id="Group_8980" data-name="Group 8980">
+                        <path id="Path_9255" data-name="Path 9255"
+                          d="M17.719,3.04A10.38,10.38,0,0,0,3.04,17.719,10.38,10.38,0,0,0,17.719,3.04ZM15.7,7.651,9.379,13.968a.608.608,0,0,1-.86,0L5.064,10.513a.608.608,0,1,1,.86-.86l3.025,3.025,5.887-5.887a.608.608,0,1,1,.86.86Z"
+                          fill="#28a745" />
+                      </g>
                     </g>
-                  </g>
-                </svg>
-                <span class="text-greenButton">{{ 'profile.businessForm.cvrStatus.alreadyJoined' | translate }}
+                  </svg>
+                  <span class="text-greenButton">{{ 'profile.businessForm.cvrStatus.alreadyJoined' | translate }}
+                  </span>
                 </span>
-              </span>
-            </div>
-            <div *ngIf="
+              </div>
+              <div *ngIf="
                 businessForm.get('cvrNumber')?.hasError('pattern') &&
                 (businessForm.get('cvrNumber')?.touched || businessForm.get('cvrNumber')?.dirty)
-              " class="error-message">
+              " class="error-message text-red">
               {{ 'formErrors.cvrMaxLength' | translate }}
             </div>
             <div *ngIf="
                 businessForm.get('cvrNumber')?.hasError('required') &&
+                businessForm.get('isCvrBasedRegistration')?.value &&
                 (businessForm.get('cvrNumber')?.touched || businessForm.get('cvrNumber')?.dirty)
               " class="error-message">
-              {{ 'formErrors.required' | translate }}
-            </div>
-          </div>
+                {{ 'formErrors.required' | translate }}
+              </div>
+            </div> <!-- end *ngIf isCvrBasedRegistration -->
+            
+
+          </div> <!-- end registration + CVR container -->
 
           <!-- FORM FIELDS -->
           <div class="flex w-full flex-col gap-4 text-left">
-            <app-input [name]="'name'" formControlName="name" [disabled]="!!companyId"
+            <app-input [name]="'name'" formControlName="name"
               [class]="companyId ? 'bg-disabledBackground cursor-not-allowed text-dark' : 'bg-white text-lightest'"
               [label]="'profile.businessForm.companyName' | translate" [type]="'text'"></app-input>
             <!-- <app-input
@@ -161,17 +183,16 @@
 
             <!-- Country -->
             <p-floatLabel>
-              <p-dropdown [options]="countries" formControlName="country" [disabled]="disabled"
-                [ngClass]="{'custom-disabled-dropdown': disabled}" scrollHeight="250px"
-                [filter]="true" [showClear]="false" [placeholder]="'profile.businessForm.country' | translate"
-                optionLabel="name" />
+              <p-dropdown [options]="countries" formControlName="country"
+                [ngClass]="{'custom-disabled-dropdown': disabled}" scrollHeight="250px" [filter]="true"
+                [showClear]="false" [placeholder]="'profile.businessForm.country' | translate" optionLabel="name" />
               <label for="float-label">{{ 'profile.businessForm.country' | translate }}</label>
             </p-floatLabel>
             <!-- Error message for validation -->
             <div *ngIf="
                 businessForm.get('country')?.invalid &&
                 (businessForm.get('country')?.touched || businessForm.get('country')?.dirty)
-              " class="error-message">
+              " class="error-message text-red">
               {{ 'formErrors.required' | translate }}
             </div>
             <app-input [name]="'phoneNumber'"
@@ -206,7 +227,7 @@
             <p-floatLabel>
               <p-multiSelect [options]="industries" formControlName="industry" [maxSelectedLabels]="1000"
                 [filter]="true" optionLabel="title" (onChange)="onChangeIndustries($event)" display="chip"
-                [disabled]="disabled" [ngClass]="{'custom-disabled-dropdown': disabled}" />
+                [ngClass]="{'custom-disabled-dropdown': disabled}" />
               <label for="float-label">{{ 'profile.businessForm.industory' | translate }}</label>
             </p-floatLabel>
 
@@ -214,15 +235,14 @@
             <p-floatLabel>
               <p-multiSelect [options]="categories" formControlName="category" [maxSelectedLabels]="1000"
                 [filter]="true" optionLabel="name" (onChange)="onChangeCategories($event)" display="chip"
-                [disabled]="disabled" [ngClass]="{'custom-disabled-dropdown': disabled}" />
+                [ngClass]="{'custom-disabled-dropdown': disabled}" />
               <label for="float-label">{{ 'profile.businessForm.category' | translate }}</label>
             </p-floatLabel>
 
             <!-- Investment Stage -->
             <p-floatLabel>
               <p-dropdown [options]="investmentStages" formControlName="investmentStage" scrollHeight="250px"
-              [ngClass]="{'custom-disabled-dropdown': disabled}"
-                [filter]="true" [showClear]="false"
+                [ngClass]="{'custom-disabled-dropdown': disabled}" [filter]="true" [showClear]="false"
                 placeholder="{{ 'profile.businessForm.investmentStage' | translate }}" optionLabel="label"
                 optionValue="value" />
               <label>{{ 'profile.businessForm.investmentStage' | translate }}</label>
@@ -231,9 +251,9 @@
             <!-- Investment Size -->
             <p-floatLabel>
               <p-dropdown [options]="investmentSizes" formControlName="investmentSize" scrollHeight="250px"
-              [ngClass]="{'custom-disabled-dropdown': disabled}"
-                [filter]="true" [showClear]="false" [placeholder]="'profile.businessForm.investmentSize' | translate"
-                optionLabel="label" optionValue="value" />
+                [ngClass]="{'custom-disabled-dropdown': disabled}" [filter]="true" [showClear]="false"
+                [placeholder]="'profile.businessForm.investmentSize' | translate" optionLabel="label"
+                optionValue="value" />
 
               <label for="float-label">{{ 'profile.businessForm.investmentSize' | translate }}</label>
             </p-floatLabel>
@@ -241,8 +261,7 @@
             <!-- Investment Preference -->
             <p-floatLabel>
               <p-dropdown [options]="investmentPreferences" formControlName="investmentPreference" scrollHeight="250px"
-              [ngClass]="{'custom-disabled-dropdown': disabled}"
-                [filter]="true" [showClear]="false"
+                [ngClass]="{'custom-disabled-dropdown': disabled}" [filter]="true" [showClear]="false"
                 [placeholder]="'profile.businessForm.investmentPreference' | translate" optionLabel="label"
                 optionValue="value" />
               <label for="float-label">{{ 'profile.businessForm.investmentPreference' | translate }}</label>
@@ -253,16 +272,12 @@
       </app-card>
 
       <!-- Buttons -->
-      <div class="mt-4 flex flex-row items-center justify-end gap-2 text-right align-middle">
-        <app-button [text]="'common.back' | translate" (click)="onBackClick()" [dataCy]="'canel-button'"
-          [class]="'font-semibold text-primary btn-primary bg-white/0'" />
+      <div class="mt-4 flex flex-row items-center justify-end gap-4 text-right align-middle">
+        <app-button [text]="'common.cancel' | translate" (click)="onBackClick()" [dataCy]="'canel-button'"
+          [class]="'font-semibold text-primary text-sm btn-primary bg-white/0 hover:text-hoverBlue'" />
         @if(isSubmitBtnVisible){
-        <app-button 
-        [text]="submitBtnTxt" 
-        [isLoading]="isLoading"
-        [type]="'submit'" 
-        [dataCy]="'signup-button'"
-        [class]="'px-5 py-2 font-semibold btn-primary'" />
+        <app-button [text]="submitBtnTxt" [isLoading]="isLoading" [type]="'submit'" [dataCy]="'signup-button'"
+          [class]="'py-[5px] px-[13px] font-semibold text-sm rounded-[5px] leading-[17px] mt-auto self-start bg-primary text-white hover:bg-hoverBlue'" />
         }
       </div>
     </form>
@@ -276,7 +291,9 @@
 <!-- Unsaved changes confirmation dialog -->
 
 <app-confirm-dialog *ngIf="showUnsavedChangesDialog" [title]="'unsavedChanges.title' | translate"
-  [confirmButtonText]="'unsavedChanges.discard' | translate"
-  [cancelButtonText]="'unsavedChanges.cancel' | translate"
+  [confirmButtonText]="'unsavedChanges.discard' | translate" [cancelButtonText]="'unsavedChanges.cancel' | translate"
   [message]="'unsavedChanges.message' | translate" [isVisible]="showUnsavedChangesDialog"
   (onConfirm)="onUnsavedChangesConfirm()" (onCancel)="onUnsavedChangesDiscard()"></app-confirm-dialog>
+} @else {
+<app-skeleton-loader type="edit-business" class="w-full"></app-skeleton-loader>
+}

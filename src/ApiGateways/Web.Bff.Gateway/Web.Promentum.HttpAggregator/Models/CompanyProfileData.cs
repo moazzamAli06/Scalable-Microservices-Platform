@@ -21,6 +21,7 @@
         public bool IsCompanyAlreadyExist { get; set; }
         public bool IsCompanyOpenToClaim { get; set; }
         public bool IsCompanyAlreadyClaimedByUser { get; set; }
+        public bool IsPendingJoinRequestByUser { get; set; }
         public DateTimeOffset? CreatedOn { get; set; }
         public InvestmentStage? InvestmentStage { get; set; }
 		public InvestmentSize? InvestmentSize { get; set; }
@@ -28,6 +29,7 @@
 		public CompanyType? CompanyType { get; set; }
         public virtual ICollection<AssociatedUserDto> AssociatedUsers { get; set; }
         public ICollection<CompanyIndustryDto>? CompanyIndustries { get; set; }
+        public ICollection<CompanyCategoryDto>? CompanyCategories { get; set; }
     }
 	public enum InvestmentStage
 	{
@@ -52,7 +54,12 @@
         public string Title { get; set; }
         public Guid ServiceId { get; set; }
     }
-
+    public record CompanyCategoryDto
+    {
+        public Guid CompanyId { get; set; }
+        public Guid CategoryId { get; set; }
+        public string Title { get; set; }
+    }
     public record CompanyIndustryDto
     {
         public Guid CompanyId { get; set; }
@@ -74,7 +81,11 @@
         public Guid? ModifiedBy { get; set; }
         public DateTimeOffset? ModifiedOn { get; set; }
         public bool IsDeleted { get; set; } = false;
+        public bool IsDefault { get; set; } = false;
         public AssociatedUserType AssociatedUserType { get; set; }
+        public string? BusinessCompanyPosition { get; set; }
+        public string? BusinessCompanyName { get; set; }
+        public Guid? BusinessCompanyId { get; set; }
     }
     public enum AssociatedUserType
     {

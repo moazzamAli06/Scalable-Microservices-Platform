@@ -40,7 +40,7 @@ namespace UserManagement.Persistence.Seeds
             using var transaction = await applicationDbContext.Database.BeginTransactionAsync();
             try
             {
-                if (!applicationDbContext.Industry.Any())
+                if (!await applicationDbContext.Industry.AnyAsync())
                 {
                     var jsonFilePath = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "IndustryAndServiceRelated.json");
 
@@ -65,7 +65,7 @@ namespace UserManagement.Persistence.Seeds
                     }
 
                 }
-                if (!applicationDbContext.Interests.Any())
+                if (!await applicationDbContext.Interests.AnyAsync())
                 {
                     await applicationDbContext.Interests.AddRangeAsync(new Domain.Entities.Interest[]
                     {
@@ -98,7 +98,7 @@ namespace UserManagement.Persistence.Seeds
                     await applicationDbContext.SaveChangesAsync();
 
                 }
-                if (!applicationDbContext.Groups.Any())
+                if (!await applicationDbContext.Groups.AnyAsync())
                 {
                     await applicationDbContext.Groups.AddRangeAsync(new Domain.Entities.Group[]
                     {
@@ -150,7 +150,7 @@ namespace UserManagement.Persistence.Seeds
                     await applicationDbContext.SaveChangesAsync();
 
                 }
-                if (!applicationDbContext.Categories.Any())
+                if (!await applicationDbContext.Categories.AnyAsync())
                 {
                     await applicationDbContext.Categories.AddRangeAsync(new Domain.Entities.Category[]
                     {

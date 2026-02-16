@@ -67,11 +67,9 @@ namespace UserManagement.Infrastructure.Services
 
 
                 var totalRecords = users.Count;
-                var pagedUsers = users.Skip((pageNumber - 1) * pageSize).Take(pageSize);
+                var pagedUsers = users.OrderBy(x => x.Name).Skip((pageNumber - 1) * pageSize).Take(pageSize);
 
                 var usersList = _mapper.Map<IEnumerable<UserReponse>>(pagedUsers);
-                
-                usersList = usersList.OrderBy(u => u.Name);
 
                 return new PagedResponse<UserReponse>(usersList, pageNumber, pageSize, totalRecords);
             }
@@ -87,7 +85,7 @@ namespace UserManagement.Infrastructure.Services
             {
                 var results = new List<UserReponse>();
                 _logger.LogInformation("Getting users from database");
-                var users = await _context.Users.Skip((pageNumber - 1) * pageSize).Take(pageSize).ToListAsync();
+                var users = await _context.Users.OrderBy(x => x.Name).Skip((pageNumber - 1) * pageSize).Take(pageSize).ToListAsync();
                 var totalRecords = await _context.Users.CountAsync();
                 //var result = _mapper.Map<IEnumerable<UserReponse>>(users);
 
@@ -97,7 +95,7 @@ namespace UserManagement.Infrastructure.Services
                     results.Add(user);
 
                 }
-                return new PagedResponse<UserReponse>(results.OrderBy(x => x.Name), pageNumber, pageSize, totalRecords);
+                return new PagedResponse<UserReponse>(results, pageNumber, pageSize, totalRecords);
             }
             catch (Exception ex)
             {
@@ -135,7 +133,9 @@ namespace UserManagement.Infrastructure.Services
             try
             {
                 _logger.LogInformation($"Getting user with ID {id}");
-                var user = await _context.Users.FirstOrDefaultAsync(x => x.Id == id && x.IsActive);
+                var user = await _context.Users
+                    .Include(u => u.CompanyFavourites)
+                    .FirstOrDefaultAsync(x => x.Id == id && x.IsActive);
                 if (user == null)
                 {
                     _logger.LogWarning($"User with ID {id} not found");
@@ -143,6 +143,9 @@ namespace UserManagement.Infrastructure.Services
                 }
 
                 var result = _mapper.Map<UserReponse>(user);
+
+                // Update cache with default position if available
+                await UpdateCacheWithDefaultPosition(user.Id);
 
                 return new ApiResponse<UserReponse>(true, ResponseMessages.UserGetSuccessfully, result);
             }
@@ -222,7 +225,7 @@ namespace UserManagement.Infrastructure.Services
                 }
 
 
-                await _redisCache.UpdateUserAsync(new Promentum.Shared.utility.UserDto
+                var cacheUserDto = new Promentum.Shared.utility.UserDto
                 {
                     Id = user.Id,
                     Name = model.Name,
@@ -237,7 +240,21 @@ namespace UserManagement.Infrastructure.Services
                     EmailVisibility = (Promentum.Shared.utility.Visibility)user.EmailVisibility,
                     PhoneNumberVisibility = (Promentum.Shared.utility.Visibility)user.PhoneNumberVisibility,
                     UserInterestVisibility = (Promentum.Shared.utility.Visibility)user.UserInterestVisibility
-                });
+                };
+
+                // Populate default position information
+                var defaultAssociatedUser = await _context.AssociatedUsers
+                    .Include(au => au.Company)
+                    .FirstOrDefaultAsync(x => x.UserId == user.Id && x.IsDefault && !x.IsDeleted);
+
+                if (defaultAssociatedUser != null && !string.IsNullOrEmpty(defaultAssociatedUser.Position))
+                {
+                    cacheUserDto.BusinessCompanyPosition = defaultAssociatedUser.Position;
+                    cacheUserDto.BusinessCompanyName = defaultAssociatedUser.Company?.Name;
+                    cacheUserDto.BusinessCompanyId = defaultAssociatedUser.CompanyId;
+                }
+
+                await _redisCache.UpdateUserAsync(cacheUserDto);
 
                 var result = _mapper.Map<UserReponse>(user);
                 return new ApiResponse<UserReponse>(true, ResponseMessages.UserUpdatedSuccessfully, result);
@@ -316,9 +333,24 @@ namespace UserManagement.Infrastructure.Services
                     throw new ApiException(ResponseMessages.UserNotFound, 404);
                 }
 
+                // Create integration event before deleting
+                var userDeletedEvent = new UserDeletedIntegrationEvent(
+                    user.Id.ToString(),
+                    user.Email ?? string.Empty,
+                    user.Name ?? string.Empty
+                );
+
+                // Remove user from context
                 _context.Users.Remove(user);
-                await _context.SaveChangesAsync();
+                
+                // Save event and user deletion in transaction
+                await _userManagementIntegrationEventService.SaveEventAndIdentityContextChangesAsync(userDeletedEvent);
+                
                 await _redisCache.DeleteUserAsync(user.Id);
+
+                // Publish event after successful deletion
+                await _userManagementIntegrationEventService.PublishThroughEventBusAsync(userDeletedEvent);
+
                 return new ApiResponse<bool>(true, ResponseMessages.UserDeletedSuccessfully, true);
             }
             catch (ApiException ex)
@@ -399,5 +431,40 @@ namespace UserManagement.Infrastructure.Services
             }
             return new ApiResponse<bool>(false, "Failed to delete image", false);
         }
+
+        private async Task UpdateCacheWithDefaultPosition(Guid userId)
+        {
+            try
+            {
+                // Find the default AssociatedUser for this user
+                var defaultAssociatedUser = await _context.AssociatedUsers
+                    .Include(au => au.Company)
+                    .FirstOrDefaultAsync(x => x.UserId == userId && x.IsDefault && !x.IsDeleted);
+
+                var cacheUser = await _redisCache.GetUserAsync(userId);
+                if (cacheUser != null)
+                {
+                    if (defaultAssociatedUser != null && !string.IsNullOrEmpty(defaultAssociatedUser.Position))
+                    {
+                        cacheUser.BusinessCompanyPosition = defaultAssociatedUser.Position;
+                        cacheUser.BusinessCompanyName = defaultAssociatedUser.Company?.Name;
+                        cacheUser.BusinessCompanyId = defaultAssociatedUser.CompanyId;
+                    }
+                    else
+                    {
+                        cacheUser.BusinessCompanyPosition = null;
+                        cacheUser.BusinessCompanyName = null;
+                        cacheUser.BusinessCompanyId = null;
+                    }
+                    await _redisCache.UpdateUserAsync(cacheUser);
+                }
+            }
+            catch (Exception ex)
+            {
+                _logger.LogWarning(ex, "Failed to update cache with default position for user {UserId}", userId);
+                // Don't throw - cache update failure shouldn't break the main operation
+            }
+        }
+
     }
 }

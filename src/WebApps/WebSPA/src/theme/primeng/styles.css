@@ -52,8 +52,10 @@
 .p-disabled.p-multiselect,
 .custom-disabled-dropdown.p-dropdown,
 .custom-disabled-dropdown.p-multiselect {
-  @apply bg-disabledBackground text-dark cursor-not-allowed;
+   @apply text-grayDark cursor-not-allowed; 
   pointer-events: none; /* Blocks interaction; remove if tooltips or focus are needed */
+    background-color: #D9D9D9;
+    opacity: 1;
 }
 
 /* Explicitly force cursor on the clickable trigger (arrow) */
@@ -73,7 +75,7 @@
 /* Floating label text when disabled */
 .p-float-label .p-disabled ~ label,
 .p-float-label .custom-disabled-dropdown ~ label {
-  @apply text-dark cursor-not-allowed;
+  @apply text-grayDark cursor-not-allowed;
 }
 
 /* Inner text: placeholder, selected value, chips */
@@ -243,4 +245,10 @@ p-messages.p-element {
 
 .filters-multiselect .p-multiselect-token {
   @apply mb-0;
+}
+.p-overlay.p-component.ng-star-inserted li {
+font-size: 14px;
+}
+ .p-float-label label, .p-element.p-dropdown-label.p-inputtext  {
+font-size: 14px;
 }

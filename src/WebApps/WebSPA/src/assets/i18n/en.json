@@ -46,18 +46,27 @@
       "profile": "Profile",
       "request": "Requests",
       "resources": "Resources",
-      "user": "Users"
+      "user": "Users",
+      "userAvatarAlt": "User Profile",
+      "assignAdvisor": "Assign Advisor"
     },
     "networktab": {
       "messaging": "Messaging",
-      "noChatFound": "No chats found"
+      "noChatFound": "No chats found",
+      "userProfilePicture": "User profile picture",
+      "you": "You"
     },
     "notification": {
       "all": "All",
       "loadMore": "Load more",
       "noNotificationsFound": "No notifications found!",
       "notification": "Notifications",
-      "unread": "Unread"
+      "unread": "Unread",
+      "profile": "Profile",
+      "wantsToConnect": "wants to connect.",
+      "acceptedInvite": "has accepted your invite.",
+      "declinedInvite": "declined your invite.",
+      "declinedCompanyInvite": "declined your request to join the company."
     },
     "signup": {
       "alreadyHaveAccount": "Already have an account?",
@@ -94,11 +103,70 @@
     "reject": "Reject",
     "save": "Save",
     "search": "Search",
-    "select": "Select"
+    "select": "Select",
+    "uppercasePromentum": "PROMENTUM",
+    "previous": "Previous",
+    "next": "Next",
+    "profilePictureAlt": "Profile picture",
+    "altLogo": "Logo",
+    "yourConnections": "Your connections",
+    "anyone": "Anyone",
+    "onlyYou": "Only you",
+    "ascending": "Ascending",
+    "descending": "Descending",
+    "recent": "Recent",
+    "genericError": "An error occurred. Please try again",
+    "today": "Today",
+    "yesterday": "Yesterday",
+    "genericSuccess": "Operation completed successfully",
+    "acceptSuccess": "Accepted successfully",
+    "rejectSuccess": "Rejected successfully",
+    "inviteSuccess": "Invitation sent successfully",
+    "userJoinedCompanySuccess": "User joined the company successfully",
+    "userJoinedCompanyError": "Failed to join user to the company",
+    "userRequestRemovedSuccess": "User request removed successfully",
+    "userRequestRemovedError": "Failed to remove user request",
+    "userRoleChangedSuccess": "User role changed successfully",
+    "userRoleChangedError": "Failed to change user role",
+    "userRoleRemovedSuccess": "User removed successfully",
+    "userRoleRemovedError": "Failed to remove user",
+    "changesSavedSuccessfully": "Changes saved successfully",
+    "changesSavedError": "Failed to save changes",
+    "inviteError": "Failed to send invitation",
+    "acceptError": "Failed to accept",
+    "rejectError": "Failed to reject",
+    "leftCompanySuccess": "Left company successfully",
+    "leftCompanyError": "Failed to leave company",
+    "claimDeclineSuccess": "Company claim declined successfully",
+    "claimDeclineError": "Failed to decline company claim",
+    "joinDeclineSuccess": "Company join request declined successfully",
+    "joinDeclineError": "Failed to decline company join request",
+    "companyNotFound": "Company not found",
+    "serverError": "Server error. Please try again",
+    "failedToLoadCompanyData": "Failed to load company details",
+    "imageUploadSuccess": "Image uploaded successfully",
+    "imageUploadError": "Failed to upload image",
+    "imageRemoveSuccess": "Image removed successfully",
+    "imageRemoveError": "Failed to remove image",
+    "searchError": "An error occurred while searching",
+    "imageCropSuccess": "Image cropped successfully",
+    "imageCropError": "Failed to crop image",
+    "position": "Position",
+    "approveClaimSuccess": "Company claim approved successfully",
+    "approveClaimError": "Failed to approve company claim",
+    "ErrorWhileApprovingClaim": "An error occurred while approving company claim",
+    "missingDataError": "Missing required data to perform this action",
+    "rejectClaimSuccess": "Company claim rejected successfully"
   },
   "confirmDialog": {
     "cancel": "Cancel",
-    "confirm": "Confirm"
+    "confirm": "Confirm",
+    "userAvatar": "User Avatar",
+    "shortBio": "Short bio",
+    "companyDetails": "Company details",
+    "description": "Description",
+    "reject": "Reject",
+    "approve": "Approve"
   },
   "dashboard": {
     "communicationCenter": {
@@ -130,12 +198,15 @@
         "networkRightNow": "network right now",
         "other": "Others",
         "thereIsNoOneInYour": "There is no one in your",
-        "viewAll": "View all posts"
+        "viewAll": "View all posts",
+        "findPeople": "Find people",
+        "searchNotMatch": "Search not match,Please try again!"
       },
       "resources": {
         "excitingUpdate": "Exciting updates are coming your way!",
-        "ourResourceSection": "Our resource section is currently in the works, and we can’t wait to unveil it soon. Why don’t you go ahead and expand your network through our community",
-        "resource": "Resources"
+        "ourResourceSection": "Our resources section is currently under development, and we’re excited to unveil it soon. In the meantime, feel free to expand your network by engaging with our community.",
+        "resource": "Resources",
+        "contactAdvisor": "For further information about resources, consult your advisor."
       }
     }
   },
@@ -154,7 +225,20 @@
     "stage": "Stage",
     "title": "Eco system",
     "deleteConfirmation": "Are you sure you want to delete company?",
-    "deleteWarning": "Company will be deleted permanently and all references will be removed."
+    "deleteWarning": "Company will be deleted permanently and all references will be removed.",
+    "searchPlaceholder": "Search with name or CVR",
+    "registerCompany": "Register company",
+    "favouriteError": "Failed to update favorite status",
+    "claimSuccess": "Company claim request submitted successfully",
+    "claimError": "Failed to submit claim request",
+    "claimCompanyError": "Failed to submit company claim request",
+    "companyJoinError": "Failed to join company request",
+    "companyJoinSuccess": "Company join request submitted successfully",
+    "claimRequestDeclineSuccess": "Company claim request declined successfully",
+    "failedToLeave": "Failed to leave company",
+    "companyJoinRequestDeclineSuccess": "Company join request declined successfully",
+    "companyDeletedSuccess": "Company deleted successfully",
+    "companyDeletedError": "Failed to delete company"
   },
   "entrepreneur": {
     "currentlyThereAreNo": "Currently there are no",
@@ -164,8 +248,8 @@
     "premium": "Premium"
   },
   "filter": {
-    "above1M": "Above 1M",
-    "below1M": "Below 1M",
+    "above1M": "Above 1M €",
+    "below1M": "Below 1M €",
     "category": "Category",
     "early": "Early",
     "filter": "Filters",
@@ -176,7 +260,7 @@
     "late": "Late",
     "traditional": "Traditional cases",
     "turnaround": "Turnaround",
-    "upTo250k": "Upto 250k",
+    "upTo250k": "Upto 250k €",
     "ventureCapital": "Venture capital cases"
   },
   "formErrors": {
@@ -249,7 +333,23 @@
         "openToClaim": "This company is available for claim.",
         "notAvailbleOnThisPlatform": "This company is not registered here. Verify information and save to continue.",
         "alreadyJoined": "You have already joined this company."
-      }
+      },
+      "cvrPlaceholder": "CVR",
+      "companyProfile": "Company profile",
+      "earlyStage": "Early Stage",
+      "lateStage": "Late Stage",
+      "turnaround": "Turnaround",
+      "upTo250k": "Up to 250k €",
+      "above1M": "Above 1M €",
+      "below1M": "Below 1M",
+      "ventureCapitalCases": "Venture Capital Cases",
+      "traditionalCases": "Traditional Cases",
+      "save": "Save",
+      "searchError": "An error occurred while fetching company data",
+      "claim": "Claim",
+      "join": "Join",
+      "registrationMode": "CVR number available",
+      "upTo1M": "Up to 1M €"
     },
     "form": {
       "about": "Short Bio",
@@ -271,7 +371,11 @@
       "searchPlaceholder": "Search",
       "searchSubmit": "Search",
       "startBuildingNetwork": "Start building your network",
-      "thereAreNoOne": "There is no one in your network right now"
+      "thereAreNoOne": "There is no one in your network right now",
+      "sort": "Sort",
+      "at": "at",
+      "noOneInNetwork": "There is no one in your network right now",
+      "noPosition": "No position"
     }
   },
   "setting": {
@@ -302,7 +406,8 @@
         "sort": "Sort",
         "startBuildingNetwork": "Start building your network",
         "thereAreNoOne": "There is no one in your network right now",
-        "viewProfile": "View profile"
+        "viewProfile": "View profile",
+        "makeAdmin": "Make Admin"
       },
       "memberInfo": "Member info",
       "noBussinessCompany": "No business company yet",
@@ -317,7 +422,24 @@
       "cancelClaimConfirm": "Decline claim request will remove company information from your profile.",
       "transferAdminshipTitle": "Transfer adminship before leaving",
       "transferAdminshipConfirm": "As an admin, you must assign company ownership to another member before you can leave.",
-      "transferAdminshipConfirmBtn": "Assign ownership"
+      "transferAdminshipConfirmBtn": "Assign ownership",
+      "companyLogo": "Company logo",
+      "cvr": "CVR",
+      "noCategory": "No category",
+      "more": "more",
+      "noIndustryAvailable": "No industry available",
+      "noDescriptionAvailable": "No description available",
+      "readMore": "Read more",
+      "viewMembers": "View members",
+      "personalInfo": "Personal info",
+      "businessCompanyProfile": "Business Company Profile",
+      "businessCompany": "Business company",
+      "cancelJoinRequestConfirmTitle": "Are you sure to cancel join request?",
+      "cancelJoinRequest": "Cancel join request",
+      "cancelJoinRequestConfirm": "Decline join request will remove company information from your profile.",
+      "deleteAccount": "Delete account",
+      "deleteUserConfirmTitle": "Are you sure you want to delete your account?",
+      "deleteUserConfirm": "Deleting your account will remove all your data permanently and cannot be undone."
     },
     "network": {
       "startBuildingNetwork": "Start building your network",
@@ -387,7 +509,30 @@
       "removeUser": "Remove User",
       "sort": "Sort",
       "startBuildingYourNetwork": "Start building your network",
-      "thereIsNoOneInYourNetwork": "There is no one in your network right now"
+      "thereIsNoOneInYourNetwork": "There is no one in your network right now",
+      "searchPlaceholder": "Search"
+    },
+    "requests": {
+      "all": "All",
+      "advisor": "Advisor",
+      "ecosystem": "Ecosystem",
+      "withEmailAddress": "with email address",
+      "wantsToClaimCompany": "wants to claim the company",
+      "viewDetails": "View Details"
+    },
+    "assignAdvisor": {
+      "advisorLabel": "Advisor",
+      "assignAdvisor": "Assign Advisor",
+      "assign": "Assign",
+      "assignedSuccess": "Advisor assigned successfully. The user will be notified.",
+      "chooseAdvisor": "Choose an advisor",
+      "hasAdvisor": "Has advisor",
+      "noUsers": "No users found.",
+      "revokeAdvisor": "Revoke Advisor",
+      "revokeConfirmMessage": "Are you sure you want to revoke the advisor for this user?",
+      "revokeConfirmTitle": "Revoke Advisor",
+      "revokedSuccess": "Advisor revoked successfully.",
+      "selectAdvisor": "Select advisor"
     }
   },
   "user": {
@@ -486,12 +631,103 @@
     "welcomeMessage": "Step in. Stand out. Power the entrepreneurial ecosystem with your presence.",
     "joinMessage": "Don’t see your company in the ecosystem?",
     "joinNow": "Join now",
-    "noRecordDescription": "Sign up to create your company profile"
+    "noRecordDescription": "Sign up to create your company profile",
+    "searchPlaceholder": "Search with name or CVR",
+    "title": "Eco system",
+    "noRecord": "There is no record right now",
+    "sort": "Sort"
   },
   "unsavedChanges": {
     "title": "Do you wish to cancel?",
     "message": "If you continue, all unsaved information will be lost.",
     "cancel": "cancel",
     "discard": "discard"
+  },
+  "memberCard": {
+    "noPosition": "No position",
+    "noOtherMembers": "No other members",
+    "addPosition": "Add position",
+    "edit": "Edit",
+    "enterYourPosition": "Enter your position",
+    "setAsDefault": "Set as default position",
+    "saving": "Saving…",
+    "save": "Save",
+    "positionDefaultSettingUpdateSuccess": "Position and default setting updated successfully.",
+    "positionUpdatedSuccess": "Position updated successfully.",
+    "positionUpdatedFailed": "Failed to update position."
+  },
+  "advisorChatbox": {
+    "welcomeMessage": "Hi there! I'm here to help you with your business. Let's chat!"
+  },
+  "userCard": {
+    "at": "at",
+    "welcomeMessage": "Send welcome message!",
+    "noPosition": "No position"
+  },
+  "companyDetail": {
+    "companyInfo": "Company info",
+    "memberInfo": "Member info"
+  },
+  "mobile": {
+    "appTitle": "Promentum",
+    "clients": "Clients",
+    "chats": "Chats",
+    "noCommunityFound": "No Community Found",
+    "noCompanyFound": "No Network Found",
+    "errorOccurred": "An error occurred. Please try again later.",
+    "offline": "You are currently offline.",
+    "failedToLoadUserData": "Failed to load user data",
+    "failedToLogout": "Failed to logout",
+    "failedToDeleteProfileImage": "Failed to delete profile image",
+    "failedToUpload": "Failed to upload",
+    "errorGeneric": "something went wrong, please try again later",
+    "areYouSure": "Are you sure?",
+    "logoutConfirm": "Do you want to logout?",
+    "cancel": "Cancel",
+    "continue": "Continue",
+    "denmarkCountryCode": "45",
+    "sentYouAMessage": "sent you a message.",
+    "onlyYou": "Only You",
+    "yourConnection": "Your Connection",
+    "anyone": "Anyone",
+    "enterTextHere": "Enter text here...",
+    "CVR": "CVR",
+    "profile": {
+      "form": {
+        "phone": "Phone",
+        "about": "Short Bio"
+      },
+      "businessForm": {
+        "companyName": "Company Name",
+        "position": "Position",
+        "companyDescription": "Company description",
+        "personalInformation": "Personal info"
+      }
+    },
+    "companyInfo": {
+      "title": "title",
+      "basicInfo": "Basic info",
+      "membersInfo": "Member info",
+      "noMembersYet": "No members yet",
+      "address": "Address",
+      "zipcode": "Zipcode",
+      "city": "City",
+      "country": "Country",
+      "phone": "Phone",
+      "email": "Email",
+      "website": "Website",
+      "description": "Description",
+      "investmentStage": "Investment stage",
+      "investmentPreference": "Investment preference",
+      "investmentSize": "Investment size",
+      "category": "Category",
+      "industry": "Industry"
+    }
+  },
+  "pipes": {
+    "undisclosed": "undisclosed",
+    "associatedUserType": {
+      "superAdmin": "superAdmin"
+    }
   }
 }

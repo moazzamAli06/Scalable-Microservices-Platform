@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations.Schema;
 using System.Linq;
@@ -10,6 +10,8 @@ namespace UserManagement.Domain.Entities
     public class Company : BaseEntity
     {
         public string CvrNumber { get; set; }
+        // Indicates how the company was registered: true = via CVR lookup, false = manual registration
+        public bool IsCvrBasedRegistration { get; set; }
         public string? Email { get; set; }
         public string? PhoneNumber { get; set; }
         public string? Name { get; set; }
@@ -51,8 +53,8 @@ namespace UserManagement.Domain.Entities
     public enum InvestmentSize
     {
         Upto_250k = 1,
-        Above_1M = 2,
-        Below_1M = 3
+        Upto_1M = 2,
+        Above_1M = 3
     }
     public enum InvestmentPreference
     {

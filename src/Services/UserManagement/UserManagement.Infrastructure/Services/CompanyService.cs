@@ -1,4 +1,4 @@
-﻿using AutoMapper;
+using AutoMapper;
 using Microsoft.AspNetCore.Http;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
@@ -20,6 +20,7 @@ using UserManagement.Application.Common.Models.Claim;
 using UserManagement.Application.Common.Models.Company;
 using UserManagement.Application.Common.Models.CompanyCategory;
 using UserManagement.Application.Common.Models.CompanyFavourite;
+using UserManagement.Application.Common.Models.Join;
 using UserManagement.Application.Common.Models.Request.Company;
 using UserManagement.Application.Common.Models.Response.Company;
 using UserManagement.Domain.Entities;
@@ -69,8 +70,9 @@ namespace UserManagement.Infrastructure.Services
                 .AsNoTracking() // Improve performance by disabling change tracking
                 .Include(c => c.CompanyCategories).ThenInclude(cc => cc.Category)
                 .Include(c => c.CompanyIndustries).ThenInclude(ci => ci.Industry)
+                 .Include(c => c.ClaimRequests)
+                .Include(c => c.JoinRequests)
                 .Include(c => c.CompanyFavourites).ThenInclude(cf => cf.Company)
-                .Include(c => c.ClaimRequests).ThenInclude(cr => cr.Company)
                 .Where(c => c.IsActive && c.IsPublished);
 
             // Apply favorites filter if OnlyFavourites is true and UserId is provided
@@ -142,6 +144,7 @@ namespace UserManagement.Infrastructure.Services
                     Id = c.Id,
                     Name = c.Name,
                     CvrNumber = c.CvrNumber,
+                    IsCvrBasedRegistration = c.IsCvrBasedRegistration,
                     Email = c.Email,
                     ImageUrl = c.ImageUrl,
                     Position = c.Position,
@@ -156,19 +159,36 @@ namespace UserManagement.Infrastructure.Services
                     WebsiteUrl = c.WebsiteUrl,
                     IsActive = c.IsActive,
                     IsPublished = c.IsPublished,
-                    AssociatedUsers = c.AssociatedUsers.Select(u => new AssociatedUserDto { Id = u.Id, UserId = u.UserId, CompanyId = u.CompanyId, AssociatedUserType = u.AssociatedUserType, CreatedBy = u.CreatedBy, CreatedOn = u.CreatedOn, ModifiedBy = u.ModifiedBy, IsDeleted = u.IsDeleted, ModifiedOn = u.ModifiedOn }).ToList(),
+                    AssociatedUsers = c.AssociatedUsers.Where(x => !x.IsDeleted).Select(u => new AssociatedUserDto { Id = u.Id, UserId = u.UserId, CompanyId = u.CompanyId, AssociatedUserType = u.AssociatedUserType, CreatedBy = u.CreatedBy, CreatedOn = u.CreatedOn, ModifiedBy = u.ModifiedBy, IsDeleted = u.IsDeleted, ModifiedOn = u.ModifiedOn, Position = u.Position, IsDefault = u.IsDefault }).ToList(),
                     IsUserAssociated = c.AssociatedUsers.Any(cr => cr.UserId == request.UserId && !cr.IsDeleted),
                     InvestmentStage = c.InvestmentStage != null ? (UserManagement.Application.Common.Models.Company.InvestmentStage)c.InvestmentStage : null,
                     InvestmentSize = c.InvestmentSize != null ? (UserManagement.Application.Common.Models.Company.InvestmentSize)c.InvestmentSize : null,
                     InvestmentPreference = c.InvestmentPreference != null ? (UserManagement.Application.Common.Models.Company.InvestmentPreference)c.InvestmentPreference : null,
-                    CompanyCategories = c.CompanyCategories.Select(cc => cc.Category.Name).ToList(),
-                    CompanyIndustries = c.CompanyIndustries.Select(ci => ci.Industry.Title).ToList(),
+                    CompanyCategories = c.CompanyCategories.Select(cc => new CompanyCategoryDto
+                    {
+                        CompanyId = cc.CompanyId,
+                        CategoryId = cc.CategoryId,
+                        Title = cc.Category.Name
+                    }).ToList(),
+                    CompanyIndustries = c.CompanyIndustries.Select(ci => new CompanyIndustryDto
+                    {
+                        CompanyId = ci.CompanyId,
+                        IndustryId = ci.IndustryId,
+                        Title = ci.Industry.Title
+                    }).ToList(),
                     CompanyFavourites = c.CompanyFavourites.Count() > 0 ? c.CompanyFavourites.Select(cf => new CompanyFavouriteDto
                     {
                         UserId = cf.UserId,
                         CompanyId = cf.CompanyId
                     }).ToList() : new List<CompanyFavouriteDto>(),
                     ClaimRequests = c.ClaimRequests.Select(cr => new CompanyClaimRequestDto
+                    {
+                        CompanyId = cr.CompanyId,
+                        RequestUserId = cr.RequestUserId,
+                        Status = cr.Status,
+                        CreatedOn = cr.CreatedOn
+                    }).ToList(),
+                    JoinRequests = c.JoinRequests.Select(cr => new CompanyJoinRequestDto
                     {
                         CompanyId = cr.CompanyId,
                         RequestUserId = cr.RequestUserId,
@@ -198,7 +218,8 @@ namespace UserManagement.Infrastructure.Services
                 _logger.LogInformation($"Getting company with ID {id}");
                 var company = await _context.Companies.Include(x => x.CompanyIndustries).ThenInclude(x => x.CompanyServices)
                     .AsNoTracking() // Improve performance by disabling change tracking
-                    .Include(x => x.AssociatedUsers)
+                    .Include(x => x.AssociatedUsers.Where(x => x.AssociatedUserType != AssociatedUserType.SuperAdmin && !x.IsDeleted))
+                    .Include(c => c.JoinRequests)
                     .Include(x => x.CompanyCategories)
                     .Include(x => x.ClaimRequests)
                 .FirstOrDefaultAsync(x => x.Id == id && x.AssociatedUsers.Any(x => x.IsDeleted == false));
@@ -208,7 +229,27 @@ namespace UserManagement.Infrastructure.Services
                     throw new ApiException(ResponseMessages.ErrorCompanyNotFound, 404);
                 }
 
+
                 var response = _mapper.Map<CompanyResponse>(company);
+
+                foreach (var item in response.AssociatedUsers)
+                {
+                    var user = await _context.Users.FirstOrDefaultAsync(c => c.Id == item.UserId);
+                    if (user != null)
+                    {
+                        item.Name = user.Name ?? string.Empty;
+                        item.Email = user.Email ?? string.Empty;
+                    }
+                }
+                foreach (var item in response.CompanyCategories)
+                {
+                    item.Title = _context.Categories.FirstOrDefault(c => c.Id == item.CategoryId).Name ?? string.Empty;
+                }
+                foreach (var item in response.CompanyIndustries)
+                {
+                    item.Title = _context.Industry.FirstOrDefault(c => c.Id == item.IndustryId).Title ?? string.Empty;
+                }
+
                 SetCompanyStatusProperties(response, company, userId);
                 return new ApiResponse<CompanyResponse>(true, ResponseMessages.CompanyGetSuccessfully, response);
             }
@@ -220,6 +261,113 @@ namespace UserManagement.Infrastructure.Services
             {
                 _logger.LogError($"Error occurred while getting company with ID {id}: {ex.Message}");
                 throw new ApiException(ResponseMessages.ErrorGetCompany, 500);
+            }
+        }
+
+        public async Task<Dictionary<Guid, ApiResponse<CompanyResponse>>> GetCompaniesByIdsBatchAsync(
+    Guid[] companyIds,
+    Guid requestingUserId,
+    CancellationToken ct = default)
+        {
+            if (companyIds == null || !companyIds.Any())
+                return new();
+
+            var distinctIds = companyIds.Distinct().ToArray();
+
+            try
+            {
+                _logger.LogInformation("Batch fetching {Count} companies", distinctIds.Length);
+
+                // 1. Load companies + includes (single query – safe)
+                var companies = await _context.Companies
+                    .Include(x => x.CompanyIndustries).ThenInclude(x => x.CompanyServices)
+                    .Include(x => x.AssociatedUsers.Where(x =>
+                        x.AssociatedUserType != AssociatedUserType.SuperAdmin && !x.IsDeleted))
+                    .Include(x => x.CompanyCategories)
+                    .Include(x => x.ClaimRequests)
+                    .Include(c => c.JoinRequests)
+                    .AsNoTracking()
+                    .Where(x => distinctIds.Contains(x.Id) &&
+                               x.AssociatedUsers.Any(au => !au.IsDeleted))
+                    .ToListAsync(ct);
+
+                // 2. Collect foreign keys
+                var userIds = companies.SelectMany(c => c.AssociatedUsers).Select(au => au.UserId).Distinct().ToArray();
+                var categoryIds = companies.SelectMany(c => c.CompanyCategories).Select(cc => cc.CategoryId).Distinct().ToArray();
+                var industryIds = companies.SelectMany(c => c.CompanyIndustries).Select(ci => ci.IndustryId).Distinct().ToArray();
+
+                // 3. Load lookup tables SEQUENTIALLY
+                var usersMap = userIds.Any()
+                    ? await _context.Users
+                        .Where(u => userIds.Contains(u.Id))
+                        .Select(u => new { u.Id, u.Name, u.Email })
+                        .ToDictionaryAsync(
+                            u => u.Id,
+                            u => (Name: u.Name ?? "", Email: u.Email ?? ""),
+                            ct)
+                    : new Dictionary<Guid, (string Name, string Email)>();
+
+                var categoriesMap = categoryIds.Any()
+                    ? await _context.Categories
+                        .Where(c => categoryIds.Contains(c.Id))
+                        .ToDictionaryAsync(c => c.Id, c => c.Name ?? "", ct)
+                    : new Dictionary<Guid, string>();
+
+                var industriesMap = industryIds.Any()
+                    ? await _context.Industry
+                        .Where(i => industryIds.Contains(i.Id))
+                        .ToDictionaryAsync(i => i.Id, i => i.Title ?? "", ct)
+                    : new Dictionary<Guid, string>();
+
+                // 4. Build result (same as before)
+                var result = new Dictionary<Guid, ApiResponse<CompanyResponse>>();
+
+                foreach (var company in companies)
+                {
+                    var response = _mapper.Map<CompanyResponse>(company);
+
+                    // Enrich users
+                    foreach (var item in response.AssociatedUsers)
+                    {
+                        if (usersMap.TryGetValue(item.UserId, out var user))
+                        {
+                            item.Name = user.Name ?? string.Empty;
+                            item.Email = user.Email ?? string.Empty;
+                        }
+                    }
+
+                    // Enrich categories & industries
+                    foreach (var item in response.CompanyCategories)
+                        item.Title = categoriesMap.GetValueOrDefault(item.CategoryId);
+
+                    foreach (var item in response.CompanyIndustries)
+                        item.Title = industriesMap.GetValueOrDefault(item.IndustryId);
+
+                    SetCompanyStatusProperties(response, company, requestingUserId);
+
+                    result[company.Id] = new ApiResponse<CompanyResponse>(
+                        true,
+                        ResponseMessages.CompanyGetSuccessfully,
+                        response);
+                }
+
+                // Add missing/not found
+                foreach (var id in distinctIds.Except(companies.Select(c => c.Id)))
+                {
+                    result[id] = new ApiResponse<CompanyResponse>(
+                        false,
+                        ResponseMessages.ErrorCompanyNotFound,
+                        null);
+                }
+
+                return result;
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error in GetCompaniesByIdsBatchAsync");
+                return distinctIds.ToDictionary(
+                    id => id,
+                    id => new ApiResponse<CompanyResponse>(false, "Batch processing error", null));
             }
         }
         public async Task<ApiResponse<CompanyResponse>> GetCompanyByCvrNumberAsync(string cvrNumber, Guid userId)
@@ -235,6 +383,7 @@ namespace UserManagement.Infrastructure.Services
                     .Include(c => c.AssociatedUsers)
                     .Include(c => c.CompanyCategories)
                     .Include(c => c.ClaimRequests) // Include claim requests to avoid extra queries
+                    .Include(c => c.JoinRequests)
                     .FirstOrDefaultAsync(c => c.CvrNumber == cvrNumber);
 
                 if (company == null)
@@ -280,6 +429,8 @@ namespace UserManagement.Infrastructure.Services
                 }
 
                 // Define the query
+                // Ensure that the company where the current user has the default position
+                // is always ordered first, followed by the remaining companies by CreatedOn
                 var query = _context.Companies
                     .AsNoTracking() // Improve performance by disabling change tracking
                     .Include(x => x.CompanyIndustries)
@@ -287,10 +438,13 @@ namespace UserManagement.Infrastructure.Services
                     .Include(x => x.ClaimRequests)
                     .Include(x => x.JoinRequests)
                     .Include(x => x.AssociatedUsers)
-                    .Where(x => x.AssociatedUsers.Any(u => u.UserId == userId && !u.IsDeleted) 
-                    || x.ClaimRequests.Any(cl => cl.RequestUserId == userId && cl.Status == ClaimRequestStatus.Pending)
-                    || x.JoinRequests.Any(cl => cl.RequestUserId == userId && cl.Status == JoinRequestStatus.Pending))
-                    .OrderByDescending(x => x.CreatedOn);
+                    .Include(x => x.CompanyCategories)
+                    .Where(x => x.AssociatedUsers.Any(u => u.UserId == userId && !u.IsDeleted)
+                        || x.ClaimRequests.Any(cl => cl.RequestUserId == userId && cl.Status == ClaimRequestStatus.Pending)
+                        || x.JoinRequests.Any(cl => cl.RequestUserId == userId && cl.Status == JoinRequestStatus.Pending))
+                    // Order so that the company with user's default position comes first
+                    .OrderByDescending(x => x.AssociatedUsers.Any(u => u.UserId == userId && u.IsDefault && !u.IsDeleted))
+                    .ThenByDescending(x => x.CreatedOn);
 
                 // Execute queries sequentially
                 var totalRecordsCount = await query.CountAsync();
@@ -302,11 +456,27 @@ namespace UserManagement.Infrastructure.Services
                     return new PagedResponse<CompanyResponse>([], pageNumber, pageSize, 0);
                 }
 
+
                 var companyResponses = _mapper.Map<List<CompanyResponse>>(companiesList);
                 foreach (var company in companyResponses)
                 {
                     SetCompanyStatusProperties(company, companiesList.First(c => c.Id == company.Id), userId);
+
+                    company.CompanyCategories = company.CompanyCategories.Select(cc => new CompanyCategoryDto
+                    {
+                        CompanyId = cc.CompanyId,
+                        CategoryId = cc.CategoryId,
+                        Title = _context.Categories.FirstOrDefault(c => c.Id == cc.CategoryId).Name ?? string.Empty
+                    }).ToList();
+
+                    company.CompanyIndustries = company.CompanyIndustries.Select(ci => new CompanyIndustryDto
+                    {
+                        CompanyId = ci.CompanyId,
+                        IndustryId = ci.IndustryId,
+                        Title = _context.Industry.FirstOrDefault(i => i.Id == ci.IndustryId).Title ?? string.Empty
+                    }).ToList();
                 }
+
                 return new PagedResponse<CompanyResponse>(companyResponses, pageNumber, pageSize, totalRecordsCount);
             }
             catch (ApiException)
@@ -375,6 +545,7 @@ namespace UserManagement.Infrastructure.Services
                 var company = new Company
                 {
                     CvrNumber = model.CvrNumber,
+                    IsCvrBasedRegistration = model.IsCvrBasedRegistration,
                     Name = model.Name,
                     Email = model.Email,
                     PhoneNumber = model.PhoneNumber,
@@ -467,6 +638,7 @@ namespace UserManagement.Infrastructure.Services
                 }
 
                 company.Name = model.Name;
+                company.CvrNumber = model.CvrNumber ?? company.CvrNumber;
                 company.Email = model.Email;
                 company.PhoneNumber = model.PhoneNumber;
                 company.Address = model.Address;
@@ -477,6 +649,8 @@ namespace UserManagement.Infrastructure.Services
                 company.Description = model.Description;
                 company.Zipcode = model.Zipcode;
                 company.WebsiteUrl = model.WebsiteUrl;
+                // Persist registration mode flag (CVR-based vs manual)
+                company.IsCvrBasedRegistration = model.IsCvrBasedRegistration;
                 company.CompanyType = model.CompanyType == Application.Common.Models.Company.CompanyType.Business ? Domain.Entities.CompanyType.Business : Domain.Entities.CompanyType.Holding;
                 company.ModifiedBy = model.UserId;
                 company.ModifiedOn = DateTime.UtcNow;
@@ -628,7 +802,7 @@ namespace UserManagement.Infrastructure.Services
             }
             return new ApiResponse<bool>(false, "Failed to delete image", false);
         }
-        
+
         #region private
         private async Task<(List<CompanyIndustry> Industries, List<Domain.Entities.CompanyService> Services)>
             CreateCompanyIndustriesAndServicesAsync(Guid companyId, ICollection<Application.Common.Models.Company.CompanyIndustryRequest> industryRequests)
@@ -783,6 +957,7 @@ namespace UserManagement.Infrastructure.Services
             response.IsCompanyOpenToClaim = !company.AssociatedUsers.Any(x => x.CompanyId == company.Id && x.AssociatedUserType == AssociatedUserType.Admin && !x.IsDeleted)
                 && !(company.AssociatedUsers.Count(x => x.CompanyId == company.Id && x.AssociatedUserType != AssociatedUserType.SuperAdmin && !x.IsDeleted) > 0);
             response.IsCompanyAlreadyClaimedByUser = company.ClaimRequests.Any(x => x.RequestUserId == userId && x.Status == ClaimRequestStatus.Pending);
+            response.IsPendingJoinRequestByUser = company.JoinRequests.Any(x => x.RequestUserId == userId && x.Status == JoinRequestStatus.Pending);
             response.IsAssociated = company.AssociatedUsers.Any(x => x.UserId == userId && !x.IsDeleted);
             response.IsAdmin = company.AssociatedUsers.Any(x =>
                 x.UserId == userId &&
@@ -792,9 +967,10 @@ namespace UserManagement.Infrastructure.Services
         private void SetCompanyFilterStatusProperties(CompanyFilterResponse response, Guid userId, IEnumerable<CompanyClaimRequestDto> claimRequests, IEnumerable<CompanyFavouriteDto> favourites)
         {
             response.IsCompanyAlreadyExist = true;
-            response.IsCompanyOpenToClaim = !response.AssociatedUsers.Any(x => x.CompanyId == response.Id && x.AssociatedUserType == AssociatedUserType.Admin && !x.IsDeleted)
-                && !(response.AssociatedUsers.Count(x => x.CompanyId == response.Id && x.AssociatedUserType != AssociatedUserType.SuperAdmin && !x.IsDeleted) > 0);
+            response.IsCompanyOpenToClaim = !response.AssociatedUsers.Any(x => x.AssociatedUserType == AssociatedUserType.Admin && !x.IsDeleted);
+            // && !(response.AssociatedUsers.Count(x => x.AssociatedUserType != AssociatedUserType.SuperAdmin && !x.IsDeleted) > 0);
             response.IsCompanyAlreadyClaimedByUser = response.ClaimRequests.Any(x => x.RequestUserId == userId && x.Status == ClaimRequestStatus.Pending);
+            response.IsPendingJoinRequestByUser = response.JoinRequests.Any(x => x.RequestUserId == userId && x.Status == JoinRequestStatus.Pending);
             response.IsUserAssociated = response.AssociatedUsers.Any(x => x.UserId == userId && !x.IsDeleted);
             response.IsAdmin = response.AssociatedUsers.Any(x =>
                 x.UserId == userId &&

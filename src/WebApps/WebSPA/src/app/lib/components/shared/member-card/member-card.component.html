@@ -1,0 +1,143 @@
+<!-- src/app/lib/components/shared/member-card/member-card.component.html -->
+<app-card
+  [title]="''"
+  [class]="'px-4 flex-grow-0 flex  flex-col text-sm rounded-lg bg-white min-h-full min-w-full overflow-auto'"
+>
+@if(admins.length <= 0 && members.length <=0 ) {
+<div class="flex h-full items-center justify-center px-4">
+          <p class="text-center text-sm font-medium italic text-dark">
+            {{ 'memberCard.noOtherMembers' | translate }}
+          </p>
+        </div>
+} @else {
+
+<div class="px-5 max-h-[270px] overflow-y-auto -mx-4">
+
+  <div class="flex flex-col gap-2 ">
+    <!-- Manage Link -->
+    @if (canEdit && (admins.length > 0 || members.length > 0)) {
+      <span>
+        <a
+          class="float-right text-right text-sm text-primary"
+          [routerLink]="'/settings/account/manage/' + companyId"
+        >
+          {{ 'setting.account.manage.manage' | translate }}
+        </a>
+      </span>
+    }
+
+    <!-- === ADMIN SECTION (SuperAdmin + Admin) – Above the Line === -->
+    @if (admins.length > 0) {
+      <div class="flex flex-col gap-3 pb-3 border-b border-[#252e3f] border-opacity-50">
+        <ng-container *ngTemplateOutlet="userRow; context: { $implicit: admins[0] }"></ng-container>
+        @for (admin of admins; track admin.userId; let i = $index) {
+          @if (i > 0) {
+            <ng-container *ngTemplateOutlet="userRow; context: { $implicit: admin }"></ng-container>
+          }
+        }
+      </div>
+    }
+
+    <!-- === MEMBERS SECTION (Member + Contributor) – Below the Line === -->
+    <div
+      class="flex flex-col gap-3 flex-1"
+    >
+      @if (members.length > 0) {
+        @for (member of members; track member.userId) {
+          <ng-container *ngTemplateOutlet="userRow; context: { $implicit: member }"></ng-container>
+        }
+      } @else {
+        <div class="flex  items-center justify-center px-4 min-h-[100px]">
+          <p class="text-center text-sm font-medium italic text-dark">
+            {{ 'memberCard.noOtherMembers' | translate }}
+          </p>
+        </div>
+      }
+    </div>
+  </div>
+
+</div>
+}
+</app-card>
+
+<ng-template #userRow let-user>
+  <div class="flex items-start gap-2">
+    <img
+      class="h-9 w-9 rounded-full object-cover"
+      [src]="getUserImage(user)"
+      [alt]="user.name"
+    />
+    <div class="flex w-full flex-col items-start gap-1">
+      <a
+        class="w-full"
+        [routerLink]="getProfileLink(user)"
+        (click)="onProfileClick($event, user)"
+      >
+        <h5 class="mb-0 text-xs font-semibold capitalize">{{ user.name }}</h5>
+        <p class="text-xs italic text-dark">
+          {{ user.associatedUserType | associatedUserType }}
+        </p>
+      </a>
+      <div class="w-full">
+        <div class="flex flex-wrap items-center gap-2">
+          <p class="text-xs text-borderGray">
+            {{ user.position && user.position.length ? user.position : ('memberCard.noPosition' | translate) }}
+          </p>
+          @if (isCurrentUser(user) && editingPositionUserId !== user.userId) {
+            <button
+              type="button"
+              class="text-[10px] font-semibold text-primary underline"
+              (click)="beginPositionEdit(user)"
+            >
+              {{ user.position ? ('memberCard.edit' | translate) : ('memberCard.addPosition' | translate) }}
+            </button>
+          }
+        </div>
+        @if (editingPositionUserId === user.userId) {
+          <div class="mt-2 flex flex-col gap-2">
+            <input
+              type="text"
+              class="w-full rounded border border-borderGray px-2 py-1 text-xs focus:border-primary focus:outline-none"
+              [(ngModel)]="positionDraft"
+              maxlength="120"
+              placeholder="{{ 'memberCard.enterYourPosition' | translate }}"
+            />
+            <div class="flex items-center gap-2">
+              <input
+                type="checkbox"
+                [id]="'default-' + user.userId"
+                [(ngModel)]="isDefaultDraft"
+                [disabled]="isSavingPosition"
+                class="h-3 w-3 rounded border-borderGray text-primary focus:ring-primary"
+              />
+              <label
+                [for]="'default-' + user.userId"
+                class="text-[10px] text-dark cursor-pointer"
+              >
+                {{ 'memberCard.setAsDefault' | translate }}
+              </label>
+            </div>
+            <div class="flex gap-2">
+              <button
+                type="button"
+                class="rounded bg-primary px-3 py-1 text-[11px] font-semibold text-white disabled:opacity-50"
+                (click)="savePosition(user)"
+                [disabled]="isSavingPosition"
+              >
+                {{ isSavingPosition ? ('memberCard.saving' | translate) : ('memberCard.save' | translate) }}
+              </button>
+              <button
+                type="button"
+                class="rounded border border-borderGray px-3 py-1 text-[11px] font-semibold text-dark disabled:opacity-50"
+                (click)="cancelPositionEdit()"
+                [disabled]="isSavingPosition"
+              >
+                {{ 'common.cancel' | translate }}
+              </button>
+            </div>
+          </div>
+        }
+      </div>
+    </div>
+  </div>
+</ng-template>

@@ -1,26 +1,23 @@
 import { CommonModule } from '@angular/common';
 import { Component, HostListener, inject, OnDestroy, OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { Router, ActivatedRoute, RouterModule } from '@angular/router';
+import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import { ButtonComponent } from '@lib/components/shared/button/button.component';
 import { CardComponent } from '@lib/components/shared/card/card.component';
+import { CompanyCardComponent } from '@lib/components/shared/company-card/company-card.component';
 import { ConfirmDialogComponent } from '@lib/components/shared/confirm-dialog/confirm-dialog.component';
+import { MemberCardComponent } from '@lib/components/shared/member-card/member-card.component';
 import { SkeletonLoaderComponent } from '@lib/components/shared/skeleton-loader/skeleton-loader.component';
 import { countries } from '@lib/constants';
+import { AssociatedUserType } from '@lib/enums/associated-user-type.enum';
 import { SensitiveProfileFields } from '@lib/enums/fields-visibility.enum';
 import { AssociatedUser, claimStatus, Company, CompanyResponse, Interest, InvitePayload, UserProfile, UserProfileData } from '@lib/interfaces';
 import { ApiResponse } from '@lib/interfaces/apiResponse';
-import {
-  AssociatedUserTypePipe,
-  InvestmentPreferencePipe,
-  InvestmentSizePipe,
-  InvestmentStagePipe,
-} from '@lib/pipes/associated-user-type.pipe';
-import { ClaimService, CompanyService, ErrorHandlerService, MessagingService, NetworkService, UserService } from '@lib/services';
+import { ClaimService, CompanyService, ErrorHandlerService, JoinRequestService, MessagingService, NetworkService, UserService } from '@lib/services';
 import { common, storage } from '@lib/utils';
-import { TranslateModule } from '@ngx-translate/core';
-import { UserCardComponent } from '@pages/dashboard/user/community/user-card/user-card.component';
+import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { Observable, Subject, takeUntil } from 'rxjs';
+
 
 @Component({
   standalone: true,
@@ -28,18 +25,16 @@ import { Observable, Subject, takeUntil } from 'rxjs';
     CommonModule,
     CardComponent,
     RouterModule,
-    UserCardComponent,
     SkeletonLoaderComponent,
     ButtonComponent,
     TranslateModule,
-    AssociatedUserTypePipe,
-    ConfirmDialogComponent,
-    InvestmentPreferencePipe,
-    InvestmentSizePipe,
-    InvestmentStagePipe,
     FormsModule,
+    CompanyCardComponent,
+    MemberCardComponent,
+    ConfirmDialogComponent,
   ],
   templateUrl: './account.component.html',
+  styleUrl:'./account.component.scss'
 })
 export class AccountComponent implements OnInit, OnDestroy {
   userService = inject(UserService);
@@ -59,10 +54,12 @@ export class AccountComponent implements OnInit, OnDestroy {
   commonUtils = common;
   showConfirmDialog = false;
   showDeclineClaimConfirmDialog = false;
+  showDeclineJoinRequestConfirmDialog = false;
   showTransferAdminshipConfirmDialog = false;
   editPositionState = false;
   positionInputValue: string = '';
   isLoading = false;
+  isLoadingCompanies = false;
   pageNumber: number = 1;
   pageSize: number = 10;
   totalRecords: number = 0;
@@ -70,6 +67,9 @@ export class AccountComponent implements OnInit, OnDestroy {
   paginatedCompanies: any[] = [];
   companyIdToLeave: string | null = null;
   activeDropdown: string | null = null;
+currentUserId: string = storage.getUserId();
+currentUserProfileLink: string | null = '/settings/account';
+
   // Dropdown state management
   private closeMenuTimeout: any;
 
@@ -77,11 +77,13 @@ export class AccountComponent implements OnInit, OnDestroy {
     private _userService: UserService,
     private _companyService: CompanyService,
     private _claimService: ClaimService,
+    private _joinRequestService: JoinRequestService,
     private _notificationService: ErrorHandlerService,
     private route: ActivatedRoute,
     private router: Router,
     private _networkService: NetworkService,
     private _messagingService: MessagingService,
+    private translate: TranslateService,
   ) { }
 
   ngOnInit(): void {
@@ -114,6 +116,10 @@ export class AccountComponent implements OnInit, OnDestroy {
         next: response => {
           if (response.success) {
             this.userProfileData = response.data;
+            // Sort companies to show default position company first
+            if (this.userProfileData?.businessCompanies?.data) {
+              this.sortCompaniesByDefault(userId);
+            }
             this.isProfileLoaded = true;
             this.isLoading = false;
           }
@@ -158,6 +164,7 @@ export class AccountComponent implements OnInit, OnDestroy {
 
   loadMore(): void {
     if (this.hasMore && !this.isLoading) {
+      this.isLoadingCompanies = true;
       this.pageNumber++;
       this._userService
         .getUserCompanies(storage.getUserId(), this.pageNumber, this.pageSize)
@@ -166,10 +173,12 @@ export class AccountComponent implements OnInit, OnDestroy {
           next: (response: CompanyResponse) => {
             this.processCompanies(response, storage.getUserId());
             this.isLoading = false;
+            this.isLoadingCompanies = false;
           },
           error: error => {
             console.error('Error loading more companies:', error);
             this.isLoading = false;
+            this.isLoadingCompanies = false;
           },
         });
     }
@@ -187,9 +196,9 @@ export class AccountComponent implements OnInit, OnDestroy {
       .pipe(takeUntil(this.destroy$))
       .subscribe(response => {
         if (response.success) {
-          this._notificationService.showMessage({ severity: 'success', summary: '', detail: response.message });
+          this._notificationService.showMessage({ severity: 'success', summary: '', detail: this.translate.instant('common.changesSavedSuccessfully') });
         } else {
-          this._notificationService.showMessage({ severity: 'error', summary: '', detail: response.message });
+          this._notificationService.showMessage({ severity: 'error', summary: '', detail: this.translate.instant('common.changesSavedError') });
         }
       });
   }
@@ -205,9 +214,9 @@ export class AccountComponent implements OnInit, OnDestroy {
       .pipe(takeUntil(this.destroy$))
       .subscribe(response => {
         if (response.success) {
-          this._notificationService.showMessage({ severity: 'success', summary: '', detail: response.message });
+          this._notificationService.showMessage({ severity: 'success', summary: '', detail: this.translate.instant('common.changesSavedSuccessfully') });
         } else {
-          this._notificationService.showMessage({ severity: 'error', summary: '', detail: response.message });
+          this._notificationService.showMessage({ severity: 'error', summary: '', detail: this.translate.instant('common.changesSavedError') });
         }
       });
   }
@@ -225,7 +234,7 @@ export class AccountComponent implements OnInit, OnDestroy {
       .subscribe({
         next: response => {
           if (response) {
-            this._notificationService.showMessage({ severity: 'success', summary: '', detail: response.message });
+            this._notificationService.showMessage({ severity: 'success', summary: '', detail: this.translate.instant('common.inviteSuccess') });
             if (this.userProfileData) {
               this.userProfileData.userInfo.status = 2;
             }
@@ -234,7 +243,7 @@ export class AccountComponent implements OnInit, OnDestroy {
         },
         error: err => {
           this.btnLoadingState = false;
-          this._notificationService.showMessage({ severity: 'error', summary: '', detail: err.message });
+          this._notificationService.showMessage({ severity: 'error', summary: '', detail: this.translate.instant('common.inviteError') });
         },
       });
   }
@@ -252,14 +261,14 @@ export class AccountComponent implements OnInit, OnDestroy {
       .subscribe({
         next: response => {
           if (response.success) {
-            this._notificationService.showMessage({ severity: 'success', summary: '', detail: response.message });
+            this._notificationService.showMessage({ severity: 'success', summary: '', detail: this.translate.instant('common.acceptSuccess') });
             this.btnLoadingState = false;
             this.userPublicProfile(userId);
           }
         },
         error: err => {
           this.btnLoadingState = false;
-          this._notificationService.showMessage({ severity: 'error', summary: '', detail: err.message });
+          this._notificationService.showMessage({ severity: 'error', summary: '', detail: this.translate.instant('common.acceptError') });
         },
       });
   }
@@ -277,7 +286,7 @@ export class AccountComponent implements OnInit, OnDestroy {
       .subscribe({
         next: response => {
           if (response.success) {
-            this._notificationService.showMessage({ severity: 'success', summary: '', detail: response.message });
+            this._notificationService.showMessage({ severity: 'success', summary: '', detail: this.translate.instant('common.rejectSuccess') });
             if (this.userProfileData) {
               this.userProfileData.userInfo.status = 0;
               this.userPublicProfile(userId);
@@ -287,7 +296,7 @@ export class AccountComponent implements OnInit, OnDestroy {
         },
         error: err => {
           this.btnLoadingState = false;
-          this._notificationService.showMessage({ severity: 'error', summary: '', detail: err.message });
+          this._notificationService.showMessage({ severity: 'error', summary: '', detail: this.translate.instant('common.rejectError') });
         },
       });
   }
@@ -318,35 +327,6 @@ export class AccountComponent implements OnInit, OnDestroy {
     this._messagingService.setActiveUser(user);
   }
 
-  openLeaveConfirmation(event: Event, companyId: string): void {
-    event.preventDefault();
-    const currentUserId = storage.getUserId();
-    const businessCompany = (this.userProfileData?.businessCompanies?.data || []).find(
-      company => company.id === companyId,
-    );
-
-    if (businessCompany && businessCompany.associatedUsers) {
-      // Count admins and check if current user is one
-      const admins = businessCompany.associatedUsers.filter(u => u.associatedUserType === 1);
-      const isCurrentUserAdmin = admins.some(u => u.userId === currentUserId);
-      // Count non-admins
-      const nonAdmins = businessCompany.associatedUsers.filter(u => u.associatedUserType !== 1);
-
-      if (
-        businessCompany.isAdmin &&                 // User is admin
-        admins.length === 0 &&                 // Only one admin in company
-        nonAdmins.length > 0                   // There are other members (non-admin)
-      ) {
-        this.companyIdToLeave = companyId;
-        this.showTransferAdminshipConfirmDialog = true;
-        return;
-      }
-    }
-
-    // Default behavior, just show leave confirmation
-    this.companyIdToLeave = companyId;
-    this.showConfirmDialog = true;
-  }
   cancelClaimRequestConfirmation(event: Event, companyId: string): void {
     event.preventDefault();
     this.companyIdToLeave = companyId;
@@ -368,6 +348,15 @@ export class AccountComponent implements OnInit, OnDestroy {
     this.showConfirmDialog = false;
     this.companyIdToLeave = null;
   }
+  handleDeclineJoinRequestConfirm(): void {
+    this.showDeclineJoinRequestConfirmDialog = false;
+     if (this.companyIdToLeave) {
+      this.declineCompanyJoinRequest(this.companyIdToLeave);
+    }
+    this.showConfirmDialog = false;
+    this.companyIdToLeave = null;
+  }
+
   handleTransferAdminshipConfirm(): void {
     this.router.navigate(['/settings/account/manage/'.concat(this.companyIdToLeave || '')]);
   }
@@ -393,7 +382,7 @@ export class AccountComponent implements OnInit, OnDestroy {
               this._notificationService.showMessage({
                 severity: 'success',
                 summary: 'Success',
-                detail: 'Successfully left the company',
+                detail: this.translate.instant('common.leftCompanySuccess'),
               });
             }
           }
@@ -402,7 +391,7 @@ export class AccountComponent implements OnInit, OnDestroy {
           this._notificationService.showMessage({
             severity: 'error',
             summary: 'Error',
-            detail: 'Failed to leave company',
+            detail: this.translate.instant('common.leftCompanyError'),
           });
         },
       });
@@ -414,18 +403,16 @@ export class AccountComponent implements OnInit, OnDestroy {
     if (company) {
       this._claimService.updateClaimStatus(companyId, storage.getUserId(), claimStatus.REJECTED).subscribe({
         next: (response: ApiResponse<boolean>) => {
-          if (response.data) {
+          if (response.success && response.data) {
             if (this.userProfileData && this.userProfileData.businessCompanies) {
               this.userProfileData.businessCompanies.data = this.userProfileData.businessCompanies.data.filter(
                 (item: any) => item.id !== companyId
               );
-              this.totalRecords -= 1;
-              this.hasMore = this.pageNumber < Math.ceil(this.totalRecords / this.pageSize);
               this.showDeclineClaimConfirmDialog = false;
               this._notificationService.showMessage({
                 severity: 'success',
                 summary: 'Success',
-                detail: 'Claim successfully declined.',
+                detail: this.translate.instant('common.claimDeclineSuccess'),
               });
             }
           }
@@ -434,35 +421,120 @@ export class AccountComponent implements OnInit, OnDestroy {
           this._notificationService.showMessage({
             severity: 'error',
             summary: 'Error',
-            detail: 'Failed to leave company',
+            detail: this.translate.instant('common.claimDeclineError'),
           });
         },
       });
     }
   }
 
+  declineCompanyJoinRequest(companyId: string): void {
+    const company = this.userProfileData?.businessCompanies?.data.find(item => item.id === companyId);
+    if (company) {
+      this._joinRequestService.updateJoinRequestStatus(companyId, storage.getUserId(), claimStatus.REJECTED).subscribe({
+        next: (response: ApiResponse<boolean>) => {
+          if (response.success && response.data) {
+            if (this.userProfileData && this.userProfileData.businessCompanies) {
+              this.userProfileData.businessCompanies.data = this.userProfileData.businessCompanies.data.filter(
+                (item: any) => item.id !== companyId
+              );
+              this.showDeclineJoinRequestConfirmDialog = false;
+              this._notificationService.showMessage({
+                severity: 'success',
+                summary: 'Success',
+                detail: this.translate.instant('common.joinDeclineSuccess'),
+              });
+            }
+          }
+        },
+        error: err => {
+          this._notificationService.showMessage({
+            severity: 'error',
+            summary: 'Error',
+            detail: this.translate.instant('common.joinDeclineError'),
+          });
+        },
+      });
+    }
+  }
+  
   editPosition(): void {
     this.editPositionState = true;
   }
 
   private processCompanies(businessCompanies: CompanyResponse | undefined, userId: string): void {
-    if (businessCompanies?.data) {
-      businessCompanies.data.forEach((company: Company) => {
-        company.canEdit = company.associatedUsers?.some(
-          (user: AssociatedUser) => (user.userId === userId && (user.associatedUserType === 1 || user.associatedUserType === 0)) // Admin or Super Admin
-        );
-        // company.associatedUsers = company.associatedUsers?.filter(
-        //   (user: AssociatedUser) => user.userId !== userId
-        // );
-        company.associatedUsers = company.associatedUsers?.filter(
-          (user: AssociatedUser) => user.userId !== userId && user.associatedUserType !== 0 // Exclude Super Admins
-        );
+  if (businessCompanies?.data) {
+    businessCompanies.data.forEach((company: Company) => {
+      // Determine if current user can edit (Admin or SuperAdmin)
+      company.canEdit = company.associatedUsers?.some(
+        (user: AssociatedUser) =>
+          user.userId === userId &&
+          (user.associatedUserType === AssociatedUserType.Admin ||
+           user.associatedUserType === AssociatedUserType.SuperAdmin)
+      ) ?? false;
+
+      // Filter associatedUsers:
+      // - Always include the current user
+      // - Exclude other SuperAdmins (but keep current user even if SuperAdmin)
+      company.associatedUsers = company.associatedUsers?.filter((user: AssociatedUser) => {
+        const isCurrentUser = user.userId === userId;
+        const isOtherSuperAdmin =
+          user.associatedUserType === AssociatedUserType.SuperAdmin && !isCurrentUser;
+
+        return !isOtherSuperAdmin;
+      }) ?? [];
+    });
+
+    // Append to existing list
+    const sortedCompanies = [...businessCompanies.data].sort((a, b) => {
+      return this.compareCompaniesByDefault(a, b, userId);
+    });
+
+    this.userProfileData!.businessCompanies!.data.push(...sortedCompanies);
+    // Re-sort all companies to ensure default is always first
+    this.sortCompaniesByDefault(userId);
+    
+    this.pageNumber = businessCompanies.pageNumber;
+    this.totalRecords = businessCompanies.totalRecords;
+    this.hasMore = this.pageNumber < Math.ceil(this.totalRecords / this.pageSize);
+  }
+}
+
+  /**
+   * Helper method to compare two companies by default position
+   * Returns -1 if a should come before b, 1 if b should come before a, 0 if equal
+   */
+  private compareCompaniesByDefault(a: Company, b: Company, userId: string): number {
+    const aHasDefault = a.associatedUsers?.some(
+      (user: AssociatedUser) => user.userId === userId && user.isDefault
+    ) ?? false;
+    const bHasDefault = b.associatedUsers?.some(
+      (user: AssociatedUser) => user.userId === userId && user.isDefault
+    ) ?? false;
+    
+    if (aHasDefault && !bHasDefault) return -1;
+    if (!aHasDefault && bHasDefault) return 1;
+    return 0;
+  }
+
+  /**
+   * Sort companies array to ensure default position company is always first
+   */
+  private sortCompaniesByDefault(userId: string): void {
+    if (this.userProfileData?.businessCompanies?.data) {
+      this.userProfileData.businessCompanies.data.sort((a, b) => {
+        return this.compareCompaniesByDefault(a, b, userId);
       });
-      this.userProfileData!.businessCompanies!.data.push(...businessCompanies.data);
-      this.pageNumber = businessCompanies.pageNumber;
-      this.totalRecords = businessCompanies.totalRecords;
-      this.hasMore = this.pageNumber < Math.ceil(this.totalRecords / this.pageSize);
     }
+  }
+
+  /**
+   * Called when default position is changed in member-card component
+   * Re-sorts companies to ensure default company is first
+   */
+  onDefaultPositionChanged(): void {
+    const userId = storage.getUserId();
+    this.sortCompaniesByDefault(userId);
   }
 
   // Dropdown management methods
@@ -493,9 +565,20 @@ export class AccountComponent implements OnInit, OnDestroy {
       window.location.reload(); // Trigger full page refresh after navigation
     }
   }
+  openBroadcast(event: Event): void {
+  event.stopPropagation();
+  // TODO: implement broadcast modal / action
+  //console.log('Broadcast clicked for company', this.companyIdToLeave);
+}
+getCurrentUserRole() {
+  //console.log(this.userProfileData?.userInfo);
+  // return this.userProfileData?.userInfo?.isAdmin || false;
+}
+
 
   ngOnDestroy(): void {
     this.destroy$.next();
     this.destroy$.complete();
   }
+
 }

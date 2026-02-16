@@ -14,7 +14,8 @@
 .company-form.search-bar input {
   padding-top: 15px;
   padding-bottom: 15px;
-  font-size: 16px;
+  /* font-size: 16px; */
+  font-size: 14px;
 }
 
 .search-bar input {

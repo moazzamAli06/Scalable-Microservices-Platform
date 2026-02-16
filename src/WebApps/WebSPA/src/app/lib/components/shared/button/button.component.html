@@ -7,7 +7,7 @@
   }
 </a>
 } @else {
-<button [attr.data-cy]="dataCy" [type]="type" [class]="class" [disabled]="disabled" (click)="(click)">
+<button [attr.data-cy]="dataCy" [type]="type" [class]="class" [disabled]="isDisabled" (click)="click?.()">
   @if (isLoading) {
   <div
     class="spinner-border h-5 w-5 animate-spin rounded-full border-2 border-dashed border-primary border-t-transparent"

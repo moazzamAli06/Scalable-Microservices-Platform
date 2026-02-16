@@ -1,10 +1,11 @@
+import { ScrollingModule } from '@angular/cdk/scrolling';
 import { CommonModule } from '@angular/common';
 import { Component, ElementRef, HostListener, OnInit, inject } from '@angular/core';
-import { RouterModule } from '@angular/router';
-import { InvitePayload, Notification, NotificationPayload, UserProfile } from '@lib/interfaces';
+import { Router, RouterModule } from '@angular/router';
+import { InvitePayload, Notification, NotificationPayload, NotificationType, UserProfile } from '@lib/interfaces';
 import { ErrorHandlerService, NetworkService, NotificationService, SignalrService, UserService } from '@lib/services';
 import { common, storage } from '@lib/utils';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import moment from 'moment';
 import { BehaviorSubject } from 'rxjs';
 import { map } from 'rxjs/operators';
@@ -12,29 +13,34 @@ import { map } from 'rxjs/operators';
 @Component({
   selector: 'app-notification',
   standalone: true,
-  imports: [CommonModule, RouterModule, TranslateModule],
+  imports: [CommonModule, RouterModule, TranslateModule, ScrollingModule],
   templateUrl: './notification.component.html',
   styleUrls: ['./notification.component.css'],
 })
 export class NotificationComponent implements OnInit {
+  NotificationType = NotificationType;
+  
   constructor(
     private _notificationService: NotificationService,
     private _signalrService: SignalrService,
     private _networkService: NetworkService,
     private _errorHandler: ErrorHandlerService,
+    private _router: Router,
     private eRef: ElementRef,
+    private translate: TranslateService,
   ) {}
 
   commonUtils = common;
   isNotificationTabOpen: boolean = false;
   isLoading = true;
+  isLoadingMore = false;
   currentPage = 1;
   itemsPerPage = 12;
   totalItems = 0;
+  hasMoreData = true;
   totalPages = Math.ceil(this.totalItems / this.itemsPerPage);
   userService = inject(UserService);
   _userInfo: UserProfile | null = storage.getUserInfo();
-  notifications: Notification[] = [];
   notifications$ = new BehaviorSubject<Notification[]>([]);
 
   unreadCount$ = this.notifications$.pipe(
@@ -43,7 +49,7 @@ export class NotificationComponent implements OnInit {
 
   ngOnInit(): void {
     this._signalrService.onNotificationEvent('ReceiveNotification', (notification: Notification) => {
-      this.notifications.unshift({
+      const newNotification: Notification = {
         id: notification.id,
         senderId: notification.senderId,
         receiverId: notification.receiverId,
@@ -54,13 +60,17 @@ export class NotificationComponent implements OnInit {
         senderName: notification.senderName,
         senderProfileImageUrl: notification.senderProfileImageUrl,
         type: notification.type,
+        relatedEntityId: notification.relatedEntityId,
         createdBy: notification.createdBy,
         modifiedBy: notification.modifiedBy,
         modifiedOn: notification.modifiedOn,
         isDeleted: notification.isDeleted,
-      });
-      const updatedNotification = [...this.notifications, ...this.notifications$.getValue()];
-      this.notifications$.next(updatedNotification);
+      };
+      // Add new notification to the beginning of the list
+      const currentNotifications = this.notifications$.getValue();
+      this.notifications$.next([newNotification, ...currentNotifications]);
+      // Update total items count since we received a new notification
+      this.totalItems++;
     });
 
     this.userService.user$.subscribe(user => {
@@ -70,27 +80,49 @@ export class NotificationComponent implements OnInit {
     this.getNotifications();
   }
 
-  getNotifications(): void {
+  getNotifications(isLoadMore: boolean = false): void {
+    if (!this.hasMoreData && isLoadMore) return;
+
     const payload: NotificationPayload = {
       userId: storage.getUserId(),
       pageNumber: this.currentPage,
       pageSize: this.itemsPerPage,
     };
+
+    if (isLoadMore) {
+      this.isLoadingMore = true;
+    } else {
+      this.isLoading = true;
+    }
+
     this._notificationService.getNotifications(payload).subscribe({
       next: response => {
         if (response.success) {
-          const updatedNotification = [...response.data.data, ...this.notifications$.getValue()];
-          this.notifications$.next(updatedNotification);
+          const currentNotifications = this.notifications$.getValue();
+          let updatedNotifications: Notification[];
+          
+          if (isLoadMore) {
+            // Append new notifications for pagination
+            updatedNotifications = [...currentNotifications, ...response.data.data];
+          } else {
+            // Initial load - replace with new data
+            updatedNotifications = response.data.data;
+          }
+          
+          this.notifications$.next(updatedNotifications);
           this.totalItems = response.data.totalRecords;
           this.currentPage = response.data.pageNumber;
           this.totalPages = Math.ceil(this.totalItems / this.itemsPerPage);
+          // Check if we have more data to load
+          this.hasMoreData = updatedNotifications.length < response.data.totalRecords;
+          
           this.isLoading = false;
+          this.isLoadingMore = false;
         }
       },
       error: err => {
-        this.notifications$.next(this.notifications);
         this.isLoading = false;
-        this._errorHandler.showMessage({ severity: 'error', summary: '', detail: err.message });
+        this._errorHandler.showMessage({ severity: 'error', summary: '', detail: this.translate.instant('common.genericError') });
       },
     });
   }
@@ -118,6 +150,17 @@ export class NotificationComponent implements OnInit {
   markAsRead(notification: Notification): void {
     notification.isRead = true;
     this.notifications$.next([...this.notifications$.getValue()]);
+    
+    // Handle navigation based on notification type
+    if (notification.type === NotificationType.CompanyJoinRequested && notification.relatedEntityId) {
+      this.isNotificationTabOpen = false; // Close notification tab before navigating
+      this._router.navigate(['/settings/account/manage', notification.relatedEntityId]);
+    }else if (notification.type === NotificationType.CompanyClaimAccepted) {
+      this.isNotificationTabOpen = false; // Close notification tab before navigating
+      this._router.navigate(['/settings/account']);
+    }else if(notification.type === NotificationType.AdvisorAssigned && notification.relatedEntityId) {
+      this.isNotificationTabOpen = false;
+    }
   }
 
   accept(notification: Notification): void {
@@ -134,9 +177,8 @@ export class NotificationComponent implements OnInit {
         }
       },
       error: err => {
-        this.notifications$.next(this.notifications);
         this.isLoading = false;
-        this._errorHandler.showMessage({ severity: 'error', summary: '', detail: err.message });
+        this._errorHandler.showMessage({ severity: 'error', summary: '', detail: this.translate.instant('common.genericError') });
       },
     });
   }
@@ -163,15 +205,30 @@ export class NotificationComponent implements OnInit {
       },
       error: err => {
         this.isLoading = false;
-        this._errorHandler.showMessage({ severity: 'error', summary: '', detail: err.message });
+        this._errorHandler.showMessage({ severity: 'error', summary: '', detail: this.translate.instant('common.genericError') });
       },
     });
   }
 
-  loadMore(): void {
-    this.isLoading = true;
-    this.currentPage += 1;
-    this.getNotifications();
+  onScroll(): void {
+    const viewport = document.querySelector('.notification-viewport') as HTMLElement;
+    if (!viewport) return;
+
+    const scrollThreshold = 85; // Trigger when 85px from bottom
+    const scrollTop = viewport.scrollTop;
+    const scrollHeight = viewport.scrollHeight;
+    const clientHeight = viewport.clientHeight;
+
+    // Trigger only when scrolling down and near the bottom
+    if (
+      scrollHeight - scrollTop <= clientHeight + scrollThreshold &&
+      !this.isLoading &&
+      !this.isLoadingMore &&
+      this.hasMoreData
+    ) {
+      this.currentPage++;
+      this.getNotifications(true);
+    }
   }
 
   getFormattedTime(date: string | Date): string {

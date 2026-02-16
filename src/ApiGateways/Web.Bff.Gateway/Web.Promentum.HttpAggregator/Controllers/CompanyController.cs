@@ -28,19 +28,19 @@ namespace Web.Promentum.HttpAggregator.Controllers
             var result = await _userManagementApiClient.GetCompanyAssociatedUsersAsync(searchQuery, currentUserId , companyId, pageNumber, pageSize, userType, sortBy);
             return Ok(result);
         }
-		[HttpGet("{companyId}")]
-		public async Task<IActionResult> GetCompanyAsync(string companyId)
-		{
-			var userIdClaim = User.Claims.FirstOrDefault(x => x.Type == ClaimTypes.NameIdentifier);
-			if (userIdClaim == null || !Guid.TryParse(userIdClaim.Value, out var userId))
-			{
-				return Unauthorized("User ID not found");
-			}
-			var result = await _userManagementApiClient.GetCompanyAsync(companyId, userId.ToString());
-			return Ok(result);
-		}
+		//[HttpGet("{companyId}")]
+		//public async Task<IActionResult> GetCompanyAsync(string companyId)
+		//{
+		//	var userIdClaim = User.Claims.FirstOrDefault(x => x.Type == ClaimTypes.NameIdentifier);
+		//	if (userIdClaim == null || !Guid.TryParse(userIdClaim.Value, out var userId))
+		//	{
+		//		return Unauthorized("User ID not found");
+		//	}
+		//	var result = await _userManagementApiClient.GetCompanyAsync(companyId, userId.ToString());
+		//	return Ok(result);
+		//}
         [HttpGet("claims")]
-        public async Task<IActionResult> GetCompanyClaims(int pageNumber = 1, int pageSize = 20)
+        public async Task<IActionResult> GetCompanyClaims(int pageNumber = 1, int pageSize = 20, CancellationToken ct = default)
         {
             // 2. Check user role and set OwnerId
             var userRole = User.Claims.FirstOrDefault(x => x.Type == ClaimTypes.Role)?.Value;
@@ -52,7 +52,7 @@ namespace Web.Promentum.HttpAggregator.Controllers
                 return BadRequest("unauthorized");
             }
 
-            var result = await _claimApiClient.GetPendingCompanyClaimsAsync(pageNumber, pageSize);
+            var result = await _claimApiClient.GetPendingCompanyClaimsAsync(pageNumber, pageSize, ct);
             return Ok(result);
         }
     }

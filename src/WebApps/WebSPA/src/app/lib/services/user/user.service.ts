@@ -199,4 +199,15 @@ export class UserService {
         }),
       );
   }
+
+  setDefaultCompany(userId: string, companyId: string | null): Observable<ApiResponse<boolean>> {
+    return this.http.put<ApiResponse<boolean>>(
+      `${environment.API_BASE_URL}/us/user/setDefaultCompany/${userId}`,
+      { userId, companyId }
+    );
+  }
+
+  deleteUser(userId: string): Observable<ApiResponse<boolean>> {
+    return this.http.delete<ApiResponse<boolean>>(`${environment.API_BASE_URL}/us/User/${userId}`);
+  }
 }

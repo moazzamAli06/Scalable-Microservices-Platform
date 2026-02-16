@@ -10,7 +10,7 @@ import { Component, Input, OnInit } from '@angular/core';
 })
 export class SkeletonLoaderComponent implements OnInit {
   @Input() count = 1; // Number of placeholders to display
-  @Input() type: 'card' | 'circle' | 'ecosystem' | 'account' = 'card'; // Type of loader
+  @Input() type: 'card' | 'circle' | 'ecosystem' | 'account' | 'edit-business' = 'card'; // Type of loader
   @Input() for = '';
   placeholders = Array(this.count);
 

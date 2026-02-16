@@ -4,11 +4,12 @@ import { RouterModule } from '@angular/router';
 import { ButtonComponent } from '@lib/components/shared/button/button.component';
 import { NetworkItem } from '@lib/interfaces';
 import { common } from '@lib/utils';
+import { TranslateModule } from '@ngx-translate/core';
 
 @Component({
   selector: 'app-user-profile',
   standalone: true,
-  imports: [RouterModule, ButtonComponent, CommonModule],
+  imports: [RouterModule, ButtonComponent, CommonModule, TranslateModule],
   templateUrl: './user-profile.component.html',
   styleUrl: './user-profile.component.css',
 })
