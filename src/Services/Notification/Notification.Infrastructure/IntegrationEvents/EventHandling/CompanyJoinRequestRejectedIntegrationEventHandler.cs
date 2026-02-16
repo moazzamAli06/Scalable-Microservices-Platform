@@ -44,13 +44,14 @@ namespace Notification.Infrastructure.IntegrationEvents.EventHandling
 
                     var senderId = Guid.Parse(@event.RejectedByUserId);
                     var receiverId = Guid.Parse(@event.RequestUserId);
+                    var details = string.Format(NetworkConstant.CompanyJoinRequestRejectedDetails, @event.CompanyName);
 
                     var notificationEntity = new Notification.Domain.Entities.Notification
                     {
                         SenderId = senderId,
                         ReceiverId = receiverId,
                         Title = NetworkConstant.CompanyJoinRequestRejectedTitle,
-                        Details = NetworkConstant.CompanyJoinRequestRejectedDetails,
+                        Details = details,
                         IsDeleted = false,
                         CreatedOn = DateTime.UtcNow,
                         Type = Notification.Domain.Entities.NotificationType.CompanyJoinRequestRejected,
@@ -74,7 +75,7 @@ namespace Notification.Infrastructure.IntegrationEvents.EventHandling
                         SenderName = senderName,
                         SenderProfileImageUrl = senderProfileImage,
                         Title = NetworkConstant.CompanyJoinRequestRejectedTitle,
-                        Details = NetworkConstant.CompanyJoinRequestRejectedDetails,
+                        Details = details,
                         IsDeleted = false,
                         CreatedOn = notificationEntity.CreatedOn,
                         Type = Notification.Application.Common.Dtos.NotificationType.CompanyJoinRequestRejected,
