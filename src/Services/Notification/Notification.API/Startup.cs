@@ -1,4 +1,4 @@
-﻿using EventBus.Abstractions;
+using EventBus.Abstractions;
 using HealthChecks.UI.Client;
 using Microsoft.AspNetCore.Diagnostics.HealthChecks;
 using Microsoft.AspNetCore.Mvc;
@@ -158,11 +158,13 @@ namespace Notification.API
             eventBus.Subscribe<IdentityUserWelcomeGreetingIntegrationEvent, IdentityUserWelcomeGreetingIntegrationEventHandler>();
             eventBus.Subscribe<InvitationSentIntegrationEvent, InvitationToConnectIntegrationEventHandler>();
             eventBus.Subscribe<InvitationAcceptedIntegrationEvent, InvitationAcceptedIntegrationEventHandler>();
+            eventBus.Subscribe<InvitationRejectedIntegrationEvent, InvitationRejectedIntegrationEventHandler>();
             eventBus.Subscribe<IdentityUserForgotPasswordIntegrationEvent, IdentityUserForgotPasswordIntegrationEventHandler>();
             eventBus.Subscribe<MessageSentIntegrationEvent, MessageSentIntegrationEventHandler>();
             eventBus.Subscribe<AdvisorAssignedEvent, AssignAdvisorIntegrationEventHandler>();
             eventBus.Subscribe<CompanyJoinRequestCreatedIntegrationEvent, CompanyJoinRequestCreatedIntegrationEventHandler>();
             eventBus.Subscribe<CompanyJoinRequestAcceptedIntegrationEvent, CompanyJoinRequestAcceptedIntegrationEventHandler>();
+            eventBus.Subscribe<CompanyJoinRequestRejectedIntegrationEvent, CompanyJoinRequestRejectedIntegrationEventHandler>();
             eventBus.Subscribe<CompanyClaimRequestAcceptedIntegrationEvent, CompanyClaimRequestAcceptedIntegrationEventHandler>();
             eventBus.Subscribe<UserDeletedIntegrationEvent, UserDeletedIntegrationEventHandler>();
             eventBus.Subscribe<AdvisorRevokedEvent, AdvisorRevokedIntegrationEventHandler>();

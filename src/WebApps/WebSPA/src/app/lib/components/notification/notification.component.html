@@ -88,13 +88,19 @@
                           <span class="font-bold capitalize" *ngIf="notification.senderName">{{
                             notification.senderName
                           }}</span>
-                          @if(notification.type === 1){
+                          @if(notification.type === NotificationType.InviteToConnect){
                             <br>
                             <span class="text-sm">{{ 'auth.notification.wantsToConnect' | translate}}</span>
-                          } @else if (notification.type === 2) {
+                          } @else if (notification.type === NotificationType.InviteAccepted) {
                             <br>
                             <span class="text-sm">{{ 'auth.notification.acceptedInvite' | translate}}</span>
-                          }@else {
+                          } @else if (notification.type === NotificationType.InviteRejected) {
+                            <br>
+                            <span class="text-sm">{{ 'auth.notification.declinedInvite' | translate}}</span>
+                          } @else if (notification.type === NotificationType.CompanyJoinRequestRejected) {
+                            <br>
+                            <span class="text-sm">{{ 'auth.notification.declinedCompanyInvite' | translate}}</span>
+                          } @else {
                             <span class="block">{{ notification.title }}</span>
                             <span class="text-sm" *ngIf="notification.details">{{ notification.details }}</span>
                           }

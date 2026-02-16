@@ -62,8 +62,8 @@ const INVESTMENT_STAGES = [
 ];
 const INVESTMENT_SIZES = [
   { value: 1, label: 'profile.businessForm.upTo250k' },
-  { value: 2, label: 'profile.businessForm.above1M' },
-  { value: 3, label: 'profile.businessForm.below1M' }
+  { value: 2, label: 'profile.businessForm.upTo1M' },
+  { value: 3, label: 'profile.businessForm.above1M' }
 ];
 const INVESTMENT_PREFERENCES = [
   { value: 1, label: 'profile.businessForm.ventureCapitalCases' },

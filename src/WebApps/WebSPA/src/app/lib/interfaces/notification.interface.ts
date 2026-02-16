@@ -33,12 +33,14 @@ export enum NotificationType {
   WelcomeGreetings = 0,
   InviteToConnect = 1,
   InviteAccepted = 2,
-  MessageReceived = 3,
-  AdvisorAssigned = 4,
-  AdvisorRevoked = 5,
-  ResourceRecommendation = 6,
-  Recommendation = 7,
-  CompanyJoinRequested = 8,
-  CompanyJoinAccepted = 9,
-  CompanyClaimAccepted = 10
+  InviteRejected = 3,
+  MessageReceived = 4,
+  AdvisorAssigned = 5,
+  AdvisorRevoked = 6,
+  ResourceRecommendation = 7,
+  Recommendation = 8,
+  CompanyJoinRequested = 9,
+  CompanyJoinAccepted = 10,
+  CompanyJoinRequestRejected = 11,
+  CompanyClaimAccepted = 12
 }
