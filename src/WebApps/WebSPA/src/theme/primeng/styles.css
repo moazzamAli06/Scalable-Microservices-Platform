@@ -252,3 +252,12 @@ font-size: 14px;
  .p-float-label label, .p-element.p-dropdown-label.p-inputtext  {
 font-size: 14px;
 }
+.p-inputswitch-slider {
+  height: 20px;
+  width: 40px;
+}
+.p-inputswitch-slider::before {
+  height: 12px;
+  width: 12px;
+  margin-top: -6px;
+}
