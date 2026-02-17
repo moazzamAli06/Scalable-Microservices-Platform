@@ -29,7 +29,7 @@ namespace Promentum.Shared.Common.Constant
         public const string CompanyJoinRequestAcceptedTitle = "Company access approved";
         public const string CompanyJoinRequestAcceptedDetails = "approved your request to join {0}.";
         public const string CompanyJoinRequestRejectedTitle = "Company join request declined";
-        public const string CompanyJoinRequestRejectedDetails = "declined your request to join the company.";
+        public const string CompanyJoinRequestRejectedDetails = "declined your request to join the company {0}.";
         public const string CompanyClaimRequestAcceptedTitle = "Company claim approved";
         public const string CompanyClaimRequestAcceptedDetails = "Your claim request for {0} has been approved.";
     }
