@@ -197,5 +197,41 @@
         "value": "Other"
       }
     ]
+  },
+  {
+    "label": "Grants",
+    "services": []
+  },
+  {
+    "label": "CleanTech",
+    "services": []
+  },
+  {
+    "label": "Biotech",
+    "services": []
+  },
+  {
+    "label": "Growth Capital",
+    "services": []
+  },
+  {
+    "label": "Seed Funding",
+    "services": []
+  },
+  {
+    "label": "Startup Support",
+    "services": []
+  },
+  {
+    "label": "EdTech",
+    "services": []
+  },
+  {
+    "label": "Alternative Finance",
+    "services": []
+  },
+  {
+    "label": "Strategic Partners",
+    "services": []
   }
 ]
