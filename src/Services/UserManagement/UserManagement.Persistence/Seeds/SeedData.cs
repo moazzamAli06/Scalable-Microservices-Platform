@@ -231,7 +231,166 @@ namespace UserManagement.Persistence.Seeds
                         {
                             Name = "Female Initiatives",
                             IsActive = true
+                        },
+                           new Domain.Entities.Category
+                        {
+                            Name = "Softfunding",
+                            IsActive = true
+                        },
+                           new Domain.Entities.Category
+                        {
+                            Name = "Corporates in Ecosystem",
+                            IsActive = true
+                        },
+                           new Domain.Entities.Category
+                        {
+                            Name = "Later Stage Capitol",
+                            IsActive = true
+                        },
+                           new Domain.Entities.Category
+                        {
+                            Name = "Seed and Venture Capitol",
+                            IsActive = true
+                        },
+                           new Domain.Entities.Category
+                        {
+                            Name = "Incubators and Accelerators",
+                            IsActive = true
+                        },
+                           new Domain.Entities.Category
+                        {
+                            Name = "Corporates in Ecosystem",
+                            IsActive = true
                         }
+                    });
+                    await applicationDbContext.SaveChangesAsync();
+
+                }
+                if (!await applicationDbContext.Industry.AnyAsync())
+                {
+                    await applicationDbContext.Industry.AddRangeAsync(new Domain.Entities.Industry[]
+                    {
+                        new Domain.Entities.Industry
+                        {
+                            Title = "Operations",
+                            IsActive = true,
+                            IsDeleted = false
+                        },
+                        new Domain.Entities.Industry
+                        {
+                            Title = "Finance and Insurance",
+                            IsActive = true,
+                            IsDeleted = false
+                        },
+                        new Domain.Entities.Industry
+                        {
+                            Title = "E-commerce and Retail",
+                            IsActive = true,
+                            IsDeleted = false
+                        },
+                        new Domain.Entities.Industry
+                        {
+                            Title = "Logistics and Transportation",
+                            IsActive = true,
+                            IsDeleted = false
+                        },
+                        new Domain.Entities.Industry
+                        {
+                            Title = "Education and Training",
+                            IsActive = true,
+                            IsDeleted = false
+                        },
+                        new Domain.Entities.Industry
+                        {
+                            Title = "Legal",
+                            IsActive = true,
+                            IsDeleted = false
+                        },
+                        new Domain.Entities.Industry
+                        {
+                            Title = "Real Estate and Property Management",
+                            IsActive = true,
+                            IsDeleted = false
+                        },
+                        new Domain.Entities.Industry
+                        {
+                            Title = "Marketing and Advertising",
+                            IsActive = true,
+                            IsDeleted = false
+                        },
+                        new Domain.Entities.Industry
+                        {
+                            Title = "Health and Wellness",
+                            IsActive = true,
+                            IsDeleted = false
+                        },
+                        new Domain.Entities.Industry
+                        {
+                            Title = "Technology and Software",
+                            IsActive = true,
+                            IsDeleted = false
+                        },
+                        new Domain.Entities.Industry
+                        {
+                            Title = "Grants",
+                            IsActive = true,
+                            IsDeleted = false
+                        },
+                        new Domain.Entities.Industry
+                        {
+                            Title = "CleanTech",
+                            IsActive = true,
+                            IsDeleted = false
+                        },
+                        new Domain.Entities.Industry
+                        {
+                            Title = "Biotech",
+                            IsActive = true,
+                            IsDeleted = false
+                        },
+                        new Domain.Entities.Industry
+                        {
+                            Title = "Growth Capital",
+                            IsActive = true,
+                            IsDeleted = false
+                        },
+                        new Domain.Entities.Industry
+                        {
+                            Title = "Seed Funding",
+                            IsActive = true,
+                            IsDeleted = false
+                        },
+                        new Domain.Entities.Industry
+                        {
+                            Title = "Startup Support",
+                            IsActive = true,
+                            IsDeleted = false
+                        },
+                        new Domain.Entities.Industry
+                        {
+                            Title = "EdTech",
+                            IsActive = true,
+                            IsDeleted = false
+                        },
+                        new Domain.Entities.Industry
+                        {
+                            Title = "Alternative Finance",
+                            IsActive = true,
+                            IsDeleted = false
+                        },
+                        new Domain.Entities.Industry
+                        {
+                            Title = "Strategic Partners",
+                            IsActive = true,
+                            IsDeleted = false
+                        },
+                        new Domain.Entities.Industry
+                        {
+                            Title = "Other",
+                            IsActive = true,
+                            IsDeleted = false
+                        },
+
                     });
                     await applicationDbContext.SaveChangesAsync();
 
