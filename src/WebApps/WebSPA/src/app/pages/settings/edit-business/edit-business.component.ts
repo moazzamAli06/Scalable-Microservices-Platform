@@ -609,6 +609,7 @@ export class EditBusinessComponent implements OnInit, OnDestroy, CanDeactivateGu
         email: '',
         phoneNumber: '',
         cvrNumber: cvrValue,
+        isCvrBasedRegistration: true,
         address: '',
         zipcode: '',
         city: '',
