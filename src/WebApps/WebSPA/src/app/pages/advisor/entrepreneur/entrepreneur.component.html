@@ -34,8 +34,11 @@
   </div>
 
   <!-- Search Bar Component -->
-  <app-search-bar [search]="search" [placeholder]="'common.search' | translate" [disabled]="false" (searchInput)="onSearchInput($event)" />
-
+  <app-search-bar [search]="search" [placeholder]="
+  searchType === 1 
+    ? ('common.searchInPremium' | translate) :
+    ('common.searchInFreemium' | translate)
+  " [disabled]="false" (searchInput)="onSearchInput($event)" />
   <!-- All and Unread Buttons with Gray Line -->
   <div class="relative pb-2">
     <div class="relative flex justify-between border-b border-[#8A8E95] border-opacity-50 py-2">

@@ -44,7 +44,7 @@
         <a href="tel:{{ advisorDetails.phoneNumber }}"
           class="text-sm font-medium text-primary underline hover:no-underline">{{ advisorDetails.phoneNumber }}</a>
         } @if(commonUtils.shouldShowEmail(advisorDetails, true)){
-        <a href="mail:{{ advisorDetails.email }}" class="text-sm text-primary underline hover:no-underline">
+        <a href="mailto:{{ advisorDetails.email }}" class="text-sm text-primary underline hover:no-underline">
           {{ advisorDetails.email }}
         </a>
         }
