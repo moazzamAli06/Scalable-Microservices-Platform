@@ -36,10 +36,7 @@
             <!-- Mode toggle -->
             <div class="mb-3 flex items-center text-sm">
               <div class="flex items-center">
-                <p-inputSwitch
-                  formControlName="isCvrBasedRegistration"
-                  [disabled]="hasExistingCvr"
-                ></p-inputSwitch>
+                <p-inputSwitch formControlName="isCvrBasedRegistration" [disabled]="hasExistingCvr"></p-inputSwitch>
               </div>
               <span class="mb-2 ml-2 font-semibold">
                 {{ 'profile.businessForm.registrationMode' | translate }}
@@ -49,9 +46,9 @@
             <div *ngIf="businessForm.get('isCvrBasedRegistration')?.value">
               <h6 class="mb-2 text-md font-semibold text-primary">
                 @if(companyId) {
-                  {{ 'profile.businessForm.cvrPlaceholder' | translate }}
+                {{ 'profile.businessForm.cvrPlaceholder' | translate }}
                 } @else{
-                  {{ 'profile.businessForm.enterCVR' | translate }}
+                {{ 'profile.businessForm.enterCVR' | translate }}
                 }
               </h6>
               <app-search-bar [search]="cvr" [parentClass]="'company-form'"
@@ -111,7 +108,7 @@
                         !isCompanyAlreadyClaimedByUser &&
                         !isAssociated &&
                         !isAdmin &&
-                        !isCompanyOpenToClaim" class="error-message text-red">
+                        !isCompanyOpenToClaim" class="error-message">
                 <!-- {{ 'formErrors.cvrMaxLength' | translate }} -->
                 <span class="flex items-center gap-2">
                   <svg xmlns="http://www.w3.org/2000/svg" width="28.759" height="28.759" viewBox="0 0 20.759 20.759">
@@ -149,9 +146,9 @@
                 businessForm.get('cvrNumber')?.hasError('pattern') &&
                 (businessForm.get('cvrNumber')?.touched || businessForm.get('cvrNumber')?.dirty)
               " class="error-message text-red">
-              {{ 'formErrors.cvrMaxLength' | translate }}
-            </div>
-            <div *ngIf="
+                {{ 'formErrors.cvrMaxLength' | translate }}
+              </div>
+              <div *ngIf="
                 businessForm.get('cvrNumber')?.hasError('required') &&
                 businessForm.get('isCvrBasedRegistration')?.value &&
                 (businessForm.get('cvrNumber')?.touched || businessForm.get('cvrNumber')?.dirty)
@@ -159,7 +156,7 @@
                 {{ 'formErrors.required' | translate }}
               </div>
             </div> <!-- end *ngIf isCvrBasedRegistration -->
-            
+
 
           </div> <!-- end registration + CVR container -->
 
