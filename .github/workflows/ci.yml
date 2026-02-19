@@ -6,250 +6,216 @@ on:
       - development
       - staging
       - master
-  # pull_request:
-  #   branches:
-  #     - development
-  #     - staging
-  #     - master
+
+env:
+  REGISTRY: docker.io
+  K8_ENV: ${{ github.ref_name == 'master' && 'prod' || github.ref_name == 'staging' && 'staging' || 'dev' }}
+  IMAGE_TAG: k8-${{ github.ref_name == 'master' && 'prod' || github.ref_name == 'staging' && 'staging' || 'dev' }}-${{ github.sha }}
 
 jobs:
-  build-and-test:
+  # ---------------------------------------------------------------------------
+  # Run unit tests in parallel; fail fast before building images
+  # ---------------------------------------------------------------------------
+  test:
     runs-on: ubuntu-latest
-
-    services:
-      docker:
-        image: docker:19.03.12
-        options: --privileged
-        ports:
-          - 2375:2375
-        env:
-          DOCKER_TLS_CERTDIR: ""
-    
-    env:
-      K8_ENV: ${{ github.ref_name == 'master' && 'prod' || github.ref_name == 'staging' && 'staging' || 'dev' }}
-
+    strategy:
+      fail-fast: false
+      matrix:
+        project:
+          - src/Services/Identity/Identity.API
+          - src/Services/UserManagement/UserManagement.API
+          - src/Services/Subscription/Subscription.API
+          - src/Services/Notification/Notification.API
+          - src/Services/Network/Network.API
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v2
+      - uses: actions/checkout@v4
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "8.0.x"
+
+      - name: Cache NuGet packages
+        uses: actions/cache@v4
+        with:
+          path: ~/.nuget/packages
+          key: ${{ runner.os }}-nuget-${{ hashFiles('**/*.csproj') }}
+          restore-keys: |
+            ${{ runner.os }}-nuget-
+
+      - name: Restore dependencies
+        run: dotnet restore ${{ matrix.project }}
+
+      - name: Run tests
+        run: dotnet test ${{ matrix.project }} --no-restore --logger "trx;LogFileName=results.trx" -c Release
+
+  # ---------------------------------------------------------------------------
+  # Build WebSPA (Node) once, then build all Docker images in parallel
+  # ---------------------------------------------------------------------------
+  build-webspa:
+    runs-on: ubuntu-latest
+    outputs:
+      image_tag: ${{ env.IMAGE_TAG }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+          cache-dependency-path: src/WebApps/WebSPA/package-lock.json
+
+      - name: Install and build WebSPA
+        run: |
+          cd src/WebApps/WebSPA
+          npm ci --legacy-peer-deps
+          npm run build:${{ env.K8_ENV }}
 
       - name: Set up Docker Buildx
-        uses: docker/setup-buildx-action@v2
+        uses: docker/setup-buildx-action@v3
 
-      - name: Log in to DockerHub
-        uses: docker/login-action@v2
+      - name: Log in to Docker Hub
+        uses: docker/login-action@v3
         with:
           username: ${{ secrets.DOCKER_USERNAME }}
           password: ${{ secrets.DOCKER_PASSWORD }}
 
-      # Build and push for WebSPA API Gateway
-      - name: Set up Node.js
-        uses: actions/setup-node@v2
+      - name: Build and push WebSPA image
+        uses: docker/build-push-action@v6
         with:
-          node-version: "22.x"
+          context: .
+          file: src/WebApps/WebSPA/Dockerfile
+          push: true
+          tags: ${{ secrets.DOCKER_USERNAME }}/webspa:${{ env.IMAGE_TAG }}
+          build-args: ENVIRONMENT=${{ github.ref_name }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
 
-      - name: Install Dependencies
-        run: |
-          cd src/WebApps/WebSPA
-          npm install --legacy-peer-deps
+  # ---------------------------------------------------------------------------
+  # Build all backend/API Docker images in parallel (matrix)
+  # ---------------------------------------------------------------------------
+  build-images:
+    runs-on: ubuntu-latest
+    needs: []  # no dependency; run in parallel with build-webspa and test
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: webapiagggw
+            dockerfile: src/ApiGateways/Web.Bff.Gateway/Web.Promentum.HttpAggregator/Dockerfile
+          - name: webnginxapigw
+            dockerfile: src/ApiGateways/Nginx/Dockerfile
+          - name: identityapi
+            dockerfile: src/Services/Identity/Identity.API/Dockerfile
+          - name: usermanagementapi
+            dockerfile: src/Services/UserManagement/UserManagement.API/Dockerfile
+          - name: subscriptionapi
+            dockerfile: src/Services/Subscription/Subscription.API/Dockerfile
+          - name: notificationapi
+            dockerfile: src/Services/Notification/Notification.API/Dockerfile
+          - name: networkapi
+            dockerfile: src/Services/Network/Network.API/Dockerfile
+          - name: resourceapi
+            dockerfile: src/Services/Resource/Resource.API/Dockerfile
+          - name: translationapi
+            dockerfile: src/Services/Translation/Translation.API/Dockerfile
+    steps:
+      - uses: actions/checkout@v4
 
-      - name: Build WebSPA
-        run: |
-          cd src/WebApps/WebSPA
-          npm run build:${{env.K8_ENV}}
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
 
-      - name: Build Docker Image for WebSPA
-        run: |
-          docker build -t ${{ secrets.DOCKER_USERNAME }}/webspa:k8-${{env.K8_ENV}}-${{ github.sha }} -f src/WebApps/WebSPA/Dockerfile --build-arg ENVIRONMENT=${{ github.ref_name }} .
-          docker push ${{ secrets.DOCKER_USERNAME }}/webspa:k8-${{env.K8_ENV}}-${{ github.sha }}
-      
-      # Build and push for WebAggregate API Gateway
-      - name: Build and Push WebAggregate API Gateway Image
-        run: |
-          docker build -t ${{ secrets.DOCKER_USERNAME }}/webapiagggw:k8-${{env.K8_ENV}}-${{ github.sha }} -f src/ApiGateways/Web.Bff.Gateway/Web.Promentum.HttpAggregator/Dockerfile .
-          docker push ${{ secrets.DOCKER_USERNAME }}/webapiagggw:k8-${{env.K8_ENV}}-${{ github.sha }}
+      - name: Log in to Docker Hub
+        uses: docker/login-action@v3
+        with:
+          username: ${{ secrets.DOCKER_USERNAME }}
+          password: ${{ secrets.DOCKER_PASSWORD }}
 
-      # Build and push for NGINX API Gateway
-      - name: Build and Push NGINX API Gateway Image
-        run: |
-          docker build -t ${{ secrets.DOCKER_USERNAME }}/webnginxapigw:k8-${{env.K8_ENV}}-${{ github.sha }} -f src/ApiGateways/Nginx/Dockerfile .
-          docker push ${{ secrets.DOCKER_USERNAME }}/webnginxapigw:k8-${{env.K8_ENV}}-${{ github.sha }}
+      - name: Build and push ${{ matrix.name }}
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: ${{ matrix.dockerfile }}
+          push: true
+          tags: ${{ secrets.DOCKER_USERNAME }}/${{ matrix.name }}:${{ env.IMAGE_TAG }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
 
-      # Build and push for Identity Service
-      - name: Build and Push Identity Service Image
-        run: |
-          docker build -t ${{ secrets.DOCKER_USERNAME }}/identityapi:k8-${{env.K8_ENV}}-${{ github.sha }} -f src/Services/Identity/Identity.API/Dockerfile .
-          docker push ${{ secrets.DOCKER_USERNAME }}/identityapi:k8-${{env.K8_ENV}}-${{ github.sha }}
+  # ---------------------------------------------------------------------------
+  # Update deployment repo and deploy (after tests and all images are ready)
+  # ---------------------------------------------------------------------------
+  update-deploy:
+    runs-on: ubuntu-latest
+    needs: [test, build-webspa, build-images]
+    steps:
+      - uses: actions/checkout@v4
 
-      # Build and push for User Management Service
-      - name: Build and Push User Management Service Image
-        run: |
-          docker build -t ${{ secrets.DOCKER_USERNAME }}/usermanagementapi:k8-${{env.K8_ENV}}-${{ github.sha }} -f src/Services/UserManagement/UserManagement.API/Dockerfile .
-          docker push ${{ secrets.DOCKER_USERNAME }}/usermanagementapi:k8-${{env.K8_ENV}}-${{ github.sha }}
+      - name: Checkout deployment repository
+        uses: actions/checkout@v4
+        with:
+          repository: Moazzam06/Promentum-App-Config
+          token: ${{ secrets.PAT }}
+          path: deploy-repo
 
-      # Build and push for Subscription Service
-      - name: Build and Push Subscription Service Image
+      - name: Update image tags in deployment repo
         run: |
-          docker build -t ${{ secrets.DOCKER_USERNAME }}/subscriptionapi:k8-${{env.K8_ENV}}-${{ github.sha }} -f src/Services/Subscription/Subscription.API/Dockerfile .
-          docker push ${{ secrets.DOCKER_USERNAME }}/subscriptionapi:k8-${{env.K8_ENV}}-${{ github.sha }}
-
-      # Build and push for Notification Service
-      - name: Build and Push Notification Service Image
-        run: |
-          docker build -t ${{ secrets.DOCKER_USERNAME }}/notificationapi:k8-${{env.K8_ENV}}-${{ github.sha }} -f src/Services/Notification/Notification.API/Dockerfile .
-          docker push ${{ secrets.DOCKER_USERNAME }}/notificationapi:k8-${{env.K8_ENV}}-${{ github.sha }}
-
-      # Build and push for Network Service
-      - name: Build and Push Network Service Image
-        run: |
-          docker build -t ${{ secrets.DOCKER_USERNAME }}/networkapi:k8-${{env.K8_ENV}}-${{ github.sha }} -f src/Services/Network/Network.API/Dockerfile .
-          docker push ${{ secrets.DOCKER_USERNAME }}/networkapi:k8-${{env.K8_ENV}}-${{ github.sha }}
-
-      # Build and push for Resource Service
-      - name: Build and Push Resource Service Image
-        run: |
-          docker build -t ${{ secrets.DOCKER_USERNAME }}/resourceapi:k8-${{env.K8_ENV}}-${{ github.sha }} -f src/Services/Resource/Resource.API/Dockerfile .
-          docker push ${{ secrets.DOCKER_USERNAME }}/resourceapi:k8-${{env.K8_ENV}}-${{ github.sha }}
-
-      # Build and push for Translation Service
-      - name: Build and Push Translation Service Image
-        run: |
-          docker build -t ${{ secrets.DOCKER_USERNAME }}/translationapi:k8-${{env.K8_ENV}}-${{ github.sha }} -f src/Services/Translation/Translation.API/Dockerfile .
-          docker push ${{ secrets.DOCKER_USERNAME }}/translationapi:k8-${{env.K8_ENV}}-${{ github.sha }}
-
-      # Run Unit Tests (optional)
-      - name: Run Unit Tests for Identity Service
-        run: |
-          cd src/Services/Identity/Identity.API
-          dotnet test --logger:trx
-
-      - name: Run Unit Tests for User Management Service
-        run: |
-          cd src/Services/UserManagement/UserManagement.API
-          dotnet test --logger:trx
-
-      - name: Run Unit Tests for Subscription Service
-        run: |
-          cd src/Services/Subscription/Subscription.API
-          dotnet test --logger:trx
-
-      - name: Run Unit Tests for Notification Service
-        run: |
-          cd src/Services/Notification/Notification.API
-          dotnet test --logger:trx
-
-      - name: Run Unit Tests for Network Service
-        run: |
-          cd src/Services/Network/Network.API
-          dotnet test --logger:trx
-
-      #- name: Run Unit Tests for Resource Service
-      # run: |
-      #  cd src/Services/Resource/Resource.API
-      #  dotnet test --logger:trx
-
-      # Update deployment repository with new image tag
-      - name: Update Deployment Repository
-        env:
-          GITHUB_TOKEN: ${{ secrets.PAT }} # Or a PAT if you need more permissions
-        run: |
-          git clone https://${{ secrets.PAT }}@github.com/Moazzam06/Promentum-App-Config.git
-          cd Promentum-App-Config
+          cd deploy-repo
           git fetch origin
-          # git checkout -b ${{ github.ref_name }} || git checkout ${{ github.ref_name }}
-          # git branch --set-upstream-to=origin/${{ github.ref_name }} ${{ github.ref_name }}
-
-          if git rev-parse --verify origin/${{ github.ref_name }}; then
-              git checkout ${{ github.ref_name }}
-              git branch --set-upstream-to=origin/${{ github.ref_name }} ${{ github.ref_name }}
+          if git rev-parse --verify origin/${{ github.ref_name }} >/dev/null 2>&1; then
+            git checkout ${{ github.ref_name }}
+            git branch --set-upstream-to=origin/${{ github.ref_name }} ${{ github.ref_name }}
           else
-              git checkout -b ${{ github.ref_name }}
-              git push -u origin ${{ github.ref_name }}
+            git checkout -b ${{ github.ref_name }}
+            git push -u origin ${{ github.ref_name }}
           fi
 
-          # Verify the correct paths by listing files (optional but recommended for debugging)
-          echo "Listing the directory structure to verify paths:"
-          find .
-          cd kubernetes/base/
+          BASE=kubernetes/base
+          DOCKER_USER=${{ secrets.DOCKER_USERNAME }}
+          TAG=${{ env.IMAGE_TAG }}
 
-          
-          cd webapiagg-gateway
-          sed -i "s|image: ${{ secrets.DOCKER_USERNAME }}/webapiagggw:.*|image: ${{ secrets.DOCKER_USERNAME }}/webapiagggw:k8-${{env.K8_ENV}}-${{ github.sha }}|g" deployment.yaml
-          
-          # Update the image tag for nginx Service
-          cd ..
-          cd nginx
-          sed -i "s|image: ${{ secrets.DOCKER_USERNAME }}/webnginxapigw:.*|image: ${{ secrets.DOCKER_USERNAME }}/webnginxapigw:k8-${{env.K8_ENV}}-${{ github.sha }}|g" deployment.yaml
+          sed -i "s|image: ${DOCKER_USER}/webapiagggw:.*|image: ${DOCKER_USER}/webapiagggw:${TAG}|g" $BASE/webapiagg-gateway/deployment.yaml
+          sed -i "s|image: ${DOCKER_USER}/webnginxapigw:.*|image: ${DOCKER_USER}/webnginxapigw:${TAG}|g" $BASE/nginx/deployment.yaml
+          sed -i "s|image: ${DOCKER_USER}/identityapi:.*|image: ${DOCKER_USER}/identityapi:${TAG}|g" $BASE/identity-service/deployment.yaml
+          sed -i "s|image: ${DOCKER_USER}/usermanagementapi:.*|image: ${DOCKER_USER}/usermanagementapi:${TAG}|g" $BASE/usermanagement-service/deployment.yaml
+          sed -i "s|image: ${DOCKER_USER}/subscriptionapi:.*|image: ${DOCKER_USER}/subscriptionapi:${TAG}|g" $BASE/subscription-service/deployment.yaml
+          sed -i "s|image: ${DOCKER_USER}/notificationapi:.*|image: ${DOCKER_USER}/notificationapi:${TAG}|g" $BASE/notification-service/deployment.yaml
+          sed -i "s|image: ${DOCKER_USER}/networkapi:.*|image: ${DOCKER_USER}/networkapi:${TAG}|g" $BASE/network-service/deployment.yaml
+          sed -i "s|image: ${DOCKER_USER}/resourceapi:.*|image: ${DOCKER_USER}/resourceapi:${TAG}|g" $BASE/resource-service/deployment.yaml
+          sed -i "s|image: ${DOCKER_USER}/translationapi:.*|image: ${DOCKER_USER}/translationapi:${TAG}|g" $BASE/translation-service/deployment.yaml
 
-          # Update the image tag for Identity Service
-          cd ..
-          cd identity-service
-          sed -i "s|image: ${{ secrets.DOCKER_USERNAME }}/identityapi:.*|image: ${{ secrets.DOCKER_USERNAME }}/identityapi:k8-${{env.K8_ENV}}-${{ github.sha }}|g" deployment.yaml
-          
-          # Update the image tag for User Management Service
-          cd ..
-          cd usermanagement-service
-          sed -i "s|image: ${{ secrets.DOCKER_USERNAME }}/usermanagementapi:.*|image: ${{ secrets.DOCKER_USERNAME }}/usermanagementapi:k8-${{env.K8_ENV}}-${{ github.sha }}|g" deployment.yaml
-          
-          # Update the image tag for Subscription Service
-          cd ..
-          cd subscription-service
-          sed -i "s|image: ${{ secrets.DOCKER_USERNAME }}/subscriptionapi:.*|image: ${{ secrets.DOCKER_USERNAME }}/subscriptionapi:k8-${{env.K8_ENV}}-${{ github.sha }}|g" deployment.yaml
-
-          # Update the image tag for Notification Service
-          cd ..
-          cd notification-service
-          sed -i "s|image: ${{ secrets.DOCKER_USERNAME }}/notificationapi:.*|image: ${{ secrets.DOCKER_USERNAME }}/notificationapi:k8-${{env.K8_ENV}}-${{ github.sha }}|g" deployment.yaml
-
-          # Update the image tag for Network Service
-          cd ..
-          cd network-service
-          sed -i "s|image: ${{ secrets.DOCKER_USERNAME }}/networkapi:.*|image: ${{ secrets.DOCKER_USERNAME }}/networkapi:k8-${{env.K8_ENV}}-${{ github.sha }}|g" deployment.yaml
-
-          # Update the image tag for Resource Service
-          cd ..
-          cd resource-service
-          sed -i "s|image: ${{ secrets.DOCKER_USERNAME }}/resourceapi:.*|image: ${{ secrets.DOCKER_USERNAME }}/resourceapi:k8-${{env.K8_ENV}}-${{ github.sha }}|g" deployment.yaml
-
-          # Update the image tag for Translation Service
-          cd ..
-          cd translation-service
-          sed -i "s|image: ${{ secrets.DOCKER_USERNAME }}/translationapi:.*|image: ${{ secrets.DOCKER_USERNAME }}/translationapi:k8-${{env.K8_ENV}}-${{ github.sha }}|g" deployment.yaml
-
-          cd ../../../
-          git config user.name "Moazzam06"
-          git config user.email "mma@quantumcph.com"
-          git add .
-          git commit -m "Update services image tag to k8-${{env.K8_ENV}}-${{ github.sha }}"
-          
-          # Change branch name if necessary
-          # Use branch-specific push command
-          if [[ "${{ github.ref }}" == "refs/heads/development" ]]; then
-            git push origin development
-          elif [[ "${{ github.ref }}" == "refs/heads/staging" ]]; then
-            git push origin staging
-          elif [[ "${{ github.ref }}" == "refs/heads/master" ]]; then
-            git push origin master
-          fi
-
-      # Install doctl (DigitalOcean CLI) for deployment
-      - name: Install doctl
+      - name: Commit and push deployment repo
         run: |
-          curl -sL https://github.com/digitalocean/doctl/releases/download/v1.73.0/doctl-1.73.0-linux-amd64.tar.gz | tar -xzv
-          sudo mv doctl /usr/local/bin
+          cd deploy-repo
+          git config user.name "github-actions"
+          git config user.email "actions@github.com"
+          git add .
+          if git diff --staged --quiet; then
+            echo "No changes to commit"
+          else
+            git commit -m "Update services image tag to ${{ env.IMAGE_TAG }}"
+            git push origin ${{ github.ref_name }}
+          fi
 
-      # Authenticate doctl using API token from secrets
-      - name: Authenticate doctl
-        run: doctl auth init -t ${{ secrets.DO_API_TOKEN }}
+      - name: Install doctl
+        uses: digitalocean/action-doctl@v2
+        with:
+          token: ${{ secrets.DO_API_TOKEN }}
 
-      # Deploy directly using doctl with inline spec, including Docker image
       - name: Deploy to DigitalOcean App Platform
         run: |
-          if [ "${{ github.ref_name }}" == "development" ]; then
-            doctl apps update ${{ secrets.DO_DEV_CLIENTAPP_ID }} --spec - <<EOF
-          name: "promentum-${{env.K8_ENV}}-webapp"
-          region: fra1  # e.g., nyc, ams, sfo2
+          APP_ID=""
+          case "${{ github.ref_name }}" in
+            development) APP_ID="${{ secrets.DO_DEV_CLIENTAPP_ID }}" ;;
+            staging)     APP_ID="${{ secrets.DO_STAGING_CLIENTAPP_ID }}" ;;
+            master)      APP_ID="${{ secrets.DO_PRODUCTION_CLIENTAPP_ID }}" ;;
+          esac
+          if [ -n "$APP_ID" ]; then
+            doctl apps update "$APP_ID" --spec - <<EOF
+          name: "promentum-${{ env.K8_ENV }}-webapp"
+          region: fra1
           domains:
-            - domain: devapp.promentum.com  # e.g., dev.example.com
+            - domain: ${{ github.ref_name == 'master' && 'webapp.promentum.com' || github.ref_name == 'staging' && 'stageapp.promentum.com' || 'devapp.promentum.com' }}
               type: PRIMARY
           services:
             - name: web
@@ -257,47 +223,9 @@ jobs:
                 registry_type: DOCKER_HUB
                 registry: ${{ secrets.DOCKER_USERNAME }}
                 repository: webspa
-                tag: k8-${{env.K8_ENV}}-${{ github.sha }}  # Use the specific tag based on the commit SHA
-              http_port: 8080
-              routes:
-                - path: "/"
-          EOF
-          elif [ "${{ github.ref_name }}" == "staging" ]; then
-            doctl apps update ${{ secrets.DO_STAGING_CLIENTAPP_ID }} --spec - <<EOF
-          name: "promentum-${{env.K8_ENV}}-webapp"
-          region: fra1  # e.g., nyc, ams, sfo2
-          domains:
-            - domain: stageapp.promentum.com  # e.g., dev.example.com
-              type: PRIMARY
-          services:
-            - name: web
-              image:
-                registry_type: DOCKER_HUB
-                registry: ${{ secrets.DOCKER_USERNAME }}
-                repository: webspa
-                tag: k8-${{env.K8_ENV}}-${{ github.sha }}  # Use the specific tag based on the commit SHA
-              http_port: 8080
-              routes:
-                - path: "/"
-          EOF
-          elif [ "${{ github.ref_name }}" == "master" ]; then
-            doctl apps update ${{ secrets.DO_PRODUCTION_CLIENTAPP_ID }} --spec - <<EOF
-          name: "promentum-${{env.K8_ENV}}-webapp"
-          region: fra1  # e.g., nyc, ams, sfo2
-          domains:
-            - domain: webapp.promentum.com  # e.g., dev.example.com
-              type: PRIMARY
-          services:
-            - name: web
-              image:
-                registry_type: DOCKER_HUB
-                registry: ${{ secrets.DOCKER_USERNAME }}
-                repository: webspa
-                tag: k8-${{env.K8_ENV}}-${{ github.sha }}  # Use the specific tag based on the commit SHA
+                tag: ${{ env.IMAGE_TAG }}
               http_port: 8080
               routes:
                 - path: "/"
           EOF
           fi
-          
-          
