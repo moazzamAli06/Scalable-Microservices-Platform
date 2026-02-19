@@ -56,7 +56,7 @@ namespace UserManagement.Persistence.Seeds
                     {
                         var newIndustry = new Industry { Title = industry.Label, IsActive = true, IsDeleted = false };
                         await applicationDbContext.Industry.AddAsync(newIndustry);
-                        await applicationDbContext.SaveChangesAsync();
+                        var response = await applicationDbContext.SaveChangesAsync();
                         foreach (var service in industry.Services)
                         {
                             await applicationDbContext.Services.AddAsync(new Service { IndustryId = newIndustry.Id, Title = service.Value, IsActive = true, IsDeleted = false });
@@ -395,7 +395,7 @@ namespace UserManagement.Persistence.Seeds
                 //    await applicationDbContext.SaveChangesAsync();
 
                 //}
-                //await transaction.CommitAsync();
+                await transaction.CommitAsync();
             }
             catch (Exception ex)
             {
