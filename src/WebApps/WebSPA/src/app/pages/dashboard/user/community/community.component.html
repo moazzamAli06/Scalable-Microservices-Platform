@@ -35,7 +35,11 @@
     </div>
 
     <!-- Search Bar Component -->
-    <app-search-bar [search]="search" [placeholder]="'common.search' | translate" [disabled]="false" (searchInput)="onSearchInput($event)" />
+    <app-search-bar [search]="search" [placeholder]="
+    searchType === 1 
+    ? ('common.searchInMyNetwork' | translate) :
+    ('common.searchInCommunity' | translate)
+    " [disabled]="false" (searchInput)="onSearchInput($event)" />
 
     <!-- All and Unread Buttons with Gray Line -->
     <div class="relative pb-6">

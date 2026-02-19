@@ -47,7 +47,13 @@
             </div>
             <!-- CVR search is only relevant when isCvrBasedRegistration is true -->
             <div *ngIf="businessForm.get('isCvrBasedRegistration')?.value">
-              <h6 class="mb-2 text-md font-semibold text-primary">{{ 'profile.businessForm.enterCVR' | translate }}</h6>
+              <h6 class="mb-2 text-md font-semibold text-primary">
+                @if(companyId) {
+                  {{ 'profile.businessForm.cvrPlaceholder' | translate }}
+                } @else{
+                  {{ 'profile.businessForm.enterCVR' | translate }}
+                }
+              </h6>
               <app-search-bar [search]="cvr" [parentClass]="'company-form'"
                 [classes]="hasExistingCvr ? 'bg-disabledBackground cursor-not-allowed text-dark' : 'bg-white text-lightest'"
                 [disabled]="hasExistingCvr" [placeholder]="'profile.businessForm.cvrPlaceholder' | translate"
