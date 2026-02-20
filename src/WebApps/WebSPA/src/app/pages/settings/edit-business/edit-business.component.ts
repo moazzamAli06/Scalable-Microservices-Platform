@@ -705,7 +705,7 @@ export class EditBusinessComponent implements OnInit, OnDestroy, CanDeactivateGu
     // --- SAVE ---
     if (
       (!isCompanyAlreadyExist && !isCompanyAlreadyClaimedByUser) ||
-      (isCompanyAlreadyExist && isAdmin)
+      (isCompanyAlreadyExist && (isAdmin || storage.getUserRole() === 'Promentum'))
     ) {
       this.submitBtnTxt = this.translate.instant('profile.businessForm.save');
       this.isCvrTxtDisable = true;
