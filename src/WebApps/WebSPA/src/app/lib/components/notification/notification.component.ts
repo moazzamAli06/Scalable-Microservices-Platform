@@ -4,9 +4,8 @@ import { Component, ElementRef, HostListener, OnInit, inject } from '@angular/co
 import { Router, RouterModule } from '@angular/router';
 import { InvitePayload, Notification, NotificationPayload, NotificationType, UserProfile } from '@lib/interfaces';
 import { ErrorHandlerService, NetworkService, NotificationService, SignalrService, UserService } from '@lib/services';
-import { common, storage } from '@lib/utils';
+import { common, formatRelativeTime, storage } from '@lib/utils';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
-import moment from 'moment';
 import { BehaviorSubject } from 'rxjs';
 import { map } from 'rxjs/operators';
 
@@ -232,28 +231,6 @@ export class NotificationComponent implements OnInit {
   }
 
   getFormattedTime(date: string | Date): string {
-    const now = moment();
-    const inputDate = moment(date);
-
-    const diffInSeconds = now.diff(inputDate, 'seconds');
-    const diffInMinutes = now.diff(inputDate, 'minutes');
-    const diffInHours = now.diff(inputDate, 'hours');
-    const diffInDays = now.diff(inputDate, 'days');
-    const diffInMonths = now.diff(inputDate, 'months');
-    const diffInYears = now.diff(inputDate, 'years');
-
-    if (diffInSeconds < 60) {
-      return 'just now';
-    } else if (diffInMinutes < 60) {
-      return `${diffInMinutes}m`;
-    } else if (diffInHours < 24) {
-      return `${diffInHours}h`;
-    } else if (diffInDays < 30) {
-      return `${diffInDays}d`;
-    } else if (diffInMonths < 12) {
-      return `${diffInMonths}mo`;
-    } else {
-      return `${diffInYears}y`;
-    }
+    return formatRelativeTime(date);
   }
 }

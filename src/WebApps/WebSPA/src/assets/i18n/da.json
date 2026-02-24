@@ -156,7 +156,12 @@
     "approveClaimError": "Kunne ikke godkende virksomhedskrav",
     "ErrorWhileApprovingClaim": "Der opstod en fejl under godkendelse af virksomhedskrav",
     "missingDataError": "Manglende nødvendige oplysninger for at udføre denne handling",
-    "rejectClaimSuccess": "Virksomhedskrav afvist succesfuldt"
+    "rejectClaimSuccess": "Virksomhedskrav afvist succesfuldt",
+    "searchInPremium": "Søg i Premium",
+    "searchInFreemium": "Søg i Freemium",
+    "searchInMyEntrepreneurs": "Søg i mine iværksættere",
+    "searchInMyNetwork": "Søg i Mit netværk",
+    "searchInCommunity": "Søg i fællesskabet"
   },
   "confirmDialog": {
     "cancel": "Annuller",
@@ -208,7 +213,10 @@
         "resource": "Ressourcer",
         "contactAdvisor": "Fo føøder inførméjsh’n ebaut rissååses, konsålt jor edvajser."
       }
-    }
+    },
+    "welcomeMessage": "Velkommen til Promentum. For at være mere synlig for fællesskabet, bedes du opdatere din profil.",
+    "welcomeSkipButton": "Spring over",
+    "welcomGotoProfileButton": "Gå til din profil"
   },
   "ecosystem": {
     "claim": "Gør krav",
@@ -258,7 +266,7 @@
     "investmentSize": "Investeringsstørrelse",
     "investmentStage": "Investeringsfase",
     "late": "Sen",
-    "traditional": "Traditionelle cases",
+    "traditional": "Andre cases",
     "turnaround": "Turnaround",
     "upTo250k": "Op til 250k €",
     "ventureCapital": "Venturekapital cases"
@@ -343,7 +351,7 @@
       "above1M": "Over 1M €",
       "below1M": "Under 1M",
       "ventureCapitalCases": "Venturekapital-sager",
-      "traditionalCases": "Traditionelle sager",
+      "traditionalCases": "Andre cases",
       "save": "Gem",
       "searchError": "Der opstod en fejl under hentning af virksomhedsdata",
       "claim": "Krav",
