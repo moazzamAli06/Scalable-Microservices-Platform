@@ -218,7 +218,9 @@ namespace UserManagement.Infrastructure.Services
                 _logger.LogInformation($"Getting company with ID {id}");
                 var company = await _context.Companies.Include(x => x.CompanyIndustries).ThenInclude(x => x.CompanyServices)
                     .AsNoTracking() // Improve performance by disabling change tracking
-                    .Include(x => x.AssociatedUsers.Where(x => x.AssociatedUserType != AssociatedUserType.SuperAdmin && !x.IsDeleted))
+                    .Include(x => x.AssociatedUsers.Where(x => 
+                    //x.AssociatedUserType != AssociatedUserType.SuperAdmin &&
+                    !x.IsDeleted))
                     .Include(c => c.JoinRequests)
                     .Include(x => x.CompanyCategories)
                     .Include(x => x.ClaimRequests)
