@@ -365,7 +365,7 @@ namespace UserManagement.API.Controllers
                 bool hasPendingClaim = claimRequests.Any(x => x.RequestUserId == userId && x.Status == Domain.Entities.ClaimRequestStatus.Pending);
                 bool isAssociated = associatedUsers.Any(x => x.UserId == userId && !x.IsDeleted);
                 bool hasAdmin = associatedUsers.Any(x => x.AssociatedUserType == Domain.Entities.AssociatedUserType.Admin);
-                bool isAdmin = associatedUsers.Any(x => x.UserId == userId && x.AssociatedUserType == Domain.Entities.AssociatedUserType.Admin);
+                bool isAdmin = associatedUsers.Any(x => x.UserId == userId && ((x.AssociatedUserType == Domain.Entities.AssociatedUserType.Admin) || (x.AssociatedUserType == Domain.Entities.AssociatedUserType.SuperAdmin)));
 
                 // --- Handle Business Scenarios ---
                 if (hasPendingClaim)
