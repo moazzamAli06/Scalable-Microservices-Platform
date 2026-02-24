@@ -156,7 +156,12 @@
     "approveClaimError": "Failed to approve company claim",
     "ErrorWhileApprovingClaim": "An error occurred while approving company claim",
     "missingDataError": "Missing required data to perform this action",
-    "rejectClaimSuccess": "Company claim rejected successfully"
+    "rejectClaimSuccess": "Company claim rejected successfully",
+    "searchInPremium": "Search in Premium",
+    "searchInFreemium": "Search in Freemium",
+    "searchInMyEntrepreneurs": "Search in my entrepreneurs",
+    "searchInMyNetwork": "Search in my network",
+    "searchInCommunity": "Search in community"
   },
   "confirmDialog": {
     "cancel": "Cancel",
@@ -208,7 +213,10 @@
         "resource": "Resources",
         "contactAdvisor": "For further information about resources, consult your advisor."
       }
-    }
+    },
+    "welcomeMessage": "Welcome to Promentum. To be more visible to the community, please update your profile.",
+    "welcomeSkipButton": "Skip",
+    "welcomGotoProfileButton": "Go to profile"
   },
   "ecosystem": {
     "claim": "Claim",
@@ -258,7 +266,7 @@
     "investmentSize": "Investment size",
     "investmentStage": "Investment stage",
     "late": "Late",
-    "traditional": "Traditional cases",
+    "traditional": "Other cases",
     "turnaround": "Turnaround",
     "upTo250k": "Upto 250k €",
     "ventureCapital": "Venture capital cases"
@@ -343,7 +351,7 @@
       "above1M": "Above 1M €",
       "below1M": "Below 1M",
       "ventureCapitalCases": "Venture Capital Cases",
-      "traditionalCases": "Traditional Cases",
+      "traditionalCases": "Other Cases",
       "save": "Save",
       "searchError": "An error occurred while fetching company data",
       "claim": "Claim",
