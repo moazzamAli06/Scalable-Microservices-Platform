@@ -5,9 +5,8 @@ import { ClaimRequestDialogComponent } from '@lib/components/shared/claim-reques
 import { SkeletonLoaderComponent } from '@lib/components/shared/skeleton-loader/skeleton-loader.component';
 import { ClaimData, claimStatus, Company, UserProfile } from '@lib/interfaces';
 import { ClaimService, ErrorHandlerService } from '@lib/services';
-import { common } from '@lib/utils';
+import { common, compareByCreatedAt, formatRelativeTime } from '@lib/utils';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
-import moment from 'moment';
 
 interface Notification {
   userInfo: UserProfile;
@@ -93,7 +92,7 @@ export class RequestsComponent implements OnInit, AfterViewInit {
     this.allNotifications = [
       ...this.advisorNotifications,
       ...this.ecosystemNotifications,
-    ].sort((a, b) => moment(b.createdOn).diff(moment(a.createdOn))); // Sort by date, newest first
+    ].sort((a, b) => compareByCreatedAt(a, b, n => n.createdOn));
   }
 
   setTab(index: number) {
@@ -276,28 +275,6 @@ export class RequestsComponent implements OnInit, AfterViewInit {
   }
 
   getFormattedTime(date: string | Date): string {
-    const now = moment();
-    const inputDate = moment(date);
-
-    const diffInSeconds = now.diff(inputDate, 'seconds');
-    const diffInMinutes = now.diff(inputDate, 'minutes');
-    const diffInHours = now.diff(inputDate, 'hours');
-    const diffInDays = now.diff(inputDate, 'days');
-    const diffInMonths = now.diff(inputDate, 'months');
-    const diffInYears = now.diff(inputDate, 'years');
-
-    if (diffInSeconds < 60) {
-      return 'just now';
-    } else if (diffInMinutes < 60) {
-      return `${diffInMinutes}m`;
-    } else if (diffInHours < 24) {
-      return `${diffInHours}h`;
-    } else if (diffInDays < 30) {
-      return `${diffInDays}d`;
-    } else if (diffInMonths < 12) {
-      return `${diffInMonths}mo`;
-    } else {
-      return `${diffInYears}y`;
-    }
+    return formatRelativeTime(date);
   }
 }

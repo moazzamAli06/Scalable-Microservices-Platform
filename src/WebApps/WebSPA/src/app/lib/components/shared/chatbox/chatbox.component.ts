@@ -16,9 +16,8 @@ import {
 import { FormsModule } from '@angular/forms';
 import { ConnectedUser, Message, MessageGroup, NetworkItem } from '@lib/interfaces';
 import { ChatService } from '@lib/services';
-import { storage } from '@lib/utils';
+import { getMessageDateKey, getMessageDateLabel, startOfDay, storage } from '@lib/utils';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
-import moment from 'moment';
 import { BehaviorSubject, Observable, Subject } from 'rxjs';
 import { distinctUntilChanged, map, switchMap, takeUntil } from 'rxjs/operators';
 
@@ -150,8 +149,12 @@ export class ChatboxComponent implements OnInit, OnDestroy, AfterViewInit {
   }
 
   private groupMessagesByDate(messages: Message[]): MessageGroup[] {
+    const now = new Date();
+    const today = startOfDay(now);
+    const yesterday = startOfDay(new Date(now.getTime() - 24 * 60 * 60 * 1000));
+
     const grouped = messages.reduce((acc: { [key: string]: Message[] }, message) => {
-      const date = moment(message.createdAt).startOf('day').format('YYYY-MM-DD');
+      const date = getMessageDateKey(message.createdAt);
       if (!acc[date]) {
         acc[date] = [];
       }
@@ -160,18 +163,10 @@ export class ChatboxComponent implements OnInit, OnDestroy, AfterViewInit {
     }, {});
 
     return Object.keys(grouped).map(date => {
-      let label;
-      const today = moment().startOf('day');
-      const yesterday = moment().subtract(1, 'days').startOf('day');
-
-      if (moment(date).isSame(today, 'day')) {
-        label = this.translate.instant('common.today');
-      } else if (moment(date).isSame(yesterday, 'day')) {
-        label = this.translate.instant('common.yesterday');
-      } else {
-        label = moment(date).format('DD MMM YYYY');
-      }
-
+      const label = getMessageDateLabel(date, today, yesterday, {
+        todayLabel: this.translate.instant('common.today'),
+        yesterdayLabel: this.translate.instant('common.yesterday'),
+      });
       return {
         date,
         label,

@@ -50,6 +50,9 @@
                   "with": "src/environments/environment.prod.ts"
                 }
               ],
+              "optimization": true,
+              "buildOptimizer": true,
+              "sourceMap": false,
               "budgets": [
                 {
                   "type": "initial",
@@ -71,6 +74,9 @@
                   "with": "src/environments/environment.staging.ts"
                 }
               ],
+              "optimization": true,
+              "buildOptimizer": true,
+              "sourceMap": false,
               "budgets": [
                 {
                   "type": "initial",
