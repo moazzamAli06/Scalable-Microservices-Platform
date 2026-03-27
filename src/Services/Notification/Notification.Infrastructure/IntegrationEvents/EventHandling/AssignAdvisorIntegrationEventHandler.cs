@@ -51,7 +51,7 @@ namespace UserManagement.Infrastructure.IntegrationEvents.EventHandling
                     {
                         SenderId = new Guid(@event.AdvisorId),
                         ReceiverId = new Guid(@event.UserId),
-                        Title = string.Format(GenericNotifications.AdvisorAssigned),
+                        Title = string.Format(GenericNotifications.AdvisorAssignedTitle),
                         Details = string.Format(GenericNotifications.AdvisorAssigned),
                         IsDeleted = false,
                         CreatedOn = DateTime.UtcNow,
@@ -70,7 +70,7 @@ namespace UserManagement.Infrastructure.IntegrationEvents.EventHandling
                         Id = Guid.NewGuid(),
                         SenderId = new Guid(@event.AdvisorId),
                         ReceiverId = new Guid(@event.UserId),
-                        Title = string.Format(GenericNotifications.AdvisorAssigned),
+                        Title = string.Format(GenericNotifications.AdvisorAssignedTitle),
                         Details = string.Format(GenericNotifications.AdvisorAssigned),
                         IsDeleted = false,
                         CreatedOn = DateTime.UtcNow,

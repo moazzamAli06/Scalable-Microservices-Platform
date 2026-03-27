@@ -256,11 +256,6 @@ namespace UserManagement.Persistence.Seeds
                         {
                             Name = "Incubators and Accelerators",
                             IsActive = true
-                        },
-                           new Domain.Entities.Category
-                        {
-                            Name = "Corporates in Ecosystem",
-                            IsActive = true
                         }
                     });
                     await applicationDbContext.SaveChangesAsync();
