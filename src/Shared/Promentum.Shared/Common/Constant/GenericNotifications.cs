@@ -11,6 +11,7 @@ namespace Promentum.Shared.Common.Constant
         public const string WelcomeGreeting = "Welcome to Promentum";
         public const string InvitationRequest = "{0} has sent you an invite to chat.";
         public const string MessageReceived = "{0} has sent you a new message.";
+        public const string AdvisorAssignedTitle = "Advisor Assigned";
         public const string AdvisorAssigned = "You have been assigned an advisor.";
     }
     public static class NetworkConstant
@@ -23,7 +24,9 @@ namespace Promentum.Shared.Common.Constant
         public const string DeletingInvitationRequest = "Deleting invitation request with userID: {0}";
         public const string InvitationAccepted = "accepted your invite.";
         public const string InvitationRejected = "declined your invite.";
-        public const string InvitationSent = "has sent you an invite to chat.";
+
+        public const string InvitationSentTitle = "Chat Invitation";
+        public const string InvitationSent = "{0} has sent you an invite to chat.";
         public const string CompanyJoinRequestCreatedTitle = "Company join request";
         public const string CompanyJoinRequestCreatedDetails = "{0} sent reqeust to join your company {1} .";
         public const string CompanyJoinRequestAcceptedTitle = "Company access approved";
